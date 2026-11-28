@@ -1,0 +1,15 @@
+{
+  "type": "workflow",
+  "slug": "152-skill-frontmatter",
+  "stage": "release-manager",
+  "status": "in_progress",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {
+    "workflow-engineer": 1
+  },
+  "open_questions": []
+}

@@ -1,6 +1,6 @@
 ---
-name: {{skill-name}}
-description: {{description}}
+name: "{{skill-name}}"
+description: "{{description}}"
 ---
 
 # Skill Instructions

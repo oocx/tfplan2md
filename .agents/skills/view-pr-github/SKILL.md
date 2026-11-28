@@ -1,7 +1,7 @@
 ---
 name: view-pr-github
 description: View GitHub PR status/details using GitHub MCP tools (preferred) or gh CLI (fallback).
-compatibility: Preferred: GitHub MCP tools (github-mcp-server-*). Fallback: GitHub CLI (gh) authenticated, plus network access.
+compatibility: "Preferred: GitHub MCP tools (github-mcp-server-*). Fallback: GitHub CLI (gh) authenticated, plus network access."
 ---
 
 # View PR (GitHub)

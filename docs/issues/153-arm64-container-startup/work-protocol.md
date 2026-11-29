@@ -21,3 +21,10 @@
 - **Summary:** Reworked multi-architecture container packaging: AMD64 remains a static NativeAOT scratch image; ARM64 cross-publishes a complete self-contained managed directory from BUILDPLATFORM into pinned Alpine runtime-deps. Refreshed the Alpine SDK, native package, and ILCompiler 10.0.15 pins.
 - **Artifacts Produced:** src/Dockerfile; .github/workflows/release.yml; src/Oocx.TfPlan2Md/packages.lock.json; src/tests/Oocx.TfPlan2Md.TUnit/packages.lock.json
 - **Problems Encountered:** The repeat full-suite command was interrupted by the harness after the runner started (local named-pipe access required elevation and the command output cap then ended it). The prior Developer verification completed the full Release suite: 1687/1687 passed, zero skips; demo generation passed and timestamp-only diffs were restored. Final Buildx images passed in-image and external startup smokes; independent ARM64 and AMD64 stdin-to-bind-mounted-file flows both exited 0, wrote 31,192-byte reports, and normalized output diffed cleanly.
+
+### Technical Writer
+
+- **Date:** 2026-11-29
+- **Summary:** Updated README, global features, arc42 architecture, and testing strategy to document the architecture-specific Docker packaging: AMD64 NativeAOT scratch and ARM64 self-contained managed runtime-deps, shared non-root entrypoint/report behavior, and target-stage plus QEMU startup smoke validation. Considered docs/development.md and docs/spec.md; no changes were needed because their release/versioning statements remain accurate.
+- **Artifacts Produced:** README.md; docs/features.md; docs/architecture.md; docs/testing-strategy.md
+- **Problems Encountered:** No markdownlint-cli2 executable was available in the verification environment; git diff --check passed.

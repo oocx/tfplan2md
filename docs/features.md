@@ -1928,12 +1928,12 @@ The script scrapes the Azure SDK Specs Inventory to discover all Azure resource 
 
 ### Docker Image
 
-tfplan2md is distributed as a minimal Docker image optimized for CI/CD pipelines:
+tfplan2md is distributed as a multi-architecture Docker image optimized for CI/CD pipelines:
 
-- **Size**: 14.7MB (89.6% reduction from standard .NET runtime)
-- **Base image**: FROM scratch with minimal musl libraries for maximum security
-- **Compilation**: NativeAOT-compiled native binary (no JIT overhead)
+- **AMD64**: NativeAOT-compiled native binary in a minimal `scratch` image
+- **ARM64**: Complete self-contained managed publish on pinned Alpine runtime dependencies
 - **Security**: Non-root user (UID 1654), no shell, minimal attack surface
+- **Startup validation**: The image build runs `tfplan2md --help` in the target runtime stage; release validation starts both platform variants, including ARM64 through QEMU when emulation is required
 - **Registry**: Docker Hub (`oocx/tfplan2md`)
 - **Tagging**: Semantic versioning with multiple tags per release:
   - Full version: `1.2.3`
@@ -1943,22 +1943,26 @@ tfplan2md is distributed as a minimal Docker image optimized for CI/CD pipelines
 
 #### Performance Characteristics
 
-- **Image download**: 89.6% faster than standard .NET runtime (141MB → 14.7MB)
-- **Container startup**: Instant startup with native binary (no JIT compilation)
-- **Build time**: ~90 seconds (2x baseline) - acceptable tradeoff for deployment benefits
-- **Runtime performance**: Native code execution without JIT overhead
+- **Container startup**: Both platform variants are checked with `--help` before the image build completes; AMD64 starts as native code without JIT, while ARM64 starts the self-contained managed application
+- **Build time**: AMD64 NativeAOT and ARM64 managed cross-publish use separate build paths
+- **Runtime behavior**: Both variants use the same entrypoint and produce the same report format
 
 #### Technical Details
 
-The Docker image uses NativeAOT (Ahead-of-Time) compilation with full trimming to produce a self-contained native binary:
+The AMD64 Docker variant uses NativeAOT (Ahead-of-Time) compilation with full
+trimming to produce a self-contained native binary:
 
-- **Runtime**: linux-musl-x64 (Alpine-based)
+- **Runtime**: linux-musl-x64 (Alpine-based `scratch` image)
 - **Libraries**: Only 3 essential files (ld-musl-x86_64.so.1, libgcc_s.so.1, libstdc++.so.6)
 - **Trimming**: TrimMode=full with aggressive size optimizations
 - **Globalization**: Invariant globalization (no culture-specific assemblies)
 - **Reflection**: All reflection patterns handled through explicit mapping (AotScriptObjectMapper)
 
-All features work identically to the standard build - templates, principal mapping, metadata extraction, and embedded resources are fully functional with AOT.
+The ARM64 variant instead copies the complete self-contained `linux-musl-arm64`
+publish output into a pinned `dotnet/runtime-deps:10.0-alpine` image. This supplies
+the musl runtime dependencies required by the managed apphost. Templates, principal
+mapping, metadata extraction, and embedded resources work identically on both
+variants.
 
 ### Usage Example
 
@@ -2048,7 +2052,9 @@ Pre-built binaries are ideal for:
 - **CI/CD without containers**: Build agents or legacy systems without container support
 - **Simplified deployment**: Direct binary execution without container orchestration
 
-For containerized environments, the Docker image remains the recommended distribution method due to its minimal size (14.7MB) and security characteristics.
+For containerized environments, the multi-architecture Docker image remains the
+recommended distribution method. AMD64 uses the smallest scratch-based package;
+ARM64 uses pinned Alpine runtime dependencies while preserving the same CLI behavior.
 
 ### Homebrew Installation
 

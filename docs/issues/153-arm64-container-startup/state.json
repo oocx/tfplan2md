@@ -1,15 +1,15 @@
 {
   "type": "fix",
   "slug": "153-arm64-container-startup",
-  "stage": "release-manager",
-  "status": "running",
+  "stage": "developer",
+  "status": "blocked",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
     "uat": "not-required"
   },
   "attempts": {
-    "developer": 3
+    "developer": 4
   },
   "open_questions": []
 }

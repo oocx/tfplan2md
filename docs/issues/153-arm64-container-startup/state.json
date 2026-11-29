@@ -2,7 +2,7 @@
   "type": "fix",
   "slug": "153-arm64-container-startup",
   "stage": "developer",
-  "status": "blocked",
+  "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

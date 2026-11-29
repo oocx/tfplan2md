@@ -35,3 +35,10 @@
 - **Summary:** Reviewed against origin/main in codex (gpt-5.6-sol). Verdict: REWORK. Findings: 3 Major
 - **Artifacts Produced:** docs/issues/153-arm64-container-startup/code-review.md
 - **Problems Encountered:** None
+
+### Developer (round 2)
+
+- **Date:** 2026-11-29
+- **Summary:** Reworked review findings 1 and 2 by adding a durable PR Validation Buildx/QEMU ARM64 final-image smoke. It asserts expected help output, stdin-to-bind-mounted plan.md generation, and normalized report parity with the prepared AMD64 test image. The exact smoke passed against tfplan2md-arm64-final and tfplan2md-amd64-final; the original published broken ARM64 digest failed the same smoke with exit 127. Carried forward final packaged-code verification because this rework changes only CI and its shell smoke: clean Release build and format, 1687/1687 tests passed with zero skips on the final AMD64 image, and CoverageEnforcer passed at 89.24% line and 81.18% branch coverage.
+- **Artifacts Produced:** .github/workflows/pr-validation.yml; scripts/smoke-container-platforms.sh; .tmp/verification-tools/final-platform-smoke-red.log; .tmp/verification-tools/final-platform-smoke-green.log; .tmp/verification-tools/final-build.log; .tmp/verification-tools/final-format.log; .tmp/verification-tools/final-tests.log; .tmp/verification-tools/final-coverage-summary.md
+- **Problems Encountered:** shellcheck was unavailable. QEMU execution intermittently exceeded the harness's 30-second foreground capture window; the exact smoke completed successfully in 24.5 seconds during focused validation, and the individual final ARM64 help and stdin/report commands also exited 0. The broken digest red case was captured durably with exit 127.

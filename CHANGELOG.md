@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.49.0"></a>
+## [1.49.0](https://github.com/oocx/tfplan2md/compare/v1.48.1...v1.49.0) (2026-11-29)
+
+### ✨ Features
+
+* upgrade to .NET 11 and optimize Docker image sizes ([f62184a](https://github.com/oocx/tfplan2md/commit/f62184a7cb9644bcf297eb39737b8f7feacdc176))
+
 <a name="1.48.1"></a>
 ## [1.48.1](https://github.com/oocx/tfplan2md/compare/v1.48.0...v1.48.1) (2026-11-29)
 

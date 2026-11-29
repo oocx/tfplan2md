@@ -147,9 +147,10 @@ internal sealed partial class DefaultResourceRenderer
         => MarkdownHelpers.EscapeMarkdown(name).Replace("][", "]\\[", StringComparison.Ordinal);
 
     /// <summary>
-    /// Determines whether a resource shows before and after values. A create or delete has a single value column.
+    /// Determines whether a resource shows before and after values. A create, delete, or forget has a single value column.
     /// </summary>
-    private static bool IsTwoSided(ResourceChangeModel change) => change.Action is not ("create" or "delete");
+    private static bool IsTwoSided(ResourceChangeModel change)
+        => change.Action is not (TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget);
 
     private static void RenderLargeAttributes(
         MarkdownWriter writer,

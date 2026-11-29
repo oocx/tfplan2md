@@ -111,7 +111,8 @@ internal static class RoleAssignmentViewModelFactory
         var beforeState = change.Change.Before as JsonElement?;
         var afterState = change.Change.After as JsonElement?;
 
-        var activeState = action == DeleteAction ? beforeState : afterState;
+        var useBefore = action is DeleteAction or TerraformActions.Forget;
+        var activeState = useBefore ? beforeState : afterState;
         var description = ExtractDescription(activeState);
 
         var beforeScope = GetScopeInfo(beforeState);
@@ -121,9 +122,9 @@ internal static class RoleAssignmentViewModelFactory
         var beforePrincipal = GetPrincipalInfo(beforeState, effectivePrincipalMapper, change.Address);
         var afterPrincipal = GetPrincipalInfo(afterState, effectivePrincipalMapper, change.Address);
 
-        var activeScope = action == DeleteAction ? beforeScope : afterScope;
-        var activeRole = action == DeleteAction ? beforeRole : afterRole;
-        var activePrincipal = action == DeleteAction ? beforePrincipal : afterPrincipal;
+        var activeScope = useBefore ? beforeScope : afterScope;
+        var activeRole = useBefore ? beforeRole : afterRole;
+        var activePrincipal = useBefore ? beforePrincipal : afterPrincipal;
 
         var summaryText = BuildSummaryText(action, activeScope, activeRole, activePrincipal, scopeFormatter, change.Address);
 
@@ -260,6 +261,7 @@ internal static class RoleAssignmentViewModelFactory
         {
             "replace" => $"recreate as {principalSummary} → {roleSummary} on {scopeSummary}",
             DeleteAction => $"remove {roleSummary} on {scopeSummary} from {principalSummary}",
+            TerraformActions.Forget => $"forget {roleSummary} on {scopeSummary} from {principalSummary}",
             _ => $"{principalSummary} → {roleSummary} on {scopeSummary}"
         };
     }

@@ -272,11 +272,12 @@ internal partial class ReportModelBuilder
             return rows;
         }
 
-        if (parent.Action == DeleteAction)
+        if (parent.Action is DeleteAction or ForgetAction)
         {
+            var indicator = parent.Action == ForgetAction ? ActionIcons.Forget : ActionIcons.Delete;
             foreach (var entry in beforeEntries)
             {
-                if (TryBuildInlineRow(parent, relationship, entry.Element, ActionIcons.Delete, attributeName, out var row))
+                if (TryBuildInlineRow(parent, relationship, entry.Element, indicator, attributeName, out var row))
                 {
                     rows.Add(row);
                 }
@@ -564,7 +565,8 @@ internal partial class ReportModelBuilder
             ActionIcons.Add,
             ActionIcons.Update,
             ActionIcons.Replace,
-            ActionIcons.Delete
+            ActionIcons.Delete,
+            ActionIcons.Forget
         ];
     }
 
@@ -575,7 +577,7 @@ internal partial class ReportModelBuilder
     /// <returns>The most relevant JSON state for the change action.</returns>
     private static object? ResolveStateForAction(ResourceChangeModel change)
     {
-        return change.Action == DeleteAction ? change.BeforeJson : change.AfterJson ?? change.BeforeJson;
+        return change.Action is DeleteAction or ForgetAction ? change.BeforeJson : change.AfterJson ?? change.BeforeJson;
     }
 
     /// <summary>
@@ -994,7 +996,7 @@ internal partial class ReportModelBuilder
     {
         return action switch
         {
-            CreateAction or DeleteAction or UpdateAction or ReplaceAction => TerraformActions.GetSymbol(action),
+            CreateAction or DeleteAction or ForgetAction or UpdateAction or ReplaceAction => TerraformActions.GetSymbol(action),
             _ => ActionIcons.Unchanged
         };
     }

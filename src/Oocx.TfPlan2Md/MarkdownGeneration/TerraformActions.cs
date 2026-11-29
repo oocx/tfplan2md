@@ -65,7 +65,7 @@ internal static class TerraformActions
             Update => ActionIcons.Update,
             Read => ActionIcons.Add,
             Open => ActionIcons.Add,
-            Forget => ActionIcons.Delete,
+            Forget => ActionIcons.Forget,
             Replace => ActionIcons.Replace,
             Unknown => "⚠️",
             _ => ActionIcons.NoOp

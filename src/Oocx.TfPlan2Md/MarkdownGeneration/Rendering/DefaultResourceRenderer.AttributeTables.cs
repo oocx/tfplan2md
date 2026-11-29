@@ -35,7 +35,7 @@ internal sealed partial class DefaultResourceRenderer
             return;
         }
 
-        if (change.Action is "create" or "delete")
+        if (change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget)
         {
             RenderSingleValueTable(writer, change, smallAttributes, useKnownAfterApplyFormatting, valueFormatterRegistry, iconProviderRegistry, useResourceTypeForAttributeIcons);
         }
@@ -98,7 +98,7 @@ internal sealed partial class DefaultResourceRenderer
     }
 
     /// <summary>
-    /// Renders a two-column attribute table for create/delete actions.
+    /// Renders a two-column attribute table for create/delete/forget actions.
     /// </summary>
     /// <param name="writer">Markdown writer target.</param>
     /// <param name="change">Resource change model.</param>

@@ -22,6 +22,11 @@ internal static class ActionIcons
     internal const string Delete = "❌";
 
     /// <summary>
+    /// Icon used for forget actions (removed from Terraform state without destroying infrastructure).
+    /// </summary>
+    internal const string Forget = "⏏️";
+
+    /// <summary>
     /// Icon used for unchanged resources or rows.
     /// </summary>
     internal const string Unchanged = "⏺️";

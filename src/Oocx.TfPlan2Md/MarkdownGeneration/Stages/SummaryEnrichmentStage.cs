@@ -50,7 +50,8 @@ internal sealed class SummaryEnrichmentStage : ISummaryEnrichmentStage
     {
         var toAdd = BuildActionSummary(resourceChanges.Where(change => change.Action == CreateAction));
         var toChange = BuildActionSummary(resourceChanges.Where(change => change.Action is UpdateAction or UnknownAction));
-        var toDestroy = BuildActionSummary(resourceChanges.Where(change => change.Action is DeleteAction or ForgetAction));
+        var toDestroy = BuildActionSummary(resourceChanges.Where(change => change.Action == DeleteAction));
+        var toForget = BuildActionSummary(resourceChanges.Where(change => change.Action == ForgetAction));
         var toReplace = BuildActionSummary(resourceChanges.Where(change => change.Action == ReplaceAction));
         var noOp = BuildActionSummary(resourceChanges.Where(change => change.Action == NoOpAction));
 
@@ -66,10 +67,11 @@ internal sealed class SummaryEnrichmentStage : ISummaryEnrichmentStage
             ToChange = toChange,
             ToDestroy = toDestroy,
             ToReplace = toReplace,
+            ToForget = toForget,
             NoOp = noOp,
             Imports = imports,
             Moves = moves,
-            Total = toAdd.Count + toChange.Count + toDestroy.Count + toReplace.Count
+            Total = toAdd.Count + toChange.Count + toDestroy.Count + toReplace.Count + toForget.Count
         };
     }
 

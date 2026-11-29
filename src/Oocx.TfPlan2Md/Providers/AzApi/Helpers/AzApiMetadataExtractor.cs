@@ -50,7 +50,7 @@ internal static class AzApiMetadataExtractor
 
     private static object? ResolveState(ResourceChangeModel change)
     {
-        if (string.Equals(change.Action, "delete", StringComparison.Ordinal))
+        if (change.Action is TerraformActions.Delete or TerraformActions.Forget)
         {
             return change.BeforeJson;
         }

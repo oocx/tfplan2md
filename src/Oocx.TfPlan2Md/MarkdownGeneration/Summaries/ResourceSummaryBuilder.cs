@@ -73,6 +73,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
             "update" => BuildUpdateSummary(change),
             "replace" => BuildReplaceSummary(change),
             "delete" => BuildDeleteSummary(change),
+            TerraformActions.Forget => BuildDeleteSummary(change),
             _ => null
         };
     }

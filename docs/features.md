@@ -1932,8 +1932,8 @@ tfplan2md is distributed as a multi-architecture Docker image optimized for CI/C
 
 - **AMD64**: NativeAOT-compiled native binary in a minimal `scratch` image
 - **ARM64**: Complete self-contained managed publish on pinned Alpine runtime dependencies
-- **Security**: Non-root user (UID 1654), no shell, minimal attack surface
-- **Startup validation**: The image build runs `tfplan2md --help` in the target runtime stage; release validation starts both platform variants, including ARM64 through QEMU when emulation is required
+- **Security**: Non-root user (UID 1654); AMD64 has no shell or package manager because it uses `scratch`, while ARM64 uses pinned Alpine runtime dependencies (including `/bin/sh`)
+- **Startup validation**: The Dockerfile's target-stage guard runs `tfplan2md --help`; PR Validation then loads the ARM64 image and checks help, stdin-to-mounted-output, and normalized Markdown parity against AMD64. Release Buildx runs the target-image startup guard separately.
 - **Registry**: Docker Hub (`oocx/tfplan2md`)
 - **Tagging**: Semantic versioning with multiple tags per release:
   - Full version: `1.2.3`
@@ -1952,17 +1952,16 @@ tfplan2md is distributed as a multi-architecture Docker image optimized for CI/C
 The AMD64 Docker variant uses NativeAOT (Ahead-of-Time) compilation with full
 trimming to produce a self-contained native binary:
 
-- **Runtime**: linux-musl-x64 (Alpine-based `scratch` image)
-- **Libraries**: Only 3 essential files (ld-musl-x86_64.so.1, libgcc_s.so.1, libstdc++.so.6)
+- **Runtime**: linux-musl-x64 in the AMD64 `scratch` image
 - **Trimming**: TrimMode=full with aggressive size optimizations
 - **Globalization**: Invariant globalization (no culture-specific assemblies)
 - **Reflection**: All reflection patterns handled through explicit mapping (AotScriptObjectMapper)
 
 The ARM64 variant instead copies the complete self-contained `linux-musl-arm64`
 publish output into a pinned `dotnet/runtime-deps:10.0-alpine` image. This supplies
-the musl runtime dependencies required by the managed apphost. Templates, principal
-mapping, metadata extraction, and embedded resources work identically on both
-variants.
+the musl runtime dependencies required by the managed apphost and includes Alpine
+utilities such as `/bin/sh`. Templates, principal mapping, metadata extraction, and
+embedded resources work identically on both variants.
 
 ### Usage Example
 

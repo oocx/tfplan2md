@@ -98,9 +98,11 @@ image. ARM64 uses a complete self-contained managed publish with pinned Alpine
 runtime dependencies because NativeAOT compilation is currently not reliable for
 the ARM64 Alpine target. Both variants run as non-root user 1654.
 
-The image build runs `tfplan2md --help` in the target runtime stage so an image that
-cannot start fails during the build. Release validation also exercises both
-platforms, including ARM64 through QEMU when emulation is required.
+The Dockerfile runs `tfplan2md --help` in each target runtime stage so an image that
+cannot start fails during the build. PR Validation separately loads the ARM64 image
+(using QEMU when needed) and exercises help, stdin-to-mounted-output, and normalized
+Markdown parity against AMD64. Release Buildx runs the target-image startup guard
+as part of its build; that guard is distinct from the PR functional checks.
 
 **Recommended for:**
 - Containerized environments

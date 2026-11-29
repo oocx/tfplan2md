@@ -55,13 +55,22 @@ Each work item carries a `work-protocol.md` (audit log, every role appends) and 
 
 ## Roles
 
-Work is done by **roles** — definitions in `.agents/roles/*.md`. A role is loaded
-either as a subagent (preferred: isolated context) or adopted in-session.
-Read the role file before acting as one; do not improvise a role's boundaries.
+Work is done by **roles** — definitions in `.agents/roles/*.md`. Always spawn each
+workflow stage as an isolated subagent (or `scripts/codex-review.sh` for
+`code-reviewer`); never adopt implementation, review, UAT, or release roles
+in-session. Each role reads its role file and obeys its boundaries.
+
+For feature, bug-fix, or website requests, the main/planning agent acts **strictly as
+the workflow driver**: do not investigate `src/` or write a code-level implementation
+plan in-session. Even in Plan Mode, your plan is only to drive
+`scripts/workflow-next.sh` and spawn the reported role subagent.
 
 Sequencing is not in the role files. It is in `state.json`, driven by
 `scripts/workflow-next.sh`. To start or continue a work item, use the
-`run-workflow` skill.
+`run-workflow` skill. If `scripts/workflow-next.sh` or `scripts/wp-append.sh` fails
+(for example, because a required tool such as `jq` is missing), **stop and report
+blocked** — never hand-edit `state.json` or `work-protocol.md` to work around broken
+workflow tooling.
 
 Workflow improvements are a separate Maintainer-triggered activity; do not start
 Workflow Engineer during normal feature, bug-fix, or website work.

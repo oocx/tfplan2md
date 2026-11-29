@@ -38,8 +38,13 @@ Exit codes: `0` a stage is ready, `2` blocked at a gate.
 
 ## Running a stage
 
-Spawn the role as a **subagent** with the model `workflow-next.sh` reports — that
-isolation is why this workflow is affordable. Give it:
+The driver must **not** investigate `src/` or author a code-level implementation plan
+in-session (including when running in Plan Mode); its plan is only to run
+`scripts/workflow-next.sh` and spawn the reported role subagent.
+
+Always spawn the role as an isolated **subagent** with the model `workflow-next.sh`
+reports — never adopt implementation, review, UAT, or release roles in-session. That
+isolation is why this workflow is affordable and keeps role boundaries intact. Give it:
 
 > Act as the `<Role>` role. Read `.agents/roles/<stage>.md` and the `agent-runtime`
 > skill, then do your stage for the work item in `<work-item-dir>`.
@@ -60,7 +65,7 @@ Its exit code decides what happens next, and it advances the stage itself:
 |------|---------|-------------|
 | 0 | APPROVED | Continue the loop |
 | 1 | REWORK | Continue the loop — it has already routed back to the Developer |
-| 2 | codex unavailable or failed twice | Spawn the `Code Reviewer` subagent instead, and pass `--problems "reviewer: claude-fallback"` on its work-protocol entry so the retrospective can see the review was single-family |
+| 2 | codex unavailable or failed twice | Spawn an isolated `Code Reviewer` subagent instead (which reads `.agents/roles/code-reviewer.md` and writes `code-review.md`), and pass `--problems "reviewer: claude-fallback"` on its work-protocol entry so the retrospective can see the review was single-family |
 
 Exit 2 is **not** a rework signal. Treating it as one sends the Developer back for a
 review that never happened.
@@ -141,9 +146,16 @@ Non-zero means a required role never logged its work, and the release does not p
 
 ## What not to do
 
+- Do not investigate `src/` or write a code-level implementation plan in the driver
+  session (including in Plan Mode). Only plan and execute the workflow loop.
 - Do not do a role's work yourself. If the Developer's stage is next, spawn the
   Developer — writing the code yourself defeats the isolation the workflow is built on.
 - Do not skip a stage because it seems unnecessary. The work-protocol gate will refuse
   the release, and you will have lost the intervening work.
+- Do not hand-edit `state.json` or `work-protocol.md` when `scripts/workflow-next.sh`
+  or `scripts/wp-append.sh` fails — stop and report blocked instead.
+- Do not self-review or log a `Code Reviewer` entry without running
+  `scripts/codex-review.sh` or an isolated `Code Reviewer` subagent that writes
+  `code-review.md`.
 - Do not block on a question away from a gate. Record it with an assumption
   (`wp-append.sh --question ... --assumed ...`) and continue.

@@ -14,12 +14,11 @@ This is also the only file that needs to change to support a second harness.
 
 ## Running as a role
 
-Prefer **spawning the role as a subagent** over adopting it in-session. The isolated
-context is the main reason this workflow is affordable: a stage's file reads, test
-output and search results never enter the parent thread.
-
-Adopt a role in-session only when you need its output in your working context to
-continue immediately.
+Always **spawn each workflow stage as an isolated subagent** (or run
+`scripts/codex-review.sh` for `code-reviewer`). Never adopt implementation, review,
+UAT, or release roles in-session. The isolated context is the main reason this workflow
+is affordable and keeps role boundaries clean: a stage's file reads, test output and
+search results never enter the parent thread.
 
 Read the role file before acting as one. Do not improvise a role's boundaries — they
 exist to keep artifact ownership clean, and the work-protocol gate checks that the
@@ -131,6 +130,10 @@ back instead.
 directly — a role that could write a gate field could clear a rejection the Maintainer
 had already made. The one field a role sets is `arch_contested`, and only the Architect
 sets it.
+
+If `scripts/wp-append.sh` or `scripts/workflow-next.sh` cannot run (for example,
+because a required dependency such as `jq` is missing), **stop and report blocked** —
+never hand-edit `state.json` or `work-protocol.md`.
 
 ## Reporting
 

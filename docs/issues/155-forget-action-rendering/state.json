@@ -1,12 +1,12 @@
 {
   "type": "fix",
   "slug": "155-forget-action-rendering",
-  "stage": "developer",
+  "stage": "uat-tester",
   "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
-    "uat": "n/a"
+    "uat": "required"
   },
   "attempts": {
     "developer": 1

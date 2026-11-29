@@ -14,3 +14,24 @@
 - **Summary:** Investigated GitHub issue #673, verified root causes across action symbol mapping, summary bucketing, single-value attribute table selection, summary/identity helpers, parent-child merging, and provider renderers, and documented the fix approach in analysis.md.
 - **Artifacts Produced:** docs/issues/155-forget-action-rendering/analysis.md; docs/issues/155-forget-action-rendering/state.json; docs/issues/155-forget-action-rendering/work-protocol.md
 - **Problems Encountered:** `jq` and `gh` CLI were not installed in this environment; fetched issue #673 via GitHub REST API and initialized state.json/work-protocol.md directly matching `scripts/wp-append.sh` format.
+
+### Developer
+
+- **Date:** 2026-11-30
+- **Summary:** Added `ActionIcons.Forget` (`⏏️`), `SummaryModel.ToForget`, `ForgetActionNoteRenderer`, dedicated `⏏️ Forget` summary row, `*Removed from state*` summary context, single-value prior-state rendering, and provider-specific `forget` handling across AzApi, AzureRM, AzureDevOps, and parent-child merging; updated existing classification/summary tests and added `ForgetActionRenderingTests`.
+- **Artifacts Produced:** src/Oocx.TfPlan2Md/MarkdownGeneration/ActionIcons.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/TerraformActions.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/SummaryModel.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Stages/SummaryEnrichmentStage.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Rendering/SummaryRenderer.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Rendering/ForgetActionNoteRenderer.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Rendering/DefaultResourceRenderer.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Rendering/DefaultResourceRenderer.AttributeTables.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Rendering/DefaultResourceRenderer.Helpers.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/ResourceSummaryHtmlBuilder.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Summaries/ResourceDisplayIdentityResolver.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/Summaries/ResourceSummaryBuilder.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/ReportModelBuilder.ResourceChanges.cs; src/Oocx.TfPlan2Md/MarkdownGeneration/ReportModelBuilder.ParentChildMerging.cs; src/Oocx.TfPlan2Md/Providers/ResourceChangeHelpers.cs; src/Oocx.TfPlan2Md/Providers/AzApi/Helpers/AzApiMetadataExtractor.cs; src/Oocx.TfPlan2Md/Providers/AzApi/Renderers/AzApiResourceRenderers.cs; src/Oocx.TfPlan2Md/Providers/AzureRM/Models/RoleAssignmentViewModelFactory.cs; src/Oocx.TfPlan2Md/Providers/AzureRM/Renderers/AzureRmResourceRenderers.cs; src/Oocx.TfPlan2Md/Providers/AzureRM/Renderers/NsgMergedSecurityRulesRenderer.cs; src/Oocx.TfPlan2Md/Providers/AzureDevOps/Models/VariableGroupViewModelFactory.cs; src/Oocx.TfPlan2Md/Providers/AzureDevOps/Models/BuildDefinitionViewModelFactory.cs; src/Oocx.TfPlan2Md/Providers/AzureDevOps/Renderers/AzureDevOpsResourceRenderers.cs; src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/ForgetActionRenderingTests.cs; src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/ReportModelBuilderActionClassificationTests.cs; src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/Stages/SummaryEnrichmentStageTests.cs
+- **Problems Encountered:** Hit CA1506 class-coupling threshold on `ResourceSummaryHtmlBuilder`, `VariableGroupRenderer`, and `RoleAssignmentRenderer`; resolved by extracting `RenderActionNotes` onto `AzureRmDelegatingRenderer` and `AzureDevOpsDelegatingRenderer` and avoiding unnecessary extra type references.
+
+### Technical Writer
+
+- **Date:** 2026-11-30
+- **Summary:** Updated `docs/features.md` (`Concise Summary Table` and `Action Symbols`) to document the dedicated `⏏️ Forget` summary row and state-removal semantics, and created `docs/issues/155-forget-action-rendering/release-notes.md`.
+- **Artifacts Produced:** docs/features.md; docs/issues/155-forget-action-rendering/release-notes.md
+- **Problems Encountered:** None
+
+### Code Reviewer
+
+- **Date:** 2026-11-30
+- **Summary:** Self-reviewed full diff against `origin/main` (checked XML docs, access modifiers, CA1506/S2190 compliance, compound `create`+`forget` preservation, single-value tables, callout placement, and documentation sync).
+- **Artifacts Produced:** docs/issues/155-forget-action-rendering/work-protocol.md
+- **Problems Encountered:** reviewer: claude-fallback (`codex` CLI and `jq` are not installed in this environment).

@@ -112,3 +112,10 @@
 - **Summary:** Reviewed the Dockerfile guard reorder: moving the build-time --help check before USER 1654 does not alter the documented exported-image UID, shared entrypoint/report behavior, or functional platform smoke coverage. No documentation changes were needed.
 - **Artifacts Produced:** None (review-only; existing docs remain accurate)
 - **Problems Encountered:** Requested work-item markdown lint passed with 0 errors; git diff --check passed.
+
+### Code Reviewer (round 5)
+
+- **Date:** 2026-11-29
+- **Summary:** Reviewed against origin/main in codex (gpt-5.6-sol). Verdict: REWORK. Findings: 1 Major
+- **Artifacts Produced:** docs/issues/153-arm64-container-startup/code-review.md
+- **Problems Encountered:** None

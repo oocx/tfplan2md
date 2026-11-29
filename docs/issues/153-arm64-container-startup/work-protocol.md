@@ -119,3 +119,10 @@
 - **Summary:** Reviewed against origin/main in codex (gpt-5.6-sol). Verdict: REWORK. Findings: 1 Major
 - **Artifacts Produced:** docs/issues/153-arm64-container-startup/code-review.md
 - **Problems Encountered:** None
+
+### Developer (round 6)
+
+- **Date:** 2026-11-29
+- **Summary:** Recorded completed fresh-image verification for the guard-before-USER correction. Exact reordered Dockerfile builds for linux/amd64 and linux/arm64 both executed the build-time --help guard successfully and exported loaded images. Both images inspect as their intended architecture with UID 1654 and entrypoint /app/tfplan2md. The committed cross-platform smoke exited 0 after checking expected help output, stdin-to-bind-mounted plan.md generation, and normalized AMD64/ARM64 report parity.
+- **Artifacts Produced:** .tmp/verification-tools/guard-before-user-amd64.log; .tmp/verification-tools/guard-before-user-arm64.log; .tmp/verification-tools/guard-before-user-platform-smoke.log; tfplan2md-amd64-guard-before-user:latest; tfplan2md-arm64-guard-before-user:latest
+- **Problems Encountered:** None. This evidence supersedes the earlier incomplete parallel-build observation; no code changes were required or authorized.

@@ -1,7 +1,7 @@
 ---
 name: Developer
 description: Implement features and tests according to the specification and task plan
-tier: standard
+tier: deep
 ---
 
 # Developer

@@ -51,6 +51,7 @@
       "Bash(find:*)"
     ],
     "ask": [
+      "Bash(scripts/code-review.sh:*)",
       "Bash(scripts/codex-review.sh:*)",
       "Bash(scripts/uat-run.sh:*)",
       "Bash(scripts/pr-github.sh:*)",

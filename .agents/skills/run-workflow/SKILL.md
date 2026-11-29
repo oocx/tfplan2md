@@ -12,9 +12,9 @@ gate rules, and the `agent-runtime` skill for how roles operate.
 ## The loop
 
 ```bash
-scripts/workflow-next.sh          # what runs next, and with which model
+scripts/workflow-next.sh --harness <claude|gemini>   # what runs next, and with which model
 # ... run that stage; the role appends its own work-protocol entry ...
-scripts/workflow-next.sh          # repeat
+scripts/workflow-next.sh --harness <claude|gemini>   # repeat
 ```
 
 **You do not call `wp-append.sh --role`.** The role that ran the stage appends its own
@@ -53,10 +53,12 @@ Do not paste the role file into the prompt; the subagent reads it. Do not add yo
 instructions about how to do the role's job — if they were needed, they belong in the
 role file.
 
-**One exception:** the `code-reviewer` stage runs in Codex, not as a subagent:
+**One exception:** the `code-reviewer` stage runs in the paired cross-family CLI via
+`scripts/code-review.sh`, not as a subagent:
 
 ```bash
-scripts/codex-review.sh <work-item-dir>
+scripts/code-review.sh --reviewer claude <work-item-dir>   # when Gemini orchestrates/implements
+scripts/code-review.sh --reviewer gemini <work-item-dir>   # when Claude orchestrates/implements
 ```
 
 Its exit code decides what happens next, and it advances the stage itself:
@@ -65,7 +67,7 @@ Its exit code decides what happens next, and it advances the stage itself:
 |------|---------|-------------|
 | 0 | APPROVED | Continue the loop |
 | 1 | REWORK | Continue the loop — it has already routed back to the Developer |
-| 2 | codex unavailable or failed twice | Spawn an isolated `Code Reviewer` subagent instead (which reads `.agents/roles/code-reviewer.md` and writes `code-review.md`), and pass `--problems "reviewer: claude-fallback"` on its work-protocol entry so the retrospective can see the review was single-family |
+| 2 | reviewer CLI unavailable or failed twice | Spawn an isolated `Code Reviewer` subagent instead (which reads `.agents/roles/code-reviewer.md` and writes `code-review.md`), and pass `--problems "reviewer: same-family-fallback"` on its work-protocol entry so the retrospective can see the review was single-family |
 
 Exit 2 is **not** a rework signal. Treating it as one sends the Developer back for a
 review that never happened.
@@ -120,9 +122,9 @@ the Maintainer asks for workflow improvements.
 
 ## Rework
 
-**The code reviewer routes its own rework.** `codex-review.sh` calls `--rework` itself
-before exiting 1, so do not call it again — a second call counts the same rejection
-twice and can block the run after two failed reviews instead of three.
+**The code reviewer routes its own rework.** `code-review.sh` (and `codex-review.sh`) calls
+`--rework` itself before exiting 1, so do not call it again — a second call counts the
+same rejection twice and can block the run after two failed reviews instead of three.
 
 For a UAT failure, use the gate; for a build failure, call rework yourself:
 
@@ -155,7 +157,7 @@ Non-zero means a required role never logged its work, and the release does not p
 - Do not hand-edit `state.json` or `work-protocol.md` when `scripts/workflow-next.sh`
   or `scripts/wp-append.sh` fails — stop and report blocked instead.
 - Do not self-review or log a `Code Reviewer` entry without running
-  `scripts/codex-review.sh` or an isolated `Code Reviewer` subagent that writes
+  `scripts/code-review.sh` or an isolated `Code Reviewer` subagent that writes
   `code-review.md`.
 - Do not block on a question away from a gate. Record it with an assumption
   (`wp-append.sh --question ... --assumed ...`) and continue.

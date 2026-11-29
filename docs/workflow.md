@@ -31,7 +31,7 @@ flowchart LR
         F_QE --> F_TP["4. Task Planner"]
         F_TP --> F_DEV["5. Developer"]
         F_DEV --> F_TW["6. Technical Writer"]
-        F_TW --> F_CR["7. Code Reviewer<br/>runs in Codex"]
+        F_TW --> F_CR["7. Code Reviewer<br/>cross-family"]
         F_CR --> F_UAT["8. UAT Tester<br/>only when output changes"]
         F_UAT --> F_UAT_GATE{{"UAT approval"}}
         F_UAT_GATE --> F_RM["9. Release Manager"]
@@ -43,7 +43,7 @@ flowchart LR
         direction TB
         B_IA["1. Issue Analyst"] --> B_DEV["2. Developer"]
         B_DEV --> B_TW["3. Technical Writer"]
-        B_TW --> B_CR["4. Code Reviewer<br/>runs in Codex"]
+        B_TW --> B_CR["4. Code Reviewer<br/>cross-family"]
         B_CR --> B_UAT["5. UAT Tester<br/>only when output changes"]
         B_UAT --> B_GATE{{"UAT approval"}}
         B_GATE --> B_RM["6. Release Manager"]
@@ -233,12 +233,18 @@ number across types.
 On a parallel-work collision, the first PR to merge keeps the number; the later one
 renumbers its folder and updates affected intra-doc links before merge.
 
-## Code review runs in Codex
+## Code review runs in a different model family
 
-The Code Reviewer role executes through `scripts/codex-review.sh` in a different model
-family from the author, so the review tests the code rather than ratifying the reasoning
-that produced it. The review must end with `VERDICT: APPROVED` or `VERDICT: REWORK`; the
-driver parses that line and treats anything else as `REWORK`.
+The Code Reviewer role executes through `scripts/code-review.sh` in a different model
+family from the orchestrator/author, so the review tests the code rather than ratifying
+the reasoning that produced it:
 
-If `codex` is unavailable the wrapper retries once, then falls back to a Claude reviewer
-and records `reviewer: claude-fallback` in `work-protocol.md`.
+- When **Gemini** orchestrates and implements, **Claude Opus** reviews via the `claude` CLI (`--reviewer claude`).
+- When **Claude** orchestrates and implements, **Gemini Neon** reviews via the `gemini` / `agy` CLI (`--reviewer gemini`).
+
+The review must end with `VERDICT: APPROVED` or `VERDICT: REWORK`; the driver parses
+that line and treats anything else as `REWORK`.
+
+If the paired reviewer CLI is unavailable or fails twice, the wrapper exits `2` and the
+driver falls back to an isolated `Code Reviewer` subagent, recording
+`reviewer: same-family-fallback` in `work-protocol.md`.

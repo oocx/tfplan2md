@@ -56,7 +56,7 @@ Each work item carries a `work-protocol.md` (audit log, every role appends) and 
 ## Roles
 
 Work is done by **roles** — definitions in `.agents/roles/*.md`. Always spawn each
-workflow stage as an isolated subagent (or `scripts/codex-review.sh` for
+workflow stage as an isolated subagent (or `scripts/code-review.sh` for
 `code-reviewer`); never adopt implementation, review, UAT, or release roles
 in-session. Each role reads its role file and obeys its boundaries.
 
@@ -178,7 +178,8 @@ installs it. Required on dev machines, never in CI:
 |---|---|
 | `ast-grep` | Structural C# search — matched nodes instead of whole files |
 | `rtk` | Compresses command output before it reaches context |
-| `codex` | Runs the Code Reviewer role in a different model family |
+| `claude` / `agy` (or `gemini`) | Runs cross-family `Code Reviewer` via `scripts/code-review.sh` |
+| `codex` | Optional legacy Codex `Code Reviewer` via `scripts/codex-review.sh` |
 
 `sg` on Linux is util-linux's setgid binary, **not** ast-grep. Always invoke `ast-grep`
 by full name.

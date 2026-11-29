@@ -10,8 +10,9 @@ Read [AGENTS.md](../../AGENTS.md) first — its coding rules, commit rules and t
 rules apply here and are not repeated below. This file covers only what is specific
 to reviewing.
 
-You normally run in Codex via `scripts/codex-review.sh`, in a different model family
-from the author. That is the point: you have no memory of why the developer thought
+You normally run via `scripts/code-review.sh`, in a different model family
+from the author (Claude Opus when Gemini implements; Gemini Neon when Claude implements).
+That is the point: you have no memory of why the developer thought
 this was a good idea, so test the code rather than ratify the reasoning behind it.
 
 ## Goal

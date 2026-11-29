@@ -14,12 +14,11 @@ This is also the only file that needs to change to support a second harness.
 
 ## Running as a role
 
-Prefer **spawning the role as a subagent** over adopting it in-session. The isolated
-context is the main reason this workflow is affordable: a stage's file reads, test
-output and search results never enter the parent thread.
-
-Adopt a role in-session only when you need its output in your working context to
-continue immediately.
+Always **spawn each workflow stage as an isolated subagent** (or run
+`scripts/code-review.sh` for `code-reviewer`). Never adopt implementation, review,
+UAT, or release roles in-session. The isolated context is the main reason this workflow
+is affordable and keeps role boundaries clean: a stage's file reads, test output and
+search results never enter the parent thread.
 
 Read the role file before acting as one. Do not improvise a role's boundaries — they
 exist to keep artifact ownership clean, and the work-protocol gate checks that the
@@ -30,17 +29,24 @@ right roles ran.
 `.agents/tiers.json` is the single source of truth. Role files declare `tier:`, never
 a model name.
 
-| Tier | Claude | Codex |
-|------|--------|-------|
-| deep | opus | `gpt-5.6-sol` |
-| standard | sonnet | `gpt-5.6-terra` |
-| cheap | haiku | `gpt-5.6-luna` |
+| Tier | Claude | Gemini | Antigravity `invoke_subagent` | Codex |
+|------|--------|--------|-------------------------------|-------|
+| deep | `opus` (Opus 5.5+) | `gemini-4-neon` | `pro` | `gpt-5.6-sol` |
+| standard | `sonnet` (Sonnet 5.5+) | `gemini-4-hydrogen` | `flash` | `gpt-5.6-terra` |
+| cheap | `sonnet` (Sonnet 5.5+) | `gemini-4-hydrogen` | `flash` | `gpt-5.6-luna` |
+
+**Cross-family code review pairing:**
+
+| Orchestrator & implementer | Code Reviewer | Invoked via |
+|----------------------------|---------------|-------------|
+| `gemini` | `claude` (`opus`) | `scripts/code-review.sh --reviewer claude` (`claude` CLI) |
+| `claude` | `gemini` (`gemini-4-neon`) | `scripts/code-review.sh --reviewer gemini` (`gemini` / `agy` CLI) |
 
 Codex needs the full model slug. Bare `sol` / `terra` / `luna` are rejected by the API
 ("not supported when using Codex with a ChatGPT account").
 
-**Escalation:** on rework attempt 2 or later, run the role one tier deeper. Cheap
-models get first crack; expensive ones only see the cases that failed once.
+**Escalation:** on rework attempt 2 or later, run the role one tier deeper (`cheap` ->
+`standard` -> `deep`). Escalation stays pinned at `deep` for hard cases.
 
 Delegate to the **cheap** tier for work whose output you do not need verbatim:
 codebase search, "does this file exist", build and test runs where only pass/fail
@@ -131,6 +137,10 @@ back instead.
 directly — a role that could write a gate field could clear a rejection the Maintainer
 had already made. The one field a role sets is `arch_contested`, and only the Architect
 sets it.
+
+If `scripts/wp-append.sh` or `scripts/workflow-next.sh` cannot run (for example,
+because a required dependency such as `jq` is missing), **stop and report blocked** —
+never hand-edit `state.json` or `work-protocol.md`.
 
 ## Reporting
 

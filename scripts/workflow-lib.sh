@@ -151,11 +151,18 @@ effective_tier() {
     echo "$tier"
 }
 
-# Resolve the model for a stage. Args: <stage> <harness: claude|codex>
+# Resolve the model for a stage. Args: <stage> <harness: claude|gemini|codex|antigravity_subagent>
 resolve_model() {
     local tier
     tier="$(effective_tier "$1")"
     jq -r --arg t "$tier" --arg h "${2:-claude}" '.tiers[$t][$h]' "$TIERS_JSON"
+}
+
+# Resolve the cross-family reviewer harness for the active orchestrator.
+# Args: [orchestrator: claude|gemini|codex]
+resolve_reviewer_harness() {
+    local orchestrator="${1:-${WORKFLOW_HARNESS:-claude}}"
+    jq -r --arg o "$orchestrator" '.review_pairs[$o] // "gemini"' "$TIERS_JSON"
 }
 
 # Does the diff touch user-visible output? Exit 0 if UAT is warranted.

@@ -6,6 +6,7 @@
 # Usage:
 #   scripts/workflow-next.sh          what to run next
 #   scripts/workflow-next.sh --json   the same, as JSON
+#   scripts/workflow-next.sh --harness <claude|gemini>
 #   scripts/workflow-next.sh --work-item docs/features/NNN-slug
 #       resume a post-release stage after the source branch has been deleted
 set -euo pipefail
@@ -15,21 +16,31 @@ set -euo pipefail
 require_jq
 
 AS_JSON=0
+ORCHESTRATOR="${WORKFLOW_HARNESS:-claude}"
 WORK_ITEM_OVERRIDE="${WORK_ITEM_OVERRIDE:-}"
 while [ $# -gt 0 ]; do
     case "$1" in
         --json) AS_JSON=1; shift ;;
+        --harness)
+            [ $# -ge 2 ] || die "--harness needs claude or gemini"
+            ORCHESTRATOR="$2"
+            shift 2 ;;
         --work-item)
             [ $# -ge 2 ] || die "--work-item needs a path"
             WORK_ITEM_OVERRIDE="$2"
             shift 2 ;;
         -h|--help)
-            sed -n '2,12p' "$0"
+            sed -n '2,13p' "$0"
             exit 0 ;;
         *) die "unknown argument: $1" ;;
     esac
 done
 export WORK_ITEM_OVERRIDE
+
+case "$ORCHESTRATOR" in
+    claude|gemini) ;;
+    *) die "unknown harness '$ORCHESTRATOR' (expected claude or gemini)" ;;
+esac
 
 TYPE="$(workflow_type_from_branch)"
 DIR="$(work_item_dir)"
@@ -124,26 +135,33 @@ DECLARED_TIER="$(role_tier "$STAGE")"
 TIER="$(effective_tier "$STAGE")"
 ATTEMPTS="$(state_get ".attempts[\"$STAGE\"] // 0")"
 
+SUBAGENT_MODEL=""
 if [ "$STAGE" = "code-reviewer" ]; then
-    HARNESS="codex"
-    MODEL="$(resolve_model "$STAGE" codex)"
-    RUN="scripts/codex-review.sh $REL_DIR  (exit 0=approved, 1=rework, 2=fall back to a Claude reviewer)"
+    HARNESS="$(resolve_reviewer_harness "$ORCHESTRATOR")"
+    MODEL="$(resolve_model "$STAGE" "$HARNESS")"
+    RUN="scripts/code-review.sh --reviewer $HARNESS $REL_DIR  (exit 0=approved, 1=rework, 2=fall back to an isolated Code Reviewer subagent)"
 else
-    HARNESS="claude"
-    MODEL="$(resolve_model "$STAGE" claude)"
-    RUN="spawn subagent '$NAME' (model: $MODEL)"
+    HARNESS="$ORCHESTRATOR"
+    MODEL="$(resolve_model "$STAGE" "$HARNESS")"
+    if [ "$HARNESS" = "gemini" ]; then
+        SUBAGENT_MODEL="$(resolve_model "$STAGE" antigravity_subagent)"
+        RUN="spawn subagent '$NAME' (model: $MODEL; Antigravity invoke_subagent Model: $SUBAGENT_MODEL)"
+    else
+        RUN="spawn subagent '$NAME' (model: $MODEL)"
+    fi
 fi
 
 if [ "$AS_JSON" -eq 1 ]; then
     jq -n \
         --arg type "$TYPE" --arg dir "$REL_DIR" --arg stage "$STAGE" \
         --arg name "$NAME" --arg tier "$TIER" --arg declared "$DECLARED_TIER" --arg model "$MODEL" \
-        --arg harness "$HARNESS" --arg run "$RUN" \
+        --arg harness "$HARNESS" --arg run "$RUN" --arg subagent_model "$SUBAGENT_MODEL" \
         --argjson attempts "$ATTEMPTS" \
         --arg role_file ".agents/roles/$STAGE.md" \
         '{type:$type, work_item:$dir, stage:$stage, role:$name, tier:$tier, declared_tier:$declared,
           model:$model, harness:$harness, attempts:$attempts,
-          role_file:$role_file, run:$run}'
+          role_file:$role_file, run:$run}
+         + (if $subagent_model != "" then {subagent_model:$subagent_model} else {} end)'
     exit 0
 fi
 

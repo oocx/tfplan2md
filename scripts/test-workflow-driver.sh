@@ -10,6 +10,13 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+for _tool_dir in "/opt/homebrew/bin" "/home/linuxbrew/.linuxbrew/bin" "$HOME/.local/bin" "$HOME/.cargo/bin"; do
+    if [ -d "$_tool_dir" ] && [[ ":$PATH:" != *":$_tool_dir:"* ]]; then
+        PATH="$_tool_dir:$PATH"
+    fi
+done
+unset _tool_dir
+export PATH
 SANDBOX="$(mktemp -d)"
 trap 'rm -rf "$SANDBOX"' EXIT
 
@@ -161,20 +168,32 @@ R4="$(new_repo feature 903-nouat uat-tester "docs/notes.md")"
 assert_eq "skipping UAT preserves the release stage" "release-manager" "$(stage_of "$R4")"
 assert_eq "the skip is recorded" "not-required" "$(gate_of "$R4" uat)"
 
-# --- model escalation -------------------------------------------------------
-R5="$(new_repo feature 904-esc developer)"
-assert_eq "developer starts at its declared tier" "sonnet" \
+# --- model tiers and escalation ---------------------------------------------
+R5="$(new_repo feature 904-esc quality-engineer)"
+assert_eq "developer starts at deep tier (claude)" "opus" \
+    "$( (cd "$R5" && jq '.stage = "developer"' docs/features/904-esc/state.json > t && mv t docs/features/904-esc/state.json && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "developer starts at deep tier (gemini)" "gemini-4-neon" \
+    "$( (cd "$R5" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
+assert_eq "quality-engineer starts at standard tier (claude)" "sonnet" \
+    "$( (cd "$R5" && jq '.stage = "quality-engineer"' docs/features/904-esc/state.json > t && mv t docs/features/904-esc/state.json && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "quality-engineer starts at standard tier (gemini)" "gemini-4-hydrogen" \
+    "$( (cd "$R5" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
+(cd "$R5" && scripts/wp-append.sh --rework quality-engineer --reason r) >/dev/null 2>&1
+assert_eq "quality-engineer escalates one tier after rework (claude)" "opus" \
     "$( (cd "$R5" && scripts/workflow-next.sh --json) | jq -r '.model')"
-(cd "$R5" && scripts/wp-append.sh --rework code-reviewer --reason r) >/dev/null 2>&1
-assert_eq "developer escalates one tier after rework" "opus" \
-    "$( (cd "$R5" && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "quality-engineer escalates one tier after rework (gemini)" "gemini-4-neon" \
+    "$( (cd "$R5" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
 
-# --- the reviewer runs in codex --------------------------------------------
+# --- the reviewer runs in the paired cross-family model --------------------
 R6="$(new_repo feature 905-review code-reviewer)"
-assert_eq "the code-reviewer stage targets codex" "codex" \
-    "$( (cd "$R6" && scripts/workflow-next.sh --json) | jq -r '.harness')"
-assert_eq "the reviewer uses the deep codex model" "gpt-5.6-sol" \
-    "$( (cd "$R6" && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "claude orchestrator pairs code-reviewer with gemini" "gemini" \
+    "$( (cd "$R6" && scripts/workflow-next.sh --harness claude --json) | jq -r '.harness')"
+assert_eq "claude orchestrator uses gemini neon reviewer" "gemini-4-neon" \
+    "$( (cd "$R6" && scripts/workflow-next.sh --harness claude --json) | jq -r '.model')"
+assert_eq "gemini orchestrator pairs code-reviewer with claude" "claude" \
+    "$( (cd "$R6" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.harness')"
+assert_eq "gemini orchestrator uses claude opus reviewer" "opus" \
+    "$( (cd "$R6" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
 
 # --- other workflow types ---------------------------------------------------
 R7="$(new_repo workflow 906-wf workflow-engineer)"

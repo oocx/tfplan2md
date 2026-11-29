@@ -70,3 +70,10 @@
 - **Summary:** Documented the CI SDK-selection guarantee in docs/testing-strategy.md: PR Validation and non-musl release jobs restore and verify the .NET 10 SDK declared by src/global.json before build/test work, isolating hosted-runner SDK updates from analyzer and build behavior. No development/spec changes were needed because local prerequisites already state .NET 10.
 - **Artifacts Produced:** docs/testing-strategy.md
 - **Problems Encountered:** Requested work-item markdown lint passed with 0 errors; git diff --check passed.
+
+### Code Reviewer (round 3)
+
+- **Date:** 2026-11-29
+- **Summary:** Reviewed against origin/main in codex (gpt-5.6-sol). Verdict: REWORK. Findings: 1 Major
+- **Artifacts Produced:** docs/issues/153-arm64-container-startup/code-review.md
+- **Problems Encountered:** None

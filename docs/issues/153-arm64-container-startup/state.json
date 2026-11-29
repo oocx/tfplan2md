@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "153-arm64-container-startup",
-  "stage": "code-reviewer",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "n/a",
@@ -9,7 +9,7 @@
     "uat": "not-required"
   },
   "attempts": {
-    "developer": 2
+    "developer": 3
   },
   "open_questions": []
 }

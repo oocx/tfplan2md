@@ -85,7 +85,7 @@ The debug information section (enabled with `--debug` flag) is displayed in a co
 
 ### Concise Summary Table
 
-The Summary table only includes rows for actions and refactoring operations whose count is greater than zero, and adds dedicated rows for `📥 Import` and `🔀 Move` operations when present. When no row would have any content, the table is replaced by a simple "No changes" message instead of being shown empty.
+The Summary table only includes rows for actions and refactoring operations whose count is greater than zero, and adds dedicated rows for `⏏️ Forget` (resources removed from Terraform state via `removed` blocks with `destroy = false`, separate from `❌ Destroy`), `📥 Import`, and `🔀 Move` operations when present. When no row would have any content, the table is replaced by a simple "No changes" message instead of being shown empty.
 
 **Example (plan with adds, imports, and moves only):**
 ```markdown
@@ -749,7 +749,7 @@ Resources are displayed with emoji symbols indicating the action. These symbols 
 - `🔄` - update (modify existing resource)
 - `❌` - delete (remove resource)
 - `♻️` - replace (delete and recreate resource)
-- `❌` - forget (remove resource from Terraform state without destroying infrastructure, Terraform 1.7+; counted in the Destroy total)
+- `⏏️` - forget (remove resource from Terraform state without destroying infrastructure, Terraform 1.7+; shown in its own Forget summary row, not counted in Destroy)
 - `⚠️` - unknown (unrecognized action combination; reported as a warning in debug output)
 
 ### Resource Summaries

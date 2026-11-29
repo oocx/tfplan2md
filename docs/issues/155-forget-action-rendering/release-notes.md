@@ -1,0 +1,3 @@
+## Fix `removed` block with `destroy = false` (`forget` action) rendering
+
+Resources removed from Terraform state via `removed { lifecycle { destroy = false } }` (`"actions": ["forget"]`) are no longer rendered as `❌ Destroy` or counted in the Destroy total. They now appear with their own `⏏️ Forget` summary row and count, a `*Removed from state*` summary badge, an explanatory callout (`This resource will no longer be managed by Terraform, but will not be destroyed.`), and a single-value table of prior attributes without misleading `-` targets across both default and provider-specific renderers.

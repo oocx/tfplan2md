@@ -178,6 +178,28 @@ jobs:
           chmod +x scripts/prepare-test-image.sh
           scripts/prepare-test-image.sh
 
+      - name: Set up QEMU for ARM64 container smoke
+        if: steps.filter.outputs.changed == 'true'
+        uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a # v4.0.0
+
+      - name: Set up Docker Buildx for ARM64 container smoke
+        if: steps.filter.outputs.changed == 'true'
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Build ARM64 container smoke image
+        if: steps.filter.outputs.changed == 'true'
+        run: |
+          docker buildx build \
+            --file src/Dockerfile \
+            --platform linux/arm64 \
+            --load \
+            --tag tfplan2md-arm64-smoke:latest \
+            .
+
+      - name: Smoke test AMD64 and ARM64 containers
+        if: steps.filter.outputs.changed == 'true'
+        run: scripts/smoke-container-platforms.sh tfplan2md-test:latest tfplan2md-arm64-smoke:latest
+
       - name: Test
         id: test
         if: steps.filter.outputs.changed == 'true'

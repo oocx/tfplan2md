@@ -63,9 +63,10 @@ LABEL org.opencontainers.image.source="https://github.com/oocx/tfplan2md" \
       org.opencontainers.image.licenses="MIT"
 
 WORKDIR /app
-USER 1654
 
 # Fail the image build when the target-platform container cannot start.
 RUN ["/app/tfplan2md", "--help"]
+
+USER 1654
 
 ENTRYPOINT ["/app/tfplan2md"]

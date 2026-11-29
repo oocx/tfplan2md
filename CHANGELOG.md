@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.48.1"></a>
+## [1.48.1](https://github.com/oocx/tfplan2md/compare/v1.48.0...v1.48.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* package ARM64 container runtime ([d0d241a](https://github.com/oocx/tfplan2md/commit/d0d241ac854243c64e5e1a7681c01733dbaf2a76))
+* run container guard before user switch ([97c906d](https://github.com/oocx/tfplan2md/commit/97c906d38f174d8539fa73ada20535adf0cc26f8))
+
+### 📚 Documentation
+
+* add ARM64 container release notes ([3184e40](https://github.com/oocx/tfplan2md/commit/3184e40d5059b91773293d82ebe16dd7c63470bf))
+* add retrospective for compact collection diffs ([33ab0ed](https://github.com/oocx/tfplan2md/commit/33ab0ed93de3153d34712d863f19c96c04519e15))
+* analyze ARM64 container startup failure ([b5f2c09](https://github.com/oocx/tfplan2md/commit/b5f2c0950147adb5bda8b0ec62dc91c7da15baa2))
+* correct arm64 container validation notes ([4f5f55f](https://github.com/oocx/tfplan2md/commit/4f5f55f4906da24646539d123328978ca40ac903))
+* document multi-architecture container packaging ([78085f2](https://github.com/oocx/tfplan2md/commit/78085f20007ce006d38c65ecc974600b19a04e7f))
+* document pinned CI SDK selection ([ecda07f](https://github.com/oocx/tfplan2md/commit/ecda07fbecb13e6fe53649ca2d54069f6d2c945e))
+* include coverage workflow sdk pin ([d519e27](https://github.com/oocx/tfplan2md/commit/d519e27eedfa4dacb4b6f0b86fc982b0fd2431c0))
+* prepare skill frontmatter PR ([ddfbd92](https://github.com/oocx/tfplan2md/commit/ddfbd92cbff970badb9cfcf7c962023de94e8dc1))
+* record approved ARM64 container review ([3148985](https://github.com/oocx/tfplan2md/commit/3148985a421c37a5eb2bce620d3d7cef64826568))
+* record approved Docker startup check rework ([058f2c0](https://github.com/oocx/tfplan2md/commit/058f2c0ac551789de4e0fbbcdd2f03f761ea6cb5))
+* record approved hosted SDK review ([69e77ac](https://github.com/oocx/tfplan2md/commit/69e77acc56cad19da478c0cff74eb09126ca60f7))
+* record approved startup review and runner follow-up ([7a8b3d6](https://github.com/oocx/tfplan2md/commit/7a8b3d67e04811bd0b94490a5314c8e27e8d25c2))
+* record ARM64 container review findings ([f008384](https://github.com/oocx/tfplan2md/commit/f008384a4608795e49cb652a2fc5a53ec8bf3a03))
+* record coverage workflow review and approved rework ([b10e4d4](https://github.com/oocx/tfplan2md/commit/b10e4d43d19cc922d5ecf14e980e460a68d69ac0))
+* record docker guard review ([74578c0](https://github.com/oocx/tfplan2md/commit/74578c096e0ec512a4013a786ee4263ca0488306))
+* record final container guard evidence ([4f2e98a](https://github.com/oocx/tfplan2md/commit/4f2e98a112c8a317b66935596e76b1879b165d7e))
+* record final guard evidence review ([153b098](https://github.com/oocx/tfplan2md/commit/153b098a93ba245beaa2851c2ea4891cc9c48c97))
+* record hosted build validation failure ([5ce1687](https://github.com/oocx/tfplan2md/commit/5ce1687c60d0e16440412d2712205e9fbb3bdb10))
+* record hosted scratch startup check failure ([ea66a90](https://github.com/oocx/tfplan2md/commit/ea66a90735bb604f5d23a2c52f8febc3c2d06d0a))
+* record macos runner review ([b368e41](https://github.com/oocx/tfplan2md/commit/b368e411ab1049350fe83a6906366b747b5100a9))
+* record startup check review timing ([7d67ecf](https://github.com/oocx/tfplan2md/commit/7d67ecff9c60684a850858a9dcd7886b728a4124))
+
 <a name="1.48.0"></a>
 ## [1.48.0](https://github.com/oocx/tfplan2md/compare/v1.47.0...v1.48.0) (2026-10-18)
 

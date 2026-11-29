@@ -1,0 +1,15 @@
+{
+  "type": "fix",
+  "slug": "155-forget-action-rendering",
+  "stage": "developer",
+  "status": "running",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {
+    "developer": 1
+  },
+  "open_questions": []
+}

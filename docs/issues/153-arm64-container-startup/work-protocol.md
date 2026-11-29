@@ -84,3 +84,10 @@
 - **Summary:** Applied the proven hosted-SDK isolation mechanism to Coverage Data: setup-dotnet now installs into the runner-temp isolated directory and an immediate assertion requires a .NET 10 SDK before root-level restore, build, test, and CoverageEnforcer commands. This closes the equivalent SDK 11 selection path identified by review without changing application code.
 - **Artifacts Produced:** .github/workflows/coverage-data.yml; .tmp/verification-tools/hosted-sdk-repro-build.log; .tmp/verification-tools/hosted-sdk-repro-build-net10.log
 - **Problems Encountered:** Hosted CI verification remains pending until push. actionlint 1.7.7 passed for Coverage Data, PR Validation, and Release; git diff --check passed. Existing clean-room evidence reproduces CA1830/CA2026 under SDK 11.0.100 and builds the same revision under isolated SDK 10.0.404 with zero warnings/errors. Full tests were not repeated for this identical CI-only mechanism.
+
+### Technical Writer (round 4)
+
+- **Date:** 2026-11-29
+- **Summary:** Extended the CI SDK-selection documentation to include the post-merge Coverage Data workflow, which now also restores and verifies the .NET 10 SDK from src/global.json.
+- **Artifacts Produced:** docs/testing-strategy.md
+- **Problems Encountered:** Requested work-item markdown lint passed with 0 errors; git diff --check passed.

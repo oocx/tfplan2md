@@ -4,24 +4,27 @@
 
 ## Summary
 
-The ARM64 packaging fix satisfies the issue intent, preserves the AMD64 NativeAOT/scratch path, and adds durable cross-platform startup, report-generation, and parity coverage. The round-three Major finding is resolved: Coverage Data now uses the same isolated .NET 10 SDK selection and assertion as the other affected workflows. No release-blocking issues remain.
+The ARM64 packaging design and durable cross-platform smoke coverage match the issue intent. One Major verification gap remains: the latest Dockerfile reorder specifically fixes the AMD64 build-stage failure, but no successful AMD64 build of the exact reviewed revision was recorded, so release readiness cannot be established.
 
 ## Verification Results
 
-Read-only review; no tests were run. Developer evidence records 1687/1687 tests passing with zero skips, CoverageEnforcer passing at 89.24% line and 81.18% branch coverage, successful AMD64/ARM64 final-image smoke and report parity, and the original broken ARM64 image failing the same smoke with exit 127. Clean-room evidence shows the build failing under SDK 11.0.100 and succeeding under isolated SDK 10.0.404 with zero warnings or errors. Round-four evidence records actionlint 1.7.7 and git diff --check passing; full tests were not repeated for the workflow-only follow-up. Technical Writer evidence records markdownlint passing with zero errors. No CI result was required or reviewed.
+Read-only review; no tests were run. Earlier evidence records 1687/1687 tests passing with zero skips, CoverageEnforcer passing at 89.24% line and 81.18% branch coverage, successful AMD64/ARM64 report parity, and the broken ARM64 digest failing with exit 127. Round-five Dockerfile validation reported no warnings, and the referenced ARM64 log reaches the reordered startup guard and image export. However, the referenced AMD64 log ends during publish and never reaches the final RUN or image export; the work protocol confirms the fresh build did not complete. Existing inspected AMD64 images predate the reorder and cannot prove that exact HEAD builds successfully.
 
 ## Specification Compliance
 
-The analysis defines the expected behavior because this bug-fix workflow has no separate specification or test plan. ARM64 startup and complete managed packaging are implemented by src/Dockerfile:33-57 and guarded at line 69; scripts/smoke-container-platforms.sh:22-44 proves help, report generation, and AMD64/ARM64 parity, supported by recorded red/green evidence. AMD64 NativeAOT/scratch preservation is implemented at src/Dockerfile:7-31 and 47-49 and exercised by the same smoke. Both advertised release platforms remain configured at .github/workflows/release.yml:726-738. The regression guard is integrated into PR Validation at .github/workflows/pr-validation.yml:189-209. The follow-up SDK-selection requirement is implemented for Coverage Data at .github/workflows/coverage-data.yml:28-38 and supported by actionlint plus the recorded SDK 11 failure/isolated SDK 10 success evidence. No acceptance criterion lacks implementation or proving evidence.
+The bug-fix analysis serves as the specification; this quick-fix workflow has no separate specification, test-plan, or tasks file. ARM64 complete managed packaging is implemented by src/Dockerfile:36–53 and tested by scripts/smoke-container-platforms.sh:22–44, with recorded green startup/report evidence and a red exit-127 reproduction. AMD64 NativeAOT/scratch preservation is implemented by src/Dockerfile:7–31 and 47–49 and covered by the same smoke. Both advertised platforms remain configured in .github/workflows/release.yml, while .github/workflows/pr-validation.yml:189–209 integrates the ARM64 Buildx/QEMU regression test. Equivalent help, report generation, and normalized output are asserted by scripts/smoke-container-platforms.sh:26–44. Exported non-root execution is configured by src/Dockerfile:70 and exercised by the earlier bind-mounted-output smoke. The round-five guard reorder has implementing code but lacks completed AMD64 verification for the exact reviewed revision; no criterion lacks implementation entirely.
 
 ## What I Tried To Break
 
-Checked complete ARM64 publish-directory packaging, ARM64 runtime compatibility, target-stage selection, AMD64 NativeAOT preservation, non-root startup, help output, stdin-to-bind-mounted output, normalized report parity, smoke-script cleanup and failure propagation, release multi-platform configuration, SDK PATH isolation in PR Validation, Release, and Coverage Data, explicit .NET 10 assertions, lock-file changes, documentation accuracy, commit types, required role entries, and absence of CHANGELOG or snapshot changes. The prior unisolated Coverage Data SDK path is now corrected at .github/workflows/coverage-data.yml:28-38.
+Checked complete ARM64 publish-directory packaging, Alpine runtime compatibility, dynamic target-stage selection, preservation of the AMD64 NativeAOT scratch path, build-time root versus exported non-root execution, help and stdin-to-mounted-report parity checks, smoke-script cleanup and failure propagation, release platform configuration, isolated .NET 10 selection across PR Validation, Release, and Coverage Data, lock-file changes, documentation accuracy, commit types, required role entries, and absence of CHANGELOG or snapshot changes. The unresolved case is a completed AMD64 build through the reordered final-stage startup guard.
 
 ## Issues Found
 
-None.
+### Majors
+
+- **Exact reviewed AMD64 Dockerfile has no completed build evidence** — `src/Dockerfile:68`
+  Lines 68–70 are the round-five fix for the observed AMD64 BuildKit failure caused by executing the startup guard after USER 1654. The work protocol records that the fresh builds were interrupted, and the referenced AMD64 log stops during dotnet publish without reaching the final RUN, USER metadata, or image export. Older AMD64 images demonstrate application behavior but do not prove that this Dockerfile revision builds. Complete a fresh linux/amd64 build through image export and run the external help/report smoke against that resulting image, then record the result.
 
 ## Decision
 
-`VERDICT: APPROVED`
+`VERDICT: REWORK`

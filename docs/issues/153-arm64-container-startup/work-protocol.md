@@ -91,3 +91,10 @@
 - **Summary:** Extended the CI SDK-selection documentation to include the post-merge Coverage Data workflow, which now also restores and verifies the .NET 10 SDK from src/global.json.
 - **Artifacts Produced:** docs/testing-strategy.md
 - **Problems Encountered:** Requested work-item markdown lint passed with 0 errors; git diff --check passed.
+
+### Code Reviewer (round 4)
+
+- **Date:** 2026-11-29
+- **Summary:** Reviewed against origin/main in codex (gpt-5.6-sol). Verdict: APPROVED. No findings.
+- **Artifacts Produced:** docs/issues/153-arm64-container-startup/code-review.md
+- **Problems Encountered:** None

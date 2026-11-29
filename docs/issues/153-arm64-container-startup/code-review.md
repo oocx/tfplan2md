@@ -4,27 +4,24 @@
 
 ## Summary
 
-The ARM64 packaging design and durable cross-platform smoke coverage match the issue intent. One Major verification gap remains: the latest Dockerfile reorder specifically fixes the AMD64 build-stage failure, but no successful AMD64 build of the exact reviewed revision was recorded, so release readiness cannot be established.
+The change correctly replaces the broken ARM64 apphost-only scratch image with a complete self-contained managed publish on pinned Alpine runtime-deps, while preserving AMD64 NativeAOT/scratch packaging. The durable ARM64 regression smoke exercises final images and verifies startup, report generation, and cross-platform output parity. The prior AMD64 verification gap is closed by fresh exact-revision builds and smoke results.
 
 ## Verification Results
 
-Read-only review; no tests were run. Earlier evidence records 1687/1687 tests passing with zero skips, CoverageEnforcer passing at 89.24% line and 81.18% branch coverage, successful AMD64/ARM64 report parity, and the broken ARM64 digest failing with exit 127. Round-five Dockerfile validation reported no warnings, and the referenced ARM64 log reaches the reordered startup guard and image export. However, the referenced AMD64 log ends during publish and never reaches the final RUN or image export; the work protocol confirms the fresh build did not complete. Existing inspected AMD64 images predate the reorder and cannot prove that exact HEAD builds successfully.
+Read-only review; no tests were run. Developer evidence records a clean Release build, formatting with 0 changed files, 1687/1687 tests passing with zero skips, and CoverageEnforcer passing at 89.24% line and 81.18% branch coverage. Exact reviewed Dockerfile builds completed for linux/amd64 and linux/arm64, both executed the build-time --help guard and exported images; the committed cross-platform smoke then passed help, stdin-to-bind-mounted-report generation, and normalized parity. The original broken ARM64 digest failed the same smoke with exit 127. actionlint passed the three changed workflows, work-item markdown lint reported 0 errors, and git diff --check passed. No CI result exists or was reviewed.
 
 ## Specification Compliance
 
-The bug-fix analysis serves as the specification; this quick-fix workflow has no separate specification, test-plan, or tasks file. ARM64 complete managed packaging is implemented by src/Dockerfile:36–53 and tested by scripts/smoke-container-platforms.sh:22–44, with recorded green startup/report evidence and a red exit-127 reproduction. AMD64 NativeAOT/scratch preservation is implemented by src/Dockerfile:7–31 and 47–49 and covered by the same smoke. Both advertised platforms remain configured in .github/workflows/release.yml, while .github/workflows/pr-validation.yml:189–209 integrates the ARM64 Buildx/QEMU regression test. Equivalent help, report generation, and normalized output are asserted by scripts/smoke-container-platforms.sh:26–44. Exported non-root execution is configured by src/Dockerfile:70 and exercised by the earlier bind-mounted-output smoke. The round-five guard reorder has implementing code but lacks completed AMD64 verification for the exact reviewed revision; no criterion lacks implementation entirely.
+This bug-fix workflow uses analysis.md as its specification and does not require separate test-plan.md or tasks.md files. ARM64 complete packaging is implemented by src/Dockerfile:36-53 and proved by scripts/smoke-container-platforms.sh:22-44, integrated at .github/workflows/pr-validation.yml:189-209, with recorded green final-image evidence and a red exit-127 reproduction. AMD64 NativeAOT/scratch preservation is implemented by src/Dockerfile:7-31 and 47-49 and proved by the same exact-revision build and smoke. Equivalent help, stdin-to-file behavior, and normalized report output are asserted at scripts/smoke-container-platforms.sh:26-44. Both advertised release platforms and their target-stage startup guards are implemented by src/Dockerfile:55-72 and .github/workflows/release.yml:710-738. Non-root exported execution is configured at src/Dockerfile:70 and exercised through bind-mounted output by the smoke. Every acceptance criterion has implementing code and recorded proving evidence; none lacks implementation or coverage.
 
 ## What I Tried To Break
 
-Checked complete ARM64 publish-directory packaging, Alpine runtime compatibility, dynamic target-stage selection, preservation of the AMD64 NativeAOT scratch path, build-time root versus exported non-root execution, help and stdin-to-mounted-report parity checks, smoke-script cleanup and failure propagation, release platform configuration, isolated .NET 10 selection across PR Validation, Release, and Coverage Data, lock-file changes, documentation accuracy, commit types, required role entries, and absence of CHANGELOG or snapshot changes. The unresolved case is a completed AMD64 build through the reordered final-stage startup guard.
+Checked incomplete ARM64 publish packaging, target-stage selection, BUILDPLATFORM cross-publishing, runtime dependency availability, preservation of AMD64 static NativeAOT/scratch packaging, build-time execution before the non-root USER switch, exported UID/entrypoint behavior, QEMU execution, help and bind-mounted output behavior, report parity, smoke cleanup and failure propagation, .NET 10 SDK isolation in all affected workflows, lock-file consistency, documentation accuracy, commit types, required role entries, and absence of CHANGELOG or snapshot changes. No unresolved failure mode was found.
 
 ## Issues Found
 
-### Majors
-
-- **Exact reviewed AMD64 Dockerfile has no completed build evidence** — `src/Dockerfile:68`
-  Lines 68–70 are the round-five fix for the observed AMD64 BuildKit failure caused by executing the startup guard after USER 1654. The work protocol records that the fresh builds were interrupted, and the referenced AMD64 log stops during dotnet publish without reaching the final RUN, USER metadata, or image export. Older AMD64 images demonstrate application behavior but do not prove that this Dockerfile revision builds. Complete a fresh linux/amd64 build through image export and run the external help/report smoke against that resulting image, then record the result.
+None.
 
 ## Decision
 
-`VERDICT: REWORK`
+`VERDICT: APPROVED`

@@ -63,3 +63,10 @@
 - **Summary:** Diagnosed PR #690 validation failure as hosted SDK selection drift: root-level dotnet build bypassed src/global.json and selected preinstalled SDK 11.0.100, producing CA1830 and CA2026, while the same revision builds cleanly from root with isolated SDK 10.0.404. Updated PR Validation and non-musl release binary setup steps to install .NET into an isolated runner-temp directory, ensuring setup-dotnet persists that location through DOTNET_ROOT/PATH, and added explicit .NET 10 SDK assertions before downstream commands. No renderer code changed.
 - **Artifacts Produced:** .github/workflows/pr-validation.yml; .github/workflows/release.yml; .tmp/verification-tools/pr-690-validation-full.log; .tmp/verification-tools/pr-690-validation-failed.log; .tmp/verification-tools/hosted-sdk-repro-build.log; .tmp/verification-tools/hosted-sdk-repro-build-net10.log
 - **Problems Encountered:** Hosted CI verification is pending until the committed workflow change is pushed. The first disposable SDK 10 reproduction lacked three linked UAT fixture files; supplying them resolved the scratch-checkout setup issue. A concurrent shared-worktree build was interrupted during MSBuild evaluation and was not used as evidence; the disposable red/green builds are authoritative.
+
+### Technical Writer (round 3)
+
+- **Date:** 2026-11-29
+- **Summary:** Documented the CI SDK-selection guarantee in docs/testing-strategy.md: PR Validation and non-musl release jobs restore and verify the .NET 10 SDK declared by src/global.json before build/test work, isolating hosted-runner SDK updates from analyzer and build behavior. No development/spec changes were needed because local prerequisites already state .NET 10.
+- **Artifacts Produced:** docs/testing-strategy.md
+- **Problems Encountered:** Requested work-item markdown lint passed with 0 errors; git diff --check passed.

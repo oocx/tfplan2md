@@ -46,7 +46,7 @@ Terraform plans are notoriously difficult to review in pull requests:
 - 🔍 **Static analysis integration** - Display security and quality findings from Checkov, Trivy, TFLint, and Semgrep (SARIF 2.1.0 format) directly in reports
 - ✅ **Validated markdown output** - Comprehensive testing ensures GitHub/Azure DevOps compatibility
 - 🔒 **Sensitive value masking** - Sensitive values are masked by default for security
--  **Minimal Docker image** - 14.7MB AOT-compiled native binary for fast deployments and minimal attack surface
+-  **Multi-architecture Docker image** - AMD64 uses a compact NativeAOT scratch image; ARM64 uses a self-contained managed app on pinned Alpine runtime dependencies
 - 📁 **Module grouping** - Resource changes are grouped by module and rendered as module sections
 - 🆔 **Readable Azure Resource IDs** - Long Azure IDs are automatically formatted as readable scopes with values in code (e.g., Key Vault `kv` in resource group `rg`)
 - 🎨 **Semantic icons** - Visual icons for values: 🌐 for IPs, 🔌 for ports, 📨/🔗 for protocols, ✅/❌ for booleans, 👤/👥/💻 for principals, 🛡️ for roles, 🆔 for identifiers, 📧 for emails
@@ -92,7 +92,15 @@ brew upgrade tfplan2md
 docker pull oocx/tfplan2md:latest
 ```
 
-The Docker image is an AOT-compiled native binary built from scratch for optimal security and performance.
+The multi-architecture image keeps the same entrypoint and report behavior on both
+platforms. AMD64 uses a statically linked NativeAOT binary in a minimal `scratch`
+image. ARM64 uses a complete self-contained managed publish with pinned Alpine
+runtime dependencies because NativeAOT compilation is currently not reliable for
+the ARM64 Alpine target. Both variants run as non-root user 1654.
+
+The image build runs `tfplan2md --help` in the target runtime stage so an image that
+cannot start fails during the build. Release validation also exercises both
+platforms, including ARM64 through QEMU when emulation is required.
 
 **Recommended for:**
 - Containerized environments

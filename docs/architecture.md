@@ -27,7 +27,7 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 
 | Priority | Quality Goal | Motivation |
 |----------|--------------|------------|
-| 1 | **Security** | Mask sensitive values by default; minimal scratch container image; NativeAOT binary |
+| 1 | **Security** | Mask sensitive values by default; architecture-specific minimal container images; NativeAOT where supported |
 | 2 | **Reliability** | Handle malformed JSON gracefully; validate all markdown output |
 | 3 | **Usability** | Simple CLI; sensible defaults; clear error messages |
 | 4 | **Maintainability** | Clean architecture; comprehensive tests; modern C# patterns |
@@ -53,7 +53,7 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 |------------|------------|
 | **.NET 10** | Latest LTS framework for long-term support and modern C# features |
 | **C# 13** | Modern language features (records, pattern matching, file-scoped namespaces) |
-| **Docker Distribution** | Primary distribution mechanism; NativeAOT binary in scratch container |
+| **Docker Distribution** | Primary distribution mechanism; architecture-specific runtime packaging |
 | **NativeAOT** | Ahead-of-time compiled self-contained binary (~5MB); no .NET runtime required |
 | **System.Text.Json** | Built-in JSON parser for .NET 10 |
 | **No External APIs** | Tool must work offline without external dependencies |
@@ -136,7 +136,7 @@ flowchart LR
 | **Runtime** | .NET Runtime | 10.0 | Execute compiled application |
 | **Language** | C# | 13 | Implementation language |
 | **JSON Parser** | System.Text.Json | Built-in | Parse Terraform plan JSON |
-| **Container Base** | scratch (NativeAOT binary with musl libs) | - | Minimal image (~15MB) |
+| **Container Base** | scratch for AMD64; pinned Alpine runtime-deps for ARM64 | - | Architecture-specific minimal images |
 | **Test Framework** | TUnit | 1.9.26 | Unit, integration, and snapshot tests |
 | **Assertion Library** | AwesomeAssertions | Latest | Fluent test assertions |
 | **Architecture Tests** | NetArchTest.Rules | Latest | Layer boundary enforcement |
@@ -1150,7 +1150,7 @@ flowchart TD
 
 ### 7.1 Docker Deployment
 
-**Multi-Stage Build (NativeAOT):**
+**Multi-Stage Build (architecture-specific):**
 
 ```mermaid
 %%{init: {'theme':'dark', 'themeVariables': { 'fontSize':'16px', 'fontFamily':'ui-sans-serif, system-ui, sans-serif'}}}%%
@@ -1159,29 +1159,33 @@ flowchart TD
     classDef baseNode fill:#8b5cf6,stroke:#a78bfa,stroke-width:2px,color:#ffffff
     classDef runtimeNode fill:#10b981,stroke:#34d399,stroke-width:2px,color:#ffffff
     
-    subgraph Build["🔨 Build Stage (mcr.microsoft.com/dotnet/sdk:10.0-alpine)"]
-        B1[1. Install clang, build-base, zlib-dev]
-        B2[2. dotnet restore]
-        B3[3. dotnet publish -r linux-musl-x64<br/>--self-contained -p:PublishAot=true]
-        
-        B1 --> B2 --> B3
+    subgraph BuildX["🔨 BuildKit target-platform stages"]
+        B1[AMD64: Alpine SDK + native toolchain]
+        B2[AMD64: NativeAOT linux-musl-x64 publish]
+        B3[ARM64: BUILDPLATFORM Alpine SDK]
+        B4[ARM64: cross-publish self-contained linux-musl-arm64<br/>PublishAot=false]
+        B1 --> B2
+        B3 --> B4
     end
-    
-    subgraph Base["📦 Base Stage (alpine:3.21)"]
-        BA1[Extract minimal musl libraries:<br/>ld-musl, libgcc_s, libstdc++,<br/>libssl, libcrypto, libz]
+
+    subgraph RuntimeAmd64["🐳 AMD64 Runtime (FROM scratch)"]
+        RA1[Static NativeAOT executable<br/>non-root UID 1654]
     end
-    
-    subgraph Runtime["🐳 Runtime Stage (FROM scratch)"]
-        R1[🔒 Security Features:<br/>• No OS, no shell, no package manager<br/>• Single static binary + musl libs<br/>• ~15MB total image size<br/>• Includes /examples/comprehensive-demo]
-        R2[▶️ ENTRYPOINT: /app/tfplan2md]
+
+    subgraph RuntimeArm64["🐳 ARM64 Runtime (pinned runtime-deps:10.0-alpine)"]
+        RB1[Complete self-contained managed publish<br/>non-root UID 1654]
     end
-    
-    B3 -->|📦 Copy binary| Runtime
-    BA1 -->|📦 Copy musl libs| Runtime
-    
-    class B1,B2,B3 buildNode
-    class BA1 baseNode
-    class R1,R2 runtimeNode
+
+    Smoke[✅ Target-stage startup smoke: /app/tfplan2md --help]
+    B2 -->|copy executable| RuntimeAmd64
+    B4 -->|copy publish directory| RuntimeArm64
+    RuntimeAmd64 --> Smoke
+    RuntimeArm64 --> Smoke
+    Smoke --> Entry[▶️ Same ENTRYPOINT: /app/tfplan2md]
+
+    class B1,B2,B3,B4 buildNode
+    class RuntimeAmd64,RuntimeArm64 baseNode
+    class Smoke,Entry runtimeNode
 ```
 
 **Usage Patterns:**
@@ -1263,9 +1267,9 @@ Future phases will add ARM64, macOS, and Windows binaries.
 - Render safety rule: render contexts must receive masked-by-default JSON unless `--show-sensitive` is enabled (ADR-009)
 
 **Container Security:**
-- Scratch-based image (no OS, no shell, no package manager)
-- Single NativeAOT binary with minimal musl library dependencies
-- ~15MB total image size
+- AMD64 uses a scratch-based image (no OS, no shell, no package manager) with a static NativeAOT executable
+- ARM64 uses pinned Alpine runtime dependencies for the managed self-contained apphost
+- Both variants run as non-root UID 1654 and expose no shell or application network dependency
 - No network calls required
 - Regular Dependabot updates for vulnerabilities
 
@@ -1303,7 +1307,7 @@ graph TB
 | Category | Framework | Purpose |
 |----------|-----------|---------|
 | **Unit Tests** | TUnit | Test individual components in isolation |
-| **Integration Tests** | TUnit + Docker | Test Docker container end-to-end |
+| **Integration Tests** | TUnit + Docker | Test Docker container end-to-end; target-stage `--help` smoke checks startup |
 | **Snapshot Tests** | TUnit + Golden files | Detect unexpected markdown changes |
 | **Invariant Tests** | TUnit + Markdig | Verify markdown always follows rules |
 | **Fuzz Tests** | TUnit + Theory | Test with random/edge-case inputs |
@@ -1591,7 +1595,7 @@ All significant architecture decisions are documented as ADRs:
 | **Startup time** | < 1 second | Time from invocation to first output |
 | **Processing time** | < 5 seconds for 1000 resources | End-to-end conversion time |
 | **Memory usage** | < 200MB for 1000 resources | Peak memory during processing |
-| **Docker image size** | < 20MB | Total image size on Docker Hub (NativeAOT scratch image) |
+| **Docker image size** | < 20MB where applicable | Total image size on Docker Hub; AMD64 uses the NativeAOT scratch image |
 
 ### 10.2 Reliability
 
@@ -1607,7 +1611,7 @@ All significant architecture decisions are documented as ADRs:
 |-------------|----------------|
 | **Sensitive value masking** | Default masking with opt-in `--show-sensitive` |
 | **No external network calls** | Tool operates entirely offline |
-| **Minimal attack surface** | NativeAOT binary in scratch container, no shell, no package manager |
+| **Minimal attack surface** | AMD64 NativeAOT binary in scratch; ARM64 self-contained app on pinned runtime-deps; both non-root |
 | **Dependency scanning** | Dependabot for NuGet, Docker, GitHub Actions |
 
 ### 10.4 Maintainability

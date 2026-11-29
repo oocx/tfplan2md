@@ -53,6 +53,6 @@ public class DiagnosticEventModelStructureTests
 
     private static string GetRepositoryFilePath(params string[] segments)
     {
-        return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../..", Path.Combine(segments)));
+        return Path.GetFullPath(Path.Combine([AppContext.BaseDirectory, "../../../../../..", .. segments]));
     }
 }

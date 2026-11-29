@@ -32,8 +32,8 @@ public class ReportModelBuilderPlanContextTests
             "registry.terraform.io/example/example",
             new Change(
                 ["update"],
-                JsonDocument.Parse($"{{\"name\":{JsonSerializer.Serialize(before)}}}").RootElement,
-                JsonDocument.Parse($"{{\"name\":{JsonSerializer.Serialize(after)}}}").RootElement,
+                JsonElement.Parse($"{{\"name\":{JsonSerializer.Serialize(before)}}}"),
+                JsonElement.Parse($"{{\"name\":{JsonSerializer.Serialize(after)}}}"),
                 null,
                 beforeSensitive,
                 afterSensitive));
@@ -50,8 +50,8 @@ public class ReportModelBuilderPlanContextTests
             "registry.terraform.io/example/example",
             new Change(
                 ["no-op"],
-                JsonDocument.Parse("{\"name\":\"same\"}").RootElement,
-                JsonDocument.Parse("{\"name\":\"same\"}").RootElement,
+                JsonElement.Parse("{\"name\":\"same\"}"),
+                JsonElement.Parse("{\"name\":\"same\"}"),
                 null,
                 null,
                 null));
@@ -131,7 +131,7 @@ public class ReportModelBuilderPlanContextTests
         var worker = MakeUpdateChange("example_resource.worker");
         var release = new ResourceChange(
             "example_resource.release", null, "managed", "example_resource", "release", "registry.terraform.io/example/example",
-            new Change(["update"], JsonDocument.Parse("{\"name\":\"old-release\"}").RootElement, JsonDocument.Parse("{\"name\":\"new-release\"}").RootElement, null, null, null));
+            new Change(["update"], JsonElement.Parse("{\"name\":\"old-release\"}"), JsonElement.Parse("{\"name\":\"new-release\"}"), null, null, null));
         var plan = new TerraformPlan("1.2", "1.14.0", [api], ResourceDrift: [worker, api, release]);
 
         var all = new ReportModelBuilder().Build(plan);
@@ -265,7 +265,7 @@ public class ReportModelBuilderPlanContextTests
     [Test]
     public void Build_SensitiveDrift_UsesMaskedValuesForGrouping()
     {
-        var sensitive = JsonDocument.Parse("{\"name\":true}").RootElement;
+        var sensitive = JsonElement.Parse("{\"name\":true}");
         var plan = new TerraformPlan(
             "1.2", "1.14.0", [],
             ResourceDrift:
@@ -327,8 +327,8 @@ public class ReportModelBuilderPlanContextTests
             address, null, "managed", "example_resource", address.Split('.')[1], "registry.terraform.io/example/example",
             new Change(
                 ["update"],
-                JsonDocument.Parse("{\"changed\":\"old\",\"stable\":\"same\"}").RootElement,
-                JsonDocument.Parse("{\"changed\":\"new\",\"stable\":\"same\"}").RootElement,
+                JsonElement.Parse("{\"changed\":\"old\",\"stable\":\"same\"}"),
+                JsonElement.Parse("{\"changed\":\"new\",\"stable\":\"same\"}"),
                 null, null, null));
     }
 
@@ -375,8 +375,8 @@ public class ReportModelBuilderPlanContextTests
             address, null, "managed", type, address.Split('.')[1], "registry.terraform.io/example/example",
             new Change(
                 ["update"],
-                JsonDocument.Parse($"{{\"name\":{JsonSerializer.Serialize(before)},\"{secondAttribute}\":\"before\"}}").RootElement,
-                JsonDocument.Parse($"{{\"name\":{JsonSerializer.Serialize(after)},\"{secondAttribute}\":\"after\"}}").RootElement,
+                JsonElement.Parse($"{{\"name\":{JsonSerializer.Serialize(before)},\"{secondAttribute}\":\"before\"}}"),
+                JsonElement.Parse($"{{\"name\":{JsonSerializer.Serialize(after)},\"{secondAttribute}\":\"after\"}}"),
                 null, null, null));
     }
 }

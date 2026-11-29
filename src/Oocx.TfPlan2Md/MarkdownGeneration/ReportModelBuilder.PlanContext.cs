@@ -438,7 +438,7 @@ internal partial class ReportModelBuilder
                 return true;
             }
 
-            var lastDot = candidate.LastIndexOf('.');
+            var lastDot = candidate.LastIndexOf('.', StringComparison.Ordinal);
             if (lastDot < 0)
             {
                 break;

@@ -158,7 +158,7 @@ jobs:
         if: steps.filter.outputs.changed == 'true'
         run: |
           dotnet --version
-          dotnet --version | grep -Eq '^10\.'
+          dotnet --version | grep -Eq '^11\.'
 
       - name: Restore dependencies
         if: steps.filter.outputs.changed == 'true'
@@ -378,3 +378,65 @@ jobs:
       - name: Skip validation (no relevant files changed)
         if: steps.filter.outputs.changed == 'false'
         run: echo "✅ PR validation skipped for non-code checks (docs/website/website.old/.github-only changes)"
+
+  validate-arm64-native:
+    name: Validate Native ARM64 AOT Container
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Check if container validation is needed
+        id: filter
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" || true)
+          NON_IGNORED=$(echo "$CHANGED_FILES" | grep -Ev '^(docs/|website/|website\.old/|\.github/|\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|scripts/|src/tests/shell/)' || true)
+          if [ -z "$CHANGED_FILES" ] || [ -n "$NON_IGNORED" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.filter.outputs.changed == 'true'
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Build native ARM64 NativeAOT scratch image
+        if: steps.filter.outputs.changed == 'true'
+        run: |
+          docker buildx build \
+            --file src/Dockerfile \
+            --platform linux/arm64 \
+            --load \
+            --tag tfplan2md-arm64-native:latest \
+            .
+
+      - name: Smoke test native ARM64 scratch image
+        if: steps.filter.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          image_size=$(docker image inspect tfplan2md-arm64-native:latest --format '{{.Size}}')
+          echo "Native ARM64 image size: ${image_size} bytes"
+          if [ "$image_size" -gt 10000000 ]; then
+            echo "::error::Native ARM64 image exceeded 10 MB scratch AOT budget (${image_size} bytes)"
+            exit 1
+          fi
+
+          docker run --rm tfplan2md-arm64-native:latest --help > /dev/null
+
+          smoke_dir=$(mktemp -d)
+          trap 'rm -rf "$smoke_dir"' EXIT
+          chmod 0777 "$smoke_dir"
+          docker run --rm -i \
+            --volume "$smoke_dir:/data" \
+            tfplan2md-arm64-native:latest --output /data/plan.md \
+            < src/tests/Oocx.TfPlan2Md.TUnit/TestData/azurerm-azuredevops-plan.json
+          test -s "$smoke_dir/plan.md"
+          grep -Fq "# Terraform Plan Report" "$smoke_dir/plan.md"

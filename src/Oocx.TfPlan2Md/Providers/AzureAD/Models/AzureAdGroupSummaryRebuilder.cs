@@ -100,8 +100,8 @@ internal static class AzureAdGroupSummaryRebuilder
     private static string ExtractMemberIdFromFormattedValue(string formattedValue)
     {
         // Handle format: "Name [id]"
-        var bracketStart = formattedValue.LastIndexOf('[');
-        var bracketEnd = formattedValue.LastIndexOf(']');
+        var bracketStart = formattedValue.LastIndexOf('[', StringComparison.Ordinal);
+        var bracketEnd = formattedValue.LastIndexOf(']', StringComparison.Ordinal);
 
         if (bracketStart >= 0 && bracketEnd > bracketStart)
         {

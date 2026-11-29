@@ -292,7 +292,7 @@ internal static partial class AzureAdSummaryBuilder
             return (null, null);
         }
 
-        var openBracketIndex = address.LastIndexOf('[');
+        var openBracketIndex = address.LastIndexOf('[', StringComparison.Ordinal);
         if (openBracketIndex < 0 || openBracketIndex + 2 > address.Length)
         {
             return (null, null);

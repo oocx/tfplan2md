@@ -106,7 +106,7 @@ internal static class SensitivityHelper
             // with ']' to avoid incorrectly stripping indices from middle segments.
             if (parentPath.EndsWith(']'))
             {
-                var arrayName = parentPath[..parentPath.LastIndexOf('[')];
+                var arrayName = parentPath[..parentPath.LastIndexOf('[', StringComparison.Ordinal)];
                 if (seen.Add(arrayName))
                 {
                     yield return arrayName;

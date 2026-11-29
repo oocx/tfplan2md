@@ -387,7 +387,7 @@ public class AzureAdAppRoleAssignmentTests
     /// <returns>The parsed JsonElement.</returns>
     private static JsonElement ParseState(string json)
     {
-        return JsonDocument.Parse(json).RootElement;
+        return JsonElement.Parse(json);
     }
 
     /// <summary>

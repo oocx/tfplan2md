@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0": {
+    "net11.0": {
       "AwesomeAssertions": {
         "type": "Direct",
         "requested": "[9.3.0, )",
@@ -180,7 +180,7 @@
       "tfplan2md-terraform-show": {
         "type": "Project",
         "dependencies": {
-          "tfplan2md": "[1.48.0, )"
+          "tfplan2md": "[1.48.1, )"
         }
       }
     }

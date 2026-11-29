@@ -96,7 +96,7 @@ internal sealed partial class ResourceChangeStage
             return address;
         }
 
-        var bracketIndex = address.LastIndexOf('[');
+        var bracketIndex = address.LastIndexOf('[', StringComparison.Ordinal);
         return bracketIndex < 0 ? address : address[..bracketIndex];
     }
 
@@ -141,7 +141,7 @@ internal sealed partial class ResourceChangeStage
                 return true;
             }
 
-            bracket = key.IndexOf('[', bracket + 1);
+            bracket = key.IndexOf('[', bracket + 1, StringComparison.Ordinal);
         }
 
         return false;

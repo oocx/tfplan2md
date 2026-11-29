@@ -195,7 +195,7 @@ internal static partial class AzApiBodyRenderPlanner
         }
 
         var indexStart = prefix.Length;
-        var indexEnd = path.IndexOf(']', indexStart);
+        var indexEnd = path.IndexOf(']', indexStart, StringComparison.Ordinal);
         if (indexEnd <= indexStart)
         {
             return false;

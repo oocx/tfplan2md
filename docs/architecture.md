@@ -189,7 +189,7 @@ flowchart LR
 
 **Security by Default:**
 - Sensitive values masked unless `--show-sensitive` flag provided
-- Minimal Docker image with no shell access
+- Minimal architecture-specific Docker images; only AMD64's `scratch` image has no shell access
 - No external network calls
 
 ### 4.3 Top-Level Decomposition
@@ -1269,7 +1269,7 @@ Future phases will add ARM64, macOS, and Windows binaries.
 **Container Security:**
 - AMD64 uses a scratch-based image (no OS, no shell, no package manager) with a static NativeAOT executable
 - ARM64 uses pinned Alpine runtime dependencies for the managed self-contained apphost
-- Both variants run as non-root UID 1654 and expose no shell or application network dependency
+- Both variants run as non-root UID 1654 and have no application network dependency; only the AMD64 `scratch` image has no shell or package manager
 - No network calls required
 - Regular Dependabot updates for vulnerabilities
 

@@ -523,11 +523,14 @@ End-to-end integration tests that run the application in a Docker container. The
 | `Docker_WithInvalidInput_ReturnsNonZeroExitCode` | Verifies that invalid JSON input results in a non-zero exit code and error message |
 | `Docker_ParsesAllResourceChanges` | Verifies that all expected resources from the test data appear in the container's output |
 
-The multi-architecture release image adds a target-stage startup smoke check by
-running `tfplan2md --help` before each final image is accepted. Release validation
-also runs the ARM64 image through QEMU when the host is not ARM64, then exercises
-the same stdin and bind-mounted-file flows used for AMD64. This catches incomplete
-managed publishes that would otherwise exit before the CLI can write a report.
+The multi-architecture Dockerfile adds a target-stage startup guard by running
+`tfplan2md --help` before each final image is accepted. PR Validation separately
+loads the ARM64 image (through QEMU when needed) and exercises help,
+stdin-to-bind-mounted-file output, and normalized Markdown parity against the
+prepared AMD64 image. Release Buildx runs the target-image startup guard as part
+of its build; it is distinct from these functional PR checks. This catches
+incomplete managed publishes that would otherwise exit before the CLI can write a
+report.
 
 ### Markdown Lint Integration Tests (`MarkdownGeneration/MarkdownLintIntegrationTests.cs`)
 

@@ -17,9 +17,6 @@ set -euo pipefail
 
 require_jq
 
-# rustup and npm global installs are often absent from a non-login shell's PATH.
-[ -d "$HOME/.cargo/bin" ] && PATH="$HOME/.cargo/bin:$PATH"
-
 ROLE_FILE="$ROLES_DIR/code-reviewer.md"
 SCHEMA="$REPO_ROOT/.agents/codex-review-schema.json"
 

@@ -11,6 +11,17 @@ WORKFLOW_JSON="$REPO_ROOT/.agents/workflow.json"
 TIERS_JSON="$REPO_ROOT/.agents/tiers.json"
 ROLES_DIR="$REPO_ROOT/.agents/roles"
 
+# Non-login, non-interactive shells used by AI agents often omit user tool
+# paths (Homebrew, rustup/cargo, ~/.local/bin, ~/.dotnet). Prepend existing
+# directories so workflow scripts find jq, codex, rg, gh, ast-grep, and dotnet.
+for _tool_dir in "/opt/homebrew/bin" "/home/linuxbrew/.linuxbrew/bin" "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.dotnet"; do
+    if [ -d "$_tool_dir" ] && [[ ":$PATH:" != *":$_tool_dir:"* ]]; then
+        PATH="$_tool_dir:$PATH"
+    fi
+done
+unset _tool_dir
+export PATH
+
 die() { echo "error: $*" >&2; exit 1; }
 
 require_jq() {

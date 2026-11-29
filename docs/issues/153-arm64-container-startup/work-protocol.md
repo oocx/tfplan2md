@@ -140,3 +140,10 @@
 - **Summary:** Reviewed the completed AMD64 and ARM64 build and smoke evidence. Verdict: APPROVED. No findings.
 - **Artifacts Produced:** docs/issues/153-arm64-container-startup/code-review.md
 - **Problems Encountered:** None
+
+### Developer (round 7)
+
+- **Date:** 2026-11-29
+- **Summary:** Updated the macOS ARM64 release matrix from the retired macos-14 runner image to supported macos-15. Preserved the macos-arm64 platform identifier, osx-arm64 RID, tar.gz packaging, binary name, container setting, NativeAOT prerequisites, and UPX exclusion.
+- **Artifacts Produced:** .github/workflows/release.yml
+- **Problems Encountered:** actionlint 1.7.7 and git diff --check passed. This is a host-runner label-only change; existing application and Docker verification remains applicable and was not rerun. Hosted release execution remains pending.

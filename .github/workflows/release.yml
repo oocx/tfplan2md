@@ -300,7 +300,7 @@ jobs:
           # invalidates code signatures and triggers macOS Gatekeeper. Re-signing would require
           # Apple Developer certificates; without signing, the binary is quarantined on user machines.
           - platform: macos-arm64
-            os: macos-14  # Apple Silicon runner
+            os: macos-15  # Apple Silicon runner
             rid: osx-arm64
             archive_ext: tar.gz
             binary_name: tfplan2md

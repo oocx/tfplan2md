@@ -98,3 +98,10 @@
 - **Summary:** Reviewed against origin/main in codex (gpt-5.6-sol). Verdict: APPROVED. No findings.
 - **Artifacts Produced:** docs/issues/153-arm64-container-startup/code-review.md
 - **Problems Encountered:** None
+
+### Developer (round 5)
+
+- **Date:** 2026-11-29
+- **Summary:** Moved the target-platform startup guard before USER 1654 so BuildKit can execute the AMD64 scratch-stage check without resolving an absent passwd entry. The exported image still declares USER 1654 and retains the same architecture-specific layouts and entrypoint. Buildx Dockerfile validation completed with no warnings; existing final AMD64 and ARM64 artifacts both inspected as user 1654 with /app/tfplan2md entrypoints and returned the expected help banner externally.
+- **Artifacts Produced:** src/Dockerfile; .tmp/verification-tools/pr-690-validation-docker-failed.log; .tmp/verification-tools/docker-order/dockerfile-check.log; .tmp/verification-tools/docker-order/amd64-build.log; .tmp/verification-tools/docker-order/arm64-build.log
+- **Problems Encountered:** Fresh AMD64 and ARM64 builds were started concurrently but the harness terminated the foreground command after 30 seconds while both were still compiling, before either image loaded; neither log contained a Dockerfile failure. Hosted CI remains the authoritative fresh-build verification. Existing application test evidence is unchanged by this instruction-order-only edit, so the full suite was not rerun.

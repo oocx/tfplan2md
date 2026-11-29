@@ -74,7 +74,8 @@ internal static class ResourceDisplayIdentityResolver
             MappedCandidatePriority);
         var beforeSensitiveValues = JsonFlattener.ConvertToFlatDictionary(beforeSensitive);
         var afterSensitiveValues = JsonFlattener.ConvertToFlatDictionary(afterSensitive);
-        var preferBefore = action.Equals("delete", StringComparison.OrdinalIgnoreCase);
+        var preferBefore = action.Equals(TerraformActions.Delete, StringComparison.OrdinalIgnoreCase)
+            || action.Equals(TerraformActions.Forget, StringComparison.OrdinalIgnoreCase);
 
         foreach (var path in candidates)
         {

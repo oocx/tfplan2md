@@ -26,6 +26,17 @@ internal class AzureDevOpsDelegatingRenderer(string resourceType) : IResourceRen
     {
         _defaultRenderer.Render(writer, change, context);
     }
+
+    /// <summary>
+    /// Renders shared import and forget action notes for a resource change.
+    /// </summary>
+    /// <param name="writer">Markdown writer.</param>
+    /// <param name="change">Resource change model.</param>
+    protected static void RenderActionNotes(MarkdownWriter writer, ResourceChangeModel change)
+    {
+        ImportPriorStateNoteRenderer.Render(writer, change);
+        ForgetActionNoteRenderer.Render(writer, change);
+    }
 }
 
 /// <summary>
@@ -103,7 +114,8 @@ internal sealed class VariableGroupRenderer : AzureDevOpsDelegatingRenderer
             writer.BlankLine();
         }
 
-        ImportPriorStateNoteRenderer.Render(writer, change);
+        RenderActionNotes(writer, change);
+        var isForget = string.Equals(change.Action, "forget", StringComparison.OrdinalIgnoreCase);
 
         // Render variables using the appropriate table format based on the action.
         if (viewModel.VariableChanges.Count > 0)
@@ -116,7 +128,7 @@ internal sealed class VariableGroupRenderer : AzureDevOpsDelegatingRenderer
         }
         else if (viewModel.BeforeVariables.Count > 0)
         {
-            RenderVariablesTable(writer, viewModel.BeforeVariables, heading: "Variables (being deleted)");
+            RenderVariablesTable(writer, viewModel.BeforeVariables, heading: isForget ? "Variables (removed from state)" : "Variables (being deleted)");
         }
 
         writer.DetailsClose();
@@ -209,10 +221,11 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget);
         var viewModel = BuildDefinitionViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat, _repositoryMapper);
 
+        var isForget = string.Equals(change.Action, "forget", StringComparison.OrdinalIgnoreCase);
         RenderHeader(writer, change, context, viewModel);
-        ImportPriorStateNoteRenderer.Render(writer, change);
-        RenderVariableSection(writer, viewModel);
-        RenderSupplementarySections(writer, viewModel);
+        RenderActionNotes(writer, change);
+        RenderVariableSection(writer, viewModel, isForget);
+        RenderSupplementarySections(writer, viewModel, isForget);
 
         writer.DetailsClose();
         writer.BlankLine();
@@ -268,11 +281,12 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
 
     /// <summary>
     /// Renders the variable section using the appropriate table format based on the action type.
-    /// For update/replace operations, shows a change-delta table; for create/delete, shows a flat table.
+    /// For update/replace operations, shows a change-delta table; for create/delete/forget, shows a flat table.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
     /// <param name="viewModel">The populated view model.</param>
-    private static void RenderVariableSection(MarkdownWriter writer, BuildDefinitionViewModel viewModel)
+    /// <param name="isForget">Whether the action is a Terraform <c>forget</c> operation.</param>
+    private static void RenderVariableSection(MarkdownWriter writer, BuildDefinitionViewModel viewModel, bool isForget)
     {
         if (viewModel.VariableChanges.Count > 0)
         {
@@ -284,7 +298,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         }
         else if (viewModel.BeforeVariables.Count > 0)
         {
-            RenderVariablesTable(writer, viewModel.BeforeVariables, heading: "Variables (being deleted)");
+            RenderVariablesTable(writer, viewModel.BeforeVariables, heading: isForget ? "Variables (removed from state)" : "Variables (being deleted)");
         }
     }
 
@@ -294,8 +308,11 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
     /// <param name="viewModel">The populated view model.</param>
-    private static void RenderSupplementarySections(MarkdownWriter writer, BuildDefinitionViewModel viewModel)
+    /// <param name="isForget">Whether the action is a Terraform <c>forget</c> operation.</param>
+    private static void RenderSupplementarySections(MarkdownWriter writer, BuildDefinitionViewModel viewModel, bool isForget)
     {
+        var beforeSuffix = isForget ? "removed from state" : "being deleted";
+
         // Render CI triggers.
         if (viewModel.AfterCiTriggers.Count > 0)
         {
@@ -303,7 +320,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         }
         else if (viewModel.BeforeCiTriggers.Count > 0)
         {
-            RenderCiTriggersTable(writer, viewModel.BeforeCiTriggers, heading: "CI Triggers (being deleted)");
+            RenderCiTriggersTable(writer, viewModel.BeforeCiTriggers, heading: $"CI Triggers ({beforeSuffix})");
         }
 
         // Render PR triggers.
@@ -313,7 +330,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         }
         else if (viewModel.BeforePullRequestTriggers.Count > 0)
         {
-            RenderPullRequestTriggersTable(writer, viewModel.BeforePullRequestTriggers, heading: "Pull Request Triggers (being deleted)");
+            RenderPullRequestTriggersTable(writer, viewModel.BeforePullRequestTriggers, heading: $"Pull Request Triggers ({beforeSuffix})");
         }
 
         // Render schedules.
@@ -323,7 +340,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         }
         else if (viewModel.BeforeSchedules.Count > 0)
         {
-            RenderSchedulesTable(writer, viewModel.BeforeSchedules, heading: "Schedules (being deleted)");
+            RenderSchedulesTable(writer, viewModel.BeforeSchedules, heading: $"Schedules ({beforeSuffix})");
         }
 
         // Render repository configuration.
@@ -333,7 +350,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         }
         else if (viewModel.BeforeRepositories.Count > 0)
         {
-            RenderRepositoriesTable(writer, viewModel.BeforeRepositories, heading: "Repository (being deleted)");
+            RenderRepositoriesTable(writer, viewModel.BeforeRepositories, heading: $"Repository ({beforeSuffix})");
         }
 
         // Render jobs (typically empty for YAML pipelines).
@@ -343,7 +360,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         }
         else if (viewModel.BeforeJobs.Count > 0)
         {
-            RenderJobsTable(writer, viewModel.BeforeJobs, heading: "Jobs (being deleted)");
+            RenderJobsTable(writer, viewModel.BeforeJobs, heading: $"Jobs ({beforeSuffix})");
         }
     }
 

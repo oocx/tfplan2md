@@ -55,6 +55,17 @@ internal abstract class AzureRmDelegatingRenderer(string resourceType) : IResour
         writer.Raw("</summary>\n");
         writer.Raw("<br>\n\n");
     }
+
+    /// <summary>
+    /// Renders shared import and forget action notes for a resource change.
+    /// </summary>
+    /// <param name="writer">Markdown writer.</param>
+    /// <param name="change">Resource change model.</param>
+    protected static void RenderActionNotes(MarkdownWriter writer, ResourceChangeModel change)
+    {
+        ImportPriorStateNoteRenderer.Render(writer, change);
+        ForgetActionNoteRenderer.Render(writer, change);
+    }
 }
 
 /// <summary>
@@ -130,10 +141,11 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
             writer.Raw(viewModel.Description + "\n\n");
         }
 
-        ImportPriorStateNoteRenderer.Render(writer, change);
+        RenderActionNotes(writer, change);
 
-        var isDelete = string.Equals(change.Action, "delete", StringComparison.OrdinalIgnoreCase);
-        var isUpdateOrReplace = !string.Equals(change.Action, "create", StringComparison.OrdinalIgnoreCase) && !isDelete;
+        var isDeleteOrForget = string.Equals(change.Action, "delete", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(change.Action, "forget", StringComparison.OrdinalIgnoreCase);
+        var isUpdateOrReplace = !string.Equals(change.Action, "create", StringComparison.OrdinalIgnoreCase) && !isDeleteOrForget;
 
         if (isUpdateOrReplace)
         {
@@ -150,7 +162,7 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
             writer.Raw("| ----------- | ------- |\n");
             foreach (var attr in viewModel.SmallAttributes)
             {
-                var value = isDelete ? attr.Before : attr.After;
+                var value = isDeleteOrForget ? attr.Before : attr.After;
                 writer.TableRow([MarkdownHelpers.EscapeMarkdown(attr.Name), value ?? string.Empty]);
             }
         }
@@ -227,8 +239,9 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
 
         var viewModel = NetworkSecurityGroupViewModelFactory.Build(change.ResourceChange, change.ProviderName);
 
-        var isCreate = string.Equals(change.Action, "create", StringComparison.OrdinalIgnoreCase);
-        var isDelete = string.Equals(change.Action, "delete", StringComparison.OrdinalIgnoreCase);
+        var isCreate = string.Equals(change.Action, TerraformActions.Create, StringComparison.OrdinalIgnoreCase);
+        var isDelete = string.Equals(change.Action, TerraformActions.Delete, StringComparison.OrdinalIgnoreCase);
+        var isForget = string.Equals(change.Action, TerraformActions.Forget, StringComparison.OrdinalIgnoreCase);
 
         // Fall back to default renderer when no rule data is available (e.g. all values are computed).
         if (viewModel.RuleChanges.Count == 0 && viewModel.AfterRules.Count == 0 && viewModel.BeforeRules.Count == 0)
@@ -242,7 +255,7 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
         // Heading is always "Security Rules" regardless of action type to preserve established output.
         writer.Heading("Security Rules", 4);
         writer.BlankLine();
-        ImportPriorStateNoteRenderer.Render(writer, change);
+        RenderActionNotes(writer, change);
         writer.TableHeader("Change", "Name", "Priority", "Direction", "Access", "Protocol", "Source Addresses", "Source Ports", "Destination Addresses", "Destination Ports", "Description");
 
         if (isCreate)
@@ -252,11 +265,12 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
                 writer.TableRow([ActionIcons.Add, rule.Name, rule.Priority, rule.Direction, rule.Access, rule.Protocol, rule.SourceAddresses, rule.SourcePorts, rule.DestinationAddresses, rule.DestinationPorts, rule.Description]);
             }
         }
-        else if (isDelete)
+        else if (isDelete || isForget)
         {
+            var icon = isForget ? ActionIcons.Forget : ActionIcons.Delete;
             foreach (var rule in viewModel.BeforeRules)
             {
-                writer.TableRow([ActionIcons.Delete, rule.Name, rule.Priority, rule.Direction, rule.Access, rule.Protocol, rule.SourceAddresses, rule.SourcePorts, rule.DestinationAddresses, rule.DestinationPorts, rule.Description]);
+                writer.TableRow([icon, rule.Name, rule.Priority, rule.Direction, rule.Access, rule.Protocol, rule.SourceAddresses, rule.SourcePorts, rule.DestinationAddresses, rule.DestinationPorts, rule.Description]);
             }
         }
         else
@@ -299,8 +313,9 @@ internal sealed class FirewallNetworkRuleRenderer : AzureRmDelegatingRenderer
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget);
         var viewModel = FirewallNetworkRuleCollectionViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat);
 
-        var isCreate = string.Equals(change.Action, "create", StringComparison.OrdinalIgnoreCase);
-        var isDelete = string.Equals(change.Action, "delete", StringComparison.OrdinalIgnoreCase);
+        var isCreate = string.Equals(change.Action, TerraformActions.Create, StringComparison.OrdinalIgnoreCase);
+        var isDelete = string.Equals(change.Action, TerraformActions.Delete, StringComparison.OrdinalIgnoreCase);
+        var isForget = string.Equals(change.Action, TerraformActions.Forget, StringComparison.OrdinalIgnoreCase);
 
         // Fall back to default renderer when no rule data is available (e.g. all values are computed).
         if (viewModel.RuleChanges.Count == 0 && viewModel.AfterRules.Count == 0 && viewModel.BeforeRules.Count == 0)
@@ -311,7 +326,7 @@ internal sealed class FirewallNetworkRuleRenderer : AzureRmDelegatingRenderer
 
         WriteDetailsOpen(writer, change, context);
         WriteFirewallCollectionHeader(writer, viewModel.Name, viewModel.Priority, viewModel.Action);
-        ImportPriorStateNoteRenderer.Render(writer, change);
+        RenderActionNotes(writer, change);
 
         if (isCreate)
         {
@@ -324,9 +339,9 @@ internal sealed class FirewallNetworkRuleRenderer : AzureRmDelegatingRenderer
                 writer.TableRow([rule.Name, rule.Protocols, rule.SourceAddresses, rule.DestinationAddresses, rule.DestinationPorts, rule.Description]);
             }
         }
-        else if (isDelete)
+        else if (isDelete || isForget)
         {
-            writer.Heading("Rules (being deleted)", 4);
+            writer.Heading(isForget ? "Rules (removed from state)" : "Rules (being deleted)", 4);
             writer.BlankLine();
             writer.Raw("| Rule Name | Protocols | Source Addresses | Destination Addresses | Destination Ports | Description |\n");
             writer.Raw("| ----------- | ----------- | ------------------ | ---------------------- | ------------------- | ------------- |\n");
@@ -410,8 +425,9 @@ internal sealed class FirewallAppRuleRenderer : AzureRmDelegatingRenderer
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget);
         var viewModel = FirewallApplicationRuleCollectionViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat);
 
-        var isCreate = string.Equals(change.Action, "create", StringComparison.OrdinalIgnoreCase);
-        var isDelete = string.Equals(change.Action, "delete", StringComparison.OrdinalIgnoreCase);
+        var isCreate = string.Equals(change.Action, TerraformActions.Create, StringComparison.OrdinalIgnoreCase);
+        var isDelete = string.Equals(change.Action, TerraformActions.Delete, StringComparison.OrdinalIgnoreCase);
+        var isForget = string.Equals(change.Action, TerraformActions.Forget, StringComparison.OrdinalIgnoreCase);
 
         // Fall back to default renderer when no rule data is available (e.g. all values are computed).
         if (viewModel.RuleChanges.Count == 0 && viewModel.AfterRules.Count == 0 && viewModel.BeforeRules.Count == 0)
@@ -422,7 +438,7 @@ internal sealed class FirewallAppRuleRenderer : AzureRmDelegatingRenderer
 
         WriteDetailsOpen(writer, change, context);
         WriteAppCollectionHeader(writer, viewModel.Name, viewModel.Priority, viewModel.Action);
-        ImportPriorStateNoteRenderer.Render(writer, change);
+        RenderActionNotes(writer, change);
 
         if (isCreate)
         {
@@ -434,9 +450,9 @@ internal sealed class FirewallAppRuleRenderer : AzureRmDelegatingRenderer
                 writer.TableRow([rule.Name, rule.Protocols, rule.SourceAddresses, rule.SourceIpGroups, rule.TargetFqdns, rule.FqdnTags, rule.Description]);
             }
         }
-        else if (isDelete)
+        else if (isDelete || isForget)
         {
-            writer.Heading("Rules (being deleted)", 4);
+            writer.Heading(isForget ? "Rules (removed from state)" : "Rules (being deleted)", 4);
             writer.BlankLine();
             writer.TableHeader("Rule Name", "Protocols", "Source Addresses", "Source IP Groups", "Target FQDNs", "FQDN Tags", "Description");
             foreach (var rule in viewModel.BeforeRules)

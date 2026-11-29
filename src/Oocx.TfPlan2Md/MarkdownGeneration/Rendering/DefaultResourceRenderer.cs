@@ -60,6 +60,7 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         var largeAttributes = change.AttributeChanges.Where(attribute => attribute.IsLarge).ToArray();
 
         ImportPriorStateNoteRenderer.Render(writer, change);
+        ForgetActionNoteRenderer.Render(writer, change);
         RenderAttributeTable(writer, change, smallAttributes, policy.UseKnownAfterApplyFormatting, context.ValueFormatterRegistry, context.IconProviderRegistry, _useResourceTypeForAttributeIcons);
         _renderAdditionalSection?.Invoke(writer, change, context);
         WriteTagsBadgesSection(writer, change);

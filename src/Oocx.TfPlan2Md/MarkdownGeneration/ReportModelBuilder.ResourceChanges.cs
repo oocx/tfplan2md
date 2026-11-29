@@ -10,6 +10,7 @@ internal partial class ReportModelBuilder
 {
     private const string CreateAction = TerraformActions.Create;
     private const string DeleteAction = TerraformActions.Delete;
+    private const string ForgetAction = TerraformActions.Forget;
     private const string UpdateAction = TerraformActions.Update;
     private const string ReplaceAction = TerraformActions.Replace;
 

@@ -148,14 +148,15 @@ internal static class ResourceSummaryHtmlBuilder
     }
 
     /// <summary>
-    /// Builds the refactoring annotation for summary lines when import or moved metadata is present.
+    /// Builds the refactoring annotation for summary lines when import, moved, or forget metadata is present.
     /// Related feature: docs/features/057-terraform-import-moved-blocks/specification.md.
     /// </summary>
     /// <param name="model">Resource change model containing refactoring metadata.</param>
     /// <returns>Formatted refactoring annotation or empty string when not applicable.</returns>
     private static string BuildRefactoringContext(ResourceChangeModel model)
     {
-        if (model.ImportId is null && model.MovedFromAddress is null)
+        var isForget = string.Equals(model.Action, "forget", StringComparison.Ordinal);
+        if (model.ImportId is null && model.MovedFromAddress is null && !isForget)
         {
             return string.Empty;
         }
@@ -171,6 +172,11 @@ internal static class ResourceSummaryHtmlBuilder
         {
             var movedFrom = FormatCodeSummary(model.MovedFromAddress);
             parts.Add($"🔀{NonBreakingSpace}*Moved from* {movedFrom}{BuildAlreadyAppliedSuffix(model, "Move")}");
+        }
+
+        if (isForget)
+        {
+            parts.Add("*Removed from state*");
         }
 
         return string.Join(" | ", parts);
@@ -241,22 +247,24 @@ internal static class ResourceSummaryHtmlBuilder
 
 
     /// <summary>
-    /// Builds inline tag badges for create/delete operations, keeping templates free from tag formatting logic.
+    /// Builds inline tag badges for create/delete/forget operations, keeping templates free from tag formatting logic.
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
     /// <param name="afterJson">The after state JSON.</param>
     /// <param name="beforeJson">The before state JSON.</param>
-    /// <param name="action">The resource action (create, update, delete, etc.).</param>
+    /// <param name="action">The resource action (create, update, delete, forget, etc.).</param>
     /// <returns>Tags badge string, or null if no tags or on updates.</returns>
     public static string? BuildTagsBadges(object? afterJson, object? beforeJson, string action)
     {
+        var isDeleteOrForget = string.Equals(action, "delete", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(action, "forget", StringComparison.OrdinalIgnoreCase);
         if (!string.Equals(action, "create", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(action, "delete", StringComparison.OrdinalIgnoreCase))
+            && !isDeleteOrForget)
         {
             return null;
         }
 
-        var state = string.Equals(action, "delete", StringComparison.OrdinalIgnoreCase) ? beforeJson : afterJson;
+        var state = isDeleteOrForget ? beforeJson : afterJson;
         var flat = JsonFlattener.ConvertToFlatDictionary(state);
 
         var tags = flat.Where(kvp => kvp.Key.StartsWith("tags.", StringComparison.OrdinalIgnoreCase))

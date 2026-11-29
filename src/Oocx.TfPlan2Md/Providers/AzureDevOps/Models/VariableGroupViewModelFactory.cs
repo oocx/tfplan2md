@@ -31,10 +31,10 @@ internal static class VariableGroupViewModelFactory
 
         var keyVaultBlocks = VariableGroupExtractors.ExtractKeyVaultBlocks(change.Change.After) ?? VariableGroupExtractors.ExtractKeyVaultBlocks(change.Change.Before);
 
-        // Determine action type (create, update, delete)
+        // Determine action type (create, update, delete, forget)
         var actions = change.Change.Actions ?? Array.Empty<string>();
-        var isCreate = actions.Contains("create") && !actions.Contains("delete");
-        var isDelete = actions.Contains("delete") && !actions.Contains("create");
+        var isCreate = actions.Contains("create") && !actions.Contains("delete") && !actions.Contains(TerraformActions.Forget);
+        var isDeleteOrForget = (actions.Contains("delete") || actions.Contains(TerraformActions.Forget)) && !actions.Contains("create");
 
         if (isCreate)
         {
@@ -46,7 +46,7 @@ internal static class VariableGroupViewModelFactory
                 KeyVaultBlocks = keyVaultBlocks
             };
         }
-        else if (isDelete)
+        else if (isDeleteOrForget)
         {
             return new VariableGroupViewModel
             {

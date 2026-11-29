@@ -95,7 +95,7 @@ internal sealed class AzureDevOpsDescriptorRowExtractor : IChildRowExtractor
     {
         try
         {
-            var array = JsonDocument.Parse(jsonArray).RootElement;
+            var array = JsonElement.Parse(jsonArray);
             var formattedElements = new List<string>();
 
             foreach (var element in array.EnumerateArray())

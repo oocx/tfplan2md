@@ -35,7 +35,7 @@ jobs:
       - name: Verify .NET SDK selection
         run: |
           dotnet --version
-          dotnet --version | grep -Eq '^10\.'
+          dotnet --version | grep -Eq '^11\.'
 
       - name: Restore dependencies
         run: dotnet restore src/tfplan2md.slnx --locked-mode

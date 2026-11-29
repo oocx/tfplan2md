@@ -118,7 +118,7 @@ public class ConfigurationReferenceResolverTests
 
         builder.Append("]}}");
 
-        return JsonDocument.Parse(builder.ToString()).RootElement;
+        return JsonElement.Parse(builder.ToString());
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public class ConfigurationReferenceResolverTests
             }
         }
         """;
-        var configuration = JsonDocument.Parse(json).RootElement;
+        var configuration = JsonElement.Parse(json);
 
         // Act - should not throw
         var index = ConfigurationReferenceResolver.BuildReferenceIndex(configuration);
@@ -187,7 +187,7 @@ public class ConfigurationReferenceResolverTests
             }
         }
         """;
-        var configuration = JsonDocument.Parse(json).RootElement;
+        var configuration = JsonElement.Parse(json);
 
         // Act - should not throw
         var index = ConfigurationReferenceResolver.BuildReferenceIndex(configuration);
@@ -223,7 +223,7 @@ public class ConfigurationReferenceResolverTests
             }
         }
         """;
-        var configuration = JsonDocument.Parse(json).RootElement;
+        var configuration = JsonElement.Parse(json);
 
         // Act - should not throw
         var index = ConfigurationReferenceResolver.BuildReferenceIndex(configuration);
@@ -259,7 +259,7 @@ public class ConfigurationReferenceResolverTests
             }
         }
         """;
-        var configuration = JsonDocument.Parse(json).RootElement;
+        var configuration = JsonElement.Parse(json);
 
         // Act - should not throw
         var index = ConfigurationReferenceResolver.BuildReferenceIndex(configuration);
@@ -295,7 +295,7 @@ public class ConfigurationReferenceResolverTests
             }
         }
         """;
-        var configuration = JsonDocument.Parse(json).RootElement;
+        var configuration = JsonElement.Parse(json);
 
         // Act
         var index = ConfigurationReferenceResolver.BuildReferenceIndex(configuration);
@@ -340,7 +340,7 @@ public class ConfigurationReferenceResolverTests
             }
         }
         """;
-        var configuration = JsonDocument.Parse(json).RootElement;
+        var configuration = JsonElement.Parse(json);
 
         // Act - should not throw JsonElementHasWrongType exception
         var index = ConfigurationReferenceResolver.BuildReferenceIndex(configuration);

@@ -222,7 +222,7 @@ public class NsgMergedSecurityRuleRenderingTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildNoOpParentWithSeparateRulePlan(string childAction, bool imported = false)
     {
-        var parentState = JsonDocument.Parse(
+        var parentState = JsonElement.Parse(
             """
             {
               "name": "my-nsg",
@@ -255,7 +255,7 @@ public class NsgMergedSecurityRuleRenderingTests
                 }
               ]
             }
-            """).RootElement;
+            """);
 
         return new TerraformPlan(
             "1.0",
@@ -267,7 +267,7 @@ public class NsgMergedSecurityRuleRenderingTests
                     ParentNsgName,
                     new Change(
                         [NoOpAction],
-                        imported ? JsonDocument.Parse("{}").RootElement : parentState,
+                        imported ? JsonElement.Parse("{}") : parentState,
                         parentState,
                         null,
                         null,
@@ -283,7 +283,7 @@ public class NsgMergedSecurityRuleRenderingTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildMixedInlineAndSeparateRulePlan()
     {
-        var parentBefore = JsonDocument.Parse(
+        var parentBefore = JsonElement.Parse(
             """
             {
               "name": "my-nsg",
@@ -304,9 +304,9 @@ public class NsgMergedSecurityRuleRenderingTests
                 }
               ]
             }
-            """).RootElement;
+            """);
 
-        var parentAfter = JsonDocument.Parse(
+        var parentAfter = JsonElement.Parse(
             """
             {
               "name": "my-nsg",
@@ -339,7 +339,7 @@ public class NsgMergedSecurityRuleRenderingTests
                 }
               ]
             }
-            """).RootElement;
+            """);
 
         return new TerraformPlan(
             "1.0",
@@ -354,7 +354,7 @@ public class NsgMergedSecurityRuleRenderingTests
                     $"{MonitoringModulePath}.{NetworkSecurityRuleType}.mixed_rule_create",
                     NetworkSecurityRuleType,
                     "mixed_rule_create",
-                    new Change([CreateAction], null, JsonDocument.Parse(
+                    new Change([CreateAction], null, JsonElement.Parse(
                         """
                         {
                           "name": "MyRuleName",
@@ -370,7 +370,7 @@ public class NsgMergedSecurityRuleRenderingTests
                           "destination_port_range": "5050-5051",
                           "description": "Allow PRTG HTTP push"
                         }
-                        """).RootElement, null, null, null))
+                        """), null, null, null))
             ]);
     }
 
@@ -407,7 +407,7 @@ public class NsgMergedSecurityRuleRenderingTests
                 $"{MonitoringModulePath}.{NetworkSecurityRuleType}.rule_create",
                 NetworkSecurityRuleType,
                 "rule_create",
-                new Change([CreateAction], null, JsonDocument.Parse(
+                new Change([CreateAction], null, JsonElement.Parse(
                     """
                     {
                       "name": "MyRuleName",
@@ -423,12 +423,12 @@ public class NsgMergedSecurityRuleRenderingTests
                       "destination_port_range": "5050-5051",
                       "description": "Allow PRTG HTTP push"
                     }
-                    """).RootElement, null, null, null)),
+                    """), null, null, null)),
             UpdateAction => CreateResourceChange(
                 $"{MonitoringModulePath}.{NetworkSecurityRuleType}.rule_update",
                 NetworkSecurityRuleType,
                 "rule_update",
-                new Change([UpdateAction], JsonDocument.Parse(
+                new Change([UpdateAction], JsonElement.Parse(
                     """
                     {
                       "name": "MyRuleName",
@@ -444,7 +444,7 @@ public class NsgMergedSecurityRuleRenderingTests
                       "destination_port_range": "5050",
                       "description": "Legacy PRTG push"
                     }
-                    """).RootElement, JsonDocument.Parse(
+                    """), JsonElement.Parse(
                     """
                     {
                       "name": "MyRuleName",
@@ -460,12 +460,12 @@ public class NsgMergedSecurityRuleRenderingTests
                       "destination_port_range": "5050-5051",
                       "description": "Allow PRTG HTTP push"
                     }
-                    """).RootElement, null, null, null)),
+                    """), null, null, null)),
             DeleteAction => CreateResourceChange(
                 $"{MonitoringModulePath}.{NetworkSecurityRuleType}.rule_delete",
                 NetworkSecurityRuleType,
                 "rule_delete",
-                new Change([DeleteAction], JsonDocument.Parse(
+                new Change([DeleteAction], JsonElement.Parse(
                     """
                     {
                       "name": "AllowLegacyPushInbound",
@@ -481,7 +481,7 @@ public class NsgMergedSecurityRuleRenderingTests
                       "destination_port_range": "5050",
                       "description": "Legacy HTTP push"
                     }
-                    """).RootElement, null, null, null, null)),
+                    """), null, null, null, null)),
             _ => throw new ArgumentOutOfRangeException(nameof(childAction), childAction, "Unsupported child action")
         };
     }

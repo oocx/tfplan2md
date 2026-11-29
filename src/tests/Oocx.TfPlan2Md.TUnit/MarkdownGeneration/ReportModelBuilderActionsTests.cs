@@ -25,8 +25,8 @@ public class ReportModelBuilderActionsTests
             "registry.terraform.io/example/example",
             new Change(
                 ["update"],
-                JsonDocument.Parse("{\"name\":\"old\"}").RootElement,
-                JsonDocument.Parse("{\"name\":\"new\"}").RootElement,
+                JsonElement.Parse("{\"name\":\"old\"}"),
+                JsonElement.Parse("{\"name\":\"new\"}"),
                 null,
                 null,
                 null));

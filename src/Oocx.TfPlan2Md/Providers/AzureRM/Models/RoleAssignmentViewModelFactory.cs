@@ -206,7 +206,7 @@ internal static class RoleAssignmentViewModelFactory
             return address;
         }
 
-        var lastDot = address.LastIndexOf('.');
+        var lastDot = address.LastIndexOf('.', StringComparison.Ordinal);
         return lastDot >= 0 && lastDot < address.Length - 1
             ? address[(lastDot + 1)..]
             : address;

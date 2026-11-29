@@ -470,7 +470,7 @@ internal partial class ReportModelBuilder
             return address;
         }
 
-        var bracketIndex = address.LastIndexOf('[');
+        var bracketIndex = address.LastIndexOf('[', StringComparison.Ordinal);
         return bracketIndex < 0 ? address : address[..bracketIndex];
     }
 

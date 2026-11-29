@@ -207,7 +207,7 @@ public class ReportModelBuilderSummaryTests
     [Test]
     public void Build_SummaryHtml_EncodesResourceType()
     {
-        var change = new Change([CreateAction], null, JsonDocument.Parse("{}").RootElement, null, null, null);
+        var change = new Change([CreateAction], null, JsonElement.Parse("{}"), null, null, null);
         var plan = new TerraformPlan(
             "1.0",
             "1.0",

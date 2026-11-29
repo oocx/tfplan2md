@@ -49,7 +49,7 @@ internal static class CollectionPlanTestSupport
     /// </summary>
     internal static string ToJson(Resource resource)
     {
-        var name = resource.Address[(resource.Address.LastIndexOf('.') + 1)..];
+        var name = resource.Address[(resource.Address.LastIndexOf('.', StringComparison.Ordinal) + 1)..];
         var change = new StringBuilder();
         change.Append(CultureInfo.InvariantCulture, $"\"actions\":[{string.Join(',', resource.Actions.Select(a => $"\"{a}\""))}]");
         Append(change, "before", resource.Before);

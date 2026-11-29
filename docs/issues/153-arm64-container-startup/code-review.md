@@ -4,31 +4,24 @@
 
 ## Summary
 
-The architecture-specific packaging is directionally correct: ARM64 receives the complete managed publish on Alpine runtime-deps, while AMD64 remains NativeAOT on scratch. Release readiness is blocked by three Major issues: incomplete durable ARM64 regression coverage, missing coverage-enforcer evidence, and inaccurate container-security documentation.
+The ARM64 packaging fix is release-ready. The complete self-contained ARM64 publish is packaged on Alpine runtime-deps, AMD64 remains NativeAOT on scratch, and the committed Buildx/QEMU smoke closes the previous regression-coverage gap. The prior documentation and evidence findings are also resolved.
 
 ## Verification Results
 
-Read-only review; the test suite was not run. work-protocol.md records 1687/1687 Release tests passing with zero skips, successful demo generation, successful Buildx startup smokes, and equivalent 31,192-byte ARM64/AMD64 reports after normalization. The repeat suite run was interrupted. No CoverageEnforcer result or coverage figures were recorded. The Technical Writer could not run markdownlint; git diff --check is clean. No CI result was expected or reviewed.
+Read-only review; no tests or CI were run. Developer evidence records a clean Release build and format check, 1687/1687 tests passed with zero skips, CoverageEnforcer passing at 89.24% line and 81.18% branch coverage, a successful final-image ARM64/AMD64 functional-parity smoke, and the same smoke failing with exit 127 against the published broken ARM64 image. Technical Writer evidence records markdownlint passing with zero errors. No CI result exists yet or was reviewed.
 
 ## Specification Compliance
 
-Expected ARM64 startup: implemented by src/Dockerfile lines 36-57 and checked at line 69; manual Buildx/external startup evidence exists, but the permanent assertion is incomplete. Complete ARM64 managed packaging: implemented by lines 39-53 and supported by manual report-generation evidence. Preserve AMD64 NativeAOT scratch packaging: implemented by lines 9-31 and 47-49; covered by the recorded full suite and manual AMD64 smoke. Equivalent reports on both platforms: manually proven by the recorded normalized diff, but no committed ARM64 functional regression proves it. Reject broken platform images: partially implemented by line 69, without expected-output or post-export validation. Documentation was updated, but testing and no-shell claims overstate the implementation. This fix workflow has no specification.md, test-plan.md, or tasks.md stages; analysis.md is the governing intent.
+ARM64 must start successfully: implemented by src/Dockerfile lines 36-57 and 69-71; proved by the committed Buildx/QEMU smoke in .github/workflows/pr-validation.yml lines 181-201 and the recorded green smoke. ARM64 must contain the complete managed publish and compatible runtime: implemented by src/Dockerfile lines 39-53; proved by the external stdin-to-mounted-report smoke. AMD64 must retain its working NativeAOT scratch path: implemented by src/Dockerfile lines 9-31 and 47-49; proved by the recorded full suite and the AMD64 side of scripts/smoke-container-platforms.sh. Both platforms must produce equivalent reports: asserted by scripts/smoke-container-platforms.sh lines 22-44 and proved by the recorded normalized parity run. A broken final ARM64 image must be rejected durably: the PR workflow builds and loads linux/arm64, then executes the smoke; the recorded red case reproduces exit 127 against the broken digest. Release builds retain both advertised platforms and execute the Dockerfile startup guard through .github/workflows/release.yml lines 717-729. Documentation accurately distinguishes AMD64 scratch from ARM64 Alpine runtime-deps. This bug-fix workflow correctly uses analysis.md as its governing intent and has no specification.md, test-plan.md, or tasks.md stages.
 
 ## What I Tried To Break
 
-Checked architecture selection, cross-publishing, complete ARM64 publish copying, target-platform runtime selection, non-root startup, preservation of AMD64 NativeAOT/scratch packaging, final-stage startup behavior, report-parity evidence, unsupported-platform behavior, documentation accuracy, commit types, required prior role entries, CHANGELOG changes, and snapshot changes. Packaging appears coherent and manual ARM64/AMD64 checks passed, but the committed smoke only checks exit status and the Alpine ARM64 image contradicts the documented no-shell guarantee. CHANGELOG and snapshots are untouched; commit types comply.
+Checked target-architecture stage selection, ARM64 cross-publishing and complete-directory copying, AMD64 NativeAOT/scratch preservation, non-root execution, expected help output, stdin and bind-mounted output, normalized cross-platform report parity, writable mount handling for UID 1654, missing script arguments, command/image/report failures under set -euo pipefail, unsupported architectures, release-build startup guarding, accurate ARM64 shell/runtime documentation, lock-file changes, commit types, required workflow roles, CHANGELOG changes, snapshots, and diff whitespace. No unresolved failure was found.
 
 ## Issues Found
 
-### Majors
-
-- **ARM64 behavior lacks the required durable final-image regression test** — `src/Dockerfile:69`
-  The committed guard only runs `/app/tfplan2md --help` during the Docker build and relies on its exit status. It does not assert expected help output, run the exported image, or prove the ARM64 stdin/bind-mounted report flow and AMD64 parity required by analysis.md lines 99-113 and 123-127. The release workflow only builds and pushes the manifest. Manual evidence proves this revision works, but it will not prevent a future final-image/export regression. Add a Buildx/QEMU regression that starts the final ARM64 image and checks expected output, ideally including the report flow; also correct docs/testing-strategy.md lines 528-529 unless that automation is added.
-- **Coverage enforcement evidence is absent** — `docs/issues/153-arm64-container-startup/work-protocol.md:23`
-  The Developer recorded a specific test count, but no coverage figures or CoverageEnforcer result. The reviewer policy treats missing coverage evidence as a Major finding. Record the coverage report totals and the enforcer's threshold result for the reviewed revision.
-- **Documentation falsely claims the ARM64 image has no shell** — `docs/features.md:1935`
-  ARM64 now derives from `dotnet/runtime-deps:10.0-alpine`, an Alpine runtime image containing OS utilities including a shell, while the documentation still describes both variants as having no shell. docs/architecture.md line 1272 repeats the claim. Qualify the no-shell guarantee as AMD64-only, accurately describe the ARM64 attack surface, or select a shell-free ARM64 base.
+None.
 
 ## Decision
 
-`VERDICT: REWORK`
+`VERDICT: APPROVED`

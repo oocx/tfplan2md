@@ -28,3 +28,10 @@
 - **Summary:** Updated README, global features, arc42 architecture, and testing strategy to document the architecture-specific Docker packaging: AMD64 NativeAOT scratch and ARM64 self-contained managed runtime-deps, shared non-root entrypoint/report behavior, and target-stage plus QEMU startup smoke validation. Considered docs/development.md and docs/spec.md; no changes were needed because their release/versioning statements remain accurate.
 - **Artifacts Produced:** README.md; docs/features.md; docs/architecture.md; docs/testing-strategy.md
 - **Problems Encountered:** No markdownlint-cli2 executable was available in the verification environment; git diff --check passed.
+
+### Code Reviewer
+
+- **Date:** 2026-11-29
+- **Summary:** Reviewed against origin/main in codex (gpt-5.6-sol). Verdict: REWORK. Findings: 3 Major
+- **Artifacts Produced:** docs/issues/153-arm64-container-startup/code-review.md
+- **Problems Encountered:** None

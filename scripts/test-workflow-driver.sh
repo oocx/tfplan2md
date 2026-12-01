@@ -10,13 +10,8 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-for _tool_dir in "/opt/homebrew/bin" "/home/linuxbrew/.linuxbrew/bin" "$HOME/.local/bin" "$HOME/.cargo/bin"; do
-    if [ -d "$_tool_dir" ] && [[ ":$PATH:" != *":$_tool_dir:"* ]]; then
-        PATH="$_tool_dir:$PATH"
-    fi
-done
-unset _tool_dir
-export PATH
+# shellcheck source=scripts/env-paths.sh
+. "$REPO_ROOT/scripts/env-paths.sh"
 SANDBOX="$(mktemp -d)"
 trap 'rm -rf "$SANDBOX"' EXIT
 
@@ -47,7 +42,7 @@ new_repo() {
     mkdir -p "$dir"
     cp -r "$REPO_ROOT/.agents" "$dir/"
     mkdir -p "$dir/scripts"
-    cp "$REPO_ROOT"/scripts/{workflow-lib.sh,workflow-next.sh,workflow-gate.sh,wp-append.sh} "$dir/scripts/"
+    cp "$REPO_ROOT"/scripts/{env-paths.sh,workflow-lib.sh,workflow-next.sh,workflow-gate.sh,wp-append.sh} "$dir/scripts/"
 
     git -C "$dir" init -q
     git -C "$dir" config user.email t@t.t
@@ -169,20 +164,21 @@ assert_eq "skipping UAT preserves the release stage" "release-manager" "$(stage_
 assert_eq "the skip is recorded" "not-required" "$(gate_of "$R4" uat)"
 
 # --- model tiers and escalation ---------------------------------------------
-R5="$(new_repo feature 904-esc quality-engineer)"
+R5="$(new_repo feature 904-esc developer)"
 assert_eq "developer starts at deep tier (claude)" "opus" \
-    "$( (cd "$R5" && jq '.stage = "developer"' docs/features/904-esc/state.json > t && mv t docs/features/904-esc/state.json && scripts/workflow-next.sh --json) | jq -r '.model')"
+    "$( (cd "$R5" && scripts/workflow-next.sh --json) | jq -r '.model')"
 assert_eq "developer starts at deep tier (gemini)" "gemini-4-neon" \
     "$( (cd "$R5" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
-assert_eq "quality-engineer starts at standard tier (claude)" "sonnet" \
-    "$( (cd "$R5" && jq '.stage = "quality-engineer"' docs/features/904-esc/state.json > t && mv t docs/features/904-esc/state.json && scripts/workflow-next.sh --json) | jq -r '.model')"
-assert_eq "quality-engineer starts at standard tier (gemini)" "gemini-4-hydrogen" \
-    "$( (cd "$R5" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
-(cd "$R5" && scripts/wp-append.sh --rework quality-engineer --reason r) >/dev/null 2>&1
-assert_eq "quality-engineer escalates one tier after rework (claude)" "opus" \
-    "$( (cd "$R5" && scripts/workflow-next.sh --json) | jq -r '.model')"
-assert_eq "quality-engineer escalates one tier after rework (gemini)" "gemini-4-neon" \
-    "$( (cd "$R5" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
+R5b="$(new_repo website 904-esc-std web-designer)"
+assert_eq "web-designer starts at standard tier (claude)" "sonnet" \
+    "$( (cd "$R5b" && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "web-designer starts at standard tier (gemini)" "gemini-4-hydrogen" \
+    "$( (cd "$R5b" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
+(cd "$R5b" && scripts/wp-append.sh --rework web-designer --reason r) >/dev/null 2>&1
+assert_eq "web-designer escalates one tier after rework (claude)" "opus" \
+    "$( (cd "$R5b" && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "web-designer escalates one tier after rework (gemini)" "gemini-4-neon" \
+    "$( (cd "$R5b" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
 
 # --- the reviewer runs in the paired cross-family model --------------------
 R6="$(new_repo feature 905-review code-reviewer)"
@@ -238,6 +234,22 @@ for wt in feature fix; do
     fi
 done
 
+R_FIX_CLEAN="$(new_repo fix 922-clean-fix retrospective)"
+if (cd "$R_FIX_CLEAN" && scripts/workflow-next.sh) 2>&1 | grep -q "skipping retrospective"; then
+    ok "clean one-shot bug fix skips retrospective"
+else
+    bad "clean one-shot bug fix skips retrospective" "expected skipping retrospective note"
+fi
+assert_eq "skipping retrospective does not dirty state.json" "" \
+    "$(git -C "$R_FIX_CLEAN" status --porcelain)"
+assert_eq "force-retrospective dispatches retrospective on clean bug fix" "retrospective" \
+    "$( (cd "$R_FIX_CLEAN" && scripts/workflow-next.sh --force-retrospective --json) | jq -r '.stage')"
+
+R_FIX_FRICTION="$(new_repo fix 923-friction-fix retrospective)"
+(cd "$R_FIX_FRICTION" && scripts/wp-append.sh --question "is X?" --assumed "yes") >/dev/null 2>&1
+assert_eq "bug fix with open_questions runs retrospective" "retrospective" \
+    "$( (cd "$R_FIX_FRICTION" && scripts/workflow-next.sh --json) | jq -r '.stage')"
+
 # --- the attempt cap must be enforced, not merely documented ---------------
 R13="$(new_repo feature 915-cap developer)"
 (cd "$R13" && scripts/wp-append.sh --rework code-reviewer --reason a) >/dev/null 2>&1
@@ -282,7 +294,7 @@ assert_eq "a repeated role entry gets a distinct heading" "1" \
 assert_eq "the original heading is untouched" "1" \
     "$(grep -c '^### Requirements Engineer$' "$WP12")"
 # The numbered heading must still satisfy the completeness matcher. The check
-# as a whole still fails here — a feature workflow needs seven roles — so
+# as a whole still fails here — a feature workflow needs four roles — so
 # assert on this role's row rather than the overall exit code.
 assert_eq "the completeness matcher accepts a numbered heading" "1" \
     "$( (cd "$R12" && scripts/workflow-gate.sh work-protocol 2>&1) | grep -c '^  ok    Requirements Engineer$')"

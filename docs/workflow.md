@@ -27,27 +27,23 @@ flowchart LR
         F_RE["1. Requirements Engineer"] --> F_SPEC{{"Specification approval"}}
         F_SPEC --> F_AR["2. Architect"]
         F_AR --> F_ARCH{{"Architecture choice<br/>only when options compete"}}
-        F_ARCH --> F_QE["3. Quality Engineer"]
-        F_QE --> F_TP["4. Task Planner"]
-        F_TP --> F_DEV["5. Developer"]
-        F_DEV --> F_TW["6. Technical Writer"]
-        F_TW --> F_CR["7. Code Reviewer<br/>cross-family"]
-        F_CR --> F_UAT["8. UAT Tester<br/>only when output changes"]
+        F_ARCH --> F_DEV["3. Developer"]
+        F_DEV --> F_CR["4. Code Reviewer<br/>cross-family"]
+        F_CR --> F_UAT["5. UAT Tester<br/>only when output changes"]
         F_UAT --> F_UAT_GATE{{"UAT approval"}}
-        F_UAT_GATE --> F_RM["9. Release Manager"]
-        F_RM -->|"release verified"| F_RETRO["10. Retrospective"]
+        F_UAT_GATE --> F_RM["6. Release Manager"]
+        F_RM -->|"release verified"| F_RETRO["7. Retrospective<br/>direct on main"]
         F_CR -->|"UAT skipped"| F_RM
     end
 
     subgraph BUG["Bug fix"]
         direction TB
         B_IA["1. Issue Analyst"] --> B_DEV["2. Developer"]
-        B_DEV --> B_TW["3. Technical Writer"]
-        B_TW --> B_CR["4. Code Reviewer<br/>cross-family"]
-        B_CR --> B_UAT["5. UAT Tester<br/>only when output changes"]
+        B_DEV --> B_CR["3. Code Reviewer<br/>cross-family"]
+        B_CR --> B_UAT["4. UAT Tester<br/>only when output changes"]
         B_UAT --> B_GATE{{"UAT approval"}}
-        B_GATE --> B_RM["6. Release Manager"]
-        B_RM -->|"release verified"| B_RETRO["7. Retrospective"]
+        B_GATE --> B_RM["5. Release Manager"]
+        B_RM -->|"release verified,<br/>friction or requested"| B_RETRO["6. Retrospective<br/>direct on main"]
         B_CR -->|"UAT skipped"| B_RM
     end
 
@@ -63,7 +59,7 @@ flowchart LR
     end
 
     FEATURE ~~~ BUG ~~~ WEBSITE ~~~ MAINTENANCE
-    class F_RE,F_AR,F_QE,F_TP,F_DEV,F_TW,F_UAT,F_RM,F_RETRO,B_IA,B_DEV,B_TW,B_UAT,B_RM,B_RETRO,S_RM,W_RM role;
+    class F_RE,F_AR,F_DEV,F_UAT,F_RM,F_RETRO,B_IA,B_DEV,B_UAT,B_RM,B_RETRO,S_RM,W_RM role;
     class F_SPEC,F_ARCH,F_UAT_GATE,B_GATE,S_GATE gate;
     class F_CR,B_CR external;
     class S_WD,W_WE meta;
@@ -71,9 +67,10 @@ flowchart LR
 
 The Maintainer approves the gates. Architecture approval is needed only when options
 compete; UAT and its approval are skipped when output does not change. Retrospective
-follows the completed, verified feature or bug-fix release and reports findings to the
-Maintainer. Rework and audit links are described below to keep the diagram focused on
-the forward sequence.
+follows a completed, verified release directly on `main` when there was friction
+(`attempts > 0`, CI failure, or `open_questions` non-empty) or when requested by the
+Maintainer, and is skipped on clean one-shot bug fixes. Rework and audit links are
+described below to keep the diagram focused on the forward sequence.
 
 ## Stages
 
@@ -83,22 +80,21 @@ the forward sequence.
 |---|------|----------|
 | 1 | Requirements Engineer | `specification.md`, `work-protocol.md`, `state.json` |
 | — | **GATE: specification approval** | always human |
-| 2 | Architect | `architecture.md`, `docs/adr-*.md` |
+| 2 | Architect | `design.md` (architecture/trade-offs, test & UAT plan, ordered tasks), `docs/adr-*.md` when cross-cutting |
 | — | **GATE: architecture choice** | only when options genuinely compete |
-| 3 | Quality Engineer | `test-plan.md`, `uat-test-plan.md` |
-| 4 | Task Planner | `tasks.md` |
-| 5 | Developer | code, tests, `uat-plan.json`, `uat-plan.md` |
-| 6 | Technical Writer | updated global documentation |
-| 7 | Code Reviewer | `code-review.md` + verdict |
-| 8 | UAT Tester | UAT PRs in GitHub and Azure DevOps, `uat-report.md` |
+| 3 | Developer | code, tests, `uat-plan.json`, `uat-plan.md`, refreshed `artifacts/*.md`, updated global docs |
+| 4 | Code Reviewer | `code-review.md` + verdict |
+| 5 | UAT Tester | UAT PRs in GitHub and Azure DevOps, `uat-report.md` |
 | — | **GATE: UAT** | only when user-visible output changed — decided after the PRs exist |
-| 9 | Release Manager | PR, `release-notes.md`, the release |
-| 10 | Retrospective | post-release analysis in `retrospective.md` |
+| 6 | Release Manager | PR, `release-notes.md`, the release |
+| 7 | Retrospective | post-release analysis in `retrospective.md` committed directly to `main` |
 
 ### Bug fix — `fix/NNN-<slug>` → `docs/issues/NNN-<slug>/`
 
-Issue Analyst (`analysis.md`) → Developer → Technical Writer → Code Reviewer →
-UAT Tester (if applicable) → Release Manager → Retrospective.
+Issue Analyst (`analysis.md`) → Developer (code, tests, `uat-plan.json` / `uat-plan.md`
+and refreshed `artifacts/*.md` when `uat_trigger_paths` matches, updated global docs) →
+Code Reviewer → UAT Tester (if applicable) → Release Manager → Retrospective (direct on
+`main` when friction occurred or Maintainer requested; skipped on clean one-shot fixes).
 
 ### Website — `website/NNN-<slug>` → `docs/website/NNN-<slug>/`
 
@@ -120,7 +116,7 @@ Three, and only three. Everything else runs unattended.
 | Gate | Fires | Decided by |
 |------|-------|-----------|
 | Specification | Every feature | Always the Maintainer |
-| Architecture | Two or more viable options with material trade-offs | Maintainer; otherwise the Architect decides and records the ADR |
+| Architecture | Two or more viable options with material trade-offs | Maintainer; otherwise the Architect decides and records the reasoning in `design.md` / ADR |
 | UAT | The diff touches user-visible output, **and** the work type has a UAT gate | Maintainer's explicit pass/fail, after the artifacts exist — the UAT PRs for a feature or fix, the deployed preview for a website change |
 
 The UAT gate is a path rule, not a judgement:
@@ -173,19 +169,26 @@ the entry role creates it with:
 scripts/wp-append.sh --init <type> <slug>
 ```
 
+Keep `state.json` updated cleanly alongside real role commits (`design.md`, implementation,
+`code-review.md`, `uat-report.md`, `release-notes.md`, `retrospective.md`) — do not
+create standalone `state.json`-only bookkeeping commits (`docs: record gate`,
+`docs: route rework`).
+
 For features and bug fixes, the Retrospective runs only after the Release Manager has
-merged the work and verified the published release. The retrospective is a post-release
-follow-up; it is not part of the release PR and cannot delay or change that release.
-Because the Release Manager deletes the source branch, resume the final stage from a
-worktree on a separate documentation follow-up branch based on the merged branch, and
-pass the retained work-item directory explicitly:
+merged the work, synced `main`, and verified the published release. It is never part of
+the delivery PR. Because the Release Manager deletes the source branch on merge, run the
+post-release check directly on updated `main` with the retained work-item directory:
 
 ```bash
 scripts/workflow-next.sh --work-item docs/features/NNN-<slug>
 ```
 
-Use `docs/issues/NNN-<slug>` for a bug fix. The post-release report is kept as a
-separate documentation follow-up, so it never ships in the PR whose process it reviews.
+Use `docs/issues/NNN-<slug>` for a bug fix. Clean one-shot bug fixes with zero friction
+(`attempts` empty, no CI failure, `open_questions` empty, and not requested by the
+Maintainer) skip Retrospective automatically. When Retrospective runs, it validates
+markdown locally with `markdownlint-cli2` and commits + pushes a single
+`docs: add retrospective for NNN-<slug> [skip ci]` commit directly to `main` (no
+separate follow-up branch or PR).
 
 `stage` is the role that runs next. `attempts` counts rework loops and drives model
 escalation — a role at attempt 2 or later runs one tier deeper. `status` is `running`,
@@ -216,8 +219,8 @@ Required roles by workflow type:
 
 | Workflow | Required entries |
 |----------|-----------------|
-| Feature | Requirements Engineer, Architect, Quality Engineer, Task Planner, Developer, Technical Writer, Code Reviewer |
-| Bug fix | Issue Analyst, Developer, Technical Writer, Code Reviewer |
+| Feature | Requirements Engineer, Architect, Developer, Code Reviewer |
+| Bug fix | Issue Analyst, Developer, Code Reviewer |
 | Workflow | Workflow Engineer |
 | Website | Web Designer |
 

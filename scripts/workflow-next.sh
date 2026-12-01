@@ -9,6 +9,8 @@
 #   scripts/workflow-next.sh --harness <claude|gemini>
 #   scripts/workflow-next.sh --work-item docs/features/NNN-slug
 #       resume a post-release stage after the source branch has been deleted
+#   scripts/workflow-next.sh --force-retrospective
+#       force running Retrospective even for a clean one-shot bug fix
 set -euo pipefail
 # shellcheck source=scripts/workflow-lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/workflow-lib.sh"
@@ -16,11 +18,13 @@ set -euo pipefail
 require_jq
 
 AS_JSON=0
+FORCE_RETROSPECTIVE=0
 ORCHESTRATOR="${WORKFLOW_HARNESS:-claude}"
 WORK_ITEM_OVERRIDE="${WORK_ITEM_OVERRIDE:-}"
 while [ $# -gt 0 ]; do
     case "$1" in
         --json) AS_JSON=1; shift ;;
+        --force-retrospective) FORCE_RETROSPECTIVE=1; shift ;;
         --harness)
             [ $# -ge 2 ] || die "--harness needs claude or gemini"
             ORCHESTRATOR="$2"
@@ -30,7 +34,7 @@ while [ $# -gt 0 ]; do
             WORK_ITEM_OVERRIDE="$2"
             shift 2 ;;
         -h|--help)
-            sed -n '2,13p' "$0"
+            sed -n '2,15p' "$0"
             exit 0 ;;
         *) die "unknown argument: $1" ;;
     esac
@@ -90,9 +94,32 @@ for gate in spec arch uat; do
     fi
 done
 
+# Decide whether a conditional retrospective must run (friction or Maintainer request).
+retrospective_required() {
+    if [ "$FORCE_RETROSPECTIVE" -eq 1 ]; then
+        return 0
+    fi
+    if [ "$(state_get '.retrospective_requested // false')" = "true" ] \
+       || [ "$(state_get '.ci_failed // false')" = "true" ]; then
+        return 0
+    fi
+    if [ "$(state_get '[.attempts[]? | select(. > 0)] | length')" -gt 0 ]; then
+        return 0
+    fi
+    if [ "$(state_get '.open_questions | length')" -gt 0 ]; then
+        return 0
+    fi
+    local wp
+    wp="$(work_item_dir)/work-protocol.md"
+    if [ -f "$wp" ] && grep -iE '^[[:space:]]*-[[:space:]]+\*\*Problems Encountered:\*\*' "$wp" \
+       | grep -viEq '\*\*Problems Encountered:\*\*[[:space:]]*None[[:space:]]*$'; then
+        return 0
+    fi
+    return 1
+}
+
 # --- should this stage be skipped? -----------------------------------------
-# Conditional stages run only when their condition holds. UAT is the only one
-# today, and its condition is a path rule rather than a judgement.
+# Conditional stages run only when their condition holds.
 while :; do
     is_conditional="$(jq -r --arg t "$TYPE" --arg s "$STAGE" \
         '.types[$t].conditional_stages | index($s) != null' "$WORKFLOW_JSON")"
@@ -107,6 +134,14 @@ while :; do
         STAGE="$NEXT"
         [ "$STAGE" = "done" ] && { state_set '.status = "done"'; echo "Work item complete."; exit 0; }
         continue
+    fi
+    if [ "$is_conditional" = "true" ] && [ "$STAGE" = "retrospective" ]; then
+        if retrospective_required; then
+            break
+        fi
+        echo "note: skipping retrospective — clean one-shot $TYPE with no friction (pass --force-retrospective if requested)" >&2
+        echo "Work item $REL_DIR complete (retrospective skipped)."
+        exit 0
     fi
     break
 done
@@ -123,9 +158,7 @@ UAT_AFTER="$(jq -r --arg t "$TYPE" '.types[$t].uat_gate_after // "null"' "$WORKF
 if [ "$STAGE" = "$UAT_AFTER" ]; then
     CURRENT="$(state_get '.gates.uat // "n/a"')"
     if [ "$CURRENT" != "approved" ]; then
-        tmp_state="$(mktemp)"
-        jq '.gates.uat = "required"' "$(state_file)" > "$tmp_state"
-        mv "$tmp_state" "$(state_file)"
+        state_set '.gates.uat = "required"'
     fi
 fi
 

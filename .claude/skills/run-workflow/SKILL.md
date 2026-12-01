@@ -96,29 +96,34 @@ any `open_questions` accumulated since the last gate. Then record the answer:
 scripts/wp-append.sh --gate spec --decision approved
 ```
 
-`arch` is only pending when the Architect wrote `contested` into it. `uat` is skipped
+Do **not** create a standalone `state.json` commit (`docs: record gate ...`) after
+recording the decision — leave `state.json` in the working tree so the next role commits
+it alongside its real deliverable.
+
+`arch` is only pending when the Architect wrote `arch_contested: true`. `uat` is skipped
 automatically when the diff does not touch user-visible output — the driver reports the
 skip and moves on.
 
 ## After release
 
-For features and bug fixes, the Release Manager completes the merge and verifies the
-published release before the Retrospective runs. The release deletes the source branch,
-so resume the final stage by its retained work-item directory from a worktree based on
-the merged branch, on a separate documentation follow-up branch. The driver selects
-the Retrospective; the role appends its own entry after completing the report:
+For features and bug fixes, the Release Manager merges the PR, switches to `main` and
+pulls (`git pull --ff-only origin main`), and verifies the published release before
+checking whether Retrospective applies:
 
 ```bash
 scripts/workflow-next.sh --work-item docs/features/NNN-<slug>
-# Retrospective role, after writing its report:
-scripts/wp-append.sh --work-item docs/features/NNN-<slug> \
-  --role "Retrospective" --summary "..."
 ```
 
-Use `docs/issues/NNN-<slug>` for a bug fix. Keep the retrospective report in a separate
-post-release documentation follow-up, not in the PR for the work being reviewed.
-Recommendations may be presented to the Maintainer; start Workflow Engineer only when
-the Maintainer asks for workflow improvements.
+Use `docs/issues/NNN-<slug>` for a bug fix. Retrospective runs when there was friction
+(`attempts > 0`, CI failure, or `open_questions` non-empty), on features, or when
+requested by the Maintainer (`--force-retrospective`) — and skips automatically on clean
+one-shot bug fixes.
+
+When Retrospective runs, it operates directly on updated `main` (no separate follow-up
+branch or PR), validates markdown locally with `markdownlint-cli2`, appends its entry
+via `scripts/wp-append.sh --work-item <path> --role "Retrospective" ...`, and commits +
+pushes a single `docs: add retrospective for NNN-<slug> [skip ci]` commit to `main`.
+Start Workflow Engineer only when the Maintainer asks for workflow improvements.
 
 ## Rework
 
@@ -132,6 +137,11 @@ For a UAT failure, use the gate; for a build failure, call rework yourself:
 scripts/wp-append.sh --gate uat --decision rejected      # UAT failed
 scripts/wp-append.sh --rework release-manager --reason "PR validation failed"
 ```
+
+Do **not** create a standalone `state.json`-only commit (`docs: route rework ...`) — let
+the Developer commit the updated `state.json` together with the rework fix. After
+`scripts/code-review.sh` runs, commit `code-review.md`, `work-protocol.md`, and
+`state.json` together (or let Developer carry `state.json` on rework if no report changed).
 
 Both route back to the Developer and increment `attempts`, which escalates the model
 one tier. Escalating forever is not a strategy: **after three attempts at the same
@@ -156,6 +166,10 @@ Non-zero means a required role never logged its work, and the release does not p
   the release, and you will have lost the intervening work.
 - Do not hand-edit `state.json` or `work-protocol.md` when `scripts/workflow-next.sh`
   or `scripts/wp-append.sh` fails — stop and report blocked instead.
+- Do not create standalone `state.json`-only bookkeeping commits (`docs: record gate`,
+  `docs: route rework`). Keep `state.json` updated alongside real role commits.
+- Do not bundle unrelated `.agents/` or `scripts/` workflow changes or premature
+  `release-notes.md` edits onto `feature/` or `fix/` branches.
 - Do not self-review or log a `Code Reviewer` entry without running
   `scripts/code-review.sh` or an isolated `Code Reviewer` subagent that writes
   `code-review.md`.

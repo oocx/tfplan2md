@@ -22,14 +22,12 @@ module.exports = {
   agents: [
     { emoji: "📋", title: "Requirements Engineer", description: "Gathers and clarifies requirements for new features" },
     { emoji: "🔍", title: "Issue Analyst", description: "Investigates bugs and technical issues" },
-    { emoji: "🏗️", title: "Architect", description: "Designs solutions and documents decisions" },
-    { emoji: "✅", title: "Quality Engineer", description: "Defines test plans and acceptance criteria" },
-    { emoji: "💻", title: "Developer", description: "Implements features and tests" },
-    { emoji: "📝", title: "Technical Writer", description: "Updates and maintains documentation" },
-    { emoji: "👀", title: "Code Reviewer", description: "Reviews code quality and standards" },
+    { emoji: "🏗️", title: "Architect", description: "Designs solutions, test/UAT plans, and ordered tasks" },
+    { emoji: "💻", title: "Developer", description: "Implements features, tests, UAT/demo artifacts, and docs" },
+    { emoji: "👀", title: "Code Reviewer", description: "Reviews code quality, docs completeness, and standards" },
     { emoji: "🧪", title: "UAT Tester", description: "Validates user-facing features" },
     { emoji: "🚀", title: "Release Manager", description: "Merges approved work, publishes the release, and verifies its artifacts" },
-    { emoji: "🔄", title: "Retrospective", description: "Reviews feature and bug-fix work after the release is complete" },
+    { emoji: "🔄", title: "Retrospective", description: "Reviews feature and friction/requested bug-fix cycles on main post-release" },
     { emoji: "⚙️", title: "Workflow Engineer", description: "Improves the workflow when the Maintainer requests separate maintenance work" },
     { emoji: "🎨", title: "Web Designer", description: "Maintains the project website" }
   ],
@@ -38,7 +36,7 @@ module.exports = {
     { number: "2", title: "Agent Collaboration", description: "Each agent produces artifacts (markdown documents) that serve as inputs for the next agent in the workflow." },
     { number: "3", title: "Traceability", description: "All decisions, requirements, and changes are documented in versioned artifact files in the repository." },
     { number: "4", title: "Quality Gates", description: "Code Reviewer and, when user-visible output changes, UAT Tester validate delivery work before Release Manager creates the pull request." },
-    { number: "5", title: "Post-release Learning", description: "After a feature or bug-fix release is published and verified, Retrospective records evidence-based findings for the Maintainer. Those findings do not start workflow changes automatically." }
+    { number: "5", title: "Post-release Learning", description: "After a release is published and verified, Retrospective records evidence-based findings directly on main when friction occurred or the Maintainer requested it (clean one-shot bug fixes skip it)." }
   ],
   executionModes: [
     {

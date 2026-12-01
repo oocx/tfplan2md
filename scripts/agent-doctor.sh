@@ -11,14 +11,8 @@ set -euo pipefail
 # User-local and Homebrew tool directories are often added in interactive or
 # login shell profiles. Non-login shells — including the ones agents run commands
 # in — often do not source them, so tools appear missing when installed.
-ADDED_PATHS=()
-for _tool_dir in "/opt/homebrew/bin" "/home/linuxbrew/.linuxbrew/bin" "$HOME/.local/bin" "$HOME/.cargo/bin"; do
-    if [ -d "$_tool_dir" ] && [[ ":$PATH:" != *":$_tool_dir:"* ]]; then
-        PATH="$_tool_dir:$PATH"
-        ADDED_PATHS+=("$_tool_dir")
-    fi
-done
-unset _tool_dir
+# shellcheck source=scripts/env-paths.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env-paths.sh"
 
 missing=0
 warned=0

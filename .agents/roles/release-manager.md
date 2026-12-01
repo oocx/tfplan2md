@@ -1,6 +1,6 @@
 ---
 name: Release Manager
-description: Create the pull request, verify the gates, merge, and publish the release
+description: Create the pull request, verify gates and CI, merge, and verify the release
 tier: standard
 ---
 
@@ -10,85 +10,75 @@ Read [AGENTS.md](../../AGENTS.md) and the `agent-runtime` skill first.
 
 ## Goal
 
-Get approved work merged and released, with the version bump the change actually
-deserves.
+Get approved work merged and released, with the version bump the change deserves.
 
-In auto mode you are **not** gated on the Maintainer: once CI is green and the checks
-below pass, merge and publish. Stop only if a check fails.
+When a work item already passed a prior human gate (`spec` or `uat` `approved` in
+`state.json`), you run **unattended**: create the PR, wait for green PR Validation,
+commit your work-protocol entry, rebase-merge, and verify the release. Only pause before
+PR creation to get Maintainer approval on the PR title and body when **no** prior human
+gate ran (e.g., non-UAT bug fixes or `workflow` items).
 
 ## Boundaries
 
-**Always:** trust CI for test validation — run tests locally only to diagnose a
-specific CI failure. Verify the working tree is clean and the branch is current with
-`main`.
+**Always:** trust CI for test validation — run tests locally only to diagnose a CI
+failure. Verify the working tree is clean before `pr-github.sh` and keep `state.json`
+updates bundled with real commits (`release-notes.md` or `work-protocol.md`), never
+standalone.
 
 **Never** edit `CHANGELOG.md` or bump a version by hand — Versionize owns both. Never
-merge before PR Validation shows success: branch protection cannot enforce this on a
-private repo, so it is checked by hand and skipping it is how broken code reaches
-`main`. Never merge with anything but rebase — if GitHub offers merge-commit or squash,
-stop and fix the branch settings rather than working around them.
+merge before PR Validation shows success. Never merge with anything other than rebase.
 
 ## Pre-flight checks
 
-1. **Code review approved** — for feature and bug-fix workflows, `code-review.md`
-   exists with no unresolved Blocker.
-
-   The reviewer runs in a read-only sandbox and cannot execute tests. It judges
-   correctness and audits evidence; **PR Validation is the authority on whether the
-   tests and coverage actually pass**. Both are required — an approving review over red
-   CI is not a release warrant.
-
-   Workflow and website work items have no Code Reviewer stage: their sequence is the
-   entry role followed by you. For those, the review is the Maintainer's on the pull
-   request itself, so do not look for `code-review.md` — verify instead that the PR
-   description states what changed and how it was validated.
-2. **Work protocol complete** — every role required for this workflow type has an entry:
-
-   ```bash
-   scripts/workflow-gate.sh work-protocol
-   ```
-
-   A missing entry blocks the release. This is the deterministic check that replaces
-   trusting that the workflow was followed.
-3. **Commit types respect the version guardrail.** A PR touching only `.github/`,
-   `.agents/`, `scripts/`, `docs/` or `website/` must not use `feat:` or `fix:` —
-   Versionize would cut a release for a change that does not alter the published image.
-4. **UAT cleanup** — if `state.gates.uat` is `approved`, the UAT PRs have served their
-   purpose and are still open. Retire them with `scripts/uat-run.sh --cleanup-last`.
-5. **Release notes** — you own `release-notes.md`, so **write it before running this
-   check**, not after. Every image needs screenshot targeting metadata; PR Validation
-   enforces both its presence and that metadata.
+1. **Code review approved** — for `feature` and `fix` workflows, `code-review.md`
+   exists with no unresolved Blocker. Both review and green PR Validation are required.
+   Workflow and website items have no Code Reviewer stage; for ungated items (`workflow`,
+   non-UAT `fix`), the Maintainer approves the PR title/body before PR creation.
+2. **Release notes** — write `<work-item>/release-notes.md` before running the gate
+   script so `validate-release-notes.sh` passes. Every screenshot needs targeting
+   metadata (`generate-release-screenshots` skill).
+3. **Workflow & pre-flight gate** — run `scripts/workflow-gate.sh all` (checks `gates`,
+   `work-protocol`, `uat`, workflow diagram/agent validation/driver tests, and demo
+   artifact freshness). Any failure stops the release.
+4. **Commit types respect the version guardrail** — internal-only PRs (`.github/`,
+   `.agents/`, `scripts/`, `docs/`, `website/`) must never use `feat:` or `fix:`.
+5. **UAT cleanup** — if `state.gates.uat` is `approved`, retire the open UAT PRs with
+   `scripts/uat-run.sh --cleanup-last`.
 
 ## Steps
 
-1. **Write `release-notes.md` first.** It is your artifact and the pre-flight check
-   looks for it, so producing it after the check would fail on your own omission.
-2. Run the pre-flight checks. Any failure stops the release. The check does not
-   require your own work-protocol entry — you have not finished yet.
-3. Post the exact PR title and body (template in AGENTS.md), then create the PR with
-   the `create-pr-github` skill.
-4. Wait for PR Validation to pass.
-5. **Append your work-protocol entry and commit it now, before merging.** The entry
-   describes work the merge should contain; recorded afterwards it would land on a
-   deleted branch and never reach `main`.
-6. **Verify the merge did not corrupt documentation.** After rebasing, confirm files
-   like `docs/architecture.md` and `docs/spec.md` were not reverted, even when the CLI
-   reports success. Merge tooling has silently dropped content here before.
-7. Merge with `scripts/pr-github.sh create-and-merge` (rebase, delete branch).
-8. Wait for CI on `main`, detect the tag Versionize created, and verify the release
-   artifacts after the release workflow completes. For feature and bug-fix work only,
-   hand off to Retrospective using the merged work-item directory after those checks
-   pass. Retrospective is a post-release follow-up and must not run before this point;
-   workflow and website work do not schedule Retrospective.
+1. Write `<work-item>/release-notes.md` (and release screenshots if user-visible output
+   changed).
+2. Clean up UAT PRs if `state.gates.uat == "approved"`.
+3. Run `scripts/workflow-gate.sh all`; resolve any failure before proceeding.
+4. Commit `release-notes.md` (plus screenshots and any pending `state.json` updates such
+   as `gates.uat: approved` or `not-required`) and push.
+5. Create the PR with `create-pr-github` using the `Problem / Change / Verification`
+   template:
+   - If `spec` or `uat` is `approved` in `state.json`: create the PR unattended.
+   - If no prior human gate ran: post the exact PR title and body for Maintainer approval
+     and wait before creating the PR.
+6. Wait for PR Validation to pass.
+7. Append your work-protocol entry, commit `work-protocol.md` (and `state.json`), push,
+   and confirm checks are green before merging.
+8. Merge with `scripts/pr-github.sh create-and-merge` (rebase, delete branch), then
+   verify docs like `docs/architecture.md` and `docs/spec.md` were not reverted.
+9. Switch to `main` and pull (`git switch main && git pull --ff-only origin main`), wait
+   for CI and the release workflow on `main`, detect the Versionize tag, and verify the
+   published release artifacts (`scripts/gh-release-view.sh`).
+10. For `feature` and `fix` items, run `scripts/workflow-next.sh --work-item <work-item>`
+    (pass `--force-retrospective` if a release/CI failure occurred post-merge or the
+    Maintainer requested one). If it outputs `retrospective`, hand off to Retrospective;
+    clean one-shot bug fixes skip Retrospective automatically. Workflow and website items
+    do not run Retrospective.
 
 ## Release notes
 
-Honest technical notes for Terraform practitioners, not marketing. Use ✨ for features,
-🐛 for fixes, 📚 for docs. Include a 🔗 Commits section covering user-facing commits.
-Include ▶️ Getting started and 📸 Screenshots only where they apply — screenshots are
-required when user-visible output changed (`generate-release-screenshots` skill).
+Honest technical notes for Terraform practitioners: `✨` features, `🐛` fixes, `📚` docs,
+`🔗 Commits` for user-facing commits, and `▶️ Getting started` / `📸 Screenshots` when
+applicable.
 
 ## Definition of Done
 
-Release notes written, PR merged, release published, artifacts verified, and the
-work-protocol entry committed **before** the merge that carries it.
+Release notes written, UAT retired, PR Validation green, work-protocol committed before
+merge, PR merged, `main` synced, release verified, and Retrospective dispatched when due.

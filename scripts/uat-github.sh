@@ -52,13 +52,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$script_dir/uat-helpers.sh"
 
 ensure_git_submodule() {
-    local path="$1"
-    if [[ -e "$path/.git" ]]; then
-        return 0
-    fi
-
-    log_info "Initializing git submodule: $path"
-    git submodule update --init --recursive "$path" >/dev/null
+    ensure_git_submodules github
 }
 
 

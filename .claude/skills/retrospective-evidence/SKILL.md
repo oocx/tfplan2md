@@ -44,9 +44,9 @@ git log --format='%s' <pr-base>..<pr-head> | cut -d: -f1 | sort | uniq -c
 Repeated commits touching the same file, or a string of `fix:` commits after a
 `feat:`, tell you where the work actually went.
 
-Do not use `origin/main..HEAD` for a post-release documentation follow-up. At that
-point the delivery commits are already on `main`, so that range contains only the
-follow-up branch and can hide the cycle being reviewed. If the Release Manager entry,
+Do not use `origin/main..HEAD` for a post-release retrospective running directly on `main`.
+At that point the delivery commits are already on `main` (so `origin/main..HEAD` is empty
+once synced with `main` and hides the cycle being reviewed). If the Release Manager entry,
 merged PR, release, or CI record does not establish a fact, say the evidence is
 unavailable rather than reconstructing it from memory.
 

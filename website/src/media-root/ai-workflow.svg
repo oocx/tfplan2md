@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 0.0 1442.4765625 1573.0" role="graphics-document document" aria-roledescription="flowchart-v2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 0.0 1442.4765625 1255.0" role="graphics-document document" aria-roledescription="flowchart-v2">
   <title>tfplan2md agent workflow</title>
-  <!-- source-sha256 6bb0c6329ea92f60de09d75a38d2321912405ab33afe383da235ef71fa2736a7 -->
+  <!-- source-sha256 dfab986c411f82bb6dcc5b4163b8374efff1af0f468c19216551eb03f0c33287 -->
   <defs>
     <pattern id="grid-blueprint" width="20" height="20" patternUnits="userSpaceOnUse">
       <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
@@ -65,106 +65,100 @@
         text-anchor: middle;
     }
   </style>
-  <rect class="bg" x="0.0" y="0.0" width="1442.4765625" height="1573.0"/>
-  <rect class="grid" x="0.0" y="0.0" width="1442.4765625" height="1573.0"/>
-  <g class="cluster" transform="translate(1146.680, 652.500)">
+  <rect class="bg" x="0.0" y="0.0" width="1442.4765625" height="1255.0"/>
+  <rect class="grid" x="0.0" y="0.0" width="1442.4765625" height="1255.0"/>
+  <g class="cluster" transform="translate(1146.680, 493.500)">
     <rect x="8.000" y="8.000" width="279.797" height="252.000"/>
     <text class="cluster-title" x="147.898" y="25.000">Workflow improvement</text>
   </g>
-  <g class="cluster" transform="translate(863.445, 615.000)">
+  <g class="cluster" transform="translate(863.445, 456.000)">
     <rect x="8.000" y="8.000" width="248.234" height="327.000"/>
     <text class="cluster-title" x="132.117" y="25.000">Website</text>
   </g>
-  <g class="cluster" transform="translate(437.488, 282.000)">
-    <rect x="8.000" y="8.000" width="390.957" height="993.000"/>
+  <g class="cluster" transform="translate(437.488, 156.000)">
+    <rect x="8.000" y="8.000" width="390.957" height="927.000"/>
     <text class="cluster-title" x="203.479" y="25.000">Bug fix</text>
   </g>
   <g class="cluster" transform="translate(0.000, 0.000)">
-    <rect x="8.000" y="8.000" width="402.488" height="1557.000"/>
+    <rect x="8.000" y="8.000" width="402.488" height="1239.000"/>
     <text class="cluster-title" x="209.244" y="25.000">Feature</text>
   </g>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(1146.680, 652.500)" d="M147.898,116L147.898,146L147.898,172"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(863.445, 615.000)" d="M132.117,92L132.117,122L132.552,148.501"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(863.445, 615.000)" d="M132.617,191.5L132.117,221L132.117,247"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 282.000)" d="M230.926,92L230.926,122L230.926,148"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 282.000)" d="M230.926,206L230.926,236L230.926,262"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 282.000)" d="M230.926,320L230.926,350L230.926,376"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 282.000)" d="M188.925,458L156.617,488L156.617,514"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 282.000)" d="M156.617,596L156.617,638L157.07,676.5"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 282.000)" d="M157.117,719.5L156.617,749L192.553,776.565"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 282.000)" d="M230.926,833L230.926,875L230.926,913"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 282.000)" d="M272.926,458L305.234,488L305.234,557L305.234,638L305.234,699.5L305.234,749L269.298,776.565"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(1146.680, 493.500)" d="M147.898,116L147.898,146L147.898,172"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(863.445, 456.000)" d="M132.117,92L132.117,122L132.552,148.501"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(863.445, 456.000)" d="M132.617,191.5L132.117,221L132.117,247"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 156.000)" d="M230.926,92L230.926,122L230.926,148"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 156.000)" d="M230.926,206L230.926,236L230.926,262"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 156.000)" d="M188.925,344L156.617,374L156.617,400"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 156.000)" d="M156.617,482L156.617,524L157.07,562.5"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 156.000)" d="M157.117,605.5L156.617,635L192.553,662.565"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 156.000)" d="M230.926,719L230.926,773L230.926,823"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" transform="translate(437.488, 156.000)" d="M272.926,344L305.234,374L305.234,443L305.234,524L305.234,585.5L305.234,635L269.298,662.565"/>
   <path class="path-solid" marker-end="url(#arrow-solid)" d="M230.926,92L230.926,122L231.36,148.501"/>
   <path class="path-solid" marker-end="url(#arrow-solid)" d="M231.426,191.5L230.926,221L230.926,247"/>
   <path class="path-solid" marker-end="url(#arrow-solid)" d="M230.926,305L230.926,335L231.36,361.501"/>
   <path class="path-solid" marker-end="url(#arrow-solid)" d="M231.426,428.5L230.926,458L230.926,484"/>
   <path class="path-solid" marker-end="url(#arrow-solid)" d="M230.926,542L230.926,572L230.926,598"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" d="M230.926,656L230.926,686L230.926,712"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" d="M230.926,770L230.926,800L230.926,826"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" d="M230.926,884L230.926,914L230.926,940"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" d="M188.925,1022L156.617,1052L156.617,1078"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" d="M156.617,1160L156.617,1202L157.07,1240.5"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" d="M157.117,1283.5L156.617,1313L192.553,1340.565"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" d="M230.926,1397L230.926,1439L230.926,1477"/>
-  <path class="path-solid" marker-end="url(#arrow-solid)" d="M272.926,1022L305.234,1052L305.234,1121L305.234,1202L305.234,1263.5L305.234,1313L269.298,1340.565"/>
-  <text class="edge-label" x="668.414" y="1161.000">release verified</text>
-  <text class="edge-label" x="742.723" y="924.000">UAT skipped</text>
-  <text class="edge-label" x="230.926" y="1443.000">release verified</text>
-  <text class="edge-label" x="305.234" y="1206.000">UAT skipped</text>
-  <g class="node-metaagent" transform="translate(1294.578, 729.500)">
+  <path class="path-solid" marker-end="url(#arrow-solid)" d="M188.925,680L156.617,710L156.617,736"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" d="M156.617,818L156.617,860L157.07,898.5"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" d="M157.117,941.5L156.617,971L192.553,998.565"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" d="M230.926,1055L230.926,1097L230.926,1135"/>
+  <path class="path-solid" marker-end="url(#arrow-solid)" d="M272.926,680L305.234,710L305.234,779L305.234,860L305.234,921.5L305.234,971L269.298,998.565"/>
+  <text class="edge-label" x="668.414" y="926.500">release verified,</text>
+  <text class="edge-label" x="668.414" y="939.500">friction or requested</text>
+  <text class="edge-label" x="742.723" y="684.000">UAT skipped</text>
+  <text class="edge-label" x="230.926" y="1101.000">release verified</text>
+  <text class="edge-label" x="305.234" y="864.000">UAT skipped</text>
+  <g class="node-metaagent" transform="translate(1294.578, 570.500)">
     <rect x="-114.898" y="-39.000" width="229.797" height="78.000" rx="6" ry="6"/>
     <text x="0" y="-2.500">1. Workflow Engineer</text>
     <text class="sub" x="0" y="12.500">Maintainer request only</text>
   </g>
-  <g class="node-agent" transform="translate(1294.578, 855.500)">
+  <g class="node-agent" transform="translate(1294.578, 696.500)">
     <rect x="-99.117" y="-27.000" width="198.234" height="54.000" rx="6" ry="6"/>
     <text x="0" y="5.000">2. Release Manager</text>
   </g>
-  <g class="node-metaagent" transform="translate(995.562, 680.000)">
+  <g class="node-metaagent" transform="translate(995.562, 521.000)">
     <rect x="-87.875" y="-27.000" width="175.750" height="54.000" rx="6" ry="6"/>
     <text x="0" y="5.000">1. Web Designer</text>
   </g>
-  <g class="node-gate" transform="translate(995.562, 786.500)">
+  <g class="node-gate" transform="translate(995.562, 627.500)">
     <polygon points="9.75,0 118.828125,0 128.578125,-19.5 118.828125,-39 9.75,-39 0,-19.5" transform="translate(-64.289, 19.500)"/>
     <text x="0" y="5.000">UAT approval</text>
   </g>
-  <g class="node-agent" transform="translate(995.562, 893.000)">
+  <g class="node-agent" transform="translate(995.562, 734.000)">
     <rect x="-99.117" y="-27.000" width="198.234" height="54.000" rx="6" ry="6"/>
     <text x="0" y="5.000">2. Release Manager</text>
   </g>
-  <g class="node-agent" transform="translate(668.414, 347.000)">
+  <g class="node-agent" transform="translate(668.414, 221.000)">
     <rect x="-84.961" y="-27.000" width="169.922" height="54.000" rx="6" ry="6"/>
     <text x="0" y="5.000">1. Issue Analyst</text>
   </g>
-  <g class="node-agent" transform="translate(668.414, 461.000)">
+  <g class="node-agent" transform="translate(668.414, 335.000)">
     <rect x="-75.680" y="-27.000" width="151.359" height="54.000" rx="6" ry="6"/>
     <text x="0" y="5.000">2. Developer</text>
   </g>
-  <g class="node-agent" transform="translate(668.414, 575.000)">
-    <rect x="-97.781" y="-27.000" width="195.562" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">3. Technical Writer</text>
-  </g>
-  <g class="node-external" transform="translate(668.414, 701.000)">
+  <g class="node-external" transform="translate(668.414, 461.000)">
     <rect x="-92.539" y="-39.000" width="185.078" height="78.000" rx="6" ry="6"/>
-    <text x="0" y="-2.500">4. Code Reviewer</text>
+    <text x="0" y="-2.500">3. Code Reviewer</text>
     <text class="sub" x="0" y="12.500">cross-family</text>
   </g>
-  <g class="node-agent" transform="translate(594.105, 839.000)">
+  <g class="node-agent" transform="translate(594.105, 599.000)">
     <rect x="-123.617" y="-39.000" width="247.234" height="78.000" rx="6" ry="6"/>
-    <text x="0" y="-2.500">5. UAT Tester</text>
+    <text x="0" y="-2.500">4. UAT Tester</text>
     <text class="sub" x="0" y="12.500">only when output changes</text>
   </g>
-  <g class="node-gate" transform="translate(594.105, 981.500)">
+  <g class="node-gate" transform="translate(594.105, 741.500)">
     <polygon points="9.75,0 118.828125,0 128.578125,-19.5 118.828125,-39 9.75,-39 0,-19.5" transform="translate(-64.289, 19.500)"/>
     <text x="0" y="5.000">UAT approval</text>
   </g>
-  <g class="node-agent" transform="translate(668.414, 1088.000)">
+  <g class="node-agent" transform="translate(668.414, 848.000)">
     <rect x="-99.117" y="-27.000" width="198.234" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">6. Release Manager</text>
+    <text x="0" y="5.000">5. Release Manager</text>
   </g>
-  <g class="node-agent" transform="translate(668.414, 1226.000)">
-    <rect x="-88.570" y="-27.000" width="177.141" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">7. Retrospective</text>
+  <g class="node-agent" transform="translate(668.414, 1022.000)">
+    <rect x="-88.570" y="-39.000" width="177.141" height="78.000" rx="6" ry="6"/>
+    <text x="0" y="-2.500">6. Retrospective</text>
+    <text class="sub" x="0" y="12.500">direct on main</text>
   </g>
   <g class="node-agent" transform="translate(230.926, 65.000)">
     <rect x="-122.180" y="-27.000" width="244.359" height="54.000" rx="6" ry="6"/>
@@ -184,41 +178,30 @@
     <text class="sub" x="0" y="12.500">only when options compete</text>
   </g>
   <g class="node-agent" transform="translate(230.926, 515.000)">
-    <rect x="-98.852" y="-27.000" width="197.703" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">3. Quality Engineer</text>
-  </g>
-  <g class="node-agent" transform="translate(230.926, 629.000)">
-    <rect x="-84.172" y="-27.000" width="168.344" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">4. Task Planner</text>
-  </g>
-  <g class="node-agent" transform="translate(230.926, 743.000)">
     <rect x="-75.680" y="-27.000" width="151.359" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">5. Developer</text>
+    <text x="0" y="5.000">3. Developer</text>
   </g>
-  <g class="node-agent" transform="translate(230.926, 857.000)">
-    <rect x="-97.781" y="-27.000" width="195.562" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">6. Technical Writer</text>
-  </g>
-  <g class="node-external" transform="translate(230.926, 983.000)">
+  <g class="node-external" transform="translate(230.926, 641.000)">
     <rect x="-92.539" y="-39.000" width="185.078" height="78.000" rx="6" ry="6"/>
-    <text x="0" y="-2.500">7. Code Reviewer</text>
+    <text x="0" y="-2.500">4. Code Reviewer</text>
     <text class="sub" x="0" y="12.500">cross-family</text>
   </g>
-  <g class="node-agent" transform="translate(156.617, 1121.000)">
+  <g class="node-agent" transform="translate(156.617, 779.000)">
     <rect x="-123.617" y="-39.000" width="247.234" height="78.000" rx="6" ry="6"/>
-    <text x="0" y="-2.500">8. UAT Tester</text>
+    <text x="0" y="-2.500">5. UAT Tester</text>
     <text class="sub" x="0" y="12.500">only when output changes</text>
   </g>
-  <g class="node-gate" transform="translate(156.617, 1263.500)">
+  <g class="node-gate" transform="translate(156.617, 921.500)">
     <polygon points="9.75,0 118.828125,0 128.578125,-19.5 118.828125,-39 9.75,-39 0,-19.5" transform="translate(-64.289, 19.500)"/>
     <text x="0" y="5.000">UAT approval</text>
   </g>
-  <g class="node-agent" transform="translate(230.926, 1370.000)">
+  <g class="node-agent" transform="translate(230.926, 1028.000)">
     <rect x="-99.117" y="-27.000" width="198.234" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">9. Release Manager</text>
+    <text x="0" y="5.000">6. Release Manager</text>
   </g>
-  <g class="node-agent" transform="translate(230.926, 1508.000)">
-    <rect x="-92.766" y="-27.000" width="185.531" height="54.000" rx="6" ry="6"/>
-    <text x="0" y="5.000">10. Retrospective</text>
+  <g class="node-agent" transform="translate(230.926, 1178.000)">
+    <rect x="-88.570" y="-39.000" width="177.141" height="78.000" rx="6" ry="6"/>
+    <text x="0" y="-2.500">7. Retrospective</text>
+    <text class="sub" x="0" y="12.500">direct on main</text>
   </g>
 </svg>

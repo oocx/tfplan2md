@@ -23,8 +23,9 @@ Create a GitHub pull request in a consistent, policy-compliant way, and include 
 - Work on a non-`main` branch
 - Ensure the working tree is clean before creating a PR
 - Push the branch to `origin` before creating the PR
-- Before creating the PR, post the **exact Title and Description** in chat
-- Use the standard PR body template (Problem / Change / Verification)
+- Use the standard PR body template (`Problem / Change / Verification`)
+- When **no** prior human gate passed (`state.gates.spec != "approved"` and `state.gates.uat != "approved"`, such as non-UAT bug fixes, `workflow` items, or ad-hoc PRs), post the **exact Title and Description** in chat for Maintainer approval before creating the PR
+- When a work item already passed a human gate (`spec` or `uat` is `approved` in `state.json`), `Release Manager` creates the PR unattended without pausing for title/body approval
 - Use **Rebase and merge** for merging PRs to maintain a linear history (see `docs/development.md`)
 
 ### Must Not
@@ -35,9 +36,9 @@ Create a GitHub pull request in a consistent, policy-compliant way, and include 
 
 ## Actions
 
-### 0. Title + Description (Required)
+### 0. Title + Description
 
-Before running any PR creation command, provide in chat:
+Always compose:
 
 - **PR title** (exact)
 - **PR description** (exact), using this template:
@@ -52,6 +53,8 @@ Before running any PR creation command, provide in chat:
 ## Verification
 <how was it validated?>
 ```
+
+Post them for Maintainer approval and wait **before** creating the PR whenever no prior human gate ran (`spec` or `uat` not `approved` in `state.json`). When `spec` or `uat` is already `approved`, `Release Manager` creates the PR unattended.
 
 ### 1. Pre-flight Checks
 

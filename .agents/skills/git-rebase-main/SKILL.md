@@ -34,8 +34,9 @@ if [[ "$current_branch" == "main" ]]; then
   exit 1
 fi
 
-# Ensure working directory is clean
-if [[ -n "$(git status --porcelain)" ]]; then
+# Ensure working directory is clean (excluding pending state.json bookkeeping)
+dirty_files="$(git status --porcelain | grep -vE '^.. docs/(features|issues|workflow|website)/[^/]+/state\.json$' || true)"
+if [[ -n "$dirty_files" ]]; then
   echo "ERROR: Working directory has uncommitted changes. Commit or stash them first."
   exit 1
 fi
@@ -45,7 +46,7 @@ fi
 
 ```bash
 git fetch origin
-git rebase origin/main
+git rebase --autostash origin/main
 ```
 
 ### 3. Handle Conflicts

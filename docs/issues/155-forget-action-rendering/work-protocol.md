@@ -28,3 +28,10 @@
 - **Summary:** Updated `docs/features.md` (`Concise Summary Table` and `Action Symbols`) to document the dedicated `⏏️ Forget` summary row and state-removal semantics.
 - **Artifacts Produced:** docs/features.md
 - **Problems Encountered:** None
+
+### Code Reviewer
+
+- **Date:** 2026-12-01
+- **Summary:** Reviewed against origin/main in claude (opus). Verdict: APPROVED. Findings: 3 Minor, 2 Suggestion
+- **Artifacts Produced:** docs/issues/155-forget-action-rendering/code-review.md
+- **Problems Encountered:** None

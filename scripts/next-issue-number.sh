@@ -112,10 +112,10 @@ main() {
     
     # Find the maximum across all sources
     overall_max=$local_max
-    if [ "$remote_max" -gt "$overall_max" ]; then
+    if [ -n "$remote_max" ] && [ "$remote_max" -gt "$overall_max" ]; then
         overall_max=$remote_max
     fi
-    if [ "$copilot_max" -gt "$overall_max" ]; then
+    if [ -n "$copilot_max" ] && [ "$copilot_max" -gt "$overall_max" ]; then
         overall_max=$copilot_max
     fi
     

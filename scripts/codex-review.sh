@@ -12,8 +12,11 @@
 #   1  REWORK (including a failed or unparseable review — never approval)
 #   2  codex unavailable; caller should fall back to a Claude reviewer
 set -euo pipefail
+_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/env-paths.sh
+. "$_script_dir/env-paths.sh"
 # shellcheck source=scripts/workflow-lib.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/workflow-lib.sh"
+. "$_script_dir/workflow-lib.sh"
 
 require_jq
 
@@ -59,8 +62,8 @@ Review the changes on this branch. The diff under review is:
 
     git diff $BASE...HEAD
 
-The work item is at ${DIR#"$REPO_ROOT"/}. Read its specification (or analysis),
-test plan and tasks before reading the diff, and review against intent.
+The work item is at ${DIR#"$REPO_ROOT"/}. Read its specification (or analysis)
+and design.md (for features) before reading the diff, and review against intent.
 
 You are running in a read-only sandbox: you cannot modify files, and you cannot
 run the test suite. Verify by reading the code, and by checking the evidence the

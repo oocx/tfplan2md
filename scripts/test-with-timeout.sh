@@ -23,7 +23,10 @@ set -euo pipefail
 timeout_seconds=120
 grace_seconds=10
 explicit_command=false
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd "$_script_dir/.." && pwd)"
+# shellcheck source=scripts/env-paths.sh
+. "$_script_dir/env-paths.sh"
 
 usage() {
   cat <<'USAGE'

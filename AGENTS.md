@@ -51,7 +51,9 @@ different type. On a collision at merge time, first PR to merge keeps the number
 the later one renumbers, including intra-doc links.
 
 Each work item carries a `work-protocol.md` (audit log, every role appends) and a
-`state.json` (machine-readable stage + gates). See [docs/workflow.md](docs/workflow.md).
+`state.json` (machine-readable stage + gates). Keep `state.json` updated alongside real
+role commits — never create standalone `state.json`-only bookkeeping commits (`docs:
+record gate` / `docs: route rework`). See [docs/workflow.md](docs/workflow.md).
 
 ## Roles
 
@@ -140,7 +142,10 @@ Prefer the repo wrappers, which encode policy the raw commands do not:
 `scripts/gh-release-view.sh`, `scripts/uat-run.sh`. Plain `gh` is fine for read-only
 inspection the wrappers do not cover.
 
-**Before creating any PR**, post the exact title and body for approval. Body template:
+When a work item already passed a human gate (`spec` or `uat` approved in `state.json`),
+`Release Manager` creates and merges the PR unattended. When **no** prior human gate
+ran (e.g., non-UAT bug fixes or `workflow` items), post the exact PR title and body for
+Maintainer approval **before** creating the PR. Body template:
 
 ```markdown
 ## Problem

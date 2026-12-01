@@ -61,6 +61,10 @@ Commit with `git` directly. Conventional Commits, types per AGENTS.md.
 - **Amend, don't stack fixups.** To correct work you just committed, use
   `git commit --amend`. Never create a "fix the previous commit" commit.
 - Commit only files your role owns (see below).
+- **Never create standalone `state.json`-only bookkeeping commits** (e.g., `docs: record
+  gate` or `docs: route rework`). When `--gate`, `--rework`, `--question`, or a stage
+  skip updates `state.json`, leave it in the working tree for the next role to commit
+  alongside its real deliverable.
 
 ## Asking
 
@@ -115,15 +119,14 @@ back instead.
 | Artifact | Owner |
 |----------|-------|
 | `src/`, `src/tests/` | Developer |
-| `docs/`, `README.md` (global docs) | Technical Writer |
+| `docs/`, `README.md` (global docs affected by code changes) | Developer |
 | `docs/workflow.md`, `AGENTS.md` | Workflow Engineer |
 | `specification.md` | Requirements Engineer |
 | `analysis.md` | Issue Analyst |
-| `architecture.md`, `docs/adr-*.md` | Architect |
-| `test-plan.md`, `uat-test-plan.md` | Quality Engineer |
-| `tasks.md` | Task Planner |
+| `design.md`, `docs/adr-*.md` | Architect (Developer checks off task items in `design.md`) |
+| `docs/workflow/NNN-<slug>/tasks.md` | Workflow Engineer |
 | `code-review.md` | Code Reviewer |
-| `uat-plan.json`, `uat-plan.md` | Developer (to the Quality Engineer's specification) |
+| `uat-plan.json`, `uat-plan.md` | Developer (to `design.md`'s UAT plan on features, or `analysis.md` on fixes) |
 | `uat-report.md` | UAT Tester |
 | UAT PRs and their comments | UAT Tester |
 | `release-notes.md`, the PR, the release | Release Manager |

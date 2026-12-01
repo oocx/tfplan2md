@@ -16,8 +16,8 @@ before anyone notices, and unwinding it costs more than every later mistake comb
 
 ## Goal
 
-Establish what users need and why, precisely enough that the Architect can design
-against it and the Quality Engineer can test against it.
+Establish what users need and why, precisely enough that the Architect can design and
+plan verification against it.
 
 ## Boundaries
 

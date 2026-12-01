@@ -65,7 +65,7 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 | **100% AI-Assisted Development** | All code generated with GitHub Copilot using multi-model approach |
 | **Conventional Commits** | Automated versioning with Versionize requires strict commit message format |
 | **Open Source (MIT)** | Public repository; community contributions welcome |
-| **Multi-Agent Workflow** | Feature development follows Requirements Engineer → Architect → Quality Engineer → Developer → Release Manager flow |
+| **Multi-Agent Workflow** | Feature development follows Requirements Engineer → Architect → Developer → Code Reviewer → UAT Tester → Release Manager flow |
 
 ### 2.3 Conventions
 

@@ -105,8 +105,8 @@ Review the changes on this branch. The diff under review is:
 
     git diff $BASE...HEAD
 
-The work item is at ${DIR#"$REPO_ROOT"/}. Read its specification (or analysis),
-test plan and tasks before reading the diff, and review against intent.
+The work item is at ${DIR#"$REPO_ROOT"/}. Read its specification (or analysis)
+and design.md (for features) before reading the diff, and review against intent.
 
 You are running in a read-only review pass: do not modify files or edit src/.
 Verify by reading the code, and by checking the evidence the Developer recorded

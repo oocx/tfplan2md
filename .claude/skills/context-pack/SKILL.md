@@ -10,8 +10,8 @@ is about reading less while knowing more.
 
 ## Read known paths, search for unknown ones
 
-A role usually needs specific artifacts — `specification.md`, `architecture.md`,
-`tasks.md`, `analysis.md`. Read those directly; there is nothing to discover.
+A role usually needs specific artifacts — `specification.md`, `design.md`,
+`analysis.md`. Read those directly; there is nothing to discover.
 
 Reach for search only when the question is "where is X". Then make the search
 structural rather than textual.

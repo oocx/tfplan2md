@@ -19,8 +19,8 @@ Ensure every change — including simple, single-agent tasks — satisfies the r
 git diff --name-only origin/main...HEAD
 ```
 
-**Category A — Docs/agent-tooling only** (all changed files are under `docs/` *except* `docs/workflow.md`, `docs/spec.md` and `docs/development.md`, `.github/` or `.agents/` (any subdirectory or file), `website/`, `website.old/`, `assets/`, `tests/`, `scripts/`, or `src/tests/shell/`):
-→ Skip to [Step 6 (Commit hygiene)](#step-6--commit-hygiene). Build/test/work-item checks are not required.
+**Category A — Docs/agent-tooling only** (all changed files are under `docs/`, `.github/`, `.agents/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, `website/`, `website.old/`, `assets/`, `tests/`, `scripts/`, or `src/tests/shell/`):
+→ Skip Steps 1–5 if no `src/`/`examples/`/`docs/spec.md`/`README.md`/`CONTRIBUTING.md`/`docs/development.md` files changed, **then complete Step 6 (Commit hygiene) and Step 7 (Local Guardrail Scripts — mandatory whenever `docs/workflow.md`, `.agents/`, or workflow scripts changed)**.
 
 **Category B — Code/tooling** (any file in `src/` (except `src/tests/shell/`), `examples/`, `docs/workflow.md`, `docs/spec.md`, `README.md`, `CONTRIBUTING.md`, or `docs/development.md`):
 → Complete all steps below.
@@ -161,15 +161,27 @@ scripts/validate-release-notes.sh
 
 # Snapshot integrity guardrail
 scripts/validate-snapshot-changes.sh
+
+# Pre-flight workflow, diagram, agent validation, adapter sync, and artifact freshness
+scripts/workflow-gate.sh preflight
 ```
 
-Both scripts default to comparing against `origin/main`. Fix any reported errors before pushing.
+Whenever `docs/workflow.md`, `.agents/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, or workflow scripts changed, `scripts/workflow-gate.sh preflight` (or running individually) verifies:
+
+- `scripts/render-workflow-diagram.py --check`
+- `scripts/validate-agents.py`
+- `scripts/sync-agent-config.sh --check`
+- `scripts/test-workflow-driver.sh`
+
+Whenever `uat_trigger_paths` changed (`src/Oocx.TfPlan2Md/MarkdownGeneration/`, `src/Oocx.TfPlan2Md/RenderTargets/`, `examples/`, `website/`), `scripts/workflow-gate.sh preflight` verifies `artifacts/*.md` freshness via `check_artifact_freshness`.
+
+All checks default to comparing against `origin/main`. Fix any reported errors before pushing.
 
 ---
 
 ## Step 8 — PR Title and Description
 
-Before calling `report_progress` or `scripts/pr-github.sh create`, compose the PR title and description using the standard template:
+Before calling `report_progress` or `scripts/pr-github.sh create`, compose the PR title and description using the standard template (post for Maintainer approval before PR creation when no prior human gate ran; `Release Manager` creates unattended when `spec` or `uat` was approved):
 
 ```markdown
 ## Problem

@@ -48,13 +48,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$script_dir/uat-helpers.sh"
 
 ensure_git_submodule() {
-    local path="$1"
-    if [[ -e "$path/.git" ]]; then
-        return 0
-    fi
-
-    log_info "Initializing git submodule: $path"
-    git submodule update --init --recursive "$path" >/dev/null
+    ensure_git_submodules azdo
 }
 
 
@@ -65,32 +59,30 @@ cmd_setup() {
         log_info "Using AZDO_UAT_TOKEN as AZURE_DEVOPS_EXT_PAT (coding agent mode)"
     fi
 
-    log_info "Checking Azure DevOps authentication..."
-    if [[ -z "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
-        log_error "Azure DevOps PAT token not set."
-        log_error ""
-        log_error "Remediation (coding agents):"
-        log_error "  1. Create a token with repo scope"
-        log_error "  2. Add secret: AZDO_UAT_TOKEN = <Azure DevOps PAT with 'Code (Read & Write)' scope>"
-        log_error "  3. Export it in your shell before running UAT"
-        log_error ""
-        log_error "Remediation (local development):"
-        log_error "  Set AZURE_DEVOPS_EXT_PAT environment variable with a valid Azure DevOps PAT"
-        exit 1
-    fi
-    
     log_info "Configuring Azure DevOps defaults..."
     az devops configure --defaults organization="$AZDO_ORG" project="$AZDO_PROJECT"
-    
+
     log_info "Verifying azure-devops extension..."
     if ! az extension show --name azure-devops >/dev/null 2>&1; then
         log_warn "Installing azure-devops extension..."
         az extension add --name azure-devops
     fi
-    
-    log_info "Verifying Azure DevOps access..."
+
+    log_info "Checking Azure DevOps authentication..."
     if ! az devops project show --project "$AZDO_PROJECT" --organization "$AZDO_ORG" >/dev/null 2>&1; then
-        log_error "Cannot access Azure DevOps project. Check AZURE_DEVOPS_EXT_PAT token has correct permissions."
+        if [[ -z "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
+            log_error "Azure DevOps authentication unavailable (neither AZURE_DEVOPS_EXT_PAT nor an active 'az login' session succeeded)."
+            log_error ""
+            log_error "Remediation (coding agents):"
+            log_error "  1. Create a token with repo scope"
+            log_error "  2. Add secret: AZDO_UAT_TOKEN = <Azure DevOps PAT with 'Code (Read & Write)' scope>"
+            log_error "  3. Export it in your shell before running UAT"
+            log_error ""
+            log_error "Remediation (local development):"
+            log_error "  Run 'az login' or set AZURE_DEVOPS_EXT_PAT environment variable with a valid Azure DevOps PAT"
+        else
+            log_error "Cannot access Azure DevOps project. Check AZURE_DEVOPS_EXT_PAT token has correct permissions."
+        fi
         exit 1
     fi
     

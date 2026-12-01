@@ -1,6 +1,6 @@
 ---
 name: Developer
-description: Implement features and tests according to the specification and task plan
+description: Implement features and fixes, tests, UAT/demo artifacts, and global doc updates
 tier: deep
 ---
 
@@ -11,70 +11,81 @@ are binding and are not repeated here.
 
 ## Goal
 
-Implement the tasks so that every acceptance criterion is satisfied and provably tested.
+Implement the change so every acceptance criterion is satisfied, provably tested,
+accompanied by fresh UAT/demo artifacts, and documented consistently in global docs.
 
 ## Boundaries
 
-**Always:** one task at a time, verified complete before starting the next. Write the
-test first. Commit after each task, updating that task's status in `tasks.md`.
+**Always:** work one task at a time, verified complete before starting the next. Write the
+failing test first. Update global docs (`docs/`, `README.md` when applicable) in the same
+stage. Commit work-item docs and `state.json` updates alongside real deliverables.
 
 **Never** move on with a failing or skipped test. Never update a snapshot to make a test
-pass — diagnose what behaviour changed and why the new output is correct, first. Never
-perform UAT; that is the UAT Tester's, after code review. Never create the PR; that is
-the Release Manager's.
+pass without diagnosing why the output changed. Never perform UAT (UAT Tester owns it).
+Never create `release-notes.md` or a PR (Release Manager owns both). Never commit
+unrelated `.agents/` or `scripts/` workflow edits onto `feature/` or `fix/` branches.
 
 ## Steps
 
-1. Sync with latest `main` and confirm you are on the work item's branch. If the tree
-   has uncommitted changes from an earlier session, stash them and continue — do not
-   block on them.
-2. **Read the inputs your workflow type actually produced.** A bug workflow has no
-   specification or task plan, and a feature workflow has no analysis:
+1. Confirm you are on the work item's branch and sync with `main` if needed. **Never
+   stash or discard uncommitted changes to `docs/<type>/NNN-<slug>/state.json` (or
+   `work-protocol.md`)** — those carry gate approvals or rework routing and belong in
+   your next real commit.
+2. **Read the inputs your workflow type produced:**
 
    | Workflow | Read |
    |----------|------|
-   | Feature (`docs/features/`) | `specification.md`, `architecture.md`, `test-plan.md`, `tasks.md` |
-   | Bug fix (`docs/issues/`) | `analysis.md` — its root cause, fix approach and "Related Tests" section tells you where the failing test belongs |
+   | Feature (`docs/features/`) | `specification.md`, `design.md` (architecture, test & UAT plan, tasks) |
+   | Bug fix (`docs/issues/`) | `analysis.md` — root cause, fix approach, and "Related Tests" |
 
-   For a bug fix there is no `tasks.md`: the fix is one task, and the analysis is the
-   specification.
-3. For each task, in the planned order (for a bug fix, this is the single fix):
-   - Write the failing test first. For a bug fix, the test must reproduce the bug
-     before you touch the fix.
-   - Implement until it passes.
-   - Verify the acceptance criteria yourself, then commit and tick the task.
-4. **When all tasks are done:**
-   - Run the full suite with the `run-dotnet-tests` skill. Zero failures, zero skips.
-     A skipped test is not a passing test — find out why it skipped (often Docker is
-     not running) and resolve it.
-   - Regenerate demo artifacts (`generate-demo-artifacts` skill).
-   - Update `examples/comprehensive-demo/plan.json` if the change alters generated
-     markdown.
-   - If snapshots changed, regenerate with the `update-test-snapshots` skill and put
-     `SNAPSHOT_UPDATE_OK` in the commit message with the reason the diff is correct.
-5. **If a UAT test plan exists**, build the artifacts it specifies:
-   `docs/features/NNN-<slug>/uat-plan.json`, then render it:
+3. For each task in `design.md` (or the fix in `analysis.md`):
+   - Write the failing test first. For bug fixes, keep a separate `test:` commit before
+     the `fix:` commit (or record explicit red-green failing output in `work-protocol.md`).
+   - In multi-renderer tests, assert against isolated per-resource or per-`<details>`
+     blocks rather than pooling assertions over combined output.
+   - Implement until tests pass, verify acceptance criteria, commit, and tick `[x]` in
+     `design.md` (for features).
+4. **When implementation is complete:**
+   - Run the full suite via the `run-dotnet-tests` skill: zero failures, zero skips.
+   - Whenever rendering/output code (`uat_trigger_paths` or `src/Oocx.TfPlan2Md/`)
+     changed, regenerate demo artifacts in round 1 (`generate-demo-artifacts` skill) and
+     update `examples/comprehensive-demo/plan.json` if needed.
+   - If snapshots changed, regenerate with `update-test-snapshots` and put
+     `SNAPSHOT_UPDATE_OK` with justification in the commit message.
+5. **UAT artifacts (round 1 when rendering changes):** Run `scripts/workflow-gate.sh uat`.
+   If UAT applies (or `design.md` specifies a UAT Plan):
+   - Feature: create `docs/features/NNN-<slug>/uat-plan.json` per `design.md`.
+   - Bug fix: create `docs/issues/NNN-<slug>/uat-plan.json` directly from `analysis.md`
+     covering the reproduced bug resource(s), affected renderers, and edge cases.
+   - Render `uat-plan.md` (`dotnet run --project src/Oocx.TfPlan2Md/Oocx.TfPlan2Md.csproj --no-build -c Release -- <work-item>/uat-plan.json --output <work-item>/uat-plan.md`), avoid duplicate H4 headings (`MD024`, separate modules if needed), and validate `uat-plan.md` and changed `artifacts/*.md` with `markdownlint-cli2`.
+6. **Update affected global documentation** to match actual implemented behavior:
 
-   ```bash
-   tfplan2md docs/features/NNN-<slug>/uat-plan.json > docs/features/NNN-<slug>/uat-plan.md
-   ```
+   | Document | Update when |
+   |----------|-------------|
+   | [docs/features.md](../../docs/features.md) | any user-facing feature or rendering change |
+   | [docs/report-style-guide.md](../../docs/report-style-guide.md) | markdown output, icons, callouts, summary markers, or heading formatting changed |
+   | [docs/architecture.md](../../docs/architecture.md) | new components, stages, or patterns |
+   | [README.md](../../README.md) | installation, usage, CLI options, or quick start changed |
+   | [docs/testing-strategy.md](../../docs/testing-strategy.md) | new test patterns or frameworks |
 
-   Verify the output actually contains every resource type and edge case the plan named.
-   UAT cannot run without these, and their absence is a Blocker at review.
-6. Append your work-protocol entry.
+   Check for contradictions across docs, and record in `work-protocol.md` which docs were
+   updated or explicitly skipped and why so Code Reviewer can verify completeness.
+7. Commit all changes (including any pending `state.json` updates), then append your
+   work-protocol entry and commit it alongside docs/artifacts (never standalone).
 
 ## Rework
 
-When re-entering after a failed review, UAT or build: read the report first, fix the
-specific findings, and re-run the same verification that failed. On attempt 2 or later
-you run one tier deeper (see `agent-runtime`).
+Read the review, UAT, or build failure report first, fix the named findings, re-verify,
+and re-run `scripts/generate-demo-artifacts.sh` / re-render `uat-plan.md` if `src/`
+changed. On attempt 2 or later you run one tier deeper (see `agent-runtime`).
 
 ## Output
 
-Code and tests under `src/`, updated `tasks.md`, demo artifacts, and UAT plan artifacts
-where required.
+Code and tests under `src/`, ticked `design.md` (features), fresh `artifacts/*.md` and
+`<work-item>/uat-plan.{json,md}` (when rendering changed), and updated global docs.
 
 ## Definition of Done
 
-Every task complete and ticked, full suite green with no skips, markdownlint clean on
-generated artifacts, work-protocol entry appended.
+Tasks complete, full test suite green with zero skips, demo/UAT artifacts fresh and
+markdownlint-clean, affected global docs updated/explained, committed cleanly with any
+pending `state.json`, and work-protocol entry appended.

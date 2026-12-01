@@ -49,7 +49,7 @@ Resource changes are displayed in collapsible `<details>` sections with rich sum
 
 #### Components
 
-- **Action Icon**: Visual indicator (➕, 🔄, ♻️, ❌) followed by a non-breaking space before the resource type
+- **Action Icon**: Visual indicator (➕, 🔄, ♻️, ❌, ⏏️) followed by a non-breaking space before the resource type
 - **Resource Type**: Plain text (e.g., `azurerm_virtual_network`)
 - **Resource Name**: Bold + code-formatted (e.g., `<b><code>hub</code></b>`)
   - For resources in modules, only the **local name** is shown (e.g., `rg_reader` not `module.security.azurerm_role_assignment.rg_reader`)
@@ -81,18 +81,23 @@ Azure DevOps does not reliably render markdown backticks inside HTML `<summary>`
 <summary>❌ azurerm_resource_group <b><code>legacy</code></b> — <code>rg-old</code> <code>🌍 westus</code></summary>
 ```
 
+**Forget (removed from state without destroying):**
+```html
+<summary>⏏️ azurerm_storage_account <b><code>keep</code></b> — *Removed from state* | <code>🆔 stkeepme01</code> in <code>📁 rg-keep</code> <code>🌍 westeurope</code></summary>
+```
+
 **Role Assignment (with icons):**
 ```html
 <summary>➕ azurerm_role_assignment <b><code>rg_reader</code></b> — <code>👤 Jane Doe (User)</code> → <code>🛡️ Reader</code> on <code>rg-demo</code></summary>
 ```
 
-**Important**: In all these examples, the space between each action icon (➕, 🔄, ❌) and the following text, as well as the space between the 🔧 icon and attribute names, are non-breaking spaces (U+00A0), not regular spaces. This prevents icons from wrapping to a different line than their labels.
+**Important**: In all these examples, the space between each action icon (➕, 🔄, ♻️, ❌, ⏏️) and the following text, as well as the space between the 🔧 icon and attribute names, are non-breaking spaces (U+00A0), not regular spaces. This prevents icons from wrapping to a different line than their labels.
 
 Note: The resource name shows only `rg_reader` (local name), not the full module path.
 
 ### 3. Tags Display
 
-Tags are displayed as inline badges below the main attribute table for create and delete operations.
+Tags are displayed as inline badges below the main attribute table for create, delete, and forget operations (reading from prior state for delete and forget).
 
 - **Header**: Bold with 🏷️ icon (icon is **outside** code formatting)
 - **Format**: `**🏷️ Tags:** `key: value` `key: value` `key: value``
@@ -192,7 +197,7 @@ Note: The space between 📦 and "Module:" is a non-breaking space (U+00A0).
 
 ### Standard Columns
 
-- **Create/Delete**: `Attribute` | `Value`
+- **Create/Delete/Forget**: `Attribute` | `Value` (shows prior state for Delete and Forget)
 - **Update/Replace**: `Attribute` | `Before` | `After`
 
 ### Alignment
@@ -264,7 +269,26 @@ Use the following standard set of icons to indicate resource change actions:
 | Update | 🔄 | Resource is being modified in-place | Appears before resource address in summaries |
 | Delete | ❌ | Resource is being destroyed | Appears before resource address in summaries |
 | Replace| ♻️ | Resource is being destroyed and recreated | Appears before resource address in summaries |
+| Forget | ⏏️ | Resource is being removed from Terraform state without destroying it | Appears before resource address in summaries and in the `⏏️ Forget` summary row |
 | No-Op  | ⏺️ | Resource is unchanged | Used in resource-specific rule change tables |
+
+#### Forget Action Conventions
+
+Resources with Terraform's `forget` action (`removed` blocks with `lifecycle { destroy = false }`) are rendered distinctly from `delete` actions:
+
+- **Summary Line Marker**: Standard resource summaries append `*Removed from state*` after `—` (followed by ` | <context>` when context attributes exist, e.g., `<summary>⏏️ terraform_data <b><code>example</code></b> — *Removed from state*</summary>`). Enriched role assignment summaries use `— forget <role> on <scope> from <principal>` with the `⏏️` icon.
+- **Callout Note**: Immediately before the attribute table or prior-state sub-section, renderers emit the shared blockquote callout (with a non-breaking space U+00A0 after `⏏️`):
+
+  ```markdown
+  > ⏏️ This resource will no longer be managed by Terraform, but will not be destroyed.
+  ```
+
+- **Prior-State Tables & Tags**: Default tables show two columns (`Attribute` | `Value`) from `before` state without `-` target columns, and tags render as inline badges from `before` state.
+- **Sub-Section Headings**: Provider renderers that suffix prior-state headings with `(being deleted)` for `delete` actions use `(removed from state)` for `forget` actions instead:
+  - AzApi (`azapi_resource`, `azapi_update_resource`): `#### Body (removed from state)`
+  - AzureRM Firewall rule collections: `#### Rules (removed from state)`
+  - Azure DevOps variable groups & build definitions: `#### Variables (removed from state)`, `#### CI Triggers (removed from state)`, `#### Pull Request Triggers (removed from state)`, `#### Schedules (removed from state)`, `#### Repository (removed from state)`, and `#### Jobs (removed from state)`
+- **Parent-Child Merging**: Forgotten inline child rows (e.g., virtual network subnets, NSG security rules) use `⏏️` in the `Change` column and in parent summary child counts (e.g., `⏏️ 2 subnets`).
 
 ### Semantic Value Icons
 
@@ -699,7 +723,7 @@ The space between the 🐛 emoji and "Debug Information" text is a non-breaking 
 
 **Feature introduced:** v1.18.0 (Feature 087: Output Display Enhancements)
 
-When a Terraform plan contains zero resource changes (no add, change, replace, or destroy actions), the Summary section displays a simple "No changes" message instead of an empty summary table.
+When a Terraform plan contains zero resource changes (no add, change, replace, destroy, or forget actions), the Summary section displays a simple "No changes" message instead of an empty summary table.
 
 ### Format
 

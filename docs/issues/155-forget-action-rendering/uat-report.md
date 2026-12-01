@@ -2,7 +2,7 @@
 
 ## Status
 
-**Pending Maintainer Review** — Both UAT PRs have been created and left open for Maintainer visual inspection at the UAT gate.
+**Approved** — Maintainer approved UAT (`lgtm`). Both UAT PRs and their remote UAT branches have been retired.
 
 ## PR Overview Links
 
@@ -13,8 +13,8 @@
 
 | Platform | PR | Branch | Comments Posted | Status |
 |---|---|---|---|---|
-| GitHub | [#129](https://github.com/oocx/tfplan2md-uat/pull/129) | `uat/fix-155-forget-action-rendering-uat-20261201181835` | 2 (feature report + comprehensive demo regression) | Open (awaiting Maintainer decision) |
-| Azure DevOps | [#114](https://dev.azure.com/oocx/test/_git/test/pullrequest/114) | `uat/fix-155-forget-action-rendering-uat-20261201182035` | 2 (feature report + comprehensive demo regression) | Active (awaiting Maintainer decision) |
+| GitHub | [#129](https://github.com/oocx/tfplan2md-uat/pull/129) | `uat/fix-155-forget-action-rendering-uat-20261201181835` | 2 (feature report + comprehensive demo regression) | Closed (approved; branch deleted) |
+| Azure DevOps | [#114](https://dev.azure.com/oocx/test/_git/test/pullrequest/114) | `uat/fix-155-forget-action-rendering-uat-20261201182035` | 2 (feature report + comprehensive demo regression) | Abandoned (approved; branch deleted) |
 
 ## What Was Tested
 
@@ -38,11 +38,11 @@ Artifact freshness verified at commit `de67c1c` (no `src/` changes since generat
 
 ## Maintainer Decision
 
-_Pending Maintainer visual review._
+Approved verbatim by Maintainer at UAT gate: `lgtm`.
 
 ## Defects Found
 
-_None reported yet (awaiting Maintainer review)._
+_None._
 
 ## Tooling & Operational Notes
 

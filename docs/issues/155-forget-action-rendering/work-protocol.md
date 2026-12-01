@@ -49,3 +49,10 @@
 - **Summary:** Addressed code-review documentation finding and aligned global docs with actual forget-action behavior: updated docs/report-style-guide.md (added Forget row to Action Icons table, Forget summary example, *Removed from state* summary marker, callout blockquote, prior-state table/tags rules, (removed from state) provider heading suffixes, parent-child ⏏️ icon, and No-Changes wording), docs/features.md (added Forget/⏏️ to Summary Resource Type Breakdown Total and NBSP note), and docs/architecture.md (added ForgetActionNoteRenderer.cs and SummaryModel.ToForget). Skipped README.md (no CLI/usage changes; forget already listed), docs/testing-strategy.md (no new test patterns), and docs/workflow.md (no workflow/role changes).
 - **Artifacts Produced:** docs/report-style-guide.md; docs/features.md; docs/architecture.md
 - **Problems Encountered:** None
+
+### Code Reviewer (round 2)
+
+- **Date:** 2026-12-01
+- **Summary:** Reviewed against origin/main in claude (opus). Verdict: APPROVED. Findings: 2 Minor, 2 Suggestion
+- **Artifacts Produced:** docs/issues/155-forget-action-rendering/code-review.md
+- **Problems Encountered:** None

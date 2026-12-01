@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 0.0 1442.4765625 1573.0" role="graphics-document document" aria-roledescription="flowchart-v2">
   <title>tfplan2md agent workflow</title>
-  <!-- source-sha256 68125825c724b1ac8903dccec63f1712799950c4e401fbffd21b4a226517792d -->
+  <!-- source-sha256 6bb0c6329ea92f60de09d75a38d2321912405ab33afe383da235ef71fa2736a7 -->
   <defs>
     <pattern id="grid-blueprint" width="20" height="20" patternUnits="userSpaceOnUse">
       <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
@@ -147,7 +147,7 @@
   <g class="node-external" transform="translate(668.414, 701.000)">
     <rect x="-92.539" y="-39.000" width="185.078" height="78.000" rx="6" ry="6"/>
     <text x="0" y="-2.500">4. Code Reviewer</text>
-    <text class="sub" x="0" y="12.500">runs in Codex</text>
+    <text class="sub" x="0" y="12.500">cross-family</text>
   </g>
   <g class="node-agent" transform="translate(594.105, 839.000)">
     <rect x="-123.617" y="-39.000" width="247.234" height="78.000" rx="6" ry="6"/>
@@ -202,7 +202,7 @@
   <g class="node-external" transform="translate(230.926, 983.000)">
     <rect x="-92.539" y="-39.000" width="185.078" height="78.000" rx="6" ry="6"/>
     <text x="0" y="-2.500">7. Code Reviewer</text>
-    <text class="sub" x="0" y="12.500">runs in Codex</text>
+    <text class="sub" x="0" y="12.500">cross-family</text>
   </g>
   <g class="node-agent" transform="translate(156.617, 1121.000)">
     <rect x="-123.617" y="-39.000" width="247.234" height="78.000" rx="6" ry="6"/>

@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.49.1"></a>
+## [1.49.1](https://github.com/oocx/tfplan2md/compare/v1.49.0...v1.49.1) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* render forget action separately from destroy ([e1da5e8](https://github.com/oocx/tfplan2md/commit/e1da5e86d0805887f1f02c02c32663efa8439e20))
+
+### 📚 Documentation
+
+* add cross-family code review for issue 155 ([84bc86f](https://github.com/oocx/tfplan2md/commit/84bc86f7e13ad1601ec77b068b66dd09a69d83d3))
+* add issue 155 UAT plan and regenerate demo artifacts ([0251ddf](https://github.com/oocx/tfplan2md/commit/0251ddf66f92c261fbd536804368caf710da338b))
+* add release notes and UAT approval record for issue 155 ([d98bde7](https://github.com/oocx/tfplan2md/commit/d98bde72aaed9432badf3d46e7e4fb46d9cfc324))
+* add UAT report for issue 155 forget action rendering ([79b82af](https://github.com/oocx/tfplan2md/commit/79b82af5ea0891e29846e19e60fd004bc02a2880))
+* analyze issue [#673](https://github.com/oocx/tfplan2md/issues/673) forget action rendering ([c78f791](https://github.com/oocx/tfplan2md/commit/c78f791d7e5125136d8dac87bc13d963ec8b17b1))
+* record Release Manager work protocol for issue 155 ([b7abad3](https://github.com/oocx/tfplan2md/commit/b7abad3eee6ccc64005716f94a8daea561945a9a))
+* record UAT gate approval for issue 155 ([e02be49](https://github.com/oocx/tfplan2md/commit/e02be49bc2b24b5c8884a39df80f151bd5736936))
+* reset issue 155 workflow state to code-reviewer ([b8da29c](https://github.com/oocx/tfplan2md/commit/b8da29cb59a9afa785f2e460d43c80591f18c6f8))
+* route issue 155 back to developer for missing UAT artifacts ([03192c3](https://github.com/oocx/tfplan2md/commit/03192c34368f9e8f98561423b269e9d0ebcb2fa0))
+* update cross-family code review for issue 155 ([ba5e5c3](https://github.com/oocx/tfplan2md/commit/ba5e5c3c48efbf1d99eddb6933c67f572687bf38))
+* update docs and release notes for forget action ([a18c7a2](https://github.com/oocx/tfplan2md/commit/a18c7a231c3bcd49f5eb2fcc150a7b323a9151e2))
+* update report style guide and architecture for forget action ([216286d](https://github.com/oocx/tfplan2md/commit/216286dcdc79794df6364db9753920313efd0f0d))
+
 <a name="1.49.0"></a>
 ## [1.49.0](https://github.com/oocx/tfplan2md/compare/v1.48.1...v1.49.0) (2026-11-29)
 

@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "155-forget-action-rendering",
-  "stage": "developer",
+  "stage": "technical-writer",
   "status": "running",
   "gates": {
     "spec": "n/a",

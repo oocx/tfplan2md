@@ -56,3 +56,10 @@
 - **Summary:** Reviewed against origin/main in claude (opus). Verdict: APPROVED. Findings: 2 Minor, 2 Suggestion
 - **Artifacts Produced:** docs/issues/155-forget-action-rendering/code-review.md
 - **Problems Encountered:** None
+
+### UAT Tester
+
+- **Date:** 2026-12-01
+- **Summary:** Created GitHub UAT PR #129 (https://github.com/oocx/tfplan2md-uat/pull/129) and Azure DevOps UAT PR #114 (https://dev.azure.com/oocx/test/_git/test/pullrequest/114) using docs/issues/155-forget-action-rendering/uat-plan.md and comprehensive demo regression comments; left both PRs open for Maintainer visual review and wrote uat-report.md.
+- **Artifacts Produced:** docs/issues/155-forget-action-rendering/uat-report.md
+- **Problems Encountered:** uat-repos submodule gitlinks missing on HEAD (worked around with shallow clones under .tmp/uat-repos/); gh/az/jq only in /home/linuxbrew/.linuxbrew/bin; uat-azdo.sh requires AZURE_DEVOPS_EXT_PAT (supplied Entra access token) while git push required global git-credential-manager.exe instead of azdo-credential-helper.sh; PRs created on separate timestamps saved to .tmp/uat-run/github-run.json and .tmp/uat-run/azdo-run.json.

@@ -717,7 +717,7 @@ The summary table includes a "Resource Types" column that shows which resource t
 - Resource types are sorted alphabetically within each action
 - Each resource type appears on its own line using HTML `<br/>` tags
 - Empty when an action has 0 resources
-- The Total row shows only the sum of displayed actions (Add + Change + Replace + Destroy), excluding no-op resources
+- The Total row shows only the sum of displayed actions (Add + Change + Replace + Destroy + Forget), excluding no-op resources
 
     - **`bitbucket`**: Markdown-only output that removes HTML-only constructs and rewrites them into plain markdown for Bitbucket comments.
 **Example:**
@@ -731,7 +731,7 @@ The summary table includes a "Resource Types" column that shows which resource t
 | **Total** | **10** | |
 ```
 
-**Note**: The space between each action icon (➕, 🔄, ♻️, ❌) and the action label (Add, Change, Replace, Destroy) is a non-breaking space (U+00A0) to prevent the icon from wrapping to a different line than its label in narrow layouts.
+**Note**: The space between each action icon (➕, 🔄, ♻️, ❌, ⏏️) and the action label (Add, Change, Replace, Destroy, Forget) is a non-breaking space (U+00A0) to prevent the icon from wrapping to a different line than its label in narrow layouts.
 
 ### No-Op Resources
 

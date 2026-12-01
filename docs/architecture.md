@@ -240,6 +240,7 @@ tfplan2md/
 │   │   ├── SummaryRenderer.cs         # Summary section
 │   │   ├── DefaultResourceRenderPolicy.cs  # Scenario heuristics for default rendering
 │   │   ├── DefaultResourceRenderer.cs # Fallback for unmapped resource types
+│   │   ├── ForgetActionNoteRenderer.cs # Shared callout note for forget actions
 │   │   └── CodeAnalysisSectionRenderer.cs  # Code analysis section
 │   ├── Models/                  # Core model interfaces and data types
 │   │   ├── IResourceViewModelFactory.cs
@@ -574,6 +575,7 @@ classDiagram
         +ActionSummary ToChange
         +ActionSummary ToDestroy
         +ActionSummary ToReplace
+        +ActionSummary ToForget
         +ActionSummary NoOp
         +int Total
     }
@@ -647,7 +649,7 @@ classDiagram
     ReportModel "1" *-- "0..1" CodeAnalysisReportModel : code_analysis
     ReportModel "1" *-- "0..*" RefactoringOperationModel : refactoring_operations
     ModuleChangeGroup "1" *-- "0..*" ResourceChangeModel : changes
-    SummaryModel "1" *-- "5" ActionSummary : action summaries
+    SummaryModel "1" *-- "6" ActionSummary : action summaries
     ActionSummary "1" *-- "0..*" ResourceTypeBreakdown : breakdown
     ResourceChangeModel "1" *-- "0..*" AttributeChangeModel : attribute_changes
     

@@ -1,13 +1,22 @@
 {
   "type": "fix",
   "slug": "155-forget-action-rendering",
-  "stage": "uat-tester",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
-    "uat": "n/a"
+    "uat": "required"
   },
-  "attempts": {},
-  "open_questions": []
+  "attempts": {
+    "developer": 1
+  },
+  "open_questions": [
+    {
+      "q": "Bug-fix workflow (type: fix) has no Quality Engineer stage to author uat-test-plan.md, so UAT Tester had no uat-plan.json or uat-plan.md. Should fix workflows have Developer generate uat-plan.json and uat-plan.md directly from analysis.md when rendering changes?",
+      "assumed": "Yes — routed rework from uat-tester to Developer to generate docs/issues/155-forget-action-rendering/uat-plan.json and uat-plan.md from analysis.md so real UAT can run on GitHub and Azure DevOps.",
+      "raised_by": "uat-tester",
+      "raised_at": "2026-12-01"
+    }
+  ]
 }

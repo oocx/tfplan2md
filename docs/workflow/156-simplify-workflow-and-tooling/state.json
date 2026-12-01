@@ -2,7 +2,7 @@
   "type": "workflow",
   "slug": "156-simplify-workflow-and-tooling",
   "stage": "release-manager",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

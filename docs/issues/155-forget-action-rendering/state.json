@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "155-forget-action-rendering",
-  "stage": "release-manager",
+  "stage": "retrospective",
   "status": "running",
   "gates": {
     "spec": "n/a",

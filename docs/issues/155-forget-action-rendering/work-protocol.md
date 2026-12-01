@@ -70,3 +70,10 @@
 - **Summary:** Cleaned up GitHub UAT PR #129 and Azure DevOps UAT PR #114 (including remote UAT branches), recorded Maintainer UAT approval in uat-report.md, generated release screenshots and release-notes.md for v1.49.1, created PR #692 (https://github.com/oocx/tfplan2md/pull/692), regenerated website/src/media-root/ai-workflow.svg to match docs/workflow.md, and verified all 9 PR Validation and CodeQL checks passed.
 - **Artifacts Produced:** docs/issues/155-forget-action-rendering/release-notes.md; docs/issues/155-forget-action-rendering/forget-action-summary.png; docs/issues/155-forget-action-rendering/forget-action-resource.png; docs/issues/155-forget-action-rendering/uat-report.md; website/src/media-root/ai-workflow.svg
 - **Problems Encountered:** 1) scripts/uat-run.sh --cleanup-last failed to delete the AzDO remote UAT branch via scripts/azdo-credential-helper.sh; resolved by clearing the local credential.helper override so global git-credential-manager.exe handled deletion. 2) Initial PR Validation failed because earlier workflow commits on the branch edited docs/workflow.md without regenerating website/src/media-root/ai-workflow.svg; resolved by running scripts/render-workflow-diagram.py and pushing the updated SVG.
+
+### Retrospective
+
+- **Date:** 2026-12-01
+- **Summary:** Completed post-release retrospective for v1.49.1 (PR #692): verified merge and release artifacts, analyzed state.json, work-protocol.md, code-review.md, uat-report.md, git history, and CI runs, and documented 8 prioritized improvement opportunities and 3 automation opportunities in retrospective.md.
+- **Artifacts Produced:** docs/issues/155-forget-action-rendering/retrospective.md
+- **Problems Encountered:** None

@@ -2,7 +2,7 @@
   "type": "fix",
   "slug": "155-forget-action-rendering",
   "stage": "retrospective",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

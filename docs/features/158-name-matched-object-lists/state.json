@@ -1,0 +1,56 @@
+{
+  "type": "feature",
+  "slug": "158-name-matched-object-lists",
+  "stage": "architect",
+  "status": "running",
+  "gates": {
+    "spec": "pending",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "Rule cells whose value is (known after apply) because a referenced IP group is being replaced: should the template show the replacing resource's address (for example azurerm_ip_group.new_a), as feature 127 does for top-level attributes?",
+      "assumed": "Yes, best effort: show the reference where the plan's configuration allows it, otherwise plain (known after apply)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "The Maintainer named 'classic firewall rule collections, NSG, etc.' for hiding unchanged items. Which existing tables are covered?",
+      "assumed": "Every table that lists name-matched items with the unchanged marker: classic network and application rule collections, NSG security rules, azuredevops_variable_group and azuredevops_build_definition variables, and inline parent-child child tables (spec U1)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Should an order change of name-matched elements be reported?",
+      "assumed": "Only when elements are identical in content and only their order differs; not when any element was also added, removed or changed, because sets may re-sort after a content change (spec G7)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How does the resource summary count changes in name-matched lists?",
+      "assumed": "One per added, removed or changed element; a parent with only nested changes and nested elements of an added or removed element are not counted separately (spec G10)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How are named elements shown on create and delete actions?",
+      "assumed": "Grouped by name with header rows but without change markers, as parent-child child tables omit the Change column (spec G6)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Does the rule collection group template include a Description column, and how are changes to attributes without a column shown?",
+      "assumed": "Yes, a Description column as in the classic rule templates; changes to other attributes (for example http_headers) remain visible in the rule's row (spec F6, F9)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "In which order are rule collections shown in the template?",
+      "assumed": "By type in Azure Firewall processing order (NAT, network, application), then ascending priority (spec F11)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    }
+  ]
+}

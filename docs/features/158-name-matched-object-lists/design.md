@@ -568,14 +568,14 @@ matrix rows above.
   `TestData/firewall-policy-rule-collection-group-plan.json` and the three target snapshots,
   markdownlint coverage. Covers F15.
 
-- [ ] **Task 20: Documentation** (P2, deps: 12, 19)
+- [x] **Task 20: Documentation** (P2, deps: 12, 19)
   `docs/architecture.md` (named-list alignment in the staged pipeline, ADR-012 in the decision
   table), `docs/features.md` and `README.md` (new template, name matching, unchanged items
   hidden in resource-specific tables), `--show-unchanged-values` help text in
   `CLI/HelpTextProvider.cs` if it describes tables, and the comprehensive demo via the
   `generate-demo-artifacts` skill.
 
-- [ ] **Task 21: UAT artifacts** (P2, deps: 20)
+- [x] **Task 21: UAT artifacts** (P2, deps: 20)
   `uat-plan.json`, `uat-plan.md` and `uat-plan-show-unchanged.md` as specified in the UAT Plan,
   with the per-report validation instructions for `scripts/uat-run.sh`. The Developer prepares
   them; UAT runs after code review.

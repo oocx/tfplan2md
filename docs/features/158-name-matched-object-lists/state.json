@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "158-name-matched-object-lists",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -92,6 +92,24 @@
       "q": "How are value kinds marked in merged Source/Destination cells, and how much of an IP group ID is shown?",
       "assumed": "Address 🌐, IP group 🆔 resource name only (as in the approved mock-up), FQDN plain, URL 📄, FQDN tag 🏷️, web category 📚",
       "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Should Azure AD group member counts in the summary include unchanged inline members that U1 now hides?",
+      "assumed": "Yes; hidden rows are kept on ChildResourceGroup.HiddenUnchangedRows and counted, so the count describes the whole membership",
+      "raised_by": "developer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Do no-op parents (only child resources change) hide unchanged inline children?",
+      "assumed": "No; U1 hiding applies only to update and replace actions, as the specification states",
+      "raised_by": "developer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How are name-keyed paths written in the large-value summary line, which is used both inside <summary> HTML and as a Markdown paragraph?",
+      "assumed": "Characters inside key segments (and <, >, & anywhere) are written as numeric entities; paths without key segments are byte-identical to before",
+      "raised_by": "developer",
       "raised_at": "2026-12-02"
     }
   ],

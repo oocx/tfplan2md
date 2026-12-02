@@ -1,14 +1,16 @@
 {
   "type": "feature",
   "slug": "158-name-matched-object-lists",
-  "stage": "code-reviewer",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "Rule cells whose value is (known after apply) because a referenced IP group is being replaced: should the template show the replacing resource's address (for example azurerm_ip_group.new_a), as feature 127 does for top-level attributes?",

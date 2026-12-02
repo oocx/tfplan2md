@@ -10,6 +10,7 @@ namespace Oocx.TfPlan2Md.Parsing;
 /// </summary>
 internal sealed partial class ConfigurationReferenceResolver
 {
+    /// <summary>The expression property name carrying a nested block's constant identifier.</summary>
     private const string BlockNameProperty = "name";
 
     /// <summary>
@@ -36,6 +37,12 @@ internal sealed partial class ConfigurationReferenceResolver
         return index;
     }
 
+    /// <summary>
+    /// Walks a configuration module and its child module calls to index nested-block attribute references.
+    /// </summary>
+    /// <param name="moduleElement">The JSON module object.</param>
+    /// <param name="modulePrefix">The module address prefix for resources inside this module.</param>
+    /// <param name="index">The destination index keyed by full resource address.</param>
     private static void AddNestedModule(
         JsonElement moduleElement,
         string modulePrefix,
@@ -79,6 +86,11 @@ internal sealed partial class ConfigurationReferenceResolver
     /// Records the references of one block's attributes and descends into its nested blocks. Top-level attributes are
     /// not recorded, because the existing index already holds them.
     /// </summary>
+    /// <param name="block">The current expressions block JSON object.</param>
+    /// <param name="blockPath">The keyed path to the current block, or empty at resource root.</param>
+    /// <param name="modulePrefix">The module address prefix for normalizing reference addresses.</param>
+    /// <param name="references">The destination map of keyed attribute paths to ordered references.</param>
+    /// <param name="topLevel"><c>true</c> at the resource expressions root; <c>false</c> inside nested blocks.</param>
     private static void AddBlockReferences(
         JsonElement block,
         string blockPath,
@@ -125,6 +137,12 @@ internal sealed partial class ConfigurationReferenceResolver
         }
     }
 
+    /// <summary>
+    /// Extracts a block's constant string <c>name</c> expression when present.
+    /// </summary>
+    /// <param name="block">The nested block JSON object.</param>
+    /// <param name="name">The resolved constant name when available.</param>
+    /// <returns><c>true</c> when the block has a non-null constant string <c>name</c>; otherwise <c>false</c>.</returns>
     private static bool TryGetConstantName(JsonElement block, out string name)
     {
         name = string.Empty;

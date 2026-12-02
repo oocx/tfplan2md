@@ -29,6 +29,14 @@ internal static class NamedListFlattener
         return result;
     }
 
+    /// <summary>
+    /// Recursively flattens <paramref name="element"/>, recording name-keyed paths and indexed source paths.
+    /// </summary>
+    /// <param name="element">The current JSON element.</param>
+    /// <param name="keyed">The current name-keyed path.</param>
+    /// <param name="indexed">The current indexed source path.</param>
+    /// <param name="namedLists">The keyed paths of qualifying lists.</param>
+    /// <param name="result">Destination dictionary of flattened entries.</param>
     private static void Flatten(JsonElement element, string keyed, string indexed, IReadOnlySet<string> namedLists, Dictionary<string, NamedFlatEntry> result)
     {
         switch (element.ValueKind)
@@ -68,5 +76,11 @@ internal static class NamedListFlattener
         }
     }
 
+    /// <summary>
+    /// Joins a parent path prefix with a child property name.
+    /// </summary>
+    /// <param name="prefix">The parent path, or empty at root.</param>
+    /// <param name="name">The child property name.</param>
+    /// <returns>The joined path.</returns>
     private static string Join(string prefix, string name) => prefix.Length == 0 ? name : $"{prefix}.{name}";
 }

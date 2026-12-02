@@ -1,10 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
-using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
@@ -31,7 +27,7 @@ internal sealed record NamedListOrderChange(string ListPath, IReadOnlyList<strin
 /// <param name="After">The after-side element, or <c>null</c> when absent.</param>
 /// <param name="BeforePath">The indexed before-side path, or <c>null</c> when absent.</param>
 /// <param name="AfterPath">The indexed after-side path, or <c>null</c> when absent.</param>
-internal sealed record NamedElementPair(string KeyedPath, JsonElement? Before, JsonElement? After, string? BeforePath, string? AfterPath);
+internal sealed record NamedElementPair(string KeyedPath, System.Text.Json.JsonElement? Before, System.Text.Json.JsonElement? After, string? BeforePath, string? AfterPath);
 
 /// <summary>
 /// Decides which lists of objects are matched by the elements' <c>name</c>, pairs their elements and flattens both
@@ -44,16 +40,30 @@ internal sealed record NamedElementPair(string KeyedPath, JsonElement? Before, J
     "Maintainability",
     "CA1506:Avoid excessive class coupling",
     Justification = "The alignment walks two JSON trees in parallel and owns the element bookkeeping of feature 158; qualification and flattening are already separate classes.")]
-internal sealed class NamedListAlignment
+internal sealed partial class NamedListAlignment
 {
+    /// <summary>The property name used to identify elements in qualifying lists.</summary>
     private const string NameProperty = "name";
 
+    /// <summary>Element pairs keyed by their qualifying name-keyed list path.</summary>
     private readonly Dictionary<string, List<NamedElementPair>> _lists = new(StringComparer.Ordinal);
+
+    /// <summary>Element models indexed by their full name-keyed element path.</summary>
     private readonly Dictionary<string, NamedElementModel> _elementsByPath = new(StringComparer.Ordinal);
+
+    /// <summary>Ordered element skeleton with parents before children.</summary>
     private readonly List<NamedElementModel> _elements = [];
+
+    /// <summary>Order-only changes detected on qualifying lists.</summary>
     private readonly List<NamedListOrderChange> _orderChanges = [];
+
+    /// <summary>Qualification evaluator using pre-flattened sensitivity maps and after-unknown metadata.</summary>
     private readonly NamedListQualifier _qualifier;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NamedListAlignment"/> class.
+    /// </summary>
+    /// <param name="qualifier">The qualifier for evaluating list eligibility.</param>
     private NamedListAlignment(NamedListQualifier qualifier)
     {
         _qualifier = qualifier;
@@ -171,166 +181,4 @@ internal sealed class NamedListAlignment
         var elementPath = afterSide ? element.AfterSourcePath : element.BeforeSourcePath;
         return elementPath is null ? null : elementPath + keyedPath[element.Path.Length..];
     }
-
-    private void Visit(string keyed, string? beforePath, string? afterPath, JsonElement? before, JsonElement? after, string? parentElement)
-    {
-        if (before is { ValueKind: JsonValueKind.Array } || after is { ValueKind: JsonValueKind.Array })
-        {
-            if (keyed.Length > 0)
-            {
-                VisitList(keyed, beforePath, afterPath, before, after, parentElement);
-            }
-
-            return;
-        }
-
-        if (!IsObjectOrAbsent(before) || !IsObjectOrAbsent(after))
-        {
-            return;
-        }
-
-        var names = new List<string>(PropertyNames(before));
-        foreach (var name in PropertyNames(after))
-        {
-            if (!names.Contains(name, StringComparer.Ordinal))
-            {
-                names.Add(name);
-            }
-        }
-
-        foreach (var name in names)
-        {
-            Visit(
-                Join(keyed, name),
-                beforePath is null ? null : Join(beforePath, name),
-                afterPath is null ? null : Join(afterPath, name),
-                Property(before, name),
-                Property(after, name),
-                parentElement);
-        }
-    }
-
-    private void VisitList(string keyed, string? beforePath, string? afterPath, JsonElement? before, JsonElement? after, string? parentElement)
-    {
-        var beforeItems = Items(before);
-        var afterItems = Items(after);
-
-        if (_qualifier.Qualifies(beforePath, afterPath, before, after, beforeItems, afterItems))
-        {
-            VisitNamedList(keyed, beforePath, afterPath, beforeItems, afterItems, parentElement);
-        }
-        else
-        {
-            VisitIndexedList(keyed, beforePath, afterPath, beforeItems, afterItems, parentElement);
-        }
-    }
-
-    private void VisitIndexedList(
-        string keyed,
-        string? beforePath,
-        string? afterPath,
-        List<JsonElement> beforeItems,
-        List<JsonElement> afterItems,
-        string? parentElement)
-    {
-        for (var index = 0; index < Math.Max(beforeItems.Count, afterItems.Count); index++)
-        {
-            JsonElement? beforeChild = index < beforeItems.Count ? beforeItems[index] : null;
-            JsonElement? afterChild = index < afterItems.Count ? afterItems[index] : null;
-            if (beforeChild is { ValueKind: JsonValueKind.Array } || afterChild is { ValueKind: JsonValueKind.Array })
-            {
-                // A list of lists keeps indexed rows throughout.
-                continue;
-            }
-
-            var suffix = IndexSuffix(index);
-            Visit(
-                keyed + suffix,
-                beforeChild is null ? null : beforePath + suffix,
-                afterChild is null ? null : afterPath + suffix,
-                beforeChild,
-                afterChild,
-                parentElement);
-        }
-    }
-
-    private void VisitNamedList(
-        string keyed,
-        string? beforePath,
-        string? afterPath,
-        List<JsonElement> beforeItems,
-        List<JsonElement> afterItems,
-        string? parentElement)
-    {
-        var listName = parentElement is null ? keyed : keyed[(parentElement.Length + 1)..];
-        var beforeNames = beforeItems.ConvertAll(NameOf);
-        var afterNames = afterItems.ConvertAll(NameOf);
-        var allNames = new List<string>(beforeNames);
-        allNames.AddRange(afterNames.Where(name => !beforeNames.Contains(name, StringComparer.Ordinal)));
-
-        var pairs = new List<NamedElementPair>(allNames.Count);
-        _lists[keyed] = pairs;
-        var contentEqual = true;
-        foreach (var name in allNames)
-        {
-            var beforeIndex = beforeNames.IndexOf(name);
-            var afterIndex = afterNames.IndexOf(name);
-            var pair = new NamedElementPair(
-                keyed + TerraformKeyPath.FormatKey(name),
-                beforeIndex >= 0 ? beforeItems[beforeIndex] : null,
-                afterIndex >= 0 ? afterItems[afterIndex] : null,
-                beforeIndex >= 0 ? beforePath + IndexSuffix(beforeIndex) : null,
-                afterIndex >= 0 ? afterPath + IndexSuffix(afterIndex) : null);
-            pairs.Add(pair);
-            AddElement(new NamedElementModel(
-                pair.KeyedPath,
-                keyed,
-                listName,
-                name,
-                parentElement,
-                beforeIndex >= 0,
-                afterIndex >= 0,
-                pair.BeforePath,
-                pair.AfterPath));
-
-            contentEqual = contentEqual && HasEqualContent(pair);
-            Visit(pair.KeyedPath, pair.BeforePath, pair.AfterPath, pair.Before, pair.After, pair.KeyedPath);
-        }
-
-        if (contentEqual && !beforeNames.SequenceEqual(afterNames, StringComparer.Ordinal))
-        {
-            _orderChanges.Add(new NamedListOrderChange(keyed, beforeNames, afterNames));
-        }
-    }
-
-    private void AddElement(NamedElementModel element)
-    {
-        _elements.Add(element);
-        _elementsByPath[element.Path] = element;
-    }
-
-    private static bool HasEqualContent(NamedElementPair pair)
-        => pair.Before is { } before
-            && pair.After is { } after
-            && string.Equals(CollectionValues.Compact(before), CollectionValues.Compact(after), StringComparison.Ordinal);
-
-    private static string IndexSuffix(int index) => string.Create(CultureInfo.InvariantCulture, $"[{index}]");
-
-    private static string NameOf(JsonElement item) => item.GetProperty(NameProperty).GetString()!;
-
-    private static string Join(string prefix, string name) => prefix.Length == 0 ? name : $"{prefix}.{name}";
-
-    private static JsonElement? AsElement(object? value) => value is JsonElement element ? element : null;
-
-    private static bool IsObjectOrAbsent(JsonElement? side)
-        => side is null or { ValueKind: JsonValueKind.Object or JsonValueKind.Null };
-
-    private static List<JsonElement> Items(JsonElement? side)
-        => side is { ValueKind: JsonValueKind.Array } array ? array.EnumerateArray().ToList() : [];
-
-    private static IEnumerable<string> PropertyNames(JsonElement? side)
-        => side is { ValueKind: JsonValueKind.Object } obj ? obj.EnumerateObject().Select(p => p.Name) : [];
-
-    private static JsonElement? Property(JsonElement? side, string name)
-        => side is { ValueKind: JsonValueKind.Object } obj && obj.TryGetProperty(name, out var value) ? value : null;
 }

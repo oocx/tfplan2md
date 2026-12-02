@@ -76,14 +76,30 @@ internal static class FirewallPolicyOtherAttributeChanges
         return descriptionCell == "-" ? diff : $"{descriptionCell}<br>{diff}";
     }
 
+    /// <summary>
+    /// Recursively collects all attribute rows inside <paramref name="node"/> and its nested child elements.
+    /// </summary>
+    /// <param name="node">The starting element node.</param>
+    /// <returns>All attribute rows in the subtree.</returns>
     private static IEnumerable<AttributeChangeModel> SubtreeRows(NamedElementNode node)
         => node.Rows.Concat(node.Children.SelectMany(SubtreeRows));
 
+    /// <summary>
+    /// Formats an uncolumned rule attribute value compactly, returning <c>-</c> when absent or null.
+    /// </summary>
+    /// <param name="rule">The raw rule JSON object.</param>
+    /// <param name="attribute">The top-level rule attribute name.</param>
+    /// <returns>The compact serialized value or <c>-</c>.</returns>
     private static string Compact(JsonElement? rule, string attribute)
         => rule is { ValueKind: JsonValueKind.Object } obj && obj.TryGetProperty(attribute, out var value) && value.ValueKind != JsonValueKind.Null
             ? CollectionValues.Compact(value)
             : "-";
 
+    /// <summary>
+    /// Extracts the top-level rule attribute name from a relative attribute path.
+    /// </summary>
+    /// <param name="relativeName">The attribute path relative to the rule element.</param>
+    /// <returns>The top-level attribute name.</returns>
     private static string TopAttribute(string relativeName)
     {
         var end = relativeName.IndexOfAny(['.', '[']);

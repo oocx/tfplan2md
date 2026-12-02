@@ -24,10 +24,19 @@ internal sealed class FirewallPolicyRuleRowBuilder
     /// <summary>The attribute shown in the Rule column.</summary>
     internal const string NameAttribute = "name";
 
+    /// <summary>The resource change model containing raw states, unknown flags, and configuration references.</summary>
     private readonly ResourceChangeModel _change;
+
+    /// <summary>Render options governing sensitivity visibility and diff format.</summary>
     private readonly FirewallPolicyRenderOptions _options;
+
+    /// <summary>Flattened before-side sensitivity map.</summary>
     private readonly Dictionary<string, string?> _beforeSensitive;
+
+    /// <summary>Flattened after-side sensitivity map.</summary>
     private readonly Dictionary<string, string?> _afterSensitive;
+
+    /// <summary>Shared empty sensitivity dictionary used when querying one side at a time.</summary>
     private readonly Dictionary<string, string?> _noSensitivity = [];
 
     /// <summary>
@@ -73,6 +82,15 @@ internal sealed class FirewallPolicyRuleRowBuilder
         return cells;
     }
 
+    /// <summary>
+    /// Formats one merged column cell for <paramref name="rule"/>, emitting a diff list only when the column's attributes changed.
+    /// </summary>
+    /// <param name="rule">The rule node.</param>
+    /// <param name="type">The rule type.</param>
+    /// <param name="attributes">The rule attributes merged into this column.</param>
+    /// <param name="before">The raw before rule JSON, or <c>null</c>.</param>
+    /// <param name="after">The raw after rule JSON, or <c>null</c>.</param>
+    /// <returns>The formatted cell content.</returns>
     private string BuildCell(NamedElementNode rule, FirewallPolicyRuleType type, IReadOnlyList<string> attributes, JsonElement? before, JsonElement? after)
     {
         var status = rule.Status;
@@ -92,11 +110,22 @@ internal sealed class FirewallPolicyRuleRowBuilder
         return MarkdownHelpers.FormatItemListDiff(Items(rule, type, attributes, before, afterSide: false), afterItems, _options.Format);
     }
 
+    /// <summary>
+    /// Formats an unchanged, added, or removed cell from a single list of item texts.
+    /// </summary>
+    /// <param name="items">The formatted item texts.</param>
+    /// <returns>The formatted cell content.</returns>
     private static string Single(IReadOnlyList<string> items) => FirewallPolicyRuleCells.FormatItems(items);
 
     /// <summary>
     /// Returns the item texts of the given attributes on one side, with masking and known-after-apply labels.
     /// </summary>
+    /// <param name="rule">The rule node.</param>
+    /// <param name="type">The rule type.</param>
+    /// <param name="attributes">The rule attributes to collect.</param>
+    /// <param name="raw">The raw rule JSON on this side, or <c>null</c>.</param>
+    /// <param name="afterSide"><c>true</c> when reading the after side; <c>false</c> for the before side.</param>
+    /// <returns>The formatted plain item texts.</returns>
     private List<string> Items(NamedElementNode rule, FirewallPolicyRuleType type, IReadOnlyList<string> attributes, JsonElement? raw, bool afterSide)
     {
         var sourcePath = afterSide ? rule.Element.AfterSourcePath : rule.Element.BeforeSourcePath;

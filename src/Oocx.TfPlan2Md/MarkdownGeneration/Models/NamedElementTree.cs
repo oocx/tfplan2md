@@ -85,10 +85,18 @@ internal sealed record NamedSummaryEntry(AttributeChangeModel? Row, NamedElement
 /// </summary>
 internal sealed class NamedElementTree
 {
+    /// <summary>Attribute rows that sit outside any named element.</summary>
     private readonly List<AttributeChangeModel> _rootRows = [];
+
+    /// <summary>Top-level named element nodes.</summary>
     private readonly List<NamedElementNode> _rootNodes = [];
+
+    /// <summary>All named element nodes indexed by their keyed path.</summary>
     private readonly Dictionary<string, NamedElementNode> _nodes = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NamedElementTree"/> class.
+    /// </summary>
     private NamedElementTree()
     {
     }
@@ -193,6 +201,11 @@ internal sealed class NamedElementTree
         return entries;
     }
 
+    /// <summary>
+    /// Appends summary entries for <paramref name="node"/> and its changed descendants per G10 counting rules.
+    /// </summary>
+    /// <param name="node">The element node to inspect.</param>
+    /// <param name="entries">The accumulator list receiving summary entries.</param>
     private static void AddEntries(NamedElementNode node, List<NamedSummaryEntry> entries)
     {
         switch (node.Status)
@@ -216,6 +229,11 @@ internal sealed class NamedElementTree
         }
     }
 
+    /// <summary>
+    /// Bottom-up resolves <see cref="NamedElementNode.Status"/> from presence and subtree changes.
+    /// </summary>
+    /// <param name="node">The element node to resolve.</param>
+    /// <returns>The resolved status of <paramref name="node"/>.</returns>
     private static NamedElementStatus ResolveStatus(NamedElementNode node)
     {
         var childChanged = false;
@@ -234,6 +252,11 @@ internal sealed class NamedElementTree
         return node.Status;
     }
 
+    /// <summary>
+    /// Resolves node visibility and builds ordered <see cref="NamedElementNode.Items"/> for <paramref name="node"/>.
+    /// </summary>
+    /// <param name="node">The element node to update.</param>
+    /// <param name="includeUnchanged">Whether unchanged elements are visible.</param>
     private static void ResolveVisibility(NamedElementNode node, bool includeUnchanged)
     {
         node.IsVisible = includeUnchanged || node.Status != NamedElementStatus.Unchanged;

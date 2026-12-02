@@ -25,6 +25,11 @@ internal sealed partial class ResourceChangeStage
     /// mapped to one entry, so the whole collection is then treated as sensitive rather than risking that a marked
     /// value is shown.
     /// </summary>
+    /// <param name="beforePath">The indexed before-side collection path, or <c>null</c> when absent.</param>
+    /// <param name="afterPath">The indexed after-side collection path, or <c>null</c> when absent.</param>
+    /// <param name="beforeSensitive">Flattened before-state sensitivity map.</param>
+    /// <param name="afterSensitive">Flattened after-state sensitivity map.</param>
+    /// <returns>The resolved collection sensitivity flags and per-side entry indices.</returns>
     /// <remarks>
     /// Each side's map is read with that side's indexed path, because an element of a name-matched list may sit at
     /// different indices on each side (docs/features/158-name-matched-object-lists/design.md, section 4). A <c>null</c>
@@ -87,6 +92,10 @@ internal sealed partial class ResourceChangeStage
     /// values of masked elements across both sides, so masked-to-masked equality across sides is value equality,
     /// while a masked element never equals a visible one. The token map lives only in this method.
     /// </summary>
+    /// <param name="collection">The detected collection with raw before and after JSON arrays.</param>
+    /// <param name="beforeMarks">Indices marked sensitive on the before side.</param>
+    /// <param name="afterMarks">Indices marked sensitive on the after side.</param>
+    /// <returns>The prepared before and after element lists.</returns>
     private static (List<PreparedElement> Before, List<PreparedElement> After) PrepareElements(
         DetectedCollection collection,
         HashSet<int> beforeMarks,

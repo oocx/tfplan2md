@@ -316,4 +316,231 @@ public class FirewallPolicyRuleCollectionGroupTemplateTests
         markdown.Should().NotContain("old").And.NotContain("new\"");
         markdown.Should().Contain("`(sensitive)`");
     }
+
+    [Test]
+    public void Render_CreateWithUnknownNullCollectionList_FallsBackToGenericRenderer()
+    {
+        var after = """{"name":"rcg","priority":500,"firewall_policy_id":"x","nat_rule_collection":[],"network_rule_collection":null,"application_rule_collection":[]}""";
+        var markdown = Render(["create"], null, after, """{"network_rule_collection":true}""");
+
+        markdown.Should().Contain("| network_rule_collection | `(known after apply)` |");
+    }
+
+    [Test]
+    public void Render_CreateWithUnknownNullRuleList_FallsBackToGenericRenderer()
+    {
+        var after = """{"name":"rcg","priority":500,"firewall_policy_id":"x","nat_rule_collection":[],"network_rule_collection":[{"name":"C","priority":100,"action":"Allow","rule":null}],"application_rule_collection":[]}""";
+        var markdown = Render(["create"], null, after, """{"network_rule_collection":[{"rule":true}]}""");
+
+        markdown.Should().NotContain("#### Network rule collection `C`");
+        markdown.Should().Contain("**network_rule_collection** `C`");
+        markdown.Should().Contain("rule | `(known after apply)` |");
+    }
+
+    [Test]
+    public void Render_OrderOnlyCollectionChange_FallsBackToGenericRenderer()
+    {
+        var before = Group($"{Coll("A", 100, NetRule("a"))},{Coll("B", 200, NetRule("b"))}");
+        var after = Group($"{Coll("B", 200, NetRule("b"))},{Coll("A", 100, NetRule("a"))}");
+        var markdown = Update(before, after);
+
+        markdown.Should().NotContain("rule collection");
+        markdown.Should().Contain("| network_rule_collection |").And.Contain("🔀\u00A0order changed");
+    }
+
+    [Test]
+    public void Render_OrderOnlyRuleChange_FallsBackToGenericRenderer()
+    {
+        var before = Group(Coll("C", 100, $"{NetRule("a")},{NetRule("b")}"));
+        var after = Group(Coll("C", 100, $"{NetRule("b")},{NetRule("a")}"));
+        var markdown = Update(before, after);
+
+        markdown.Should().NotContain("No rule changes.");
+        markdown.Should().Contain("**network_rule_collection** `C`").And.Contain("rule |").And.Contain("🔀\u00A0order changed");
+    }
+
+    [Test]
+    public void Render_OrderOnlyRulePrimitiveAttribute_KeepsTemplate()
+    {
+        var beforeRule = """{"name":"a","protocols":["TCP"],"source_addresses":["10.1.0.0/16","10.2.0.0/16"],"source_ip_groups":[],"destination_addresses":["10.0.0.4"],"destination_ip_groups":[],"destination_fqdns":[],"destination_ports":["443"],"description":null}""";
+        var afterRule = """{"name":"a","protocols":["TCP"],"source_addresses":["10.2.0.0/16","10.1.0.0/16"],"source_ip_groups":[],"destination_addresses":["10.0.0.4"],"destination_ip_groups":[],"destination_fqdns":[],"destination_ports":["443"],"description":null}""";
+        var markdown = Render(["update"], Group(Coll("C", 1, beforeRule)), Group(Coll("C", 1, afterRule)), null, null, "--render-target", "github");
+
+        markdown.Should().Contain("#### 🔄\u00A0Network rule collection `C`");
+        markdown.Should().Contain("| 🔄 | `🆔\u00A0a` |");
+    }
+
+    [Test]
+    public void Render_MultilineRuleDescription_InlineDiff_KeepsValidTableRow()
+    {
+        var before = Group(Coll("C", 1, """{"name":"a","protocols":["TCP"],"source_addresses":["10.1.0.0/16"],"source_ip_groups":[],"destination_addresses":["10.0.0.4"],"destination_ip_groups":[],"destination_fqdns":[],"destination_ports":["443"],"description":"line 1\nline 2"}"""));
+        var after = Group(Coll("C", 1, """{"name":"a","protocols":["TCP"],"source_addresses":["10.1.0.0/16"],"source_ip_groups":[],"destination_addresses":["10.0.0.4"],"destination_ip_groups":[],"destination_fqdns":[],"destination_ports":["443"],"description":"line 1\r\nline|2"}"""));
+
+        var row = Line(Render(["update"], before, after, null, null, "--render-target", "azuredevops"), "| 🔄 |");
+
+        row.Should().Contain("- line 1<br>line 2</span>");
+        row.Should().Contain("+ line 1<br>line&#124;2</span>");
+    }
+
+    [Test]
+    public void Render_NatRuleWithTranslatedFqdn_ShowsFqdnInTranslatedColumn()
+    {
+        var beforeRule = """{"name":"ssh","protocols":["TCP"],"source_addresses":["203.0.113.0/24"],"destination_address":"20.1.2.4","destination_ports":["22"],"translated_address":null,"translated_fqdn":"jump.old.example.com","translated_port":"22"}""";
+        var afterRule = """{"name":"ssh","protocols":["TCP"],"source_addresses":["203.0.113.0/24"],"destination_address":"20.1.2.4","destination_ports":["22"],"translated_address":null,"translated_fqdn":"jump.new.example.com","translated_port":"22"}""";
+
+        var createMarkdown = Render(["create"], null, Group(nat: Coll("dnat-ssh", 110, beforeRule, "Dnat")));
+        createMarkdown.Should().Contain("| `🆔 ssh` | `🔗 TCP` | `🌐 203.0.113.0/24` | `🌐 20.1.2.4`<br>`🔌 22` | `jump.old.example.com`<br>`🔌 22` | - |");
+
+        var updateMarkdown = Render(["update"], Group(nat: Coll("dnat-ssh", 110, beforeRule, "Dnat")), Group(nat: Coll("dnat-ssh", 110, afterRule, "Dnat")), null, null, "--render-target", "github");
+        updateMarkdown.Should().Contain("- `jump.old.example.com`<br>- `🔌 22`<br>+ `jump.new.example.com`<br>+ `🔌 22`");
+    }
+
+    [Test]
+    public void Render_KnownAfterApplyWithConfigurationReferences_ShowsReferencedResources()
+    {
+        var planJson = $$"""
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "{{Type}}.g",
+                  "mode": "managed",
+                  "type": "{{Type}}",
+                  "name": "g",
+                  "provider_name": "{{Provider}}",
+                  "change": {
+                    "actions": ["update"],
+                    "before": {
+                      "name": "rcg",
+                      "priority": 500,
+                      "firewall_policy_id": "x",
+                      "nat_rule_collection": [],
+                      "network_rule_collection": [
+                        {
+                          "name": "C",
+                          "priority": 100,
+                          "action": "Allow",
+                          "rule": [
+                            {
+                              "name": "whole-unknown",
+                              "protocols": ["TCP"],
+                              "source_addresses": ["10.1.0.0/16"],
+                              "source_ip_groups": [],
+                              "destination_addresses": [],
+                              "destination_ip_groups": ["{{Ipg}}old-a"],
+                              "destination_fqdns": [],
+                              "destination_ports": ["443"],
+                              "description": null
+                            },
+                            {
+                              "name": "partial-unknown",
+                              "protocols": ["TCP"],
+                              "source_addresses": ["10.1.0.0/16"],
+                              "source_ip_groups": [],
+                              "destination_addresses": [],
+                              "destination_ip_groups": ["{{Ipg}}old-b"],
+                              "destination_fqdns": [],
+                              "destination_ports": ["443"],
+                              "description": null
+                            }
+                          ]
+                        }
+                      ],
+                      "application_rule_collection": []
+                    },
+                    "after": {
+                      "name": "rcg",
+                      "priority": 500,
+                      "firewall_policy_id": "x",
+                      "nat_rule_collection": [],
+                      "network_rule_collection": [
+                        {
+                          "name": "C",
+                          "priority": 100,
+                          "action": "Allow",
+                          "rule": [
+                            {
+                              "name": "whole-unknown",
+                              "protocols": ["TCP"],
+                              "source_addresses": ["10.1.0.0/16"],
+                              "source_ip_groups": [],
+                              "destination_addresses": [],
+                              "destination_ip_groups": null,
+                              "destination_fqdns": [],
+                              "destination_ports": ["443"],
+                              "description": null
+                            },
+                            {
+                              "name": "partial-unknown",
+                              "protocols": ["TCP"],
+                              "source_addresses": ["10.1.0.0/16"],
+                              "source_ip_groups": [],
+                              "destination_addresses": [],
+                              "destination_ip_groups": ["{{Ipg}}kept", null],
+                              "destination_fqdns": [],
+                              "destination_ports": ["443"],
+                              "description": null
+                            }
+                          ]
+                        }
+                      ],
+                      "application_rule_collection": []
+                    },
+                    "after_unknown": {
+                      "network_rule_collection": [
+                        {
+                          "rule": [
+                            { "destination_ip_groups": true },
+                            { "destination_ip_groups": [false, true] }
+                          ]
+                        }
+                      ]
+                    },
+                    "before_sensitive": {},
+                    "after_sensitive": {}
+                  }
+                }
+              ],
+              "configuration": {
+                "root_module": {
+                  "resources": [
+                    {
+                      "address": "{{Type}}.g",
+                      "mode": "managed",
+                      "type": "{{Type}}",
+                      "name": "g",
+                      "expressions": {
+                        "network_rule_collection": [
+                          {
+                            "name": { "constant_value": "C" },
+                            "rule": [
+                              {
+                                "name": { "constant_value": "whole-unknown" },
+                                "destination_ip_groups": {
+                                  "references": ["azurerm_ip_group.new_a.id", "azurerm_ip_group.new_a"]
+                                }
+                              },
+                              {
+                                "name": { "constant_value": "partial-unknown" },
+                                "destination_ip_groups": {
+                                  "references": ["azurerm_ip_group.new_b.id", "azurerm_ip_group.new_b"]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+            """;
+
+        var markdown = RenderWithCliDefaults(planJson, "--render-target", "github").Markdown;
+
+        Line(markdown, "| 🔄 | `🆔 whole-unknown`").Should().Contain("- `🆔 old-a`<br>+ `(known after apply: azurerm_ip_group.new_a)`");
+        Line(markdown, "| 🔄 | `🆔 partial-unknown`").Should().Contain("- `🆔 old-b`<br>+ `🆔 kept`<br>+ `(known after apply: azurerm_ip_group.new_b)`");
+    }
 }

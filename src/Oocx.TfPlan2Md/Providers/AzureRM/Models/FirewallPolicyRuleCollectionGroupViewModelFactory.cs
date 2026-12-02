@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 
@@ -30,7 +32,10 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
     /// <summary>The collection list attributes, in Azure Firewall processing order (F11).</summary>
     internal static readonly IReadOnlyList<string> CollectionLists = ["nat_rule_collection", "network_rule_collection", "application_rule_collection"];
 
+    /// <summary>The JSON property name of a collection's nested rule list.</summary>
     private const string RuleList = "rule";
+
+    /// <summary>The JSON property name identifying collections and rules.</summary>
     private const string NameProperty = "name";
 
     /// <summary>
@@ -45,12 +50,19 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
 
     /// <summary>
     /// Determines whether the template can render a change: every non-empty collection list and rule list was matched
-    /// by name. Otherwise (for example duplicate or unknown names) the generic renderer is used.
+    /// by name, no collection or rule list is wholly unknown after apply, and no collection or rule list has an
+    /// order-only change. Otherwise the generic renderer is used so unknown placeholders and order-changed rows are
+    /// never dropped.
     /// </summary>
     /// <param name="change">The resource change.</param>
     /// <returns><c>true</c> when the template applies.</returns>
     internal static bool CanUseTemplate(ResourceChangeModel change)
     {
+        if (HasUnknownCollectionOrRuleList(change) || HasOrderOnlyCollectionOrRuleChange(change))
+        {
+            return false;
+        }
+
         var namedLists = new HashSet<string>(change.NamedElements.Select(element => element.ListPath), System.StringComparer.Ordinal);
         foreach (var side in new[] { change.BeforeJson, change.AfterJson })
         {
@@ -77,6 +89,66 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
     }
 
     /// <summary>
+    /// Determines whether any collection list or nested <c>rule</c> list is unknown after apply (including when the
+    /// list value itself is <c>null</c> or absent on the after side).
+    /// </summary>
+    /// <param name="change">The resource change.</param>
+    /// <returns><c>true</c> when a collection list or rule list is marked unknown after apply.</returns>
+    private static bool HasUnknownCollectionOrRuleList(ResourceChangeModel change)
+    {
+        if (change.HasWholeResourceUnknownAfterApply)
+        {
+            return true;
+        }
+
+        var afterRoot = change.AfterJson as JsonElement?;
+        foreach (var list in CollectionLists)
+        {
+            if (AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, list))
+            {
+                return true;
+            }
+
+            var collections = Items(Property(afterRoot, list));
+            for (var index = 0; index < collections.Count; index++)
+            {
+                var collectionPath = string.Create(CultureInfo.InvariantCulture, $"{list}[{index}]");
+                if (AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, collectionPath)
+                    || AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, $"{collectionPath}.{RuleList}"))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether any collection list or collection <c>rule</c> list has a <c>NamedListOrderChange</c>.
+    /// Primitive list reordering inside rule attributes (such as <c>source_addresses</c>) does not trigger fallback.
+    /// </summary>
+    /// <param name="change">The resource change.</param>
+    /// <returns><c>true</c> when a collection or rule list has an order-only change.</returns>
+    private static bool HasOrderOnlyCollectionOrRuleChange(ResourceChangeModel change)
+    {
+        var collectionElementPaths = change.NamedElements
+            .Where(element => CollectionLists.Contains(element.ListPath))
+            .Select(element => element.Path)
+            .ToHashSet(System.StringComparer.Ordinal);
+        var ruleListPaths = change.NamedElements
+            .Where(element => element.ParentPath is not null
+                && collectionElementPaths.Contains(element.ParentPath)
+                && string.Equals(element.ListName, RuleList, System.StringComparison.Ordinal))
+            .Select(element => element.ListPath)
+            .ToHashSet(System.StringComparer.Ordinal);
+
+        return change.AttributeChanges.Any(attribute =>
+            attribute.Collection?.OrderChanged == true
+            && (CollectionLists.Contains(attribute.Name) || ruleListPaths.Contains(attribute.Name)));
+    }
+
+    /// <summary>
     /// Builds the view model.
     /// </summary>
     /// <param name="change">The resource change.</param>
@@ -98,6 +170,14 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
         return new FirewallPolicyRuleCollectionGroupViewModel(sections);
     }
 
+    /// <summary>
+    /// Builds one collection section (heading and rule table) for a collection node in the named-element tree.
+    /// </summary>
+    /// <param name="change">The resource change.</param>
+    /// <param name="node">The collection node from the named-element tree.</param>
+    /// <param name="rowBuilder">The rule row formatter.</param>
+    /// <param name="twoSided">Whether the resource action has before and after states (includes Change column).</param>
+    /// <returns>The constructed collection section.</returns>
     private static FirewallPolicyCollectionSection BuildSection(
         ResourceChangeModel change,
         NamedElementNode node,
@@ -152,6 +232,14 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
             NoRuleChanges: rows.Count == 0 && node.Status == NamedElementStatus.Changed);
     }
 
+    /// <summary>
+    /// Formats a collection heading field (priority or action), showing <c>before → after</c> when changed.
+    /// </summary>
+    /// <param name="before">The raw before value, or <c>null</c>.</param>
+    /// <param name="after">The raw after value, or <c>null</c>.</param>
+    /// <param name="twoSided">Whether before/after comparison applies.</param>
+    /// <param name="format">Formatter applied to each scalar value.</param>
+    /// <returns>The formatted heading fragment, or empty when absent on both sides.</returns>
     private static string FormatHeadingValue(string? before, string? after, bool twoSided, System.Func<string, string> format)
     {
         if (twoSided && before is not null && after is not null && !string.Equals(before, after, System.StringComparison.Ordinal))
@@ -163,6 +251,11 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
         return value is null ? string.Empty : format(value);
     }
 
+    /// <summary>
+    /// Maps a <see cref="FirewallPolicyRuleType"/> to its display label in collection headings.
+    /// </summary>
+    /// <param name="type">The rule type.</param>
+    /// <returns>The display type label.</returns>
     private static string TypeLabel(FirewallPolicyRuleType type) => type switch
     {
         FirewallPolicyRuleType.Nat => "NAT",
@@ -182,17 +275,38 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
         return match.ValueKind == JsonValueKind.Undefined ? null : match;
     }
 
+    /// <summary>
+    /// Enumerates array items when <paramref name="side"/> is a JSON array; otherwise returns an empty list.
+    /// </summary>
+    /// <param name="side">The JSON element.</param>
+    /// <returns>The array items.</returns>
     private static List<JsonElement> Items(JsonElement? side)
         => side is { ValueKind: JsonValueKind.Array } array ? array.EnumerateArray().ToList() : [];
 
+    /// <summary>
+    /// Reads a property from a JSON object when present.
+    /// </summary>
+    /// <param name="side">The JSON object.</param>
+    /// <param name="name">The property name.</param>
+    /// <returns>The property value, or <c>null</c>.</returns>
     private static JsonElement? Property(JsonElement? side, string name)
         => side is { ValueKind: JsonValueKind.Object } obj && obj.TryGetProperty(name, out var value) ? value : null;
 
+    /// <summary>
+    /// Reads the string <c>name</c> property of a collection or rule JSON object.
+    /// </summary>
+    /// <param name="item">The JSON object.</param>
+    /// <returns>The element name, or empty string when absent.</returns>
     private static string NameOf(JsonElement item)
         => item.ValueKind == JsonValueKind.Object && item.TryGetProperty(NameProperty, out var name) && name.ValueKind == JsonValueKind.String
             ? name.GetString() ?? string.Empty
             : string.Empty;
 
+    /// <summary>
+    /// Converts a string or numeric JSON scalar to string text.
+    /// </summary>
+    /// <param name="value">The JSON value.</param>
+    /// <returns>The text representation, or <c>null</c>.</returns>
     private static string? Text(JsonElement? value) => value switch
     {
         { ValueKind: JsonValueKind.String } s => s.GetString(),

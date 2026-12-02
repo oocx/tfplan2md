@@ -6,7 +6,10 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration;
 /// </summary>
 public class AttributeChangeModel
 {
+    /// <summary>Backing field for <see cref="SourcePath"/> when explicitly set; <c>null</c> defaults to <see cref="Name"/>.</summary>
     private readonly string? _sourcePath;
+
+    /// <summary>Backing field for <see cref="RelativeName"/> when explicitly set; <c>null</c> defaults to <see cref="Name"/>.</summary>
     private readonly string? _relativeName;
 
     /// <summary>

@@ -217,6 +217,10 @@ internal sealed partial class DefaultResourceRenderer
     /// <summary>
     /// Builds the named element tree of the attribute table, or <c>null</c> when no shown element remains.
     /// </summary>
+    /// <param name="change">The resource change model.</param>
+    /// <param name="showUnchangedValues">Whether unchanged values and elements are included.</param>
+    /// <param name="excludePath">Optional predicate excluding rows and elements handled by an additional section.</param>
+    /// <returns>The constructed element tree, or <c>null</c> when no named elements remain.</returns>
     private static NamedElementTree? BuildTableTree(ResourceChangeModel change, bool showUnchangedValues, Func<string, bool>? excludePath)
     {
         if (change.NamedElements.Count == 0)

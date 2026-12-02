@@ -37,12 +37,19 @@ internal static class FirewallPolicyRuleCells
     /// <summary>The attribute holding a rule's description.</summary>
     internal const string DescriptionAttribute = "description";
 
+    /// <summary>The attribute holding a rule's protocol definitions.</summary>
     private const string ProtocolsAttribute = "protocols";
 
+    /// <summary>Shared Source column definition merging addresses and IP groups.</summary>
     private static readonly FirewallPolicyRuleColumn Source = new("Source", ["source_addresses", "source_ip_groups"]);
+
+    /// <summary>Shared Description column definition.</summary>
     private static readonly FirewallPolicyRuleColumn Description = new("Description", [DescriptionAttribute]);
+
+    /// <summary>Shared Protocols column definition.</summary>
     private static readonly FirewallPolicyRuleColumn Protocols = new("Protocols", [ProtocolsAttribute]);
 
+    /// <summary>Ordered value columns for network rule tables.</summary>
     private static readonly IReadOnlyList<FirewallPolicyRuleColumn> NetworkColumns =
     [
         Protocols,
@@ -52,6 +59,7 @@ internal static class FirewallPolicyRuleCells
         Description,
     ];
 
+    /// <summary>Ordered value columns for application rule tables.</summary>
     private static readonly IReadOnlyList<FirewallPolicyRuleColumn> ApplicationColumns =
     [
         Protocols,
@@ -61,6 +69,7 @@ internal static class FirewallPolicyRuleCells
         Description,
     ];
 
+    /// <summary>Ordered value columns for NAT rule tables.</summary>
     private static readonly IReadOnlyList<FirewallPolicyRuleColumn> NatColumns =
     [
         Protocols,
@@ -163,6 +172,11 @@ internal static class FirewallPolicyRuleCells
     internal static string FormatItems(IReadOnlyList<string> items)
         => items.Count == 0 ? "-" : string.Join("<br>", items.Select(MarkdownHelpers.FormatCodeTable));
 
+    /// <summary>
+    /// Formats an application rule protocol object as <c>type:port</c> (or <c>type</c> when port is absent).
+    /// </summary>
+    /// <param name="element">The protocol JSON element.</param>
+    /// <returns>The formatted protocol string, or <c>null</c>.</returns>
     private static string? ApplicationProtocol(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.Object)
@@ -175,6 +189,11 @@ internal static class FirewallPolicyRuleCells
         return port is null ? type : $"{type}:{port}";
     }
 
+    /// <summary>
+    /// Extracts a plain string representation of a scalar or raw JSON value, returning <c>null</c> for JSON null.
+    /// </summary>
+    /// <param name="element">The JSON element.</param>
+    /// <returns>The string representation, or <c>null</c>.</returns>
     private static string? Scalar(JsonElement element) => element.ValueKind switch
     {
         JsonValueKind.String => element.GetString(),

@@ -66,6 +66,9 @@ internal sealed partial class DefaultResourceRenderer
     /// <summary>
     /// Determines whether a grouped table has anything to show: a table row or an element group.
     /// </summary>
+    /// <param name="items">The root items in the named element tree.</param>
+    /// <param name="tableRows">The rows retained for rendering in the table.</param>
+    /// <returns><c>true</c> if at least one group header or table row will be rendered.</returns>
     private static bool HasNamedTableContent(IReadOnlyList<NamedTreeItem> items, IReadOnlyCollection<AttributeChangeModel> tableRows)
         => items.Any(item => item.Node is not null || tableRows.Contains(item.Row!));
 }

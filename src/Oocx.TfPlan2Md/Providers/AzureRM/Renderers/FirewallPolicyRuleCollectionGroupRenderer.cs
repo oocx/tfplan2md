@@ -30,7 +30,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupRenderer : AzureRmDelegat
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        if (change.ResourceChange is null || !FirewallPolicyRuleCollectionGroupViewModelFactory.CanUseTemplate(change))
+        if (change.ResourceChange is null || !FirewallPolicyRuleCollectionGroupEligibility.CanUseTemplate(change))
         {
             base.Render(writer, change, context);
             return;

@@ -92,6 +92,35 @@ internal static class SensitivityHelper
         => GetHierarchicalPaths(key).Any(path => sensitivity.TryGetValue(path, out var value) && value == "true");
 
     /// <summary>
+    /// Checks whether <paramref name="path"/> or any descendant beneath it (dotted child or indexed element)
+    /// is marked sensitive in a single side's flattened sensitivity map.
+    /// </summary>
+    /// <param name="path">The indexed attribute or element path on one side.</param>
+    /// <param name="sensitivity">The flattened sensitivity dictionary for that side.</param>
+    /// <returns><c>true</c> if <paramref name="path"/> itself or any descendant path is marked sensitive.</returns>
+    internal static bool HasPathOrDescendantSensitivity(string path, Dictionary<string, string?> sensitivity)
+    {
+        if (sensitivity.TryGetValue(path, out var exact) && exact == "true")
+        {
+            return true;
+        }
+
+        var dotPrefix = path + ".";
+        var indexPrefix = path + "[";
+        foreach (var entry in sensitivity)
+        {
+            if (entry.Value == "true"
+                && (entry.Key.StartsWith(dotPrefix, StringComparison.Ordinal)
+                    || entry.Key.StartsWith(indexPrefix, StringComparison.Ordinal)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Generates all hierarchical paths for a given attribute key to support parent-level sensitivity checking.
     /// </summary>
     /// <param name="key">The attribute path (e.g., "variable[0].secret_value").</param>

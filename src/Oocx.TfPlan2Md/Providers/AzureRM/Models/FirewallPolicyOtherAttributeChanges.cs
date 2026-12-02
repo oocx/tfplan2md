@@ -26,6 +26,8 @@ internal static class FirewallPolicyOtherAttributeChanges
     /// <param name="columns">The columns of the rule type.</param>
     /// <param name="before">The raw before rule.</param>
     /// <param name="after">The raw after rule.</param>
+    /// <param name="beforeSensitive">Flattened before-side sensitivity map.</param>
+    /// <param name="afterSensitive">Flattened after-side sensitivity map.</param>
     /// <param name="options">The render options.</param>
     /// <returns>The Description cell with the other changes appended.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -38,6 +40,8 @@ internal static class FirewallPolicyOtherAttributeChanges
         IReadOnlyList<FirewallPolicyRuleColumn> columns,
         JsonElement? before,
         JsonElement? after,
+        Dictionary<string, string?> beforeSensitive,
+        Dictionary<string, string?> afterSensitive,
         FirewallPolicyRenderOptions options)
     {
         if (rule.Status != NamedElementStatus.Changed)
@@ -67,7 +71,13 @@ internal static class FirewallPolicyOtherAttributeChanges
         var afterLines = new List<string>();
         foreach (var group in others)
         {
-            var masked = !options.ShowSensitive && group.Any(entry => entry.IsSensitive);
+            var beforePath = rule.Element.BeforeSourcePath is { } beforeSource ? $"{beforeSource}.{group.Key}" : null;
+            var afterPath = rule.Element.AfterSourcePath is { } afterSource ? $"{afterSource}.{group.Key}" : null;
+            var isSensitive = group.Any(entry => entry.IsSensitive)
+                || SensitivityHelper.IsSensitiveAttribute(beforePath, afterPath, beforeSensitive, afterSensitive)
+                || (beforePath is not null && SensitivityHelper.HasPathOrDescendantSensitivity(beforePath, beforeSensitive))
+                || (afterPath is not null && SensitivityHelper.HasPathOrDescendantSensitivity(afterPath, afterSensitive));
+            var masked = !options.ShowSensitive && isSensitive;
             beforeLines.Add($"{group.Key}: {(masked ? FirewallPolicyRuleRowBuilder.SensitivePlaceholder : Compact(before, group.Key))}");
             afterLines.Add($"{group.Key}: {(masked ? FirewallPolicyRuleRowBuilder.SensitivePlaceholder : Compact(after, group.Key))}");
         }

@@ -257,6 +257,27 @@ A primitive collection (see [Compact Collection Diffs](features.md#compact-colle
 | dns_servers | `🌐 10.0.0.4`<br>`🌐 10.0.0.5` | `🌐 10.0.0.5`<br>`🌐 10.0.0.4`<br>🔀 order changed |
 ```
 
+### Name-Matched Element Groups
+
+Elements of lists matched by `name` (see [Name-Matched Object Lists](features.md#name-matched-object-lists-feature-158)) are groups inside the normal attribute table:
+
+- **Group header row**: indent, marker, the bold list name and the code-formatted element name (for example ``🔄 **http_listener** `app-http` ``), with empty value cells. The marker (➕ added, 🔄 changed, ❌ removed, ⏺️ unchanged with `--show-unchanged-values`) is followed by a non-breaking space. Create and delete tables omit the marker.
+- **Attribute rows** follow their header, indented one level further, with names relative to the element (`protocol`, not `http_listener["x"].protocol`). The `name` row is not repeated.
+- **Indentation** is `&emsp;&emsp;` per nesting level; the Bitbucket target converts it to the em-space character.
+- **Order**: rows and groups of one level are interleaved by attribute path; groups of one list are ordered by element name.
+- **Paths outside the table** (large-value headings, summaries, drift) use Terraform key form, for example `##### **http_listener["app-http"].host_name:**`. Markdown characters inside a key are escaped.
+- **Summary entries** name elements as `{marker} {list} <code>{name}</code>`.
+
+**Example:**
+
+```markdown
+| Attribute | Before | After |
+| ----------- | -------- | ------- |
+| 🔄 **network_rule_collection** `C-to-D` |  |  |
+| &emsp;&emsp;➕ **rule** `app-to-dns` |  |  |
+| &emsp;&emsp;&emsp;&emsp;protocols | - | `📨 UDP` |
+```
+
 ## Icons & Symbols
 
 ### Action Icons
@@ -433,6 +454,15 @@ Custom templates (e.g., Firewall, NSG, Role Assignments) must adhere to these gu
 | ➕ | `allow-web-secure` | `🔗 TCP` | `🌐 10.1.1.0/24` | `🌐 10.1.3.0/24` | `🔌 443` | `Secure web` |
 | 🔄 | `allow-dns` | `📨 UDP` | {inline_diff} | `🌐 168.63.129.16` | `🔌 53` | `DNS to Azure` |
 ```
+
+**Rule collection sections** (`azurerm_firewall_policy_rule_collection_group`):
+
+- Each collection is an H4 heading with the marker, the type (NAT, Network or Application), the code-formatted collection name, priority and action, for example ``#### 🔄 Network rule collection `C-to-D` — priority `160`, `✅ Allow` ``. A changed priority or action shows both values, for example ``priority `170` → `175` ``. Create and delete headings have no marker.
+- A collection that changed only at collection level shows the paragraph `No rule changes.` instead of a table.
+- Merged cells list one code-formatted item per `<br>` line with a kind marker: `🌐` address, `🆔` IP group (resource name), plain FQDN, `📄` URL, `🏷️` FQDN tag, `📚` web category.
+- Changed cells prefix every before item with `-` and every after item with `+` (coloured lines on Azure DevOps). Changed attributes without a column are appended to the Description cell as `- attribute: value` / `+ attribute: value` lines.
+
+**Unchanged items**: on update and replace, resource-specific item tables (firewall rules, NSG rules, Azure DevOps variables, parent-child child tables) list ⏺️ rows only with `--show-unchanged-values`; an emptied table is omitted with its heading.
 
 **Example (Role Assignment summary with icons and local name):**
 ```html

@@ -1055,7 +1055,7 @@ Simple single-command interface with flags:
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only output for Bitbucket comments) |
 | `--principal-mapping <file>` | Map Azure principal IDs to names using a JSON file |
 | `--drift <all\|relevant\|none>` | Control drift display: `all` (default), `relevant` (planned-change resources only), or `none` |
-| `--show-unchanged-values` | Include unchanged attribute values in tables (hidden by default) |
+| `--show-unchanged-values` | Include unchanged attribute values, named elements and table items (hidden by default) |
 | `--show-sensitive` | Show sensitive values unmasked |
 | `--hide-metadata` | Suppress tfplan2md version and generation timestamp from report header |
 | `--debug` | Append diagnostic information to the report for troubleshooting |
@@ -2133,6 +2133,7 @@ When rendering the full report, the default renderer applies resource-specific t
 | azapi | `azapi_update_resource` | Intelligent attribute grouping and array rendering for partial updates; dedicated Output Values section |
 | azurerm | `azurerm_firewall_application_rule_collection` | Application firewall rule diffing with FQDN targets |
 | azurerm | `azurerm_firewall_network_rule_collection` | Network firewall rule diffing with IP/port targets |
+| azurerm | `azurerm_firewall_policy_rule_collection_group` | One section per rule collection with merged source/destination columns (Feature 158) |
 | azurerm | `azurerm_network_security_group` | Security rule diffing with `diff_array` |
 | azuredevops | `azuredevops_build_definition` | Pipeline configuration tables with secret variable protection |
 | azuredevops | `azuredevops_variable_group` | Variable changes with secret value protection |
@@ -2329,7 +2330,7 @@ For `azurerm_firewall_network_rule_collection`, network rules are rendered in a 
 - **Added rules**: Shown with ➕ icon and the new values.
 - **Removed rules**: Shown with ❌ icon and the old values.
 - **Modified rules**: Shown with 🔄 icon. Changed attributes display both before and after values in the same cell, prefixed with `-` and `+` respectively, separated by `<br>` for visual clarity. Unchanged attributes show the single value without any prefix.
-- **Unchanged rules**: Shown with ⏺️ icon for completeness.
+- **Unchanged rules**: Hidden on update and replace. With `--show-unchanged-values` they are shown with ⏺️. When no rule is left to show, the "Rule Changes" heading and table are omitted.
 
 Example of a modified network rule with changed source addresses:
 ```markdown
@@ -2342,7 +2343,7 @@ For `azurerm_firewall_application_rule_collection`, application rules are render
 
 Application rules use protocol+port format (e.g., `Https:443`, `Http:80,8080`) instead of separate protocol and port columns. Long FQDN lists (>5 items) are truncated to the first 3 items with "... +N more" to maintain table readability.
 
-- **Change indicators**: Same as network rules (➕, 🔄, ❌, ⏺️)
+- **Change indicators**: Same as network rules (➕, 🔄, ❌, and ⏺️ only with `--show-unchanged-values`)
 - **Optional properties**: Source IP Groups and FQDN Tags are shown when present
 - **Inline diffs**: Modified properties show before/after values with `-` and `+` prefixes
 
@@ -3372,6 +3373,72 @@ When a resource has drift in primitive collections, the drift section gets one e
 - The heading counts changed collection paths, not members or indices.
 - The `--drift all`, `--drift relevant` and `--drift none` options select collection entries in the same way as scalar entries.
 - Scalar drift still groups across resources as described in the Drift Detected Section above.
+
+## Name-Matched Object Lists (Feature 158)
+
+Lists of nested objects are matched by their `name` attribute instead of by index, so inserting or removing an element no longer shows every later element as changed. See the [Name-Matched Object Lists specification](features/158-name-matched-object-lists/specification.md) for the acceptance criteria.
+
+### Which lists are matched
+
+A list is matched by name when every element on both sides is an object with a `name` that is known, not null, not empty, not sensitive on either side and unique within its side. Any other list keeps its indexed rows, for example a list with duplicate names or an unknown name. Each list is evaluated on its own, at any depth. Names are compared case-sensitively, so a renamed element (including a case-only rename) is one removal and one addition.
+
+### Element groups in generic tables
+
+Each shown element is a group inside the normal attribute table. A header row names the list and the element, with a change marker, and the element's rows follow, indented with `&emsp;&emsp;` per nesting level and named relative to the element. The `name` attribute is not repeated.
+
+```markdown
+| Attribute | Before | After |
+| ----------- | -------- | ------- |
+| 🔄 **http_listener** `app-argocd-http` |  |  |
+| &emsp;&emsp;firewall_policy_id | - | WAF policy `🆔 wafpol-argocd` in … |
+| ➕ **http_listener** `app-private-http` |  |  |
+| &emsp;&emsp;host_name | - | `argocd.internal.example.com` |
+| &emsp;&emsp;protocol | - | `Http` |
+```
+
+- **Added (➕) and removed (❌) elements** show every attribute that a created or deleted resource would show.
+- **Changed elements (🔄)** show only their changed attributes. A parent whose only changes are in a nested list shows 🔄 and only the nested groups.
+- **Unchanged elements** are hidden. With `--show-unchanged-values` they are shown with ⏺️ and all attributes, and changed elements also show their unchanged attributes.
+- **Create and delete** group elements in the two-column table without change markers.
+- **Order-only changes**: when a matched list keeps the same elements with identical content in a different order, the list shows one row with the element names and the `🔀 order changed` line. Order is not reported when any element was also added, removed or changed, because sets may re-sort after a content change.
+- **Value rules are unchanged inside elements**: value formatting and icons, compact primitive collections, sensitive masking, known-after-apply placeholders, the case-only Azure ID filter, natural index order and the large-value section. A nested list that does not qualify keeps indexed rows inside its parent's group.
+
+### Paths, summaries and drift
+
+Outside the table, a matched element is identified in Terraform's key form, for example `http_listener["app-private-http"].host_name` in the large-value section and in drift entries. Quotes, backslashes and template sequences in names are escaped, and Markdown characters inside the key are neutralised.
+
+The resource summary counts and names elements instead of indexed attributes, for example `2 🔧 🔄 http_listener <code>app-argocd-http</code>, ➕ http_listener <code>app-private-http</code>`. An added, removed or changed element counts once; a parent with only nested changes and the nested elements of an added or removed element are not counted separately. Attributes outside matched lists count as before. Drift matches elements by name, so adding or removing an element produces entries only for that element. The `--drift` options and the grouping of scalar drift work as before.
+
+Resource-specific templates and parent-child child tables keep their own layouts; their summaries and drift paths follow name matching.
+
+### Firewall policy rule collection groups
+
+`azurerm_firewall_policy_rule_collection_group` uses a resource-specific template automatically. Group attributes (`name`, `priority`, `firewall_policy_id`) use the normal attribute table. Each shown rule collection then gets its own section:
+
+```markdown
+#### 🔄 Network rule collection `C-to-D` — priority `160`, `✅ Allow`
+
+| Change | Rule | Protocols | Source | Destination | Ports | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| ➕ | `🆔 app-to-dns` | `📨 UDP` | `🆔 ipg-app` | `🌐 10.0.0.4` | `🔌 53` | - |
+| 🔄 | `🆔 app-to-sql` | `🔗 TCP` | `🆔 ipg-app` | - `🆔 ipg-old-a`<br>+ `(known after apply: azurerm_ip_group.new_a)` | `🔌 1433` | - |
+
+#### 🔄 Network rule collection `E-to-F` — priority `170` → `175`, `✅ Allow`
+
+No rule changes.
+```
+
+- Collections are matched by name within their type and rules by name within their collection. Collections are ordered NAT, network, application (Azure Firewall processing order), then by ascending priority, then by name; rules are ordered by name.
+- Columns: network rules show Protocols, Source, Destination, Ports and Description; application rules show Protocols (`type:port`), Source, Destination, TLS inspection and Description; NAT rules show Protocols, Source, Destination (address and ports), Translated and Description.
+- Source merges addresses and IP groups. Destination merges every destination attribute of the rule type. Value kinds are marked: 🌐 address, 🆔 IP group (by resource name), plain FQDN, 📄 URL, 🏷️ FQDN tag, 📚 web category.
+- A changed rule shows every column; changed cells list each before item with `-` and each after item with `+`. A changed attribute without its own column (for example `http_headers`) is appended to the Description cell.
+- A value known only after apply shows the referenced resource where the configuration names it, for example `(known after apply: azurerm_ip_group.new_a)`, otherwise `(known after apply)`.
+- Unchanged rules and collections are hidden unless `--show-unchanged-values` is set. Create and delete show all collections and rules without a Change column.
+- If a collection or rule list cannot be matched by name (for example duplicate or unknown names), the resource falls back to the generic table.
+
+### Unchanged items in resource-specific tables
+
+On update and replace, the rule tables of `azurerm_firewall_network_rule_collection` and `azurerm_firewall_application_rule_collection`, NSG security rules, `azuredevops_variable_group` and `azuredevops_build_definition` variables, and inline children in parent-child tables hide unchanged items by default and show them with ⏺️ only with `--show-unchanged-values`. A table left without rows is omitted together with its heading. Create and delete output is unchanged. Azure AD group member counts in the summary still include hidden unchanged members.
 
 ## Future Considerations
 

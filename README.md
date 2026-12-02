@@ -53,7 +53,8 @@ Terraform plans are notoriously difficult to review in pull requests:
 - 📝 **Resource summaries** - Each resource change shows a concise one-line summary for quick scanning
 - 🔄 **Replacement reasons** - Resources being replaced show which attributes forced the replacement
 - 🔮 **Known-after-apply visibility** - Computed attributes (`after_unknown`) are shown in reports with `(known after apply)` labels, including configuration references (e.g., `azuread_group.admins`) when available, instead of being silently omitted
-- 🔧 **Specialized templates** - Custom rendering for complex resources (Azure Firewall rules, NSG rules, Azure DevOps build definitions and variable groups, Azure AD resources, and inline parent-child tables for memberships and Azure network resources)
+- 🧩 **Name-matched object lists** - Lists of nested objects (listeners, rules, pools, …) are matched by `name` and shown as element groups, so an insertion never cascades into unrelated changes; summaries, large values and drift use paths such as `http_listener["app-http"].host_name`
+- 🔧 **Specialized templates** - Custom rendering for complex resources (Azure Firewall rules and firewall policy rule collection groups, NSG rules, Azure DevOps build definitions and variable groups, Azure AD resources, and inline parent-child tables for memberships and Azure network resources)
 - 📚 **Azure API documentation links** - Reliable links to Microsoft Learn REST API documentation for 92 Azure resource types (AzAPI provider)
 - 🔇 **Case-insensitive Azure ID filter** - Azure resource ID attribute changes that differ only in casing (ARM API quirk) are suppressed by default (`--ignore-azure-id-case-changes`), reducing noise in reports
 - 🎬 **Terraform 1.14/1.15 plan-JSON support** - Action invocations (`action_invocations[]`, `deferred_action_invocations[]`) rendered inline under their triggering resource; plan-context sections for drift detection (`🌀 Drift Detected`, with grouped and configurable drift entries), relevant attributes, and plan-status banners (errored / incomplete / not applyable when actionable); deprecation warnings for variables and outputs flagged `deprecated` in Terraform 1.15 plans
@@ -251,7 +252,7 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summa
 | `--code-analysis-results <pattern>` | SARIF file pattern for static analysis findings (can be specified multiple times) |
 | `--code-analysis-minimum-level <level>` | Minimum severity to display (critical, high, medium, low, informational) |
 | `--fail-on-static-code-analysis-errors <level>` | Exit with code 10 when findings at or above this level exist |
-| `--show-unchanged-values` | Include unchanged attribute values in tables (hidden by default) |
+| `--show-unchanged-values` | Include unchanged attribute values, named elements and table items (hidden by default) |
 | `--summary-name-attributes <path1,path2,...>` | Replace the generic resource summary identity candidates, in the supplied order; paths may be nested (for example, `body.displayName`) |
 | `--hide-unchanged-outputs` | Omit outputs whose Terraform action is no-op from root and module output sections |
 | `--ignore-azure-id-case-changes` | Suppress attribute change rows where before/after values are Azure resource IDs that differ only in casing (see [below](#case-insensitive-azure-resource-id-filter)) |
@@ -700,6 +701,7 @@ For complex resources like firewall rule collections, tfplan2md provides resourc
 - `azapi_update_resource` - Applies intelligent attribute grouping and array rendering to partial Azure resource updates; includes Azure API documentation links
 - `azurerm_firewall_application_rule_collection` - Shows application firewall rules with FQDNs, protocols (HTTP/HTTPS/MSSQL), and source addresses
 - `azurerm_firewall_network_rule_collection` - Shows network firewall rules with protocols, ports, and IP addresses
+- `azurerm_firewall_policy_rule_collection_group` - Shows one section per rule collection (NAT, network, application) with merged source and destination columns and IP groups by name
 - `azurerm_network_security_group` - Shows security rule changes with semantic diffing
 - `azurerm_role_assignment` - Displays human-readable role names, scopes, and principal information
 - `azuredevops_build_definition` - Shows pipeline variables, triggers, repository configuration, schedules, and jobs as structured tables with secret variable protection
@@ -719,8 +721,9 @@ Example output for a firewall rule update:
 | ➕ | allow-dns | UDP | 10.0.1.0/24, 10.0.2.0/24 | 168.63.129.16 | 53 |
 | 🔄 | allow-http | TCP | 10.0.1.0/24, 10.0.3.0/24 | * | 80 |
 | ❌ | allow-ssh-old | TCP | 10.0.0.0/8 | 10.0.2.0/24 | 22 |
-| ⏺️ | allow-https | TCP | 10.0.1.0/24 | * | 443 |
 ```
+
+Unchanged rules are hidden on update and replace; `--show-unchanged-values` shows them with ⏺️.
 
 See [docs/features/001-resource-specific-templates/specification.md](docs/features/001-resource-specific-templates/specification.md) for details on resource-specific renderers.
 

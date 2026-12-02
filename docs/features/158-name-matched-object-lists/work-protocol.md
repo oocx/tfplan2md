@@ -63,3 +63,10 @@
 - **Summary:** Reviewed origin/main..HEAD (round 3, at 4425673e) against specification and design. Round 2 Major and code-owned Minor findings are resolved and independently verified (format, Release build, 1892/1892 tests, 90.13% line / 82.96% branch coverage, workflow preflight, snapshot validation, markdownlint). Verdict: APPROVED. Findings: 0 Blocker, 0 Major, 3 Minor, 1 Suggestion.
 - **Artifacts Produced:** docs/features/158-name-matched-object-lists/code-review.md
 - **Problems Encountered:** reviewer: same-family-fallback (Claude CLI out of usage for today; Gemini subagent reviewing; Docker unavailable in sandbox so MarkdownLintIntegrationTests returned early)
+
+### UAT Tester
+
+- **Date:** 2026-12-02
+- **Summary:** Created GitHub UAT PR #130 (https://github.com/oocx/tfplan2md-uat/pull/130) and Azure DevOps UAT PR #115 (https://dev.azure.com/oocx/test/_git/test/pullrequest/115) with uat-plan.md, uat-plan-show-unchanged.md, and comprehensive demo regression comments; left both PRs open for Maintainer UAT gate review.
+- **Artifacts Produced:** docs/features/158-name-matched-object-lists/uat-report.md, docs/features/158-name-matched-object-lists/work-protocol.md, docs/features/158-name-matched-object-lists/state.json
+- **Problems Encountered:** docs/features/158-name-matched-object-lists/state.json.lock (untracked 0-byte flock file) tripped scripts/uat-run.sh dirty-tree check; removed stale lockfile before running uat-run.sh.

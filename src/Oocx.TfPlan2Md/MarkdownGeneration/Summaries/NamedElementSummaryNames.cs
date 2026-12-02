@@ -70,6 +70,11 @@ internal static class NamedElementSummaryNames
         return $"{names.Count}{MarkdownHelpers.NonBreakingSpace}🔧{MarkdownHelpers.NonBreakingSpace}{nameList}";
     }
 
+    /// <summary>
+    /// Builds the named-element tree for <paramref name="change"/> (without unchanged items) and returns summary entries.
+    /// </summary>
+    /// <param name="change">The resource change.</param>
+    /// <returns>The changed summary entries in display order.</returns>
     private static IReadOnlyList<NamedSummaryEntry> Entries(ResourceChangeModel change)
         => NamedElementTree.Build(change, includeUnchanged: false).ChangedEntries();
 }

@@ -54,6 +54,9 @@ internal static partial class MarkdownHelpers
     /// <summary>
     /// Returns the index of the closing quote of a key segment whose content starts at <paramref name="start"/>.
     /// </summary>
+    /// <param name="path">The attribute path containing key segments.</param>
+    /// <param name="start">The character index immediately following the opening <c>["</c>.</param>
+    /// <returns>The index of the closing quote before <c>]</c>, or <c>-1</c> if unclosed.</returns>
     private static int FindKeyEnd(string path, int start)
     {
         for (var index = start; index < path.Length; index++)
@@ -73,9 +76,19 @@ internal static partial class MarkdownHelpers
         return -1;
     }
 
+    /// <summary>
+    /// Escapes attribute path segments outside key literals, preserving existing indexed-path escaping.
+    /// </summary>
+    /// <param name="text">The path segment outside key quotes.</param>
+    /// <returns>The escaped path text.</returns>
     private static string EscapeOutsideKey(string text)
         => EscapeMarkdown(text).Replace("][", "]\\[", StringComparison.Ordinal);
 
+    /// <summary>
+    /// Escapes Markdown syntax and HTML angle brackets inside a key segment so element names cannot break tables or markup.
+    /// </summary>
+    /// <param name="content">The raw content inside <c>["..."]</c>.</param>
+    /// <returns>The escaped key content.</returns>
     private static string EscapeKeyContent(string content)
     {
         var escaped = EscapeMarkdown(content);
@@ -139,6 +152,12 @@ internal static partial class MarkdownHelpers
         return builder.ToString();
     }
 
+    /// <summary>
+    /// Appends characters from <paramref name="text"/>, encoding HTML/Markdown metacharacters as numeric character references.
+    /// </summary>
+    /// <param name="builder">The destination string builder.</param>
+    /// <param name="text">The text span to encode.</param>
+    /// <param name="inKey"><c>true</c> when encoding a key segment; <c>false</c> outside key segments.</param>
     private static void AppendEntities(StringBuilder builder, ReadOnlySpan<char> text, bool inKey)
     {
         foreach (var character in text)

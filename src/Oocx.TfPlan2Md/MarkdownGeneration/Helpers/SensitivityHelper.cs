@@ -82,6 +82,12 @@ internal static class SensitivityHelper
             || (afterKey is not null && IsMarked(afterKey, afterSensitive));
     }
 
+    /// <summary>
+    /// Checks whether <paramref name="key"/> or any of its parent segments is marked sensitive in <paramref name="sensitivity"/>.
+    /// </summary>
+    /// <param name="key">The indexed attribute path on one side.</param>
+    /// <param name="sensitivity">The flattened sensitivity dictionary for that side.</param>
+    /// <returns><c>true</c> if the path or any ancestor is marked sensitive.</returns>
     private static bool IsMarked(string key, Dictionary<string, string?> sensitivity)
         => GetHierarchicalPaths(key).Any(path => sensitivity.TryGetValue(path, out var value) && value == "true");
 

@@ -11,12 +11,19 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// </summary>
 internal sealed class NamedListQualifier
 {
+    /// <summary>The JSON property name used as element identity.</summary>
     private const string NameProperty = "name";
 
+    /// <summary>Shared empty sensitivity dictionary used when querying a single side at a time.</summary>
     private static readonly Dictionary<string, string?> NoSensitivity = new(StringComparer.Ordinal);
 
+    /// <summary>Flattened before-side sensitivity map.</summary>
     private readonly Dictionary<string, string?> _beforeSensitive;
+
+    /// <summary>Flattened after-side sensitivity map.</summary>
     private readonly Dictionary<string, string?> _afterSensitive;
+
+    /// <summary>Raw <c>after_unknown</c> JSON tree for the resource.</summary>
     private readonly object? _afterUnknown;
 
     /// <summary>
@@ -83,6 +90,13 @@ internal sealed class NamedListQualifier
             && !IsAnySensitive(afterPath, afterItems.Count, _afterSensitive);
     }
 
+    /// <summary>
+    /// Checks whether a list, any ancestor of it, any element, or any element's <c>name</c> is marked sensitive.
+    /// </summary>
+    /// <param name="listPath">The indexed path of the list on one side, or <c>null</c>.</param>
+    /// <param name="count">The number of elements on that side.</param>
+    /// <param name="sensitivity">The flattened sensitivity map for that side.</param>
+    /// <returns><c>true</c> if any sensitivity mark disqualifies name matching.</returns>
     private static bool IsAnySensitive(string? listPath, int count, Dictionary<string, string?> sensitivity)
     {
         if (listPath is null)
@@ -108,6 +122,11 @@ internal sealed class NamedListQualifier
         return false;
     }
 
+    /// <summary>
+    /// Checks that every element is a JSON object with a non-empty string <c>name</c> that appears at most once.
+    /// </summary>
+    /// <param name="items">The elements on one side.</param>
+    /// <returns><c>true</c> when all names are valid and unique.</returns>
     private static bool HasUniqueNames(IReadOnlyList<JsonElement> items)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -126,6 +145,11 @@ internal sealed class NamedListQualifier
         return true;
     }
 
+    /// <summary>
+    /// Determines whether a list value is absent, <c>null</c>, or a JSON array.
+    /// </summary>
+    /// <param name="side">The JSON node on one side.</param>
+    /// <returns><c>true</c> when the value can represent a list side.</returns>
     private static bool IsArrayOrEmpty(JsonElement? side)
         => side is null or { ValueKind: JsonValueKind.Array or JsonValueKind.Null };
 }

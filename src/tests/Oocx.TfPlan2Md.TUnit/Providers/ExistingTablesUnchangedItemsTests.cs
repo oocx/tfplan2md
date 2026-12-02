@@ -17,6 +17,9 @@ public class ExistingTablesUnchangedItemsTests
     private static string Render(string type, string provider, string before, string after, params string[] args)
         => RenderWithCliDefaults(PlanJson([Res(["update"], before, after, address: $"{type}.x", type: type, provider: provider)]), args).Markdown;
 
+    private static string RenderReplace(string type, string provider, string before, string after, params string[] args)
+        => RenderWithCliDefaults(PlanJson([Res(["delete", "create"], before, after, address: $"{type}.x", type: type, provider: provider)]), args).Markdown;
+
     private static string NetRule(string name, string port)
         => $$"""{"name":"{{name}}","protocols":["TCP"],"source_addresses":["10.0.0.0/24"],"destination_addresses":["10.1.0.0/24"],"destination_ports":["{{port}}"],"description":"d"}""";
 
@@ -155,9 +158,153 @@ public class ExistingTablesUnchangedItemsTests
         markdown.Should().NotContain("**security_rule**");
     }
 
+    [Test]
+    public void Render_ClassicNetworkRuleReplace_UnchangedRulesHiddenByDefault()
+    {
+        var markdown = RenderReplace("azurerm_firewall_network_rule_collection", Azurerm, NetCollection(NetRule("keep", "80")), NetCollection(NetRule("keep", "80"), NetRule("added", "443")));
+
+        markdown.Should().Contain("#### Rule Changes").And.Contain("added").And.NotContain("keep").And.NotContain("⏺️");
+    }
+
+    [Test]
+    public void Render_ClassicNetworkRuleReplace_ShownWithShowUnchangedValues()
+        => RenderReplace("azurerm_firewall_network_rule_collection", Azurerm, NetCollection(NetRule("keep", "80")), NetCollection(NetRule("keep", "80"), NetRule("added", "443")), "--show-unchanged-values")
+            .Should().Contain("| ⏺️ |").And.Contain("keep");
+
+    [Test]
+    public void Render_ClassicApplicationRuleReplace_UnchangedRulesHiddenByDefault()
+        => RenderReplace("azurerm_firewall_application_rule_collection", Azurerm, AppCollection(AppRule("keep", "a.example.com")), AppCollection(AppRule("keep", "a.example.com"), AppRule("added", "b.example.com")))
+            .Should().Contain("added").And.NotContain("keep").And.NotContain("⏺️");
+
+    [Test]
+    public void Render_ClassicApplicationRuleReplace_ShownWithShowUnchangedValues()
+        => RenderReplace("azurerm_firewall_application_rule_collection", Azurerm, AppCollection(AppRule("keep", "a.example.com")), AppCollection(AppRule("keep", "a.example.com"), AppRule("added", "b.example.com")), "--show-unchanged-values")
+            .Should().Contain("| ⏺️ |").And.Contain("keep");
+
+    [Test]
+    public void Render_NsgReplace_UnchangedRulesHiddenByDefault()
+    {
+        var markdown = RenderReplace("azurerm_network_security_group", Azurerm, Nsg(Rule("keep", 100), Rule("chg", 110)), Nsg(Rule("keep", 100), Rule("chg", 111)));
+
+        markdown.Should().Contain("chg").And.NotContain("keep").And.NotContain("⏺️");
+    }
+
+    [Test]
+    public void Render_NsgReplace_ShownWithShowUnchangedValues()
+        => RenderReplace("azurerm_network_security_group", Azurerm, Nsg(Rule("keep", 100), Rule("chg", 110)), Nsg(Rule("keep", 100), Rule("chg", 111)), "--show-unchanged-values")
+            .Should().Contain("| ⏺️ |").And.Contain("keep");
+
+    [Test]
+    public void Render_VariableGroupReplace_UnchangedVariablesHiddenByDefault()
+        => RenderReplace("azuredevops_variable_group", AzureDevOps, Variables(("keep", "1"), ("change", "a")), Variables(("keep", "1"), ("change", "b")))
+            .Should().Contain("change").And.NotContain("keep").And.NotContain("⏺️");
+
+    [Test]
+    public void Render_VariableGroupReplace_ShownWithShowUnchangedValues()
+        => RenderReplace("azuredevops_variable_group", AzureDevOps, Variables(("keep", "1"), ("change", "a")), Variables(("keep", "1"), ("change", "b")), "--show-unchanged-values")
+            .Should().Contain("| ⏺️ |").And.Contain("keep");
+
+    [Test]
+    public void Render_BuildDefinitionReplace_UnchangedVariablesHiddenByDefault()
+        => RenderReplace("azuredevops_build_definition", AzureDevOps, Variables(("keep", "1"), ("change", "a")), Variables(("keep", "1"), ("change", "b")))
+            .Should().Contain("change").And.NotContain("keep").And.NotContain("⏺️");
+
+    [Test]
+    public void Render_BuildDefinitionReplace_ShownWithShowUnchangedValues()
+        => RenderReplace("azuredevops_build_definition", AzureDevOps, Variables(("keep", "1"), ("change", "a")), Variables(("keep", "1"), ("change", "b")), "--show-unchanged-values")
+            .Should().Contain("| ⏺️ |").And.Contain("keep");
+
+    [Test]
+    public void Render_VNetInlineSubnetsUpdate_UnchangedSubnetsHiddenByDefault()
+    {
+        var before = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"), Subnet("added", "10.0.2.0/24"));
+        var after = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"), Subnet("added", "10.0.2.0/24"), Subnet("extra", "10.0.3.0/24"));
+
+        var markdown = Render("azurerm_virtual_network", Azurerm, before, after);
+
+        markdown.Should().Contain("#### Subnets").And.Contain("extra").And.NotContain("keep").And.NotContain("⏺️");
+    }
+
+    [Test]
+    public void Render_VNetInlineSubnetsUpdate_ShownWithShowUnchangedValues()
+    {
+        var before = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"));
+        var after = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"), Subnet("extra", "10.0.3.0/24"));
+
+        Render("azurerm_virtual_network", Azurerm, before, after, "--show-unchanged-values")
+            .Should().Contain("#### Subnets").And.Contain("| ⏺️ |").And.Contain("keep");
+    }
+
+    [Test]
+    public void Render_VNetInlineSubnetsUpdateAllUnchanged_HeadingOmittedAndExcludedFromGenericTable()
+    {
+        var before = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"));
+        var after = VNet(["10.0.0.0/16", "10.1.0.0/16"], Subnet("keep", "10.0.1.0/24"));
+
+        var (model, markdown) = RenderWithCliDefaults(PlanJson([Res(
+            ["update"],
+            before,
+            after,
+            address: "azurerm_virtual_network.vnet",
+            type: "azurerm_virtual_network",
+            provider: Azurerm)]));
+
+        markdown.Should().NotContain("#### Subnets").And.NotContain("keep").And.NotContain("**subnet**").And.NotContain("subnet[");
+        markdown.Should().Contain("address_space");
+        model.Changes.Single().ChildResourceGroups.Should().BeEmpty();
+        model.Changes.Single().NamedElements.Should().NotContain(element => element.ListPath == "subnet");
+    }
+
+    [Test]
+    public void Render_VNetInlineSubnetsAllUnchangedWithSeparateSubnet_MixedSourcesWarningKept()
+    {
+        var vnetBefore = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"));
+        var vnetAfter = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"));
+        var subnetAfter = """{"name":"separate","virtual_network_name":"vnet","address_prefixes":["10.0.9.0/24"],"security_group":null,"delegation":[]}""";
+
+        var (_, markdown) = RenderWithCliDefaults(PlanJson([
+            Res(["update"], vnetBefore, vnetAfter, address: "azurerm_virtual_network.vnet", type: "azurerm_virtual_network", provider: Azurerm),
+            Res(["create"], null, subnetAfter, address: "azurerm_subnet.separate", type: "azurerm_subnet", provider: Azurerm)
+        ]));
+
+        markdown.Should().Contain("#### Subnets").And.Contain("separate").And.NotContain("keep");
+        markdown.Should().Contain("managed both inline and as separate resources");
+    }
+
+    [Test]
+    public void Render_VNetInlineSubnetsReplace_UnchangedSubnetsHiddenByDefaultAndShownWithFlag()
+    {
+        var before = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"));
+        var after = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"), Subnet("extra", "10.0.3.0/24"));
+
+        var defaultMarkdown = RenderReplace("azurerm_virtual_network", Azurerm, before, after);
+        defaultMarkdown.Should().Contain("#### Subnets").And.Contain("extra").And.NotContain("keep").And.NotContain("⏺️");
+
+        var withFlag = RenderReplace("azurerm_virtual_network", Azurerm, before, after, "--show-unchanged-values");
+        withFlag.Should().Contain("#### Subnets").And.Contain("| ⏺️ |").And.Contain("keep");
+    }
+
+    [Test]
+    public void Render_VNetInlineSubnetsReplaceAllUnchanged_HeadingOmittedAndExcludedFromGenericTable()
+    {
+        var before = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"));
+        var after = VNet(["10.0.0.0/16", "10.1.0.0/16"], Subnet("keep", "10.0.1.0/24"));
+
+        var markdown = RenderReplace("azurerm_virtual_network", Azurerm, before, after);
+
+        markdown.Should().NotContain("#### Subnets").And.NotContain("keep").And.NotContain("**subnet**").And.NotContain("subnet[");
+        markdown.Should().Contain("address_space");
+    }
+
     private static string Rule(string name, int priority)
         => $$"""{"name":"{{name}}","priority":{{priority}},"direction":"Inbound","access":"Allow","protocol":"Tcp","source_address_prefix":"*","source_port_range":"*","destination_address_prefix":"*","destination_port_range":"443","description":"d"}""";
 
     private static string Nsg(params string[] rules)
         => $$"""{"name":"nsg","location":"westeurope","resource_group_name":"rg","security_rule":[{{string.Join(',', rules)}}]}""";
+
+    private static string Subnet(string name, string prefix)
+        => $$"""{"name":"{{name}}","address_prefixes":["{{prefix}}"],"security_group":null,"delegation":[]}""";
+
+    private static string VNet(string[] addressSpace, params string[] subnets)
+        => $$"""{"name":"vnet","location":"westeurope","resource_group_name":"rg","address_space":[{{string.Join(',', addressSpace.Select(a => $"\"{a}\""))}}],"subnet":[{{string.Join(',', subnets)}}]}""";
 }

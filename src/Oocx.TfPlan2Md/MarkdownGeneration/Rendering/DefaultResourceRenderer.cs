@@ -17,6 +17,8 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     private readonly bool _useResourceTypeForAttributeIcons;
     private readonly bool _suppressNoAttributeChangesForNoOpParents;
     private readonly Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? _renderAdditionalSection;
+
+    /// <summary>Optional predicate excluding rows and named elements rendered by the additional section.</summary>
     private readonly Func<string, bool>? _excludePath;
 
     /// <summary>

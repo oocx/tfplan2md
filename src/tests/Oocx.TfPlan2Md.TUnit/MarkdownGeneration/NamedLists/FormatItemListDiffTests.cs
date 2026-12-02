@@ -31,6 +31,25 @@ public class FormatItemListDiffTests
     }
 
     [Test]
+    public void FormatItemListDiff_InlineDiff_MultilineAndPipe_EncodesBreakAndPipe()
+    {
+        var cell = MarkdownHelpers.FormatItemListDiff(["line1\nline2|old"], ["a\r\nb\rc|new"], LargeValueFormat.InlineDiff);
+
+        cell.Should().NotContain("\n").And.NotContain("\r");
+        cell.Should().Contain("- line1<br>line2&#124;old</span>");
+        cell.Should().Contain("+ a<br>b<br>c&#124;new</span>");
+    }
+
+    [Test]
+    public void FormatItemListDiff_SimpleDiff_Multiline_ConvertsToBr()
+    {
+        var cell = MarkdownHelpers.FormatItemListDiff(["line1\nline2"], ["a\r\nb"], LargeValueFormat.SimpleDiff);
+
+        cell.Should().NotContain("\n").And.NotContain("\r");
+        cell.Should().Be("- `line1<br/>line2`<br>+ `a<br/>b`");
+    }
+
+    [Test]
     public void FormatItemListDiff_BothEmpty_ReturnsEmpty()
         => MarkdownHelpers.FormatItemListDiff([], [], LargeValueFormat.InlineDiff).Should().BeEmpty();
 }

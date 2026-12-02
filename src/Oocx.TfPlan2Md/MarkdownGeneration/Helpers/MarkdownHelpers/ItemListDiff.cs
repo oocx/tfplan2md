@@ -9,7 +9,10 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration;
 /// </summary>
 internal static partial class MarkdownHelpers
 {
+    /// <summary>Inline CSS style for removed items in <see cref="LargeValueFormat.InlineDiff"/> mode.</summary>
     private const string RemovedItemStyle = "background-color: #fff5f5; border-left: 3px solid #d73a49; color: #24292e; display: inline-block; padding-left: 8px; margin-left: 0;";
+
+    /// <summary>Inline CSS style for added items in <see cref="LargeValueFormat.InlineDiff"/> mode.</summary>
     private const string AddedItemStyle = "background-color: #f0fff4; border-left: 3px solid #28a745; color: #24292e; display: inline-block; padding-left: 8px; margin-left: 0;";
 
     /// <summary>
@@ -43,6 +46,21 @@ internal static partial class MarkdownHelpers
         return WrapInlineDiffCode(string.Join("<br>", styled));
     }
 
+    /// <summary>
+    /// Formats one before or after line as a styled HTML span, keeping newlines and pipe characters safe for Markdown tables.
+    /// </summary>
+    /// <param name="item">The plain item text.</param>
+    /// <param name="removed"><c>true</c> for a removed line; <c>false</c> for an added line.</param>
+    /// <returns>The styled HTML span.</returns>
     private static string StyledItem(string item, bool removed)
-        => $"<span style=\"{(removed ? RemovedItemStyle : AddedItemStyle)}\">{(removed ? "- " : "+ ")}{HtmlEncode(item)}</span>";
+    {
+        // Encode pipes as numeric entities and convert line breaks to <br> so multi-line or pipe-containing values
+        // cannot split a Markdown table row.
+        var encoded = HtmlEncode(item)
+            .Replace("|", "&#124;", StringComparison.Ordinal)
+            .Replace("\r\n", "<br>", StringComparison.Ordinal)
+            .Replace("\n", "<br>", StringComparison.Ordinal)
+            .Replace("\r", "<br>", StringComparison.Ordinal);
+        return $"<span style=\"{(removed ? RemovedItemStyle : AddedItemStyle)}\">{(removed ? "- " : "+ ")}{encoded}</span>";
+    }
 }

@@ -98,5 +98,10 @@ internal static class FirewallPolicyKnownAfterApplyLabels
         return result;
     }
 
+    /// <summary>
+    /// Formats a known-after-apply placeholder containing the referenced Terraform address.
+    /// </summary>
+    /// <param name="reference">The resolved Terraform resource or attribute reference.</param>
+    /// <returns>The formatted known-after-apply label.</returns>
     private static string Label(string reference) => $"(known after apply: {reference})";
 }

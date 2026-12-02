@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
@@ -44,12 +45,18 @@ internal sealed class FirewallPolicyRuleRowBuilder
     /// </summary>
     /// <param name="change">The resource change.</param>
     /// <param name="options">The render options.</param>
-    internal FirewallPolicyRuleRowBuilder(ResourceChangeModel change, FirewallPolicyRenderOptions options)
+    /// <param name="beforeSensitive">Flattened before-side sensitivity map.</param>
+    /// <param name="afterSensitive">Flattened after-side sensitivity map.</param>
+    internal FirewallPolicyRuleRowBuilder(
+        ResourceChangeModel change,
+        FirewallPolicyRenderOptions options,
+        Dictionary<string, string?> beforeSensitive,
+        Dictionary<string, string?> afterSensitive)
     {
         _change = change;
         _options = options;
-        _beforeSensitive = JsonFlattener.ConvertToFlatDictionary(change.BeforeSensitive);
-        _afterSensitive = JsonFlattener.ConvertToFlatDictionary(change.AfterSensitive);
+        _beforeSensitive = beforeSensitive;
+        _afterSensitive = afterSensitive;
     }
 
     /// <summary>
@@ -75,7 +82,7 @@ internal sealed class FirewallPolicyRuleRowBuilder
         {
             var cell = BuildCell(rule, type, column.Attributes, before, after);
             return column.Attributes.Contains(FirewallPolicyRuleCells.DescriptionAttribute)
-                ? FirewallPolicyOtherAttributeChanges.Append(cell, rule, columns, before, after, _options)
+                ? FirewallPolicyOtherAttributeChanges.Append(cell, rule, columns, before, after, _beforeSensitive, _afterSensitive, _options)
                 : cell;
         }));
 
@@ -135,28 +142,93 @@ internal sealed class FirewallPolicyRuleRowBuilder
             return items;
         }
 
+        var sensitivity = afterSide ? _afterSensitive : _beforeSensitive;
         foreach (var attribute in attributes)
         {
-            var attributePath = $"{sourcePath}.{attribute}";
-            var sensitivity = afterSide ? _afterSensitive : _beforeSensitive;
-            if (!_options.ShowSensitive && SensitivityHelper.IsSensitiveAttribute(attributePath, sensitivity, _noSensitivity))
+            AddAttributeItems(rule, type, attribute, sourcePath, raw, afterSide, sensitivity, items);
+        }
+
+        return items;
+    }
+
+    /// <summary>
+    /// Appends the formatted item texts for a single <paramref name="attribute"/> on one side of <paramref name="rule"/>,
+    /// masking whole attributes, scalar descendants, and individual sensitive array elements.
+    /// </summary>
+    /// <param name="rule">The rule node.</param>
+    /// <param name="type">The rule type.</param>
+    /// <param name="attribute">The rule attribute name.</param>
+    /// <param name="sourcePath">The indexed path of <paramref name="rule"/> on this side.</param>
+    /// <param name="raw">The raw rule JSON on this side, or <c>null</c>.</param>
+    /// <param name="afterSide"><c>true</c> when reading the after side.</param>
+    /// <param name="sensitivity">Flattened sensitivity dictionary for this side.</param>
+    /// <param name="items">Destination list of formatted item texts.</param>
+    private void AddAttributeItems(
+        NamedElementNode rule,
+        FirewallPolicyRuleType type,
+        string attribute,
+        string sourcePath,
+        JsonElement? raw,
+        bool afterSide,
+        Dictionary<string, string?> sensitivity,
+        List<string> items)
+    {
+        var attributePath = $"{sourcePath}.{attribute}";
+        var isArray = IsArrayAttribute(raw, attribute, afterSide, attributePath);
+        if (IsWholeOrScalarAttributeMasked(attributePath, isArray, sensitivity))
+        {
+            items.Add(SensitivePlaceholder);
+            return;
+        }
+
+        var values = FirewallPolicyRuleCells.ReadValues(raw, attribute, type);
+        if (afterSide)
+        {
+            _change.NestedConfigurationReferences.TryGetValue($"{rule.Element.Path}.{attribute}", out var references);
+            values = FirewallPolicyKnownAfterApplyLabels.ApplyUnknown(_change.AfterUnknown, attributePath, references, values);
+        }
+
+        for (var index = 0; index < values.Count; index++)
+        {
+            if (isArray && !_options.ShowSensitive && SensitivityHelper.HasPathOrDescendantSensitivity($"{attributePath}[{index.ToString(CultureInfo.InvariantCulture)}]", sensitivity))
             {
                 items.Add(SensitivePlaceholder);
                 continue;
             }
 
-            var values = FirewallPolicyRuleCells.ReadValues(raw, attribute, type);
-            if (afterSide)
+            if (values[index] is { Length: > 0 } value)
             {
-                _change.NestedConfigurationReferences.TryGetValue($"{rule.Element.Path}.{attribute}", out var references);
-                values = FirewallPolicyKnownAfterApplyLabels.ApplyUnknown(_change.AfterUnknown, attributePath, references, values);
+                items.Add(FirewallPolicyRuleCells.ItemText(attribute, value, type, _change.ProviderName));
             }
-
-            items.AddRange(values.Where(value => !string.IsNullOrEmpty(value)).Select(value => FirewallPolicyRuleCells.ItemText(attribute, value!, type, _change.ProviderName)));
         }
-
-        return items;
     }
+
+    /// <summary>
+    /// Determines whether an entire attribute should be replaced by <see cref="SensitivePlaceholder"/>.
+    /// </summary>
+    /// <param name="attributePath">The indexed path of the attribute.</param>
+    /// <param name="isArray"><c>true</c> when element-level masking applies instead of collapsing the whole list.</param>
+    /// <param name="sensitivity">Flattened sensitivity dictionary for this side.</param>
+    /// <returns><c>true</c> when the attribute must be masked as a single placeholder.</returns>
+    private bool IsWholeOrScalarAttributeMasked(string attributePath, bool isArray, Dictionary<string, string?> sensitivity)
+        => !_options.ShowSensitive
+            && (SensitivityHelper.IsSensitiveAttribute(attributePath, sensitivity, _noSensitivity)
+                || (!isArray && SensitivityHelper.HasPathOrDescendantSensitivity(attributePath, sensitivity)));
+
+    /// <summary>
+    /// Determines whether <paramref name="attribute"/> is represented as an indexed array on this side (in raw JSON
+    /// or in <c>after_unknown</c>), so per-element sensitivity marks map directly to item positions.
+    /// </summary>
+    /// <param name="raw">The raw rule JSON on this side, or <c>null</c>.</param>
+    /// <param name="attribute">The rule attribute name.</param>
+    /// <param name="afterSide"><c>true</c> for the after side.</param>
+    /// <param name="attributePath">The indexed path of <paramref name="attribute"/> on this side.</param>
+    /// <returns><c>true</c> when elements have positional indices.</returns>
+    private bool IsArrayAttribute(JsonElement? raw, string attribute, bool afterSide, string attributePath)
+        => (raw is { ValueKind: JsonValueKind.Object } obj
+                && obj.TryGetProperty(attribute, out var value)
+                && value.ValueKind == JsonValueKind.Array)
+            || (afterSide && AfterUnknownHelper.TryGetNode(_change.AfterUnknown, attributePath) is { ValueKind: JsonValueKind.Array });
 
     /// <summary>
     /// Determines whether a relative row name belongs to an attribute.

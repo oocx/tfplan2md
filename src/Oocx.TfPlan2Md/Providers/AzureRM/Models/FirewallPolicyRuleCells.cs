@@ -130,6 +130,12 @@ internal static class FirewallPolicyRuleCells
     /// <returns>The item text.</returns>
     internal static string ItemText(string attribute, string value, FirewallPolicyRuleType type, string providerName)
     {
+        if (string.Equals(value, FirewallPolicyRuleRowBuilder.SensitivePlaceholder, System.StringComparison.Ordinal)
+            || FirewallPolicyKnownAfterApplyLabels.IsPlaceholder(value))
+        {
+            return value;
+        }
+
         const string nbsp = MarkdownHelpers.NonBreakingSpace;
         return attribute switch
         {

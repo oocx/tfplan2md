@@ -16,6 +16,15 @@ internal static class FirewallPolicyKnownAfterApplyLabels
     internal const string Placeholder = "(known after apply)";
 
     /// <summary>
+    /// Determines whether <paramref name="value"/> is a known-after-apply placeholder produced by this helper.
+    /// </summary>
+    /// <param name="value">The item value.</param>
+    /// <returns><c>true</c> for <c>(known after apply)</c> or <c>(known after apply: ...)</c>.</returns>
+    internal static bool IsPlaceholder(string value)
+        => string.Equals(value, Placeholder, System.StringComparison.Ordinal)
+            || (value.StartsWith("(known after apply: ", System.StringComparison.Ordinal) && value.EndsWith(')'));
+
+    /// <summary>
     /// Resolves the labels for one rule attribute.
     /// </summary>
     /// <param name="references">The attribute's configuration references in source order, or <c>null</c>.</param>

@@ -77,3 +77,10 @@
 - **Summary:** Wrote release-notes.md with two verified <=580x400 screenshots (name-matched-generic.png, firewall-policy-rcg.png), retired UAT PRs (GitHub #130, AzDO #115), validated release notes, snapshots, and workflow gates, created PR #698 unattended (spec and uat gates approved), and verified all 9 PR Validation and CodeQL checks passed; proceeding to rebase-merge and post-merge v1.50.0 release verification.
 - **Artifacts Produced:** docs/features/158-name-matched-object-lists/release-notes.md, docs/features/158-name-matched-object-lists/name-matched-generic.png, docs/features/158-name-matched-object-lists/firewall-policy-rcg.png, docs/features/158-name-matched-object-lists/state.json, docs/features/158-name-matched-object-lists/work-protocol.md, PR #698
 - **Problems Encountered:** scripts/generate-release-screenshots.sh invokes dotnet run without --no-restore (fails in sandbox with read-only NuGet.Config) and ScreenshotGenerator --target-selector calls ScrollIntoViewIfNeededAsync before BoundingBoxAsync, causing FullPage clip to capture Y=0 (top of page); worked around using dotnet build --no-restore + --target-terraform-resource-id at 2x + magick crop/downscale. Also uat-run.sh --cleanup-last silently sets cleaned=true even when sandbox blocks gh/az/WSL interop; re-ran outside sandbox.
+
+### Retrospective
+
+- **Date:** 2026-12-03
+- **Summary:** Completed post-release retrospective for v1.50.0 (PR #698): verified main sync and release assets, analyzed state.json (attempts.developer=2, 17 open_questions), work-protocol.md, all 3 code-review.md rounds, uat-report.md, commit range aefb52e1..b27a1abf, and CI/release runs, and documented 9 prioritized improvement opportunities and 3 automation opportunities in retrospective.md.
+- **Artifacts Produced:** docs/features/158-name-matched-object-lists/retrospective.md
+- **Problems Encountered:** None

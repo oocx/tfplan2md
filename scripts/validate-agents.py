@@ -25,6 +25,7 @@ TIERS = REPO / ".agents" / "tiers.json"
 # that belongs in AGENTS.md or the agent-runtime skill.
 LINE_BUDGET = 160
 DESCRIPTION_BUDGET = 100
+VALID_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 
 REQUIRED_SECTIONS = ["## Goal", "## Boundaries", "## Definition of Done"]
 
@@ -87,6 +88,14 @@ def validate_role(path: Path, valid_tiers: set[str], names: dict[str, Path]) -> 
     tier = meta.get("tier")
     if tier and tier not in valid_tiers:
         error(path, f"unknown tier {tier!r} (expected one of {', '.join(sorted(valid_tiers))})")
+
+    if "effort" in meta:
+        effort = meta["effort"]
+        if effort not in VALID_EFFORTS:
+            error(
+                path,
+                f"unknown effort {effort!r} (expected one of {', '.join(sorted(VALID_EFFORTS))})",
+            )
 
     desc = meta.get("description", "")
     if len(desc) > DESCRIPTION_BUDGET:
@@ -208,12 +217,32 @@ def check_adapter_in_sync() -> None:
         )
 
 
+def validate_tiers_json() -> set[str]:
+    data = json.loads(TIERS.read_text(encoding="utf-8"))
+    tiers = data.get("tiers", {})
+    for tier_name, cfg in tiers.items():
+        if "effort" not in cfg:
+            continue
+        effort_cfg = cfg["effort"]
+        if not isinstance(effort_cfg, dict):
+            error(TIERS, f"tier {tier_name!r} effort must be an object mapping harness -> level")
+            continue
+        for harness, level in effort_cfg.items():
+            if level not in VALID_EFFORTS:
+                error(
+                    TIERS,
+                    f"tier {tier_name!r} harness {harness!r} has unknown effort {level!r} "
+                    f"(expected one of {', '.join(sorted(VALID_EFFORTS))})",
+                )
+    return set(tiers)
+
+
 def main() -> int:
     if not ROLES.is_dir():
         print(f"error: {ROLES} does not exist", file=sys.stderr)
         return 1
 
-    valid_tiers = set(json.loads(TIERS.read_text(encoding="utf-8"))["tiers"])
+    valid_tiers = validate_tiers_json()
     role_files = sorted(ROLES.glob("*.md"))
     if not role_files:
         print(f"error: no role files in {ROLES}", file=sys.stderr)

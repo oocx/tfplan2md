@@ -172,15 +172,25 @@ SUBAGENT_MODEL=""
 if [ "$STAGE" = "code-reviewer" ]; then
     HARNESS="$(resolve_reviewer_harness "$ORCHESTRATOR")"
     MODEL="$(resolve_model "$STAGE" "$HARNESS")"
+    EFFORT="$(resolve_effort "$STAGE" "$HARNESS")"
     RUN="scripts/code-review.sh --reviewer $HARNESS $REL_DIR  (exit 0=approved, 1=rework, 2=fall back to an isolated Code Reviewer subagent)"
 else
     HARNESS="$ORCHESTRATOR"
     MODEL="$(resolve_model "$STAGE" "$HARNESS")"
+    EFFORT="$(resolve_effort "$STAGE" "$HARNESS")"
     if [ "$HARNESS" = "gemini" ]; then
         SUBAGENT_MODEL="$(resolve_model "$STAGE" antigravity_subagent)"
-        RUN="spawn subagent '$NAME' (model: $MODEL; Antigravity invoke_subagent Model: $SUBAGENT_MODEL)"
+        if [ -n "$EFFORT" ]; then
+            RUN="spawn subagent '$NAME' (model: $MODEL; effort: $EFFORT; Antigravity invoke_subagent Model: $SUBAGENT_MODEL)"
+        else
+            RUN="spawn subagent '$NAME' (model: $MODEL; Antigravity invoke_subagent Model: $SUBAGENT_MODEL)"
+        fi
     else
-        RUN="spawn subagent '$NAME' (model: $MODEL)"
+        if [ -n "$EFFORT" ]; then
+            RUN="spawn subagent '$NAME' (model: $MODEL; effort: $EFFORT)"
+        else
+            RUN="spawn subagent '$NAME' (model: $MODEL)"
+        fi
     fi
 fi
 
@@ -188,12 +198,14 @@ if [ "$AS_JSON" -eq 1 ]; then
     jq -n \
         --arg type "$TYPE" --arg dir "$REL_DIR" --arg stage "$STAGE" \
         --arg name "$NAME" --arg tier "$TIER" --arg declared "$DECLARED_TIER" --arg model "$MODEL" \
+        --arg effort "$EFFORT" \
         --arg harness "$HARNESS" --arg run "$RUN" --arg subagent_model "$SUBAGENT_MODEL" \
         --argjson attempts "$ATTEMPTS" \
         --arg role_file ".agents/roles/$STAGE.md" \
         '{type:$type, work_item:$dir, stage:$stage, role:$name, tier:$tier, declared_tier:$declared,
           model:$model, harness:$harness, attempts:$attempts,
           role_file:$role_file, run:$run}
+         + (if $effort != "" then {effort:$effort} else {} end)
          + (if $subagent_model != "" then {subagent_model:$subagent_model} else {} end)'
     exit 0
 fi
@@ -204,6 +216,7 @@ echo "Role      : $NAME"
 printf 'Model     : %s (%s tier' "$MODEL" "$TIER"
 [ "$ATTEMPTS" -ge 1 ] && printf ', escalated from %s — attempt %d' "$DECLARED_TIER" "$((ATTEMPTS + 1))"
 printf ')\n'
+[ -n "$EFFORT" ] && echo "Effort    : $EFFORT"
 echo "Role file : .agents/roles/$STAGE.md"
 echo "Run       : $RUN"
 echo

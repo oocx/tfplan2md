@@ -70,6 +70,7 @@ REPORT="$DIR/code-review.md"
 BASE="origin/main"
 git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE" >/dev/null || BASE="main"
 
+EFFORT="$(resolve_effort code-reviewer "$REVIEWER")"
 if [ "$REVIEWER" = "claude" ]; then
     MODEL="${CLAUDE_REVIEW_MODEL:-$(jq -r '.tiers.deep.claude' "$TIERS_JSON")}"
     if ! command -v claude >/dev/null 2>&1; then
@@ -153,32 +154,38 @@ run_reviewer() {
     : > "$RESULT"
 
     if [ "$REVIEWER" = "claude" ]; then
-        build_prompt | claude -p \
-            --model "$MODEL" \
-            --permission-mode plan \
-            --tools "Read,Glob,Grep,Bash" \
-            --disallowed-tools "Edit,Write,NotebookEdit" \
-            --no-session-persistence \
-            --output-format json \
-            --json-schema "$schema_compact" \
-            > "$RAW_RESULT"
+        local claude_args=(
+            -p
+            --model "$MODEL"
+            --permission-mode plan
+            --tools "Read,Glob,Grep,Bash"
+            --disallowed-tools "Edit,Write,NotebookEdit"
+            --no-session-persistence
+            --output-format json
+            --json-schema "$schema_compact"
+        )
+        [ -n "$EFFORT" ] && claude_args+=(--effort "$EFFORT")
+        build_prompt | claude "${claude_args[@]}" > "$RAW_RESULT"
     elif [ "$GEMINI_BIN" = "gemini" ]; then
         build_prompt | gemini \
             --model "$MODEL" \
             --output-format json \
             > "$RAW_RESULT"
     else
-        build_prompt | agy --print \
-            --model "$MODEL" \
-            --mode plan \
-            --sandbox \
-            --output-format json \
-            --json-schema "$SCHEMA" \
-            > "$RAW_RESULT"
+        local agy_args=(
+            --print
+            --model "$MODEL"
+            --mode plan
+            --sandbox
+            --output-format json
+            --json-schema "$SCHEMA"
+        )
+        [ -n "$EFFORT" ] && agy_args+=(--effort "$EFFORT")
+        build_prompt | agy "${agy_args[@]}" > "$RAW_RESULT"
     fi
 }
 
-echo "Reviewing ${DIR#"$REPO_ROOT"/} against $BASE using $REVIEWER ($MODEL)..."
+echo "Reviewing ${DIR#"$REPO_ROOT"/} against $BASE using $REVIEWER ($MODEL${EFFORT:+, effort: $EFFORT})..."
 
 if ! run_reviewer; then
     echo "$REVIEWER review failed; retrying once..." >&2

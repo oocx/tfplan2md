@@ -42,8 +42,9 @@ The driver must **not** investigate `src/` or author a code-level implementation
 in-session (including when running in Plan Mode); its plan is only to run
 `scripts/workflow-next.sh` and spawn the reported role subagent.
 
-Always spawn the role as an isolated **subagent** with the model `workflow-next.sh`
-reports — never adopt implementation, review, UAT, or release roles in-session. That
+Always spawn the role as an isolated **subagent** with the model (and effort, when
+reported) `workflow-next.sh` prints — never adopt implementation, review, UAT, or release
+roles in-session. Claude Code picks up `model` and `effort` from `.claude/agents/<stage>.md`. That
 isolation is why this workflow is affordable and keeps role boundaries intact. Give it:
 
 > Act as the `<Role>` role. Read `.agents/roles/<stage>.md` and the `agent-runtime`

@@ -1,10 +1,10 @@
 {
   "type": "feature",
   "slug": "158-name-matched-object-lists",
-  "stage": "architect",
+  "stage": "developer",
   "status": "running",
   "gates": {
-    "spec": "pending",
+    "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
@@ -51,6 +51,49 @@
       "assumed": "By type in Azure Firewall processing order (NAT, network, application), then ascending priority (spec F11)",
       "raised_by": "requirements-engineer",
       "raised_at": "2026-12-02"
+    },
+    {
+      "q": "In what order are named elements shown in generic tables, and rules within a collection in the firewall policy template?",
+      "assumed": "By name (ordinal), after their list attribute; stable when sets re-sort and consistent with the text order of attribute rows",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "G12: do resources with a resource-specific table for a list (NSG security_rule, classic firewall) also get name-keyed generic summaries and drift paths?",
+      "assumed": "Yes; G12 keeps their table layouts, while the shared summary and drift follow name matching",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Do arrays inside azapi/msgraph body JSON take part in name matching?",
+      "assumed": "The azapi body renderer reads raw JSON and is unchanged; generic summary/drift paths for azapi bodies and msgraph bodies (rendered through the generic table) follow name matching",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Should generic tables also use nested-block configuration references for known-after-apply labels?",
+      "assumed": "No; only the firewall policy template uses them (F10); generic tables keep the top-level lookup, as G8 requires unchanged rules",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How is an order-only change of a named list shown and counted?",
+      "assumed": "As one list row reusing the feature-148 collection display (names before/after plus the order-changed line), counted as one changed attribute",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Are element names matched case-sensitively?",
+      "assumed": "Yes (ordinal), like Terraform keys; a case-only rename is a removal and an addition",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How are value kinds marked in merged Source/Destination cells, and how much of an IP group ID is shown?",
+      "assumed": "Address 🌐, IP group 🆔 resource name only (as in the approved mock-up), FQDN plain, URL 📄, FQDN tag 🏷️, web category 📚",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
     }
-  ]
+  ],
+  "arch_contested": false
 }

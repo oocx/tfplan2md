@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "158-name-matched-object-lists",
-  "stage": "release-manager",
+  "stage": "retrospective",
   "status": "running",
   "gates": {
     "spec": "approved",

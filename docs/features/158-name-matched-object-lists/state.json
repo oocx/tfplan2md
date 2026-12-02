@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "158-name-matched-object-lists",
-  "stage": "code-reviewer",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -9,7 +9,7 @@
     "uat": "n/a"
   },
   "attempts": {
-    "developer": 1
+    "developer": 2
   },
   "open_questions": [
     {

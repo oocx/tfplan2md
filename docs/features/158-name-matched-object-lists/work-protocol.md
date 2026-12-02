@@ -70,3 +70,10 @@
 - **Summary:** Created GitHub UAT PR #130 (https://github.com/oocx/tfplan2md-uat/pull/130) and Azure DevOps UAT PR #115 (https://dev.azure.com/oocx/test/_git/test/pullrequest/115) with uat-plan.md, uat-plan-show-unchanged.md, and comprehensive demo regression comments; left both PRs open for Maintainer UAT gate review.
 - **Artifacts Produced:** docs/features/158-name-matched-object-lists/uat-report.md, docs/features/158-name-matched-object-lists/work-protocol.md, docs/features/158-name-matched-object-lists/state.json
 - **Problems Encountered:** docs/features/158-name-matched-object-lists/state.json.lock (untracked 0-byte flock file) tripped scripts/uat-run.sh dirty-tree check; removed stale lockfile before running uat-run.sh.
+
+### Release Manager
+
+- **Date:** 2026-12-02
+- **Summary:** Wrote release-notes.md with two verified <=580x400 screenshots (name-matched-generic.png, firewall-policy-rcg.png), retired UAT PRs (GitHub #130, AzDO #115), validated release notes, snapshots, and workflow gates, created PR #698 unattended (spec and uat gates approved), and verified all 9 PR Validation and CodeQL checks passed; proceeding to rebase-merge and post-merge v1.50.0 release verification.
+- **Artifacts Produced:** docs/features/158-name-matched-object-lists/release-notes.md, docs/features/158-name-matched-object-lists/name-matched-generic.png, docs/features/158-name-matched-object-lists/firewall-policy-rcg.png, docs/features/158-name-matched-object-lists/state.json, docs/features/158-name-matched-object-lists/work-protocol.md, PR #698
+- **Problems Encountered:** scripts/generate-release-screenshots.sh invokes dotnet run without --no-restore (fails in sandbox with read-only NuGet.Config) and ScreenshotGenerator --target-selector calls ScrollIntoViewIfNeededAsync before BoundingBoxAsync, causing FullPage clip to capture Y=0 (top of page); worked around using dotnet build --no-restore + --target-terraform-resource-id at 2x + magick crop/downscale. Also uat-run.sh --cleanup-last silently sets cleaned=true even when sandbox blocks gh/az/WSL interop; re-ran outside sandbox.

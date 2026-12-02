@@ -1,0 +1,319 @@
+using AwesomeAssertions;
+using Oocx.TfPlan2Md.Providers.AzureRM.Models;
+using TUnit.Core;
+using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
+
+namespace Oocx.TfPlan2Md.Tests.Providers.AzureRM;
+
+/// <summary>
+/// Tests for the <c>azurerm_firewall_policy_rule_collection_group</c> template (layout T1, F1–F15).
+/// Related feature: docs/features/158-name-matched-object-lists/design.md (section 11).
+/// </summary>
+public class FirewallPolicyRuleCollectionGroupTemplateTests
+{
+    private const string Type = "azurerm_firewall_policy_rule_collection_group";
+    private const string Provider = "registry.terraform.io/hashicorp/azurerm";
+    private const string Ipg = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Network/ipGroups/";
+    private const string NetworkHeader = "| Change | Rule | Protocols | Source | Destination | Ports | Description |";
+
+    private static string NetRule(string name, string protocol = "TCP", string port = "443", string destinations = "\"10.0.0.4\"", string extra = "")
+        => $$"""{"name":"{{name}}","protocols":["{{protocol}}"],"source_addresses":["10.1.0.0/16"],"source_ip_groups":[],"destination_addresses":[{{destinations}}],"destination_ip_groups":[],"destination_fqdns":[],"destination_ports":["{{port}}"],"description":null{{extra}}}""";
+
+    private static string Coll(string name, int priority, string rules, string action = "Allow")
+        => $$"""{"name":"{{name}}","priority":{{priority}},"action":"{{action}}","rule":[{{rules}}]}""";
+
+    private static string Group(string network = "", string application = "", string nat = "", int priority = 500)
+        => $$"""{"name":"rcg","priority":{{priority}},"firewall_policy_id":"x","nat_rule_collection":[{{nat}}],"network_rule_collection":[{{network}}],"application_rule_collection":[{{application}}]}""";
+
+    private static string Render(string[] actions, string? before, string? after, string? afterUnknown = null, string? afterSensitive = null, params string[] args)
+        => RenderWithCliDefaults(
+            PlanJson([Res(actions, before, after, address: $"{Type}.g", type: Type, provider: Provider, afterUnknown: afterUnknown, afterSensitive: afterSensitive, beforeSensitive: afterSensitive)]),
+            args).Markdown;
+
+    private static string Update(string before, string after, params string[] args) => Render(["update"], before, after, null, null, args);
+
+    private static string Line(string markdown, string start)
+        => markdown.Split('\n').Single(line => line.StartsWith(start, StringComparison.Ordinal));
+
+    [Test]
+    public void Render_Update_UsesTemplate()
+        => Update(Group(Coll("C", 100, NetRule("a"))), Group(Coll("C", 100, NetRule("a", port: "80"))))
+            .Should().Contain("#### 🔄 Network rule collection `C` — priority `100`, `✅ Allow`").And.NotContain("network_rule_collection");
+
+    [Test]
+    public void Render_Create_UsesTemplate()
+        => Render(["create"], null, Group(Coll("C", 100, NetRule("a")))).Should().Contain("#### Network rule collection `C` — priority `100`");
+
+    [Test]
+    public void Render_Replace_UsesTemplate()
+        => Render(["delete", "create"], Group(Coll("C", 100, NetRule("a"))), Group(Coll("C", 100, NetRule("b"))))
+            .Should().Contain("#### 🔄 Network rule collection `C`").And.Contain("| ➕ | `🆔 b` |").And.Contain("| ❌ | `🆔 a` |");
+
+    [Test]
+    public void Render_Delete_UsesTemplate()
+        => Render(["delete"], Group(Coll("C", 100, NetRule("a"))), null).Should().Contain("#### Network rule collection `C` — priority `100`");
+
+    [Test]
+    public void Render_CollectionHeading_ContainsMarkerTypeNamePriorityAndAction()
+    {
+        var markdown = Update(Group(Coll("C", 160, NetRule("a"), "Deny")), Group(Coll("C", 160, NetRule("a", port: "80"), "Deny")));
+
+        markdown.Should().Contain("#### 🔄 Network rule collection `C` — priority `160`, `⛔ Deny`");
+    }
+
+    [Test]
+    public void Render_ChangedPriority_HeadingShowsBeforeAndAfter()
+        => Update(Group(Coll("E", 170, NetRule("a"))), Group(Coll("E", 175, NetRule("a"))))
+            .Should().Contain("— priority `170` → `175`, `✅ Allow`");
+
+    [Test]
+    public void Render_ChangedAction_HeadingShowsBeforeAndAfter()
+        => Update(Group(Coll("E", 170, NetRule("a"), "Allow")), Group(Coll("E", 170, NetRule("a"), "Deny")))
+            .Should().Contain("— priority `170`, `✅ Allow` → `⛔ Deny`");
+
+    [Test]
+    public void Render_CollectionLevelOnlyChange_HeadingAndNoRuleChangesText()
+    {
+        var markdown = Update(Group(Coll("E", 170, NetRule("a"))), Group(Coll("E", 175, NetRule("a"))));
+
+        markdown.Should().Contain("No rule changes.");
+        markdown.Should().NotContain(NetworkHeader);
+    }
+
+    [Test]
+    public void Render_RuleInsertedInMiddle_OnlyInsertedRuleShown()
+    {
+        var markdown = Update(
+            Group(Coll("C", 100, $"{NetRule("a")},{NetRule("c")},{NetRule("d")}")),
+            Group(Coll("C", 100, $"{NetRule("a")},{NetRule("b")},{NetRule("c")},{NetRule("d")}")));
+
+        markdown.Should().Contain("| ➕ | `🆔 b` |");
+        markdown.Should().NotContain("🆔 a`").And.NotContain("🆔 c`").And.NotContain("🆔 d`");
+    }
+
+    [Test]
+    public void Render_CollectionInsertedInMiddle_OtherCollectionsHidden()
+    {
+        var markdown = Update(
+            Group($"{Coll("A", 100, NetRule("a"))},{Coll("C", 300, NetRule("c"))}"),
+            Group($"{Coll("A", 100, NetRule("a"))},{Coll("B", 200, NetRule("b"))},{Coll("C", 300, NetRule("c"))}"));
+
+        markdown.Should().Contain("#### ➕ Network rule collection `B`");
+        markdown.Should().NotContain("collection `A`").And.NotContain("collection `C`");
+    }
+
+    [Test]
+    public void Render_SameNameInDifferentCollectionTypes_MatchedWithinType()
+    {
+        var app = """{"name":"same","priority":100,"action":"Allow","rule":[{"name":"r","protocols":[{"type":"Https","port":443}],"source_addresses":["*"],"destination_fqdns":["a.example.com"]}]}""";
+        var markdown = Update(Group(application: app), Group(Coll("same", 100, NetRule("r")), app));
+
+        markdown.Should().Contain("#### ➕ Network rule collection `same`");
+        markdown.Should().NotContain("Application rule collection");
+    }
+
+    [Test]
+    public void Render_NetworkRules_HaveNetworkColumns()
+        => Update(Group(Coll("C", 1, NetRule("a"))), Group(Coll("C", 1, NetRule("a", port: "80")))).Should().Contain(NetworkHeader);
+
+    [Test]
+    public void Render_ApplicationRules_HaveApplicationColumns()
+    {
+        var rule = """{"name":"r","protocols":[{"type":"Https","port":443}],"source_addresses":["*"],"destination_fqdns":["a.example.com"],"terminate_tls":true}""";
+        Render(["create"], null, Group(application: Coll("A", 1, rule)))
+            .Should().Contain("| Rule | Protocols | Source | Destination | TLS inspection | Description |")
+            .And.Contain("| `🆔 r` | `Https:443` | `✳️` | `a.example.com` |");
+    }
+
+    [Test]
+    public void Render_NatRules_HaveNatColumns()
+    {
+        var rule = """{"name":"web","protocols":["TCP"],"source_addresses":["*"],"destination_address":"20.1.2.3","destination_ports":["443"],"translated_address":"10.0.1.4","translated_port":"8443"}""";
+        Render(["create"], null, Group(nat: Coll("N", 100, rule, "Dnat")))
+            .Should().Contain("| Rule | Protocols | Source | Destination | Translated | Description |")
+            .And.Contain("| `🌐 20.1.2.3`<br>`🔌 443` | `🌐 10.0.1.4`<br>`🔌 8443` |");
+    }
+
+    [Test]
+    public void BuildSourceCell_AddressesAndIpGroups_MergedWithKindMarkers()
+    {
+        var rule = $$"""{"name":"r","protocols":["TCP"],"source_addresses":["10.0.0.0/24"],"source_ip_groups":["{{Ipg}}ipg-app"],"destination_ports":["1"]}""";
+        Render(["create"], null, Group(Coll("C", 1, rule))).Should().Contain("| `🌐 10.0.0.0/24`<br>`🆔 ipg-app` |");
+    }
+
+    [Test]
+    public void BuildDestinationCell_NetworkRule_MergesAddressesIpGroupsAndFqdns()
+    {
+        var rule = $$"""{"name":"r","protocols":["TCP"],"source_addresses":["*"],"destination_addresses":["10.0.0.4"],"destination_ip_groups":["{{Ipg}}ipg-db"],"destination_fqdns":["db.example.com"],"destination_ports":["1"]}""";
+        Render(["create"], null, Group(Coll("C", 1, rule))).Should().Contain("| `🌐 10.0.0.4`<br>`🆔 ipg-db`<br>`db.example.com` |");
+    }
+
+    [Test]
+    public void BuildDestinationCell_ApplicationRule_MergesAllFiveKinds()
+    {
+        var rule = """{"name":"r","protocols":[{"type":"Https","port":443}],"source_addresses":["*"],"destination_addresses":["10.0.0.4"],"destination_fqdns":["a.example.com"],"destination_urls":["a.example.com/x"],"destination_fqdn_tags":["WindowsUpdate"],"web_categories":["News"]}""";
+        Render(["create"], null, Group(application: Coll("A", 1, rule)))
+            .Should().Contain("| `🌐 10.0.0.4`<br>`a.example.com`<br>`📄 a.example.com/x`<br>`🏷️ WindowsUpdate`<br>`📚 News` |");
+    }
+
+    [Test]
+    public void BuildIpGroupItem_AzureResourceId_ShowsResourceNameLabel()
+        => FirewallPolicyRuleCells.BuildIpGroupItem(Ipg + "ipg-app").Should().Be("🆔 ipg-app");
+
+    [Test]
+    public void BuildIpGroupItem_NotAResourceId_ShowsRawValue()
+        => FirewallPolicyRuleCells.BuildIpGroupItem("ipg-app").Should().Be("ipg-app");
+
+    [Test]
+    public void Render_ChangedRule_DiffsChangedCellsAndShowsSingleValuesInOthers()
+    {
+        var row = Line(
+            Render(["update"], Group(Coll("C", 1, NetRule("a"))), Group(Coll("C", 1, NetRule("a", destinations: "\"10.0.0.5\",\"10.0.0.6\""))), null, null, "--render-target", "github"),
+            "| 🔄 |");
+
+        row.Should().Be("| 🔄 | `🆔 a` | `🔗 TCP` | `🌐 10.1.0.0/16` | - `🌐 10.0.0.4`<br>+ `🌐 10.0.0.5`<br>+ `🌐 10.0.0.6` | `🔌 443` | - |");
+    }
+
+    [Test]
+    public void Render_HttpHeadersChange_VisibleInDescriptionCell()
+    {
+        static string App(string value) => $$"""{"name":"r","protocols":[{"type":"Https","port":443}],"source_addresses":["*"],"destination_fqdns":["a"],"http_headers":[{"name":"X","value":"{{value}}"}],"description":"d"}""";
+        var row = Line(Render(["update"], Group(application: Coll("A", 1, App("1"))), Group(application: Coll("A", 1, App("2"))), null, null, "--render-target", "github"), "| 🔄 |");
+
+        row.Should().EndWith("| `d`<br>- `http_headers: [{\"name\":\"X\",\"value\":\"1\"}]`<br>+ `http_headers: [{\"name\":\"X\",\"value\":\"2\"}]` |");
+    }
+
+    [Test]
+    public void Render_KnownAfterApplyWithoutReferences_PlainPlaceholder()
+    {
+        var before = Group(Coll("C", 1, $$"""{"name":"a","protocols":["TCP"],"destination_ip_groups":["{{Ipg}}old"],"destination_ports":["1"]}"""));
+        var after = Group(Coll("C", 1, """{"name":"a","protocols":["TCP"],"destination_ports":["1"]}"""));
+
+        Render(["update"], before, after, """{"network_rule_collection":[{"rule":[{"destination_ip_groups":true}]}]}""", null, "--render-target", "github")
+            .Should().Contain("- `🆔 old`<br>+ `(known after apply)`");
+    }
+
+    [Test]
+    public void ResolveLabels_WholeAttributeUnknownWithReferences_OneLabelPerReferencedResource()
+        => FirewallPolicyKnownAfterApplyLabels.ResolveLabels(["azurerm_ip_group.a.id", "azurerm_ip_group.a", "azurerm_ip_group.b.id"], wholeUnknown: true, 0)
+            .Should().Equal("(known after apply: azurerm_ip_group.a)", "(known after apply: azurerm_ip_group.b)");
+
+    [Test]
+    public void ResolveLabels_UnknownElementsMatchingReferenceCount_AssignsByPosition()
+        => FirewallPolicyKnownAfterApplyLabels.ResolveLabels(["azurerm_ip_group.a.id", "azurerm_ip_group.b.id"], wholeUnknown: false, 2)
+            .Should().Equal("(known after apply: azurerm_ip_group.a)", "(known after apply: azurerm_ip_group.b)");
+
+    [Test]
+    public void ResolveLabels_SingleReference_UsedForEveryUnknownElement()
+        => FirewallPolicyKnownAfterApplyLabels.ResolveLabels(["azurerm_ip_group.a.id"], wholeUnknown: false, 3)
+            .Should().Equal(Enumerable.Repeat("(known after apply: azurerm_ip_group.a)", 3));
+
+    [Test]
+    public void ResolveLabels_NoReferences_PlainPlaceholder()
+        => FirewallPolicyKnownAfterApplyLabels.ResolveLabels(null, wholeUnknown: true, 0).Should().Equal("(known after apply)");
+
+    [Test]
+    public void ResolveLabels_CountMismatch_PlainPlaceholders()
+        => FirewallPolicyKnownAfterApplyLabels.ResolveLabels(["azurerm_ip_group.a.id", "azurerm_ip_group.b.id"], wholeUnknown: false, 3)
+            .Should().Equal(Enumerable.Repeat("(known after apply)", 3));
+
+    [Test]
+    public void Render_UnchangedRulesAndCollections_HiddenByDefault()
+    {
+        var markdown = Update(
+            Group($"{Coll("A", 100, NetRule("a"))},{Coll("C", 200, $"{NetRule("c1")},{NetRule("c2")}")}"),
+            Group($"{Coll("A", 100, NetRule("a"))},{Coll("C", 200, $"{NetRule("c1")},{NetRule("c2", port: "80")}")}"));
+
+        markdown.Should().NotContain("collection `A`").And.NotContain("c1").And.NotContain("⏺️");
+        markdown.Should().Contain("| 🔄 | `🆔 c2` |");
+    }
+
+    [Test]
+    public void Render_ShowUnchangedValues_UnchangedRulesAndCollectionsWithMarker()
+    {
+        var markdown = Update(
+            Group($"{Coll("A", 100, NetRule("a"))},{Coll("C", 200, $"{NetRule("c1")},{NetRule("c2")}")}"),
+            Group($"{Coll("A", 100, NetRule("a"))},{Coll("C", 200, $"{NetRule("c1")},{NetRule("c2", port: "80")}")}"),
+            "--show-unchanged-values");
+
+        markdown.Should().Contain("#### ⏺️ Network rule collection `A`").And.Contain("| ⏺️ | `🆔 a` |").And.Contain("| ⏺️ | `🆔 c1` |");
+    }
+
+    [Test]
+    public void Render_Collections_OrderedNatNetworkApplicationThenPriorityThenName()
+    {
+        var nat = Coll("n", 900, """{"name":"r","protocols":["TCP"],"source_addresses":["*"],"destination_address":"1.2.3.4","destination_ports":["1"],"translated_address":"10.0.0.1","translated_port":"1"}""", "Dnat");
+        var app = Coll("a", 50, """{"name":"r","protocols":[{"type":"Https","port":443}],"source_addresses":["*"],"destination_fqdns":["x"]}""");
+        var markdown = Render(["create"], null, Group($"{Coll("net-b", 200, NetRule("r"))},{Coll("net-z", 100, NetRule("r"))},{Coll("net-a", 200, NetRule("r"))}", app, nat));
+
+        var headings = markdown.Split('\n').Where(line => line.StartsWith("#### ", StringComparison.Ordinal) && line.Contains("rule collection", StringComparison.Ordinal)).ToList();
+        headings.Select(h => h.Split('`')[1]).Should().Equal("n", "net-z", "net-a", "net-b", "a");
+    }
+
+    [Test]
+    public void Render_Create_AllCollectionsAndRulesWithoutChangeColumn()
+    {
+        var markdown = Render(["create"], null, Group(Coll("C", 1, $"{NetRule("a")},{NetRule("b")}")));
+
+        markdown.Should().Contain("| Rule | Protocols | Source | Destination | Ports | Description |").And.NotContain("| Change |");
+        markdown.Should().Contain("| `🆔 a` |").And.Contain("| `🆔 b` |");
+    }
+
+    [Test]
+    public void Render_Delete_AllCollectionsAndRulesWithoutChangeColumn()
+    {
+        var markdown = Render(["delete"], Group(Coll("C", 1, $"{NetRule("a")},{NetRule("b")}")), null);
+
+        markdown.Should().Contain("| Rule | Protocols | Source | Destination | Ports | Description |").And.NotContain("| Change |");
+        markdown.Should().Contain("| `🆔 a` |").And.Contain("| `🆔 b` |");
+    }
+
+    [Test]
+    public void Render_DuplicateRuleNames_FallsBackToGenericRenderer()
+    {
+        var markdown = Update(Group(Coll("C", 1, $"{NetRule("a")},{NetRule("a")}")), Group(Coll("C", 1, $"{NetRule("a")},{NetRule("a", port: "80")}")));
+
+        markdown.Should().NotContain("rule collection `C`");
+        markdown.Should().Contain("rule[1].destination_ports");
+    }
+
+    [Test]
+    public void Render_UnknownCollectionList_FallsBackToGenericRenderer()
+    {
+        var markdown = Render(["update"], Group(Coll("C", 1, NetRule("a"))), """{"name":"rcg","priority":500,"firewall_policy_id":"x"}""", """{"network_rule_collection":true}""");
+
+        markdown.Should().NotContain("rule collection `C`");
+        markdown.Should().Contain("network_rule_collection");
+    }
+
+    [Test]
+    public void Render_GroupPriorityChange_ShownInAttributeTableWithoutCollectionRows()
+    {
+        var markdown = Update(Group(Coll("C", 1, NetRule("a")), priority: 500), Group(Coll("C", 1, NetRule("a", port: "80")), priority: 510));
+
+        markdown.Should().Contain("| priority | `500` | `510` |");
+        markdown.Should().NotContain("**network_rule_collection**").And.NotContain("network_rule_collection[");
+    }
+
+    [Test]
+    public void Render_OnlyCollectionChanges_NoAttributeChangesMessageAbsent()
+    {
+        var markdown = Update(Group(Coll("C", 1, NetRule("a"))), Group(Coll("C", 1, NetRule("a", port: "80"))));
+
+        markdown.Should().NotContain("No attribute changes").And.NotContain("| Attribute |");
+    }
+
+    [Test]
+    public void Render_SensitiveRuleValue_MaskedWithoutShowSensitive()
+    {
+        var markdown = Render(
+            ["update"],
+            Group(Coll("C", 1, NetRule("a", extra: ",\"secret_note\":\"old\""))),
+            Group(Coll("C", 1, NetRule("a", port: "80", extra: ",\"secret_note\":\"new\""))),
+            null,
+            """{"network_rule_collection":[{"rule":[{"description":true,"secret_note":true}]}]}""");
+
+        markdown.Should().NotContain("old").And.NotContain("new\"");
+        markdown.Should().Contain("`(sensitive)`");
+    }
+}

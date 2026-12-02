@@ -193,12 +193,12 @@ _No attribute changes._
 | body.properties.configuration.ingress.external | `✅ true` |
 | body.properties.configuration.ingress.targetPort | `🔌 8080` |
 | body.properties.configuration.ingress.transport | `auto` |
-| body.properties.configuration.secrets[0].name | `registry-password` |
-| body.properties.configuration.secrets[0].value | `(sensitive)` |
-| body.properties.template.containers[0].image | `myregistry.azurecr.io/myapp:latest` |
-| body.properties.template.containers[0].name | `app` |
-| body.properties.template.containers[0].resources.cpu | `0.5` |
-| body.properties.template.containers[0].resources.memory | `1Gi` |
+| **body.properties.configuration.secrets** `registry-password` |  |
+| &emsp;&emsp;value | `(sensitive)` |
+| **body.properties.template.containers** `app` |  |
+| &emsp;&emsp;image | `myregistry.azurecr.io/myapp:latest` |
+| &emsp;&emsp;resources.cpu | `0.5` |
+| &emsp;&emsp;resources.memory | `1Gi` |
 | body.properties.template.scale.maxReplicas | `10` |
 | body.properties.template.scale.minReplicas | `1` |
 | location | `🌍 eastus` |
@@ -301,16 +301,27 @@ _No attribute changes._
 </details>
 
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
-<summary>🔄 azuredevops_variable_group <b><code>pipeline_vars</code></b> — <code>🆔 deploy-pipeline-vars</code> | 5 🔧 secret_variable[0].value, variable[0].value, variable[1].value, +2 more</summary>
+<summary>🔄 azuredevops_variable_group <b><code>pipeline_vars</code></b> — <code>🆔 deploy-pipeline-vars</code> | 5 🔧 🔄 secret_variable <code>DEPLOY_TOKEN</code>, 🔄 variable <code>APP_VERSION</code>, ❌ variable <code>DEPRECATED_VAR</code>, +2 more</summary>
 <br>
 
 | Attribute | Before | After |
 | ----------- | -------- | ------- |
-| secret_variable[0].value | `(sensitive)` | `(sensitive)` |
-| variable[0].value | `staging` | `production` |
-| variable[1].value | `1.0.0` | `2.0.0` |
-| variable[2].name | `DEPRECATED_VAR` | `NEW_FEATURE_FLAG` |
-| variable[2].value | `old-value` | `enabled` |
+| 🔄 **secret_variable** `DEPLOY_TOKEN` |  |  |
+| &emsp;&emsp;value | `(sensitive)` | `(sensitive)` |
+| 🔄 **variable** `APP_VERSION` |  |  |
+| &emsp;&emsp;value | `1.0.0` | `2.0.0` |
+| ❌ **variable** `DEPRECATED_VAR` |  |  |
+| &emsp;&emsp;content_type | - | - |
+| &emsp;&emsp;enabled | `✅ true` | - |
+| &emsp;&emsp;expires | - | - |
+| &emsp;&emsp;value | `old-value` | - |
+| 🔄 **variable** `ENVIRONMENT` |  |  |
+| &emsp;&emsp;value | `staging` | `production` |
+| ➕ **variable** `NEW_FEATURE_FLAG` |  |  |
+| &emsp;&emsp;content_type | - | - |
+| &emsp;&emsp;enabled | - | `✅ true` |
+| &emsp;&emsp;expires | - | - |
+| &emsp;&emsp;value | - | `enabled` |
 
 </details>
 
@@ -413,7 +424,6 @@ _No attribute changes._
 | 🔄 | `🆔 allow-dns` | 📨 UDP | <code style="display:block; white-space:normal; padding:0; margin:0;"><span style="background-color: #fff5f5; border-left: 3px solid #d73a49; color: #24292e; display: inline-block; padding-left: 8px; margin-left: 0;">- 🌐 10.1.1.0/24</span><br><span style="background-color: #f0fff4; border-left: 3px solid #28a745; color: #24292e; display: inline-block; padding-left: 8px; margin-left: 0;">+ 🌐 10.1.1.0/24<span style="background-color: #acf2bd; color: #24292e;">, 🌐 10.1.2.0/24</span></span></code> | 🌐 168.63.129.16 | 🔌 53 | <code>DNS to Azure</code> |
 | 🔄 | `🆔 allow-api` | 🔗 TCP | 🌐 10.1.1.0/24 | <code style="display:block; white-space:normal; padding:0; margin:0;"><span style="background-color: #fff5f5; border-left: 3px solid #d73a49; color: #24292e; display: inline-block; padding-left: 8px; margin-left: 0;">- 🌐 10.<span style="background-color: #ffc0c0; color: #24292e;">1</span>.2.0/24</span><br><span style="background-color: #f0fff4; border-left: 3px solid #28a745; color: #24292e; display: inline-block; padding-left: 8px; margin-left: 0;">+ 🌐 10.<span style="background-color: #acf2bd; color: #24292e;">2</span>.2.0/24</span></code> | <code style="display:block; white-space:normal; padding:0; margin:0;"><span style="background-color: #fff5f5; border-left: 3px solid #d73a49; color: #24292e; display: inline-block; padding-left: 8px; margin-left: 0;">- 🔌 8443</span><br><span style="background-color: #f0fff4; border-left: 3px solid #28a745; color: #24292e; display: inline-block; padding-left: 8px; margin-left: 0;">+ 🔌 8443<span style="background-color: #acf2bd; color: #24292e;">, 🔌 9443</span></span></code> | <code>API tier</code> |
 | ❌ | `🆔 allow-web` | `🔗 TCP` | `🌐 10.1.1.0/24` | `🌐 10.1.3.0/24` | `🔌 80` | `Legacy HTTP` |
-| ⏺️ | `🆔 allow-monitoring` | `🔗 TCP` | `🌐 10.1.1.0/24` | `🌐 10.1.4.0/24` | `🔌 443` | `Monitoring` |
 
 </details>
 

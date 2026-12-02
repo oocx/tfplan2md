@@ -73,7 +73,7 @@ internal sealed class AttributeFilteringStage : IAttributeFilteringStage
         }
 
         var defaultSummary = _summaryBuilder.BuildSummary(resourceChange);
-        var defaultChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(resourceChange.AttributeChanges, resourceChange.Action);
+        var defaultChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(resourceChange);
         var defaultSummaryHtml = ResourceSummaryHtmlBuilder.BuildSummaryHtml(resourceChange);
 
         var usesDefaultSummary = string.IsNullOrWhiteSpace(resourceChange.Summary)
@@ -98,7 +98,7 @@ internal sealed class AttributeFilteringStage : IAttributeFilteringStage
 
         if (usesDefaultChangedAttributesSummary)
         {
-            resourceChange.ChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(resourceChange.AttributeChanges, resourceChange.Action);
+            resourceChange.ChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(resourceChange);
         }
 
         if (usesDefaultSummaryHtml)
@@ -128,7 +128,7 @@ internal sealed class AttributeFilteringStage : IAttributeFilteringStage
         if (collection is null)
         {
             return _attributeChangeFilterRegistry.ShouldSuppress(
-                new AttributeChangeFilterContext(providerName, attributeChange.Name, attributeChange.Before, attributeChange.After));
+                new AttributeChangeFilterContext(providerName, attributeChange.SourcePath, attributeChange.Before, attributeChange.After));
         }
 
         if (collection.IsUnresolved
@@ -161,7 +161,7 @@ internal sealed class AttributeFilteringStage : IAttributeFilteringStage
             }
 
             differingPositions++;
-            var context = new AttributeChangeFilterContext(providerName, $"{attributeChange.Name}[{index}]", before.Value, after.Value);
+            var context = new AttributeChangeFilterContext(providerName, $"{attributeChange.SourcePath}[{index}]", before.Value, after.Value);
             if (!_attributeChangeFilterRegistry.ShouldSuppress(context))
             {
                 return false;

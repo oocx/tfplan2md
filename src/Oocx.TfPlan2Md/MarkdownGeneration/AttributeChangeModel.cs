@@ -6,6 +6,9 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration;
 /// </summary>
 public class AttributeChangeModel
 {
+    private readonly string? _sourcePath;
+    private readonly string? _relativeName;
+
     /// <summary>
     /// Gets the name of the attribute that changed.
     /// </summary>
@@ -37,4 +40,37 @@ public class AttributeChangeModel
     /// Related feature: docs/features/148-compact-collection-diffs/specification.md.
     /// </summary>
     public Models.CollectionChangeModel? Collection { get; init; }
+
+    /// <summary>
+    /// Gets the indexed path the row came from: the after-side path, or the before-side path for a removed element.
+    /// Equals <see cref="Name"/> when no name-matched list is involved. Every lookup by attribute path (value
+    /// formatters, icon rules, attribute change filters, large-value classification, code-analysis indicators) uses
+    /// this path, never <see cref="Name"/>.
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 3), docs/adr-012-name-keyed-attribute-paths.md.
+    /// </summary>
+    public string SourcePath
+    {
+        get => _sourcePath ?? Name;
+        init => _sourcePath = value;
+    }
+
+    /// <summary>
+    /// Gets the name-keyed path of the innermost named element that contains this row, or <c>null</c>.
+    /// </summary>
+    public string? ElementPath { get; init; }
+
+    /// <summary>
+    /// Gets <see cref="Name"/> relative to <see cref="ElementPath"/>, or <see cref="Name"/> when the row is not inside
+    /// a named element.
+    /// </summary>
+    public string RelativeName
+    {
+        get => _relativeName ?? Name;
+        init => _relativeName = value;
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the row is unchanged and kept only because unchanged values are shown.
+    /// </summary>
+    public bool IsUnchanged { get; init; }
 }

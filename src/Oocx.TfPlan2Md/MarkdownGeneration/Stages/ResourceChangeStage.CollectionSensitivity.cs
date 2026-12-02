@@ -25,14 +25,20 @@ internal sealed partial class ResourceChangeStage
     /// mapped to one entry, so the whole collection is then treated as sensitive rather than risking that a marked
     /// value is shown.
     /// </summary>
+    /// <remarks>
+    /// Each side's map is read with that side's indexed path, because an element of a name-matched list may sit at
+    /// different indices on each side (docs/features/158-name-matched-object-lists/design.md, section 4). A <c>null</c>
+    /// path means the collection does not exist on that side.
+    /// </remarks>
     private static CollectionSensitivity ReadSensitivity(
-        string path,
+        string? beforePath,
+        string? afterPath,
         Dictionary<string, string?> beforeSensitive,
         Dictionary<string, string?> afterSensitive)
     {
-        var beforeMarks = ReadEntryMarks(path, beforeSensitive);
-        var afterMarks = ReadEntryMarks(path, afterSensitive);
-        if (beforeMarks is null || afterMarks is null || IsSensitiveAttribute(path, beforeSensitive, afterSensitive))
+        var beforeMarks = beforePath is null ? [] : ReadEntryMarks(beforePath, beforeSensitive);
+        var afterMarks = afterPath is null ? [] : ReadEntryMarks(afterPath, afterSensitive);
+        if (beforeMarks is null || afterMarks is null || SensitivityHelper.IsSensitiveAttribute(beforePath, afterPath, beforeSensitive, afterSensitive))
         {
             return new CollectionSensitivity(true, true, [], []);
         }

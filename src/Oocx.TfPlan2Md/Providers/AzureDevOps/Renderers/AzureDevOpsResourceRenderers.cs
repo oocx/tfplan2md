@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
@@ -37,6 +38,28 @@ internal class AzureDevOpsDelegatingRenderer(string resourceType) : IResourceRen
         ImportPriorStateNoteRenderer.Render(writer, change);
         ForgetActionNoteRenderer.Render(writer, change);
     }
+
+    /// <summary>
+    /// Determines whether a resource is updated or replaced, the actions on which unchanged items are hidden (U1).
+    /// </summary>
+    /// <param name="change">The resource change.</param>
+    /// <returns><c>true</c> for update and replace.</returns>
+    protected static bool IsUpdateOrReplace(ResourceChangeModel change)
+        => change.Action is TerraformActions.Update or TerraformActions.Replace;
+
+    /// <summary>
+    /// Returns the change rows to show: unchanged rows only with <c>--show-unchanged-values</c> (U1).
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md.
+    /// </summary>
+    /// <typeparam name="T">The row type.</typeparam>
+    /// <param name="rows">All change rows.</param>
+    /// <param name="context">The render context.</param>
+    /// <param name="icon">Reads a row's change icon.</param>
+    /// <returns>The rows to show.</returns>
+    protected static IReadOnlyList<T> VisibleChanges<T>(IReadOnlyList<T> rows, IRenderContext context, Func<T, string?> icon)
+        => context.ShowUnchangedValues
+            ? rows
+            : rows.Where(row => !string.Equals(icon(row), ActionIcons.Unchanged, StringComparison.Ordinal)).ToList();
 }
 
 /// <summary>
@@ -117,8 +140,18 @@ internal sealed class VariableGroupRenderer : AzureDevOpsDelegatingRenderer
         RenderActionNotes(writer, change);
         var isForget = string.Equals(change.Action, "forget", StringComparison.OrdinalIgnoreCase);
 
-        // Render variables using the appropriate table format based on the action.
-        if (viewModel.VariableChanges.Count > 0)
+        // Render variables using the appropriate table format based on the action. On update and replace, the change
+        // table is chosen by action, so hiding unchanged variables never falls through to the create-style table
+        // (docs/features/158-name-matched-object-lists/design.md, section 12).
+        if (IsUpdateOrReplace(change))
+        {
+            var visibleChanges = VisibleChanges(viewModel.VariableChanges, context, vc => vc.ChangeIcon);
+            if (visibleChanges.Count > 0)
+            {
+                RenderVariableChangesTable(writer, visibleChanges);
+            }
+        }
+        else if (viewModel.VariableChanges.Count > 0)
         {
             RenderVariableChangesTable(writer, viewModel.VariableChanges);
         }
@@ -224,7 +257,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         var isForget = string.Equals(change.Action, "forget", StringComparison.OrdinalIgnoreCase);
         RenderHeader(writer, change, context, viewModel);
         RenderActionNotes(writer, change);
-        RenderVariableSection(writer, viewModel, isForget);
+        RenderVariableSection(writer, change, context, viewModel, isForget);
         RenderSupplementarySections(writer, viewModel, isForget);
 
         writer.DetailsClose();
@@ -284,11 +317,21 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// For update/replace operations, shows a change-delta table; for create/delete/forget, shows a flat table.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
+    /// <param name="change">The resource change.</param>
+    /// <param name="context">The render context.</param>
     /// <param name="viewModel">The populated view model.</param>
     /// <param name="isForget">Whether the action is a Terraform <c>forget</c> operation.</param>
-    private static void RenderVariableSection(MarkdownWriter writer, BuildDefinitionViewModel viewModel, bool isForget)
+    private static void RenderVariableSection(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context, BuildDefinitionViewModel viewModel, bool isForget)
     {
-        if (viewModel.VariableChanges.Count > 0)
+        if (IsUpdateOrReplace(change))
+        {
+            var visibleChanges = VisibleChanges(viewModel.VariableChanges, context, vc => vc.ChangeIcon);
+            if (visibleChanges.Count > 0)
+            {
+                RenderVariableChangesTable(writer, visibleChanges);
+            }
+        }
+        else if (viewModel.VariableChanges.Count > 0)
         {
             RenderVariableChangesTable(writer, viewModel.VariableChanges);
         }

@@ -51,7 +51,7 @@ internal sealed partial class DefaultResourceRenderer
         {
             case CollectionState.Masked:
             case CollectionState.Unknown:
-                return Format(attribute.Name, beforeSide ? attribute.Before : attribute.After);
+                return Format(attribute.SourcePath, beforeSide ? attribute.Before : attribute.After);
             case CollectionState.Absent:
                 return "-";
             case CollectionState.Null:
@@ -63,7 +63,7 @@ internal sealed partial class DefaultResourceRenderer
         var elements = beforeSide ? collection.Before : collection.After;
         var quoteAmbiguous = collection.HasMixedKinds;
         var lines = elements
-            .Select(element => FormatCollectionElement(attribute.Name, element, withMarkers, quoteAmbiguous, Format))
+            .Select(element => FormatCollectionElement(attribute.SourcePath, element, withMarkers, quoteAmbiguous, Format))
             .ToList();
         if (withMarkers && !beforeSide && collection.OrderChanged)
         {

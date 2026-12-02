@@ -58,25 +58,9 @@ public class AttributeFilteringStageTests
                     Before = "old-name",
                     After = "new-name"
                 }
-            },
-            ChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(
-                new List<AttributeChangeModel>
-                {
-                    new AttributeChangeModel
-                    {
-                        Name = "scope",
-                        Before = ScopeBefore,
-                        After = ScopeAfter
-                    },
-                    new AttributeChangeModel
-                    {
-                        Name = DisplayNameAttribute,
-                        Before = "old-name",
-                        After = "new-name"
-                    }
-                },
-                "update")
+            }
         };
+        resourceChange.ChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(resourceChange);
 
         var filtered = stage.Build([resourceChange]);
 

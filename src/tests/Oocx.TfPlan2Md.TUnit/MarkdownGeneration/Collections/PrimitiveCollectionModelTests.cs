@@ -41,7 +41,9 @@ public class PrimitiveCollectionModelTests
 
         var rows = Rows(Res(["update"], before, after));
 
-        rows.Select(r => r.Name).Should().Equal("rule[0].port", "rule[0].prefixes");
+        // The rule list is matched by name (feature 158), so its rows are name-keyed and keep their indexed source path.
+        rows.Select(r => r.Name).Should().Equal("rule[\"r\"].port", "rule[\"r\"].prefixes");
+        rows.Select(r => r.SourcePath).Should().Equal("rule[0].port", "rule[0].prefixes");
         rows[1].Collection!.After.Count(e => e.Status == CollectionElementStatus.Added).Should().Be(1);
     }
 

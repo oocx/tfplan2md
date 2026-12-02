@@ -215,36 +215,16 @@ internal static class ResourceSummaryHtmlBuilder
 
     /// <summary>
     /// Builds a concise changed-attributes summary for update operations (e.g., "2 🔧 attr1, attr2, +N more").
+    /// Elements of name-matched lists are named once each, for example <c>➕ http_listener &lt;code&gt;x&lt;/code&gt;</c>
+    /// (docs/features/158-name-matched-object-lists/design.md, section 8).
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
-    /// <param name="attributeChanges">The list of attribute changes.</param>
-    /// <param name="action">The resource action (create, update, delete, etc.).</param>
+    /// <param name="model">The resource change.</param>
     /// <returns>Summary string for changed attributes, or empty if not an update.</returns>
-    public static string BuildChangedAttributesSummary(IReadOnlyList<AttributeChangeModel> attributeChanges, string action)
+    public static string BuildChangedAttributesSummary(ResourceChangeModel model)
     {
-        if (!string.Equals(action, "update", StringComparison.OrdinalIgnoreCase))
-        {
-            return string.Empty;
-        }
-
-        if (attributeChanges.Count == 0)
-        {
-            return string.Empty;
-        }
-
-        var names = attributeChanges.Select(a => a.Name).ToList();
-        var displayedNames = names.Take(3).ToList();
-        var remaining = names.Count - displayedNames.Count;
-
-        var nameList = string.Join(", ", displayedNames);
-        if (remaining > 0)
-        {
-            nameList += $", +{remaining} more";
-        }
-
-        return $"{names.Count}{NonBreakingSpace}🔧{NonBreakingSpace}{nameList}";
+        return NamedElementSummaryNames.BuildChangedAttributesSummary(model);
     }
-
 
     /// <summary>
     /// Builds inline tag badges for create/delete/forget operations, keeping templates free from tag formatting logic.

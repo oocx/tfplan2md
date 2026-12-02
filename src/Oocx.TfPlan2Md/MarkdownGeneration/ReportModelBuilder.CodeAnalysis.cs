@@ -524,7 +524,7 @@ internal partial class ReportModelBuilder
         model.Summary = _summaryBuilder.BuildSummary(model);
         if (string.IsNullOrWhiteSpace(model.ChangedAttributesSummary))
         {
-            model.ChangedAttributesSummary = BuildChangedAttributesSummary(model.AttributeChanges, model.Action);
+            model.ChangedAttributesSummary = BuildChangedAttributesSummary(model);
         }
 
         model.TagsBadges = BuildTagsBadges(model.AfterJson, model.BeforeJson, model.Action);

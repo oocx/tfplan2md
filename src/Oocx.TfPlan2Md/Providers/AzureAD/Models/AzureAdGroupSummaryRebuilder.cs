@@ -53,7 +53,8 @@ internal static class AzureAdGroupSummaryRebuilder
             }
 
             // Extract member IDs from all child rows and count by type
-            var memberIds = ExtractMemberIds(membersGroup.Rows);
+            // Hidden unchanged members still belong to the group, so they are counted (feature 158, U1).
+            var memberIds = ExtractMemberIds([.. membersGroup.Rows, .. membersGroup.HiddenUnchangedRows]);
             var (userCount, groupCount, spCount, unknownCount) = CountMembersByType(memberIds, principalMapper);
 
             // Rebuild the icon count portion of the summary

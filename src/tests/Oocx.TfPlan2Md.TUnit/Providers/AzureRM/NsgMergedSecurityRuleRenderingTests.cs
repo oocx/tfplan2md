@@ -155,7 +155,7 @@ public class NsgMergedSecurityRuleRenderingTests
     [Test]
     public void Render_MixedInlineAndSeparateRules_ShowsAllRows()
     {
-        var markdown = Render(BuildMixedInlineAndSeparateRulePlan());
+        var markdown = Render(BuildMixedInlineAndSeparateRulePlan(), showUnchangedValues: true);
         var normalized = Normalize(markdown);
 
         normalized.Should().Contain("AllowHttpsInbound");
@@ -166,25 +166,43 @@ public class NsgMergedSecurityRuleRenderingTests
     }
 
     /// <summary>
+    /// Verifies unchanged inline rules are hidden by default while the mixed-sources warning stays (U1).
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 10).
+    /// </summary>
+    [Test]
+    public void BuildInlineRows_HiddenUnchangedInlineRows_MixedSourcesWarningKept()
+    {
+        var normalized = Normalize(Render(BuildMixedInlineAndSeparateRulePlan()));
+
+        normalized.Should().NotContain("AllowHttpsInbound");
+        normalized.Should().Contain("AllowDnsOutbound");
+        normalized.Should().Contain("MyRuleName");
+        normalized.Should().Contain("This resource has children managed both inline and as separate resources");
+    }
+
+    /// <summary>
     /// Renders markdown for the provided Terraform plan.
     /// </summary>
     /// <param name="plan">The plan to render.</param>
+    /// <param name="showUnchangedValues">Whether unchanged values are shown.</param>
     /// <returns>The rendered markdown output.</returns>
-    private static string Render(TerraformPlan plan)
+    private static string Render(TerraformPlan plan, bool showUnchangedValues = false)
     {
         var renderer = new MarkdownRenderer(providerRegistry: CreateProviderRegistry());
-        return renderer.Render(BuildModel(plan));
+        return renderer.Render(BuildModel(plan, showUnchangedValues));
     }
 
     /// <summary>
     /// Builds the report model for the provided Terraform plan.
     /// </summary>
     /// <param name="plan">The plan to convert.</param>
+    /// <param name="showUnchangedValues">Whether unchanged values are shown.</param>
     /// <returns>The built report model.</returns>
-    private static ReportModel BuildModel(TerraformPlan plan)
+    private static ReportModel BuildModel(TerraformPlan plan, bool showUnchangedValues = false)
     {
         var providerRegistry = CreateProviderRegistry();
         var builder = new ReportModelBuilder(
+            options: new ReportModelBuilderOptions(ShowUnchangedValues: showUnchangedValues),
             services: new ReportModelBuilderServices(ProviderRegistry: providerRegistry));
         return builder.Build(plan);
     }

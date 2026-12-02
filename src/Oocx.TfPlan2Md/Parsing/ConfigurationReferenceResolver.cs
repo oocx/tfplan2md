@@ -11,7 +11,7 @@ namespace Oocx.TfPlan2Md.Parsing;
 /// <remarks>
 /// Related feature: docs/features/068-parent-child-resource-grouping/architecture.md.
 /// </remarks>
-internal sealed class ConfigurationReferenceResolver
+internal sealed partial class ConfigurationReferenceResolver
 {
     /// <summary>
     /// Builds a reference index keyed by resource address and attribute name.

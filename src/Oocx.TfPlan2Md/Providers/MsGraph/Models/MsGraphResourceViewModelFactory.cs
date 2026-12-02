@@ -48,7 +48,9 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
         var after = JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.After);
         var beforeSensitive = JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.BeforeSensitive);
         var afterSensitive = JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.AfterSensitive);
-        var currentAttributes = context.AttributeChanges.ToDictionary(attribute => attribute.Name, StringComparer.OrdinalIgnoreCase);
+        var currentAttributes = context.AttributeChanges
+            .DistinctBy(attribute => attribute.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(attribute => attribute.Name, StringComparer.OrdinalIgnoreCase);
         var secondaryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var secondaryAttributes = new List<AttributeChangeModel>();
 

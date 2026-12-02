@@ -41,7 +41,9 @@ internal sealed partial class ResourceChangeStage
         Dictionary<string, string?> afterSensitive)
     {
         var path = collection.Path;
-        var sensitivity = ReadSensitivity(path, beforeSensitive, afterSensitive);
+        var afterPath = collection.AfterPath;
+        var sourcePath = afterPath ?? collection.BeforePath ?? path;
+        var sensitivity = ReadSensitivity(collection.BeforePath, afterPath, beforeSensitive, afterSensitive);
         var wholeSensitive = sensitivity.Whole;
         var isSensitive = sensitivity.Any;
         var wholeMasked = wholeSensitive && !_showSensitive;
@@ -49,9 +51,7 @@ internal sealed partial class ResourceChangeStage
 
         var beforeState = CollectionValues.StateOf(collection.Before);
         var afterState = CollectionValues.StateOf(collection.After);
-        var unknownNode = AfterUnknownHelper.TryGetNode(change.AfterUnknown, path);
-        var wholeUnknown = AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, path)
-            && afterState is CollectionState.Absent or CollectionState.Null;
+        var (unknownNode, wholeUnknown) = ReadUnknown(change, afterPath, afterState);
         var unknownFlags = wholeUnknown || wholeMasked ? [] : ReadUnknownFlags(unknownNode);
         string? beforeDisplay;
         string? afterDisplay;
@@ -85,7 +85,7 @@ internal sealed partial class ResourceChangeStage
 
         // Only whole-collection sensitivity takes part: with per-entry masking a wholly unknown after side must not
         // turn the visible entries of the before side into one masked value.
-        ApplyComputedKnownAfterApplyOverride(change, configurationReferences, path, wholeSensitive, ref beforeDisplay, ref afterDisplay, ref valuesEqual);
+        ApplyComputedKnownAfterApplyOverride(change, configurationReferences, path, afterPath, wholeSensitive, ref beforeDisplay, ref afterDisplay, ref valuesEqual);
         afterDisplay ??= "-";
 
         if (!_showUnchangedValues && valuesEqual)
@@ -99,8 +99,9 @@ internal sealed partial class ResourceChangeStage
             Before = beforeDisplay,
             After = afterDisplay,
             IsSensitive = isSensitive,
-            IsLarge = !wholeMasked && HasLargeElement(model, providerName, resourceType, path),
-            Collection = model
+            IsLarge = !wholeMasked && HasLargeElement(model, providerName, resourceType, sourcePath),
+            Collection = model,
+            IsUnchanged = valuesEqual
         };
     }
 
@@ -264,6 +265,22 @@ internal sealed partial class ResourceChangeStage
             { ValueKind: JsonValueKind.Array } array when array.GetArrayLength() == 0 => string.Empty,
             _ => CollectionValues.Compact(side.Value),
         };
+
+    /// <summary>
+    /// Reads the <c>after_unknown</c> node of a collection with its after-side indexed path, and whether the collection
+    /// is unknown as a whole. A collection that does not exist after (<c>null</c> path) is never unknown.
+    /// </summary>
+    private static (JsonElement? Node, bool WholeUnknown) ReadUnknown(Change change, string? afterPath, CollectionState afterState)
+    {
+        if (afterPath is null)
+        {
+            return (null, false);
+        }
+
+        var wholeUnknown = AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, afterPath)
+            && afterState is CollectionState.Absent or CollectionState.Null;
+        return (AfterUnknownHelper.TryGetNode(change.AfterUnknown, afterPath), wholeUnknown);
+    }
 
     /// <summary>
     /// Reads per-element unknown flags from an <c>after_unknown</c> node; malformed shapes yield no flags.

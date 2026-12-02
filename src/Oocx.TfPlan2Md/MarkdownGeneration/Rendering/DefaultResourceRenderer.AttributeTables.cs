@@ -21,6 +21,8 @@ internal sealed partial class DefaultResourceRenderer
     /// <param name="valueFormatterRegistry">Optional value formatter registry for attribute value enrichment.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry for resource-type-aware icon resolution.</param>
     /// <param name="useResourceTypeForAttributeIcons">When <c>true</c>, passes the resource type for icon lookup.</param>
+    /// <param name="showUnchangedValues">Whether unchanged named elements are shown (feature 158).</param>
+    /// <param name="excludePath">Optional predicate for rows and elements shown elsewhere.</param>
     private static void RenderAttributeTable(
         MarkdownWriter writer,
         ResourceChangeModel change,
@@ -28,20 +30,25 @@ internal sealed partial class DefaultResourceRenderer
         bool useKnownAfterApplyFormatting,
         ValueFormatterRegistry? valueFormatterRegistry,
         IconProviderRegistry? iconProviderRegistry,
-        bool useResourceTypeForAttributeIcons = false)
+        bool useResourceTypeForAttributeIcons = false,
+        bool showUnchangedValues = false,
+        Func<string, bool>? excludePath = null)
     {
-        if (smallAttributes.Length == 0)
+        // Resources with name-matched lists render element groups (docs/features/158-name-matched-object-lists/design.md,
+        // section 6); all other resources keep the flat table unchanged.
+        var tree = BuildTableTree(change, showUnchangedValues, excludePath);
+        if (tree is null ? smallAttributes.Length == 0 : !HasNamedTableContent(tree.Items, smallAttributes))
         {
             return;
         }
 
         if (change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget)
         {
-            RenderSingleValueTable(writer, change, smallAttributes, useKnownAfterApplyFormatting, valueFormatterRegistry, iconProviderRegistry, useResourceTypeForAttributeIcons);
+            RenderSingleValueTable(writer, change, smallAttributes, useKnownAfterApplyFormatting, valueFormatterRegistry, iconProviderRegistry, useResourceTypeForAttributeIcons, tree: tree);
         }
         else
         {
-            RenderBeforeAfterTable(writer, change, smallAttributes, useKnownAfterApplyFormatting, valueFormatterRegistry, iconProviderRegistry, useResourceTypeForAttributeIcons);
+            RenderBeforeAfterTable(writer, change, smallAttributes, useKnownAfterApplyFormatting, valueFormatterRegistry, iconProviderRegistry, useResourceTypeForAttributeIcons, tree);
         }
 
         writer.BlankLine();
@@ -109,6 +116,7 @@ internal sealed partial class DefaultResourceRenderer
     /// <param name="useResourceTypeForAttributeIcons">When <c>true</c>, passes the resource type for icon lookup.</param>
     /// <param name="firstColumnHeader">Label for the attribute-name column.</param>
     /// <param name="preferAfterValue">When <c>true</c>, displays the desired value regardless of the resource action.</param>
+    /// <param name="tree">The named element tree when rows are grouped by named element; otherwise <c>null</c>.</param>
     private static void RenderSingleValueTable(
         MarkdownWriter writer,
         ResourceChangeModel change,
@@ -118,12 +126,32 @@ internal sealed partial class DefaultResourceRenderer
         IconProviderRegistry? iconProviderRegistry,
         bool useResourceTypeForAttributeIcons = false,
         string firstColumnHeader = "Attribute",
-        bool preferAfterValue = false)
+        bool preferAfterValue = false,
+        NamedElementTree? tree = null)
     {
         // Use fixed-width separators to preserve baseline output for all cases.
         _ = useKnownAfterApplyFormatting;
         writer.Raw($"| {firstColumnHeader} | Value |\n");
         writer.Raw("| ----------- | ------- |\n");
+
+        var useAfter = preferAfterValue || change.Action == "create";
+        var resourceType = useResourceTypeForAttributeIcons ? change.Type : null;
+        string[] Cells(AttributeChangeModel attribute, string nameCell)
+        {
+            var raw = useAfter ? attribute.After : attribute.Before;
+            var value = attribute.Collection is not null
+                ? FormatCollectionCell(attribute, !useAfter, false, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
+                : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
+                    attribute.SourcePath, raw, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+            var indicator = GetAttributeFindingIndicator(attribute.SourcePath, change.CodeAnalysisFindings);
+            return [nameCell + indicator, value];
+        }
+
+        if (tree is not null)
+        {
+            WriteNamedRows(writer, change, tree.Items, smallAttributes, 0, withMarkers: false, Cells);
+            return;
+        }
 
         foreach (var attribute in smallAttributes)
         {
@@ -132,19 +160,7 @@ internal sealed partial class DefaultResourceRenderer
                 continue;
             }
 
-            var useAfter = preferAfterValue || change.Action == "create";
-            var raw = useAfter ? attribute.After : attribute.Before;
-            var resourceType = useResourceTypeForAttributeIcons ? change.Type : null;
-            var value = attribute.Collection is not null
-                ? FormatCollectionCell(attribute, !useAfter, false, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
-                : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                    attribute.Name, raw, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
-            var indicator = GetAttributeFindingIndicator(attribute.Name, change.CodeAnalysisFindings);
-
-            writer.TableRow([
-                EscapeAttributeName(attribute.Name) + indicator,
-                value
-            ]);
+            writer.TableRow(Cells(attribute, MarkdownHelpers.EscapeAttributePath(attribute.Name)));
         }
     }
 
@@ -158,31 +174,64 @@ internal sealed partial class DefaultResourceRenderer
     /// <param name="valueFormatterRegistry">Optional value formatter registry for attribute value enrichment.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry for resource-type-aware icon resolution.</param>
     /// <param name="useResourceTypeForAttributeIcons">When <c>true</c>, passes the resource type for icon lookup.</param>
-    private static void RenderBeforeAfterTable(MarkdownWriter writer, ResourceChangeModel change, AttributeChangeModel[] smallAttributes, bool useKnownAfterApplyFormatting, ValueFormatterRegistry? valueFormatterRegistry, IconProviderRegistry? iconProviderRegistry, bool useResourceTypeForAttributeIcons = false)
+    /// <param name="tree">The named element tree when rows are grouped by named element; otherwise <c>null</c>.</param>
+    private static void RenderBeforeAfterTable(MarkdownWriter writer, ResourceChangeModel change, AttributeChangeModel[] smallAttributes, bool useKnownAfterApplyFormatting, ValueFormatterRegistry? valueFormatterRegistry, IconProviderRegistry? iconProviderRegistry, bool useResourceTypeForAttributeIcons = false, NamedElementTree? tree = null)
     {
         // Use fixed-width separators to preserve baseline output for all cases.
         _ = useKnownAfterApplyFormatting;
         writer.Raw("| Attribute | Before | After |\n");
         writer.Raw("| ----------- | -------- | ------- |\n");
 
-        foreach (var attribute in smallAttributes)
+        var resourceType = useResourceTypeForAttributeIcons ? change.Type : null;
+        string[] Cells(AttributeChangeModel attribute, string nameCell)
         {
-            var resourceType = useResourceTypeForAttributeIcons ? change.Type : null;
             var beforeValue = attribute.Collection is not null
                 ? FormatCollectionCell(attribute, true, true, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
                 : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                    attribute.Name, attribute.Before, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+                    attribute.SourcePath, attribute.Before, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
             var afterValue = attribute.Collection is not null
                 ? FormatCollectionCell(attribute, false, true, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
                 : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                    attribute.Name, attribute.After, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
-            var indicator = GetAttributeFindingIndicator(attribute.Name, change.CodeAnalysisFindings);
+                    attribute.SourcePath, attribute.After, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+            var indicator = GetAttributeFindingIndicator(attribute.SourcePath, change.CodeAnalysisFindings);
 
-            writer.TableRow([
-                EscapeAttributeName(attribute.Name) + indicator,
+            return [
+                nameCell + indicator,
                 string.IsNullOrEmpty(beforeValue) ? "-" : beforeValue,
                 string.IsNullOrEmpty(afterValue) ? "-" : afterValue
-            ]);
+            ];
         }
+
+        if (tree is not null)
+        {
+            WriteNamedRows(writer, change, tree.Items, smallAttributes, 0, withMarkers: true, Cells);
+            return;
+        }
+
+        foreach (var attribute in smallAttributes)
+        {
+            writer.TableRow(Cells(attribute, MarkdownHelpers.EscapeAttributePath(attribute.Name)));
+        }
+    }
+
+    /// <summary>
+    /// Builds the named element tree of the attribute table, or <c>null</c> when no shown element remains.
+    /// </summary>
+    private static NamedElementTree? BuildTableTree(ResourceChangeModel change, bool showUnchangedValues, Func<string, bool>? excludePath)
+    {
+        if (change.NamedElements.Count == 0)
+        {
+            return null;
+        }
+
+        if (excludePath is null)
+        {
+            return NamedElementTree.Build(change, showUnchangedValues);
+        }
+
+        var elements = change.NamedElements.Where(element => !excludePath(element.Path)).ToList();
+        return elements.Count == 0
+            ? null
+            : NamedElementTree.Build(change.AttributeChanges.Where(row => !excludePath(row.Name)), elements, showUnchangedValues);
     }
 }

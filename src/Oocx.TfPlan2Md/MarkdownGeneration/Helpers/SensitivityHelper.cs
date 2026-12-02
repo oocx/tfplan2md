@@ -56,6 +56,36 @@ internal static class SensitivityHelper
     }
 
     /// <summary>
+    /// Checks each side's sensitivity map with that side's own indexed path. Used for rows of name-matched lists, whose
+    /// elements may sit at different indices on each side. A <c>null</c> path means the value does not exist on that
+    /// side, so that side's map is not consulted (apart from root sensitivity).
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 4).
+    /// </summary>
+    /// <param name="beforeKey">The indexed before-side path, or <c>null</c>.</param>
+    /// <param name="afterKey">The indexed after-side path, or <c>null</c>.</param>
+    /// <param name="beforeSensitive">Dictionary of sensitive attributes from before state.</param>
+    /// <param name="afterSensitive">Dictionary of sensitive attributes from after state.</param>
+    /// <returns>True if either side marks its path, a parent path, or the whole resource as sensitive.</returns>
+    internal static bool IsSensitiveAttribute(
+        string? beforeKey,
+        string? afterKey,
+        Dictionary<string, string?> beforeSensitive,
+        Dictionary<string, string?> afterSensitive)
+    {
+        if ((beforeSensitive.TryGetValue("", out var rootBefore) && rootBefore == "true")
+            || (afterSensitive.TryGetValue("", out var rootAfter) && rootAfter == "true"))
+        {
+            return true;
+        }
+
+        return (beforeKey is not null && IsMarked(beforeKey, beforeSensitive))
+            || (afterKey is not null && IsMarked(afterKey, afterSensitive));
+    }
+
+    private static bool IsMarked(string key, Dictionary<string, string?> sensitivity)
+        => GetHierarchicalPaths(key).Any(path => sensitivity.TryGetValue(path, out var value) && value == "true");
+
+    /// <summary>
     /// Generates all hierarchical paths for a given attribute key to support parent-level sensitivity checking.
     /// </summary>
     /// <param name="key">The attribute path (e.g., "variable[0].secret_value").</param>

@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.50.0"></a>
+## [1.50.0](https://github.com/oocx/tfplan2md/compare/v1.49.1...v1.50.0) (2026-12-02)
+
+### ✨ Features
+
+* match nested object lists by name and add firewall policy RCG template ([506e300](https://github.com/oocx/tfplan2md/commit/506e30037a56db39a23d150ce499bc3633b8ca85))
+
+### 🐛 Bug Fixes
+
+* handle unknown or reordered RCG lists and multiline item diffs ([f41d487](https://github.com/oocx/tfplan2md/commit/f41d487c4ccdd660cb09934a7677a9d27fbdad4a))
+* mask per-element sensitivity and strip placeholder kind icons in RCG ([9b0c67a](https://github.com/oocx/tfplan2md/commit/9b0c67af1bc564083a8b990c99f0db0a840a282e))
+
+### 📚 Documentation
+
+* add code review for 158-name-matched-object-lists ([caa69b2](https://github.com/oocx/tfplan2md/commit/caa69b2d6ce1492bbc32831115d42433584b57ec))
+* add design for 158-name-matched-object-lists ([3ca08b7](https://github.com/oocx/tfplan2md/commit/3ca08b7b307f4a7720ae25ddace1489c15d7e1e7))
+* add post-release retrospective for issue 155 [skip ci] ([8453b2d](https://github.com/oocx/tfplan2md/commit/8453b2df2517299bd98b715c392be84404114810))
+* add release notes and screenshots for 158-name-matched-object-lists ([f256c5c](https://github.com/oocx/tfplan2md/commit/f256c5c35441ac68daed0b91243b91e0f470d816))
+* add release notes for 156-simplify-workflow-and-tooling ([fc23947](https://github.com/oocx/tfplan2md/commit/fc239472c997f146368f03e2674d3dce6ae1b207))
+* add release notes for 157-role-effort-configuration ([e132165](https://github.com/oocx/tfplan2md/commit/e13216575bf6b5552ef4da989df950c19ffa06cd))
+* add round 2 code review for 158-name-matched-object-lists ([0adf49e](https://github.com/oocx/tfplan2md/commit/0adf49eb37d437a57a1e37c25adadcfe16ab0cee))
+* add round 3 code review for 158-name-matched-object-lists ([2a863b3](https://github.com/oocx/tfplan2md/commit/2a863b38744654f3882b0540bc27d406344c1d34))
+* add specification for 158-name-matched-object-lists ([7beadc7](https://github.com/oocx/tfplan2md/commit/7beadc7efe86acc0b2d2ca23956134c56fb3972b))
+* add UAT report and open UAT gate for 158-name-matched-object-lists ([e0864f0](https://github.com/oocx/tfplan2md/commit/e0864f06096fa7feed5a1812f2321f8e070cf250))
+* document name-matched lists and add UAT artifacts for 158 ([95439d5](https://github.com/oocx/tfplan2md/commit/95439d528bfab342c89db9823faf00836be3d5b6))
+* log release manager work protocol for 156-simplify-workflow-and-tooling ([92b4048](https://github.com/oocx/tfplan2md/commit/92b40486cda6e5c79aa850fc32323dfe08cf787e))
+* log release manager work protocol for 157-role-effort-configuration ([aefb52e](https://github.com/oocx/tfplan2md/commit/aefb52e143ab76697d28074077478a06e3f274c9))
+* record Release Manager work protocol for 158-name-matched-object-lists ([b27a1ab](https://github.com/oocx/tfplan2md/commit/b27a1abf0a54ef9e6b4bd0a8faacf197cc587201))
+* regenerate artifacts and log developer rework for 158 ([18dc79e](https://github.com/oocx/tfplan2md/commit/18dc79e4088b431ab962edd6bd1e4f7686413652))
+* regenerate artifacts and log developer round 3 rework for 158 ([1064bb0](https://github.com/oocx/tfplan2md/commit/1064bb0bd437502ad051c1129bb2ab1a391e17f7))
+
 <a name="1.49.1"></a>
 ## [1.49.1](https://github.com/oocx/tfplan2md/compare/v1.49.0...v1.49.1) (2026-12-01)
 

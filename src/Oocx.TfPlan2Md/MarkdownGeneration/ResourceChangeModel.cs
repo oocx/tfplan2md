@@ -248,4 +248,18 @@ public class ResourceChangeModel
     /// Related feature: docs/features/660-inline-relevant-attributes/specification.md.
     /// </summary>
     internal IReadOnlyList<Models.DependsOnAnnotation> DependsOnAnnotations { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the elements of name-matched lists, the skeleton that groups attribute rows by element.
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 3).
+    /// </summary>
+    internal IReadOnlyList<Models.NamedElementModel> NamedElements { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the configuration references of nested blocks with constant names, keyed by name-keyed attribute
+    /// path (for example <c>network_rule_collection["c"].rule["r"].destination_ip_groups</c>).
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 11).
+    /// </summary>
+    internal IReadOnlyDictionary<string, IReadOnlyList<string>> NestedConfigurationReferences { get; set; } =
+        new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 }

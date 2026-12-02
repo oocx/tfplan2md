@@ -27,13 +27,14 @@ public class MarkdownRendererNsgTemplateTests
             providerRegistry: providerRegistry);
     }
 
-    private static ReportModelBuilder CreateBuilder()
+    private static ReportModelBuilder CreateBuilder(bool showUnchangedValues = false)
     {
         var providerRegistry = new ProviderRegistry();
         providerRegistry.RegisterProvider(new AzureRMModule(
             largeValueFormat: LargeValueFormat.InlineDiff,
             principalMapper: new NullPrincipalMapper()));
         return new ReportModelBuilder(
+            options: new ReportModelBuilderOptions(ShowUnchangedValues: showUnchangedValues),
             services: new ReportModelBuilderServices(ProviderRegistry: providerRegistry));
     }
 
@@ -45,11 +46,11 @@ public class MarkdownRendererNsgTemplateTests
         return Regex.Replace(withoutBackticks, "\\s+", " ", RegexOptions.Singleline, TimeSpan.FromSeconds(2)).Trim();
     }
 
-    private string RenderNsgPlan()
+    private string RenderNsgPlan(bool showUnchangedValues = false)
     {
         var json = File.ReadAllText("TestData/nsg-rule-changes.json");
         var plan = _parser.Parse(json);
-        var model = CreateBuilder().Build(plan);
+        var model = CreateBuilder(showUnchangedValues).Build(plan);
 
         return _renderer.Render(model);
     }
@@ -81,7 +82,7 @@ public class MarkdownRendererNsgTemplateTests
     [Test]
     public void Render_NsgUpdate_ShowsSemanticDiff()
     {
-        var result = RenderNsgPlan();
+        var result = RenderNsgPlan(showUnchangedValues: true);
         var normalized = Normalize(result);
 
         // Parent-child framework format: Change, Name, Priority, Direction, Access, Protocol, Source Addresses, Source Ports, Destination Addresses, Destination Ports, Description
@@ -95,7 +96,7 @@ public class MarkdownRendererNsgTemplateTests
     [Test]
     public void Render_NsgUpdate_SortsRulesByPriority()
     {
-        var result = RenderNsgPlan();
+        var result = RenderNsgPlan(showUnchangedValues: true);
         var normalized = Normalize(result);
 
         // Parent-child framework groups rules by action type, then sorts by priority within each group
@@ -136,7 +137,7 @@ public class MarkdownRendererNsgTemplateTests
     [Test]
     public void Render_NsgUpdate_HandlesSingularAndPluralFields()
     {
-        var result = RenderNsgPlan();
+        var result = RenderNsgPlan(showUnchangedValues: true);
         var normalized = Normalize(result);
 
         // Plural addresses take precedence when present
@@ -148,5 +149,20 @@ public class MarkdownRendererNsgTemplateTests
 
         // Wildcards remain visible
         normalized.Should().Contain($"| {ActionIcons.Add} | 🆔 allow-https | 100 | ⬇️ Inbound | ✅ Allow | 🔗 TCP | ✳️ | ✳️ | ✳️ | 🔌 443 | Allow HTTPS traffic |");
+    }
+
+    /// <summary>
+    /// Verifies unchanged inline security rules are hidden on update by default (U1).
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md.
+    /// </summary>
+    [Test]
+    public void Render_NsgUpdate_UnchangedRulesHiddenByDefault()
+    {
+        var normalized = Normalize(RenderNsgPlan());
+
+        normalized.Should().Contain($"| {ActionIcons.Add} | 🆔 allow-https | 100");
+        normalized.Should().NotContain("allow-dns");
+        normalized.Should().NotContain("allow-monitoring");
+        normalized.Should().NotContain($"| {ActionIcons.Unchanged} |");
     }
 }

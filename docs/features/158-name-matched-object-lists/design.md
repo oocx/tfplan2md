@@ -476,95 +476,95 @@ Bitbucket is covered by snapshot tests, not by UAT.
 Each task leaves the build green and its tests passing. "Tests" names test classes or the
 matrix rows above.
 
-- [ ] **Task 1: Terraform key form helper** (P1, deps: none)
+- [x] **Task 1: Terraform key form helper** (P1, deps: none)
   `Parsing/TerraformKeyPath.cs` with `FormatKey`. Tests: `TerraformKeyPathTests`
   (`FormatKey_*`). Covers G9, G19.
 
-- [ ] **Task 2: Path escaping helper** (P1, deps: 1)
+- [x] **Task 2: Path escaping helper** (P1, deps: 1)
   Move `EscapeAttributeName` to `MarkdownHelpers.EscapeAttributePath` with key-segment
   escaping (§7). Replace both call sites. Tests: `EscapeAttributePath_*`. Existing snapshots
   must stay byte-identical. Covers G9, G19.
 
-- [ ] **Task 3: `NamedListAlignment`** (P1, deps: 1)
+- [x] **Task 3: `NamedListAlignment`** (P1, deps: 1)
   Qualification, pairing, keyed flattening with source paths, elements, order changes,
   `TryGetPairs`, `ElementOf` (§2). Tests: all `Build_*` alignment rows in the generic matrix.
   Covers G1, G2, G3, G7.
 
-- [ ] **Task 4: Model additions** (P1, deps: 3)
+- [x] **Task 4: Model additions** (P1, deps: 3)
   `AttributeChangeModel` properties, `NamedElementModel`, `ResourceChangeModel.NamedElements`
   (§3). `SourcePath` defaults to `Name` at every other construction site (factories that build
   rows, `MsGraph` secondary rows, code analysis). Tests: compile plus existing suite green.
 
-- [ ] **Task 5: Stage integration** (P1, deps: 3, 4)
+- [x] **Task 5: Stage integration** (P1, deps: 3, 4)
   `ResourceChangeStage.NamedLists.cs`, per-side sensitivity overload, `PrimitiveCollectionDiffer`
   alignment walk, `after_unknown` and registry lookups through source paths, order rows,
   `IsUnchanged` (§4). Tests: `Build_*` stage rows (sensitivity, known after apply, compact
   collection, large value, show-unchanged, order row), `IsSensitiveAttribute_PerSidePaths_*`.
   Covers G2, G5, G7, G8, G14.
 
-- [ ] **Task 6: Registry lookups use `SourcePath`** (P1, deps: 5)
+- [x] **Task 6: Registry lookups use `SourcePath`** (P1, deps: 5)
   Attribute change filters, finding indicators, `FormatCollectionCell` element formatting.
   Tests: `Render_ElementAttributeFormatting_MatchesIndexedRowFormatting`,
   `Build_CaseOnlyAzureIdChangeInElement_*`. Covers G8.
 
-- [ ] **Task 7: `NamedElementTree`** (P1, deps: 4)
+- [x] **Task 7: `NamedElementTree`** (P1, deps: 4)
   Status, visibility, sibling order, `ChangedEntries` (§5). Tests:
   `NamedElementTreeTests` (status, visibility, parent with nested-only changes, order).
   Covers G5, G10.
 
-- [ ] **Task 8: Grouped generic table** (P1, deps: 2, 6, 7)
+- [x] **Task 8: Grouped generic table** (P1, deps: 2, 6, 7)
   `DefaultResourceRenderer.NamedElements.cs` (§6). Tests: all `Render_*` rows of the generic
   matrix, `Render_ResourceWithoutNamedLists_OutputIdenticalToIndexedRendering`. Covers G4,
   G5, G6, G8, G15, G19.
 
-- [ ] **Task 9: Summaries** (P1, deps: 7)
+- [x] **Task 9: Summaries** (P1, deps: 7)
   New `BuildChangedAttributesSummary` signature and its five callers. Update and replace text
   summaries (§8). Tests: summary rows of the generic matrix. Covers G10.
 
-- [ ] **Task 10: Parent-child pruning and drift verification** (P1, deps: 5, 7)
+- [x] **Task 10: Parent-child pruning and drift verification** (P1, deps: 5, 7)
   Prune `NamedElements` in `RemoveInlineAttributeChanges` (§10, first bullet). Drift needs no
   code: add the drift tests (§9). Tests: `RemoveInlineAttributeChanges_*`,
   `BuildResourceDrift_*`, `GroupDrift_*`. Covers G11, G12.
 
-- [ ] **Task 11: Bitbucket indentation** (P2, deps: 8)
+- [x] **Task 11: Bitbucket indentation** (P2, deps: 8)
   `&emsp;` conversion (§13). Tests: `Process_EmSpaceEntity_*`.
 
-- [ ] **Task 12: Generic snapshots and existing snapshot review** (P1, deps: 8–11)
+- [x] **Task 12: Generic snapshots and existing snapshot review** (P1, deps: 8–11)
   `TestData/name-matched-lists-plan.json`, snapshots `name-matched-lists.md` and
   `name-matched-lists-show-unchanged.md`, markdownlint coverage. Regenerate the existing
   snapshots with `scripts/update-test-snapshots.sh`. Review every diff: only resources with
   qualifying lists may change, and only as G4–G10 describe. Commit with `SNAPSHOT_UPDATE_OK`
   and a per-file reason.
 
-- [ ] **Task 13: Hide unchanged items in existing tables** (P1, deps: none; may run before
+- [x] **Task 13: Hide unchanged items in existing tables** (P1, deps: none; may run before
   Task 3)
   Renderer filtering and empty-table omission for classic firewall, NSG and Azure DevOps
   tables. Inline child filtering, `HasMixedSources` and the group skip (§10, second bullet;
   §12). Tests: existing-tables matrix. Snapshot updates as in Task 12. Covers U1, U2.
 
-- [ ] **Task 14: Nested configuration reference index** (P2, deps: 1)
+- [x] **Task 14: Nested configuration reference index** (P2, deps: 1)
   `ConfigurationReferenceResolver.BuildNestedBlockReferenceIndex`, wired into
   `ResourceChangeStage` as `NestedConfigurationReferences` (§11 F10). Tests:
   `BuildNestedBlockReferenceIndex_*`. Covers F10.
 
-- [ ] **Task 15: `FormatItemListDiff`** (P2, deps: none)
+- [x] **Task 15: `FormatItemListDiff`** (P2, deps: none)
   Core helper for per-item `-`/`+` lines in both diff formats (§11 Cells). Tests:
   `FormatItemListDiff_*`. Covers F9, F15.
 
-- [ ] **Task 16: `DefaultResourceRenderer` extension points** (P2, deps: 8)
+- [x] **Task 16: `DefaultResourceRenderer` extension points** (P2, deps: 8)
   `excludeAttribute` predicate and no-changes message on unfiltered rows (§11 Flow 2).
   Tests: `Render_GroupPriorityChange_*`, `Render_OnlyCollectionChanges_*`. Covers F2.
 
-- [ ] **Task 17: Template cells** (P2, deps: 14, 15)
+- [x] **Task 17: Template cells** (P2, deps: 14, 15)
   `FirewallPolicyRuleCells.cs` and `FirewallPolicyKnownAfterApplyLabels.cs`: columns, kinds,
   IP group labels, masking, unknown labels, other-attribute lines. Tests: `Build*Cell*`,
   `BuildIpGroupItem_*`, `ResolveLabels_*`. Covers F6–F10.
 
-- [ ] **Task 18: Template view model and renderer** (P2, deps: 7, 16, 17)
+- [x] **Task 18: Template view model and renderer** (P2, deps: 7, 16, 17)
   Factory, view model, renderer, registration, fallback, ordering, headings, "No rule
   changes." (§11). Tests: template `Render_*` rows, summary row. Covers F1–F5, F11–F14.
 
-- [ ] **Task 19: Template snapshots** (P2, deps: 11, 18)
+- [x] **Task 19: Template snapshots** (P2, deps: 11, 18)
   `TestData/firewall-policy-rule-collection-group-plan.json` and the three target snapshots,
   markdownlint coverage. Covers F15.
 

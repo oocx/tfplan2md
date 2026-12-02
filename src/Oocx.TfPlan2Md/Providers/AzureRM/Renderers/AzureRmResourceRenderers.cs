@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Platforms.Azure;
@@ -66,6 +67,22 @@ internal abstract class AzureRmDelegatingRenderer(string resourceType) : IResour
         ImportPriorStateNoteRenderer.Render(writer, change);
         ForgetActionNoteRenderer.Render(writer, change);
     }
+
+    /// <summary>
+    /// Returns the change rows to show on update and replace: unchanged rows only with
+    /// <c>--show-unchanged-values</c> (U1).
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md.
+    /// </summary>
+    /// <typeparam name="T">The row type.</typeparam>
+    /// <param name="change">The resource change.</param>
+    /// <param name="rows">All change rows.</param>
+    /// <param name="context">The render context.</param>
+    /// <param name="icon">Reads a row's change icon.</param>
+    /// <returns>The rows to show.</returns>
+    protected static IReadOnlyList<T> VisibleChanges<T>(ResourceChangeModel change, IReadOnlyList<T> rows, IRenderContext context, Func<T, string?> icon)
+        => context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace)
+            ? rows
+            : rows.Where(row => !string.Equals(icon(row), ActionIcons.Unchanged, StringComparison.Ordinal)).ToList();
 }
 
 /// <summary>
@@ -252,12 +269,40 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
 
         WriteDetailsOpen(writer, change, context);
 
+        var visibleRuleChanges = VisibleChanges(change, viewModel.RuleChanges, context, rule => rule.Change);
+        if (!isCreate && !isDelete && !isForget && visibleRuleChanges.Count == 0)
+        {
+            // All rules are unchanged and hidden: the heading and table are omitted (U2).
+            RenderActionNotes(writer, change);
+            writer.DetailsClose();
+            writer.BlankLine();
+            return;
+        }
+
         // Heading is always "Security Rules" regardless of action type to preserve established output.
         writer.Heading("Security Rules", 4);
         writer.BlankLine();
         RenderActionNotes(writer, change);
         writer.TableHeader("Change", "Name", "Priority", "Direction", "Access", "Protocol", "Source Addresses", "Source Ports", "Destination Addresses", "Destination Ports", "Description");
 
+        WriteRuleRows(writer, viewModel, visibleRuleChanges, isCreate, isDelete, isForget);
+
+        writer.BlankLine();
+        writer.DetailsClose();
+        writer.BlankLine();
+    }
+
+    /// <summary>
+    /// Writes the security rule rows: all rules on create and delete, the shown rule changes otherwise.
+    /// </summary>
+    private static void WriteRuleRows(
+        MarkdownWriter writer,
+        NetworkSecurityGroupViewModel viewModel,
+        IReadOnlyList<SecurityRuleChangeRowViewModel> visibleRuleChanges,
+        bool isCreate,
+        bool isDelete,
+        bool isForget)
+    {
         if (isCreate)
         {
             foreach (var rule in viewModel.AfterRules)
@@ -275,15 +320,11 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
         }
         else
         {
-            foreach (var rule in viewModel.RuleChanges)
+            foreach (var rule in visibleRuleChanges)
             {
                 writer.TableRow([rule.Change, rule.Name, rule.Priority, rule.Direction, rule.Access, rule.Protocol, rule.SourceAddresses, rule.SourcePorts, rule.DestinationAddresses, rule.DestinationPorts, rule.Description]);
             }
         }
-
-        writer.BlankLine();
-        writer.DetailsClose();
-        writer.BlankLine();
     }
 }
 
@@ -352,13 +393,17 @@ internal sealed class FirewallNetworkRuleRenderer : AzureRmDelegatingRenderer
         }
         else
         {
-            writer.Heading("Rule Changes", 4);
-            writer.BlankLine();
-            writer.Raw("| Change | Rule Name | Protocols | Source Addresses | Destination Addresses | Destination Ports | Description |\n");
-            writer.Raw("| -------- | ----------- | ----------- | ------------------ | ---------------------- | ------------------- | ------------- |\n");
-            foreach (var rule in viewModel.RuleChanges)
+            var visibleRuleChanges = VisibleChanges(change, viewModel.RuleChanges, context, rule => rule.Change);
+            if (visibleRuleChanges.Count > 0)
             {
-                writer.TableRow([rule.Change, rule.Name, rule.Protocols, rule.SourceAddresses, rule.DestinationAddresses, rule.DestinationPorts, rule.Description]);
+                writer.Heading("Rule Changes", 4);
+                writer.BlankLine();
+                writer.Raw("| Change | Rule Name | Protocols | Source Addresses | Destination Addresses | Destination Ports | Description |\n");
+                writer.Raw("| -------- | ----------- | ----------- | ------------------ | ---------------------- | ------------------- | ------------- |\n");
+                foreach (var rule in visibleRuleChanges)
+                {
+                    writer.TableRow([rule.Change, rule.Name, rule.Protocols, rule.SourceAddresses, rule.DestinationAddresses, rule.DestinationPorts, rule.Description]);
+                }
             }
         }
 
@@ -462,12 +507,16 @@ internal sealed class FirewallAppRuleRenderer : AzureRmDelegatingRenderer
         }
         else
         {
-            writer.Heading("Rule Changes", 4);
-            writer.BlankLine();
-            writer.TableHeader("Change", "Rule Name", "Protocols", "Source Addresses", "Source IP Groups", "Target FQDNs", "FQDN Tags", "Description");
-            foreach (var rule in viewModel.RuleChanges)
+            var visibleRuleChanges = VisibleChanges(change, viewModel.RuleChanges, context, rule => rule.Change);
+            if (visibleRuleChanges.Count > 0)
             {
-                writer.TableRow([rule.Change, rule.Name, rule.Protocols, rule.SourceAddresses, rule.SourceIpGroups, rule.TargetFqdns, rule.FqdnTags, rule.Description]);
+                writer.Heading("Rule Changes", 4);
+                writer.BlankLine();
+                writer.TableHeader("Change", "Rule Name", "Protocols", "Source Addresses", "Source IP Groups", "Target FQDNs", "FQDN Tags", "Description");
+                foreach (var rule in visibleRuleChanges)
+                {
+                    writer.TableRow([rule.Change, rule.Name, rule.Protocols, rule.SourceAddresses, rule.SourceIpGroups, rule.TargetFqdns, rule.FqdnTags, rule.Description]);
+                }
             }
         }
 

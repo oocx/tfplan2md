@@ -215,9 +215,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
             ? change.SummaryDisplayIdentity ?? change.Address
             : GetDisplayName(state, change, preferAfter: true);
         var name = FormatSummaryValue(displayName, change.ProviderName);
-        var changeNames = change.AttributeChanges
-            .Select(a => EscapeMarkdown(a.Name))
-            .ToList();
+        var changeNames = NamedElementSummaryNames.ForText(change);
 
         if (changeNames.Count == 0)
         {
@@ -255,7 +253,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
                 : $"recreate ({reason} changed: force replacement{suffix})";
         }
 
-        var changedCount = change.AttributeChanges.Count;
+        var changedCount = NamedElementSummaryNames.ForText(change).Count;
         return name is not null
             ? $"recreating {name} ({changedCount} changed)"
             : $"recreating ({changedCount} changed)";

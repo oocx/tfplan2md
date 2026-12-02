@@ -35,7 +35,7 @@ internal static partial class MarkdownHelpers
 
             var totalLabel = totalLines == 1 ? "line" : "lines";
             var changedLabel = changedLines == 1 ? "change" : "changes";
-            parts.Add($"{attr.Name} ({totalLines} {totalLabel}, {changedLines} {changedLabel})");
+            parts.Add($"{EncodeKeyedPathText(attr.Name)} ({totalLines} {totalLabel}, {changedLines} {changedLabel})");
         }
 
         return $"Large values: {string.Join(", ", parts)}";

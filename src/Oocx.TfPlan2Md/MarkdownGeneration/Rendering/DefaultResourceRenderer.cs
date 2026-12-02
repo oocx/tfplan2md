@@ -17,6 +17,7 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     private readonly bool _useResourceTypeForAttributeIcons;
     private readonly bool _suppressNoAttributeChangesForNoOpParents;
     private readonly Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? _renderAdditionalSection;
+    private readonly Func<string, bool>? _excludePath;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DefaultResourceRenderer"/> class.
@@ -28,14 +29,21 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     /// When <c>true</c>, the "_No attribute changes._" message is suppressed when child resource groups are present.
     /// </param>
     /// <param name="renderAdditionalSection">Optional provider-neutral section rendered after primary attributes.</param>
+    /// <param name="excludePath">
+    /// Optional predicate over attribute and element paths. Matching rows and named elements are left out of the
+    /// attribute table and the large-value section, because <paramref name="renderAdditionalSection"/> shows them
+    /// (docs/features/158-name-matched-object-lists/design.md, section 11).
+    /// </param>
     public DefaultResourceRenderer(
         bool useResourceTypeForAttributeIcons = false,
         bool suppressNoAttributeChangesForNoOpParents = false,
-        Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? renderAdditionalSection = null)
+        Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? renderAdditionalSection = null,
+        Func<string, bool>? excludePath = null)
     {
         _useResourceTypeForAttributeIcons = useResourceTypeForAttributeIcons;
         _suppressNoAttributeChangesForNoOpParents = suppressNoAttributeChangesForNoOpParents;
         _renderAdditionalSection = renderAdditionalSection;
+        _excludePath = excludePath;
     }
 
     /// <inheritdoc />
@@ -56,15 +64,21 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         RenderCodeAnalysisMetadata(writer, change.CodeAnalysisFindings);
         RenderInlineRelevantAttributeAnnotations(writer, change);
 
-        var smallAttributes = change.AttributeChanges.Where(attribute => !attribute.IsLarge).ToArray();
-        var largeAttributes = change.AttributeChanges.Where(attribute => attribute.IsLarge).ToArray();
+        // The "no attribute changes" message is decided on all rows, so a resource whose only changes are shown by the
+        // additional section does not print it.
+        var hasAnyAttribute = change.AttributeChanges.Count > 0;
+        var shownAttributes = _excludePath is null
+            ? change.AttributeChanges
+            : change.AttributeChanges.Where(attribute => !_excludePath(attribute.Name)).ToList();
+        var smallAttributes = shownAttributes.Where(attribute => !attribute.IsLarge).ToArray();
+        var largeAttributes = shownAttributes.Where(attribute => attribute.IsLarge).ToArray();
 
         ImportPriorStateNoteRenderer.Render(writer, change);
         ForgetActionNoteRenderer.Render(writer, change);
-        RenderAttributeTable(writer, change, smallAttributes, policy.UseKnownAfterApplyFormatting, context.ValueFormatterRegistry, context.IconProviderRegistry, _useResourceTypeForAttributeIcons);
+        RenderAttributeTable(writer, change, smallAttributes, policy.UseKnownAfterApplyFormatting, context.ValueFormatterRegistry, context.IconProviderRegistry, _useResourceTypeForAttributeIcons, context.ShowUnchangedValues, _excludePath);
         _renderAdditionalSection?.Invoke(writer, change, context);
         WriteTagsBadgesSection(writer, change);
-        WriteNoChangesMessage(writer, change, smallAttributes, largeAttributes, policy);
+        WriteNoChangesMessage(writer, change, hasAnyAttribute, policy);
 
         RenderChildResources(writer, change.ChildResourceGroups);
         RenderCodeAnalysisFindings(writer, change);
@@ -154,12 +168,10 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     private void WriteNoChangesMessage(
         MarkdownWriter writer,
         ResourceChangeModel change,
-        AttributeChangeModel[] smallAttributes,
-        AttributeChangeModel[] largeAttributes,
+        bool hasAnyAttribute,
         DefaultResourceRenderPolicyResult policy)
     {
-        if (smallAttributes.Length == 0
-            && largeAttributes.Length == 0
+        if (!hasAnyAttribute
             && (change.ChildResourceGroups.Count == 0 || (!policy.IsNoOpParentWithChildren && !_suppressNoAttributeChangesForNoOpParents))
             && string.IsNullOrWhiteSpace(change.TagsBadges))
         {

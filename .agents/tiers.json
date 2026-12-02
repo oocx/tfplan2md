@@ -1,12 +1,16 @@
 {
-  "_comment": "Single source of truth for model tiers and cross-family code review pairing. Role files declare `tier:`, never a model name. scripts/sync-agent-config.sh resolves tier -> claude model; scripts/workflow-next.sh and scripts/code-review.sh resolve tier -> claude/gemini/codex model.",
+  "_comment": "Single source of truth for model tiers, effort defaults, and cross-family code review pairing. Role files declare `tier:` (and optional `effort:`), never a model name. scripts/sync-agent-config.sh resolves tier/effort -> claude model/effort; scripts/workflow-next.sh and scripts/code-review.sh resolve tier/effort -> claude/gemini/codex model and effort.",
   "tiers": {
     "deep": {
       "claude": "opus",
       "gemini": "gemini-4-neon",
       "antigravity_subagent": "pro",
       "codex": "gpt-5.6-sol",
-      "rationale": "Coding, architecture, root-cause analysis, and code review (Opus 5.5+ / Gemini Neon) where errors are the most expensive to unwind."
+      "effort": {
+        "claude": "medium",
+        "gemini": "high"
+      },
+      "rationale": "Coding, architecture, root-cause analysis, and code review (Opus 5.5+ at medium effort / Gemini Neon at high effort) where errors are the most expensive to unwind. Roles with the highest upstream blast radius (Requirements Engineer, Architect) override effort to high."
     },
     "standard": {
       "claude": "sonnet",
@@ -34,5 +38,5 @@
     "standard": "deep",
     "deep": "deep"
   },
-  "_model_notes": "Claude aliases `opus` / `sonnet` track Opus 5.5+ / Sonnet 5.5+. Gemini uses `gemini-4-neon` (deep) and `gemini-4-hydrogen` (standard/cheap), mapped to Antigravity invoke_subagent Model tiers `pro` / `flash`. Override review models via CLAUDE_REVIEW_MODEL or GEMINI_REVIEW_MODEL if needed. Codex model slugs use full ids from `~/.codex/models_cache.json`."
+  "_model_notes": "Claude aliases `opus` / `sonnet` track Opus 5.5+ / Sonnet 5.5+ (Opus 5.5 defaults to medium effort; .claude/agents/*.md pins effort when set on the role or tier). Gemini uses `gemini-4-neon` (deep, defaults to high effort) and `gemini-4-hydrogen` (standard/cheap), mapped to Antigravity invoke_subagent Model tiers `pro` / `flash` (invoke_subagent takes only Model; agy CLI accepts --effort). Override review models via CLAUDE_REVIEW_MODEL or GEMINI_REVIEW_MODEL if needed. Codex model slugs use full ids from `~/.codex/models_cache.json`."
 }

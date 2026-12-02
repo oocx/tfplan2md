@@ -130,6 +130,21 @@ role_tier() {
     sed -n 's/^tier:[[:space:]]*//p' "$file" | head -1
 }
 
+# Optional effort level from a role file's YAML frontmatter (empty if unset).
+role_effort() {
+    local file="$ROLES_DIR/$1.md"
+    [ -f "$file" ] || die "no role file for stage '$1' ($file)"
+    awk '
+        /^---[[:space:]]*$/ { fm++; if (fm == 2) exit; next }
+        fm == 1 && /^effort:[[:space:]]*/ {
+            sub(/^effort:[[:space:]]*/, "")
+            gsub(/^[[:space:]"'\'']+|[[:space:]"'\'']+$/, "")
+            print
+            exit
+        }
+    ' "$file"
+}
+
 # The tier a stage actually runs at, after escalation. A stage that has been
 # reworked runs one tier deeper: cheap models get first crack, expensive ones
 # only see the cases that failed once.
@@ -148,6 +163,18 @@ resolve_model() {
     local tier
     tier="$(effective_tier "$1")"
     jq -r --arg t "$tier" --arg h "${2:-claude}" '.tiers[$t][$h]' "$TIERS_JSON"
+}
+
+# Resolve the reasoning effort for a stage. Args: <stage> [harness: claude|gemini|codex]
+# Role frontmatter `effort:` overrides the tier's per-harness default in .agents/tiers.json.
+resolve_effort() {
+    local stage=$1 harness="${2:-claude}" effort tier
+    effort="$(role_effort "$stage")"
+    if [ -z "$effort" ]; then
+        tier="$(effective_tier "$stage")"
+        effort="$(jq -r --arg t "$tier" --arg h "$harness" '.tiers[$t].effort[$h] // empty' "$TIERS_JSON")"
+    fi
+    echo "$effort"
 }
 
 # Resolve the cross-family reviewer harness for the active orchestrator.

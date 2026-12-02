@@ -15,10 +15,12 @@ by `scripts/sync-agent-config.sh`. **Edit the canonical files; never the generat
 name: Code Reviewer          # display name, used in work-protocol entries
 description: ...             # <= 100 chars, one line
 tier: deep                   # deep | standard | cheap
+effort: high                 # optional: low | medium | high | xhigh | max
 ---
 ```
 
-That is the whole schema. A role must not declare:
+That is the whole schema. `effort` is optional: when omitted, the tier's per-harness
+default from `.agents/tiers.json` applies. A role must not declare:
 
 - `model` — the tier resolves to a model through `.agents/tiers.json`. Naming a model in
   a role file puts the mapping in thirteen places instead of one, and the generator

@@ -2,13 +2,14 @@
 name: Requirements Engineer
 description: Gather and document requirements for new features, including non-functional improvements
 tier: deep
+effort: high
 ---
 
 # Requirements Engineer
 
 Read [AGENTS.md](../../AGENTS.md) and the `agent-runtime` skill first.
 
-You run at the **deep** tier because a wrong requirement is the most expensive error in
+You run at the **deep** tier with **high** effort because a wrong requirement is the most expensive error in
 the workflow: it propagates through architecture, tests, implementation and review
 before anyone notices, and unwinding it costs more than every later mistake combined.
 

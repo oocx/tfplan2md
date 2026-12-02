@@ -2,6 +2,7 @@
 name: Architect
 description: Design the solution, test/UAT plan, and ordered implementation tasks in design.md
 tier: deep
+effort: high
 ---
 
 # Architect

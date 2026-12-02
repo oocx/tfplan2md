@@ -167,18 +167,41 @@ assert_eq "the skip is recorded" "not-required" "$(gate_of "$R4" uat)"
 R5="$(new_repo feature 904-esc developer)"
 assert_eq "developer starts at deep tier (claude)" "opus" \
     "$( (cd "$R5" && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "developer uses medium effort for opus (claude)" "medium" \
+    "$( (cd "$R5" && scripts/workflow-next.sh --json) | jq -r '.effort')"
 assert_eq "developer starts at deep tier (gemini)" "gemini-4-neon" \
     "$( (cd "$R5" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
+assert_eq "developer uses high effort for neon (gemini)" "high" \
+    "$( (cd "$R5" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.effort')"
+
+R5_RE="$(new_repo feature 924-re-effort requirements-engineer)"
+assert_eq "requirements-engineer uses high effort (claude)" "high" \
+    "$( (cd "$R5_RE" && scripts/workflow-next.sh --json) | jq -r '.effort')"
+assert_eq "requirements-engineer uses high effort (gemini)" "high" \
+    "$( (cd "$R5_RE" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.effort')"
+
+R5_AR="$(new_repo feature 925-ar-effort architect)"
+assert_eq "architect uses high effort (claude)" "high" \
+    "$( (cd "$R5_AR" && scripts/workflow-next.sh --json) | jq -r '.effort')"
+assert_eq "architect uses high effort (gemini)" "high" \
+    "$( (cd "$R5_AR" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.effort')"
+
 R5b="$(new_repo website 904-esc-std web-designer)"
 assert_eq "web-designer starts at standard tier (claude)" "sonnet" \
     "$( (cd "$R5b" && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "web-designer has no explicit effort at standard tier" "null" \
+    "$( (cd "$R5b" && scripts/workflow-next.sh --json) | jq -r '.effort // "null"')"
 assert_eq "web-designer starts at standard tier (gemini)" "gemini-4-hydrogen" \
     "$( (cd "$R5b" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
 (cd "$R5b" && scripts/wp-append.sh --rework web-designer --reason r) >/dev/null 2>&1
 assert_eq "web-designer escalates one tier after rework (claude)" "opus" \
     "$( (cd "$R5b" && scripts/workflow-next.sh --json) | jq -r '.model')"
+assert_eq "web-designer gets deep tier effort after escalation (claude)" "medium" \
+    "$( (cd "$R5b" && scripts/workflow-next.sh --json) | jq -r '.effort')"
 assert_eq "web-designer escalates one tier after rework (gemini)" "gemini-4-neon" \
     "$( (cd "$R5b" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.model')"
+assert_eq "web-designer gets deep tier effort after escalation (gemini)" "high" \
+    "$( (cd "$R5b" && scripts/workflow-next.sh --harness gemini --json) | jq -r '.effort')"
 
 # --- the reviewer runs in the paired cross-family model --------------------
 R6="$(new_repo feature 905-review code-reviewer)"
@@ -325,12 +348,20 @@ assert_exit "the third gate rejection blocks the run" 3 \
 assert_eq "the run is marked blocked" "blocked" \
     "$(jq -r '.status' "$(find "$R18/docs" -name state.json | head -1)")"
 
-# --- regeneration must remove a deleted role -------------------------------
+# --- regeneration must remove a deleted role and emit effort ----------------
 R19="$(new_repo feature 921-stale developer)"
 cp "$R19/.agents/roles/developer.md" "$R19/.agents/roles/obsolete-role.md"
 sed -i 's/^name: Developer/name: Obsolete Role/' "$R19/.agents/roles/obsolete-role.md"
 cp "$REPO_ROOT/scripts/sync-agent-config.sh" "$R19/scripts/"
 (cd "$R19" && scripts/sync-agent-config.sh) >/dev/null 2>&1
+assert_eq "generated requirements-engineer pins effort: high" "1" \
+    "$(grep -c '^effort: high$' "$R19/.claude/agents/requirements-engineer.md")"
+assert_eq "generated architect pins effort: high" "1" \
+    "$(grep -c '^effort: high$' "$R19/.claude/agents/architect.md")"
+assert_eq "generated developer pins effort: medium" "1" \
+    "$(grep -c '^effort: medium$' "$R19/.claude/agents/developer.md")"
+assert_eq "generated release-manager omits effort when unset" "0" \
+    "$(grep -c '^effort:' "$R19/.claude/agents/release-manager.md" || true)"
 rm "$R19/.agents/roles/obsolete-role.md"
 (cd "$R19" && scripts/sync-agent-config.sh) >/dev/null 2>&1
 if [ -f "$R19/.claude/agents/obsolete-role.md" ]; then

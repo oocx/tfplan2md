@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.51.0"></a>
+## [1.51.0](https://github.com/oocx/tfplan2md/compare/v1.50.0...v1.51.0) (2026-12-04)
+
+### ✨ Features
+
+* build and render the ABAC condition section ([d575e20](https://github.com/oocx/tfplan2md/commit/d575e20ba1a084cefeea49583e130ee75dfcb8d6))
+* parse and recognise ABAC delegation conditions ([f33b34d](https://github.com/oocx/tfplan2md/commit/f33b34d44ca1d976ba011e6125ec85d235471d57))
+* resolve condition GUIDs and raise delegation warnings ([9e9272c](https://github.com/oocx/tfplan2md/commit/9e9272c6757fa6a168f5ad2a036a4d633215837b))
+* show the ABAC condition section for azapi role assignments ([4289f57](https://github.com/oocx/tfplan2md/commit/4289f5782d2ed02de21cfb7f88d2d6bb8301888d))
+* show the ABAC condition section for azurerm_role_assignment ([42a7140](https://github.com/oocx/tfplan2md/commit/42a71407f3e55f5fa144e914d8bb185ba896c1e5))
+
+### 🐛 Bug Fixes
+
+* escape the ABAC condition version in the section heading ([ee76067](https://github.com/oocx/tfplan2md/commit/ee76067d556e3e0fc21daa4f876f8f5126de0f4d))
+
+### 📚 Documentation
+
+* add code review for 159-abac-condition-display ([33a5e23](https://github.com/oocx/tfplan2md/commit/33a5e237ce0ad608b690bc0974177e7dc0d23a51))
+* add design for 159-abac-condition-display ([6e46dc8](https://github.com/oocx/tfplan2md/commit/6e46dc8bc1e0f2cc547ae370e38c1427c2ad9240))
+* add release manager work protocol entry for 159-abac-condition-display ([7fed139](https://github.com/oocx/tfplan2md/commit/7fed139d3f32ae3ce6bd58eb95a3e2a842148cbc))
+* add release notes for 159-abac-condition-display ([632d343](https://github.com/oocx/tfplan2md/commit/632d343009e41ab5e1061621b215d6cb9e1c0ac9))
+* add retrospective for 158-name-matched-object-lists [skip ci] ([2322507](https://github.com/oocx/tfplan2md/commit/2322507bfb3baab4613fd045461e0adde951e61d))
+* add round 2 code review for 159-abac-condition-display ([6b1d7db](https://github.com/oocx/tfplan2md/commit/6b1d7db6d28544c40c378940166666e12fae67f0))
+* add specification for 159-abac-condition-display ([99d792f](https://github.com/oocx/tfplan2md/commit/99d792f81fbbb33ee9e918d2a0d27889a0100684))
+* add UAT report for 159-abac-condition-display ([2c6e21c](https://github.com/oocx/tfplan2md/commit/2c6e21c5fe91a11193d07c43b7107b5adecb1d43))
+* correct ABAC operator forms and raw view scope in features.md ([dbda186](https://github.com/oocx/tfplan2md/commit/dbda1864b56877558ed47185bdec98f4a0624dce))
+* crop release screenshot for 159 to the size limit ([2ff845b](https://github.com/oocx/tfplan2md/commit/2ff845b5191b30607c43d14924957b277cb77a9b))
+* document the ABAC condition section and add UAT plan ([eb4a7ef](https://github.com/oocx/tfplan2md/commit/eb4a7ef8cabd6a00d9d73deefeeee091301c7022))
+* regenerate UAT plan and demo artifacts for 159 rework ([7d6e53e](https://github.com/oocx/tfplan2md/commit/7d6e53ec027051495dcc3704045946b5a70f2297))
+
 <a name="1.50.0"></a>
 ## [1.50.0](https://github.com/oocx/tfplan2md/compare/v1.49.1...v1.50.0) (2026-12-02)
 

@@ -39,13 +39,14 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
     /// <param name="writer">Markdown writer.</param>
     /// <param name="change">Resource change.</param>
     /// <param name="context">Render context.</param>
-    protected static void RenderDetailsOpen(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
+    /// <param name="hasConditionWarnings">Whether the condition section shows warnings, which opens the resource in auto mode (W6).</param>
+    protected static void RenderDetailsOpen(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context, bool hasConditionWarnings = false)
     {
         var detailsTag = context.DetailsDisplayMode switch
         {
             RenderTargets.DetailsDisplayMode.Open => "<details open",
             RenderTargets.DetailsDisplayMode.Closed => "<details",
-            _ => change.CodeAnalysisFindings.Count > 0 ? "<details open" : "<details"
+            _ => change.CodeAnalysisFindings.Count > 0 || hasConditionWarnings ? "<details open" : "<details"
         };
 
         var summary = string.IsNullOrWhiteSpace(change.SummaryHtml)
@@ -196,7 +197,8 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
     /// <param name="writer">Markdown writer.</param>
     /// <param name="change">Resource change.</param>
     /// <param name="context">Render context.</param>
-    protected static void RenderBody(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
+    /// <param name="excludedPaths">Body paths shown in their own section, or <c>null</c>.</param>
+    protected static void RenderBody(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context, IReadOnlySet<string>? excludedPaths = null)
     {
         AzApiMetadataExtractor.TryGetProperty(change.AfterJson, "body", out var afterBody);
         AzApiMetadataExtractor.TryGetProperty(change.BeforeJson, "body", out var beforeBody);
@@ -213,7 +215,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             }
 
             var heading = change.Action == ReplaceAction ? "Body (replacing existing resource)" : "Body";
-            AzApiBodyRenderer.RenderCreateDeleteBody(writer, heading, afterBody, afterSensitiveBody, context);
+            AzApiBodyRenderer.RenderCreateDeleteBody(writer, heading, afterBody, afterSensitiveBody, context, excludedPaths);
             return;
         }
 
@@ -225,7 +227,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
                 return;
             }
 
-            AzApiBodyRenderer.RenderUpdateBody(writer, "Body Changes", beforeBody, afterBody, beforeSensitiveBody, afterSensitiveBody, context);
+            AzApiBodyRenderer.RenderUpdateBody(writer, "Body Changes", beforeBody, afterBody, beforeSensitiveBody, afterSensitiveBody, context, excludedPaths);
             return;
         }
 
@@ -240,7 +242,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             var heading = change.Action == TerraformActions.Forget
                 ? "Body (removed from state)"
                 : "Body (being deleted)";
-            AzApiBodyRenderer.RenderCreateDeleteBody(writer, heading, beforeBody, beforeSensitiveBody, context);
+            AzApiBodyRenderer.RenderCreateDeleteBody(writer, heading, beforeBody, beforeSensitiveBody, context, excludedPaths);
         }
     }
 
@@ -334,39 +336,6 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             bool value => value,
             _ => false
         };
-    }
-}
-
-/// <summary>
-/// Renders <c>azapi_resource</c> resources.
-/// </summary>
-internal sealed class AzApiResourceRenderer : AzApiRendererBase
-{
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AzApiResourceRenderer"/> class.
-    /// </summary>
-    public AzApiResourceRenderer()
-        : base("azapi_resource")
-    {
-    }
-
-    /// <inheritdoc />
-    public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
-    {
-        RenderDetailsOpen(writer, change, context);
-
-        var metadata = AzApiMetadataExtractor.Extract(change);
-        RenderTypeAndDocs(writer, metadata, context);
-        ImportPriorStateNoteRenderer.Render(writer, change);
-        ForgetActionNoteRenderer.Render(writer, change);
-        RenderResourceMetadataTable(writer, metadata, context);
-        RenderTags(writer, metadata);
-        RenderBody(writer, change, context);
-        RenderOutputValues(writer, change, context);
-
-        writer.BlankLine();
-        writer.DetailsClose();
-        writer.BlankLine();
     }
 }
 

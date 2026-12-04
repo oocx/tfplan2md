@@ -20,14 +20,16 @@ internal static partial class AzApiBodyRenderer
     /// <param name="body">Body JSON value.</param>
     /// <param name="sensitivity">Sensitivity structure for body values.</param>
     /// <param name="context">Render context.</param>
+    /// <param name="excludedPaths">Flattened paths rendered elsewhere, or <c>null</c>.</param>
     internal static void RenderCreateDeleteBody(
         MarkdownWriter writer,
         string heading,
         object body,
         object? sensitivity,
-        IRenderContext context)
+        IRenderContext context,
+        IReadOnlySet<string>? excludedPaths = null)
     {
-        var plan = AzApiBodyRenderPlanner.BuildCreateDeletePlan(body, sensitivity, context.ShowSensitive);
+        var plan = AzApiBodyRenderPlanner.BuildCreateDeletePlan(body, sensitivity, context.ShowSensitive, excludedPaths);
 
         WriteHeading(writer, heading);
 
@@ -62,6 +64,11 @@ internal static partial class AzApiBodyRenderer
     /// <param name="beforeSensitive">Before-state sensitivity structure.</param>
     /// <param name="afterSensitive">After-state sensitivity structure.</param>
     /// <param name="context">Render context.</param>
+    /// <param name="excludedPaths">
+    /// Flattened paths rendered elsewhere, or <c>null</c>. When set and nothing else changed, the whole
+    /// block is left out instead of saying "No body changes detected", because the change is shown
+    /// in its own section (docs/features/159-abac-condition-display/design.md, section 7).
+    /// </param>
     [SuppressMessage("Maintainability", "CA1502:Avoid excessive complexity", Justification = "Body update rendering requires grouped/array-aware branching for azapi parity.")]
     [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high", Justification = "Legacy parity requires action and grouping branches in one place.")]
     internal static void RenderUpdateBody(
@@ -71,7 +78,8 @@ internal static partial class AzApiBodyRenderer
         object afterBody,
         object? beforeSensitive,
         object? afterSensitive,
-        IRenderContext context)
+        IRenderContext context,
+        IReadOnlySet<string>? excludedPaths = null)
     {
         var plan = AzApiBodyRenderPlanner.BuildUpdatePlan(
             beforeBody,
@@ -79,7 +87,13 @@ internal static partial class AzApiBodyRenderer
             beforeSensitive,
             afterSensitive,
             context.ShowSensitive,
-            context.IgnoreAzureIdCaseChanges);
+            context.IgnoreAzureIdCaseChanges,
+            excludedPaths);
+
+        if (!plan.HasChanges && excludedPaths is not null)
+        {
+            return;
+        }
 
         WriteHeading(writer, heading);
 

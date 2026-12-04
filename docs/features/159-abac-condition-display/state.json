@@ -4,7 +4,7 @@
   "stage": "architect",
   "status": "running",
   "gates": {
-    "spec": "pending",
+    "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
@@ -63,6 +63,25 @@
       "assumed": "Only in the condition section heading (for example ABAC v2.0, or v1.0 -> v2.0 on change), not also as a table row, to avoid showing it twice (spec P5)",
       "raised_by": "requirements-engineer",
       "raised_at": "2026-12-04"
+    },
+    {
+      "q": "W3: does 'permissions allow roleAssignments/write' include built-in roles that grant it only under a role-definition condition (23 of 26 such built-in roles today)?",
+      "assumed": "No. Privileged = built-in role granting roleAssignments/write without a condition, which today is exactly Owner, User Access Administrator and Role Based Access Control Administrator. Otherwise Microsoft's own 'allow all except Owner/UAA/RBAC Admin' example raises 23 High warnings, 19 naming roles tfplan2md cannot name (design.md section 3)",
+      "raised_by": "architect",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "R4 refers to --resolve-all-guids from feature 147, which is specified but not implemented. How should other GUIDs in a condition behave?",
+      "assumed": "They are listed as 'not resolved'. Only the default half of R4 is implemented and tested; feature 147 extends the condition resolver when it ships (design.md section 5)",
+      "raised_by": "architect",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "P7: what does the condition section show when one side is sensitive (without --show-sensitive) or the after side is known after apply?",
+      "assumed": "Only the heading line with the verdict '(sensitive)' or '(known after apply)': no summary, warnings, raw view or referenced IDs, so nothing from a masked side leaks through the before/after diff (design.md section 6)",
+      "raised_by": "architect",
+      "raised_at": "2026-12-04"
     }
-  ]
+  ],
+  "arch_contested": false
 }

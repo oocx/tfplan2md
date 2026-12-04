@@ -3,6 +3,42 @@
 Reviewer: Code Reviewer, Claude Opus. This is a same-family fallback because the cross-family Gemini
 review failed: `scripts/code-review.sh --reviewer gemini` passes `--model` to the CLI as its prompt.
 
+## Re-review (round 2)
+
+Scope: commits `bcbef849`, `44ea5a2b` and `2d98dbb5` (the Developer's fixes for Minor 1–3 and the
+regenerated UAT plan and demo artifacts). `75dc112f` is a Maintainer settings change and was not
+reviewed as Developer work.
+
+| Round 1 finding | Status | Evidence |
+|---|---|---|
+| Minor 1: version unescaped in heading | **Fixed** | `ConditionSectionRenderer.cs:22` now wraps `VersionText` in `ConditionCellFormatter.EscapeText` (escapes `*`, `_`, `[`, `]`, `<`, `>`, `\|` and other markdown). New test `Render_VersionWithMarkdownAndHtml_EscapedInHeading` (`ConditionSectionRendererTests.cs:182`) asserts the exact escaped heading and the absence of `<b>`. |
+| Minor 2: inclusion operator forms | **Fixed** | `docs/features.md:1177` now matches `DelegationConditionRecognizer`: `GuidEquals`/`StringEqualsIgnoreCase` + `ForAnyOfAnyValues:` for inclusion, `GuidNotEquals`/`StringNotEqualsIgnoreCase` + `ForAnyOfAllValues:` for exclusion. |
+| Minor 3: raw view scope | **Fixed** | `docs/features.md:1209` now limits the raw view to known, unmasked sections. |
+| Minor 4: unrelated `build:` commit | Kept at the Maintainer's request | — |
+| Minor 5: UAT gate state | **Resolved** | `state.json` `gates.uat = "required"`; `scripts/workflow-gate.sh uat` agrees. |
+
+Round 2 verification:
+
+| Check | Result |
+|---|---|
+| Full suite | 2064 total, 2063 passed, 1 failed, 0 skipped. The failure is the pre-existing `Lint_AllTestPlans_PassAllRules` 2 min timeout (reproduced on `origin/main` in round 1). Matches the Developer's numbers. |
+| Freshness | Last commit touching `src/` is `bcbef849`. `artifacts/*.md`, `examples/**/*.md` and `uat-plan.md` headers show `44ea5a2`, which contains it. Fresh. |
+| markdownlint | `uat-plan.md`, `artifacts/role.md`, `artifacts/role-default.md`: 0 issues. `docs/features.md`: 135, identical to `origin/main`. |
+| `dotnet format --verify-no-changes` | Clean. |
+| Commit types | `fix:` for the code change (it fixes a defect in unreleased feature code, so it causes no extra bump beyond the existing `feat:` commits), `docs:` for docs-only commits. Guardrail holds. |
+
+What I tried to break in round 2: the escape covers `|` (as `&#124;`), HTML angle brackets, emphasis and
+link brackets. A backtick in the version is the remaining unescaped character; the heading is a
+single paragraph line, so an unpaired backtick cannot span into later blocks. Not worth a finding.
+
+New observation: commit `75dc112f` (`chore:`) changes `.agents/claude-settings.json` and
+`.claude/settings.json` on this feature branch. The role rule forbids bundling unrelated `.agents/`
+workflow changes onto feature branches, but the orchestrator states this is a deliberate Maintainer
+commit, so it is recorded as Minor 6 for the Maintainer to decide whether to split it out before the
+PR. It is not Developer work and does not block.
+
+Round 1 review follows unchanged for reference.
+
 ## Summary
 
 The change adds an ABAC condition section to `azurerm_role_assignment` and to `azapi_resource`
@@ -117,6 +153,10 @@ None.
    driver must route this item to UAT and not skip it. The UAT artifacts (`uat-plan.json`,
    `uat-principals.json`, `uat-plan.md`) exist and are fresh.
 
+6. **(Round 2) Maintainer settings commit on the feature branch.** `75dc112f` changes
+   `.agents/claude-settings.json` and `.claude/settings.json`. The Maintainer chose to place it here;
+   consider splitting it into its own change before the PR.
+
 ### Suggestions
 
 - `Render_RoleAssignmentWithoutCondition_OutputUnchanged` (`Providers/AzureRM/RoleAssignmentConditionRenderingTests.cs`)
@@ -133,7 +173,11 @@ None.
 
 ## Decision
 
-**APPROVED.** There are no Blockers or Majors. The only failing test is the pre-existing
+**Round 2: APPROVED.** Minor 1–3 are fixed with a proving test and correct docs, Minor 5 is resolved,
+the artifacts are fresh and lint clean, and the only failing test is the pre-existing timeout. Minor 6
+(Maintainer settings commit on the branch) is for the Maintainer to decide. UAT is required next.
+
+**Round 1: APPROVED.** There are no Blockers or Majors. The only failing test is the pre-existing
 `Lint_AllTestPlans_PassAllRules` timeout, which reproduces on `origin/main`. The Minor items, mainly
 version escaping and two doc sentences, can be fixed in a quick follow-up or before the PR. The
 driver must still run UAT (Minor 5).

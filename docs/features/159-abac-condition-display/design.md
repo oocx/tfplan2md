@@ -504,11 +504,11 @@ Each task leaves the build green and its tests passing. Test names refer to the 
 - [x] **Task 5: Reference resolution** (P1, deps: 1)
   `ConditionReferenceResolver.cs` (§5). Tests: all `Resolve_*`. Covers R1–R7, P4.
 
-- [ ] **Task 6: Section builder** (P1, deps: 3, 4, 5)
+- [x] **Task 6: Section builder** (P1, deps: 3, 4, 5)
   `ConditionInput.cs`, `ConditionSectionModel.cs`, `ConditionSectionBuilder.cs` (§6).
   Tests: all `Build_*` and `Heading_*`. Covers P2, P5–P8, C1, C3, C5, W2 trigger rules, W5.
 
-- [ ] **Task 7: Section renderer** (P1, deps: 6)
+- [x] **Task 7: Section renderer** (P1, deps: 6)
   `ConditionSectionRenderer.cs` (§4 markup, escaping, raw view via `FormatLargeValue`).
   Tests: `Render_Warnings_*`, `Render_Table_*`, `Render_RawView_*`, `Render_RawDiff_*`,
   `Render_ConditionWithoutGuids_*`. Covers P2–P4, W1, D4, D5.

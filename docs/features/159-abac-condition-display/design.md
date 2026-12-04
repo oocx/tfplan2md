@@ -494,14 +494,14 @@ Each task leaves the build green and its tests passing. Test names refer to the 
   `DelegationCondition.cs` (ConstraintSet semantic equality), `DelegationConditionRecognizer.cs`
   (§2.2). Tests: all `Recognize_*`. Covers D1, D2, D3, D5.
 
-- [ ] **Task 3: Privileged roles and warnings** (P1, deps: 2)
+- [x] **Task 3: Privileged roles and warnings** (P1, deps: 2)
   `PrivilegedAzureRoles.cs` (three GUIDs, derivation in the XML comment), `ConditionWarnings.cs`
   (W2a–d, W3, W5; texts and order from §4). Tests: all `Warnings_*`. Covers W2, W3.
 
-- [ ] **Task 4: Change list and verdicts** (P1, deps: 2)
+- [x] **Task 4: Change list and verdicts** (P1, deps: 2)
   `ConditionChangeList.cs` (C2 wording from §4). Tests: all `ChangeList_*`. Covers C2, C4.
 
-- [ ] **Task 5: Reference resolution** (P1, deps: 1)
+- [x] **Task 5: Reference resolution** (P1, deps: 1)
   `ConditionReferenceResolver.cs` (§5). Tests: all `Resolve_*`. Covers R1–R7, P4.
 
 - [ ] **Task 6: Section builder** (P1, deps: 3, 4, 5)

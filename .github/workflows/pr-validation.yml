@@ -39,11 +39,8 @@ jobs:
           fi
 
           # If anything outside these paths changed, this is not an internal-only PR.
-          non_internal=$(echo "$changed_files" | grep -Ev '^(\.github/|scripts/|docs/|website/|website\.old/|uat-repos/|TestData/|artifacts/|assets/)' || true)
-          # .github/workflows/ files are pipeline/release code, not pure tooling; treat them as non-internal
-          # (consistent with the "Check if validation is needed" step, which does NOT ignore them).
-          workflow_changed=$(echo "$changed_files" | grep -E '^\.github/workflows/' || true)
-          if [ -n "$non_internal" ] || [ -n "$workflow_changed" ]; then
+          non_internal=$(echo "$changed_files" | grep -Ev '^(\.github/|\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|scripts/|docs/|website/|website\.old/|uat-repos/|TestData/|artifacts/|assets/)' || true)
+          if [ -n "$non_internal" ]; then
             echo "Non-internal files changed; internal commit guardrail not applicable."
             exit 0
           fi
@@ -71,6 +68,7 @@ jobs:
           if [ -z "$CHANGED_FILES" ]; then
             echo "changed=true" >> $GITHUB_OUTPUT
             echo "website_changed=false" >> $GITHUB_OUTPUT
+            echo "agents_changed=true" >> $GITHUB_OUTPUT
             echo "No changed files detected; running validation"
             exit 0
           fi
@@ -82,11 +80,18 @@ jobs:
             echo "website_changed=false" >> $GITHUB_OUTPUT
           fi
 
-          NON_IGNORED=$(echo "$CHANGED_FILES" | grep -Ev '^(docs/|website/|website\.old/|\.github/agents/|\.github/skills/|\.github/copilot-instructions\.md$|\.github/gh-cli-instructions\.md$|\.github/pull_request_template\.md$)' || true)
+          AGENTS_CHANGED=$(echo "$CHANGED_FILES" | grep -E '^(\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|docs/workflow\.md$|scripts/(env-paths|sync-agent-config|validate-agents|workflow-|wp-append|code-review|codex-review|test-workflow-driver|render-workflow-diagram|workflow_diagram_svg))' || true)
+          if [ -n "$AGENTS_CHANGED" ]; then
+            echo "agents_changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "agents_changed=false" >> $GITHUB_OUTPUT
+          fi
+
+          NON_IGNORED=$(echo "$CHANGED_FILES" | grep -Ev '^(docs/|website/|website\.old/|\.github/|\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|scripts/|src/tests/shell/)' || true)
 
           if [ -z "$NON_IGNORED" ]; then
             echo "changed=false" >> $GITHUB_OUTPUT
-            echo "Only docs/website/website.old/agent-instructions changed; skipping non-website validation"
+            echo "Only docs/website/.github/.agents/scripts/shell-tests changed; skipping non-website validation"
           else
             echo "changed=true" >> $GITHUB_OUTPUT
             echo "Non-ignored files changed; running validation"
@@ -121,23 +126,43 @@ jobs:
         if: steps.filter.outputs.changed == 'true'
         run: src/tests/shell/test_with_timeout_test.sh
 
-      - name: Shell test (analyze chat)
-        if: steps.filter.outputs.changed == 'true'
-        run: src/tests/shell/analyze_chat_test.sh
-
       - name: Shell test (validate release notes)
         if: steps.filter.outputs.changed == 'true'
         run: src/tests/shell/validate_release_notes_test.sh
 
+      - name: Validate agent role definitions
+        if: steps.filter.outputs.agents_changed == 'true'
+        run: scripts/validate-agents.py
+
+      - name: Check generated .claude/ is in sync with .agents/
+        if: steps.filter.outputs.agents_changed == 'true'
+        run: scripts/sync-agent-config.sh --check
+
+      - name: Shell test (workflow driver)
+        if: steps.filter.outputs.agents_changed == 'true'
+        run: scripts/test-workflow-driver.sh
+
+      - name: Check the website workflow diagram is current
+        if: steps.filter.outputs.agents_changed == 'true'
+        run: scripts/render-workflow-diagram.py --check
+
       - name: Setup .NET
         if: steps.filter.outputs.changed == 'true'
         uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
           global-json-file: src/global.json
 
+      - name: Verify .NET SDK selection
+        if: steps.filter.outputs.changed == 'true'
+        run: |
+          dotnet --version
+          dotnet --version | grep -Eq '^11\.'
+
       - name: Restore dependencies
         if: steps.filter.outputs.changed == 'true'
-        run: dotnet restore src/tfplan2md.slnx
+        run: dotnet restore src/tfplan2md.slnx --locked-mode
 
       - name: Restore .NET tools
         if: steps.filter.outputs.changed == 'true'
@@ -160,6 +185,28 @@ jobs:
         run: |
           chmod +x scripts/prepare-test-image.sh
           scripts/prepare-test-image.sh
+
+      - name: Set up QEMU for ARM64 container smoke
+        if: steps.filter.outputs.changed == 'true'
+        uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a # v4.0.0
+
+      - name: Set up Docker Buildx for ARM64 container smoke
+        if: steps.filter.outputs.changed == 'true'
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Build ARM64 container smoke image
+        if: steps.filter.outputs.changed == 'true'
+        run: |
+          docker buildx build \
+            --file src/Dockerfile \
+            --platform linux/arm64 \
+            --load \
+            --tag tfplan2md-arm64-smoke:latest \
+            .
+
+      - name: Smoke test AMD64 and ARM64 containers
+        if: steps.filter.outputs.changed == 'true'
+        run: scripts/smoke-container-platforms.sh tfplan2md-test:latest tfplan2md-arm64-smoke:latest
 
       - name: Test
         id: test
@@ -330,4 +377,66 @@ jobs:
 
       - name: Skip validation (no relevant files changed)
         if: steps.filter.outputs.changed == 'false'
-        run: echo "✅ PR validation skipped for non-code checks (docs/website/website.old/agent-only changes)"
+        run: echo "✅ PR validation skipped for non-code checks (docs/website/website.old/.github-only changes)"
+
+  validate-arm64-native:
+    name: Validate Native ARM64 AOT Container
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Check if container validation is needed
+        id: filter
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" || true)
+          NON_IGNORED=$(echo "$CHANGED_FILES" | grep -Ev '^(docs/|website/|website\.old/|\.github/|\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|scripts/|src/tests/shell/)' || true)
+          if [ -z "$CHANGED_FILES" ] || [ -n "$NON_IGNORED" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.filter.outputs.changed == 'true'
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Build native ARM64 NativeAOT scratch image
+        if: steps.filter.outputs.changed == 'true'
+        run: |
+          docker buildx build \
+            --file src/Dockerfile \
+            --platform linux/arm64 \
+            --load \
+            --tag tfplan2md-arm64-native:latest \
+            .
+
+      - name: Smoke test native ARM64 scratch image
+        if: steps.filter.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          image_size=$(docker image inspect tfplan2md-arm64-native:latest --format '{{.Size}}')
+          echo "Native ARM64 image size: ${image_size} bytes"
+          if [ "$image_size" -gt 10000000 ]; then
+            echo "::error::Native ARM64 image exceeded 10 MB scratch AOT budget (${image_size} bytes)"
+            exit 1
+          fi
+
+          docker run --rm tfplan2md-arm64-native:latest --help > /dev/null
+
+          smoke_dir=$(mktemp -d)
+          trap 'rm -rf "$smoke_dir"' EXIT
+          chmod 0777 "$smoke_dir"
+          docker run --rm -i \
+            --volume "$smoke_dir:/data" \
+            tfplan2md-arm64-native:latest --output /data/plan.md \
+            < src/tests/Oocx.TfPlan2Md.TUnit/TestData/azurerm-azuredevops-plan.json
+          test -s "$smoke_dir/plan.md"
+          grep -Fq "# Terraform Plan Report" "$smoke_dir/plan.md"

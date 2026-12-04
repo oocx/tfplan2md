@@ -22,7 +22,7 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenDeleteAction_UsesBeforeStateAndRemoveSummary()
     {
-        var before = JsonDocument.Parse("""
+        var before = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/sub-id",
                 "role_definition_id": "role-id",
@@ -32,7 +32,7 @@ public class RoleAssignmentViewModelFactoryTests
                 "name": "assignment",
                 "description": "desc"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: before, after: null, actions: ["delete"]);
 
@@ -55,7 +55,7 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenReplaceAction_UsesRecreateSummary()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/sub-id",
                 "role_definition_id": "role-id",
@@ -64,7 +64,7 @@ public class RoleAssignmentViewModelFactoryTests
                 "principal_type": "Group",
                 "name": "assignment"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create", "delete"]);
 
@@ -86,7 +86,7 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenCustomAttributesProvided_OrdersAndSplitsLarge()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/sub-id",
                 "role_definition_id": "role-id",
@@ -96,7 +96,7 @@ public class RoleAssignmentViewModelFactoryTests
                 "name": "assignment",
                 "description": "desc"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create"]);
         var attributes = new List<AttributeChangeModel>
@@ -124,7 +124,7 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenPrincipalTypeProvided_FormatsPrincipalId()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/sub-id",
                 "role_definition_id": "role-id",
@@ -132,7 +132,7 @@ public class RoleAssignmentViewModelFactoryTests
                 "principal_id": "principal-1",
                 "principal_type": "User"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create"]);
 
@@ -155,14 +155,14 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenPrincipalTypeMissing_InfersTypeFromMapping()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/sub-id",
                 "role_definition_id": "role-id",
                 "role_definition_name": "Contributor",
                 "principal_id": "user-123"
             }
-            """).RootElement;
+            """);
 
         var mappingPath = CreateTempMapping("""
             {
@@ -203,14 +203,14 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenPrincipalTypeMissingAndMappingFlat_DoesNotDecorate()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/sub-id",
                 "role_definition_id": "role-id",
                 "role_definition_name": "Contributor",
                 "principal_id": "user-123"
             }
-            """).RootElement;
+            """);
 
         var mappingPath = CreateTempMapping("""
             {
@@ -251,7 +251,7 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenScopeFormatterProvided_UsesSubscriptionDisplayName()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-demo",
                 "role_definition_id": "role-id",
@@ -259,7 +259,7 @@ public class RoleAssignmentViewModelFactoryTests
                 "principal_id": "principal-1",
                 "principal_type": "User"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create"]);
         var subscriptions = new List<MappingEntry>
@@ -288,7 +288,7 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenSubscriptionScopeAndNameMapped_SummaryShowsNameWithKeyIcon()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/12345678-1234-1234-1234-123456789012",
                 "role_definition_id": "role-id",
@@ -296,7 +296,7 @@ public class RoleAssignmentViewModelFactoryTests
                 "principal_id": "principal-1",
                 "principal_type": "ServicePrincipal"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create"]);
         var subscriptions = new List<MappingEntry>
@@ -325,7 +325,7 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenSubscriptionScopeAndNotMapped_SummaryShowsIdWithKeyIcon()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/sub-unmapped-id",
                 "role_definition_id": "role-id",
@@ -333,7 +333,7 @@ public class RoleAssignmentViewModelFactoryTests
                 "principal_id": "principal-1",
                 "principal_type": "ServicePrincipal"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create"]);
         // No subscription mapping provided
@@ -361,20 +361,20 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenUpdateActionAndEmptyAttributeChanges_SmallAttributesIsEmpty()
     {
-        var before = JsonDocument.Parse("""
+        var before = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/ABC123/resourceGroups/my-rg",
                 "role_definition_id": "/subscriptions/ABC123/providers/Microsoft.Authorization/roleDefinitions/XYZ",
                 "principal_id": "principal-1"
             }
-            """).RootElement;
-        var after = JsonDocument.Parse("""
+            """);
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/abc123/resourceGroups/my-rg",
                 "role_definition_id": "/subscriptions/abc123/providers/Microsoft.Authorization/roleDefinitions/xyz",
                 "principal_id": "principal-1"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: before, after: after, actions: ["update"]);
 
@@ -400,18 +400,18 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenReplaceActionAndEmptyAttributeChanges_SmallAttributesIsEmpty()
     {
-        var before = JsonDocument.Parse("""
+        var before = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/ABC123/resourceGroups/my-rg",
                 "role_definition_id": "/subscriptions/ABC123/providers/Microsoft.Authorization/roleDefinitions/XYZ"
             }
-            """).RootElement;
-        var after = JsonDocument.Parse("""
+            """);
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/abc123/resourceGroups/my-rg",
                 "role_definition_id": "/subscriptions/abc123/providers/Microsoft.Authorization/roleDefinitions/xyz"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: before, after: after, actions: ["create", "delete"]);
 
@@ -435,7 +435,7 @@ public class RoleAssignmentViewModelFactoryTests
     [Test]
     public async Task Build_WhenSubscriptionScopeAndNoScopeFormatter_SummaryShowsIdWithKeyIcon()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/subscriptions/sub-id",
                 "role_definition_id": "role-id",
@@ -443,7 +443,7 @@ public class RoleAssignmentViewModelFactoryTests
                 "principal_id": "principal-1",
                 "principal_type": "User"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create"]);
 

@@ -15,7 +15,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 /// </summary>
 public class ReportModelBuilderDeprecationsTests
 {
-    private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement;
+    private static JsonElement Json(string text) => JsonElement.Parse(text);
 
     private static TerraformPlan MakePlan(string configurationJson, IReadOnlyDictionary<string, JsonElement>? variables = null, IReadOnlyDictionary<string, OutputChange>? outputChanges = null)
     {

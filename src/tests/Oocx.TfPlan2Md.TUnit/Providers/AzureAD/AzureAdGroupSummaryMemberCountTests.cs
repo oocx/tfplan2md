@@ -138,13 +138,13 @@ public class AzureAdGroupSummaryMemberCountTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithInlineMembersOnly()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
         {
             "id": "group-id-1",
             "display_name": "Engineering Team",
             "members": ["user-1", "user-2", "group-1"]
         }
-        """).RootElement;
+        """);
 
         return new TerraformPlan(
             "1.0",
@@ -168,33 +168,33 @@ public class AzureAdGroupSummaryMemberCountTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithSeparateMembersOnly()
     {
-        var groupAfter = JsonDocument.Parse("""
+        var groupAfter = JsonElement.Parse("""
         {
             "id": "group-id-1",
             "display_name": "Engineering Team"
         }
-        """).RootElement;
+        """);
 
-        var member1After = JsonDocument.Parse("""
+        var member1After = JsonElement.Parse("""
         {
             "group_object_id": "group-id-1",
             "member_object_id": "user-1"
         }
-        """).RootElement;
+        """);
 
-        var member2After = JsonDocument.Parse("""
+        var member2After = JsonElement.Parse("""
         {
             "group_object_id": "group-id-1",
             "member_object_id": "user-2"
         }
-        """).RootElement;
+        """);
 
-        var member3After = JsonDocument.Parse("""
+        var member3After = JsonElement.Parse("""
         {
             "group_object_id": "group-id-1",
             "member_object_id": "group-1"
         }
-        """).RootElement;
+        """);
 
         return new TerraformPlan(
             "1.0",
@@ -243,27 +243,27 @@ public class AzureAdGroupSummaryMemberCountTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithMixedMembers()
     {
-        var groupAfter = JsonDocument.Parse("""
+        var groupAfter = JsonElement.Parse("""
         {
             "id": "group-id-1",
             "display_name": "Engineering Team",
             "members": ["user-1", "user-2", "group-1"]
         }
-        """).RootElement;
+        """);
 
-        var member1After = JsonDocument.Parse("""
+        var member1After = JsonElement.Parse("""
         {
             "group_object_id": "group-id-1",
             "member_object_id": "user-3"
         }
-        """).RootElement;
+        """);
 
-        var member2After = JsonDocument.Parse("""
+        var member2After = JsonElement.Parse("""
         {
             "group_object_id": "group-id-1",
             "member_object_id": "sp-1"
         }
-        """).RootElement;
+        """);
 
         return new TerraformPlan(
             "1.0",
@@ -303,12 +303,12 @@ public class AzureAdGroupSummaryMemberCountTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithNoMembers()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
         {
             "id": "group-id-1",
             "display_name": "Empty Team"
         }
-        """).RootElement;
+        """);
 
         return new TerraformPlan(
             "1.0",

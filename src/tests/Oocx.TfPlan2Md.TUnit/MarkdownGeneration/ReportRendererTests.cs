@@ -31,6 +31,89 @@ public class ReportRendererTests
         markdown.Should().NotContain("## Resource Changes");
     }
 
+    [Test]
+    public void Render_DriftGroup_RendersCollapsedDetailsWithAllAddresses()
+    {
+        var model = CreateModel(
+            moduleChanges: [],
+            drift:
+            [
+                new DriftGroupModel
+                {
+                    ResourceType = "example_resource",
+                    AttributePath = "settings[0].name",
+                    Before = "old",
+                    After = "new",
+                    Addresses = ["example_resource.api", "example_resource.worker"]
+                }
+            ]);
+
+        var markdown = new ReportRenderer().Render(model, CreateContext());
+
+        markdown.Should().Contain("## 🌀\u00A0Drift Detected");
+        markdown.Should().Contain("<details><summary>🌀\u00A02 example_resource resources — <code>settings[0].name</code>: <code>old</code> → <code>new</code></summary>");
+        markdown.Should().Contain("- <code>example_resource.api</code>");
+        markdown.Should().Contain("- <code>example_resource.worker</code>");
+        markdown.Should().NotContain("<details open>");
+        markdown.Split("<details>", StringSplitOptions.None).Length.Should().Be(2);
+        markdown.Split("<summary>", StringSplitOptions.None).Length.Should().Be(2);
+    }
+
+    [Test]
+    public void Render_SingleSensitiveDriftGroup_RendersOneCollapsedMaskedEntry()
+    {
+        var model = CreateModel([], drift:
+        [
+            new DriftGroupModel
+            {
+                ResourceType = "example_resource",
+                AttributePath = "secret",
+                Before = "(sensitive)",
+                After = "(sensitive)",
+                Addresses = ["example_resource.secret"]
+            }
+        ]);
+
+        var markdown = new ReportRenderer().Render(model, CreateContext());
+
+        markdown.Should().Contain("<details><summary>🌀\u00A01 example_resource resources");
+        markdown.Should().Contain("<code>(sensitive)</code> → <code>(sensitive)</code>");
+        markdown.Should().Contain("- <code>example_resource.secret</code>");
+        markdown.Should().NotContain("<details open>");
+    }
+
+    [Test]
+    public void Render_EmptyDriftGroups_OmitsDriftHeadingAndDetails()
+    {
+        var markdown = new ReportRenderer().Render(CreateModel([]), CreateContext());
+
+        markdown.Should().NotContain("## 🌀\u00A0Drift Detected");
+        markdown.Should().NotContain("<details><summary>🌀");
+    }
+
+    [Test]
+    public void Render_DriftGroupWithUnsafeText_NormalizesLineBreaksAndEscapesMarkup()
+    {
+        var model = CreateModel([], drift:
+        [
+            new DriftGroupModel
+            {
+                ResourceType = "example_resource",
+                AttributePath = "name\nnext",
+                Before = "<before>`\r",
+                After = "<after>`\r\n",
+                Addresses = ["example_resource.\nunsafe"]
+            }
+        ]);
+
+        var markdown = new ReportRenderer().Render(model, CreateContext());
+
+        markdown.Should().Contain("<code>name<br/>next</code>");
+        markdown.Should().Contain("<code>&lt;before&gt;`<br/></code>");
+        markdown.Should().Contain("<code>example_resource.<br/>unsafe</code>");
+        markdown.Should().NotContain("<before>");
+    }
+
     /// <summary>
     /// Verifies root-module resources render with root module heading.
     /// </summary>
@@ -87,8 +170,7 @@ public class ReportRendererTests
                 {
                     Operation = "Import",
                     Address = "azurerm_resource_group.main",
-                    ResourceType = "azurerm_resource_group",
-                    ResourceName = "main",
+                    DisplayIdentity = "main",
                     Details = "/subscriptions/x/resourceGroups/rg-main",
                     Status = "Ready",
                     IsAlreadyApplied = false
@@ -321,7 +403,8 @@ public class ReportRendererTests
     private static ReportModel CreateModel(
         IReadOnlyList<ModuleChangeGroup> moduleChanges,
         IReadOnlyList<RefactoringOperationModel>? operations = null,
-        IReadOnlyList<OutputChangeModel>? globalOutputs = null)
+        IReadOnlyList<OutputChangeModel>? globalOutputs = null,
+        IReadOnlyList<DriftGroupModel>? drift = null)
     {
         return new ReportModel
         {
@@ -353,7 +436,8 @@ public class ReportRendererTests
             RenderTarget = RenderTarget.AzureDevOps,
             DetailsDisplayMode = DetailsDisplayMode.Auto,
             RefactoringOperations = operations ?? [],
-            GlobalOutputs = globalOutputs ?? []
+            GlobalOutputs = globalOutputs ?? [],
+            Drift = drift ?? []
         };
     }
 

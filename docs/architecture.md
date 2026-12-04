@@ -27,7 +27,7 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 
 | Priority | Quality Goal | Motivation |
 |----------|--------------|------------|
-| 1 | **Security** | Mask sensitive values by default; minimal scratch container image; NativeAOT binary |
+| 1 | **Security** | Mask sensitive values by default; architecture-specific minimal container images; NativeAOT where supported |
 | 2 | **Reliability** | Handle malformed JSON gracefully; validate all markdown output |
 | 3 | **Usability** | Simple CLI; sensible defaults; clear error messages |
 | 4 | **Maintainability** | Clean architecture; comprehensive tests; modern C# patterns |
@@ -53,7 +53,7 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 |------------|------------|
 | **.NET 10** | Latest LTS framework for long-term support and modern C# features |
 | **C# 13** | Modern language features (records, pattern matching, file-scoped namespaces) |
-| **Docker Distribution** | Primary distribution mechanism; NativeAOT binary in scratch container |
+| **Docker Distribution** | Primary distribution mechanism; architecture-specific runtime packaging |
 | **NativeAOT** | Ahead-of-time compiled self-contained binary (~5MB); no .NET runtime required |
 | **System.Text.Json** | Built-in JSON parser for .NET 10 |
 | **No External APIs** | Tool must work offline without external dependencies |
@@ -65,7 +65,7 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 | **100% AI-Assisted Development** | All code generated with GitHub Copilot using multi-model approach |
 | **Conventional Commits** | Automated versioning with Versionize requires strict commit message format |
 | **Open Source (MIT)** | Public repository; community contributions welcome |
-| **Multi-Agent Workflow** | Feature development follows Requirements Engineer → Architect → Quality Engineer → Developer → Release Manager flow |
+| **Multi-Agent Workflow** | Feature development follows Requirements Engineer → Architect → Developer → Code Reviewer → UAT Tester → Release Manager flow |
 
 ### 2.3 Conventions
 
@@ -136,7 +136,7 @@ flowchart LR
 | **Runtime** | .NET Runtime | 10.0 | Execute compiled application |
 | **Language** | C# | 13 | Implementation language |
 | **JSON Parser** | System.Text.Json | Built-in | Parse Terraform plan JSON |
-| **Container Base** | scratch (NativeAOT binary with musl libs) | - | Minimal image (~15MB) |
+| **Container Base** | scratch for AMD64; pinned Alpine runtime-deps for ARM64 | - | Architecture-specific minimal images |
 | **Test Framework** | TUnit | 1.9.26 | Unit, integration, and snapshot tests |
 | **Assertion Library** | AwesomeAssertions | Latest | Fluent test assertions |
 | **Architecture Tests** | NetArchTest.Rules | Latest | Layer boundary enforcement |
@@ -156,6 +156,7 @@ flowchart LR
 | **Pure Dependency Injection** | AOT-compatible, explicit composition root, no container overhead | ADR-006 |
 | **Architecture boundaries** | Layer enforcement via NetArchTest to prevent cross-layer coupling | ADR-007 |
 | **Multi-platform binaries** | NativeAOT self-contained binaries for direct CLI use without Docker | ADR-008 |
+| **Name-keyed attribute paths** | Elements of name-matched lists are paired once at flatten time; rows carry a keyed `Name` for display and identity and an indexed `SourcePath` for every lookup | [ADR-012](adr-012-name-keyed-attribute-paths.md) |
 
 ### 4.2 Key Architectural Patterns
 
@@ -189,7 +190,7 @@ flowchart LR
 
 **Security by Default:**
 - Sensitive values masked unless `--show-sensitive` flag provided
-- Minimal Docker image with no shell access
+- Minimal architecture-specific Docker images; only AMD64's `scratch` image has no shell access
 - No external network calls
 
 ### 4.3 Top-Level Decomposition
@@ -224,6 +225,8 @@ tfplan2md/
 │   ├── TerraformActions.cs      # Canonical Terraform action names and symbols
 │   ├── Stages/                  # Explicit report-generation stages
 │   │   ├── IResourceChangeStage.cs, ResourceChangeStage.cs, ResourceChangeStage.Helpers.cs
+│   │   ├── ResourceChangeStage.Collections.cs, ResourceChangeStage.CollectionSensitivity.cs  # Primitive collection compaction and sensitive masking
+│   │   ├── ResourceChangeStage.NamedLists.cs  # Element membership and order rows of name-matched lists (Feature 158)
 │   │   ├── IAttributeFilteringStage.cs, AttributeFilteringStage.cs
 │   │   ├── ISummaryEnrichmentStage.cs, SummaryEnrichmentStage.cs
 │   │   ├── IDisplayFilteringStage.cs, DisplayFilteringStage.cs
@@ -239,6 +242,7 @@ tfplan2md/
 │   │   ├── SummaryRenderer.cs         # Summary section
 │   │   ├── DefaultResourceRenderPolicy.cs  # Scenario heuristics for default rendering
 │   │   ├── DefaultResourceRenderer.cs # Fallback for unmapped resource types
+│   │   ├── ForgetActionNoteRenderer.cs # Shared callout note for forget actions
 │   │   └── CodeAnalysisSectionRenderer.cs  # Code analysis section
 │   ├── Models/                  # Core model interfaces and data types
 │   │   ├── IResourceViewModelFactory.cs
@@ -302,7 +306,8 @@ tfplan2md/
 │   ├── AzApi/                   # AzApi provider (azapi_resource, azapi_update_resource)
 │   ├── AzureAD/                 # Azure AD provider (azuread_*)
 │   ├── AzureRM/                 # AzureRM provider (azurerm_*)
-│   └── AzureDevOps/             # AzureDevOps provider (azuredevops_*)
+│   ├── AzureDevOps/             # AzureDevOps provider (azuredevops_*)
+│   └── MsGraph/                 # Microsoft Graph provider (msgraph_resource, msgraph_update_resource)
 │
 ├── RenderTargets/               # Platform-specific rendering (GitHub vs Azure DevOps)
 │   ├── RenderTarget.cs          # Enum: GitHub, AzureDevOps
@@ -329,11 +334,11 @@ tfplan2md/
 ```
 
 **Key Architectural Patterns:**
-- **Provider Separation:** All Terraform provider-specific code (azapi, azuread, azurerm, azuredevops) now lives in dedicated `Providers/` folders with explicit registration via `IProvider` plus optional capability interfaces.
+- **Provider Separation:** All Terraform provider-specific code (azapi, azuread, azurerm, azuredevops, msgraph) lives in dedicated `Providers/` folders with explicit registration via `IProvider` plus optional capability interfaces.
 - **RenderTarget Separation:** Platform-specific rendering logic (GitHub vs Azure DevOps) moved to `RenderTargets/` with `IDiffFormatter` abstraction.
 - **C# Renderer Dispatch:** `ResourceRendererRegistry` maps resource type strings to `IResourceRenderer` implementations; the provider-supplied renderers override `DefaultResourceRenderer`.
 - **Explicit Registration:** No reflection-based discovery; all providers register explicitly through `ProviderRegistry`, which aggregates optional capabilities into `ProviderContributionSet` (AOT-compatible).
-- **Staged Report Pipeline:** `ReportModelBuilder` orchestrates five dedicated stages: resource-change extraction (`ResourceChangeStage`), attribute filtering (`AttributeFilteringStage`), summary enrichment (`SummaryEnrichmentStage`), display filtering (`DisplayFilteringStage`), and report assembly (`ReportAssemblyStage`). Parent-child merging and code-analysis enrichment remain in `ReportModelBuilder`.
+- **Staged Report Pipeline:** `ReportModelBuilder` orchestrates five dedicated stages: resource-change extraction (`ResourceChangeStage`), attribute filtering (`AttributeFilteringStage`), summary enrichment (`SummaryEnrichmentStage`), display filtering (`DisplayFilteringStage`), and report assembly (`ReportAssemblyStage`). Parent-child merging and code-analysis enrichment remain in `ReportModelBuilder`. Primitive collections are compacted inside `ResourceChangeStage` into one `CollectionChangeModel` per attribute, and collection drift is grouped per resource in `ReportModelBuilder` (PlanContext) and rendered by `CollectionDriftRenderer`. Lists of objects with unique `name` attributes are aligned by `NamedListAlignment` before the diff, so rows pair by name: each `AttributeChangeModel` has a name-keyed `Name` (display, identity, summary, drift) and an indexed `SourcePath` (formatters, filters, sensitivity, `after_unknown`), and `ResourceChangeModel.NamedElements` holds the element skeleton. `NamedElementTree` is built on demand from rows and elements after filtering and parent-child pruning; the generic table, the changed-attribute summary and the firewall policy rule collection group template consume it (Feature 158, ADR-012).
 - **Pure DI:** `CompositionRoot` wires all services without a DI container (ADR-006).
 - **Code Analysis Integration:** SARIF-based static analysis results integrated into markdown reports.
 - **Parent-Child Resource Merging:** Resources can be grouped hierarchically (e.g., NSG rules under NSG) via `ParentChildRelationshipRegistry`.
@@ -357,7 +362,7 @@ flowchart LR
         CLI[CLI]
         Parsing[Parsing]
         Markdown[Markdown<br/>Generation]
-        Providers[Providers<br/>AzApi, AzureAD,<br/>AzureRM, AzureDevOps]
+        Providers[Providers<br/>AzApi, AzureAD, AzureRM,<br/>AzureDevOps, MsGraph]
         RenderTargets[RenderTargets<br/>GitHub, Azure DevOps]
         CodeAnalysis[Code Analysis<br/>SARIF Integration]
         Platforms[Platform Utilities<br/>PrincipalMapper, etc.]
@@ -457,9 +462,14 @@ flowchart LR
 | Class | Responsibility |
 |-------|---------------|
 | `ReportModelBuilder` | Transform `TerraformPlan` → `ReportModel`; partial class split across 9 files (Build, ResourceChanges, CodeAnalysis, Summaries, ParentChildMerging, Outputs, Actions, Deprecations, PlanContext) |
-| `ReportModel` | Data passed to rendering pipeline (terraform version, changes, summary, module groups, code analysis, refactoring operations, OtherActions, PlanStatus, DriftChanges, RelevantAttributes) |
+| `ReportModel` | Data passed to rendering pipeline (terraform version, changes, summary, module groups, code analysis, refactoring operations, OtherActions, PlanStatus, DriftChanges, CollectionDrift, RelevantAttributes) |
 | `ResourceChangeModel` | Single resource change for rendering; includes precomputed summaries, child resources, code analysis findings, import/move info, Actions (inline action invocations) |
-| `AttributeChangeModel` | Single attribute change |
+| `AttributeChangeModel` | Single attribute change; a primitive collection is one attribute whose `Collection` (`CollectionChangeModel`) holds its element diff |
+| `CollectionChangeModel` | Element diff of one primitive collection: state per side, element occurrences with their statuses (unchanged, removed, added, moved, unknown), and order-change and unresolved flags |
+| `CollectionDriftModel` | One collection drift entry per drifted resource, holding its changed collection paths |
+| `CollectionDriftRenderer` | Renders collection drift entries inside the drift section as deltas only |
+| `NamedListAlignment`, `NamedListQualifier`, `NamedListFlattener`, `NamedElementTree` | Decide which object lists are matched by `name` (Feature 158), flatten both plan sides into name-keyed paths with indexed source paths, report order-only changes, and group rows into elements with status, visibility and display order for tables and summaries. `TerraformKeyPath` (Parsing) writes keys; `MarkdownHelpers.EscapeAttributePath` escapes keyed paths for Markdown |
+| `PrimitiveCollectionDiffer`, `CollectionElementDiffer`, `CollectionValues` | Detect primitive collections in plan state, diff element occurrences (prefix/suffix trim, LCS, then key matching), and read element text and state. Element identity is the JSON kind plus raw text, so display names never take part in equality. Masked (sensitive) entries have no raw text in the diff: they get opaque tokens in `ResourceChangeStage` (`ResourceChangeStage.CollectionSensitivity.cs`, see section 8.1) |
 | `SummaryModel` | Aggregated statistics (count by action, breakdown by type) |
 | `MarkdownRenderer` | Orchestrate C# rendering pipeline; validate output is compatible with GitHub and Azure DevOps |
 | `ReportRenderer` | Top-level renderer that calls `HeaderRenderer`, `SummaryRenderer`, and per-resource renderers; also renders drift, relevant-attributes, and other-actions sections |
@@ -568,6 +578,7 @@ classDiagram
         +ActionSummary ToChange
         +ActionSummary ToDestroy
         +ActionSummary ToReplace
+        +ActionSummary ToForget
         +ActionSummary NoOp
         +int Total
     }
@@ -641,7 +652,7 @@ classDiagram
     ReportModel "1" *-- "0..1" CodeAnalysisReportModel : code_analysis
     ReportModel "1" *-- "0..*" RefactoringOperationModel : refactoring_operations
     ModuleChangeGroup "1" *-- "0..*" ResourceChangeModel : changes
-    SummaryModel "1" *-- "5" ActionSummary : action summaries
+    SummaryModel "1" *-- "6" ActionSummary : action summaries
     ActionSummary "1" *-- "0..*" ResourceTypeBreakdown : breakdown
     ResourceChangeModel "1" *-- "0..*" AttributeChangeModel : attribute_changes
     
@@ -797,6 +808,7 @@ providerRegistry.RegisterProvider(new AzApiModule());
 providerRegistry.RegisterProvider(new AzureADModule());
 providerRegistry.RegisterProvider(new AzureRMModule(...));
 providerRegistry.RegisterProvider(new AzureDevOpsModule(...));
+providerRegistry.RegisterProvider(new MsGraphModule());
 
 var contributions = providerRegistry.CreateContributionSet();
 ```
@@ -809,6 +821,7 @@ var contributions = providerRegistry.CreateContributionSet();
 | **AzureAD** | `Oocx.TfPlan2Md.Providers.AzureAD` | `azuread_user`, `azuread_group`, `azuread_group_member`, `azuread_service_principal`, `azuread_invitation` | Group member extraction, user/group summaries |
 | **AzureRM** | `Oocx.TfPlan2Md.Providers.AzureRM` | `azurerm_*` (firewall, NSG, role assignments, APIM, DNS, etc.) | Semantic diffs, parent-child grouping, role definition mapping |
 | **AzureDevOps** | `Oocx.TfPlan2Md.Providers.AzureDevOps` | `azuredevops_build_definition`, `azuredevops_variable_group`, `azuredevops_group`, `azuredevops_user_entitlement`, `azuredevops_project` | Build definition tables, variable group templates, descriptor formatting |
+| **MsGraph** | `Oocx.TfPlan2Md.Providers.MsGraph` | `msgraph_resource`, `msgraph_update_resource` | Generic resource identities, provider settings presentation |
 
 **Provider Structure (Example: AzureRM):**
 
@@ -818,6 +831,7 @@ Providers/AzureRM/
 ├── Models/                       # View models and factories
 │   ├── FirewallNetworkRuleCollectionMapper.cs
 │   ├── FirewallApplicationRuleCollectionMapper.cs
+│   ├── FirewallPolicyRuleCollectionGroup*.cs, FirewallPolicyRule*.cs  # T1 template view model, cells, known-after-apply labels (Feature 158)
 │   ├── NetworkSecurityGroupMapper.cs
 │   ├── RoleAssignmentMapper.cs
 │   ├── PimEligibleRoleAssignmentFactory.cs
@@ -952,7 +966,7 @@ See [ADR-005: RenderTarget Abstraction](adr-005-render-target-abstraction.md) fo
 | `ResourceMapper` | Map SARIF findings to Terraform resource changes |
 | `WildcardExpander` | Expand glob patterns for SARIF file discovery |
 | `CodeAnalysisInput` | Input record (model, warnings, minimum level, fail-on level) |
-| `CodeAnalysisWarningModel` | Warning entry extended (Feature 122) with optional `Source` enum (`Sarif` / `PlanDeprecation`), `SubjectKind`, and `SubjectName` to carry both SARIF parse warnings and plan deprecation warnings through the same pipeline |
+| `CodeAnalysisWarningModel` | Warning entry extended (Feature 130) with optional `Source` enum (`Sarif` / `PlanDeprecation`), `SubjectKind`, and `SubjectName` to carry both SARIF parse warnings and plan deprecation warnings through the same pipeline |
 
 **Data Flow:**
 
@@ -1027,7 +1041,7 @@ flowchart TD
     
     subgraph CompositionRoot["Pure DI Composition"]
         Compose --> Registries[Create Registries<br/>ValueFormatter, Icon,<br/>ResourceModelMapper]
-        Registries --> Providers[Register Providers<br/>AzApi, AzureAD,<br/>AzureRM, AzureDevOps]
+        Registries --> Providers[Register Providers<br/>AzApi, AzureAD, AzureRM,<br/>AzureDevOps, MsGraph]
         Providers --> Services[Create Services<br/>Parser, Builder, Renderer]
         Services --> AppSvc[ApplicationServices<br/>record]
     end
@@ -1142,7 +1156,7 @@ flowchart TD
 
 ### 7.1 Docker Deployment
 
-**Multi-Stage Build (NativeAOT):**
+**Multi-Stage Build (architecture-specific):**
 
 ```mermaid
 %%{init: {'theme':'dark', 'themeVariables': { 'fontSize':'16px', 'fontFamily':'ui-sans-serif, system-ui, sans-serif'}}}%%
@@ -1151,29 +1165,33 @@ flowchart TD
     classDef baseNode fill:#8b5cf6,stroke:#a78bfa,stroke-width:2px,color:#ffffff
     classDef runtimeNode fill:#10b981,stroke:#34d399,stroke-width:2px,color:#ffffff
     
-    subgraph Build["🔨 Build Stage (mcr.microsoft.com/dotnet/sdk:10.0-alpine)"]
-        B1[1. Install clang, build-base, zlib-dev]
-        B2[2. dotnet restore]
-        B3[3. dotnet publish -r linux-musl-x64<br/>--self-contained -p:PublishAot=true]
-        
-        B1 --> B2 --> B3
+    subgraph BuildX["🔨 BuildKit target-platform stages"]
+        B1[AMD64: Alpine SDK + native toolchain]
+        B2[AMD64: NativeAOT linux-musl-x64 publish]
+        B3[ARM64: BUILDPLATFORM Alpine SDK]
+        B4[ARM64: cross-publish self-contained linux-musl-arm64<br/>PublishAot=false]
+        B1 --> B2
+        B3 --> B4
     end
-    
-    subgraph Base["📦 Base Stage (alpine:3.21)"]
-        BA1[Extract minimal musl libraries:<br/>ld-musl, libgcc_s, libstdc++,<br/>libssl, libcrypto, libz]
+
+    subgraph RuntimeAmd64["🐳 AMD64 Runtime (FROM scratch)"]
+        RA1[Static NativeAOT executable<br/>non-root UID 1654]
     end
-    
-    subgraph Runtime["🐳 Runtime Stage (FROM scratch)"]
-        R1[🔒 Security Features:<br/>• No OS, no shell, no package manager<br/>• Single static binary + musl libs<br/>• ~15MB total image size<br/>• Includes /examples/comprehensive-demo]
-        R2[▶️ ENTRYPOINT: /app/tfplan2md]
+
+    subgraph RuntimeArm64["🐳 ARM64 Runtime (pinned runtime-deps:10.0-alpine)"]
+        RB1[Complete self-contained managed publish<br/>non-root UID 1654]
     end
-    
-    B3 -->|📦 Copy binary| Runtime
-    BA1 -->|📦 Copy musl libs| Runtime
-    
-    class B1,B2,B3 buildNode
-    class BA1 baseNode
-    class R1,R2 runtimeNode
+
+    Smoke[✅ Target-stage startup smoke: /app/tfplan2md --help]
+    B2 -->|copy executable| RuntimeAmd64
+    B4 -->|copy publish directory| RuntimeArm64
+    RuntimeAmd64 --> Smoke
+    RuntimeArm64 --> Smoke
+    Smoke --> Entry[▶️ Same ENTRYPOINT: /app/tfplan2md]
+
+    class B1,B2,B3,B4 buildNode
+    class RuntimeAmd64,RuntimeArm64 baseNode
+    class Smoke,Entry runtimeNode
 ```
 
 **Usage Patterns:**
@@ -1251,13 +1269,13 @@ Future phases will add ARM64, macOS, and Windows binaries.
 - Default behavior: mask all sensitive values as `(sensitive)`
 - Opt-in via `--show-sensitive` flag
 - Sensitivity determined by Terraform's `before_sensitive` and `after_sensitive` flags
-- Masking applied after comparison (to detect actual changes)
+- Masking applied after comparison (to detect actual changes). Primitive collections are the exception: `ResourceChangeStage` masks sensitive entries before the element diff and gives each masked entry an opaque comparison token, so a masked value is compared only with masked values and never reaches the model (Feature 148, `docs/features/148-compact-collection-diffs/architecture.md` section 5a)
 - Render safety rule: render contexts must receive masked-by-default JSON unless `--show-sensitive` is enabled (ADR-009)
 
 **Container Security:**
-- Scratch-based image (no OS, no shell, no package manager)
-- Single NativeAOT binary with minimal musl library dependencies
-- ~15MB total image size
+- AMD64 uses a scratch-based image (no OS, no shell, no package manager) with a static NativeAOT executable
+- ARM64 uses pinned Alpine runtime dependencies for the managed self-contained apphost
+- Both variants run as non-root UID 1654 and have no application network dependency; only the AMD64 `scratch` image has no shell or package manager
 - No network calls required
 - Regular Dependabot updates for vulnerabilities
 
@@ -1295,7 +1313,7 @@ graph TB
 | Category | Framework | Purpose |
 |----------|-----------|---------|
 | **Unit Tests** | TUnit | Test individual components in isolation |
-| **Integration Tests** | TUnit + Docker | Test Docker container end-to-end |
+| **Integration Tests** | TUnit + Docker | Test Docker container end-to-end; target-stage `--help` smoke checks startup |
 | **Snapshot Tests** | TUnit + Golden files | Detect unexpected markdown changes |
 | **Invariant Tests** | TUnit + Markdig | Verify markdown always follows rules |
 | **Fuzz Tests** | TUnit + Theory | Test with random/edge-case inputs |
@@ -1352,7 +1370,7 @@ The `WrapInlineDiffCode` helper in `CodeFormatting.cs` applies this specialized 
 
 ### 8.4 Rendering Architecture
 
-All markdown generation uses a pure C# rendering pipeline (Feature 107, ADR-010). There are no template files or third-party template engine dependencies.
+All markdown generation uses a pure C# rendering pipeline (Feature 113, ADR-010). There are no template files or third-party template engine dependencies.
 
 #### Rendering Pipeline
 
@@ -1583,7 +1601,7 @@ All significant architecture decisions are documented as ADRs:
 | **Startup time** | < 1 second | Time from invocation to first output |
 | **Processing time** | < 5 seconds for 1000 resources | End-to-end conversion time |
 | **Memory usage** | < 200MB for 1000 resources | Peak memory during processing |
-| **Docker image size** | < 20MB | Total image size on Docker Hub (NativeAOT scratch image) |
+| **Docker image size** | < 20MB where applicable | Total image size on Docker Hub; AMD64 uses the NativeAOT scratch image |
 
 ### 10.2 Reliability
 
@@ -1599,7 +1617,7 @@ All significant architecture decisions are documented as ADRs:
 |-------------|----------------|
 | **Sensitive value masking** | Default masking with opt-in `--show-sensitive` |
 | **No external network calls** | Tool operates entirely offline |
-| **Minimal attack surface** | NativeAOT binary in scratch container, no shell, no package manager |
+| **Minimal attack surface** | AMD64 NativeAOT binary in scratch; ARM64 self-contained app on pinned runtime-deps; both non-root |
 | **Dependency scanning** | Dependabot for NuGet, Docker, GitHub Actions |
 
 ### 10.4 Maintainability

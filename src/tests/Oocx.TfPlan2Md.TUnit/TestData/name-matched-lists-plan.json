@@ -1,0 +1,901 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_drift": [
+    {
+      "address": "azurerm_application_gateway.main",
+      "mode": "managed",
+      "type": "azurerm_application_gateway",
+      "name": "main",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "agw-main",
+          "location": "westeurope",
+          "resource_group_name": "rg-app",
+          "http_listener": [
+            {
+              "name": "app-api-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-api-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-argocd-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-argocd-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-grafana-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-grafana-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-keycloak-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-keycloak-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-portal-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-portal-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-prometheus-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-prometheus-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-wiki-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-wiki-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "api|v2 <beta>",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "apiv2beta.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-zeta-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-zeta-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-zulu-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-zulu-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            }
+          ],
+          "request_routing_rule": [
+            {
+              "name": "rule-argocd",
+              "rule_type": "Basic",
+              "http_listener_name": "app-argocd-http",
+              "priority": 100
+            }
+          ],
+          "backend_address_pool": [
+            {
+              "name": "pool-argocd",
+              "ip_addresses": [
+                "10.0.1.4",
+                "10.0.1.5"
+              ],
+              "fqdns": []
+            },
+            {
+              "name": "pool-grafana",
+              "ip_addresses": [
+                "10.0.2.4"
+              ],
+              "fqdns": []
+            }
+          ],
+          "frontend_port": [
+            {
+              "name": "http",
+              "port": 80
+            },
+            {
+              "name": "https",
+              "port": 443
+            }
+          ],
+          "ssl_certificate": [
+            {
+              "name": "cert-wildcard",
+              "password": "old-secret",
+              "data": "abc"
+            }
+          ],
+          "probe": [
+            {
+              "name": "probe-only-name"
+            }
+          ],
+          "trusted_root_certificate": [
+            {
+              "name": "root-ca",
+              "data": "short"
+            }
+          ],
+          "site_config": [
+            {
+              "ip_restriction": [
+                {
+                  "name": "allow-office",
+                  "ip_address": "203.0.113.0/24",
+                  "priority": 100
+                }
+              ]
+            }
+          ],
+          "custom_error_configuration": [
+            {
+              "name": "Error",
+              "status_code": "HttpStatus403"
+            }
+          ]
+        },
+        "after": {
+          "name": "agw-main",
+          "location": "westeurope",
+          "resource_group_name": "rg-app",
+          "http_listener": [
+            {
+              "name": "app-manual-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "manual.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-api-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-api-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-argocd-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-argocd-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-grafana-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-grafana-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-keycloak-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-keycloak-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-portal-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-portal-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-prometheus-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-prometheus-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-wiki-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-wiki-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "api|v2 <beta>",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "apiv2beta.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-zeta-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-zeta-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-zulu-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-zulu-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            }
+          ],
+          "request_routing_rule": [
+            {
+              "name": "rule-argocd",
+              "rule_type": "Basic",
+              "http_listener_name": "app-argocd-http",
+              "priority": 100
+            }
+          ],
+          "backend_address_pool": [
+            {
+              "name": "pool-argocd",
+              "ip_addresses": [
+                "10.0.1.4",
+                "10.0.1.5"
+              ],
+              "fqdns": []
+            },
+            {
+              "name": "pool-grafana",
+              "ip_addresses": [
+                "10.0.2.4"
+              ],
+              "fqdns": []
+            }
+          ],
+          "frontend_port": [
+            {
+              "name": "http",
+              "port": 80
+            },
+            {
+              "name": "https",
+              "port": 443
+            }
+          ],
+          "ssl_certificate": [
+            {
+              "name": "cert-wildcard",
+              "password": "old-secret",
+              "data": "abc"
+            }
+          ],
+          "probe": [
+            {
+              "name": "probe-only-name"
+            }
+          ],
+          "trusted_root_certificate": [
+            {
+              "name": "root-ca",
+              "data": "short"
+            }
+          ],
+          "site_config": [
+            {
+              "ip_restriction": [
+                {
+                  "name": "allow-office",
+                  "ip_address": "203.0.113.0/24",
+                  "priority": 100
+                }
+              ]
+            }
+          ],
+          "custom_error_configuration": [
+            {
+              "name": "Error",
+              "status_code": "HttpStatus403"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "ssl_certificate": [
+            {
+              "password": true
+            }
+          ]
+        },
+        "after_sensitive": {
+          "ssl_certificate": [
+            {
+              "password": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "resource_changes": [
+    {
+      "address": "azurerm_application_gateway.main",
+      "mode": "managed",
+      "type": "azurerm_application_gateway",
+      "name": "main",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "agw-main",
+          "location": "westeurope",
+          "resource_group_name": "rg-app",
+          "http_listener": [
+            {
+              "name": "app-api-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-api-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-argocd-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-argocd-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-grafana-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-grafana-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-keycloak-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-keycloak-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-portal-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-portal-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-prometheus-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-prometheus-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-wiki-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-wiki-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "api|v2 <beta>",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "apiv2beta.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-zeta-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-zeta-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-zulu-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-zulu-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            }
+          ],
+          "request_routing_rule": [
+            {
+              "name": "rule-argocd",
+              "rule_type": "Basic",
+              "http_listener_name": "app-argocd-http",
+              "priority": 100
+            }
+          ],
+          "backend_address_pool": [
+            {
+              "name": "pool-argocd",
+              "ip_addresses": [
+                "10.0.1.4",
+                "10.0.1.5"
+              ],
+              "fqdns": []
+            },
+            {
+              "name": "pool-grafana",
+              "ip_addresses": [
+                "10.0.2.4"
+              ],
+              "fqdns": []
+            }
+          ],
+          "frontend_port": [
+            {
+              "name": "http",
+              "port": 80
+            },
+            {
+              "name": "https",
+              "port": 443
+            }
+          ],
+          "ssl_certificate": [
+            {
+              "name": "cert-wildcard",
+              "password": "old-secret",
+              "data": "abc"
+            }
+          ],
+          "probe": [
+            {
+              "name": "probe-only-name"
+            }
+          ],
+          "trusted_root_certificate": [
+            {
+              "name": "root-ca",
+              "data": "short"
+            }
+          ],
+          "site_config": [
+            {
+              "ip_restriction": [
+                {
+                  "name": "allow-office",
+                  "ip_address": "203.0.113.0/24",
+                  "priority": 100
+                }
+              ]
+            }
+          ],
+          "custom_error_configuration": [
+            {
+              "name": "Error",
+              "status_code": "HttpStatus403"
+            }
+          ]
+        },
+        "after": {
+          "name": "agw-main",
+          "location": "westeurope",
+          "resource_group_name": "rg-app",
+          "http_listener": [
+            {
+              "name": "app-api-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-api-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-argocd-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-argocd-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-app/providers/Microsoft.Network/applicationGatewayWebApplicationFirewallPolicies/wafpol-argocd"
+            },
+            {
+              "name": "app-grafana-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-grafana-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-keycloak-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-keycloak-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-private-http",
+              "frontend_ip_configuration_name": "private_frontend",
+              "frontend_port_name": "http",
+              "host_name": "argocd.internal.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-portal-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-portal-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-prometheus-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-prometheus-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-wiki-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-wiki-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "api|v2 <beta>",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "apiv2beta.example.com",
+              "protocol": "Https",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-zeta-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-zeta-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            },
+            {
+              "name": "app-zulu-http",
+              "frontend_ip_configuration_name": "public_frontend",
+              "frontend_port_name": "http",
+              "host_name": "app-zulu-http.example.com",
+              "protocol": "Http",
+              "require_sni": false,
+              "ssl_certificate_name": null,
+              "firewall_policy_id": null
+            }
+          ],
+          "request_routing_rule": [
+            {
+              "name": "rule-argocd-v2",
+              "rule_type": "Basic",
+              "http_listener_name": "app-argocd-http",
+              "priority": 100
+            }
+          ],
+          "backend_address_pool": [
+            {
+              "name": "pool-argocd",
+              "ip_addresses": [
+                "10.0.1.4",
+                "10.0.1.6"
+              ],
+              "fqdns": []
+            },
+            {
+              "name": "pool-grafana",
+              "ip_addresses": [
+                "10.0.2.4"
+              ],
+              "fqdns": []
+            }
+          ],
+          "frontend_port": [
+            {
+              "name": "https",
+              "port": 443
+            },
+            {
+              "name": "http",
+              "port": 80
+            }
+          ],
+          "ssl_certificate": [
+            {
+              "name": "cert-wildcard",
+              "password": "new-secret",
+              "data": "abc"
+            }
+          ],
+          "probe": [
+            {
+              "name": "probe-only-name"
+            },
+            {
+              "name": "probe-added-only-name"
+            }
+          ],
+          "trusted_root_certificate": [
+            {
+              "name": "root-ca",
+              "data": "-----BEGIN CERTIFICATE-----\\nMIIB000000000000000000000000000000000000000000000000000000000000\\nMIIB111111111111111111111111111111111111111111111111111111111111\\nMIIB222222222222222222222222222222222222222222222222222222222222\\nMIIB333333333333333333333333333333333333333333333333333333333333\\nMIIB444444444444444444444444444444444444444444444444444444444444\\nMIIB555555555555555555555555555555555555555555555555555555555555\\nMIIB666666666666666666666666666666666666666666666666666666666666\\nMIIB777777777777777777777777777777777777777777777777777777777777\\nMIIB888888888888888888888888888888888888888888888888888888888888\\nMIIB999999999999999999999999999999999999999999999999999999999999\\nMIIB101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010\\nMIIB111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\\n-----END CERTIFICATE-----"
+            }
+          ],
+          "site_config": [
+            {
+              "ip_restriction": [
+                {
+                  "name": "allow-office",
+                  "ip_address": "203.0.113.0/24",
+                  "priority": 100
+                },
+                {
+                  "name": "allow-vpn",
+                  "ip_address": "198.51.100.0/24",
+                  "priority": 200
+                }
+              ]
+            }
+          ],
+          "custom_error_configuration": [
+            {
+              "name": "error",
+              "status_code": "HttpStatus403"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "ssl_certificate": [
+            {
+              "password": true
+            }
+          ]
+        },
+        "after_sensitive": {
+          "ssl_certificate": [
+            {
+              "password": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_lb.created",
+      "mode": "managed",
+      "type": "azurerm_lb",
+      "name": "created",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "lb-new",
+          "location": "westeurope",
+          "resource_group_name": "rg-app",
+          "frontend_ip_configuration": [
+            {
+              "name": "fe-public",
+              "public_ip_address_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-app/providers/Microsoft.Network/publicIPAddresses/pip-lb"
+            },
+            {
+              "name": "fe-private",
+              "private_ip_address": "10.0.3.10"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_lb.deleted",
+      "mode": "managed",
+      "type": "azurerm_lb",
+      "name": "deleted",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "name": "lb-old",
+          "location": "westeurope",
+          "resource_group_name": "rg-app",
+          "frontend_ip_configuration": [
+            {
+              "name": "fe-legacy",
+              "private_ip_address": "10.0.9.10"
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": false
+      }
+    },
+    {
+      "address": "azurerm_lb.dup",
+      "mode": "managed",
+      "type": "azurerm_lb",
+      "name": "dup",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "lb-dup",
+          "location": "westeurope",
+          "resource_group_name": "rg-app",
+          "frontend_ip_configuration": [
+            {
+              "name": "fe",
+              "private_ip_address": "10.0.4.10"
+            },
+            {
+              "name": "fe",
+              "private_ip_address": "10.0.4.11"
+            }
+          ]
+        },
+        "after": {
+          "name": "lb-dup",
+          "location": "westeurope",
+          "resource_group_name": "rg-app",
+          "frontend_ip_configuration": [
+            {
+              "name": "fe",
+              "private_ip_address": "10.0.4.10"
+            },
+            {
+              "name": "fe",
+              "private_ip_address": "10.0.4.12"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

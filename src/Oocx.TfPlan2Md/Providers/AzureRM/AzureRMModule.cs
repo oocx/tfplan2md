@@ -95,6 +95,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
         registry.Register(new NsgRenderer());
         registry.Register(new FirewallNetworkRuleRenderer());
         registry.Register(new FirewallAppRuleRenderer());
+        registry.Register(new FirewallPolicyRuleCollectionGroupRenderer());
     }
 
     /// <summary>

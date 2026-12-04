@@ -37,7 +37,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     ChildType,
                     "orphan",
                     "custom",
-                    new Change(["create"], null, JsonDocument.Parse("{\"parent_id\":\"missing\",\"member\":\"value\"}").RootElement, null, null, null))
+                    new Change(["create"], null, JsonElement.Parse("{\"parent_id\":\"missing\",\"member\":\"value\"}"), null, null, null))
             });
 
         var model = BuildModel(plan);
@@ -63,7 +63,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     ParentType,
                     "empty",
                     "custom",
-                    new Change(["create"], null, JsonDocument.Parse("{\"id\":\"parent-1\"}").RootElement, null, null, null))
+                    new Change(["create"], null, JsonElement.Parse("{\"id\":\"parent-1\"}"), null, null, null))
             });
 
         var model = BuildModel(plan);
@@ -91,7 +91,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     ParentType,
                     "empty_members",
                     "custom",
-                    new Change(["update"], null, JsonDocument.Parse("{\"id\":\"parent-1\",\"members\":[]}").RootElement, null, null, null))
+                    new Change(["update"], null, JsonElement.Parse("{\"id\":\"parent-1\",\"members\":[]}"), null, null, null))
             });
 
         var model = BuildModel(plan);
@@ -118,7 +118,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     ParentType,
                     "parent",
                     "custom",
-                    new Change(["create"], null, JsonDocument.Parse("{\"id\":\"parent-1\"}").RootElement, null, null, null)),
+                    new Change(["create"], null, JsonElement.Parse("{\"id\":\"parent-1\"}"), null, null, null)),
                 new ResourceChange(
                     "edge_child.missing_member",
                     null,
@@ -126,7 +126,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     ChildType,
                     "missing_member",
                     "custom",
-                    new Change(["create"], null, JsonDocument.Parse("{\"parent_id\":\"parent-1\"}").RootElement, null, null, null))
+                    new Change(["create"], null, JsonElement.Parse("{\"parent_id\":\"parent-1\"}"), null, null, null))
             });
 
         var model = BuildModel(plan);
@@ -209,7 +209,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     "self_type",
                     "example",
                     "custom",
-                    new Change(["create"], null, JsonDocument.Parse("{\"id\":\"self-1\",\"parent_id\":\"self-1\"}").RootElement, null, null, null))
+                    new Change(["create"], null, JsonElement.Parse("{\"id\":\"self-1\",\"parent_id\":\"self-1\"}"), null, null, null))
             });
 
         var providerRegistry = new ProviderRegistry();
@@ -235,7 +235,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                 ParentType,
                 "large",
                 "custom",
-                new Change(["create"], null, JsonDocument.Parse("{\"id\":\"parent-1\"}").RootElement, null, null, null))
+                new Change(["create"], null, JsonElement.Parse("{\"id\":\"parent-1\"}"), null, null, null))
         };
 
         for (var index = 0; index < childCount; index++)
@@ -247,7 +247,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                 ChildType,
                 $"child_{index}",
                 "custom",
-                new Change(["create"], null, JsonDocument.Parse($"{{\"parent_id\":\"parent-1\",\"member\":\"member-{index}\"}}").RootElement, null, null, null)));
+                new Change(["create"], null, JsonElement.Parse($"{{\"parent_id\":\"parent-1\",\"member\":\"member-{index}\"}}"), null, null, null)));
         }
 
         return changes;
@@ -294,8 +294,8 @@ public class ReportModelBuilderParentChildEdgeCaseTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithSingleChild()
     {
-        var parentAfter = JsonDocument.Parse("{\"id\":\"parent-1\"}").RootElement;
-        var childAfter = JsonDocument.Parse("{\"parent_id\":\"parent-1\",\"member\":\"value\"}").RootElement;
+        var parentAfter = JsonElement.Parse("{\"id\":\"parent-1\"}");
+        var childAfter = JsonElement.Parse("{\"parent_id\":\"parent-1\",\"member\":\"value\"}");
 
         return new TerraformPlan(
             "1.0",
@@ -327,8 +327,8 @@ public class ReportModelBuilderParentChildEdgeCaseTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithInvalidChildPayload()
     {
-        var parentAfter = JsonDocument.Parse("{\"id\":\"parent-1\"}").RootElement;
-        var childAfter = JsonDocument.Parse("{\"parent_id\":\"parent-1\",\"payload\":\"{ invalid json }\"}").RootElement;
+        var parentAfter = JsonElement.Parse("{\"id\":\"parent-1\"}");
+        var childAfter = JsonElement.Parse("{\"parent_id\":\"parent-1\",\"payload\":\"{ invalid json }\"}");
 
         return new TerraformPlan(
             "1.0",
@@ -639,7 +639,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     new Change(
                         ["create"],
                         null,
-                        JsonDocument.Parse("""{"name":"parent","members":{"type":"object","value":"data"}}""").RootElement,
+                        JsonElement.Parse("""{"name":"parent","members":{"type":"object","value":"data"}}"""),
                         null,
                         null,
                         null))
@@ -676,7 +676,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     new Change(
                         ["create"],
                         null,
-                        JsonDocument.Parse("""{"name":"parent","members":null}""").RootElement,
+                        JsonElement.Parse("""{"name":"parent","members":null}"""),
                         null,
                         null,
                         null))
@@ -713,7 +713,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
                     new Change(
                         ["create"],
                         null,
-                        JsonDocument.Parse("""{"name":"parent","members":"string_value"}""").RootElement,
+                        JsonElement.Parse("""{"name":"parent","members":"string_value"}"""),
                         null,
                         null,
                         null))

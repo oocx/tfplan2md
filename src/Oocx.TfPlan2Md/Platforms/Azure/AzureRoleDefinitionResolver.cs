@@ -198,7 +198,7 @@ internal sealed class AzureRoleDefinitionResolver : IRoleDefinitionResolver
     /// <returns>The extracted GUID or the original input when no slash is present.</returns>
     private static string ExtractGuid(string roleDefinitionId)
     {
-        var lastSlashIndex = roleDefinitionId.LastIndexOf('/');
+        var lastSlashIndex = roleDefinitionId.LastIndexOf('/', StringComparison.Ordinal);
         return lastSlashIndex >= 0 && lastSlashIndex < roleDefinitionId.Length - 1
             ? roleDefinitionId[(lastSlashIndex + 1)..]
             : roleDefinitionId;

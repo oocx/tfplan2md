@@ -58,8 +58,10 @@ NC='\033[0m'
 log_info() { echo -e "${GREEN}[INFO]${NC} $*"; }
 log_warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
 log_error() { echo -e "${RED}[ERROR]${NC} $*" >&2; }
-# Source shared helpers (credential helper setup, artifact validation, etc.)
+# Source shared helpers (PATH bootstrap, credential helper setup, artifact validation, etc.)
 _uat_run_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/env-paths.sh
+source "$_uat_run_script_dir/env-paths.sh"
 # shellcheck source=/dev/null
 source "$_uat_run_script_dir/uat-helpers.sh"
 
@@ -122,8 +124,12 @@ cmd_cleanup_last() {
   gh_pr="$(jq -r '.github.pr // ""' "$state_file" 2>/dev/null || echo "")"
   local azdo_pr
   azdo_pr="$(jq -r '.azdo.pr // ""' "$state_file" 2>/dev/null || echo "")"
+  local gh_branch
+  gh_branch="$(jq -r '(if (.github.branch // "") != "" then .github.branch elif (.github.pr // "") != "" then .uat_branch else "" end) // ""' "$state_file" 2>/dev/null || echo "")"
+  local azdo_branch
+  azdo_branch="$(jq -r '(if (.azdo.branch // "") != "" then .azdo.branch elif (.azdo.pr // "") != "" then .uat_branch else "" end) // ""' "$state_file" 2>/dev/null || echo "")"
 
-  if [[ -z "$uat_branch" ]]; then
+  if [[ -z "$uat_branch" && -z "$gh_branch" && -z "$azdo_branch" ]]; then
     log_error "Invalid state file (missing uat_branch): $state_file"
     exit 1
   fi
@@ -150,18 +156,23 @@ cmd_cleanup_last() {
   local uat_submodule_azdo_head
   uat_submodule_azdo_head="$(jq -r '.submodules.azdo.head // ""' "$state_file" 2>/dev/null || echo "")"
 
-  log_info "Deleting remote branches: $uat_branch"
-  if [[ -n "$uat_submodule_github" && -e "$uat_submodule_github/.git" ]]; then
-    git -C "$uat_submodule_github" push origin --delete "$uat_branch" >/dev/null 2>&1 || log_warn "Failed to delete GitHub UAT branch '$uat_branch' (may already be deleted)."
+  if [[ -n "$gh_branch" && -n "$uat_submodule_github" && -e "$uat_submodule_github/.git" ]]; then
+    log_info "Deleting GitHub remote branch: $gh_branch"
+    git -C "$uat_submodule_github" push origin --delete "$gh_branch" >/dev/null 2>&1 || log_warn "Failed to delete GitHub UAT branch '$gh_branch' (may already be deleted)."
   fi
-  if [[ -n "$uat_submodule_azdo" && -e "$uat_submodule_azdo/.git" ]]; then
-    ensure_azdo_credential_helper "$uat_submodule_azdo"
-    git -C "$uat_submodule_azdo" push origin --delete "$uat_branch" >/dev/null 2>&1 || log_warn "Failed to delete AzDO UAT branch '$uat_branch' (may already be deleted)."
+  if [[ -n "$azdo_branch" && -n "$uat_submodule_azdo" && -e "$uat_submodule_azdo/.git" ]]; then
+    log_info "Deleting Azure DevOps remote branch: $azdo_branch"
+    ensure_azdo_credential_helper "$uat_submodule_azdo" || true
+    git -C "$uat_submodule_azdo" push origin --delete "$azdo_branch" >/dev/null 2>&1 || log_warn "Failed to delete AzDO UAT branch '$azdo_branch' (may already be deleted)."
   fi
 
   # Restore submodules to their original HEADs so the parent repo stays clean.
   restore_submodule_head "$uat_submodule_github" "$uat_submodule_github_head"
   restore_submodule_head "$uat_submodule_azdo" "$uat_submodule_azdo_head"
+
+  local tmp_state
+  tmp_state="$(mktemp)"
+  jq '.cleaned = true' "$state_file" > "$tmp_state" && mv "$tmp_state" "$state_file"
 
   if [[ -n "$original_branch" ]] && git rev-parse --verify "$original_branch" >/dev/null 2>&1; then
     log_info "Restoring original branch: $original_branch"
@@ -266,13 +277,14 @@ if [[ "$original_branch" == "main" ]]; then
   exit 1
 fi
 
-if [[ -n "$(git status --porcelain)" ]]; then
+dirty_files="$(git status --porcelain | grep -vE '^.. docs/(features|issues|workflow|website)/[^/]+/state\.json$' || true)"
+if [[ -n "$dirty_files" ]]; then
   log_error "Working tree is not clean. Commit or stash changes before running UAT."
   exit 1
 fi
 
-# Ensure UAT git submodules are initialized (automatic, no manual step needed)
-ensure_git_submodules || exit 1
+# Ensure UAT git repositories are initialized (falls back to .tmp/uat-repos/* when gitlinks are absent)
+ensure_git_submodules "$platform" || exit 1
 
 # Comprehensive demo artifacts (always appended automatically as regression tests)
 regression_artifact_github="artifacts/comprehensive-demo-simple-diff.md"
@@ -343,6 +355,53 @@ if [[ "$platform" == "both" || "$platform" == "azdo" ]]; then
   ensure_azdo_credential_helper "$uat_submodule_azdo" || exit 1
 fi
 
+save_uat_state() {
+  mkdir -p "$(dirname "$state_file")"
+  local existing_json="{}"
+  if [[ -f "$state_file" ]]; then
+    local existing_branch existing_cleaned
+    existing_branch="$(jq -r '.original_branch // ""' "$state_file" 2>/dev/null || echo "")"
+    existing_cleaned="$(jq -r '.cleaned // false' "$state_file" 2>/dev/null || echo "false")"
+    if [[ "$existing_branch" == "$original_branch" && "$existing_cleaned" != "true" ]]; then
+      existing_json="$(cat "$state_file")"
+    fi
+  fi
+
+  local tmp_state
+  tmp_state="$(mktemp)"
+  jq -n \
+    --argjson prev "$existing_json" \
+    --arg original_branch "$original_branch" \
+    --arg uat_branch "$uat_branch" \
+    --arg platform "$platform" \
+    --arg uat_submodule_github "$uat_submodule_github" \
+    --arg uat_submodule_github_head_before "$uat_submodule_github_head_before" \
+    --arg uat_submodule_azdo "$uat_submodule_azdo" \
+    --arg uat_submodule_azdo_head_before "$uat_submodule_azdo_head_before" \
+    --arg gh_pr "$gh_pr" \
+    --arg gh_url "${gh_url:-}" \
+    --arg azdo_pr "$azdo_pr" \
+    --arg azdo_url "${azdo_url:-}" \
+    '
+    ($prev.github // {}) as $prev_gh
+    | ($prev.azdo // {}) as $prev_azdo
+    | ($prev.submodules.github // {}) as $prev_sub_gh
+    | ($prev.submodules.azdo // {}) as $prev_sub_azdo
+    | {
+        original_branch: $original_branch,
+        uat_branch: $uat_branch,
+        platform: (if ($platform == "both") or (($gh_pr != "" or ($prev_gh.pr // "") != "") and ($azdo_pr != "" or ($prev_azdo.pr // "") != "")) then "both" else $platform end),
+        cleaned: false,
+        submodules: {
+          github: (if $gh_pr != "" or ($prev_sub_gh.path // "") == "" then { path: $uat_submodule_github, head: $uat_submodule_github_head_before } else $prev_sub_gh end),
+          azdo: (if $azdo_pr != "" or ($prev_sub_azdo.path // "") == "" then { path: $uat_submodule_azdo, head: $uat_submodule_azdo_head_before } else $prev_sub_azdo end)
+        },
+        github: (if $gh_pr != "" then { pr: $gh_pr, url: $gh_url, branch: $uat_branch } elif ($prev_gh.pr // "") != "" then $prev_gh else { pr: "", url: "", branch: "" } end),
+        azdo: (if $azdo_pr != "" then { pr: $azdo_pr, url: $azdo_url, branch: $uat_branch } elif ($prev_azdo.pr // "") != "" then $prev_azdo else { pr: "", url: "", branch: "" } end)
+      }
+    ' > "$tmp_state" && mv "$tmp_state" "$state_file"
+}
+
 if [[ "$platform" == "both" || "$platform" == "github" ]]; then
   log_info "Creating GitHub UAT PR..."
   # Create PR using the first feature report and its instructions
@@ -367,6 +426,11 @@ if [[ "$platform" == "both" || "$platform" == "github" ]]; then
   if [[ -f "$regression_artifact_github" ]]; then
     log_info "Adding comprehensive demo (regression test) to GitHub PR..."
     scripts/uat-github.sh comment "$gh_pr" "$regression_artifact_github"
+  fi
+
+  # Persist GitHub PR state immediately so a subsequent AzDO failure does not lose it.
+  if [[ "$create_only" == "true" ]]; then
+    save_uat_state
   fi
 fi
 
@@ -403,30 +467,7 @@ fi
 print_pr_links_block
 
 if [[ "$create_only" == "true" ]]; then
-  mkdir -p "$(dirname "$state_file")"
-  jq -n \
-    --arg original_branch "$original_branch" \
-    --arg uat_branch "$uat_branch" \
-    --arg platform "$platform" \
-    --arg uat_submodule_github "$uat_submodule_github" \
-    --arg uat_submodule_github_head_before "$uat_submodule_github_head_before" \
-    --arg uat_submodule_azdo "$uat_submodule_azdo" \
-    --arg uat_submodule_azdo_head_before "$uat_submodule_azdo_head_before" \
-    --arg gh_pr "$gh_pr" \
-    --arg gh_url "${gh_url:-}" \
-    --arg azdo_pr "$azdo_pr" \
-    --arg azdo_url "${azdo_url:-}" \
-    '{
-      original_branch: $original_branch,
-      uat_branch: $uat_branch,
-      platform: $platform,
-      submodules: {
-        github: { path: $uat_submodule_github, head: $uat_submodule_github_head_before },
-        azdo: { path: $uat_submodule_azdo, head: $uat_submodule_azdo_head_before }
-      },
-      github: { pr: $gh_pr, url: $gh_url },
-      azdo: { pr: $azdo_pr, url: $azdo_url }
-    }' > "$state_file"
+  save_uat_state
 
   log_info "Create-only complete. State saved to: $state_file"
   echo ""

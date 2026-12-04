@@ -26,7 +26,7 @@ public class ConfigurationDeprecationReaderTests
           }
         }
         """;
-        var config = JsonDocument.Parse(json).RootElement;
+        var config = JsonElement.Parse(json);
 
         // Act
         var deprecations = ConfigurationDeprecationReader.ReadDeprecations(config).ToList();
@@ -55,7 +55,7 @@ public class ConfigurationDeprecationReaderTests
           }
         }
         """;
-        var config = JsonDocument.Parse(json).RootElement;
+        var config = JsonElement.Parse(json);
 
         // Act
         var deprecations = ConfigurationDeprecationReader.ReadDeprecations(config).ToList();
@@ -83,7 +83,7 @@ public class ConfigurationDeprecationReaderTests
           }
         }
         """;
-        var config = JsonDocument.Parse(json).RootElement;
+        var config = JsonElement.Parse(json);
 
         // Act
         var deprecations = ConfigurationDeprecationReader.ReadDeprecations(config).ToList();
@@ -101,7 +101,7 @@ public class ConfigurationDeprecationReaderTests
           "other_field": "value"
         }
         """;
-        var config = JsonDocument.Parse(json).RootElement;
+        var config = JsonElement.Parse(json);
 
         // Act
         var deprecations = ConfigurationDeprecationReader.ReadDeprecations(config).ToList();
@@ -144,7 +144,7 @@ public class ConfigurationDeprecationReaderTests
           }
         }
         """;
-        var config = JsonDocument.Parse(json).RootElement;
+        var config = JsonElement.Parse(json);
 
         // Act
         var deprecations = ConfigurationDeprecationReader.ReadDeprecations(config).ToList();

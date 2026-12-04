@@ -63,8 +63,9 @@ internal partial class ReportModelBuilder
         // Build plan-context models from Terraform 1.14+ fields
         // Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md
         var planStatus = BuildPlanStatus(plan);
-        var drift = BuildResourceDrift(plan, _configurationReferenceIndex);
+        var driftModels = BuildResourceDrift(plan, _configurationReferenceIndex, displayChanges);
         var relevantAttributes = BuildRelevantAttributes(plan);
+        var uncorrelatedRelevantAttributes = BuildInlineRelevantAttributeAnnotations(allChanges, relevantAttributes);
         var otherActions = BuildActionInvocations(plan, allChanges);
 
         var escapedReportTitle = _reportTitle is null ? null : EscapeMarkdownHeading(_reportTitle);
@@ -88,8 +89,9 @@ internal partial class ReportModelBuilder
                 DetailsDisplayMode: _detailsDisplayMode)
             {
                 PlanStatus = planStatus,
-                Drift = drift,
-                RelevantAttributes = relevantAttributes,
+                Drift = driftModels.Groups,
+                CollectionDrift = driftModels.Collections,
+                RelevantAttributes = uncorrelatedRelevantAttributes,
                 OtherActions = otherActions
             });
     }

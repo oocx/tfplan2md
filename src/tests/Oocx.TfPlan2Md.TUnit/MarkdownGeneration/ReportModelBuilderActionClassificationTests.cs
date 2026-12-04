@@ -38,10 +38,11 @@ public class ReportModelBuilderActionClassificationTests
         var change = model.Changes.Should().ContainSingle().Subject;
         change.Action.Should().Be(TerraformActions.Forget);
         change.Action.Should().NotBe(TerraformActions.NoOp);
+        change.ActionSymbol.Should().Be(ActionIcons.Forget);
     }
 
     [Test]
-    public void Build_ForgetAction_CountedInDestroySummary()
+    public void Build_ForgetAction_CountedInForgetSummaryNotDestroy()
     {
         var plan = new TerraformPlan(
             "1.0",
@@ -59,8 +60,10 @@ public class ReportModelBuilderActionClassificationTests
 
         var model = new ReportModelBuilder().Build(plan);
 
-        model.Summary.ToDestroy.Count.Should().Be(1);
+        model.Summary.ToForget.Count.Should().Be(1);
+        model.Summary.ToDestroy.Count.Should().Be(0);
         model.Summary.ToChange.Count.Should().Be(0);
+        model.Summary.Total.Should().Be(1);
     }
 
     [Test]

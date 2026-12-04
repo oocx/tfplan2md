@@ -170,30 +170,31 @@ jobs:
             echo "path=${RELEASE_NOTES_FILES[0]}" >> $GITHUB_OUTPUT
             echo "Found user-focused release notes: ${RELEASE_NOTES_FILES[0]}"
           elif [ "${#RELEASE_NOTES_FILES[@]}" -gt 1 ]; then
-            # Multiple release note files can exist in cumulative release ranges when
-            # intermediate versions were not released. Pick the latest work item by
-            # numeric prefix (docs/*/NNN-*/release-notes.md).
-            latest_release_notes=""
-            latest_work_item_id=-1
-            for release_notes_file in "${RELEASE_NOTES_FILES[@]}"; do
-              work_item_dir="$(basename "$(dirname "$release_notes_file")")"
-              work_item_id="${work_item_dir%%-*}"
-              if [[ "$work_item_id" =~ ^[0-9]+$ ]]; then
-                work_item_id_numeric=$((10#$work_item_id))
-                if [ "$work_item_id_numeric" -gt "$latest_work_item_id" ]; then
-                  latest_work_item_id="$work_item_id_numeric"
-                  latest_release_notes="$release_notes_file"
+            # Multiple release note files exist in cumulative release ranges when
+            # intermediate merges did not release on their own (for example docs or
+            # workflow items). Every one of them describes something in this release,
+            # so combine them: features and fixes first, then workflow items, each
+            # group in work-item order (oldest first, which matches merge order).
+            combined_release_notes="combined-release-notes.md"
+            : > "$combined_release_notes"
+            for group in features issues workflow; do
+              while IFS= read -r release_notes_file; do
+                [ -f "$release_notes_file" ] || continue
+                if [ -s "$combined_release_notes" ]; then
+                  printf '\n' >> "$combined_release_notes"
                 fi
-              fi
+                cat "$release_notes_file" >> "$combined_release_notes"
+                echo "Included release notes: ${release_notes_file}"
+              done < <(printf '%s\n' "${RELEASE_NOTES_FILES[@]}" | grep "^docs/${group}/" | sort -t/ -k3)
             done
 
-            if [ -n "$latest_release_notes" ] && [ -f "$latest_release_notes" ]; then
+            if [ -s "$combined_release_notes" ]; then
               echo "found=true" >> $GITHUB_OUTPUT
-              echo "path=${latest_release_notes}" >> $GITHUB_OUTPUT
-              echo "Multiple release-notes.md files changed; selected latest work item notes: ${latest_release_notes}"
+              echo "path=${combined_release_notes}" >> $GITHUB_OUTPUT
+              echo "Multiple release-notes.md files changed; combined them into ${combined_release_notes}"
             else
               echo "found=false" >> $GITHUB_OUTPUT
-              echo "Multiple release-notes.md files changed but no valid latest work item found; using changelog extraction"
+              echo "Multiple release-notes.md files changed but none could be read; using changelog extraction"
             fi
           else
             echo "found=false" >> $GITHUB_OUTPUT
@@ -242,13 +243,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Linux builds (use container for consistent glibc)
+          # Linux builds (use Ubuntu 24.04 runners for consistent glibc 2.39 across x64 and arm64)
           - platform: linux-x64
-            os: ubuntu-latest
+            os: ubuntu-24.04
             rid: linux-x64
             archive_ext: tar.gz
             binary_name: tfplan2md
-            container: mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:6d7f69bc7bc9d4510ca255977b1f53ce52a79307e048a91450b2aecd63627cc3
+            container: ''
             needs_clang: true
             compress_with_upx: true
           - platform: linux-arm64
@@ -299,7 +300,7 @@ jobs:
           # invalidates code signatures and triggers macOS Gatekeeper. Re-signing would require
           # Apple Developer certificates; without signing, the binary is quarantined on user machines.
           - platform: macos-arm64
-            os: macos-14  # Apple Silicon runner
+            os: macos-15  # Apple Silicon runner
             rid: osx-arm64
             archive_ext: tar.gz
             binary_name: tfplan2md
@@ -327,8 +328,17 @@ jobs:
       - name: Setup .NET
         if: "!startsWith(matrix.platform, 'linux-musl-')"
         uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
-          dotnet-version: '10.x'
+          dotnet-version: '11.x'
+
+      - name: Verify .NET SDK selection
+        if: "!startsWith(matrix.platform, 'linux-musl-')"
+        shell: bash
+        run: |
+          dotnet --version
+          dotnet --version | grep -Eq '^11\.'
 
       - name: Install NativeAOT linker prerequisite (Linux)
         if: matrix.needs_clang
@@ -367,7 +377,7 @@ jobs:
             -w /work \
             -e RID="${{ matrix.rid }}" \
             -e PLATFORM="${{ matrix.platform }}" \
-            mcr.microsoft.com/dotnet/sdk:10.0-alpine@sha256:0191ff386e93923edf795d363ea0ae0669ce467ada4010b370644b670fa495c1 \
+            mcr.microsoft.com/dotnet/sdk:11.0-alpine@sha256:52556c0fb9d0f609ae9aeab9efeeba96f4acc2f7038f7696f2235ccbdbb8e290 \
             sh -c 'apk add --no-cache clang build-base zlib-dev linux-headers && dotnet publish src/Oocx.TfPlan2Md/Oocx.TfPlan2Md.csproj -c Release -r "$RID" --self-contained true -p:PublishAot=true -o "/work/artifacts/$PLATFORM"'
 
       - name: Fix artifact ownership (musl builds)
@@ -452,7 +462,7 @@ jobs:
             docker run --rm \
               --platform ${{ matrix.docker_platform }} \
               -v "$(pwd)/artifacts/${{ matrix.platform }}:/musl_binary" \
-              mcr.microsoft.com/dotnet/runtime-deps:10.0-alpine@sha256:4f08c162590324de60f31937f5b5fa9f2b5eddaa4f0aaec3c872f855bf16c36c \
+              mcr.microsoft.com/dotnet/runtime-deps:11.0-alpine@sha256:5597d4a0c9ea3fb84fc210333013d761fc350d5925fc9042f62992675e15b58b \
               /musl_binary/${{ matrix.binary_name }} --help > /dev/null
           else
             artifacts/${{ matrix.platform }}/${{ matrix.binary_name }} --help > /dev/null
@@ -518,6 +528,8 @@ jobs:
     needs: [release, build-binaries]
     permissions:
       contents: write
+    outputs:
+      slsa_subjects: ${{ steps.slsa_subjects.outputs.base64_subjects }}
 
     steps:
       - name: Download all checksum artifacts
@@ -568,6 +580,24 @@ jobs:
           fi
           echo "All expected platforms are present in SHA256SUMS ✓"
 
+      - name: Prepare SLSA provenance subjects
+        id: slsa_subjects
+        run: |
+          # The SLSA generic generator signs a base64-encoded subject list in
+          # "<sha256>  <release-asset-name>" format. Include the archives, their
+          # individual checksum files, and the consolidated SHA256SUMS file.
+          {
+            awk '{ name=$2; sub(/^\*/, "", name); print $1 "  " name }' SHA256SUMS
+            for checksum_file in checksums/*.sha256; do
+              sha256sum "$checksum_file" | awk '{ name=$2; sub(/^checksums\//, "", name); print $1 "  " name }'
+            done
+            sha256sum SHA256SUMS
+          } | sort -u > slsa-subjects.txt
+
+          echo "SLSA provenance subjects:"
+          cat slsa-subjects.txt
+          echo "base64_subjects=$(base64 -w0 slsa-subjects.txt)" >> "$GITHUB_OUTPUT"
+
       - name: Upload consolidated checksums
         if: hashFiles('SHA256SUMS') != ''
         uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe # v2.6.1
@@ -582,6 +612,27 @@ jobs:
           name: checksums
           path: SHA256SUMS
           retention-days: 1
+
+  generate-slsa-provenance:
+    name: Generate SLSA Provenance
+    if: needs.release.outputs.version != ''
+    needs: [release, consolidate-checksums]
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+    # The SLSA generator requires a tag ref (refs/tags/vX.Y.Z) — SHA refs are not supported.
+    # Using @v2.1.0 is the correct approach: the SLSA generator docs mandate tag-based pinning,
+    # and the Scorecard project itself uses the same pattern in its own goreleaser workflow.
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: ${{ needs.consolidate-checksums.outputs.slsa_subjects }}
+      upload-assets: true
+      upload-tag-name: v${{ needs.release.outputs.version }}
+      provenance-name: tfplan2md_${{ needs.release.outputs.version }}.intoto.jsonl
+      # Prevent transient failures (Sigstore/Fulcio/Rekor unavailability) from blocking releases.
+      # Per-binary attestation via actions/attest-build-provenance already provides supply chain security.
+      continue-on-error: true
 
   update-homebrew-formula:
     name: Update Homebrew Formula
@@ -631,30 +682,27 @@ jobs:
             echo "ℹ️  No changes to formula (already up-to-date)"
           fi
 
-  docker:
-    name: Build and Push Docker Image
+  docker-build:
+    name: Build Docker Image (${{ matrix.arch }})
     if: needs.release.outputs.version != ''
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     needs: release
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            os: ubuntu-latest
+            arch: amd64
+          - platform: linux/arm64
+            os: ubuntu-24.04-arm
+            arch: arm64
 
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-
-      - name: Compute Docker tags
-        id: docker_tags
-        run: |
-          TAGS="oocx/tfplan2md:${{ needs.release.outputs.version }}"
-          if [ "${{ needs.release.outputs.is_prerelease }}" != "true" ]; then
-            TAGS="$TAGS\noocx/tfplan2md:${{ needs.release.outputs.minor }}"
-            TAGS="$TAGS\noocx/tfplan2md:${{ needs.release.outputs.major }}"
-            TAGS="$TAGS\noocx/tfplan2md:latest"
-          fi
-          echo "tags<<EOF" >> $GITHUB_OUTPUT
-          echo -e "$TAGS" >> $GITHUB_OUTPUT
-          echo EOF >> $GITHUB_OUTPUT
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
@@ -669,17 +717,85 @@ jobs:
         id: meta
         run: echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_OUTPUT
 
-      - name: Build and push
+      - name: Build and push by digest
+        id: build
         uses: docker/build-push-action@d08e5c354a6adb9ed34480a06d141179aa583294 # v7.0.0
         with:
           context: .
           file: src/Dockerfile
-          push: true
-          tags: ${{ steps.docker_tags.outputs.tags }}
+          platforms: ${{ matrix.platform }}
           labels: |
             org.opencontainers.image.version=${{ needs.release.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.created=${{ steps.meta.outputs.created }}
-          outputs: type=image,compression=zstd,compression-level=22,force-compression=true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          outputs: type=image,name=oocx/tfplan2md,push-by-digest=true,name-canonical=true,push=true,oci-mediatypes=true,compression=zstd,compression-level=22,force-compression=true
+          cache-from: type=gha,scope=docker-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=docker-${{ matrix.arch }}
+
+      - name: Export image digest
+        run: |
+          mkdir -p "${{ runner.temp }}/digests"
+          digest="${{ steps.build.outputs.digest }}"
+          touch "${{ runner.temp }}/digests/${digest#sha256:}"
+
+      - name: Upload image digest
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: docker-digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  docker-merge:
+    name: Publish Multi-Arch Docker Manifest
+    if: needs.release.outputs.version != ''
+    runs-on: ubuntu-latest
+    needs: [release, docker-build]
+    permissions:
+      contents: read
+
+    steps:
+      - name: Download platform digests
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: docker-digest-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2 # v4.0.0
+        with:
+          username: oocx
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Create and push multi-arch manifest
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          set -euo pipefail
+          mapfile -t DIGESTS < <(ls -1)
+          if [ "${#DIGESTS[@]}" -ne 2 ]; then
+            echo "::error::Expected 2 platform digests (amd64 and arm64), found ${#DIGESTS[@]}"
+            exit 1
+          fi
+
+          TAG_ARGS=(--tag "oocx/tfplan2md:${{ needs.release.outputs.version }}")
+          if [ "${{ needs.release.outputs.is_prerelease }}" != "true" ]; then
+            TAG_ARGS+=(
+              --tag "oocx/tfplan2md:${{ needs.release.outputs.minor }}"
+              --tag "oocx/tfplan2md:${{ needs.release.outputs.major }}"
+              --tag "oocx/tfplan2md:latest"
+            )
+          fi
+
+          SOURCE_ARGS=()
+          for digest in "${DIGESTS[@]}"; do
+            SOURCE_ARGS+=("oocx/tfplan2md@sha256:${digest}")
+          done
+
+          docker buildx imagetools create "${TAG_ARGS[@]}" "${SOURCE_ARGS[@]}"
+
+      - name: Inspect published manifest
+        run: docker buildx imagetools inspect "oocx/tfplan2md:${{ needs.release.outputs.version }}"

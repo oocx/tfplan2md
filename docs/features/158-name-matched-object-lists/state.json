@@ -1,0 +1,119 @@
+{
+  "type": "feature",
+  "slug": "158-name-matched-object-lists",
+  "stage": "retrospective",
+  "status": "done",
+  "gates": {
+    "spec": "approved",
+    "arch": "n/a",
+    "uat": "approved"
+  },
+  "attempts": {
+    "developer": 2
+  },
+  "open_questions": [
+    {
+      "q": "Rule cells whose value is (known after apply) because a referenced IP group is being replaced: should the template show the replacing resource's address (for example azurerm_ip_group.new_a), as feature 127 does for top-level attributes?",
+      "assumed": "Yes, best effort: show the reference where the plan's configuration allows it, otherwise plain (known after apply)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "The Maintainer named 'classic firewall rule collections, NSG, etc.' for hiding unchanged items. Which existing tables are covered?",
+      "assumed": "Every table that lists name-matched items with the unchanged marker: classic network and application rule collections, NSG security rules, azuredevops_variable_group and azuredevops_build_definition variables, and inline parent-child child tables (spec U1)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Should an order change of name-matched elements be reported?",
+      "assumed": "Only when elements are identical in content and only their order differs; not when any element was also added, removed or changed, because sets may re-sort after a content change (spec G7)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How does the resource summary count changes in name-matched lists?",
+      "assumed": "One per added, removed or changed element; a parent with only nested changes and nested elements of an added or removed element are not counted separately (spec G10)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How are named elements shown on create and delete actions?",
+      "assumed": "Grouped by name with header rows but without change markers, as parent-child child tables omit the Change column (spec G6)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Does the rule collection group template include a Description column, and how are changes to attributes without a column shown?",
+      "assumed": "Yes, a Description column as in the classic rule templates; changes to other attributes (for example http_headers) remain visible in the rule's row (spec F6, F9)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "In which order are rule collections shown in the template?",
+      "assumed": "By type in Azure Firewall processing order (NAT, network, application), then ascending priority (spec F11)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "In what order are named elements shown in generic tables, and rules within a collection in the firewall policy template?",
+      "assumed": "By name (ordinal), after their list attribute; stable when sets re-sort and consistent with the text order of attribute rows",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "G12: do resources with a resource-specific table for a list (NSG security_rule, classic firewall) also get name-keyed generic summaries and drift paths?",
+      "assumed": "Yes; G12 keeps their table layouts, while the shared summary and drift follow name matching",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Do arrays inside azapi/msgraph body JSON take part in name matching?",
+      "assumed": "The azapi body renderer reads raw JSON and is unchanged; generic summary/drift paths for azapi bodies and msgraph bodies (rendered through the generic table) follow name matching",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Should generic tables also use nested-block configuration references for known-after-apply labels?",
+      "assumed": "No; only the firewall policy template uses them (F10); generic tables keep the top-level lookup, as G8 requires unchanged rules",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How is an order-only change of a named list shown and counted?",
+      "assumed": "As one list row reusing the feature-148 collection display (names before/after plus the order-changed line), counted as one changed attribute",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Are element names matched case-sensitively?",
+      "assumed": "Yes (ordinal), like Terraform keys; a case-only rename is a removal and an addition",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How are value kinds marked in merged Source/Destination cells, and how much of an IP group ID is shown?",
+      "assumed": "Address 🌐, IP group 🆔 resource name only (as in the approved mock-up), FQDN plain, URL 📄, FQDN tag 🏷️, web category 📚",
+      "raised_by": "architect",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Should Azure AD group member counts in the summary include unchanged inline members that U1 now hides?",
+      "assumed": "Yes; hidden rows are kept on ChildResourceGroup.HiddenUnchangedRows and counted, so the count describes the whole membership",
+      "raised_by": "developer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "Do no-op parents (only child resources change) hide unchanged inline children?",
+      "assumed": "No; U1 hiding applies only to update and replace actions, as the specification states",
+      "raised_by": "developer",
+      "raised_at": "2026-12-02"
+    },
+    {
+      "q": "How are name-keyed paths written in the large-value summary line, which is used both inside <summary> HTML and as a Markdown paragraph?",
+      "assumed": "Characters inside key segments (and <, >, & anywhere) are written as numeric entities; paths without key segments are byte-identical to before",
+      "raised_by": "developer",
+      "raised_at": "2026-12-02"
+    }
+  ],
+  "arch_contested": false
+}

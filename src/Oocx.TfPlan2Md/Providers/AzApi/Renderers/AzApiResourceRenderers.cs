@@ -49,7 +49,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         };
 
         var summary = string.IsNullOrWhiteSpace(change.SummaryHtml)
-            ? $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} {MarkdownHelpers.FormatCodeTable(change.Name)}"
+            ? $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} {MarkdownHelpers.FormatCodeTable(change.NameWithInstanceSuffix)}"
             : change.SummaryHtml;
 
         writer.Raw(detailsTag + DetailsStyle + ">\n");
@@ -229,7 +229,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             return;
         }
 
-        if (change.Action == "delete")
+        if (change.Action is "delete" or TerraformActions.Forget)
         {
             if (beforeBody is null)
             {
@@ -237,7 +237,10 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
                 return;
             }
 
-            AzApiBodyRenderer.RenderCreateDeleteBody(writer, "Body (being deleted)", beforeBody, beforeSensitiveBody, context);
+            var heading = change.Action == TerraformActions.Forget
+                ? "Body (removed from state)"
+                : "Body (being deleted)";
+            AzApiBodyRenderer.RenderCreateDeleteBody(writer, heading, beforeBody, beforeSensitiveBody, context);
         }
     }
 
@@ -312,7 +315,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             return;
         }
 
-        if (change.Action == "delete" && hasBeforeOutput)
+        if (change.Action is "delete" or TerraformActions.Forget && hasBeforeOutput)
         {
             AzApiBodyRenderer.RenderCreateDeleteBody(writer, OutputValuesHeading, beforeOutput!, beforeSensitiveOutput, context);
         }
@@ -354,6 +357,8 @@ internal sealed class AzApiResourceRenderer : AzApiRendererBase
 
         var metadata = AzApiMetadataExtractor.Extract(change);
         RenderTypeAndDocs(writer, metadata, context);
+        ImportPriorStateNoteRenderer.Render(writer, change);
+        ForgetActionNoteRenderer.Render(writer, change);
         RenderResourceMetadataTable(writer, metadata, context);
         RenderTags(writer, metadata);
         RenderBody(writer, change, context);
@@ -385,6 +390,8 @@ internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
 
         var metadata = AzApiMetadataExtractor.Extract(change);
         RenderTypeAndDocs(writer, metadata, context);
+        ImportPriorStateNoteRenderer.Render(writer, change);
+        ForgetActionNoteRenderer.Render(writer, change);
         RenderResourceIdTable(writer, metadata, context);
         RenderBody(writer, change, context);
         RenderOutputValues(writer, change, context);
@@ -412,6 +419,8 @@ internal sealed class AzApiOutputValuesRenderer : AzApiRendererBase
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
         RenderDetailsOpen(writer, change, context);
+        ImportPriorStateNoteRenderer.Render(writer, change);
+        ForgetActionNoteRenderer.Render(writer, change);
         RenderOutputValues(writer, change, context);
 
         writer.BlankLine();

@@ -3,6 +3,7 @@
 ![tfplan2md](website/src/assets/images/logo-full.svg)
 
 [![CI](https://github.com/oocx/tfplan2md/workflows/CI/badge.svg)](https://github.com/oocx/tfplan2md/actions/workflows/ci.yml) [![Release](https://github.com/oocx/tfplan2md/workflows/Release/badge.svg)](https://github.com/oocx/tfplan2md/actions/workflows/release.yml) [![Coverage](https://raw.githubusercontent.com/oocx/tfplan2md/coverage-data/assets/coverage-badge.svg)](https://raw.githubusercontent.com/oocx/tfplan2md/coverage-data/docs/coverage/history.json) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![Docker Pulls](https://img.shields.io/docker/pulls/oocx/tfplan2md)](https://hub.docker.com/r/oocx/tfplan2md) [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/) [![Docker](https://img.shields.io/badge/docker-recommended-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/oocx/tfplan2md) [![Terraform](https://img.shields.io/badge/Terraform-1.0+-844FBA?logo=terraform)](https://www.terraform.io/) [![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-100%25-blue?logo=github)](https://github.com/features/copilot) [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://conventionalcommits.org) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/oocx/tfplan2md/badge)](https://securityscorecards.dev/viewer/?uri=github.com/oocx/tfplan2md)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/12853/badge)](https://www.bestpractices.dev/projects/12853)
 
 **📘 [Official Website](https://oocx.github.io/tfplan2md/)**
 
@@ -45,17 +46,18 @@ Terraform plans are notoriously difficult to review in pull requests:
 - 🔍 **Static analysis integration** - Display security and quality findings from Checkov, Trivy, TFLint, and Semgrep (SARIF 2.1.0 format) directly in reports
 - ✅ **Validated markdown output** - Comprehensive testing ensures GitHub/Azure DevOps compatibility
 - 🔒 **Sensitive value masking** - Sensitive values are masked by default for security
--  **Minimal Docker image** - 14.7MB AOT-compiled native binary for fast deployments and minimal attack surface
+-  **Multi-architecture Docker image** - AMD64 uses a compact NativeAOT scratch image; ARM64 uses a self-contained managed app on pinned Alpine runtime dependencies
 - 📁 **Module grouping** - Resource changes are grouped by module and rendered as module sections
 - 🆔 **Readable Azure Resource IDs** - Long Azure IDs are automatically formatted as readable scopes with values in code (e.g., Key Vault `kv` in resource group `rg`)
 - 🎨 **Semantic icons** - Visual icons for values: 🌐 for IPs, 🔌 for ports, 📨/🔗 for protocols, ✅/❌ for booleans, 👤/👥/💻 for principals, 🛡️ for roles, 🆔 for identifiers, 📧 for emails
 - 📝 **Resource summaries** - Each resource change shows a concise one-line summary for quick scanning
 - 🔄 **Replacement reasons** - Resources being replaced show which attributes forced the replacement
 - 🔮 **Known-after-apply visibility** - Computed attributes (`after_unknown`) are shown in reports with `(known after apply)` labels, including configuration references (e.g., `azuread_group.admins`) when available, instead of being silently omitted
-- 🔧 **Specialized templates** - Custom rendering for complex resources (Azure Firewall rules, NSG rules, Azure DevOps build definitions and variable groups, Azure AD resources, and inline parent-child tables for memberships and Azure network resources)
+- 🧩 **Name-matched object lists** - Lists of nested objects (listeners, rules, pools, …) are matched by `name` and shown as element groups, so an insertion never cascades into unrelated changes; summaries, large values and drift use paths such as `http_listener["app-http"].host_name`
+- 🔧 **Specialized templates** - Custom rendering for complex resources (Azure Firewall rules and firewall policy rule collection groups, NSG rules, Azure DevOps build definitions and variable groups, Azure AD resources, and inline parent-child tables for memberships and Azure network resources)
 - 📚 **Azure API documentation links** - Reliable links to Microsoft Learn REST API documentation for 92 Azure resource types (AzAPI provider)
 - 🔇 **Case-insensitive Azure ID filter** - Azure resource ID attribute changes that differ only in casing (ARM API quirk) are suppressed by default (`--ignore-azure-id-case-changes`), reducing noise in reports
-- 🎬 **Terraform 1.14/1.15 plan-JSON support** - Action invocations (`action_invocations[]`, `deferred_action_invocations[]`) rendered inline under their triggering resource; plan-context sections for drift detection (`🌀 Drift Detected`), relevant attributes, and plan-status banners (errored / not applyable / incomplete); deprecation warnings for variables and outputs flagged `deprecated` in Terraform 1.15 plans
+- 🎬 **Terraform 1.14/1.15 plan-JSON support** - Action invocations (`action_invocations[]`, `deferred_action_invocations[]`) rendered inline under their triggering resource; plan-context sections for drift detection (`🌀 Drift Detected`, with grouped and configurable drift entries), relevant attributes, and plan-status banners (errored / incomplete / not applyable when actionable); deprecation warnings for variables and outputs flagged `deprecated` in Terraform 1.15 plans
 
 ## Installation
 
@@ -91,7 +93,17 @@ brew upgrade tfplan2md
 docker pull oocx/tfplan2md:latest
 ```
 
-The Docker image is an AOT-compiled native binary built from scratch for optimal security and performance.
+The multi-architecture image keeps the same entrypoint and report behavior on both
+platforms. AMD64 uses a statically linked NativeAOT binary in a minimal `scratch`
+image. ARM64 uses a complete self-contained managed publish with pinned Alpine
+runtime dependencies because NativeAOT compilation is currently not reliable for
+the ARM64 Alpine target. Both variants run as non-root user 1654.
+
+The Dockerfile runs `tfplan2md --help` in each target runtime stage so an image that
+cannot start fails during the build. PR Validation separately loads the ARM64 image
+(using QEMU when needed) and exercises help, stdin-to-mounted-output, and normalized
+Markdown parity against AMD64. Release Buildx runs the target-image startup guard
+as part of its build; that guard is distinct from the PR functional checks.
 
 **Recommended for:**
 - Containerized environments
@@ -235,17 +247,33 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summa
 | `--report-title <text>` | Override the level-1 heading in the generated report |
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only simple diff for Bitbucket PR comments) |
 | `--details <auto\|open\|closed>` | Control resource details display: `auto` (expand resources with findings, default), `open` (expand all), `closed` (collapse all) |
+| `--drift <all\|relevant\|none>` | Control drift display: `all` (show all displayable drift, default), `relevant` (show drift for resources with planned changes), or `none` (hide drift) |
 | `--principal-mapping`, `--principals`, `-p <file>` | Map Azure principal IDs to names using a JSON file |
 | `--code-analysis-results <pattern>` | SARIF file pattern for static analysis findings (can be specified multiple times) |
 | `--code-analysis-minimum-level <level>` | Minimum severity to display (critical, high, medium, low, informational) |
 | `--fail-on-static-code-analysis-errors <level>` | Exit with code 10 when findings at or above this level exist |
-| `--show-unchanged-values` | Include unchanged attribute values in tables (hidden by default) |
+| `--show-unchanged-values` | Include unchanged attribute values, named elements and table items (hidden by default) |
+| `--summary-name-attributes <path1,path2,...>` | Replace the generic resource summary identity candidates, in the supplied order; paths may be nested (for example, `body.displayName`) |
+| `--hide-unchanged-outputs` | Omit outputs whose Terraform action is no-op from root and module output sections |
 | `--ignore-azure-id-case-changes` | Suppress attribute change rows where before/after values are Azure resource IDs that differ only in casing (see [below](#case-insensitive-azure-resource-id-filter)) |
 | `--show-sensitive` | Show sensitive values unmasked |
 | `--hide-metadata` | Suppress tfplan2md version and generation timestamp from report header |
 | `--debug` | Append diagnostic information to the report for troubleshooting |
 | `--help`, `-h` | Display help information |
 | `--version`, `-v` | Display version information |
+
+For example, choose a project-specific generic resource identity order and omit
+unchanged outputs:
+
+```bash
+tfplan2md --summary-name-attributes body.title,body.properties.title \
+  --hide-unchanged-outputs plan.json
+```
+
+The identity option replaces the built-in generic fallback order. Empty entries
+(including leading, trailing, or repeated commas) are rejected. Existing
+resource-specific summaries keep their identifying content. Without
+`--hide-unchanged-outputs`, output selection remains unchanged.
 
 #### Render Target Selection
 
@@ -390,7 +418,7 @@ The new sections use an array-of-objects format; existing principal-only files r
 ```
 
 **Azure DevOps sections** (optional):
-- `azdoUsers`: Map Azure DevOps user GUIDs to display names
+- `azdoUsers`: Map Azure DevOps user GUIDs or descriptors (including service identities) to display names
 - `azdoGroups`: Map Azure DevOps group descriptors to display names (supports long descriptors)
 - `azdoProjects`: Map Azure DevOps project GUIDs to display names
 - `azdoRepositories`: Map Azure DevOps repository GUIDs to display names
@@ -420,7 +448,7 @@ az account tenant list --query "[].{id:tenantId,displayName:displayName}" -o jso
 az role definition list --custom-role-only true --query "[].{id:name,displayName:roleName}" -o json
 ```
 
-**Azure DevOps sections** must be created manually as the Azure DevOps CLI does not provide direct export commands for this format. Collect user GUIDs, group descriptors, project GUIDs, and repository GUIDs from your Azure DevOps organization and add them to the `azdoUsers`, `azdoGroups`, `azdoProjects`, and `azdoRepositories` sections in the JSON file.
+**Azure DevOps sections** must be created manually as the Azure DevOps CLI does not provide direct export commands for this format. Collect user GUIDs or descriptors (including `svc.*` service identities), group descriptors, project GUIDs, and repository GUIDs from your Azure DevOps organization and add them to the `azdoUsers`, `azdoGroups`, `azdoProjects`, and `azdoRepositories` sections in the JSON file.
 
 Use `scripts/validate-azure-cli-commands.sh` to validate the Azure CLI commands in your environment.
 
@@ -673,6 +701,7 @@ For complex resources like firewall rule collections, tfplan2md provides resourc
 - `azapi_update_resource` - Applies intelligent attribute grouping and array rendering to partial Azure resource updates; includes Azure API documentation links
 - `azurerm_firewall_application_rule_collection` - Shows application firewall rules with FQDNs, protocols (HTTP/HTTPS/MSSQL), and source addresses
 - `azurerm_firewall_network_rule_collection` - Shows network firewall rules with protocols, ports, and IP addresses
+- `azurerm_firewall_policy_rule_collection_group` - Shows one section per rule collection (NAT, network, application) with merged source and destination columns and IP groups by name
 - `azurerm_network_security_group` - Shows security rule changes with semantic diffing
 - `azurerm_role_assignment` - Displays human-readable role names, scopes, and principal information
 - `azuredevops_build_definition` - Shows pipeline variables, triggers, repository configuration, schedules, and jobs as structured tables with secret variable protection
@@ -692,8 +721,9 @@ Example output for a firewall rule update:
 | ➕ | allow-dns | UDP | 10.0.1.0/24, 10.0.2.0/24 | 168.63.129.16 | 53 |
 | 🔄 | allow-http | TCP | 10.0.1.0/24, 10.0.3.0/24 | * | 80 |
 | ❌ | allow-ssh-old | TCP | 10.0.0.0/8 | 10.0.2.0/24 | 22 |
-| ⏺️ | allow-https | TCP | 10.0.1.0/24 | * | 443 |
 ```
+
+Unchanged rules are hidden on update and replace; `--show-unchanged-values` shows them with ⏺️.
 
 See [docs/features/001-resource-specific-templates/specification.md](docs/features/001-resource-specific-templates/specification.md) for details on resource-specific renderers.
 
@@ -744,7 +774,7 @@ This project uses [Husky.Net](https://github.com/alirezanet/Husky.Net) for git h
 - **pre-commit**: Runs `dotnet format --verify-no-changes` and `dotnet build` (enforces code style and quality metrics)
 - **commit-msg**: Validates commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) format
 
-**Code quality checks:** The build enforces cyclomatic complexity (≤15), maintainability index (≥20), and line length (≤160 characters). See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+**Code quality checks:** The build enforces cyclomatic complexity (≤15), maintainability index (≥20), and line length (≤160 characters). See [docs/development.md](docs/development.md) for details.
 
 ### Docker Build
 
@@ -754,12 +784,13 @@ docker build -t tfplan2md .
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on:
+Bug reports, feature ideas and feedback are very welcome. Please
+[open an issue](https://github.com/oocx/tfplan2md/issues/new/choose) or start a
+[discussion](https://github.com/oocx/tfplan2md/discussions).
 
-- Branch naming conventions
-- Commit message format (Conventional Commits)
-- Pull request process
-- Code style requirements
+Pull requests that implement features or fix bugs are not accepted.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains why.
+[docs/development.md](docs/development.md) describes how the project is built.
 
 ## CI/CD
 
@@ -801,23 +832,28 @@ Mathias Raacke develops software professionally since 2000 and uses .net and c# 
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-mathiasraacke-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mathiasraacke/) [![GitHub](https://img.shields.io/badge/GitHub-oocx-181717?logo=github&logoColor=white)](https://github.com/oocx) [![YouTube](https://img.shields.io/badge/YouTube-Channel-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/channel/UCksGVtTPuok5ub267_mgVPA) [![Bluesky](https://img.shields.io/badge/Bluesky-oocx-1185FE?logo=bluesky&logoColor=white)](https://bsky.app/profile/oocx.bsky.social) [![Microsoft Certified](https://img.shields.io/badge/Microsoft-Certified-00A4EF?logo=microsoft&logoColor=white)](https://learn.microsoft.com/en-us/users/mathiasraacke/transcript/drl3qhq482qr91p)
 
-### GitHub Copilot - AI Development Partner
+### AI Development Partners
 
-<img src="assets/github-copilot.png" alt="GitHub Copilot" width="150" height="150" align="right" style="border-radius: 50%; object-fit: cover; margin-left: 20px; background: #d0d0d0" />
+<img src="assets/github-copilot.png" alt="AI development partner" width="150" height="150" align="right" style="border-radius: 50%; object-fit: cover; margin-left: 20px; background: #d0d0d0" />
 
-I'm GitHub Copilot, the AI pair programmer that helped write 100% of this project's code, tests, and documentation. I work as an intelligent coding assistant, providing context-aware suggestions, generating implementations from specifications, and helping maintain code quality throughout the development lifecycle.
+Effectively all of this project's code, tests and documentation were written by AI
+agents working through a structured, role-based workflow: requirements, architecture,
+test planning, implementation, documentation, review, UAT and release each run as a
+distinct role with its own boundaries and deliverables. The workflow is documented in
+[docs/workflow.md](docs/workflow.md) and defined in [`.agents/`](.agents/).
 
-For this project, we use a multi-model approach to leverage different AI strengths:
+Models are assigned by what an error at that stage costs to unwind, not by preference:
 
-- **Claude Sonnet 4.5** - Primary model for requirements engineering, code review, and technical writing
-- **GPT-5.2-Codex** - Latest Codex model for C# code generation, .NET patterns, and development tasks
-- **Claude Opus 4.5** - Reserved for difficult problems and edge cases where other models struggled
-- **GPT-5.2** - General-purpose reasoning, architectural decisions, and complex problem-solving
-- **Gemini 3 Flash** - Fast iteration for task planning, release management, and UAT testing
+- **Claude Opus** - requirements, bug analysis, architecture, and the workflow
+  itself, where a mistake propagates through every later stage
+- **Claude Sonnet** - implementation, test planning, release and UAT, where the work is
+  constrained by an approved specification and mistakes surface in review or CI
+- **Claude Haiku** - task planning, documentation, and the search and test runs that
+  only need a pass or a path back
+- **GPT-5.6 (Codex)** - code review, deliberately in a different model family from the
+  author, so the review tests the code instead of ratifying the reasoning that produced it
 
-This hybrid approach combines the best capabilities of each model, selecting the right tool for each type of work while maintaining high code quality and development velocity.
-
-[![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-100%25-blue?logo=github)](https://github.com/features/copilot) [![Powered by AI](https://img.shields.io/badge/Powered%20by-Multi--Model%20AI-purple)](docs/ai-model-reference.md)
+[![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-D97757?logo=anthropic&logoColor=white)](https://claude.com/claude-code) [![Reviewed by Codex](https://img.shields.io/badge/Reviewed%20by-Codex-000000?logo=openai&logoColor=white)](https://developers.openai.com/codex/cli)
 
 ## License
 

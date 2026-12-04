@@ -54,10 +54,10 @@ internal static class BuildDefinitionViewModelFactory
         var beforeJobs = BuildDefinitionExtractors.ExtractJobs(change.Change.Before);
         var afterJobs = BuildDefinitionExtractors.ExtractJobs(change.Change.After);
 
-        // Determine action type (create, update, delete)
+        // Determine action type (create, update, delete, forget)
         var actions = change.Change.Actions ?? Array.Empty<string>();
-        var isCreate = actions.Contains("create") && !actions.Contains("delete");
-        var isDelete = actions.Contains("delete") && !actions.Contains("create");
+        var isCreate = actions.Contains("create") && !actions.Contains("delete") && !actions.Contains(TerraformActions.Forget);
+        var isDeleteOrForget = (actions.Contains("delete") || actions.Contains(TerraformActions.Forget)) && !actions.Contains("create");
 
         if (isCreate)
         {
@@ -75,7 +75,7 @@ internal static class BuildDefinitionViewModelFactory
                 AfterJobs = FormatJobRows(afterJobs, providerName)
             };
         }
-        else if (isDelete)
+        else if (isDeleteOrForget)
         {
             return new BuildDefinitionViewModel
             {

@@ -30,6 +30,7 @@ internal static class SummaryRenderer
             ("🔄\u00A0Change", summary.ToChange),
             ("♻️\u00A0Replace", summary.ToReplace),
             ("❌\u00A0Destroy", summary.ToDestroy),
+            ($"{ActionIcons.Forget}\u00A0Forget", summary.ToForget),
             ("📥\u00A0Import", summary.Imports),
             ("🔀\u00A0Move", summary.Moves),
         };

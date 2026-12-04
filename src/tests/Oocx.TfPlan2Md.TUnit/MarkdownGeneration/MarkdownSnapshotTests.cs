@@ -10,6 +10,7 @@ using Oocx.TfPlan2Md.Providers.AzApi;
 using Oocx.TfPlan2Md.Providers.AzureAD;
 using Oocx.TfPlan2Md.Providers.AzureDevOps;
 using Oocx.TfPlan2Md.Providers.AzureRM;
+using Oocx.TfPlan2Md.RenderTargets;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
@@ -287,6 +288,70 @@ public class MarkdownSnapshotTests
     /// <summary>
     /// Creates a ProviderRegistry with AzureRM module for testing.
     /// </summary>
+    /// <summary>
+    /// Verifies element groups of name-matched lists in generic tables, summaries, large values and drift.
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md.
+    /// </summary>
+    [Test]
+    public void Snapshot_NameMatchedLists_MatchesBaseline()
+        => AssertPlanSnapshot("name-matched-lists-plan.json", "name-matched-lists.md", new ReportModelBuilderOptions());
+
+    /// <summary>
+    /// Verifies name-matched lists with unchanged elements and values shown.
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md.
+    /// </summary>
+    [Test]
+    public void Snapshot_NameMatchedListsShowUnchanged_MatchesBaseline()
+        => AssertPlanSnapshot("name-matched-lists-plan.json", "name-matched-lists-show-unchanged.md", new ReportModelBuilderOptions(ShowUnchangedValues: true));
+
+    /// <summary>
+    /// Verifies the firewall policy rule collection group template for Azure DevOps.
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md (F15).
+    /// </summary>
+    [Test]
+    public void FirewallPolicyRuleCollectionGroup_AzureDevOps_MatchesSnapshot()
+        => AssertPlanSnapshot("firewall-policy-rule-collection-group-plan.json", "firewall-policy-rule-collection-group.md", new ReportModelBuilderOptions());
+
+    /// <summary>
+    /// Verifies the firewall policy rule collection group template for GitHub.
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md (F15).
+    /// </summary>
+    [Test]
+    public void FirewallPolicyRuleCollectionGroup_GitHub_MatchesSnapshot()
+        => AssertPlanSnapshot("firewall-policy-rule-collection-group-plan.json", "firewall-policy-rule-collection-group-github.md", new ReportModelBuilderOptions(RenderTarget: RenderTarget.GitHub));
+
+    /// <summary>
+    /// Verifies the firewall policy rule collection group template for Bitbucket, including its post-processing.
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md (F15).
+    /// </summary>
+    [Test]
+    public void FirewallPolicyRuleCollectionGroup_Bitbucket_MatchesSnapshot()
+        => AssertPlanSnapshot("firewall-policy-rule-collection-group-plan.json", "firewall-policy-rule-collection-group-bitbucket.md", new ReportModelBuilderOptions(RenderTarget: RenderTarget.Bitbucket));
+
+    private void AssertPlanSnapshot(string planFile, string snapshotName, ReportModelBuilderOptions options)
+    {
+        var plan = _parser.Parse(File.ReadAllText(Path.Combine("TestData", planFile)));
+        var largeValueFormat = options.RenderTarget == RenderTarget.AzureDevOps ? LargeValueFormat.InlineDiff : LargeValueFormat.SimpleDiff;
+        var providerRegistry = new ProviderRegistry();
+        providerRegistry.RegisterProvider(new AzureRMModule(largeValueFormat: largeValueFormat, principalMapper: null));
+        var model = new ReportModelBuilder(
+            options: options,
+            services: new ReportModelBuilderServices(MetadataProvider: TestMetadataProvider.Instance, ProviderRegistry: providerRegistry)).Build(plan);
+
+        var markdown = new MarkdownRenderer(providerRegistry: providerRegistry).Render(model);
+        if (options.RenderTarget == RenderTarget.Bitbucket)
+        {
+            // Bitbucket's post-processing deliberately writes plain spaces, so the non-breaking-space rule does not apply.
+            markdown = Oocx.TfPlan2Md.RenderTargets.Bitbucket.BitbucketMarkdownPostProcessor.Process(markdown);
+        }
+        else
+        {
+            SnapshotTestAssertions.AssertNoEmojiFollowedByRegularSpace(markdown, snapshotName);
+        }
+
+        SnapshotTestAssertions.AssertMatchesSnapshot(snapshotName, markdown);
+    }
+
     private static ProviderRegistry CreateProviderRegistry(
         IPrincipalMapper? principalMapper = null,
         EnrichedAzureScopeFormatter? scopeFormatter = null,

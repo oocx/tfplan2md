@@ -46,7 +46,7 @@ internal static class AzApiSensitivityHelper
             return true;
         }
 
-        var dotIndex = path.LastIndexOf('.');
+        var dotIndex = path.LastIndexOf('.', StringComparison.Ordinal);
         while (dotIndex > 0)
         {
             var parentPath = path[..dotIndex];
@@ -55,7 +55,7 @@ internal static class AzApiSensitivityHelper
                 return true;
             }
 
-            dotIndex = parentPath.LastIndexOf('.');
+            dotIndex = parentPath.LastIndexOf('.', StringComparison.Ordinal);
         }
 
         return false;

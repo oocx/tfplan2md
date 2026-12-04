@@ -111,7 +111,7 @@ log_info "(Tests will fail on first run, but will create new snapshots)"
 )
 
 # Copy snapshots from bin/Debug output to source directory
-BIN_SNAPSHOTS="$REPO_ROOT/src/tests/Oocx.TfPlan2Md.TUnit/bin/Debug/net10.0/TestData/Snapshots"
+BIN_SNAPSHOTS="$REPO_ROOT/src/tests/Oocx.TfPlan2Md.TUnit/bin/Debug/net11.0/TestData/Snapshots"
 if [[ -d "$BIN_SNAPSHOTS" ]]; then
   log_info "Copying generated snapshots from build output to source..."
   cp -f "$BIN_SNAPSHOTS"/*.md "$SNAPSHOTS_DIR/" 2>/dev/null || true

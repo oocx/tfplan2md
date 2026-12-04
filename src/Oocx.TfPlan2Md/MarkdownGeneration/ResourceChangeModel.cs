@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
@@ -29,6 +30,16 @@ public class ResourceChangeModel
     public required string Name { get; init; }
 
     /// <summary>
+    /// Gets the resource's Terraform local name with its exact instance suffix for summary headers.
+    /// </summary>
+    internal string NameWithInstanceSuffix => TerraformResourceAddressFormatter.AppendInstanceSuffix(Name, Address);
+
+    /// <summary>
+    /// Gets the exact instance suffix from the final resource address segment.
+    /// </summary>
+    internal string ResourceInstanceSuffix => TerraformResourceAddressFormatter.GetFinalResourceInstanceSuffix(Address);
+
+    /// <summary>
     /// Gets the provider name (e.g., "aws", "azurerm").
     /// </summary>
     public required string ProviderName { get; init; }
@@ -47,6 +58,11 @@ public class ResourceChangeModel
     /// Gets the list of attribute changes for this resource.
     /// </summary>
     public required IReadOnlyList<AttributeChangeModel> AttributeChanges { get; init; }
+
+    /// <summary>
+    /// Gets or sets attributes moved by a provider into a secondary section instead of primary change summaries.
+    /// </summary>
+    internal IReadOnlyList<AttributeChangeModel> SecondaryAttributeChanges { get; set; } = [];
 
     /// <summary>
     /// Gets the raw JSON representation of the resource state before the change.
@@ -109,16 +125,31 @@ public class ResourceChangeModel
     public string? ImportId { get; init; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether an imported resource has no meaningful prior attribute state.
+    /// Provider factories may refine this classification with their root housekeeping paths.
+    /// Related feature: docs/features/146-generic-resource-review-clarity/specification.md.
+    /// </summary>
+    internal bool IsImportedWithEmptyPriorState { get; set; }
+
+    /// <summary>
     /// Gets the previous address when this resource is moved by a refactoring block.
     /// Related feature: docs/features/057-terraform-import-moved-blocks/specification.md.
     /// </summary>
     public string? MovedFromAddress { get; init; }
 
     /// <summary>
-    /// Gets a value indicating whether the refactoring operation has already been applied.
+    /// Gets a value indicating whether the import operation has already been applied.
     /// Related feature: docs/features/057-terraform-import-moved-blocks/specification.md.
+    /// Related issue: docs/issues/123-already-imported-false-positive/analysis.md.
     /// </summary>
-    public bool IsRefactoringAlreadyApplied { get; init; }
+    public bool IsImportAlreadyApplied { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the move operation has already been applied.
+    /// Related feature: docs/features/057-terraform-import-moved-blocks/specification.md.
+    /// Related issue: docs/issues/123-already-imported-false-positive/analysis.md.
+    /// </summary>
+    public bool IsMoveAlreadyApplied { get; init; }
 
     /// <summary>
     /// Gets the sensitivity map for the resource state before the change.
@@ -167,6 +198,29 @@ public class ResourceChangeModel
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
+    /// Gets or sets the attribute path of the sensitivity-safe summary identity.
+    /// </summary>
+    /// <remarks>
+    /// Kept on the shared resource model so text, HTML, and refactoring summaries use the same selected value.
+    /// Related feature: docs/features/146-generic-resource-review-clarity/specification.md.
+    /// </remarks>
+    internal string? SummaryDisplayIdentityPath { get; set; }
+
+    /// <summary>
+    /// Gets or sets the sensitivity-safe scalar identity selected for resource summary context.
+    /// </summary>
+    /// <remarks>
+    /// Kept on the shared resource model so text, HTML, and refactoring summaries use the same selected value.
+    /// Related feature: docs/features/146-generic-resource-review-clarity/specification.md.
+    /// </remarks>
+    internal string? SummaryDisplayIdentity { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the resource uses generic identity selection rather than a resource mapping.
+    /// </summary>
+    internal bool UsesGenericDisplayIdentityPolicy { get; set; }
+
+    /// <summary>
     /// Gets or sets the action invocations attached to this resource via
     /// <c>lifecycle_action_trigger.triggering_resource_address</c>. Populated by
     /// <c>ReportModelBuilder.Actions</c> after parent-child merging. Empty for
@@ -174,4 +228,38 @@ public class ResourceChangeModel
     /// Related feature: docs/features/122-terraform-1-15-support/adr-003-inline-action-rendering.md.
     /// </summary>
     internal IReadOnlyList<Models.ActionInvocationModel> Actions { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the forced-replacement inline annotations for this resource.
+    /// Populated by <c>ReportModelBuilder.BuildInlineRelevantAttributeAnnotations</c> when
+    /// the resource is being replaced or destroyed and has <c>replace_paths</c> entries that
+    /// trace to upstream <c>relevant_attributes</c> entries via <see cref="ConfigurationReferences"/>.
+    /// Empty for resources without forced-replacement correlations.
+    /// Related feature: docs/features/660-inline-relevant-attributes/specification.md.
+    /// </summary>
+    internal IReadOnlyList<Models.ForcedReplacementAnnotation> ForcedReplacementAnnotations { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the depends-on inline annotations for this resource.
+    /// Populated by <c>ReportModelBuilder.BuildInlineRelevantAttributeAnnotations</c> when
+    /// the resource is being replaced or destroyed and has correlated <c>relevant_attributes</c>
+    /// entries that do not trace to forced-replacement paths.
+    /// Empty for resources without depends-on correlations.
+    /// Related feature: docs/features/660-inline-relevant-attributes/specification.md.
+    /// </summary>
+    internal IReadOnlyList<Models.DependsOnAnnotation> DependsOnAnnotations { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the elements of name-matched lists, the skeleton that groups attribute rows by element.
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 3).
+    /// </summary>
+    internal IReadOnlyList<Models.NamedElementModel> NamedElements { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the configuration references of nested blocks with constant names, keyed by name-keyed attribute
+    /// path (for example <c>network_rule_collection["c"].rule["r"].destination_ip_groups</c>).
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 11).
+    /// </summary>
+    internal IReadOnlyDictionary<string, IReadOnlyList<string>> NestedConfigurationReferences { get; set; } =
+        new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 }

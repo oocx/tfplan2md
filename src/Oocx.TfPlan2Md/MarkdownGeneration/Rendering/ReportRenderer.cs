@@ -69,7 +69,7 @@ internal sealed class ReportRenderer
         RenderResourceChanges(writer, model, effectiveContext);
         CodeAnalysisSectionRenderer.RenderOtherFindings(writer, model.CodeAnalysis);
         RenderOtherActions(writer, model, effectiveContext);
-        RenderDriftSection(writer, model, effectiveContext);
+        RenderDriftSection(writer, model);
         RenderRelevantAttributes(writer, model.RelevantAttributes);
         RenderRefactoring(writer, model.RefactoringOperations);
         RenderOutputs(writer, model.GlobalOutputs, effectiveContext);
@@ -79,19 +79,15 @@ internal sealed class ReportRenderer
     }
 
     /// <summary>
-    /// Renders the "🌀 Drift Detected" H2 section listing every entry from
-    /// <see cref="ReportModel.Drift"/>. Section is omitted when drift is empty.
-    /// Reuses the resource renderer registry so each drift entry is rendered
-    /// with the same provider-specific styling as in the main "Resource Changes"
-    /// section.
-    /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
+    /// Renders the "🌀 Drift Detected" H2 section as collapsed, grouped attribute transitions.
+    /// Section is omitted when drift is empty.
+    /// Related feature: docs/features/145-drift-rendering/specification.md.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
     /// <param name="model">Report model.</param>
-    /// <param name="context">Render context.</param>
-    private void RenderDriftSection(MarkdownWriter writer, ReportModel model, IRenderContext context)
+    private static void RenderDriftSection(MarkdownWriter writer, ReportModel model)
     {
-        if (model.Drift.Count == 0)
+        if (model.Drift.Count == 0 && model.CollectionDrift.Count == 0)
         {
             return;
         }
@@ -99,22 +95,80 @@ internal sealed class ReportRenderer
         writer.Heading("🌀\u00A0Drift Detected", 2);
         writer.BlankLine();
 
-        foreach (var change in model.Drift)
+        // Ordered by resource type; within a type scalar groups come first, then collection entries by address.
+        var resourceTypes = model.Drift.Select(group => group.ResourceType)
+            .Concat(model.CollectionDrift.Select(entry => entry.ResourceType))
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal);
+
+        foreach (var resourceType in resourceTypes)
         {
-            var renderer = _resourceRendererRegistry.GetRenderer(change.Type) ?? _defaultResourceRenderer;
-            renderer.Render(writer, change, context);
+            foreach (var group in model.Drift.Where(candidate => string.Equals(candidate.ResourceType, resourceType, StringComparison.Ordinal)))
+            {
+                RenderScalarDriftGroup(writer, group);
+            }
+
+            foreach (var entry in model.CollectionDrift.Where(candidate => string.Equals(candidate.ResourceType, resourceType, StringComparison.Ordinal)))
+            {
+                CollectionDriftRenderer.Render(writer, entry);
+            }
         }
     }
 
     /// <summary>
-    /// Renders the "Relevant Attributes" H2 section. Each entry is rendered as a
-    /// row in a two-column table (Resource, Attribute path). Section is omitted
-    /// when the collection is empty so plans without this Terraform 1.14+ field
-    /// produce no diff against pre-feature snapshots.
-    /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
+    /// Renders one scalar drift group shared by one or more resources.
+    /// </summary>
+    private static void RenderScalarDriftGroup(MarkdownWriter writer, DriftGroupModel group)
+    {
+        var safeResourceType = EncodeDriftText(group.ResourceType);
+        var summary = $"🌀\u00A0{group.Addresses.Count} {safeResourceType} resources — " +
+            $"{FormatDriftCode(group.AttributePath)}: " +
+            $"{FormatDriftCode(group.Before)} → {FormatDriftCode(group.After)}";
+        writer.DetailsOpen(summary);
+        writer.BlankLine();
+        foreach (var address in group.Addresses)
+        {
+            writer.Paragraph($"- {FormatDriftCode(address)}");
+        }
+
+        writer.BlankLine();
+        writer.DetailsClose();
+    }
+
+    /// <summary>
+    /// HTML-encodes drift text and keeps it on one line so it cannot split details markup.
+    /// </summary>
+    /// <param name="value">The raw text.</param>
+    /// <returns>Encoded single-line text.</returns>
+    internal static string EncodeDriftText(string value) => MarkdownHelpers.HtmlEncode(value)
+        .Replace("\r\n", "<br/>", StringComparison.Ordinal)
+        .Replace("\n", "<br/>", StringComparison.Ordinal)
+        .Replace("\r", "<br/>", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Formats drift text as inline code without allowing a Terraform value to split details markup across lines.
+    /// </summary>
+    /// <param name="value">The raw text.</param>
+    /// <returns>Inline code markup on one line.</returns>
+    internal static string FormatDriftCode(string? value) => MarkdownHelpers.FormatCodeSummary(value)
+        .Replace("\r\n", "<br/>", StringComparison.Ordinal)
+        .Replace("\n", "<br/>", StringComparison.Ordinal)
+        .Replace("\r", "<br/>", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Renders the fallback <c>&lt;details&gt;</c> section for <c>relevant_attributes</c> entries that
+    /// could not be correlated to any replaced or destroyed resource card.
+    /// When all attributes were correlated (the common case), the section is omitted entirely so
+    /// the markdown output remains clean.
+    /// For plans without any inline-annotated resources (e.g., only <c>update</c> changes, or Terraform
+    /// plans from versions before 1.14), all relevant attributes appear here as a fallback, preserving
+    /// pre-feature parity in the output.
+    /// Related feature: docs/features/660-inline-relevant-attributes/specification.md.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
-    /// <param name="attributes">Relevant attribute models.</param>
+    /// <param name="attributes">
+    /// The uncorrelated subset of relevant attributes (passed as <c>RelevantAttributes</c> on the model).
+    /// </param>
     private static void RenderRelevantAttributes(
         MarkdownWriter writer,
         IReadOnlyList<RelevantAttributeModel> attributes)
@@ -124,19 +178,19 @@ internal sealed class ReportRenderer
             return;
         }
 
-        writer.Heading("Relevant Attributes", 2);
+        writer.Raw("<details>\n");
+        writer.Raw($"<summary>\U0001f517\u00A0Other plan inputs ({attributes.Count}) \u2014 read by this plan but not tied to a specific change</summary>\n");
         writer.BlankLine();
-        writer.Raw("| Resource | Attribute path |\n");
-        writer.Raw("| -------- | -------------- |\n");
+        writer.Paragraph("> These existing values were read to compute the plan. If they change before apply, the plan may be stale.");
+        writer.BlankLine();
 
         foreach (var attr in attributes)
         {
-            writer.TableRow([
-                MarkdownWriter.InlineCode(MarkdownHelpers.EscapeMarkdownTableCell(attr.Resource)),
-                MarkdownWriter.InlineCode(MarkdownHelpers.EscapeMarkdownTableCell(attr.AttributePath))
-            ]);
+            writer.Paragraph($"- `{attr.Resource}.{attr.AttributePath}`");
         }
 
+        writer.BlankLine();
+        writer.Raw("</details>\n");
         writer.BlankLine();
     }
 
@@ -514,7 +568,11 @@ internal sealed class ReportRenderer
         foreach (var operation in operations)
         {
             var operationText = operation.Operation == "Import" ? "📥\u00A0Import" : "🔀\u00A0Move";
-            var resourceText = $"{MarkdownHelpers.EscapeMarkdown(operation.ResourceType)} {MarkdownHelpers.FormatCodeTable(operation.ResourceName)}";
+            var resourceText = MarkdownHelpers.FormatCodeTable(operation.Address);
+            if (!string.IsNullOrWhiteSpace(operation.DisplayIdentity))
+            {
+                resourceText += $" — {MarkdownHelpers.FormatCodeSummary(operation.DisplayIdentity)}";
+            }
             var detailsText = operation.Operation == "Import"
                 ? $"ID: {MarkdownHelpers.FormatImportIdDetails(operation.Details)}"
                 : $"From: {MarkdownHelpers.FormatCodeTable(operation.Details)}";

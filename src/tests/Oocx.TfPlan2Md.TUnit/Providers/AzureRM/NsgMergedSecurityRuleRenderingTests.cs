@@ -107,6 +107,21 @@ public class NsgMergedSecurityRuleRenderingTests
     }
 
     /// <summary>
+    /// Verifies imported NSGs with merged security rules explain that the displayed values are desired state.
+    /// </summary>
+    [Test]
+    public void Render_ImportedNsgWithMergedSecurityRules_ShowsImportContextBeforeTable()
+    {
+        var markdown = Render(BuildNoOpParentWithSeparateRulePlan(CreateAction, imported: true));
+        const string importNote = "> 📥\u00A0Prior state from import is empty; the values below show the full desired state.";
+        var notePosition = markdown.IndexOf(importNote, StringComparison.Ordinal);
+        var tablePosition = markdown.IndexOf("| Change |", StringComparison.Ordinal);
+
+        notePosition.Should().BeGreaterThanOrEqualTo(0);
+        tablePosition.Should().BeGreaterThan(notePosition);
+    }
+
+    /// <summary>
     /// Verifies a separate updated rule remains visible under a no-op NSG parent.
     /// </summary>
     [Test]
@@ -140,7 +155,7 @@ public class NsgMergedSecurityRuleRenderingTests
     [Test]
     public void Render_MixedInlineAndSeparateRules_ShowsAllRows()
     {
-        var markdown = Render(BuildMixedInlineAndSeparateRulePlan());
+        var markdown = Render(BuildMixedInlineAndSeparateRulePlan(), showUnchangedValues: true);
         var normalized = Normalize(markdown);
 
         normalized.Should().Contain("AllowHttpsInbound");
@@ -151,25 +166,43 @@ public class NsgMergedSecurityRuleRenderingTests
     }
 
     /// <summary>
+    /// Verifies unchanged inline rules are hidden by default while the mixed-sources warning stays (U1).
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 10).
+    /// </summary>
+    [Test]
+    public void BuildInlineRows_HiddenUnchangedInlineRows_MixedSourcesWarningKept()
+    {
+        var normalized = Normalize(Render(BuildMixedInlineAndSeparateRulePlan()));
+
+        normalized.Should().NotContain("AllowHttpsInbound");
+        normalized.Should().Contain("AllowDnsOutbound");
+        normalized.Should().Contain("MyRuleName");
+        normalized.Should().Contain("This resource has children managed both inline and as separate resources");
+    }
+
+    /// <summary>
     /// Renders markdown for the provided Terraform plan.
     /// </summary>
     /// <param name="plan">The plan to render.</param>
+    /// <param name="showUnchangedValues">Whether unchanged values are shown.</param>
     /// <returns>The rendered markdown output.</returns>
-    private static string Render(TerraformPlan plan)
+    private static string Render(TerraformPlan plan, bool showUnchangedValues = false)
     {
         var renderer = new MarkdownRenderer(providerRegistry: CreateProviderRegistry());
-        return renderer.Render(BuildModel(plan));
+        return renderer.Render(BuildModel(plan, showUnchangedValues));
     }
 
     /// <summary>
     /// Builds the report model for the provided Terraform plan.
     /// </summary>
     /// <param name="plan">The plan to convert.</param>
+    /// <param name="showUnchangedValues">Whether unchanged values are shown.</param>
     /// <returns>The built report model.</returns>
-    private static ReportModel BuildModel(TerraformPlan plan)
+    private static ReportModel BuildModel(TerraformPlan plan, bool showUnchangedValues = false)
     {
         var providerRegistry = CreateProviderRegistry();
         var builder = new ReportModelBuilder(
+            options: new ReportModelBuilderOptions(ShowUnchangedValues: showUnchangedValues),
             services: new ReportModelBuilderServices(ProviderRegistry: providerRegistry));
         return builder.Build(plan);
     }
@@ -205,9 +238,9 @@ public class NsgMergedSecurityRuleRenderingTests
     /// </summary>
     /// <param name="childAction">The child action to model: create, update, or delete.</param>
     /// <returns>The constructed Terraform plan.</returns>
-    private static TerraformPlan BuildNoOpParentWithSeparateRulePlan(string childAction)
+    private static TerraformPlan BuildNoOpParentWithSeparateRulePlan(string childAction, bool imported = false)
     {
-        var parentState = JsonDocument.Parse(
+        var parentState = JsonElement.Parse(
             """
             {
               "name": "my-nsg",
@@ -240,7 +273,7 @@ public class NsgMergedSecurityRuleRenderingTests
                 }
               ]
             }
-            """).RootElement;
+            """);
 
         return new TerraformPlan(
             "1.0",
@@ -250,7 +283,14 @@ public class NsgMergedSecurityRuleRenderingTests
                     ParentNsgAddress,
                     NetworkSecurityGroupType,
                     ParentNsgName,
-                    new Change([NoOpAction], parentState, parentState, null, null, null)),
+                    new Change(
+                        [NoOpAction],
+                        imported ? JsonElement.Parse("{}") : parentState,
+                        parentState,
+                        null,
+                        null,
+                        null,
+                        importing: imported ? new Importing { Id = "existing-id" } : null)),
                 CreateSeparateRuleChange(childAction)
             ]);
     }
@@ -261,7 +301,7 @@ public class NsgMergedSecurityRuleRenderingTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildMixedInlineAndSeparateRulePlan()
     {
-        var parentBefore = JsonDocument.Parse(
+        var parentBefore = JsonElement.Parse(
             """
             {
               "name": "my-nsg",
@@ -282,9 +322,9 @@ public class NsgMergedSecurityRuleRenderingTests
                 }
               ]
             }
-            """).RootElement;
+            """);
 
-        var parentAfter = JsonDocument.Parse(
+        var parentAfter = JsonElement.Parse(
             """
             {
               "name": "my-nsg",
@@ -317,7 +357,7 @@ public class NsgMergedSecurityRuleRenderingTests
                 }
               ]
             }
-            """).RootElement;
+            """);
 
         return new TerraformPlan(
             "1.0",
@@ -332,7 +372,7 @@ public class NsgMergedSecurityRuleRenderingTests
                     $"{MonitoringModulePath}.{NetworkSecurityRuleType}.mixed_rule_create",
                     NetworkSecurityRuleType,
                     "mixed_rule_create",
-                    new Change([CreateAction], null, JsonDocument.Parse(
+                    new Change([CreateAction], null, JsonElement.Parse(
                         """
                         {
                           "name": "MyRuleName",
@@ -348,7 +388,7 @@ public class NsgMergedSecurityRuleRenderingTests
                           "destination_port_range": "5050-5051",
                           "description": "Allow PRTG HTTP push"
                         }
-                        """).RootElement, null, null, null))
+                        """), null, null, null))
             ]);
     }
 
@@ -385,7 +425,7 @@ public class NsgMergedSecurityRuleRenderingTests
                 $"{MonitoringModulePath}.{NetworkSecurityRuleType}.rule_create",
                 NetworkSecurityRuleType,
                 "rule_create",
-                new Change([CreateAction], null, JsonDocument.Parse(
+                new Change([CreateAction], null, JsonElement.Parse(
                     """
                     {
                       "name": "MyRuleName",
@@ -401,12 +441,12 @@ public class NsgMergedSecurityRuleRenderingTests
                       "destination_port_range": "5050-5051",
                       "description": "Allow PRTG HTTP push"
                     }
-                    """).RootElement, null, null, null)),
+                    """), null, null, null)),
             UpdateAction => CreateResourceChange(
                 $"{MonitoringModulePath}.{NetworkSecurityRuleType}.rule_update",
                 NetworkSecurityRuleType,
                 "rule_update",
-                new Change([UpdateAction], JsonDocument.Parse(
+                new Change([UpdateAction], JsonElement.Parse(
                     """
                     {
                       "name": "MyRuleName",
@@ -422,7 +462,7 @@ public class NsgMergedSecurityRuleRenderingTests
                       "destination_port_range": "5050",
                       "description": "Legacy PRTG push"
                     }
-                    """).RootElement, JsonDocument.Parse(
+                    """), JsonElement.Parse(
                     """
                     {
                       "name": "MyRuleName",
@@ -438,12 +478,12 @@ public class NsgMergedSecurityRuleRenderingTests
                       "destination_port_range": "5050-5051",
                       "description": "Allow PRTG HTTP push"
                     }
-                    """).RootElement, null, null, null)),
+                    """), null, null, null)),
             DeleteAction => CreateResourceChange(
                 $"{MonitoringModulePath}.{NetworkSecurityRuleType}.rule_delete",
                 NetworkSecurityRuleType,
                 "rule_delete",
-                new Change([DeleteAction], JsonDocument.Parse(
+                new Change([DeleteAction], JsonElement.Parse(
                     """
                     {
                       "name": "AllowLegacyPushInbound",
@@ -459,7 +499,7 @@ public class NsgMergedSecurityRuleRenderingTests
                       "destination_port_range": "5050",
                       "description": "Legacy HTTP push"
                     }
-                    """).RootElement, null, null, null, null)),
+                    """), null, null, null, null)),
             _ => throw new ArgumentOutOfRangeException(nameof(childAction), childAction, "Unsupported child action")
         };
     }

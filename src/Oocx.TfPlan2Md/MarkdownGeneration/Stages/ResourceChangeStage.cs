@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
@@ -71,6 +72,17 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     private const string SensitiveMask = "(sensitive)";
 
     /// <summary>
+    /// Root identity and provider settings that do not establish meaningful imported state.
+    /// </summary>
+    private static readonly ImmutableHashSet<string> ImportStateHousekeepingRootPaths =
+        ImmutableHashSet.Create(
+            StringComparer.OrdinalIgnoreCase,
+            "id",
+            "api_version",
+            "url",
+            "ignore_missing_property");
+
+    /// <summary>
     /// Strategy used to build resource summaries.
     /// </summary>
     private readonly IResourceSummaryBuilder _summaryBuilder;
@@ -101,6 +113,16 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     private readonly IconProviderRegistry? _iconProviderRegistry;
 
     /// <summary>
+    /// Optional registry of value formatters used when classifying large values.
+    /// </summary>
+    private readonly ValueFormatterRegistry? _valueFormatterRegistry;
+
+    /// <summary>
+    /// Ordered generic resource identity paths configured for this report.
+    /// </summary>
+    private readonly ImmutableArray<string> _summaryNameAttributes;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ResourceChangeStage"/> class.
     /// </summary>
     /// <param name="summaryBuilder">Strategy used to build summaries.</param>
@@ -109,13 +131,17 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     /// <param name="viewModelFactoryRegistry">Registry of provider-specific view model factories.</param>
     /// <param name="principalMapper">Mapper for Azure principal display names.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <param name="summaryNameAttributes">Ordered generic resource identity paths for this report.</param>
     internal ResourceChangeStage(
         IResourceSummaryBuilder summaryBuilder,
         bool showSensitive,
         bool showUnchangedValues,
         IResourceViewModelFactoryRegistry viewModelFactoryRegistry,
         IPrincipalMapper principalMapper,
-        IconProviderRegistry? iconProviderRegistry)
+        IconProviderRegistry? iconProviderRegistry,
+        ValueFormatterRegistry? valueFormatterRegistry = null,
+        ImmutableArray<string> summaryNameAttributes = default)
     {
         _summaryBuilder = summaryBuilder;
         _showSensitive = showSensitive;
@@ -123,6 +149,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         _viewModelFactoryRegistry = viewModelFactoryRegistry;
         _principalMapper = principalMapper;
         _iconProviderRegistry = iconProviderRegistry;
+        _valueFormatterRegistry = valueFormatterRegistry;
+        _summaryNameAttributes = summaryNameAttributes;
     }
 
     /// <inheritdoc />
@@ -144,8 +172,9 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         // does not enforce non-nullability annotations, so treat null as an empty collection to
         // avoid ArgumentNullException("source") from LINQ.
         // Related issue: docs/issues/113-argument-null-source/analysis.md.
+        var nestedReferencesByAddress = ConfigurationReferenceResolver.BuildNestedBlockReferenceIndex(plan.Configuration);
         return (plan.ResourceChanges ?? [])
-            .Select(resourceChange => BuildResourceChangeModel(resourceChange, configurationReferencesByAddress))
+            .Select(resourceChange => BuildResourceChangeModel(resourceChange, configurationReferencesByAddress, nestedReferencesByAddress))
             .ToList();
     }
 
@@ -154,20 +183,39 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     /// </summary>
     /// <param name="resourceChange">The Terraform resource change.</param>
     /// <param name="configurationReferencesByAddress">Configuration references grouped by normalized resource address.</param>
+    /// <param name="nestedReferencesByAddress">Nested-block configuration references grouped by resource address.</param>
     /// <returns>The resource change model for downstream report stages.</returns>
     private ResourceChangeModel BuildResourceChangeModel(
         ResourceChange resourceChange,
-        IReadOnlyDictionary<string, Dictionary<string, IReadOnlyList<string>>> configurationReferencesByAddress)
+        IReadOnlyDictionary<string, Dictionary<string, IReadOnlyList<string>>> configurationReferencesByAddress,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>> nestedReferencesByAddress)
     {
         var action = DetermineAction(resourceChange.Change.Actions);
         var actionSymbol = GetActionSymbol(action);
         var normalizedAddress = NormalizeResourceAddressForReferenceLookup(resourceChange.Address);
         var configurationReferences = BuildConfigurationReferencesForResource(normalizedAddress, configurationReferencesByAddress);
         var hasWholeResourceUnknownAfterApply = AfterUnknownHelper.IsWholeResourceUnknownAfterApply(resourceChange.Change.AfterUnknown);
-        var attributeChanges = BuildAttributeChanges(resourceChange.Change, resourceChange.ProviderName, configurationReferences);
+        var attributeChanges = BuildAttributeChanges(resourceChange.Change, resourceChange.ProviderName, resourceChange.Type, configurationReferences, out var namedElements);
         var importId = string.IsNullOrWhiteSpace(resourceChange.Change.Importing?.Id) ? null : resourceChange.Change.Importing?.Id;
         var movedFromAddress = string.IsNullOrWhiteSpace(resourceChange.PreviousAddress) ? null : resourceChange.PreviousAddress;
-        var isRefactoringAlreadyApplied = action == NoOpAction && (importId is not null || movedFromAddress is not null);
+        // Terraform can emit importing.id together with a no-op action before apply for pending
+        // import blocks. Treat imports as ready unless the plan exposes stronger evidence that the
+        // import is unnecessary, otherwise the report overstates "already imported" warnings.
+        // Any future "already imported" detection must rely on explicit Terraform metadata that
+        // distinguishes stale import blocks from pending imports without guessing from no-op.
+        // Related issue: docs/issues/123-already-imported-false-positive/analysis.md.
+        var isImportAlreadyApplied = false;
+        var isMoveAlreadyApplied = action == NoOpAction && movedFromAddress is not null;
+        var summaryDisplayIdentity = ResourceDisplayIdentityResolver.Resolve(
+            resourceChange.Type,
+            action,
+            resourceChange.Change.Before,
+            resourceChange.Change.After,
+            resourceChange.Change.AfterUnknown,
+            resourceChange.Change.BeforeSensitive,
+            resourceChange.Change.AfterSensitive,
+            _showSensitive,
+            _summaryNameAttributes);
 
         var model = new ResourceChangeModel
         {
@@ -186,16 +234,35 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             AfterUnknown = resourceChange.Change.AfterUnknown,
             ReplacePaths = resourceChange.Change.ReplacePaths,
             ImportId = importId,
+            IsImportedWithEmptyPriorState = importId is not null
+                && !MeaningfulStateWalker.HasMeaningfulState(resourceChange.Change.Before, ImportStateHousekeepingRootPaths),
             MovedFromAddress = movedFromAddress,
-            IsRefactoringAlreadyApplied = isRefactoringAlreadyApplied,
+            IsImportAlreadyApplied = isImportAlreadyApplied,
+            IsMoveAlreadyApplied = isMoveAlreadyApplied,
             HasWholeResourceUnknownAfterApply = hasWholeResourceUnknownAfterApply,
             ConfigurationReferences = configurationReferences,
-            ResourceChange = resourceChange
+            SummaryDisplayIdentityPath = summaryDisplayIdentity?.Path,
+            SummaryDisplayIdentity = summaryDisplayIdentity?.Value,
+            UsesGenericDisplayIdentityPolicy = !ResourceSummaryMappings.IsExplicitlyMapped(resourceChange.Type),
+            ResourceChange = resourceChange,
+            NamedElements = namedElements
         };
+
+        if (nestedReferencesByAddress.TryGetValue(normalizedAddress, out var nestedReferences))
+        {
+            model.NestedConfigurationReferences = nestedReferences;
+        }
 
         if (_viewModelFactoryRegistry.TryGetFactory(resourceChange.Type, out var factory) && factory is not null)
         {
-            factory.ApplyViewModel(new ApplyViewModelContext(model, resourceChange, action, attributeChanges, _principalMapper, _iconProviderRegistry));
+            factory.ApplyViewModel(new ApplyViewModelContext(
+                model,
+                resourceChange,
+                action,
+                attributeChanges,
+                _principalMapper,
+                _iconProviderRegistry,
+                _showSensitive));
         }
 
         if (string.IsNullOrWhiteSpace(model.Summary))
@@ -205,7 +272,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
 
         if (string.IsNullOrWhiteSpace(model.ChangedAttributesSummary))
         {
-            model.ChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(model.AttributeChanges, model.Action);
+            model.ChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(model);
         }
 
         model.TagsBadges = ResourceSummaryHtmlBuilder.BuildTagsBadges(model.AfterJson, model.BeforeJson, model.Action);
@@ -223,59 +290,139 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     /// </summary>
     /// <param name="change">The Terraform change payload.</param>
     /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">The Terraform resource type used by provider formatter matching.</param>
     /// <param name="configurationReferences">Configuration references grouped by top-level attribute.</param>
+    /// <param name="elements">The elements of name-matched lists (docs/features/158-name-matched-object-lists/design.md).</param>
     /// <returns>The attribute changes prepared for rendering.</returns>
     private List<AttributeChangeModel> BuildAttributeChanges(
         Change change,
         string providerName,
-        IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences)
+        string resourceType,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
+        out IReadOnlyList<NamedElementModel> elements)
     {
-        var beforeDict = ConvertToFlatDictionary(change.Before);
-        var afterDict = ConvertToFlatDictionary(change.After);
+        var alignment = NamedListAlignment.Build(change.Before, change.After, change.BeforeSensitive, change.AfterSensitive, change.AfterUnknown);
+        var beforeDict = alignment.Before;
+        var afterDict = alignment.After;
         var beforeSensitiveDict = ConvertToFlatDictionary(change.BeforeSensitive);
         var afterSensitiveDict = ConvertToFlatDictionary(change.AfterSensitive);
 
-        var allKeys = beforeDict.Keys.Union(afterDict.Keys).Order();
+        var collections = PrimitiveCollectionDiffer.Detect(change.Before, change.After, alignment);
+        var orderChanges = alignment.OrderChanges.ToDictionary(order => order.ListPath, StringComparer.Ordinal);
+        var allKeys = beforeDict.Keys.Union(afterDict.Keys)
+            .Where(key => !IsUnderCollection(key, collections))
+            .Union(collections.Keys)
+            .Union(orderChanges.Keys)
+            .Order(AttributePathComparer.Instance);
         var changes = new List<AttributeChangeModel>();
+        elements = alignment.Elements;
 
         foreach (var key in allKeys)
         {
-            beforeDict.TryGetValue(key, out var beforeValue);
-            afterDict.TryGetValue(key, out var afterValue);
-
-            var isSensitive = IsSensitiveAttribute(key, beforeSensitiveDict, afterSensitiveDict);
-            var beforeDisplay = isSensitive && !_showSensitive ? SensitiveMask : beforeValue;
-            var afterDisplay = isSensitive && !_showSensitive ? SensitiveMask : afterValue;
-            var valuesEqual = string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
-
-            ApplyComputedKnownAfterApplyOverride(
-                change,
-                configurationReferences,
-                key,
-                isSensitive,
-                ref beforeDisplay,
-                ref afterDisplay,
-                ref valuesEqual);
-
-            if (!_showUnchangedValues && valuesEqual)
+            if (orderChanges.TryGetValue(key, out var orderChange))
             {
+                changes.Add(BuildOrderRow(alignment, orderChange));
                 continue;
             }
 
-            var isLarge = MarkdownHelpers.IsLargeValue(beforeDisplay, providerName)
-                || MarkdownHelpers.IsLargeValue(afterDisplay, providerName);
-
-            changes.Add(new AttributeChangeModel
+            if (collections.TryGetValue(key, out var detected))
             {
-                Name = key,
-                Before = beforeDisplay,
-                After = afterDisplay,
-                IsSensitive = isSensitive,
-                IsLarge = isLarge
-            });
+                var collectionRow = BuildCollectionAttribute(
+                    change, providerName, resourceType, configurationReferences, detected, beforeSensitiveDict, afterSensitiveDict);
+                if (collectionRow is not null)
+                {
+                    changes.Add(WithElement(alignment, collectionRow, detected.AfterPath ?? detected.BeforePath ?? key));
+                }
+
+                continue;
+            }
+
+            var row = BuildScalarAttribute(change, providerName, resourceType, configurationReferences, alignment, key, beforeSensitiveDict, afterSensitiveDict);
+            if (row is not null)
+            {
+                changes.Add(row);
+            }
         }
 
         return changes;
+    }
+
+    /// <summary>
+    /// Builds the row of one scalar leaf path. Sensitivity is read per side with that side's indexed path, and
+    /// <c>after_unknown</c> with the after-side indexed path (docs/adr-012-name-keyed-attribute-paths.md).
+    /// </summary>
+    /// <returns>The row, or <c>null</c> when the value is unchanged and unchanged values are hidden.</returns>
+    private AttributeChangeModel? BuildScalarAttribute(
+        Change change,
+        string providerName,
+        string resourceType,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
+        NamedListAlignment alignment,
+        string key,
+        Dictionary<string, string?> beforeSensitiveDict,
+        Dictionary<string, string?> afterSensitiveDict)
+    {
+        var hasBefore = alignment.Before.TryGetValue(key, out var beforeEntry);
+        var hasAfter = alignment.After.TryGetValue(key, out var afterEntry);
+        var beforeValue = beforeEntry.Value;
+        var afterValue = afterEntry.Value;
+        var beforePath = hasBefore ? beforeEntry.SourcePath : alignment.ToSourcePath(key, afterSide: false);
+        var afterPath = hasAfter ? afterEntry.SourcePath : alignment.ToSourcePath(key, afterSide: true);
+        var sourcePath = afterPath ?? beforePath ?? key;
+
+        var isSensitive = SensitivityHelper.IsSensitiveAttribute(beforePath, afterPath, beforeSensitiveDict, afterSensitiveDict);
+        var beforeDisplay = isSensitive && !_showSensitive ? SensitiveMask : beforeValue;
+        var afterDisplay = isSensitive && !_showSensitive ? SensitiveMask : afterValue;
+        var valuesEqual = string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
+
+        ApplyComputedKnownAfterApplyOverride(
+            change,
+            configurationReferences,
+            key,
+            afterPath,
+            isSensitive,
+            ref beforeDisplay,
+            ref afterDisplay,
+            ref valuesEqual);
+
+        if (!_showUnchangedValues && valuesEqual)
+        {
+            return null;
+        }
+
+        var isLarge = IsLargeUnresolvedValue(beforeDisplay, providerName, resourceType, sourcePath)
+            || IsLargeUnresolvedValue(afterDisplay, providerName, resourceType, sourcePath);
+
+        return WithElement(alignment, new AttributeChangeModel
+        {
+            Name = key,
+            Before = beforeDisplay,
+            After = afterDisplay,
+            IsSensitive = isSensitive,
+            IsLarge = isLarge,
+            IsUnchanged = valuesEqual
+        }, sourcePath);
+    }
+
+    /// <summary>
+    /// Determines whether a value needs the dedicated large-value renderer.
+    /// A provider formatter is consulted before deciding whether a large raw identifier needs a
+    /// dedicated block. A mapped identifier has a concise display value, regardless of raw length.
+    /// </summary>
+    private bool IsLargeUnresolvedValue(string? value, string providerName, string resourceType, string attributeName)
+    {
+        if (!MarkdownHelpers.IsLargeValue(value, providerName))
+        {
+            return false;
+        }
+
+        if (_valueFormatterRegistry is null || string.IsNullOrWhiteSpace(value))
+        {
+            return true;
+        }
+
+        var context = new ServiceResolutionContext(providerName, resourceType, attributeName, value);
+        return string.IsNullOrWhiteSpace(_valueFormatterRegistry.TryFormat(context));
     }
 
 }

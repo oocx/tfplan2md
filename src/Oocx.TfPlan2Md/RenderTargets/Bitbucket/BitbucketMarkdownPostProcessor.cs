@@ -73,7 +73,8 @@ internal static class BitbucketMarkdownPostProcessor
         var normalized = markdown
             .Replace("\r\n", "\n", StringComparison.Ordinal)
             .Replace('\r', '\n')
-            .Replace("&nbsp;", " ", StringComparison.Ordinal);
+            .Replace("&nbsp;", " ", StringComparison.Ordinal)
+            .Replace("&emsp;", "\u2003", StringComparison.Ordinal);
 
         normalized = SpanTagRegex.Replace(normalized, string.Empty);
         normalized = DetailsBlockRegex.Replace(normalized, match => $"\n\n{match.Groups["summary"].Value}\n\n");

@@ -46,6 +46,7 @@ public class DocumentationAlignmentTests
             GetRepositoryFilePath("docs", "adr-006-dependency-injection.md"),
             GetRepositoryFilePath("docs", "architecture.md"),
             GetRepositoryFilePath("CONTRIBUTING.md"),
+            GetRepositoryFilePath("docs", "development.md"),
             GetRepositoryFilePath("README.md")
         };
 
@@ -63,6 +64,6 @@ public class DocumentationAlignmentTests
 
     private static string GetRepositoryFilePath(params string[] segments)
     {
-        return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../..", Path.Combine(segments)));
+        return Path.GetFullPath(Path.Combine([AppContext.BaseDirectory, "../../../../../..", .. segments]));
     }
 }

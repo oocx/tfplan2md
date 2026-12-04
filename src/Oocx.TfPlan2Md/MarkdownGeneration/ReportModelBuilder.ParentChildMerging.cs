@@ -46,8 +46,16 @@ internal partial class ReportModelBuilder
 
             foreach (var relationship in relationships)
             {
-                var inlineRows = BuildInlineRows(parent, relationship);
+                var allInlineRows = BuildInlineRows(parent, relationship);
+                var inlineRows = HideUnchangedInlineRows(parent, allInlineRows);
                 var separateRows = BuildSeparateRows(parent, relationship, changesByType, removedChildren);
+
+                // Inline children are rendered by the child table even when all of them are hidden as unchanged, so
+                // their attribute rows never fall back to the generic table (docs/features/158-name-matched-object-lists).
+                if (allInlineRows.Count > 0 && !string.IsNullOrWhiteSpace(relationship.InlineAttributeName))
+                {
+                    inlineAttributeNames.Add(relationship.InlineAttributeName!);
+                }
 
                 if (inlineRows.Count == 0 && separateRows.Count == 0)
                 {
@@ -67,20 +75,16 @@ internal partial class ReportModelBuilder
                     Label = relationship.ChildGroupLabel,
                     Columns = relationship.TableColumns,
                     Rows = rows,
-                    HasMixedSources = inlineRows.Count > 0 && separateRows.Count > 0,
+                    HasMixedSources = allInlineRows.Count > 0 && separateRows.Count > 0,
+                    HiddenUnchangedRows = allInlineRows.FindAll(row => !inlineRows.Exists(shown => ReferenceEquals(shown, row))),
                     HasExternalResources = rows.Exists(r => !string.IsNullOrEmpty(r.TerraformResource) &&
                                                              !r.TerraformResource.Contains("attribute"))
                 };
 
                 groups.Add(group);
-
-                if (!string.IsNullOrWhiteSpace(relationship.InlineAttributeName))
-                {
-                    inlineAttributeNames.Add(relationship.InlineAttributeName!);
-                }
             }
 
-            if (groups.Count == 0)
+            if (groups.Count == 0 && inlineAttributeNames.Count == 0)
             {
                 continue;
             }
@@ -92,7 +96,7 @@ internal partial class ReportModelBuilder
             var usesDefaultSummaryHtml = string.Equals(parent.SummaryHtml, BuildSummaryHtml(parent), StringComparison.Ordinal);
             if (RemoveInlineAttributeChanges(parent, inlineAttributeNames))
             {
-                parent.ChangedAttributesSummary = BuildChangedAttributesSummary(parent.AttributeChanges, parent.Action);
+                parent.ChangedAttributesSummary = BuildChangedAttributesSummary(parent);
                 if (usesDefaultSummaryHtml)
                 {
                     parent.SummaryHtml = BuildSummaryHtml(parent);
@@ -150,6 +154,7 @@ internal partial class ReportModelBuilder
                 Label = firstGroup.Label,
                 Columns = firstGroup.Columns, // Use first group's columns (should be same for same label)
                 Rows = allRows,
+                HiddenUnchangedRows = labelGroup.SelectMany(g => g.HiddenUnchangedRows).ToList(),
                 HasMixedSources = hasAnyMixedSources,
                 HasExternalResources = hasAnyExternalResources
             };
@@ -195,6 +200,15 @@ internal partial class ReportModelBuilder
     /// <returns>True when attribute changes were removed; otherwise, false.</returns>
     private static bool RemoveInlineAttributeChanges(ResourceChangeModel parent, HashSet<string> inlineAttributeNames)
     {
+        // Named elements of inline lists are pruned with their rows, so no orphan group header remains.
+        // Related feature: docs/features/158-name-matched-object-lists/design.md (section 10).
+        if (inlineAttributeNames.Count > 0 && parent.NamedElements.Count > 0)
+        {
+            parent.NamedElements = parent.NamedElements
+                .Where(element => !IsInlineAttributeName(element.Path, inlineAttributeNames))
+                .ToList();
+        }
+
         if (inlineAttributeNames.Count == 0 || parent.AttributeChanges.Count == 0)
         {
             return false;
@@ -207,7 +221,25 @@ internal partial class ReportModelBuilder
 
         var originalCount = changes.Count;
         changes.RemoveAll(attr => IsInlineAttributeName(attr.Name, inlineAttributeNames));
+
         return changes.Count != originalCount;
+    }
+
+    /// <summary>
+    /// Hides unchanged inline child rows on update and replace unless unchanged values are shown (U1).
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md.
+    /// </summary>
+    /// <param name="parent">The parent resource change model.</param>
+    /// <param name="rows">All inline rows of one relationship.</param>
+    /// <returns>The rows to show.</returns>
+    private List<ChildResourceRow> HideUnchangedInlineRows(ResourceChangeModel parent, List<ChildResourceRow> rows)
+    {
+        if (_showUnchangedValues || parent.Action is not (UpdateAction or ReplaceAction))
+        {
+            return rows;
+        }
+
+        return rows.FindAll(row => !string.Equals(row.ChangeIndicator, ActionIcons.Unchanged, StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -272,11 +304,12 @@ internal partial class ReportModelBuilder
             return rows;
         }
 
-        if (parent.Action == DeleteAction)
+        if (parent.Action is DeleteAction or ForgetAction)
         {
+            var indicator = parent.Action == ForgetAction ? ActionIcons.Forget : ActionIcons.Delete;
             foreach (var entry in beforeEntries)
             {
-                if (TryBuildInlineRow(parent, relationship, entry.Element, ActionIcons.Delete, attributeName, out var row))
+                if (TryBuildInlineRow(parent, relationship, entry.Element, indicator, attributeName, out var row))
                 {
                     rows.Add(row);
                 }
@@ -470,7 +503,7 @@ internal partial class ReportModelBuilder
             return address;
         }
 
-        var bracketIndex = address.LastIndexOf('[');
+        var bracketIndex = address.LastIndexOf('[', StringComparison.Ordinal);
         return bracketIndex < 0 ? address : address[..bracketIndex];
     }
 
@@ -564,7 +597,8 @@ internal partial class ReportModelBuilder
             ActionIcons.Add,
             ActionIcons.Update,
             ActionIcons.Replace,
-            ActionIcons.Delete
+            ActionIcons.Delete,
+            ActionIcons.Forget
         ];
     }
 
@@ -575,7 +609,7 @@ internal partial class ReportModelBuilder
     /// <returns>The most relevant JSON state for the change action.</returns>
     private static object? ResolveStateForAction(ResourceChangeModel change)
     {
-        return change.Action == DeleteAction ? change.BeforeJson : change.AfterJson ?? change.BeforeJson;
+        return change.Action is DeleteAction or ForgetAction ? change.BeforeJson : change.AfterJson ?? change.BeforeJson;
     }
 
     /// <summary>
@@ -994,7 +1028,7 @@ internal partial class ReportModelBuilder
     {
         return action switch
         {
-            CreateAction or DeleteAction or UpdateAction or ReplaceAction => TerraformActions.GetSymbol(action),
+            CreateAction or DeleteAction or ForgetAction or UpdateAction or ReplaceAction => TerraformActions.GetSymbol(action),
             _ => ActionIcons.Unchanged
         };
     }

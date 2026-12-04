@@ -22,7 +22,7 @@ public class RoleAssignmentManagementGroupFormattingTests
     [Test]
     public async Task Build_WhenManagementGroupScope_FormatsSummaryWithIcon()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/providers/Microsoft.Management/managementGroups/mg-root",
                 "role_definition_id": "role-id",
@@ -30,7 +30,7 @@ public class RoleAssignmentManagementGroupFormattingTests
                 "principal_id": "principal-1",
                 "principal_type": "User"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create"]);
         var entityMapper = new AzureEntityMapper(
@@ -56,7 +56,7 @@ public class RoleAssignmentManagementGroupFormattingTests
     [Test]
     public async Task Build_WhenManagementGroupScope_FormatsScopeAttributeWithIcon()
     {
-        var after = JsonDocument.Parse("""
+        var after = JsonElement.Parse("""
             {
                 "scope": "/providers/Microsoft.Management/managementGroups/mg-root",
                 "role_definition_id": "role-id",
@@ -64,7 +64,7 @@ public class RoleAssignmentManagementGroupFormattingTests
                 "principal_id": "principal-1",
                 "principal_type": "User"
             }
-            """).RootElement;
+            """);
 
         var change = CreateChange(before: null, after: after, actions: ["create"]);
         var entityMapper = new AzureEntityMapper(

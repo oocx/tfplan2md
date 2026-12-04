@@ -96,23 +96,40 @@ internal sealed partial class ResourceChangeStage
             return address;
         }
 
-        var bracketIndex = address.LastIndexOf('[');
+        var bracketIndex = address.LastIndexOf('[', StringComparison.Ordinal);
         return bracketIndex < 0 ? address : address[..bracketIndex];
     }
 
     /// <summary>
-    /// Determines whether an attribute is marked as sensitive.
+    /// Determines whether a flattened key lies at or below a detected primitive collection path.
     /// </summary>
     /// <param name="key">The flattened attribute key.</param>
-    /// <param name="beforeSensitive">Flattened before-state sensitivity map.</param>
-    /// <param name="afterSensitive">Flattened after-state sensitivity map.</param>
-    /// <returns><c>true</c> when the attribute is sensitive; otherwise <c>false</c>.</returns>
-    private static bool IsSensitiveAttribute(
-        string key,
-        Dictionary<string, string?> beforeSensitive,
-        Dictionary<string, string?> afterSensitive)
+    /// <param name="collections">The detected collections keyed by path.</param>
+    /// <returns><c>true</c> when the key is replaced by a compact collection row.</returns>
+    private static bool IsUnderCollection(string key, Dictionary<string, DetectedCollection> collections)
     {
-        return SensitivityHelper.IsSensitiveAttribute(key, beforeSensitive, afterSensitive);
+        if (collections.Count == 0)
+        {
+            return false;
+        }
+
+        if (collections.ContainsKey(key))
+        {
+            return true;
+        }
+
+        var bracket = key.IndexOf('[', StringComparison.Ordinal);
+        while (bracket >= 0)
+        {
+            if (collections.ContainsKey(key[..bracket]))
+            {
+                return true;
+            }
+
+            bracket = key.IndexOf('[', bracket + 1, StringComparison.Ordinal);
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -197,7 +214,11 @@ internal sealed partial class ResourceChangeStage
     /// </summary>
     /// <param name="change">Terraform change object.</param>
     /// <param name="configurationReferences">Configuration references grouped by top-level attribute.</param>
-    /// <param name="key">Flattened attribute key.</param>
+    /// <param name="key">Flattened attribute key, used for the reference label.</param>
+    /// <param name="unknownPath">
+    /// The indexed after-side path checked against <c>after_unknown</c>, or <c>null</c> when the value does not exist
+    /// after (docs/features/158-name-matched-object-lists/design.md, section 4).
+    /// </param>
     /// <param name="isSensitive">Whether the attribute is sensitive.</param>
     /// <param name="beforeDisplay">The display before value to update when needed.</param>
     /// <param name="afterDisplay">The display after value to update.</param>
@@ -206,6 +227,7 @@ internal sealed partial class ResourceChangeStage
         Change change,
         IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
         string key,
+        string? unknownPath,
         bool isSensitive,
         ref string? beforeDisplay,
         ref string? afterDisplay,
@@ -213,7 +235,8 @@ internal sealed partial class ResourceChangeStage
     {
         var isUnknownAfterApply = afterDisplay is null || string.Equals(afterDisplay, SensitiveMask, StringComparison.Ordinal);
         isUnknownAfterApply = isUnknownAfterApply
-            && AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, key);
+            && unknownPath is not null
+            && AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, unknownPath);
         if (!isUnknownAfterApply)
         {
             return;

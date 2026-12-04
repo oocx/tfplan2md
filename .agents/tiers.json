@@ -1,0 +1,42 @@
+{
+  "_comment": "Single source of truth for model tiers, effort defaults, and cross-family code review pairing. Role files declare `tier:` (and optional `effort:`), never a model name. scripts/sync-agent-config.sh resolves tier/effort -> claude model/effort; scripts/workflow-next.sh and scripts/code-review.sh resolve tier/effort -> claude/gemini/codex model and effort.",
+  "tiers": {
+    "deep": {
+      "claude": "opus",
+      "gemini": "gemini-4-neon",
+      "antigravity_subagent": "pro",
+      "codex": "gpt-5.6-sol",
+      "effort": {
+        "claude": "medium",
+        "gemini": "high"
+      },
+      "rationale": "Coding, architecture, root-cause analysis, and code review (Opus 5.5+ at medium effort / Gemini Neon at high effort) where errors are the most expensive to unwind. Roles with the highest upstream blast radius (Requirements Engineer, Architect) override effort to high."
+    },
+    "standard": {
+      "claude": "sonnet",
+      "gemini": "gemini-4-hydrogen",
+      "antigravity_subagent": "flash",
+      "codex": "gpt-5.6-terra",
+      "rationale": "Simpler tasks and work constrained by an approved spec and architecture (Sonnet 5.5+ / Gemini Hydrogen)."
+    },
+    "cheap": {
+      "claude": "sonnet",
+      "gemini": "gemini-4-hydrogen",
+      "antigravity_subagent": "flash",
+      "codex": "gpt-5.6-luna",
+      "rationale": "Transcription and mechanical work against a fixed input (Sonnet 5.5+ / Gemini Hydrogen)."
+    }
+  },
+  "review_pairs": {
+    "gemini": "claude",
+    "claude": "gemini",
+    "codex": "claude"
+  },
+  "escalation": {
+    "_comment": "On rework attempt N >= 2 a role runs one tier deeper, so standard/cheap models get first crack and deep models only see hard cases. Escalation is sticky and does not decay: a role reworked once stays escalated for the rest of the work item. That is deliberate — a work item that needed rework once has shown itself to be the hard kind. The ladder tops out after one step, so there is no runaway; scripts/wp-append.sh stops the run after three attempts instead.",
+    "cheap": "standard",
+    "standard": "deep",
+    "deep": "deep"
+  },
+  "_model_notes": "Claude aliases `opus` / `sonnet` track Opus 5.5+ / Sonnet 5.5+ (Opus 5.5 defaults to medium effort; .claude/agents/*.md pins effort when set on the role or tier). Gemini uses `gemini-4-neon` (deep, defaults to high effort) and `gemini-4-hydrogen` (standard/cheap), mapped to Antigravity invoke_subagent Model tiers `pro` / `flash` (invoke_subagent takes only Model; agy CLI accepts --effort). Override review models via CLAUDE_REVIEW_MODEL or GEMINI_REVIEW_MODEL if needed. Codex model slugs use full ids from `~/.codex/models_cache.json`."
+}

@@ -5,6 +5,388 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.50.0"></a>
+## [1.50.0](https://github.com/oocx/tfplan2md/compare/v1.49.1...v1.50.0) (2026-12-02)
+
+### ✨ Features
+
+* match nested object lists by name and add firewall policy RCG template ([506e300](https://github.com/oocx/tfplan2md/commit/506e30037a56db39a23d150ce499bc3633b8ca85))
+
+### 🐛 Bug Fixes
+
+* handle unknown or reordered RCG lists and multiline item diffs ([f41d487](https://github.com/oocx/tfplan2md/commit/f41d487c4ccdd660cb09934a7677a9d27fbdad4a))
+* mask per-element sensitivity and strip placeholder kind icons in RCG ([9b0c67a](https://github.com/oocx/tfplan2md/commit/9b0c67af1bc564083a8b990c99f0db0a840a282e))
+
+### 📚 Documentation
+
+* add code review for 158-name-matched-object-lists ([caa69b2](https://github.com/oocx/tfplan2md/commit/caa69b2d6ce1492bbc32831115d42433584b57ec))
+* add design for 158-name-matched-object-lists ([3ca08b7](https://github.com/oocx/tfplan2md/commit/3ca08b7b307f4a7720ae25ddace1489c15d7e1e7))
+* add post-release retrospective for issue 155 [skip ci] ([8453b2d](https://github.com/oocx/tfplan2md/commit/8453b2df2517299bd98b715c392be84404114810))
+* add release notes and screenshots for 158-name-matched-object-lists ([f256c5c](https://github.com/oocx/tfplan2md/commit/f256c5c35441ac68daed0b91243b91e0f470d816))
+* add release notes for 156-simplify-workflow-and-tooling ([fc23947](https://github.com/oocx/tfplan2md/commit/fc239472c997f146368f03e2674d3dce6ae1b207))
+* add release notes for 157-role-effort-configuration ([e132165](https://github.com/oocx/tfplan2md/commit/e13216575bf6b5552ef4da989df950c19ffa06cd))
+* add round 2 code review for 158-name-matched-object-lists ([0adf49e](https://github.com/oocx/tfplan2md/commit/0adf49eb37d437a57a1e37c25adadcfe16ab0cee))
+* add round 3 code review for 158-name-matched-object-lists ([2a863b3](https://github.com/oocx/tfplan2md/commit/2a863b38744654f3882b0540bc27d406344c1d34))
+* add specification for 158-name-matched-object-lists ([7beadc7](https://github.com/oocx/tfplan2md/commit/7beadc7efe86acc0b2d2ca23956134c56fb3972b))
+* add UAT report and open UAT gate for 158-name-matched-object-lists ([e0864f0](https://github.com/oocx/tfplan2md/commit/e0864f06096fa7feed5a1812f2321f8e070cf250))
+* document name-matched lists and add UAT artifacts for 158 ([95439d5](https://github.com/oocx/tfplan2md/commit/95439d528bfab342c89db9823faf00836be3d5b6))
+* log release manager work protocol for 156-simplify-workflow-and-tooling ([92b4048](https://github.com/oocx/tfplan2md/commit/92b40486cda6e5c79aa850fc32323dfe08cf787e))
+* log release manager work protocol for 157-role-effort-configuration ([aefb52e](https://github.com/oocx/tfplan2md/commit/aefb52e143ab76697d28074077478a06e3f274c9))
+* record Release Manager work protocol for 158-name-matched-object-lists ([b27a1ab](https://github.com/oocx/tfplan2md/commit/b27a1abf0a54ef9e6b4bd0a8faacf197cc587201))
+* regenerate artifacts and log developer rework for 158 ([18dc79e](https://github.com/oocx/tfplan2md/commit/18dc79e4088b431ab962edd6bd1e4f7686413652))
+* regenerate artifacts and log developer round 3 rework for 158 ([1064bb0](https://github.com/oocx/tfplan2md/commit/1064bb0bd437502ad051c1129bb2ab1a391e17f7))
+
+<a name="1.49.1"></a>
+## [1.49.1](https://github.com/oocx/tfplan2md/compare/v1.49.0...v1.49.1) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* render forget action separately from destroy ([e1da5e8](https://github.com/oocx/tfplan2md/commit/e1da5e86d0805887f1f02c02c32663efa8439e20))
+
+### 📚 Documentation
+
+* add cross-family code review for issue 155 ([84bc86f](https://github.com/oocx/tfplan2md/commit/84bc86f7e13ad1601ec77b068b66dd09a69d83d3))
+* add issue 155 UAT plan and regenerate demo artifacts ([0251ddf](https://github.com/oocx/tfplan2md/commit/0251ddf66f92c261fbd536804368caf710da338b))
+* add release notes and UAT approval record for issue 155 ([d98bde7](https://github.com/oocx/tfplan2md/commit/d98bde72aaed9432badf3d46e7e4fb46d9cfc324))
+* add UAT report for issue 155 forget action rendering ([79b82af](https://github.com/oocx/tfplan2md/commit/79b82af5ea0891e29846e19e60fd004bc02a2880))
+* analyze issue [#673](https://github.com/oocx/tfplan2md/issues/673) forget action rendering ([c78f791](https://github.com/oocx/tfplan2md/commit/c78f791d7e5125136d8dac87bc13d963ec8b17b1))
+* record Release Manager work protocol for issue 155 ([b7abad3](https://github.com/oocx/tfplan2md/commit/b7abad3eee6ccc64005716f94a8daea561945a9a))
+* record UAT gate approval for issue 155 ([e02be49](https://github.com/oocx/tfplan2md/commit/e02be49bc2b24b5c8884a39df80f151bd5736936))
+* reset issue 155 workflow state to code-reviewer ([b8da29c](https://github.com/oocx/tfplan2md/commit/b8da29cb59a9afa785f2e460d43c80591f18c6f8))
+* route issue 155 back to developer for missing UAT artifacts ([03192c3](https://github.com/oocx/tfplan2md/commit/03192c34368f9e8f98561423b269e9d0ebcb2fa0))
+* update cross-family code review for issue 155 ([ba5e5c3](https://github.com/oocx/tfplan2md/commit/ba5e5c3c48efbf1d99eddb6933c67f572687bf38))
+* update docs and release notes for forget action ([a18c7a2](https://github.com/oocx/tfplan2md/commit/a18c7a231c3bcd49f5eb2fcc150a7b323a9151e2))
+* update report style guide and architecture for forget action ([216286d](https://github.com/oocx/tfplan2md/commit/216286dcdc79794df6364db9753920313efd0f0d))
+
+<a name="1.49.0"></a>
+## [1.49.0](https://github.com/oocx/tfplan2md/compare/v1.48.1...v1.49.0) (2026-11-29)
+
+### ✨ Features
+
+* upgrade to .NET 11 and optimize Docker image sizes ([f62184a](https://github.com/oocx/tfplan2md/commit/f62184a7cb9644bcf297eb39737b8f7feacdc176))
+
+<a name="1.48.1"></a>
+## [1.48.1](https://github.com/oocx/tfplan2md/compare/v1.48.0...v1.48.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* package ARM64 container runtime ([d0d241a](https://github.com/oocx/tfplan2md/commit/d0d241ac854243c64e5e1a7681c01733dbaf2a76))
+* run container guard before user switch ([97c906d](https://github.com/oocx/tfplan2md/commit/97c906d38f174d8539fa73ada20535adf0cc26f8))
+
+### 📚 Documentation
+
+* add ARM64 container release notes ([3184e40](https://github.com/oocx/tfplan2md/commit/3184e40d5059b91773293d82ebe16dd7c63470bf))
+* add retrospective for compact collection diffs ([33ab0ed](https://github.com/oocx/tfplan2md/commit/33ab0ed93de3153d34712d863f19c96c04519e15))
+* analyze ARM64 container startup failure ([b5f2c09](https://github.com/oocx/tfplan2md/commit/b5f2c0950147adb5bda8b0ec62dc91c7da15baa2))
+* correct arm64 container validation notes ([4f5f55f](https://github.com/oocx/tfplan2md/commit/4f5f55f4906da24646539d123328978ca40ac903))
+* document multi-architecture container packaging ([78085f2](https://github.com/oocx/tfplan2md/commit/78085f20007ce006d38c65ecc974600b19a04e7f))
+* document pinned CI SDK selection ([ecda07f](https://github.com/oocx/tfplan2md/commit/ecda07fbecb13e6fe53649ca2d54069f6d2c945e))
+* include coverage workflow sdk pin ([d519e27](https://github.com/oocx/tfplan2md/commit/d519e27eedfa4dacb4b6f0b86fc982b0fd2431c0))
+* prepare skill frontmatter PR ([ddfbd92](https://github.com/oocx/tfplan2md/commit/ddfbd92cbff970badb9cfcf7c962023de94e8dc1))
+* record approved ARM64 container review ([3148985](https://github.com/oocx/tfplan2md/commit/3148985a421c37a5eb2bce620d3d7cef64826568))
+* record approved Docker startup check rework ([058f2c0](https://github.com/oocx/tfplan2md/commit/058f2c0ac551789de4e0fbbcdd2f03f761ea6cb5))
+* record approved hosted SDK review ([69e77ac](https://github.com/oocx/tfplan2md/commit/69e77acc56cad19da478c0cff74eb09126ca60f7))
+* record approved startup review and runner follow-up ([7a8b3d6](https://github.com/oocx/tfplan2md/commit/7a8b3d67e04811bd0b94490a5314c8e27e8d25c2))
+* record ARM64 container review findings ([f008384](https://github.com/oocx/tfplan2md/commit/f008384a4608795e49cb652a2fc5a53ec8bf3a03))
+* record coverage workflow review and approved rework ([b10e4d4](https://github.com/oocx/tfplan2md/commit/b10e4d43d19cc922d5ecf14e980e460a68d69ac0))
+* record docker guard review ([74578c0](https://github.com/oocx/tfplan2md/commit/74578c096e0ec512a4013a786ee4263ca0488306))
+* record final container guard evidence ([4f2e98a](https://github.com/oocx/tfplan2md/commit/4f2e98a112c8a317b66935596e76b1879b165d7e))
+* record final guard evidence review ([153b098](https://github.com/oocx/tfplan2md/commit/153b098a93ba245beaa2851c2ea4891cc9c48c97))
+* record hosted build validation failure ([5ce1687](https://github.com/oocx/tfplan2md/commit/5ce1687c60d0e16440412d2712205e9fbb3bdb10))
+* record hosted scratch startup check failure ([ea66a90](https://github.com/oocx/tfplan2md/commit/ea66a90735bb604f5d23a2c52f8febc3c2d06d0a))
+* record macos runner review ([b368e41](https://github.com/oocx/tfplan2md/commit/b368e411ab1049350fe83a6906366b747b5100a9))
+* record startup check review timing ([7d67ecf](https://github.com/oocx/tfplan2md/commit/7d67ecff9c60684a850858a9dcd7886b728a4124))
+
+<a name="1.48.0"></a>
+## [1.48.0](https://github.com/oocx/tfplan2md/compare/v1.47.0...v1.48.0) (2026-10-18)
+
+### ✨ Features
+
+* add masked flag to collection element keys and models ([bf52ca5](https://github.com/oocx/tfplan2md/commit/bf52ca57758f08a8834dd593c6bc45ce2ba7bebb))
+* add type-accurate collection element diff ([c3cef45](https://github.com/oocx/tfplan2md/commit/c3cef4579460a3070f5d110c0374ecc53079220b))
+* compact primitive collections into one model row with unknown and sensitive handling ([969bd78](https://github.com/oocx/tfplan2md/commit/969bd78ca8e6275b969cdc2cdeaccd8d1da8a17f))
+* evaluate attribute filters element-wise for collection rows ([83e9ecd](https://github.com/oocx/tfplan2md/commit/83e9ecd6df06f4f0a9e47eb791011c063f998605))
+* group collection drift per resource ([a7461bf](https://github.com/oocx/tfplan2md/commit/a7461bfad55c1530029156bc6fce0b23cba4cea2))
+* mask sensitive collection entries per side with opaque comparison tokens ([c9aefa8](https://github.com/oocx/tfplan2md/commit/c9aefa8fc5f9cbbe5a451dafedfa1c797d2ea813))
+* order attribute paths by numeric index ([7a3c409](https://github.com/oocx/tfplan2md/commit/7a3c40972838c35608061dc56f3a210ec3a8fbce))
+* quote ambiguous strings, escape adjacent index brackets, add UAT plan and regenerate demo artifacts ([3bde639](https://github.com/oocx/tfplan2md/commit/3bde639898a797aa8f7d4e8374998fb0b1a012d6))
+* render collection drift entries per resource and verify drift modes ([de57562](https://github.com/oocx/tfplan2md/commit/de5756284e3a2e7f5816375e2282a53877479e1a))
+* render compact collection rows with markers and large-value support ([5f382e3](https://github.com/oocx/tfplan2md/commit/5f382e39df38c583d76074f8cd00d1a44e28ad1f))
+* render masked collection entries as placeholders with change markers ([8e7f708](https://github.com/oocx/tfplan2md/commit/8e7f7086396464c646e79c223da14124fb1af2c3))
+* show masked collection entries as placeholders in collection drift ([baf77a4](https://github.com/oocx/tfplan2md/commit/baf77a4bfe5c49d3e40fa5cda3290cfa48c9f8b1))
+
+### 🐛 Bug Fixes
+
+* count unknown collections as changes in large-value summary ([127889b](https://github.com/oocx/tfplan2md/commit/127889b550e8ce103016a1c4faa7ef7d78885b72))
+* hide element-less collection rows and quote only ambiguous strings ([403f090](https://github.com/oocx/tfplan2md/commit/403f0906e3a9639e023d32a11ee3af6799f397c8))
+* keep collection rows with masked changes or order changes out of the case-only filter ([47850a7](https://github.com/oocx/tfplan2md/commit/47850a774274e23d1ad5558a97ad369a6583a397))
+* show null and absent sides of large collections ([047c5a2](https://github.com/oocx/tfplan2md/commit/047c5a2c254bca2c221942cf7f4f457908e0365f))
+* treat sensitive empty collections as unchanged ([fefabc3](https://github.com/oocx/tfplan2md/commit/fefabc32f8b6a38d09a76055cbd48896de7863c5))
+
+### ♻️ Refactoring
+
+* move collection sensitivity reading into its own partial file ([8f03e41](https://github.com/oocx/tfplan2md/commit/8f03e415e09d27c399a28011112c0b4aa7c398d9))
+
+### 📚 Documentation
+
+* add architecture for compact collection diffs ([9362044](https://github.com/oocx/tfplan2md/commit/9362044e4dc1d1bf65d05db888e63503c9f22277))
+* add release notes for workflow change ([f307629](https://github.com/oocx/tfplan2md/commit/f3076290b1bab486786b59198cf719d00b850d30))
+* add task plan for compact collection diffs ([6082276](https://github.com/oocx/tfplan2md/commit/60822767b40f1f5b0c018fee2e45c7947d666955))
+* add test plan and UAT plan for compact collection diffs ([58b0427](https://github.com/oocx/tfplan2md/commit/58b0427865022b5aea8db30a6dbca91d555a94a7))
+* add UAT report for compact collection diffs ([c718604](https://github.com/oocx/tfplan2md/commit/c718604468c37b4748c53c22793b664836a2d77e))
+* advance compact collection diffs to code review ([ae20511](https://github.com/oocx/tfplan2md/commit/ae2051116c422b6a8d6df651f204e4d5550a0fb1))
+* advance compact collection diffs to quality engineer ([e82a499](https://github.com/oocx/tfplan2md/commit/e82a49918ba914b9e0298d2ff18ab8e5f3bb7c2f))
+* advance compact collection diffs to technical writer ([a3b23ac](https://github.com/oocx/tfplan2md/commit/a3b23acf4c379a0037803a3157b3be126ee4e6e1))
+* advance compact collection diffs to technical writer ([4af58f1](https://github.com/oocx/tfplan2md/commit/4af58f1a1f91d1a36d5800f6bddbcaf7d2cee977))
+* align collection architecture with element-less change rule ([1f7794a](https://github.com/oocx/tfplan2md/commit/1f7794aeb0bdb90e83bbb82c8f7774fb16d8747f))
+* align collection diff test plans with per-entry sensitive masking ([36724a3](https://github.com/oocx/tfplan2md/commit/36724a390a35d03f9abb3bf497b87e33441a117b))
+* align collection state test expectations with element-less rows hidden ([815505f](https://github.com/oocx/tfplan2md/commit/815505fcfd649004f45120c0cd38fee8eebcf4b5))
+* align UAT plan and architecture with compact collection behaviour ([ab7decc](https://github.com/oocx/tfplan2md/commit/ab7decc8ce71be12769879e13ff6c63143ac2b75))
+* allow change indication for masked collection entries ([d7750e6](https://github.com/oocx/tfplan2md/commit/d7750e6f79496cfeab2c67f5a85e463f60870d1a))
+* approve compact collection diffs specification ([9996e59](https://github.com/oocx/tfplan2md/commit/9996e59c924ebe8c5350db2f55fa1accf27f3bca))
+* approve revised compact collection diffs specification ([721caf0](https://github.com/oocx/tfplan2md/commit/721caf04119f81aa8ea6315e547b66605f7eb38b))
+* describe before and after blocks for large collections ([59ce194](https://github.com/oocx/tfplan2md/commit/59ce194c4b66a5ffae76aeb47b67da69cddffdb8))
+* describe large-value summary counts for collections ([37e2de7](https://github.com/oocx/tfplan2md/commit/37e2de7d08b7f8b69cd2e6a401788ef18347c9e4))
+* describe per-entry sensitive masking in collection diffs ([0b3affd](https://github.com/oocx/tfplan2md/commit/0b3affdbec7cb4b4f36a228ed7ecaac1ef71bb06))
+* describe readable workflow diagrams in release notes ([e4b9ca8](https://github.com/oocx/tfplan2md/commit/e4b9ca83b8b4def2aa1f3fbed52c5418258fd68c))
+* document compact collection rows and collection drift ([cb9ee51](https://github.com/oocx/tfplan2md/commit/cb9ee51fa795722f0f225bda2d2cbaafb0d1aff1))
+* document element-less collection equivalence and quoting rules ([891fdae](https://github.com/oocx/tfplan2md/commit/891fdae249a4ca7e0051b4ecc9927e215175b2e7))
+* document element-less masked collections and round 3 fixture ([2cc6243](https://github.com/oocx/tfplan2md/commit/2cc6243b6c53e4ba558baa43fc17b4df7dea2675))
+* extend collection UAT fixture with large-value and element-less state scenarios ([1b7a60c](https://github.com/oocx/tfplan2md/commit/1b7a60c29c8d08ac4a3e4343d8d63da19f13eba4))
+* plan rework of compact collection diffs ([9d9e7c5](https://github.com/oocx/tfplan2md/commit/9d9e7c5ac77c5dd6b5f003ab8c28bc06cfb8f623))
+* record code review for compact collection diffs ([04f7c0d](https://github.com/oocx/tfplan2md/commit/04f7c0d1f5dda8e049a56d213c03162bfb3738c5))
+* record developer rework for compact collection diffs ([0d1dfd3](https://github.com/oocx/tfplan2md/commit/0d1dfd3328154bbaba1f7975fff2f0476de91c90))
+* record developer rework for per-entry sensitive collection masking ([8ba3ff9](https://github.com/oocx/tfplan2md/commit/8ba3ff9de3095ebcb5ffc4a6d96700e15b4d32e3))
+* record developer rework for round 4 review findings ([3b87b95](https://github.com/oocx/tfplan2md/commit/3b87b9518f35e85d58eeb836883eb1e015f1ca16))
+* record developer round 3 rework for compact collection diffs ([0a05319](https://github.com/oocx/tfplan2md/commit/0a053196e89c82b8ca6ce28957433e60ab1df3c5))
+* record developer round 6 for compact collection diffs ([b5c09f2](https://github.com/oocx/tfplan2md/commit/b5c09f2b35a25a54f68c7ddb81a65ce68abde658))
+* record element-less equivalence question for compact collection diffs ([ba79dbf](https://github.com/oocx/tfplan2md/commit/ba79dbf83c1651250d09d82d413876dbd606cd3b))
+* record maintainer acceptance of code review for compact collection diffs ([6e28445](https://github.com/oocx/tfplan2md/commit/6e284453e8f49d3ffd3cbf72980ba4f91c0a14f4))
+* record maintainer unblock for compact collection diffs ([876026f](https://github.com/oocx/tfplan2md/commit/876026f1e9d4293f830f6f5a55117109e83c640b))
+* record quality engineer work protocol entry ([4df33c4](https://github.com/oocx/tfplan2md/commit/4df33c4c8258be42e5582e3feab742476bc0daad))
+* record regression verification for compact collection diffs rework ([01af4a0](https://github.com/oocx/tfplan2md/commit/01af4a06ed4fdc16cb20e005f108a343d87e27d0))
+* record round 2 code review for compact collection diffs ([3154145](https://github.com/oocx/tfplan2md/commit/3154145bb2ff25883bf2282ec274aa95637a4e18))
+* record round 3 code review for compact collection diffs ([727f716](https://github.com/oocx/tfplan2md/commit/727f7163088d930a6b0715205ba6d35fcbd467a0))
+* record round 4 code review for compact collection diffs ([d3f945e](https://github.com/oocx/tfplan2md/commit/d3f945ecd01b1d372e28c2f0a1dfce71d5eda41c))
+* record round 5 code review for compact collection diffs ([652cf43](https://github.com/oocx/tfplan2md/commit/652cf43d5df9a4962a669ad2906fc5ea6965cb5b))
+* record round 6 code review for compact collection diffs ([a981e87](https://github.com/oocx/tfplan2md/commit/a981e87fff55129a800c3a71cc1aa1c92b58fa8b))
+* record second maintainer unblock for compact collection diffs ([eab88cb](https://github.com/oocx/tfplan2md/commit/eab88cb5055a4b2ce93d68d94234166bcc4ab6e2))
+* record technical writer round 5 for compact collection diffs ([769ee0b](https://github.com/oocx/tfplan2md/commit/769ee0bbadc760709ec8a15e8d1459d92bd750d7))
+* record technical writer round 6 for compact collection diffs ([473b442](https://github.com/oocx/tfplan2md/commit/473b442ec9476e9133572a68dec2bc430e4dd0e4))
+* record UAT as required for compact collection diffs ([d6d2a84](https://github.com/oocx/tfplan2md/commit/d6d2a8427e1faf61686fda2268055a27a27e5954))
+* record UAT decision and work protocol entry for compact collection diffs ([6d3debc](https://github.com/oocx/tfplan2md/commit/6d3debc116d94268a84331d9a2504d45c8dbd725))
+* record UAT gate approval for compact collection diffs ([d2d0bb4](https://github.com/oocx/tfplan2md/commit/d2d0bb4eb7db48de7be1e7e3f8ab57305f4bc643))
+* record workflow release validation ([d928704](https://github.com/oocx/tfplan2md/commit/d9287046ed760469cb7e30c0f1fa3e70aaaa769d))
+* regenerate demo artifacts and record developer work protocol ([27795fd](https://github.com/oocx/tfplan2md/commit/27795fd89feaa6beb59c34396acca3482d21defa))
+* regenerate demo artifacts for collection diff UAT ([1a6607d](https://github.com/oocx/tfplan2md/commit/1a6607d9986faa2565a2c7a15c79c2ea52682cbc))
+* reject compact collection diffs spec for sensitive change indication ([1b4d422](https://github.com/oocx/tfplan2md/commit/1b4d4220b4eaca0a916e18537b951b446a717ee0))
+* renumber workflow work item to resolve collision ([aa2fa28](https://github.com/oocx/tfplan2md/commit/aa2fa2867521d338e7bdf8a8008beb2b91bfbaed))
+* resolve collection ordering question for compact collection diffs ([4177013](https://github.com/oocx/tfplan2md/commit/4177013eba9c1934e1e7819df1144451e227dec9))
+* revise collection architecture for per-entry sensitive masking ([ae89ec0](https://github.com/oocx/tfplan2md/commit/ae89ec0cf941c716f1450800615ccb892333efcf))
+* revise collection diff spec for element-less, sensitive and case-only rules ([cdd698f](https://github.com/oocx/tfplan2md/commit/cdd698f68f4f891077777988b19b8ec62aa39fd9))
+* route compact collection diffs back to developer ([54dc8ff](https://github.com/oocx/tfplan2md/commit/54dc8ffe2506ce7995a1525ed5b57f27275fb864))
+* route compact collection diffs back to requirements engineer ([0f7513d](https://github.com/oocx/tfplan2md/commit/0f7513dff4aa07d90b584735abba967538f12326))
+* state contribution policy and move development guide ([fcd4671](https://github.com/oocx/tfplan2md/commit/fcd4671ca2f719b67d47ce2f6d3417032b7c9219))
+* write release notes for compact collection diffs ([f7e5d51](https://github.com/oocx/tfplan2md/commit/f7e5d51a150d55c7c7c54ab4759130182bf2b2f3))
+
+<a name="1.47.0"></a>
+## [1.47.0](https://github.com/oocx/tfplan2md/compare/v1.46.0...v1.47.0) (2026-10-07)
+
+### ✨ Features
+
+* explain empty prior state for imports ([087f87c](https://github.com/oocx/tfplan2md/commit/087f87c012a612a11251a8d2f9330325034f2b6c))
+* expose generic resource review options ([70c0bed](https://github.com/oocx/tfplan2md/commit/70c0bed8c225f2afc3650705597b824f55938c39))
+* hide unchanged output values ([9603bed](https://github.com/oocx/tfplan2md/commit/9603bedaef5ed0183b51bb43ada5819b050164f1))
+* integrate review clarity acceptance SNAPSHOT_UPDATE_OK ([ccd405a](https://github.com/oocx/tfplan2md/commit/ccd405a4a441e2f6d64d9ace9d7da653cf2cf6b5))
+* preserve full resource labels for review clarity ([f3940b2](https://github.com/oocx/tfplan2md/commit/f3940b2bfc1c66efba501e168d286c017ae3ba1e))
+* render Microsoft Graph provider settings ([ac6075a](https://github.com/oocx/tfplan2md/commit/ac6075ad4fba1fca1212071f1f43f5f7daca31fc))
+* resolve safe generic resource identities ([d5ebc41](https://github.com/oocx/tfplan2md/commit/d5ebc414e647cf24c46536fb2d357ddeef79ad9c))
+* separate unchanged Microsoft Graph settings ([17c3266](https://github.com/oocx/tfplan2md/commit/17c3266ebe19c68c0a9512acaf89d58fd6c95919))
+* suppress non-informative computed reference hints ([ba2fa37](https://github.com/oocx/tfplan2md/commit/ba2fa378cbf139a275f70b26ad50fb63e7d5f462))
+
+### 🐛 Bug Fixes
+
+* classify imported housekeeping state consistently ([71cfca9](https://github.com/oocx/tfplan2md/commit/71cfca90ab17e409acf000550898a07e5eef8147))
+
+### 📚 Documentation
+
+* approve Docker package pin repair review ([00827f2](https://github.com/oocx/tfplan2md/commit/00827f2dce9b3a415c10d588b86157ca475f147f))
+* approve feature 146 rework review ([79e7174](https://github.com/oocx/tfplan2md/commit/79e717431cd6c13c22e0f656c055ff9fdc860310))
+* approve official-source dependency repair ([90a59fc](https://github.com/oocx/tfplan2md/commit/90a59fcea4bd5c8b0d7d476734d0b58b1255e510))
+* carry forward feature 146 UAT approval after build repairs ([f250a13](https://github.com/oocx/tfplan2md/commit/f250a13d5715a323e4166596de62d2155fd988eb))
+* confirm feature 146 docs after Docker pin update ([65bd453](https://github.com/oocx/tfplan2md/commit/65bd453e97c1048b4e80a4d10f92d1110d2d8b3b))
+* confirm feature 146 docs after lock refresh ([fb09e76](https://github.com/oocx/tfplan2md/commit/fb09e76c5e3bfccd7bed3e6ee3236541a95e5c40))
+* confirm feature 146 docs after official lock refresh ([769a0dd](https://github.com/oocx/tfplan2md/commit/769a0dd736ae0f8ebae1067104aa8e74839aeb7e))
+* confirm feature docs after Docker fixture fix ([99b1ce7](https://github.com/oocx/tfplan2md/commit/99b1ce74348fb21d09aa7834b78c803b6057cb4a))
+* confirm import context documentation after rework ([554d89f](https://github.com/oocx/tfplan2md/commit/554d89f7381a70d8d63ce210590b3fb7ae71cbc2))
+* define feature 146 acceptance and UAT coverage ([0925e8f](https://github.com/oocx/tfplan2md/commit/0925e8fd1ed896cf4257d1b3081fef14ed11f7a9))
+* design generic resource review clarity for feature 146 ([d16a09c](https://github.com/oocx/tfplan2md/commit/d16a09cc2c21fd11a24584e8985e4ee3fe88a09f))
+* explain generic resource review clarity ([f2da9d2](https://github.com/oocx/tfplan2md/commit/f2da9d2d259d851468a875ad2f83dcda6d3c5005))
+* include Microsoft Graph provider in architecture ([ce3945a](https://github.com/oocx/tfplan2md/commit/ce3945a5e304bed8c26fd0797d98201cd6cc6ff2))
+* plan generic resource review clarity implementation ([39bee1e](https://github.com/oocx/tfplan2md/commit/39bee1e8fd9688303017aa1e1e0a2faeb4b7a369))
+* prepare feature 146 release notes and screenshots ([949bec6](https://github.com/oocx/tfplan2md/commit/949bec6b94194950b956c6ae0d777123ec7ca6b0))
+* record feature 146 retrospective ([f769c4a](https://github.com/oocx/tfplan2md/commit/f769c4a115ef4075c305751deb69646f5e7579c0))
+* record feature 146 UAT approval ([b44333b](https://github.com/oocx/tfplan2md/commit/b44333be1588a5dbb9a24e098c356361e4ed8154))
+* record feature 146 UAT publication ([46f151f](https://github.com/oocx/tfplan2md/commit/46f151f5e65c9138f0c994a496fe10ee4eaffbeb))
+* record feature specification handoff notes ([3fa4b5a](https://github.com/oocx/tfplan2md/commit/3fa4b5ade886751942d3eab2ec06a694f3c9cbc1))
+* review feature 146 dependency rework ([8c135be](https://github.com/oocx/tfplan2md/commit/8c135bec901329f834e7db3575c097a0ed86cf33))
+* review generic resource review clarity ([10087d2](https://github.com/oocx/tfplan2md/commit/10087d292edc6cb449f2ec5ed41adc86bea4dc36))
+* specify compact collection diffs ([1fcf94e](https://github.com/oocx/tfplan2md/commit/1fcf94ea874b1b08e6a000af8ca21a7e7bddaf19))
+* specify generic resource review clarity ([d4eb5cc](https://github.com/oocx/tfplan2md/commit/d4eb5cc3b4d484fb0e7b9974bd6b712cb33b35ed))
+* specify GUID display-name resolution ([4ba4736](https://github.com/oocx/tfplan2md/commit/4ba4736a2f9251eb3adbd39a2f6d38048ca7b158))
+
+<a name="1.46.0"></a>
+## [1.46.0](https://github.com/oocx/tfplan2md/compare/v1.45.3...v1.46.0) (2026-09-05)
+
+### ✨ Features
+
+* add configurable grouped drift rendering SNAPSHOT_UPDATE_OK: grouped drift snapshots reflect the approved collapsed details layout ([359bda5](https://github.com/oocx/tfplan2md/commit/359bda5f12fab0e58376e2fff1b86654babd8088))
+
+### 🐛 Bug Fixes
+
+* escape line breaks in grouped drift details ([d284247](https://github.com/oocx/tfplan2md/commit/d284247c43d1330973237fb28e18f4a81ee90998))
+* exclude unchanged attributes from drift groups ([7bc7e7f](https://github.com/oocx/tfplan2md/commit/7bc7e7fbc6976aaa943704b1e1d6ddf42c5e0302))
+
+### 📚 Documentation
+
+* add drift rendering release notes ([74b809f](https://github.com/oocx/tfplan2md/commit/74b809f86215423ba811705c7ff42d5b933dbd18))
+* add drift rendering retrospective ([0ea7398](https://github.com/oocx/tfplan2md/commit/0ea7398d6fc654cd3ed030c30af26c1f8abcb9e6))
+* add drift rendering test plans ([8560b0f](https://github.com/oocx/tfplan2md/commit/8560b0f4feccb16861f9669d4160c4eda680a302))
+* approve drift rendering review ([fcd3841](https://github.com/oocx/tfplan2md/commit/fcd384154f51d0a2b69c0f46a73585f29fd0ed2c))
+* clarify drift text escaping ([28286f1](https://github.com/oocx/tfplan2md/commit/28286f1862ab3f300c6694e0395fe0ecfaa23049))
+* design aggregated drift rendering ([0d1a016](https://github.com/oocx/tfplan2md/commit/0d1a0166458d9ae1df0689b810c1131d2576041c))
+* document configurable drift rendering ([442a736](https://github.com/oocx/tfplan2md/commit/442a7367973b86232e224096576335e84832b77d))
+* normalize work item numbering ([47c9e45](https://github.com/oocx/tfplan2md/commit/47c9e4517e77a38660479baf1296258605cd129f))
+* record drift filtering documentation review ([ea84ac0](https://github.com/oocx/tfplan2md/commit/ea84ac0666b8872b5097b3bfc759c6f8f9ffc149))
+* record drift rendering release ([6bb9b59](https://github.com/oocx/tfplan2md/commit/6bb9b59f36af50b69f6953c9ecf1092ece57de86))
+* record drift rendering review rework ([f8d1892](https://github.com/oocx/tfplan2md/commit/f8d1892305b4a431fa0d369e92ee7b2743b12b12))
+* record drift rendering review rework ([3746916](https://github.com/oocx/tfplan2md/commit/3746916617006de3fb0abcf2438ea4ed70fa920a))
+* record drift rendering UAT ([cb89484](https://github.com/oocx/tfplan2md/commit/cb894845c70ee463e771d8e51ed9fc0f9ac7558a))
+* record UAT artifact documentation review ([4e77ad0](https://github.com/oocx/tfplan2md/commit/4e77ad003a3fe13e8235af677756d6c37db37960))
+* regenerate drift UAT artifact ([9944bb3](https://github.com/oocx/tfplan2md/commit/9944bb33f52a56e1b87e1c03f0eec8c2e2ac8b96))
+* specify configurable drift rendering ([6632687](https://github.com/oocx/tfplan2md/commit/6632687ea45feab718889b5c8a1b6f03f761ece6))
+
+<a name="1.45.3"></a>
+## [1.45.3](https://github.com/oocx/tfplan2md/compare/v1.45.2...v1.45.3) (2026-09-01)
+
+### 🐛 Bug Fixes
+
+* **azuredevops:** resolve mapped large membership descriptors ([81fc7c8](https://github.com/oocx/tfplan2md/commit/81fc7c8b0502eb9fc7e6c611409c6b13a6c72b72))
+* **deps:** refresh NativeAOT lock versions ([6a515d3](https://github.com/oocx/tfplan2md/commit/6a515d33b33b3b230cef4eb001dd5e53c1a9927c))
+* **tests:** use supported change constructor ([a26163a](https://github.com/oocx/tfplan2md/commit/a26163a07a6bf21d31b14349299b942e3460937f))
+
+<a name="1.45.2"></a>
+## [1.45.2](https://github.com/oocx/tfplan2md/compare/v1.45.1...v1.45.2) (2026-06-05)
+
+### 🐛 Bug Fixes
+
+* suppress no-change status warning and drift noise ([40c6823](https://github.com/oocx/tfplan2md/commit/40c682339fc3417705fc742b4cef91e55203dca9))
+
+### 📚 Documentation
+
+* add code reviewer log for issue 661 ([f4ec27f](https://github.com/oocx/tfplan2md/commit/f4ec27f45746ac8afc8e15b9d608a76984db8d1c))
+* add release notes and screenshots for issue 661 plan status drift fix ([e859b87](https://github.com/oocx/tfplan2md/commit/e859b87f4d25fea8f5b8678bb62d99d388ce0127))
+* add retrospective for issue 661 ([7381985](https://github.com/oocx/tfplan2md/commit/7381985698d13b0846e9cb17b64c8500b73897f9))
+* update issue 661 behavior notes ([2a3589d](https://github.com/oocx/tfplan2md/commit/2a3589d01ce113cefa5ab89b52b1a0c4be0d2680))
+
+<a name="1.45.1"></a>
+## [1.45.1](https://github.com/oocx/tfplan2md/compare/v1.45.0...v1.45.1) (2026-06-02)
+
+### 🐛 Bug Fixes
+
+* disable musl arm64 AOT in Docker build ([c3109e1](https://github.com/oocx/tfplan2md/commit/c3109e1d40e8452b7d4ecc4d362541ac6798ca50))
+* exempt src Dockerfile from work-item release artifacts check ([974a631](https://github.com/oocx/tfplan2md/commit/974a63126bc35b0a678aab3143109cfd39bf2ebe))
+
+<a name="1.45.0"></a>
+## [1.45.0](https://github.com/oocx/tfplan2md/compare/v1.44.0...v1.45.0) (2026-06-01)
+
+### ✨ Features
+
+* implement inline relevant attributes (Tasks 1-7, partial - build fixes in progress) ([86d03be](https://github.com/oocx/tfplan2md/commit/86d03be4b31cb7ac874e06438277be30c0f42639))
+
+### 🐛 Bug Fixes
+
+* fix CA1859 build error in ReportModelBuilder.PlanContext.cs ([dc3452a](https://github.com/oocx/tfplan2md/commit/dc3452ac3df2d46add388a47f9ba2f437b2caf98))
+* use compile-generator for SLSA provenance step ([74178c7](https://github.com/oocx/tfplan2md/commit/74178c7cd6708352317dd0a4591c4d9bf91f966e))
+* use tag ref for SLSA generator instead of SHA + compile-generator ([e93357c](https://github.com/oocx/tfplan2md/commit/e93357c5001976823be4610ed4c083ad208a74ef))
+
+### 📚 Documentation
+
+* add architecture for inline-relevant-attributes (feature 660) ([66a96de](https://github.com/oocx/tfplan2md/commit/66a96de47a17d31541f67d5c4b1e2c2f2d3c3d50))
+* add feature 660 release notes ([104284c](https://github.com/oocx/tfplan2md/commit/104284c91528afa7106cffd9741bb1f4a62a128e))
+* add feature specification for 660-inline-relevant-attributes ([690f92e](https://github.com/oocx/tfplan2md/commit/690f92e5040ea406fb6c658f1e254617861fa188))
+* add pre-pr-checklist skill and mandate it in agent instructions ([041c732](https://github.com/oocx/tfplan2md/commit/041c7322783be8cb4d49728d0702b290b73e2660))
+* add tasks for inline-relevant-attributes (feature 660) ([1fbdfa9](https://github.com/oocx/tfplan2md/commit/1fbdfa90bd0e8b4c0d11b494caa4c63b5acff4e3))
+* add test plan and UAT test plan for feature 660 inline relevant attributes ([4fefd4f](https://github.com/oocx/tfplan2md/commit/4fefd4f5ab2e939f8801e6e35525aa0337dd8ba1))
+* add work item for pre-pr-checklist and validation exemption changes ([ed9da1b](https://github.com/oocx/tfplan2md/commit/ed9da1b78b97e4c763a32d208835580dfcb5abae))
+* add work item for SLSA release build fix (PR [#659](https://github.com/oocx/tfplan2md/issues/659)) ([a1e605d](https://github.com/oocx/tfplan2md/commit/a1e605deedc47be98d408767d0c946f5e2686859))
+* correct release notes for SLSA fix (remove stale compile-generator reference) ([4ebab93](https://github.com/oocx/tfplan2md/commit/4ebab93a96fa866329ee34db5b1da312dc62966b))
+* finalize feature 660 workflow log ([6f1afbe](https://github.com/oocx/tfplan2md/commit/6f1afbe45e161c58b674dd9817fa5e54c005803f))
+* fix pre-pr-checklist Category A and add missing work item folder ([846827b](https://github.com/oocx/tfplan2md/commit/846827b23f9abefbcc603bc4b23bd6ca94e02f52))
+
+<a name="1.44.0"></a>
+## [1.44.0](https://github.com/oocx/tfplan2md/compare/v1.43.3...v1.44.0) (2026-05-19)
+
+### ✨ Features
+
+* enable multi-platform Docker image build (linux/amd64, linux/arm64) ([b7ebd8b](https://github.com/oocx/tfplan2md/commit/b7ebd8bcb51a7c3dc0a7f6db9cc3f340f0f6c371))
+
+### 📚 Documentation
+
+* add release notes and work protocol for multi-platform image build (issue [#657](https://github.com/oocx/tfplan2md/issues/657)) ([675cc15](https://github.com/oocx/tfplan2md/commit/675cc1531042969db8a84193543d2fba4713b966))
+
+<a name="1.43.3"></a>
+## [1.43.3](https://github.com/oocx/tfplan2md/compare/v1.43.2...v1.43.3) (2026-05-16)
+
+### 🐛 Bug Fixes
+
+* pin Alpine package versions in Dockerfile (alert [#99](https://github.com/oocx/tfplan2md/issues/99)) ([d9a060f](https://github.com/oocx/tfplan2md/commit/d9a060f5b0e68947e9e0c76bdd2fd6683b6b34ac))
+* pin SLSA generator to SHA digest (alert [#113](https://github.com/oocx/tfplan2md/issues/113)) ([9735901](https://github.com/oocx/tfplan2md/commit/97359012187cd81cbe1d34064162968759397cda))
+* update highlight.js HTML comment regex to prevent CodeQL alerts ([#42](https://github.com/oocx/tfplan2md/issues/42) [#43](https://github.com/oocx/tfplan2md/issues/43) [#44](https://github.com/oocx/tfplan2md/issues/44)) ([010f456](https://github.com/oocx/tfplan2md/commit/010f4561087447f6d3924dd6b1ce756413466820))
+
+### 📚 Documentation
+
+* add code review report and work protocol entries ([586e837](https://github.com/oocx/tfplan2md/commit/586e837de9f4f978f958ae303f0b69a97b324de3))
+* add developer work log entry to work-protocol ([ee086c1](https://github.com/oocx/tfplan2md/commit/ee086c18df06f85e2bea57d4157dd9787c981858))
+* add release manager verification log entry ([f40b08d](https://github.com/oocx/tfplan2md/commit/f40b08d9a2ac143339f6c6730ec06e8c4d698492))
+* add release notes for security alert remediation ([fec2d0d](https://github.com/oocx/tfplan2md/commit/fec2d0d00126fd0393a6f342aba631255e17cd3d))
+* add security alert issue analysis for 8 GitHub security/quality alerts ([94bb3b1](https://github.com/oocx/tfplan2md/commit/94bb3b19c8e5f5ce5ff6a462504b8ad7f2da4e22))
+* add technical writer work log entry — no doc updates needed ([4f03379](https://github.com/oocx/tfplan2md/commit/4f0337992bb574fb1b41504713cc5d974f71ce59))
+
+<a name="1.43.2"></a>
+## [1.43.2](https://github.com/oocx/tfplan2md/compare/v1.43.1...v1.43.2) (2026-05-16)
+
+### 🐛 Bug Fixes
+
+* **docker:** remove --locked-mode from Dockerfile to fix ILCompiler version mismatch ([0f0ff8a](https://github.com/oocx/tfplan2md/commit/0f0ff8ac0d8494f9f4b80325a2cb78bc15dc8e42))
+* **workflow:** refresh main project NuGet lock for locked-mode restore ([810f1f8](https://github.com/oocx/tfplan2md/commit/810f1f87b4d8d778acf006edd73076778e2ad599))
+* **workflow:** remove explicit AOT package refs that broke docker publish ([82b3249](https://github.com/oocx/tfplan2md/commit/82b32498ce15619863a63f3227281db6c4cb4c15))
+* **workflow:** stabilize locked restore across CI and Docker SDK contexts ([9d54c27](https://github.com/oocx/tfplan2md/commit/9d54c27f6706b3d00524d81fa1828433ae6735a0))
+
+<a name="1.43.1"></a>
+## [1.43.1](https://github.com/oocx/tfplan2md/compare/v1.43.0...v1.43.1) (2026-05-13)
+
+### 🐛 Bug Fixes
+
+* restore linux arm64 binary builds by fixing Docker platform pinning ([81504bf](https://github.com/oocx/tfplan2md/commit/81504bf8f479c57472743810960e777e5dbf87e4))
+* revert summary labels to markdown emphasis SNAPSHOT_UPDATE_OK ([eb6721c](https://github.com/oocx/tfplan2md/commit/eb6721cfcc2dc921e2eb97b9f05e59330ccfe811))
+* stop flagging pending imports as already imported ([9e0e356](https://github.com/oocx/tfplan2md/commit/9e0e3563bd99ddc4342d0199395fba4870aa8680))
+* use multi-arch manifest list digests for musl Alpine Docker images ([def13ee](https://github.com/oocx/tfplan2md/commit/def13eed5017be5773851f67c9cba04c6eccab1a))
+
+### 📚 Documentation
+
+* add code review for issue 123 ([6804f0f](https://github.com/oocx/tfplan2md/commit/6804f0fa3ae9f2612fb45c69946a784497dcac1c))
+* add issue analysis for import false positive ([657fb1b](https://github.com/oocx/tfplan2md/commit/657fb1b56a273967a80926bfb780be55e5193371))
+* add release notes for fix 123 (linux arm64 missing binary) ([2e7c598](https://github.com/oocx/tfplan2md/commit/2e7c5984ab1d85eea029ea00b7a6c60b0a160bfa))
+* add retrospective for fix 123 linux arm64 missing binary ([c41eb6e](https://github.com/oocx/tfplan2md/commit/c41eb6eb0820dd80d5c80589eada57541c7e38ba))
+* align pending-import docs with fix ([f42b988](https://github.com/oocx/tfplan2md/commit/f42b988b1de965ccce0720fe779ae70d44cc857e))
+* analyze linux arm64 missing binary bug ([82796bd](https://github.com/oocx/tfplan2md/commit/82796bdf2df34f3517ec1b4b5e56e5f79d89b6c1))
+* code review report and work protocol update for fix 123 ([120bde9](https://github.com/oocx/tfplan2md/commit/120bde91d79827daff82cf6aae49e397b1721734))
+* complete release verification artifacts for issue 123 ([be2d843](https://github.com/oocx/tfplan2md/commit/be2d843aad4bb2ba952156dcc0c0160112161f8d))
+* finalize code review after blocker rework ([8579675](https://github.com/oocx/tfplan2md/commit/85796758049ebb127bf1336724bb998c996b0307))
+* unblock focused UAT for issue 123 ([c1ca449](https://github.com/oocx/tfplan2md/commit/c1ca449453215de14eaf4263924674c9f7700755))
+* update documentation for linux arm64 build fix ([1c23405](https://github.com/oocx/tfplan2md/commit/1c234056ff6a166f895c10a9f53ae7f375d7b52d))
+
 <a name="1.43.0"></a>
 ## [1.43.0](https://github.com/oocx/tfplan2md/compare/v1.42.1...v1.43.0) (2026-04-30)
 

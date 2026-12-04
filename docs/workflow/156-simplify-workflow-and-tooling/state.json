@@ -1,0 +1,13 @@
+{
+  "type": "workflow",
+  "slug": "156-simplify-workflow-and-tooling",
+  "stage": "release-manager",
+  "status": "done",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": []
+}

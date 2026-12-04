@@ -25,4 +25,11 @@ internal sealed record ConditionSide(string? Text, string? Version, bool IsSensi
 /// <param name="After">The after side.</param>
 /// <param name="Action">The Terraform action of the resource.</param>
 /// <param name="ResourceAddress">The resource address, for <c>--debug</c> diagnostics (R7).</param>
-internal sealed record ConditionInput(ConditionSide Before, ConditionSide After, string Action, string ResourceAddress);
+internal sealed record ConditionInput(ConditionSide Before, ConditionSide After, string Action, string ResourceAddress)
+{
+    /// <summary>
+    /// Gets a value indicating whether either side has a condition, so the provider hands the
+    /// condition to the section and leaves it out of its own tables (P1).
+    /// </summary>
+    internal bool HasCondition => Before.HasText || After.HasText || After.IsUnknown;
+}

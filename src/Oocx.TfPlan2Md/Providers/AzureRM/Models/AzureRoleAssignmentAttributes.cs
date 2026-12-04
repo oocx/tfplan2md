@@ -20,4 +20,10 @@ internal static class AzureRoleAssignmentAttributes
 
     /// <summary>Terraform attribute name for principal types.</summary>
     internal const string PrincipalType = "principal_type";
+
+    /// <summary>Terraform attribute name for the ABAC condition.</summary>
+    internal const string Condition = "condition";
+
+    /// <summary>Terraform attribute name for the ABAC condition version.</summary>
+    internal const string ConditionVersion = "condition_version";
 }

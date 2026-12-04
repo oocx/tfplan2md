@@ -4,6 +4,8 @@ using System.Reflection;
 using System.Text;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Tests.Platforms.Azure.RoleAssignmentConditions;
+using Oocx.TfPlan2Md.Tests.Providers.AzureRM;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.CLI;
@@ -352,6 +354,78 @@ public class ProgramMainTests
 
         result.ExitCode.Should().Be(0);
         result.StdOut.Should().Contain("##vso[task.setvariable variable=tfplan2md_haschanges]false");
+    }
+
+    /// <summary>
+    /// Verifies --debug lists condition GUIDs that resolve to no role or principal, with the resource address,
+    /// in the failed-resolution list that a loaded mapping file enables (R7).
+    /// Related feature: docs/features/159-abac-condition-display/design.md (section 7).
+    /// </summary>
+    [Test]
+    public async Task Debug_ConditionWithUnresolvedGuids_ListsThemWithResourceAddress()
+    {
+        const string unknownRole = "dddddddd-0000-4000-8000-000000000159";
+        var condition = ConditionFixtures.WriteClause($"{ConditionFixtures.Roles("Request", unknownRole)} AND {ConditionFixtures.Principals("Request", ConditionFixtures.DaraUser)}");
+        var inputPath = await WriteRoleAssignmentPlanAsync("condition-unresolved-plan.json", condition);
+        var mappingPath = GetTempPath("condition-unresolved-principals.json");
+        await File.WriteAllTextAsync(mappingPath, """{"groups":{"aaaaaaaa-bbbb-cccc-1111-222222222222":"Marketing"}}""");
+        var outputPath = GetTempPath("condition-unresolved-output.md");
+
+        var result = await RunMainAsync([inputPath, "--principal-mapping", mappingPath, "--output", outputPath, "--debug"]);
+
+        result.ExitCode.Should().Be(0);
+        var debug = (await File.ReadAllTextAsync(outputPath)).Split("Debug Information")[1];
+        debug.Should().Contain($"Role definition `{unknownRole}` (referenced in `azurerm_role_assignment.delegate`)");
+        debug.Should().Contain($"Principal `{ConditionFixtures.DaraUser}` (referenced in `azurerm_role_assignment.delegate`)");
+    }
+
+    /// <summary>
+    /// Verifies condition warnings never fail the run, even with the strictest fail-on level (W4).
+    /// Related feature: docs/features/159-abac-condition-display/design.md (section 7).
+    /// </summary>
+    [Test]
+    public async Task FailOnStaticCodeAnalysisErrors_ConditionWarningsOnly_ExitCodeZero()
+    {
+        var condition = ConditionFixtures.WriteClause(ConditionFixtures.Roles("Request", ConditionFixtures.Owner));
+        var inputPath = await WriteRoleAssignmentPlanAsync("condition-fail-on-plan.json", condition);
+        var sarifPath = GetTempPath("condition-fail-on-empty.sarif");
+        await File.WriteAllTextAsync(sarifPath, """{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"checkov"}},"results":[]}]}""");
+        var outputPath = GetTempPath("condition-fail-on-output.md");
+
+        var result = await RunMainAsync([inputPath, "--code-analysis-results", sarifPath, "--fail-on-static-code-analysis-errors", "low", "--output", outputPath]);
+
+        result.ExitCode.Should().Be(0);
+        (await File.ReadAllTextAsync(outputPath)).Should().Contain("**High:** `Assign roles` allows the privileged role");
+    }
+
+    /// <summary>
+    /// Verifies condition warnings are shown whatever the code analysis minimum level is (W4).
+    /// Related feature: docs/features/159-abac-condition-display/design.md (section 7).
+    /// </summary>
+    [Test]
+    public async Task Render_ConditionWarnings_NotAffectedByCodeAnalysisMinimumLevel()
+    {
+        var inputPath = await WriteRoleAssignmentPlanAsync("condition-minimum-level-plan.json", ConditionFixtures.Example7WriteOnly);
+        var outputPath = GetTempPath("condition-minimum-level-output.md");
+
+        var result = await RunMainAsync([inputPath, "--code-analysis-results", GetTestDataPath("valid-sarif.sarif"), "--code-analysis-minimum-level", "critical", "--output", outputPath]);
+
+        result.ExitCode.Should().Be(0);
+        (await File.ReadAllTextAsync(outputPath)).Should().Contain("**Medium:** `Remove roles` is not restricted by this condition.");
+    }
+
+    /// <summary>
+    /// Writes a plan that creates one role assignment with a condition.
+    /// </summary>
+    /// <param name="fileName">The plan file name under .tmp.</param>
+    /// <param name="condition">The condition text.</param>
+    /// <returns>The plan path.</returns>
+    private static async Task<string> WriteRoleAssignmentPlanAsync(string fileName, string condition)
+    {
+        var path = GetTempPath(fileName);
+        var plan = RoleAssignmentConditionRenderingTests.Plan(RoleAssignmentConditionRenderingTests.Create(RoleAssignmentConditionRenderingTests.Attributes(condition)));
+        await File.WriteAllTextAsync(path, plan);
+        return path;
     }
 
     /// <summary>

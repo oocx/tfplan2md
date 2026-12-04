@@ -1,0 +1,16 @@
+{
+  "users": {},
+  "groups": {
+    "aaaaaaaa-bbbb-cccc-1111-222222222222": "Marketing",
+    "bbbbbbbb-cccc-dddd-2222-333333333333": "Sales"
+  },
+  "servicePrincipals": {
+    "11111111-1111-1111-1111-111111111111": "Delegation Pipeline"
+  },
+  "roles": [
+    {
+      "id": "c0ffee00-1111-2222-3333-444444444444",
+      "displayName": "Backup Operator (Custom)"
+    }
+  ]
+}

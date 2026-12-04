@@ -56,3 +56,10 @@
 - **Summary:** Created GitHub PR 131 and AzDO PR 116 with uat-plan.md and comprehensive demo; left open for Maintainer decision
 - **Artifacts Produced:** docs/features/159-abac-condition-display/uat-report.md
 - **Problems Encountered:** None
+
+### Release Manager
+
+- **Date:** 2026-12-04
+- **Summary:** Wrote release notes and one cropped screenshot, retired UAT PRs, opened PR #700 with PR Validation green. Noted the two intentional non-feature commits (a346c26e, 75dc112f) in the PR body. First release-notes screenshot exceeded 580x400 and failed validation; cropped and re-pushed.
+- **Artifacts Produced:** release-notes.md, abac-escalation.png, work-protocol.md, state.json
+- **Problems Encountered:** Screenshot generator output was larger than the 580x400 limit and needed a manual crop; PR was created before the validator was re-run on the committed tree.

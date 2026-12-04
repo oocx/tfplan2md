@@ -1,0 +1,68 @@
+{
+  "type": "feature",
+  "slug": "159-abac-condition-display",
+  "stage": "architect",
+  "status": "running",
+  "gates": {
+    "spec": "pending",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "Which of the six ideas in issue #696 does this work item cover?",
+      "assumed": "Ideas 1 (ID resolution), 2 (delegation summary), 3 (warnings), 4 (semantic diff) and 6 (azurerm and azapi coverage). Idea 5, the generic readable tree for unrecognised conditions such as storage data-plane conditions, is a follow-up feature",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "How does this feature relate to open bug #695 (multi-line azurerm_role_assignment.condition dropped from the report)?",
+      "assumed": "This feature shows the condition in its own section and so fixes the azurerm_role_assignment case; the renderer audit and the attribute-loss safeguards of #695 stay with that bug fix (spec Overview, P1)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "Are condition warnings part of the code analysis findings (Code Analysis Summary, --code-analysis-minimum-level, --fail-on-static-code-analysis-errors)?",
+      "assumed": "No. They look like findings but are a separate tfplan2md check: not counted, not filtered, no exit-code effect (spec W4). They do expand the resource in --details auto mode (spec W6)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "Which roles count as privileged for the 'privileged role allowed' warning?",
+      "assumed": "Owner, User Access Administrator, Role Based Access Control Administrator, and every other built-in role whose effective permissions include Microsoft.Authorization/roleAssignments/write. Custom roles are never flagged because their permissions are unknown (spec W3)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "What severity does each condition warning get?",
+      "assumed": "Write unrestricted High, delete unrestricted Medium, write/delete constraints differ Low, privileged role allowed High, condition removed on update High (spec W2)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "How is each resolved name kept verifiable against its GUID without repeating it in the summary table?",
+      "assumed": "The summary table shows names only; the collapsed raw view holds the exact text plus a Referenced IDs table mapping every GUID to its resolution (spec P3, P4)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "Which resources are covered beyond azurerm_role_assignment?",
+      "assumed": "azapi_resource bodies of Microsoft.Authorization/roleAssignments, roleEligibilityScheduleRequests and roleAssignmentScheduleRequests; not azapi_update_resource, other azurerm resources, msgraph resources or PIM role management policies (spec S1-S3, Out of Scope)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "Is the condition section shown for an update whose condition did not change?",
+      "assumed": "Only with --show-unchanged-values, like other unchanged attributes; warnings are raised only when the condition is created or its text changes (spec P8, W2)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    },
+    {
+      "q": "Where is the condition version shown?",
+      "assumed": "Only in the condition section heading (for example ABAC v2.0, or v1.0 -> v2.0 on change), not also as a table row, to avoid showing it twice (spec P5)",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-04"
+    }
+  ]
+}

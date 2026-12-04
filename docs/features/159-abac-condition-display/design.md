@@ -532,10 +532,10 @@ Each task leaves the build green and its tests passing. Test names refer to the 
   `--debug` (R7) and `--fail-on-static-code-analysis-errors` (W4); W4 render tests.
   Covers the markdownlint, W4 and R7 criteria.
 
-- [ ] **Task 11: Documentation** (P2, deps: 8, 9)
+- [x] **Task 11: Documentation** (P2, deps: 8, 9)
   `docs/features.md`: condition section, recognised pattern, warnings with severities,
   privileged-role rule, change list, raw view, R4 limitation. `docs/architecture.md`: add
   `RoleAssignmentConditions` to the Platforms component. Covers the documentation criterion.
 
-- [ ] **Task 12: UAT artifacts** (P2, deps: 10)
+- [x] **Task 12: UAT artifacts** (P2, deps: 10)
   `uat-plan.json`, `uat-principals.json`, `uat-plan.md` per the UAT Plan. Do not run UAT.

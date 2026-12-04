@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "159-abac-condition-display",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "approved",

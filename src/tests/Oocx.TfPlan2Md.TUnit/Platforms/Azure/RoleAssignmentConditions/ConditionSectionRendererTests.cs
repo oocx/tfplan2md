@@ -176,6 +176,18 @@ public class ConditionSectionRendererTests
     }
 
     /// <summary>
+    /// Verifies a free-text version (azapi <c>conditionVersion</c>) with markdown and HTML characters is escaped in the heading.
+    /// </summary>
+    [Test]
+    public void Render_VersionWithMarkdownAndHtml_EscapedInHeading()
+    {
+        var markdown = Render("create", null, Issue695, version: "2.0 *x* <b>|");
+
+        markdown.Should().StartWith("**Condition (ABAC v2.0 \\*x\\* &lt;b&gt;&#124;):** role assignment delegation\n\n");
+        markdown.Should().NotContain("<b>");
+    }
+
+    /// <summary>
     /// Verifies a mapped name with markdown characters is escaped.
     /// </summary>
     [Test]

@@ -6,9 +6,11 @@
   "gates": {
     "spec": "approved",
     "arch": "n/a",
-    "uat": "n/a"
+    "uat": "required"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "Which of the six ideas in issue #696 does this work item cover?",

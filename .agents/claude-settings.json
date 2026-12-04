@@ -14,21 +14,12 @@
     ]
   },
   "permissions": {
-    "$comment": "Deliberately narrow. An unattended run makes these calls dozens of times per stage, and prompting for each one is what makes 'runs unattended between three gates' false. Ordinary git push is allowed because the workflow pushes at several stages (reserving a work item number, Developer, Release Manager). Force pushes still ask; merging, hard resets and cleans stay denied because they are the irreversible ones.",
+    "$comment": "An unattended run stops only at the workflow's own gates (spec approval, architecture decisions, UAT review) and at merging a PR to main. Every repo script under scripts/ is allowed - including the reviewer, UAT and PR-creation wrappers - because prompting for them breaks auto mode between gates. Ordinary git push is allowed because the workflow pushes at several stages. Merging asks: 'pr-github.sh create-and-merge' and 'gh pr merge' (ask beats allow, so these prompt even though scripts/* is allowed). Force pushes still ask; hard resets and cleans stay denied because they are irreversible.",
     "allow": [
-      "Bash(scripts/workflow-next.sh:*)",
-      "Bash(scripts/workflow-gate.sh:*)",
-      "Bash(scripts/wp-append.sh:*)",
-      "Bash(scripts/validate-agents.py:*)",
-      "Bash(scripts/sync-agent-config.sh:*)",
-      "Bash(scripts/test-workflow-driver.sh:*)",
-      "Bash(scripts/agent-doctor.sh:*)",
-      "Bash(scripts/next-issue-number.sh:*)",
-      "Bash(scripts/test-with-timeout.sh:*)",
-      "Bash(scripts/markdownlint.sh:*)",
-      "Bash(scripts/generate-demo-artifacts.sh:*)",
-      "Bash(scripts/coverage-summary.sh:*)",
-      "Bash(scripts/check-workflow-status.sh:*)",
+      "Bash(scripts/*)",
+      "Bash(./scripts/*)",
+      "Bash(bash scripts/*)",
+      "Bash(python3 scripts/*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
@@ -52,16 +43,14 @@
       "Bash(find:*)"
     ],
     "ask": [
-      "Bash(scripts/code-review.sh:*)",
-      "Bash(scripts/codex-review.sh:*)",
-      "Bash(scripts/uat-run.sh:*)",
-      "Bash(scripts/pr-github.sh:*)",
-      "Bash(scripts/pr-azdo.sh:*)",
+      "Bash(scripts/pr-github.sh create-and-merge*)",
+      "Bash(./scripts/pr-github.sh create-and-merge*)",
+      "Bash(bash scripts/pr-github.sh create-and-merge*)",
+      "Bash(gh pr merge*)",
       "Bash(git push --force*)",
       "Bash(git push -f*)"
     ],
     "deny": [
-      "Bash(gh pr merge:*)",
       "Bash(git reset --hard:*)",
       "Bash(git clean:*)"
     ]

@@ -97,6 +97,10 @@ internal static class RoleAssignmentViewModelFactory
     /// <param name="principalMapper">Mapper for principal name resolution. Defaults to a no-op mapper when null.</param>
     /// <param name="scopeFormatter">Optional formatter for enriched scope display.</param>
     /// <param name="roleDefinitionResolver">Optional run-scoped resolver for Azure role definition names.</param>
+    /// <param name="excludeCondition">
+    /// Whether to leave out the <c>condition</c> and <c>condition_version</c> rows because the
+    /// condition section shows them (docs/features/159-abac-condition-display/specification.md, P1, P5).
+    /// </param>
     /// <returns>Populated <see cref="RoleAssignmentViewModel"/>.</returns>
     public static RoleAssignmentViewModel Build(
         ResourceChange change,
@@ -104,7 +108,8 @@ internal static class RoleAssignmentViewModelFactory
         IReadOnlyList<AttributeChangeModel> attributeChanges,
         IPrincipalMapper? principalMapper = null,
         EnrichedAzureScopeFormatter? scopeFormatter = null,
-        IRoleDefinitionResolver? roleDefinitionResolver = null)
+        IRoleDefinitionResolver? roleDefinitionResolver = null,
+        bool excludeCondition = false)
     {
         var resolver = roleDefinitionResolver ?? AzureRoleDefinitionResolver.CreateBuiltIn();
         var effectivePrincipalMapper = principalMapper ?? new NullPrincipalMapper();
@@ -143,7 +148,7 @@ internal static class RoleAssignmentViewModelFactory
         var smallAttrs = new List<RoleAssignmentAttributeViewModel>();
         var largeAttrs = new List<RoleAssignmentAttributeViewModel>();
 
-        foreach (var attr in allAttributes)
+        foreach (var attr in allAttributes.Where(attr => !excludeCondition || !IsConditionAttribute(attr.Name)))
         {
             var beforeValue = FormatRoleValue(
                 attr.Name,
@@ -196,6 +201,14 @@ internal static class RoleAssignmentViewModelFactory
             LargeAttributes = orderedLarge
         };
     }
+
+    /// <summary>
+    /// Checks whether an attribute belongs to the condition section.
+    /// </summary>
+    /// <param name="name">The attribute name.</param>
+    /// <returns>Whether the attribute is the condition or its version.</returns>
+    private static bool IsConditionAttribute(string name)
+        => name is AzureRoleAssignmentAttributes.Condition or AzureRoleAssignmentAttributes.ConditionVersion;
 
     /// <summary>
     /// Extracts the resource name from the full address (last component after the last dot).

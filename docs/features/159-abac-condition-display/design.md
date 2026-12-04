@@ -513,7 +513,7 @@ Each task leaves the build green and its tests passing. Test names refer to the 
   Tests: `Render_Warnings_*`, `Render_Table_*`, `Render_RawView_*`, `Render_RawDiff_*`,
   `Render_ConditionWithoutGuids_*`. Covers P2–P4, W1, D4, D5.
 
-- [ ] **Task 8: AzureRM integration** (P1, deps: 7)
+- [x] **Task 8: AzureRM integration** (P1, deps: 7)
   `RoleAssignmentConditionInput.cs`, factory row exclusion, renderer placement, empty-table
   omission, fallback fix, W6 (§7). Update `role-assignments.md` snapshot with
   `SNAPSHOT_UPDATE_OK`. Tests: `Render_Issue695Plan_*`, `Render_UpdateOnlyConditionChanged_*`,

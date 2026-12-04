@@ -59,8 +59,18 @@ Upgraded permissions for security auditing
 | role_definition_id | `🛡️ Storage Blob Data Reader` (`2a2b9908-6ea1-4ae2-8e65-a410df84e7d1`) | `🛡️ Storage Blob Data Contributor` (`ba92f5b4-2d11-453d-a403-e96b0029c9fe`) |
 | principal_id | `👥 22222222-2222-2222-2222-222222222222 (Group)` [`22222222-2222-2222-2222-222222222222`] | `👥 33333333-3333-3333-3333-333333333333 (Group)` [`33333333-3333-3333-3333-333333333333`] |
 | description | `Allow team to read storage data` | `Upgraded permissions for security auditing` |
-| condition | - | `request.clientip != '10.0.0.0/24'` |
 | skip_service_principal_aad_check | `❌ false` | `✅ true` |
+
+**Condition:** added
+
+<details>
+<summary>Raw condition</summary>
+
+```
+request.clientip != '10.0.0.0/24'
+```
+
+</details>
 
 </details>
 

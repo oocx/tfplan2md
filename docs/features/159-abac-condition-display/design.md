@@ -526,7 +526,7 @@ Each task leaves the build green and its tests passing. Test names refer to the 
   empty `Body Changes` suppression, W6, `AzApiModule` and `CompositionRoot` wiring (§7).
   Tests: all `Render_AzApi*`. Covers S2, S3, P1 (body), W6.
 
-- [ ] **Task 10: Snapshots, lint and end-to-end** (P1, deps: 8, 9)
+- [x] **Task 10: Snapshots, lint and end-to-end** (P1, deps: 8, 9)
   Plans `TestData/issue-695-condition-plan.json`, `TestData/role-assignment-conditions-plan.json`
   and a principal mapping fixture; the four snapshots; three lint tests; e2e tests for
   `--debug` (R7) and `--fail-on-static-code-analysis-errors` (W4); W4 render tests.

@@ -3,6 +3,7 @@ using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.RenderTargets;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Assertions;
 using TUnit.Assertions.Extensions;
@@ -180,6 +181,61 @@ public class MarkdownLintIntegrationTests
             var errorMsg = "Breaking plan produced invalid markdown:\n" +
                 string.Join("\n", result.Violations.Select(v => $"  Line {v.Line}: {v.RuleId} - {v.Message}"));
             throw new Exception(errorMsg);
+        }
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    /// <summary>
+    /// Verifies the role assignment conditions plan produces valid markdown on Azure DevOps.
+    /// Related feature: docs/features/159-abac-condition-display/design.md (section 7).
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public Task Lint_RoleAssignmentConditions_AzureDevOps_PassesAllRules(CancellationToken cancellationToken)
+        => AssertConditionsPlanLintsAsync(RenderTarget.AzureDevOps, cancellationToken);
+
+    /// <summary>
+    /// Verifies the role assignment conditions plan produces valid markdown on GitHub.
+    /// Related feature: docs/features/159-abac-condition-display/design.md (section 7).
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public Task Lint_RoleAssignmentConditions_GitHub_PassesAllRules(CancellationToken cancellationToken)
+        => AssertConditionsPlanLintsAsync(RenderTarget.GitHub, cancellationToken);
+
+    /// <summary>
+    /// Verifies the role assignment conditions plan produces valid markdown on Bitbucket.
+    /// Related feature: docs/features/159-abac-condition-display/design.md (section 7).
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public Task Lint_RoleAssignmentConditions_Bitbucket_PassesAllRules(CancellationToken cancellationToken)
+        => AssertConditionsPlanLintsAsync(RenderTarget.Bitbucket, cancellationToken);
+
+    /// <summary>
+    /// Lints the role assignment conditions plan, rendered with its principal mapping, for one target.
+    /// </summary>
+    /// <param name="target">The render target.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous check.</returns>
+    private static async Task AssertConditionsPlanLintsAsync(RenderTarget target, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!Fixture.IsDockerAvailable || !Fixture.ImageReady)
+        {
+            return;
+        }
+
+        var result = await Fixture.LintAsync(RoleAssignmentConditionSnapshotTests.RenderConditionsPlan(target));
+
+        if (!result.IsValid)
+        {
+            throw new Exception($"Role assignment conditions plan ({target}) produced invalid markdown:\n" +
+                string.Join("\n", result.Violations.Select(v => $"  Line {v.Line}: {v.RuleId} - {v.Message}")));
         }
 
         await Assert.That(result.IsValid).IsTrue();

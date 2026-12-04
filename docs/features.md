@@ -1153,6 +1153,61 @@ Role definitions are displayed across all Azure resources wherever they appear (
 | role_definition_id | `🛡️ Owner (8e3af657-a8ff-443c-a75c-2fe8c4bcb635)` |
 ```
 
+### Role Assignment Conditions (ABAC)
+
+Role assignments can carry an Azure ABAC condition that limits what the assignee may do. tfplan2md shows such a condition in its own section below the attribute table, instead of as one long code value in a table row.
+
+**Where conditions are read:**
+
+- `condition` and `condition_version` of `azurerm_role_assignment`.
+- `properties.condition` and `properties.conditionVersion` in the `body` of an `azapi_resource` of type `Microsoft.Authorization/roleAssignments`, `Microsoft.Authorization/roleEligibilityScheduleRequests` or `Microsoft.Authorization/roleAssignmentScheduleRequests` (any API version, type matched case-insensitively). The section follows the body table.
+
+The condition and its version never appear as table rows. A `condition_version` without a condition stays in the table. A role assignment without a condition renders exactly as before.
+
+**Heading.** The section starts with `**Condition (ABAC v2.0):**` followed by a verdict. A version change shows as `ABAC v1.0 → v2.0`.
+
+| Verdict | When |
+| ------- | ---- |
+| `role assignment delegation` | create or delete of a condition that matches the delegation pattern |
+| `not summarised` | a condition that does not match the pattern (for example a storage data-plane condition) |
+| `added` / `removed` / `changed` / `unchanged` | update or replace |
+| `unchanged (reformatted)` | update where only formatting, value order or clause order changed |
+| `(sensitive)` / `(known after apply)` | the condition is masked or unknown; nothing else is shown |
+
+**Delegation pattern.** A condition is summarised only when it consists of one or two clauses of the form "action is not `roleAssignments/write` (or `roleAssignments/delete`), or the constraints hold", where the constraints compare the role definition, principal type or principal ID with a list (`GuidEquals`/`StringEqualsIgnoreCase` and their `ForAnyOfAnyValues`/`ForAnyOfAllValues` forms for "only these", or the `NotEquals` forms for "all except"). Whitespace, line breaks, redundant parentheses, clause and comparison order, keyword case and the forms `&&`, `||`, `!` do not matter. A condition that is only partly understood is never summarised.
+
+**Summary table.** A recognised condition is shown as one row per action:
+
+```markdown
+**Condition (ABAC v2.0):** role assignment delegation
+
+| Action | Allowed roles | Allowed principal types | Allowed principals |
+| ------ | ------------- | ----------------------- | ------------------ |
+| Assign roles (`roleAssignments/write`) | 🛡️ Storage Blob Data Reader, 🛡️ Storage Blob Data Contributor | 💻 ServicePrincipal | any |
+| Remove roles (`roleAssignments/delete`) | 🛡️ Storage Blob Data Reader, 🛡️ Storage Blob Data Contributor | 💻 ServicePrincipal | any |
+| Any other action | not restricted by this condition | | |
+```
+
+Cells show `any` when the clause does not constrain that dimension, `all except …` for an exclusion, and values in the order of the condition. An action without a clause shows `not restricted by this condition`.
+
+**ID resolution.** Role GUIDs resolve to built-in role names, or to custom roles from the mapping file. Principal GUIDs resolve through the principal mapping file, with the principal type icon. A GUID that cannot be resolved is shown unchanged as a code span and is listed in the `--debug` failed-resolution list with the resource address. Other GUIDs in a condition (not compared with a role or principal attribute) are not resolved; resolving them is left to the planned `--resolve-all-guids` option (feature 147).
+
+**Warnings.** For create, and for update and replace when the condition text changed, the section lists warnings between the heading and the table:
+
+| Severity | Raised when |
+| -------- | ----------- |
+| ⚠️ High | `Assign roles` has no clause while `Remove roles` has one: any role may be assigned to anyone |
+| ⚠️ High | the roles allowed for `Assign roles` include a privileged role: Owner, User Access Administrator or Role Based Access Control Administrator (for an "all except" list: each of these not excluded) |
+| ⚠️ High | an update or replace removes the condition or leaves it empty |
+| ⚠️ Medium | `Remove roles` has no clause while `Assign roles` has one: any role assignment at the scope may be removed |
+| ℹ️ Low | both actions are constrained but allow different roles, principal types or principals |
+
+The privileged roles are the built-in roles that grant `Microsoft.Authorization/roleAssignments/write` without a condition of their own; custom roles are never treated as privileged. Condition warnings are a tfplan2md check, not code-analysis findings: they are not counted in the Code Analysis Summary, not filtered by `--code-analysis-minimum-level`, and do not affect `--fail-on-static-code-analysis-errors`. With `--details auto` (the default), a resource with a condition warning is expanded.
+
+**Changes.** When both sides of an update are recognised and differ, a `Changes:` list names each change per action, for example `Assign roles — allowed roles: added 🛡️ Storage Queue Data Reader`, `Remove roles: now restricted`, or `Assign roles — allowed principal types: any → 💻 ServicePrincipal`. The table then shows the condition after the change (`Before the change:` when the condition is removed). A delete shows the removed condition's table without warnings or change list.
+
+**Raw view.** Every section ends with a collapsed `Raw condition` block: the exact condition text (for updates, a diff in the target's large-value format), and a `Referenced IDs` table that lists each GUID in the condition with its resolution or `not resolved`.
+
 ### Enhanced Resource Summaries
 
 Three Azure resource types receive specialized summary formatting for improved readability:

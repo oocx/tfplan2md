@@ -326,7 +326,15 @@ tfplan2md/
 │       ├── EnrichedAzureScopeFormatter.cs
 │       ├── AzureMappingFileLoader.cs, AzureMappingFileParser.cs
 │       ├── AzureValueFormatterRegistration.cs
-│       └── MarkdownHelpers.Azure.cs  # Azure-specific formatting helpers
+│       ├── MarkdownHelpers.Azure.cs  # Azure-specific formatting helpers
+│       └── RoleAssignmentConditions/  # ABAC condition section (feature 159), free of Terraform names
+│           ├── ConditionTokenizer.cs, ConditionParser.cs, ConditionSyntax.cs  # Parse to an AST
+│           ├── DelegationConditionRecognizer.cs, DelegationCondition.cs        # Recognise the delegation pattern
+│           ├── ConditionReferenceResolver.cs, ConditionReferenceKinds.cs       # Resolve role/principal GUIDs
+│           ├── ConditionWarnings.cs, PrivilegedAzureRoles.cs, ConditionChangeList.cs
+│           ├── ConditionInput.cs          # Provider-neutral input (before/after text, version, sensitivity)
+│           ├── ConditionSectionBuilder.cs, ConditionSectionModel.cs, ConditionSummaryTableBuilder.cs
+│           └── ConditionSectionRenderer.cs, ConditionCellFormatter.cs
 │
 ├── CompositionRoot.cs           # Pure DI composition (no container)
 ├── Program.cs                   # Entry point
@@ -834,6 +842,7 @@ Providers/AzureRM/
 │   ├── FirewallPolicyRuleCollectionGroup*.cs, FirewallPolicyRule*.cs  # T1 template view model, cells, known-after-apply labels (Feature 158)
 │   ├── NetworkSecurityGroupMapper.cs
 │   ├── RoleAssignmentMapper.cs
+│   ├── RoleAssignmentConditionInput.cs  # Extracts the ABAC condition for the condition section (Feature 159)
 │   ├── PimEligibleRoleAssignmentFactory.cs
 │   ├── RoleManagementPolicyFactory.cs
 │   ├── AzureRMApimSubresourceFactory.cs
@@ -1443,6 +1452,12 @@ Formatting logic is implemented as static C# methods in `MarkdownHelpers/`:
 **Large-Only Resource Rendering:**
 
 Resources containing only large attributes render their content inline without an inner collapsible section. `DefaultResourceRenderer` applies this logic in C# — resources with only large-valued attributes skip the nested `<details>` wrapper.
+
+**Role Assignment Condition Section (Feature 159):**
+
+ABAC conditions on role assignments are rendered by a provider-neutral pipeline in `Platforms/Azure/RoleAssignmentConditions/`, which contains no Terraform resource or attribute names. Each provider extracts a `ConditionInput` (before/after text, version, sensitivity, unknown state) from its own attributes: `Providers/AzureRM/Models/RoleAssignmentConditionInput.cs` for `azurerm_role_assignment`, and `Providers/AzApi/Helpers/AzApiRoleAssignmentConditionInput.cs` for the azapi role assignment and PIM schedule request types. The provider then leaves the condition out of its attribute or body table (`RoleAssignmentViewModelFactory`'s `excludeCondition`, the azapi body planner's excluded paths) and renders the section after it.
+
+`ConditionSectionBuilder` parses the text (`ConditionTokenizer` → `ConditionParser` AST), recognises the delegation pattern (`DelegationConditionRecognizer`, which never guesses: any unknown construct means "not recognised"), resolves role and principal GUIDs through the run's `IRoleDefinitionResolver` and `IPrincipalMapper` (so failures land in the `--debug` list), and derives warnings and the change list. `ConditionSectionRenderer` writes the resulting `ConditionSectionModel`. Warnings are independent of the code-analysis pipeline; the providers pass "has condition warnings" to the `<details open>` decision in auto mode.
 
 ### 8.5 Error Handling Strategy
 

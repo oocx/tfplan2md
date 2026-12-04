@@ -1174,7 +1174,7 @@ The condition and its version never appear as table rows. A `condition_version` 
 | `unchanged (reformatted)` | update where only formatting, value order or clause order changed |
 | `(sensitive)` / `(known after apply)` | the condition is masked or unknown; nothing else is shown |
 
-**Delegation pattern.** A condition is summarised only when it consists of one or two clauses of the form "action is not `roleAssignments/write` (or `roleAssignments/delete`), or the constraints hold", where the constraints compare the role definition, principal type or principal ID with a list (`GuidEquals`/`StringEqualsIgnoreCase` and their `ForAnyOfAnyValues`/`ForAnyOfAllValues` forms for "only these", or the `NotEquals` forms for "all except"). Whitespace, line breaks, redundant parentheses, clause and comparison order, keyword case and the forms `&&`, `||`, `!` do not matter. A condition that is only partly understood is never summarised.
+**Delegation pattern.** A condition is summarised only when it consists of one or two clauses of the form "action is not `roleAssignments/write` (or `roleAssignments/delete`), or the constraints hold", where the constraints compare the role definition, principal type or principal ID with a list (`GuidEquals`/`StringEqualsIgnoreCase` and their `ForAnyOfAnyValues:` forms for "only these", or `GuidNotEquals`/`StringNotEqualsIgnoreCase` and their `ForAnyOfAllValues:` forms for "all except"). Whitespace, line breaks, redundant parentheses, clause and comparison order, keyword case and the forms `&&`, `||`, `!` do not matter. A condition that is only partly understood is never summarised.
 
 **Summary table.** A recognised condition is shown as one row per action:
 
@@ -1206,7 +1206,7 @@ The privileged roles are the built-in roles that grant `Microsoft.Authorization/
 
 **Changes.** When both sides of an update are recognised and differ, a `Changes:` list names each change per action, for example `Assign roles — allowed roles: added 🛡️ Storage Queue Data Reader`, `Remove roles: now restricted`, or `Assign roles — allowed principal types: any → 💻 ServicePrincipal`. The table then shows the condition after the change (`Before the change:` when the condition is removed). A delete shows the removed condition's table without warnings or change list.
 
-**Raw view.** Every section ends with a collapsed `Raw condition` block: the exact condition text (for updates, a diff in the target's large-value format), and a `Referenced IDs` table that lists each GUID in the condition with its resolution or `not resolved`.
+**Raw view.** Every section with a known, unmasked condition ends with a collapsed `Raw condition` block (a `(sensitive)` or `(known after apply)` section shows only its heading): the exact condition text (for updates, a diff in the target's large-value format), and a `Referenced IDs` table that lists each GUID in the condition with its resolution or `not resolved`.
 
 ### Enhanced Resource Summaries
 

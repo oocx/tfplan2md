@@ -521,7 +521,7 @@ Each task leaves the build green and its tests passing. Test names refer to the 
   `Render_RoleAssignmentWithoutCondition_*`, sensitive/unknown render tests. Covers S1, P1, P5,
   P7, W6.
 
-- [ ] **Task 9: AzApi integration** (P1, deps: 7)
+- [x] **Task 9: AzApi integration** (P1, deps: 7)
   `AzApiRoleAssignmentConditionInput.cs`, planner `excludedPaths`, renderer placement and
   empty `Body Changes` suppression, W6, `AzApiModule` and `CompositionRoot` wiring (§7).
   Tests: all `Render_AzApi*`. Covers S2, S3, P1 (body), W6.

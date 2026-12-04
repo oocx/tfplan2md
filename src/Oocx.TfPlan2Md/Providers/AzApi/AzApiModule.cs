@@ -25,14 +25,32 @@ internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconReg
     private readonly AzureEntityMapper? _entityMapper;
 
     /// <summary>
+    /// Optional run-scoped principal mapper for GUIDs in role assignment conditions.
+    /// </summary>
+    private readonly IPrincipalMapper? _principalMapper;
+
+    /// <summary>
+    /// Optional run-scoped role resolver for GUIDs in role assignment conditions, so failed lookups reach <c>--debug</c>.
+    /// </summary>
+    private readonly IRoleDefinitionResolver? _roleDefinitionResolver;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="AzApiModule"/> class.
     /// </summary>
     /// <param name="scopeFormatter">Optional formatter for enriched Azure scope display.</param>
     /// <param name="entityMapper">Optional mapper for tenant and management group display names.</param>
-    public AzApiModule(EnrichedAzureScopeFormatter? scopeFormatter = null, AzureEntityMapper? entityMapper = null)
+    /// <param name="principalMapper">Optional principal mapper for role assignment conditions.</param>
+    /// <param name="roleDefinitionResolver">Optional role resolver for role assignment conditions.</param>
+    public AzApiModule(
+        EnrichedAzureScopeFormatter? scopeFormatter = null,
+        AzureEntityMapper? entityMapper = null,
+        IPrincipalMapper? principalMapper = null,
+        IRoleDefinitionResolver? roleDefinitionResolver = null)
     {
         _scopeFormatter = scopeFormatter;
         _entityMapper = entityMapper;
+        _principalMapper = principalMapper;
+        _roleDefinitionResolver = roleDefinitionResolver;
     }
 
     /// <summary>
@@ -90,7 +108,7 @@ internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconReg
     /// <param name="registry">The resource renderer registry to register with.</param>
     public void RegisterResourceRenderers(ResourceRendererRegistry registry)
     {
-        registry.Register(new AzApiResourceRenderer());
+        registry.Register(new AzApiResourceRenderer(_principalMapper, _roleDefinitionResolver));
         registry.Register(new AzApiUpdateResourceRenderer());
         registry.Register(new AzApiOutputValuesRenderer());
     }

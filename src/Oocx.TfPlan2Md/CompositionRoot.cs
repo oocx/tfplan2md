@@ -194,7 +194,7 @@ internal sealed class CompositionRoot(CliOptions options)
         var registry = new ProviderRegistry();
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(options.RenderTarget);
 
-        registry.RegisterProvider(new AzApiModule(scopeFormatter, entityMapper));
+        registry.RegisterProvider(new AzApiModule(scopeFormatter, entityMapper, principalMapper, roleDefinitionResolver));
         registry.RegisterProvider(new AzureADModule(entityMapper, principalMapper, appRoleResolver));
         registry.RegisterProvider(new AzureRMModule(
             largeValueFormat: largeValueFormat,

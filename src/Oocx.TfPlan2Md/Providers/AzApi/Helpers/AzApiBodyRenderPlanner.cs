@@ -17,10 +17,11 @@ internal static partial class AzApiBodyRenderPlanner
     /// <param name="body">Body JSON value.</param>
     /// <param name="sensitivity">Sensitivity structure for body values.</param>
     /// <param name="showSensitive">Whether sensitive values may be shown.</param>
+    /// <param name="excludedPaths">Flattened paths shown elsewhere and left out of the plan, or <c>null</c>.</param>
     /// <returns>A render-ready plan.</returns>
-    internal static AzApiCreateDeleteRenderPlan BuildCreateDeletePlan(object body, object? sensitivity, bool showSensitive)
+    internal static AzApiCreateDeleteRenderPlan BuildCreateDeletePlan(object body, object? sensitivity, bool showSensitive, IReadOnlySet<string>? excludedPaths = null)
     {
-        var flattened = AzApiBodyFlattener.Flatten(body).ToList();
+        var flattened = AzApiBodyFlattener.Flatten(body).Where(property => !IsExcluded(property.Path, excludedPaths)).ToList();
         var sensitivePaths = AzApiSensitivityHelper.Flatten(sensitivity);
         if (!showSensitive)
         {
@@ -84,6 +85,7 @@ internal static partial class AzApiBodyRenderPlanner
     /// <param name="afterSensitive">After-state sensitivity structure.</param>
     /// <param name="showSensitive">Whether sensitive values may be shown.</param>
     /// <param name="ignoreAzureIdCaseChanges">Whether casing-only Azure resource ID changes should be ignored.</param>
+    /// <param name="excludedPaths">Flattened paths shown elsewhere and left out of the plan, or <c>null</c>.</param>
     /// <returns>A render-ready plan.</returns>
     [SuppressMessage("Maintainability", "CA1502:Avoid excessive complexity", Justification = "AzApi planning preserves historical comparison and grouping behavior while moving policy out of markdown emission.")]
     [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high", Justification = "AzApi planning still needs grouped and array-aware branching to preserve baseline output.")]
@@ -94,10 +96,13 @@ internal static partial class AzApiBodyRenderPlanner
         object? beforeSensitive,
         object? afterSensitive,
         bool showSensitive,
-        bool ignoreAzureIdCaseChanges)
+        bool ignoreAzureIdCaseChanges,
+        IReadOnlySet<string>? excludedPaths = null)
     {
-        var allComparisons = Compare(beforeBody, afterBody, beforeSensitive, afterSensitive, showUnchanged: true, showSensitive, ignoreAzureIdCaseChanges);
-        var changedComparisons = Compare(beforeBody, afterBody, beforeSensitive, afterSensitive, showUnchanged: false, showSensitive, ignoreAzureIdCaseChanges);
+        var allComparisons = Compare(beforeBody, afterBody, beforeSensitive, afterSensitive, showUnchanged: true, showSensitive, ignoreAzureIdCaseChanges)
+            .Where(property => !IsExcluded(property.Path, excludedPaths)).ToList();
+        var changedComparisons = Compare(beforeBody, afterBody, beforeSensitive, afterSensitive, showUnchanged: false, showSensitive, ignoreAzureIdCaseChanges)
+            .Where(property => !IsExcluded(property.Path, excludedPaths)).ToList();
 
         var smallAll = allComparisons.Where(property => !property.IsLarge).ToList();
         var smallChanged = changedComparisons.Where(property => !property.IsLarge).ToList();
@@ -222,6 +227,16 @@ internal static partial class AzApiBodyRenderPlanner
             property.IsLarge,
             property.IsChanged);
     }
+
+    /// <summary>
+    /// Checks whether a path is rendered outside the body, such as an ABAC condition shown in its own section.
+    /// Related feature: docs/features/159-abac-condition-display/design.md (section 7).
+    /// </summary>
+    /// <param name="path">Flattened path.</param>
+    /// <param name="excludedPaths">Excluded paths, or <c>null</c>.</param>
+    /// <returns>True when the path is left out of the body plan.</returns>
+    private static bool IsExcluded(string path, IReadOnlySet<string>? excludedPaths)
+        => excludedPaths?.Contains(path) == true;
 
     /// <summary>
     /// Determines whether a path should be masked in markdown output.

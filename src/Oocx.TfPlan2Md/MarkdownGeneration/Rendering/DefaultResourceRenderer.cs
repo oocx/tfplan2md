@@ -16,6 +16,10 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
 
     private readonly bool _useResourceTypeForAttributeIcons;
     private readonly bool _suppressNoAttributeChangesForNoOpParents;
+    private readonly Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? _renderAdditionalSection;
+
+    /// <summary>Optional predicate excluding rows and named elements rendered by the additional section.</summary>
+    private readonly Func<string, bool>? _excludePath;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DefaultResourceRenderer"/> class.
@@ -26,10 +30,22 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     /// <param name="suppressNoAttributeChangesForNoOpParents">
     /// When <c>true</c>, the "_No attribute changes._" message is suppressed when child resource groups are present.
     /// </param>
-    public DefaultResourceRenderer(bool useResourceTypeForAttributeIcons = false, bool suppressNoAttributeChangesForNoOpParents = false)
+    /// <param name="renderAdditionalSection">Optional provider-neutral section rendered after primary attributes.</param>
+    /// <param name="excludePath">
+    /// Optional predicate over attribute and element paths. Matching rows and named elements are left out of the
+    /// attribute table and the large-value section, because <paramref name="renderAdditionalSection"/> shows them
+    /// (docs/features/158-name-matched-object-lists/design.md, section 11).
+    /// </param>
+    public DefaultResourceRenderer(
+        bool useResourceTypeForAttributeIcons = false,
+        bool suppressNoAttributeChangesForNoOpParents = false,
+        Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? renderAdditionalSection = null,
+        Func<string, bool>? excludePath = null)
     {
         _useResourceTypeForAttributeIcons = useResourceTypeForAttributeIcons;
         _suppressNoAttributeChangesForNoOpParents = suppressNoAttributeChangesForNoOpParents;
+        _renderAdditionalSection = renderAdditionalSection;
+        _excludePath = excludePath;
     }
 
     /// <inheritdoc />
@@ -48,17 +64,29 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
 
         WriteDetailsHeader(writer, detailsTag, summary, policy);
         RenderCodeAnalysisMetadata(writer, change.CodeAnalysisFindings);
+        RenderInlineRelevantAttributeAnnotations(writer, change);
 
-        var smallAttributes = change.AttributeChanges.Where(attribute => !attribute.IsLarge).ToArray();
-        var largeAttributes = change.AttributeChanges.Where(attribute => attribute.IsLarge).ToArray();
+        // The "no attribute changes" message is decided on all rows, so a resource whose only changes are shown by the
+        // additional section does not print it.
+        var hasAnyAttribute = change.AttributeChanges.Count > 0;
+        var shownAttributes = _excludePath is null
+            ? change.AttributeChanges
+            : change.AttributeChanges.Where(attribute => !_excludePath(attribute.Name)).ToList();
+        var smallAttributes = shownAttributes.Where(attribute => !attribute.IsLarge).ToArray();
+        var largeAttributes = shownAttributes.Where(attribute => attribute.IsLarge).ToArray();
 
-        RenderAttributeTable(writer, change, smallAttributes, policy.UseKnownAfterApplyFormatting, context.ValueFormatterRegistry, context.IconProviderRegistry, _useResourceTypeForAttributeIcons);
+        ImportPriorStateNoteRenderer.Render(writer, change);
+        ForgetActionNoteRenderer.Render(writer, change);
+        RenderAttributeTable(writer, change, smallAttributes, policy.UseKnownAfterApplyFormatting, context.ValueFormatterRegistry, context.IconProviderRegistry, _useResourceTypeForAttributeIcons, context.ShowUnchangedValues, _excludePath);
+        _renderAdditionalSection?.Invoke(writer, change, context);
         WriteTagsBadgesSection(writer, change);
-        WriteNoChangesMessage(writer, change, smallAttributes, largeAttributes, policy);
+        WriteNoChangesMessage(writer, change, hasAnyAttribute, policy);
 
         RenderChildResources(writer, change.ChildResourceGroups);
         RenderCodeAnalysisFindings(writer, change);
-        RenderLargeAttributes(writer, largeAttributes, smallAttributes.Length > 0 || !string.IsNullOrWhiteSpace(change.TagsBadges), context);
+        RenderLargeAttributes(writer, largeAttributes, smallAttributes.Length > 0 || !string.IsNullOrWhiteSpace(change.TagsBadges), IsTwoSided(change), context);
+
+        RenderInlineActions(writer, change, context);
 
         if (policy.UseMultilineDetailsSummary)
         {
@@ -67,6 +95,31 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
 
         writer.DetailsClose();
         writer.BlankLine();
+    }
+
+    /// <summary>
+    /// Renders the inline "🎬 Actions" H4 sub-section listing every Terraform 1.14+
+    /// action invocation attached to this resource via <c>lifecycle_action_trigger</c>.
+    /// Section is silent when the resource has no attached actions, preserving
+    /// pre-feature snapshots for plans without action_invocations.
+    /// Related feature: docs/features/122-terraform-1-15-support/adr-003-inline-action-rendering.md.
+    /// </summary>
+    /// <param name="writer">Markdown writer.</param>
+    /// <param name="change">Resource change model.</param>
+    /// <param name="context">Render context.</param>
+    private static void RenderInlineActions(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
+    {
+        if (change.Actions.Count == 0)
+        {
+            return;
+        }
+
+        writer.Heading("🎬\u00A0Actions", 4);
+        writer.BlankLine();
+        foreach (var action in change.Actions)
+        {
+            ActionInvocationSectionRenderer.Render(writer, action, context);
+        }
     }
 
     /// <summary>Determines the appropriate details opening tag.</summary>
@@ -84,7 +137,7 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     private static string ResolveSummary(ResourceChangeModel change)
     {
         return string.IsNullOrWhiteSpace(change.SummaryHtml)
-            ? $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} {MarkdownHelpers.FormatCodeTable(change.Name)}"
+            ? $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} {MarkdownHelpers.FormatCodeTable(change.NameWithInstanceSuffix)}"
             : change.SummaryHtml;
     }
 
@@ -117,12 +170,10 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     private void WriteNoChangesMessage(
         MarkdownWriter writer,
         ResourceChangeModel change,
-        AttributeChangeModel[] smallAttributes,
-        AttributeChangeModel[] largeAttributes,
+        bool hasAnyAttribute,
         DefaultResourceRenderPolicyResult policy)
     {
-        if (smallAttributes.Length == 0
-            && largeAttributes.Length == 0
+        if (!hasAnyAttribute
             && (change.ChildResourceGroups.Count == 0 || (!policy.IsNoOpParentWithChildren && !_suppressNoAttributeChangesForNoOpParents))
             && string.IsNullOrWhiteSpace(change.TagsBadges))
         {
@@ -145,113 +196,6 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     {
         var policy = DefaultResourceRenderPolicy.Resolve(change, context);
         return (policy.UseOutputsFocusedFormatting, policy.UseKnownAfterApplyFormatting);
-    }
-
-    /// <summary>
-    /// Renders attribute changes table according to action semantics.
-    /// </summary>
-    /// <param name="writer">Markdown writer target.</param>
-    /// <param name="change">Resource change model.</param>
-    /// <param name="smallAttributes">Non-large attribute changes.</param>
-    /// <param name="useKnownAfterApplyFormatting">Whether known-after-apply formatting is enabled.</param>
-    /// <param name="valueFormatterRegistry">Optional value formatter registry for attribute value enrichment.</param>
-    /// <param name="iconProviderRegistry">Optional icon provider registry for resource-type-aware icon resolution.</param>
-    /// <param name="useResourceTypeForAttributeIcons">When <c>true</c>, passes the resource type for icon lookup.</param>
-    private static void RenderAttributeTable(
-        MarkdownWriter writer,
-        ResourceChangeModel change,
-        AttributeChangeModel[] smallAttributes,
-        bool useKnownAfterApplyFormatting,
-        ValueFormatterRegistry? valueFormatterRegistry,
-        IconProviderRegistry? iconProviderRegistry,
-        bool useResourceTypeForAttributeIcons = false)
-    {
-        if (smallAttributes.Length == 0)
-        {
-            return;
-        }
-
-        if (change.Action is "create" or "delete")
-        {
-            RenderSingleValueTable(writer, change, smallAttributes, useKnownAfterApplyFormatting, valueFormatterRegistry, iconProviderRegistry, useResourceTypeForAttributeIcons);
-        }
-        else
-        {
-            RenderBeforeAfterTable(writer, change, smallAttributes, useKnownAfterApplyFormatting, valueFormatterRegistry, iconProviderRegistry, useResourceTypeForAttributeIcons);
-        }
-
-        writer.BlankLine();
-    }
-
-    /// <summary>
-    /// Renders a two-column attribute table for create/delete actions.
-    /// </summary>
-    /// <param name="writer">Markdown writer target.</param>
-    /// <param name="change">Resource change model.</param>
-    /// <param name="smallAttributes">Non-large attribute changes.</param>
-    /// <param name="useKnownAfterApplyFormatting">Whether known-after-apply formatting is enabled.</param>
-    /// <param name="valueFormatterRegistry">Optional value formatter registry for attribute value enrichment.</param>
-    /// <param name="iconProviderRegistry">Optional icon provider registry for resource-type-aware icon resolution.</param>
-    /// <param name="useResourceTypeForAttributeIcons">When <c>true</c>, passes the resource type for icon lookup.</param>
-    private static void RenderSingleValueTable(MarkdownWriter writer, ResourceChangeModel change, AttributeChangeModel[] smallAttributes, bool useKnownAfterApplyFormatting, ValueFormatterRegistry? valueFormatterRegistry, IconProviderRegistry? iconProviderRegistry, bool useResourceTypeForAttributeIcons = false)
-    {
-        // Use fixed-width separators to preserve baseline output for all cases.
-        _ = useKnownAfterApplyFormatting;
-        writer.Raw("| Attribute | Value |\n");
-        writer.Raw("| ----------- | ------- |\n");
-
-        foreach (var attribute in smallAttributes)
-        {
-            if (ShouldSkipTagAttribute(change, attribute.Name))
-            {
-                continue;
-            }
-
-            var raw = change.Action == "create" ? attribute.After : attribute.Before;
-            var resourceType = useResourceTypeForAttributeIcons ? change.Type : null;
-            var value = MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                attribute.Name, raw, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
-            var indicator = GetAttributeFindingIndicator(attribute.Name, change.CodeAnalysisFindings);
-
-            writer.TableRow([
-                MarkdownHelpers.EscapeMarkdown(attribute.Name) + indicator,
-                value
-            ]);
-        }
-    }
-
-    /// <summary>
-    /// Renders a three-column before/after attribute table for update-like actions.
-    /// </summary>
-    /// <param name="writer">Markdown writer target.</param>
-    /// <param name="change">Resource change model.</param>
-    /// <param name="smallAttributes">Non-large attribute changes.</param>
-    /// <param name="useKnownAfterApplyFormatting">Whether known-after-apply formatting is enabled.</param>
-    /// <param name="valueFormatterRegistry">Optional value formatter registry for attribute value enrichment.</param>
-    /// <param name="iconProviderRegistry">Optional icon provider registry for resource-type-aware icon resolution.</param>
-    /// <param name="useResourceTypeForAttributeIcons">When <c>true</c>, passes the resource type for icon lookup.</param>
-    private static void RenderBeforeAfterTable(MarkdownWriter writer, ResourceChangeModel change, AttributeChangeModel[] smallAttributes, bool useKnownAfterApplyFormatting, ValueFormatterRegistry? valueFormatterRegistry, IconProviderRegistry? iconProviderRegistry, bool useResourceTypeForAttributeIcons = false)
-    {
-        // Use fixed-width separators to preserve baseline output for all cases.
-        _ = useKnownAfterApplyFormatting;
-        writer.Raw("| Attribute | Before | After |\n");
-        writer.Raw("| ----------- | -------- | ------- |\n");
-
-        foreach (var attribute in smallAttributes)
-        {
-            var resourceType = useResourceTypeForAttributeIcons ? change.Type : null;
-            var beforeValue = MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                attribute.Name, attribute.Before, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
-            var afterValue = MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                attribute.Name, attribute.After, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
-            var indicator = GetAttributeFindingIndicator(attribute.Name, change.CodeAnalysisFindings);
-
-            writer.TableRow([
-                MarkdownHelpers.EscapeMarkdown(attribute.Name) + indicator,
-                string.IsNullOrEmpty(beforeValue) ? "-" : beforeValue,
-                string.IsNullOrEmpty(afterValue) ? "-" : afterValue
-            ]);
-        }
     }
 
 }

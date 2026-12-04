@@ -8,6 +8,9 @@ obj/
 *.nuget.cache
 project.lock.json
 
+# Terraform local provider/module cache
+**/.terraform/
+
 # User-specific files
 *.user
 *.suo
@@ -70,3 +73,7 @@ artifacts/uat-simulation-*.md
 
 # Pre-calculated next issue number (written by session-start hook)
 .next-issue-number
+
+# Python
+__pycache__/
+*.pyc

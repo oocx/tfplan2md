@@ -34,7 +34,8 @@ public class SummaryEnrichmentStageTests
 
         summary.ToAdd.Count.Should().Be(1);
         summary.ToChange.Count.Should().Be(2);
-        summary.ToDestroy.Count.Should().Be(2);
+        summary.ToDestroy.Count.Should().Be(1);
+        summary.ToForget.Count.Should().Be(1);
         summary.ToReplace.Count.Should().Be(1);
         summary.NoOp.Count.Should().Be(1);
         summary.Total.Should().Be(6);

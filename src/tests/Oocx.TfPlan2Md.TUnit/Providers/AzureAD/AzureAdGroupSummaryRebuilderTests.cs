@@ -77,12 +77,12 @@ public class AzureAdGroupSummaryRebuilderTests
     public void UpdateGroupSummaries_WithNoMembers_DoesNotModifySummary()
     {
         // Arrange
-        var groupAfter = JsonDocument.Parse("""
+        var groupAfter = JsonElement.Parse("""
         {
             "id": "group-1",
             "display_name": "Empty Group"
         }
-        """).RootElement;
+        """);
 
         var plan = new TerraformPlan(
             "1.0",
@@ -160,12 +160,12 @@ public class AzureAdGroupSummaryRebuilderTests
     public void UpdateGroupSummaries_WithNonGroupResources_DoesNotModifyThem()
     {
         // Arrange
-        var userAfter = JsonDocument.Parse("""
+        var userAfter = JsonElement.Parse("""
         {
             "id": "user-1",
             "display_name": "Alice"
         }
-        """).RootElement;
+        """);
 
         var plan = new TerraformPlan(
             "1.0",
@@ -200,33 +200,33 @@ public class AzureAdGroupSummaryRebuilderTests
     public void UpdateGroupSummaries_WithMixedMemberTypes_CountsCorrectly()
     {
         // Arrange
-        var groupAfter = JsonDocument.Parse("""
+        var groupAfter = JsonElement.Parse("""
         {
             "id": "group-1",
             "display_name": "Mixed Group"
         }
-        """).RootElement;
+        """);
 
-        var member1After = JsonDocument.Parse("""
+        var member1After = JsonElement.Parse("""
         {
             "group_object_id": "group-1",
             "member_object_id": "user-1"
         }
-        """).RootElement;
+        """);
 
-        var member2After = JsonDocument.Parse("""
+        var member2After = JsonElement.Parse("""
         {
             "group_object_id": "group-1",
             "member_object_id": "group-2"
         }
-        """).RootElement;
+        """);
 
-        var member3After = JsonDocument.Parse("""
+        var member3After = JsonElement.Parse("""
         {
             "group_object_id": "group-1",
             "member_object_id": "sp-1"
         }
-        """).RootElement;
+        """);
 
         var plan = new TerraformPlan(
             "1.0",
@@ -298,19 +298,19 @@ public class AzureAdGroupSummaryRebuilderTests
     public void UpdateGroupSummaries_WithUnknownMemberTypes_CountsAsUnknown()
     {
         // Arrange
-        var groupAfter = JsonDocument.Parse("""
+        var groupAfter = JsonElement.Parse("""
         {
             "id": "group-1",
             "display_name": "Group with Unknown"
         }
-        """).RootElement;
+        """);
 
-        var member1After = JsonDocument.Parse("""
+        var member1After = JsonElement.Parse("""
         {
             "group_object_id": "group-1",
             "member_object_id": "unknown-1"
         }
-        """).RootElement;
+        """);
 
         var plan = new TerraformPlan(
             "1.0",
@@ -518,19 +518,19 @@ public class AzureAdGroupSummaryRebuilderTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithAzureAdGroupAndMembers()
     {
-        var groupAfter = JsonDocument.Parse("""
+        var groupAfter = JsonElement.Parse("""
         {
             "id": "group-1",
             "display_name": "Test Group"
         }
-        """).RootElement;
+        """);
 
-        var memberAfter = JsonDocument.Parse("""
+        var memberAfter = JsonElement.Parse("""
         {
             "group_object_id": "group-1",
             "member_object_id": "user-1"
         }
-        """).RootElement;
+        """);
 
         return new TerraformPlan(
             "1.0",

@@ -56,6 +56,71 @@ internal static class SensitivityHelper
     }
 
     /// <summary>
+    /// Checks each side's sensitivity map with that side's own indexed path. Used for rows of name-matched lists, whose
+    /// elements may sit at different indices on each side. A <c>null</c> path means the value does not exist on that
+    /// side, so that side's map is not consulted (apart from root sensitivity).
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 4).
+    /// </summary>
+    /// <param name="beforeKey">The indexed before-side path, or <c>null</c>.</param>
+    /// <param name="afterKey">The indexed after-side path, or <c>null</c>.</param>
+    /// <param name="beforeSensitive">Dictionary of sensitive attributes from before state.</param>
+    /// <param name="afterSensitive">Dictionary of sensitive attributes from after state.</param>
+    /// <returns>True if either side marks its path, a parent path, or the whole resource as sensitive.</returns>
+    internal static bool IsSensitiveAttribute(
+        string? beforeKey,
+        string? afterKey,
+        Dictionary<string, string?> beforeSensitive,
+        Dictionary<string, string?> afterSensitive)
+    {
+        if ((beforeSensitive.TryGetValue("", out var rootBefore) && rootBefore == "true")
+            || (afterSensitive.TryGetValue("", out var rootAfter) && rootAfter == "true"))
+        {
+            return true;
+        }
+
+        return (beforeKey is not null && IsMarked(beforeKey, beforeSensitive))
+            || (afterKey is not null && IsMarked(afterKey, afterSensitive));
+    }
+
+    /// <summary>
+    /// Checks whether <paramref name="key"/> or any of its parent segments is marked sensitive in <paramref name="sensitivity"/>.
+    /// </summary>
+    /// <param name="key">The indexed attribute path on one side.</param>
+    /// <param name="sensitivity">The flattened sensitivity dictionary for that side.</param>
+    /// <returns><c>true</c> if the path or any ancestor is marked sensitive.</returns>
+    private static bool IsMarked(string key, Dictionary<string, string?> sensitivity)
+        => GetHierarchicalPaths(key).Any(path => sensitivity.TryGetValue(path, out var value) && value == "true");
+
+    /// <summary>
+    /// Checks whether <paramref name="path"/> or any descendant beneath it (dotted child or indexed element)
+    /// is marked sensitive in a single side's flattened sensitivity map.
+    /// </summary>
+    /// <param name="path">The indexed attribute or element path on one side.</param>
+    /// <param name="sensitivity">The flattened sensitivity dictionary for that side.</param>
+    /// <returns><c>true</c> if <paramref name="path"/> itself or any descendant path is marked sensitive.</returns>
+    internal static bool HasPathOrDescendantSensitivity(string path, Dictionary<string, string?> sensitivity)
+    {
+        if (sensitivity.TryGetValue(path, out var exact) && exact == "true")
+        {
+            return true;
+        }
+
+        var dotPrefix = path + ".";
+        var indexPrefix = path + "[";
+        foreach (var entry in sensitivity)
+        {
+            if (entry.Value == "true"
+                && (entry.Key.StartsWith(dotPrefix, StringComparison.Ordinal)
+                    || entry.Key.StartsWith(indexPrefix, StringComparison.Ordinal)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Generates all hierarchical paths for a given attribute key to support parent-level sensitivity checking.
     /// </summary>
     /// <param name="key">The attribute path (e.g., "variable[0].secret_value").</param>
@@ -106,7 +171,7 @@ internal static class SensitivityHelper
             // with ']' to avoid incorrectly stripping indices from middle segments.
             if (parentPath.EndsWith(']'))
             {
-                var arrayName = parentPath[..parentPath.LastIndexOf('[')];
+                var arrayName = parentPath[..parentPath.LastIndexOf('[', StringComparison.Ordinal)];
                 if (seen.Add(arrayName))
                 {
                     yield return arrayName;

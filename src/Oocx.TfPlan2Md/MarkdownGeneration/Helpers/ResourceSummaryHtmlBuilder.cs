@@ -39,29 +39,30 @@ internal static class ResourceSummaryHtmlBuilder
         flatState.TryGetValue("subscription", out var subscriptionName);
         flatState.TryGetValue("subscription_id", out var subscriptionId);
 
-        // Fall back to principal_name as primary identifier when "name" is absent.
-        // Tracks whether we switched to principal_name so we can include remaining
-        // mapped attributes in the summary line (e.g., account_license_type, licensing_source
-        // for azuredevops_user_entitlement).
-        // Related feature: docs/features/115-azuredevops-user-entitlement-summary/specification.md.
         var usedPrincipalNameFallback = false;
-        if (string.IsNullOrWhiteSpace(nameValue))
+        var nameAttributeKey = "name";
+        if (model.UsesGenericDisplayIdentityPolicy)
         {
+            // Use the shared resolver result so a generic summary cannot expose a masked or computed candidate.
+            nameValue = model.SummaryDisplayIdentity;
+            nameAttributeKey = model.SummaryDisplayIdentityPath ?? "name";
+        }
+        else if (string.IsNullOrWhiteSpace(nameValue))
+        {
+            // Mapped Azure DevOps resources retain the existing principal-name summary behavior.
             flatState.TryGetValue("principal_name", out nameValue);
             usedPrincipalNameFallback = !string.IsNullOrWhiteSpace(nameValue);
+            nameAttributeKey = usedPrincipalNameFallback ? "principal_name" : "name";
         }
 
         // For AzAPI resources without a friendly name, fall back to the Terraform resource name
-        var displayName = !string.IsNullOrWhiteSpace(model.Name)
-            ? model.Name
-            : ExtractTerraformLocalName(model.Address);
+        var displayName = model.NameWithInstanceSuffix;
 
         var encodedType = HtmlEncoder.Default.Encode(model.Type);
         var prefix = $"{model.ActionSymbol}{NonBreakingSpace}{encodedType} <b>{FormatCodeSummary(displayName)}</b>";
         var detailParts = new List<string>();
         var refactoringContext = BuildRefactoringContext(model);
 
-        var nameAttributeKey = usedPrincipalNameFallback ? "principal_name" : "name";
         var primaryContext = !string.IsNullOrWhiteSpace(nameValue)
             ? FormatAttributeValueSummary(nameAttributeKey, nameValue!, null)
             : null;
@@ -147,14 +148,15 @@ internal static class ResourceSummaryHtmlBuilder
     }
 
     /// <summary>
-    /// Builds the refactoring annotation for summary lines when import or moved metadata is present.
+    /// Builds the refactoring annotation for summary lines when import, moved, or forget metadata is present.
     /// Related feature: docs/features/057-terraform-import-moved-blocks/specification.md.
     /// </summary>
     /// <param name="model">Resource change model containing refactoring metadata.</param>
     /// <returns>Formatted refactoring annotation or empty string when not applicable.</returns>
     private static string BuildRefactoringContext(ResourceChangeModel model)
     {
-        if (model.ImportId is null && model.MovedFromAddress is null)
+        var isForget = string.Equals(model.Action, "forget", StringComparison.Ordinal);
+        if (model.ImportId is null && model.MovedFromAddress is null && !isForget)
         {
             return string.Empty;
         }
@@ -172,6 +174,11 @@ internal static class ResourceSummaryHtmlBuilder
             parts.Add($"🔀{NonBreakingSpace}*Moved from* {movedFrom}{BuildAlreadyAppliedSuffix(model, "Move")}");
         }
 
+        if (isForget)
+        {
+            parts.Add("*Removed from state*");
+        }
+
         return string.Join(" | ", parts);
     }
 
@@ -184,7 +191,11 @@ internal static class ResourceSummaryHtmlBuilder
     /// <returns>Warning suffix or empty string when not applicable.</returns>
     private static string BuildAlreadyAppliedSuffix(ResourceChangeModel model, string operation)
     {
-        if (!model.IsRefactoringAlreadyApplied)
+        var isAlreadyApplied = operation.Equals("Import", StringComparison.OrdinalIgnoreCase)
+            ? model.IsImportAlreadyApplied
+            : operation.Equals("Move", StringComparison.OrdinalIgnoreCase) && model.IsMoveAlreadyApplied;
+
+        if (!isAlreadyApplied)
         {
             return string.Empty;
         }
@@ -204,54 +215,36 @@ internal static class ResourceSummaryHtmlBuilder
 
     /// <summary>
     /// Builds a concise changed-attributes summary for update operations (e.g., "2 🔧 attr1, attr2, +N more").
+    /// Elements of name-matched lists are named once each, for example <c>➕ http_listener &lt;code&gt;x&lt;/code&gt;</c>
+    /// (docs/features/158-name-matched-object-lists/design.md, section 8).
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
-    /// <param name="attributeChanges">The list of attribute changes.</param>
-    /// <param name="action">The resource action (create, update, delete, etc.).</param>
+    /// <param name="model">The resource change.</param>
     /// <returns>Summary string for changed attributes, or empty if not an update.</returns>
-    public static string BuildChangedAttributesSummary(IReadOnlyList<AttributeChangeModel> attributeChanges, string action)
+    public static string BuildChangedAttributesSummary(ResourceChangeModel model)
     {
-        if (!string.Equals(action, "update", StringComparison.OrdinalIgnoreCase))
-        {
-            return string.Empty;
-        }
-
-        if (attributeChanges.Count == 0)
-        {
-            return string.Empty;
-        }
-
-        var names = attributeChanges.Select(a => a.Name).ToList();
-        var displayedNames = names.Take(3).ToList();
-        var remaining = names.Count - displayedNames.Count;
-
-        var nameList = string.Join(", ", displayedNames);
-        if (remaining > 0)
-        {
-            nameList += $", +{remaining} more";
-        }
-
-        return $"{names.Count}{NonBreakingSpace}🔧{NonBreakingSpace}{nameList}";
+        return NamedElementSummaryNames.BuildChangedAttributesSummary(model);
     }
 
-
     /// <summary>
-    /// Builds inline tag badges for create/delete operations, keeping templates free from tag formatting logic.
+    /// Builds inline tag badges for create/delete/forget operations, keeping templates free from tag formatting logic.
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
     /// <param name="afterJson">The after state JSON.</param>
     /// <param name="beforeJson">The before state JSON.</param>
-    /// <param name="action">The resource action (create, update, delete, etc.).</param>
+    /// <param name="action">The resource action (create, update, delete, forget, etc.).</param>
     /// <returns>Tags badge string, or null if no tags or on updates.</returns>
     public static string? BuildTagsBadges(object? afterJson, object? beforeJson, string action)
     {
+        var isDeleteOrForget = string.Equals(action, "delete", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(action, "forget", StringComparison.OrdinalIgnoreCase);
         if (!string.Equals(action, "create", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(action, "delete", StringComparison.OrdinalIgnoreCase))
+            && !isDeleteOrForget)
         {
             return null;
         }
 
-        var state = string.Equals(action, "delete", StringComparison.OrdinalIgnoreCase) ? beforeJson : afterJson;
+        var state = isDeleteOrForget ? beforeJson : afterJson;
         var flat = JsonFlattener.ConvertToFlatDictionary(state);
 
         var tags = flat.Where(kvp => kvp.Key.StartsWith("tags.", StringComparison.OrdinalIgnoreCase))
@@ -303,24 +296,4 @@ internal static class ResourceSummaryHtmlBuilder
         }
     }
 
-    /// <summary>
-    /// Extracts the Terraform local resource name from a resource address.
-    /// Related issue: docs/issues/086-style-guide-compliance-fixes/issue-analysis.md (Violation 2).
-    /// </summary>
-    /// <param name="address">The full Terraform resource address (e.g., "azapi_resource.automation_account").</param>
-    /// <returns>The local resource name (e.g., "automation_account").</returns>
-    /// <remarks>
-    /// For module resources, extracts the name after the last dot (e.g., "module.network.azapi_resource.vm" returns "vm").
-    /// </remarks>
-    private static string ExtractTerraformLocalName(string address)
-    {
-        if (string.IsNullOrWhiteSpace(address))
-        {
-            return string.Empty;
-        }
-
-        // Address format: "resource_type.local_name" or "module.name.resource_type.local_name"
-        var lastDotIndex = address.LastIndexOf('.');
-        return lastDotIndex >= 0 ? address[(lastDotIndex + 1)..] : address;
-    }
 }

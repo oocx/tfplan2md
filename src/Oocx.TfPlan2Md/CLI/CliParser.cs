@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Oocx.TfPlan2Md.RenderTargets;
 
 namespace Oocx.TfPlan2Md.CLI;
@@ -76,6 +77,19 @@ internal record CliOptions
     public bool ShowUnchangedValues { get; init; }
 
     /// <summary>
+    /// Gets the ordered generic resource name paths supplied by the caller.
+    /// An empty list leaves the built-in candidate order in effect.
+    /// Related feature: docs/features/146-generic-resource-review-clarity/specification.md.
+    /// </summary>
+    public ImmutableArray<string> SummaryNameAttributes { get; init; } = ImmutableArray<string>.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether outputs with a no-op action should be omitted.
+    /// Related feature: docs/features/146-generic-resource-review-clarity/specification.md.
+    /// </summary>
+    public bool HideUnchangedOutputs { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether tfplan2md metadata should be hidden from the report header.
     /// Related feature: docs/features/029-report-presentation-enhancements/specification.md.
     /// </summary>
@@ -113,6 +127,12 @@ internal record CliOptions
     /// Related feature: docs/features/092-details-display-mode/specification.md.
     /// </summary>
     public DetailsDisplayMode DetailsDisplayMode { get; init; }
+
+    /// <summary>
+    /// Gets the display mode for drift detected outside Terraform's planned changes.
+    /// Related feature: docs/features/145-drift-rendering/specification.md.
+    /// </summary>
+    public DriftDisplayMode DriftDisplayMode { get; init; }
 }
 
 /// <summary>
@@ -137,13 +157,16 @@ internal static class CliParser
         var showHelp = false;
         var showVersion = false;
         var showUnchangedValues = false;
+        var hideUnchangedOutputs = false;
         var hideMetadata = false;
         var ignoreAzureIdCaseChanges = true;
         var renderTarget = RenderTarget.AzureDevOps; // Default to Azure DevOps (inline-diff)
         var debug = false;
         var detailsDisplayMode = DetailsDisplayMode.Auto; // Default to Auto (current behavior)
+        var driftDisplayMode = DriftDisplayMode.All;
 
         var codeAnalysisResultsPatterns = new List<string>();
+        var summaryNameAttributes = ImmutableArray<string>.Empty;
         string? codeAnalysisMinimumLevel = null;
         string? failOnStaticCodeAnalysisErrorsLevel = null;
 
@@ -245,6 +268,24 @@ internal static class CliParser
                 case "--show-unchanged-values":
                     showUnchangedValues = true;
                     break;
+                case "--summary-name-attributes":
+                    if (i + 1 >= args.Length || args[i + 1].StartsWith('-'))
+                    {
+                        throw new CliParseException("--summary-name-attributes requires a comma-separated list of attribute paths.");
+                    }
+
+                    summaryNameAttributes = args[++i]
+                        .Split(',', StringSplitOptions.None)
+                        .Select(path => path.Trim())
+                        .ToImmutableArray();
+                    if (summaryNameAttributes.Any(string.IsNullOrWhiteSpace))
+                    {
+                        throw new CliParseException("--summary-name-attributes cannot contain empty path entries.");
+                    }
+                    break;
+                case "--hide-unchanged-outputs":
+                    hideUnchangedOutputs = true;
+                    break;
                 case "--ignore-azure-id-case-changes":
                     ignoreAzureIdCaseChanges = true;
                     break;
@@ -280,6 +321,16 @@ internal static class CliParser
                         throw new CliParseException("--details requires a value (open, closed, or auto).");
                     }
                     break;
+                case "--drift":
+                    if (i + 1 < args.Length)
+                    {
+                        driftDisplayMode = ParseDriftDisplayMode(args[++i]);
+                    }
+                    else
+                    {
+                        throw new CliParseException("--drift requires a value (all, relevant, or none).");
+                    }
+                    break;
                 default:
                     if (arg.StartsWith('-'))
                     {
@@ -305,13 +356,15 @@ internal static class CliParser
             ShowVersion = showVersion,
             PrincipalMappingFile = principalMappingFile,
             ShowUnchangedValues = showUnchangedValues,
+            SummaryNameAttributes = summaryNameAttributes,
+            HideUnchangedOutputs = hideUnchangedOutputs,
             HideMetadata = hideMetadata,
             IgnoreAzureIdCaseChanges = ignoreAzureIdCaseChanges,
             RenderTarget = renderTarget,
             ReportTitle = reportTitle,
             Debug = debug,
-            DetailsDisplayMode = detailsDisplayMode
-            ,
+            DetailsDisplayMode = detailsDisplayMode,
+            DriftDisplayMode = driftDisplayMode,
             CodeAnalysisResultsPatterns = codeAnalysisResultsPatterns,
             CodeAnalysisMinimumLevel = codeAnalysisMinimumLevel,
             FailOnStaticCodeAnalysisErrorsLevel = failOnStaticCodeAnalysisErrorsLevel
@@ -353,6 +406,23 @@ internal static class CliParser
             "closed" => DetailsDisplayMode.Closed,
             "auto" => DetailsDisplayMode.Auto,
             _ => throw new CliParseException("--details must be 'open', 'closed', or 'auto'.")
+        };
+    }
+
+    /// <summary>
+    /// Parses the drift display mode value from CLI input.
+    /// </summary>
+    /// <param name="value">The drift display mode string (case-insensitive).</param>
+    /// <returns>The parsed <see cref="DriftDisplayMode"/> value.</returns>
+    /// <exception cref="CliParseException">Thrown when the value is not recognized.</exception>
+    private static DriftDisplayMode ParseDriftDisplayMode(string value)
+    {
+        return value.Trim().ToLowerInvariant() switch
+        {
+            "all" => DriftDisplayMode.All,
+            "relevant" => DriftDisplayMode.Relevant,
+            "none" => DriftDisplayMode.None,
+            _ => throw new CliParseException("--drift must be 'all', 'relevant', or 'none'.")
         };
     }
 }

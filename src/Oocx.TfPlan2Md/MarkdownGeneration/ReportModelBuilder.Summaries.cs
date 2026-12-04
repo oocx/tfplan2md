@@ -23,11 +23,10 @@ internal partial class ReportModelBuilder
     /// Builds a concise changed-attributes summary for update operations (e.g., "2 🔧 attr1, attr2, +N more").
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
-    /// <param name="attributeChanges">Attribute changes for the resource.</param>
-    /// <param name="action">Terraform action derived from the plan.</param>
+    /// <param name="model">The resource change.</param>
     /// <returns>Formatted summary or empty string when not applicable.</returns>
-    private static string BuildChangedAttributesSummary(System.Collections.Generic.IReadOnlyList<AttributeChangeModel> attributeChanges, string action) =>
-        ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(attributeChanges, action);
+    private static string BuildChangedAttributesSummary(ResourceChangeModel model) =>
+        ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(model);
 
     /// <summary>
     /// Builds inline tag badges for create/delete operations, keeping templates free from tag formatting logic.

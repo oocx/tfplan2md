@@ -50,9 +50,16 @@ internal sealed class SummaryEnrichmentStage : ISummaryEnrichmentStage
     {
         var toAdd = BuildActionSummary(resourceChanges.Where(change => change.Action == CreateAction));
         var toChange = BuildActionSummary(resourceChanges.Where(change => change.Action is UpdateAction or UnknownAction));
-        var toDestroy = BuildActionSummary(resourceChanges.Where(change => change.Action is DeleteAction or ForgetAction));
+        var toDestroy = BuildActionSummary(resourceChanges.Where(change => change.Action == DeleteAction));
+        var toForget = BuildActionSummary(resourceChanges.Where(change => change.Action == ForgetAction));
         var toReplace = BuildActionSummary(resourceChanges.Where(change => change.Action == ReplaceAction));
         var noOp = BuildActionSummary(resourceChanges.Where(change => change.Action == NoOpAction));
+
+        // Imports and moves are orthogonal to the action buckets above: a single resource
+        // may appear in both an action row (e.g., Add) and the Imports/Moves row when the
+        // change carries import or move metadata.
+        var imports = BuildActionSummary(resourceChanges.Where(change => change.ImportId is not null));
+        var moves = BuildActionSummary(resourceChanges.Where(change => change.MovedFromAddress is not null));
 
         return new SummaryModel
         {
@@ -60,8 +67,11 @@ internal sealed class SummaryEnrichmentStage : ISummaryEnrichmentStage
             ToChange = toChange,
             ToDestroy = toDestroy,
             ToReplace = toReplace,
+            ToForget = toForget,
             NoOp = noOp,
-            Total = toAdd.Count + toChange.Count + toDestroy.Count + toReplace.Count
+            Imports = imports,
+            Moves = moves,
+            Total = toAdd.Count + toChange.Count + toDestroy.Count + toReplace.Count + toForget.Count
         };
     }
 

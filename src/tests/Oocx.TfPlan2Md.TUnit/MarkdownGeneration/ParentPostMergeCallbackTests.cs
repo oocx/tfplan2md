@@ -341,19 +341,19 @@ public class ParentPostMergeCallbackTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithParentAndChild()
     {
-        var parentAfter = JsonDocument.Parse("""
+        var parentAfter = JsonElement.Parse("""
         {
             "id": "parent-1",
             "name": "Test Parent"
         }
-        """).RootElement;
+        """);
 
-        var childAfter = JsonDocument.Parse("""
+        var childAfter = JsonElement.Parse("""
         {
             "parent_id": "parent-1",
             "name": "Test Child"
         }
-        """).RootElement;
+        """);
 
         return new TerraformPlan(
             "1.0",
@@ -385,12 +385,12 @@ public class ParentPostMergeCallbackTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithStandaloneParent()
     {
-        var parentAfter = JsonDocument.Parse("""
+        var parentAfter = JsonElement.Parse("""
         {
             "id": "parent-1",
             "name": "Test Parent"
         }
-        """).RootElement;
+        """);
 
         return new TerraformPlan(
             "1.0",

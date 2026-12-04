@@ -1,0 +1,15 @@
+{
+  "type": "workflow",
+  "slug": "149-post-release-retrospective",
+  "stage": "release-manager",
+  "status": "done",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {
+    "workflow-engineer": 2
+  },
+  "open_questions": []
+}

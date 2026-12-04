@@ -4,6 +4,10 @@
 
 set -euo pipefail
 
+_uat_helpers_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/env-paths.sh
+. "$_uat_helpers_dir/env-paths.sh"
+
 # Prevent interactive pagers from blocking automation
 export PAGER="${PAGER:-cat}"
 
@@ -30,35 +34,110 @@ fi
 #   uat-repos/github  (override: UAT_GITHUB_SUBMODULE_PATH)
 #   uat-repos/azdo    (override: AZDO_SUBMODULE_PATH)
 # ---------------------------------------------------------------------------
-ensure_git_submodules() {
-    local github_path="${UAT_GITHUB_SUBMODULE_PATH:-uat-repos/github}"
-    local azdo_path="${AZDO_SUBMODULE_PATH:-uat-repos/azdo}"
+_ensure_single_uat_repo() {
+    local platform_key="$1"
+    local env_var_name="$2"
+    local default_subpath="$3"
+    local fallback_subpath="$4"
 
-    local needs_init=false
-    if [[ ! -e "$github_path/.git" ]]; then
-        needs_init=true
-    fi
-    if [[ ! -e "$azdo_path/.git" ]]; then
-        needs_init=true
+    local current_override="${!env_var_name:-}"
+    local target_path=""
+    local has_gitlink="false"
+
+    if [[ -n "$(git ls-tree -d HEAD "$default_subpath" 2>/dev/null || true)" ]]; then
+        has_gitlink="true"
     fi
 
-    if [[ "$needs_init" == "false" ]]; then
+    if [[ -n "$current_override" && "$current_override" != "$default_subpath" ]]; then
+        target_path="$current_override"
+    elif [[ -e "$default_subpath/.git" || "$has_gitlink" == "true" ]]; then
+        target_path="$default_subpath"
+    else
+        target_path="$fallback_subpath"
+        export "$env_var_name=$target_path"
+    fi
+
+    if [[ -e "$target_path/.git" ]]; then
         return 0
     fi
 
-    log_info "Initializing UAT git submodules..."
-    if ! git submodule update --init --recursive 2>&1; then
-        log_error "Failed to initialize git submodules."
-        log_error ""
-        log_error "Remediation:"
-        log_error "  Run: git submodule update --init --recursive"
-        log_error "  Ensure you have network access and valid credentials for:"
-        log_error "    - GitHub: $github_path"
-        log_error "    - Azure DevOps: $azdo_path"
+    if [[ "$has_gitlink" == "true" && "$target_path" == "$default_subpath" ]]; then
+        log_info "Initializing UAT git submodule: $default_subpath..."
+        if ! git submodule update --init --recursive "$default_subpath" 2>&1; then
+            log_error "Failed to initialize git submodule: $default_subpath"
+            return 1
+        fi
+        return 0
+    fi
+
+    local repo_url
+    repo_url="$(git config -f .gitmodules --get "submodule.${default_subpath}.url" 2>/dev/null || echo "")"
+    if [[ -z "$repo_url" ]]; then
+        log_error "No URL found in .gitmodules for submodule.${default_subpath}.url"
         return 1
     fi
 
-    log_info "✓ UAT git submodules initialized"
+    log_info "Submodule gitlink absent in HEAD; cloning $default_subpath (--branch main) to $target_path..."
+    mkdir -p "$(dirname "$target_path")"
+
+    if [[ "$platform_key" == "github" ]] && is_coding_agent_env; then
+        ensure_github_credential_helper || return 1
+        local gh_bin
+        gh_bin="$(command -v gh || true)"
+        git ${gh_bin:+-c "credential.https://github.com.helper=!env -u GITHUB_TOKEN ${gh_bin} auth git-credential"} \
+            clone --depth 1 --branch main "$repo_url" "$target_path" 2>&1 || return 1
+    elif [[ "$platform_key" == "azdo" ]] && is_coding_agent_env; then
+        if [[ -z "${AZURE_DEVOPS_EXT_PAT:-}" && -n "${AZDO_UAT_TOKEN:-}" ]]; then
+            export AZURE_DEVOPS_EXT_PAT="${AZDO_UAT_TOKEN}"
+        fi
+        if [[ -z "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
+            log_error "Neither AZURE_DEVOPS_EXT_PAT nor AZDO_UAT_TOKEN is set."
+            return 1
+        fi
+        git -c credential.https://dev.azure.com.username=token \
+            -c 'credential.https://dev.azure.com.helper=!f() { echo "password=${AZURE_DEVOPS_EXT_PAT}"; }; f' \
+            clone --depth 1 --branch main "$repo_url" "$target_path" 2>&1 || return 1
+    else
+        if ! git clone --depth 1 --branch main "$repo_url" "$target_path" 2>&1; then
+            if [[ "$platform_key" == "azdo" ]] && [[ -x "$_uat_helpers_dir/azdo-credential-helper.sh" ]]; then
+                local az_token="${AZURE_DEVOPS_EXT_PAT:-${AZDO_UAT_TOKEN:-}}"
+                if [[ -z "$az_token" ]] && command -v az >/dev/null 2>&1; then
+                    az_token="$(az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken --output tsv 2>/dev/null || true)"
+                fi
+                if [[ -n "$az_token" ]]; then
+                    git -c credential.helper= \
+                        -c "credential.helper=$_uat_helpers_dir/azdo-credential-helper.sh" \
+                        clone --depth 1 --branch main "$repo_url" "$target_path" 2>&1 || return 1
+                else
+                    return 1
+                fi
+            else
+                return 1
+            fi
+        fi
+    fi
+
+    log_info "✓ Cloned $platform_key UAT repository to $target_path"
+}
+
+ensure_git_submodules() {
+    local platform="${1:-both}"
+
+    if [[ "$platform" == "both" || "$platform" == "github" ]]; then
+        _ensure_single_uat_repo "github" "UAT_GITHUB_SUBMODULE_PATH" "uat-repos/github" ".tmp/uat-repos/github" || {
+            log_error "Failed to prepare GitHub UAT repository."
+            return 1
+        }
+    fi
+
+    if [[ "$platform" == "both" || "$platform" == "azdo" ]]; then
+        _ensure_single_uat_repo "azdo" "AZDO_SUBMODULE_PATH" "uat-repos/azdo" ".tmp/uat-repos/azdo" || {
+            log_error "Failed to prepare Azure DevOps UAT repository."
+            return 1
+        }
+    fi
+
+    log_info "✓ UAT git repositories ready"
 }
 
 # ---------------------------------------------------------------------------
@@ -102,10 +181,10 @@ ensure_github_credential_helper() {
         log_error "GH_UAT_TOKEN is not set in the coding agent environment."
         log_error ""
         log_error "Remediation:"
-        log_error "  1. Go to Repository Settings > Environments > copilot"
+        log_error "  1. Create a token with repo scope"
         log_error "  2. Add secret: GH_UAT_TOKEN = <GitHub PAT with 'repo' scope on oocx/tfplan2md-uat>"
-        log_error "  3. Verify copilot-setup-steps.yml ran successfully in the Actions tab"
-        log_error "  4. Re-run the GitHub Copilot agent session"
+        log_error "  3. Export it in your shell before running UAT"
+        log_error "  4. Re-run the UAT command"
         return 1
     fi
 
@@ -131,7 +210,7 @@ ensure_github_credential_helper() {
         log_error "Remediation:"
         log_error "  - Verify GH_UAT_TOKEN has 'repo' scope on oocx/tfplan2md-uat"
         log_error "  - Verify the token has not expired"
-        log_error "  - Check: Repository Settings > Environments > copilot > GH_UAT_TOKEN"
+        log_error "  - Check that GH_UAT_TOKEN is exported in this shell"
         return 1
     fi
 
@@ -141,10 +220,12 @@ ensure_github_credential_helper() {
     # env -u GITHUB_TOKEN ensures gh uses the stored PAT instead.
     local github_submodule="${UAT_GITHUB_SUBMODULE_PATH:-uat-repos/github}"
     if [[ -e "$github_submodule/.git" ]]; then
+        local gh_bin
+        gh_bin="$(command -v gh || echo "gh")"
         git -C "$github_submodule" config --local --unset-all "credential.https://github.com.helper" 2>/dev/null || true
         git -C "$github_submodule" config --local "credential.https://github.com.helper" ""
         git -C "$github_submodule" config --local --add "credential.https://github.com.helper" \
-            '!env -u GITHUB_TOKEN /usr/bin/gh auth git-credential'
+            "!env -u GITHUB_TOKEN ${gh_bin} auth git-credential"
         log_info "✓ UAT submodule credential helper configured (bypasses GITHUB_TOKEN)"
     fi
 
@@ -317,6 +398,15 @@ validate_artifact() {
 #
 # In local dev (non-WSL): No action needed (working credentials assumed).
 # ---------------------------------------------------------------------------
+_unset_local_azdo_helper() {
+    local submodule_path="$1"
+    local existing_helpers
+    existing_helpers="$(git -C "$submodule_path" config --local --get-all credential.helper 2>/dev/null || true)"
+    if printf '%s\n' "$existing_helpers" | grep -q "azdo-credential-helper\.sh"; then
+        git -C "$submodule_path" config --local --unset-all credential.helper 2>/dev/null || true
+    fi
+}
+
 ensure_azdo_credential_helper() {
     local submodule_path="${1:?ensure_azdo_credential_helper: submodule path required}"
 
@@ -333,10 +423,10 @@ ensure_azdo_credential_helper() {
             log_error "Neither AZURE_DEVOPS_EXT_PAT nor AZDO_UAT_TOKEN is set."
             log_error ""
             log_error "Remediation:"
-            log_error "  1. Go to Repository Settings > Environments > copilot"
+            log_error "  1. Create a token with repo scope"
             log_error "  2. Add secret: AZDO_UAT_TOKEN = <Azure DevOps PAT with 'Code (Read & Write)' scope>"
-            log_error "  3. Verify copilot-setup-steps.yml ran successfully in the Actions tab"
-            log_error "  4. Re-run the GitHub Copilot agent session"
+            log_error "  3. Export it in your shell before running UAT"
+            log_error "  4. Re-run the UAT command"
             return 1
         fi
 
@@ -348,51 +438,58 @@ ensure_azdo_credential_helper() {
         return 0
     fi
 
-    # Local development environment: WSL handling
-    # Read the global credential.helper
+    # Local development environment: prefer existing working git credentials
+    # (e.g., git-credential-manager.exe) before falling back to azdo-credential-helper.sh.
     local global_helper
     global_helper="$(git config --global credential.helper 2>/dev/null || echo "")"
 
-    # Nothing to fix if there is no global helper or it is not a Windows binary
-    if [[ -z "$global_helper" ]] || [[ "$global_helper" != *".exe"* ]]; then
-        return 0
-    fi
+    if [[ -n "$global_helper" && "$global_helper" == *".exe"* ]]; then
+        local expanded_helper="${global_helper//\\ / }"
+        if "$expanded_helper" --version >/dev/null 2>&1; then
+            _unset_local_azdo_helper "$submodule_path"
+            return 0
+        fi
 
-    # Check if the Windows binary is actually executable (WSL interop working)
-    local expanded_helper="${global_helper//\\ / }"
-    if "$expanded_helper" --version >/dev/null 2>&1; then
-        return 0
-    fi
-
-    # WSL interop is broken — try to re-register it
-    log_warn "Windows credential helper cannot execute (WSL interop missing)."
-    if [[ -f /proc/sys/fs/binfmt_misc/register ]]; then
-        log_info "Attempting to re-register WSL interop..."
-        if sudo sh -c 'echo :WSLInterop:M::MZ::/init:PF > /proc/sys/fs/binfmt_misc/register' 2>/dev/null; then
-            # Verify it worked
-            if "$expanded_helper" --version >/dev/null 2>&1; then
-                log_info "WSL interop restored. Windows credential helper is working."
-                return 0
+        # WSL interop is broken — try to re-register it
+        log_warn "Windows credential helper cannot execute (WSL interop missing)."
+        if [[ -f /proc/sys/fs/binfmt_misc/register ]]; then
+            log_info "Attempting to re-register WSL interop..."
+            if sudo sh -c 'echo :WSLInterop:M::MZ::/init:PF > /proc/sys/fs/binfmt_misc/register' 2>/dev/null; then
+                if "$expanded_helper" --version >/dev/null 2>&1; then
+                    log_info "WSL interop restored. Windows credential helper is working."
+                    _unset_local_azdo_helper "$submodule_path"
+                    return 0
+                fi
             fi
         fi
     fi
 
-    # Interop fix failed — fall back to Azure CLI credential helper
-    local helpers_dir
-    helpers_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    local helper_script="$helpers_dir/azdo-credential-helper.sh"
+    # Clear any stale local azdo-credential-helper.sh override and verify whether
+    # existing git credentials already authenticate against origin.
+    _unset_local_azdo_helper "$submodule_path"
+    if GIT_TERMINAL_PROMPT=0 git -C "$submodule_path" ls-remote --exit-code origin HEAD >/dev/null 2>&1; then
+        return 0
+    fi
 
+    # Existing credentials failed or are absent — only install azdo-credential-helper.sh
+    # if an explicit token or Azure CLI Entra access token is actually available.
+    local helper_script="$_uat_helpers_dir/azdo-credential-helper.sh"
     if [[ ! -x "$helper_script" ]]; then
-        log_error "Cannot fix credentials: WSL interop broken and fallback helper missing: $helper_script"
-        log_error "Fix manually: sudo sh -c 'echo :WSLInterop:M::MZ::/init:PF > /proc/sys/fs/binfmt_misc/register'"
+        log_error "Cannot authenticate Azure DevOps git operations: existing credentials failed and helper missing: $helper_script"
         return 1
     fi
 
-    # Already configured?
-    local current_local
-    current_local="$(git -C "$submodule_path" config --local --get-all credential.helper 2>/dev/null | tail -n 1 || echo "")"
-    if [[ "$current_local" == "$helper_script" ]]; then
-        return 0
+    local az_token="${AZURE_DEVOPS_EXT_PAT:-${AZDO_UAT_TOKEN:-}}"
+    if [[ -z "$az_token" ]] && command -v az >/dev/null 2>&1; then
+        az_token="$(az account get-access-token \
+            --resource 499b84ac-1321-427f-aa17-267ca6975798 \
+            --query accessToken --output tsv 2>/dev/null || true)"
+    fi
+
+    if [[ -z "$az_token" ]]; then
+        log_error "Azure DevOps git authentication failed and no Entra access token or PAT is available."
+        log_error "Ensure git-credential-manager works, run 'az login', or export AZURE_DEVOPS_EXT_PAT."
+        return 1
     fi
 
     log_info "Configuring Azure CLI credential helper as fallback for $submodule_path"

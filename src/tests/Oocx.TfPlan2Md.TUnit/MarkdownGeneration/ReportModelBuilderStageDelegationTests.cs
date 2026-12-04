@@ -213,7 +213,8 @@ public class ReportModelBuilderStageDelegationTests
                     CodeAnalysisFindings = change.CodeAnalysisFindings,
                     ImportId = change.ImportId,
                     MovedFromAddress = change.MovedFromAddress,
-                    IsRefactoringAlreadyApplied = change.IsRefactoringAlreadyApplied,
+                    IsImportAlreadyApplied = change.IsImportAlreadyApplied,
+                    IsMoveAlreadyApplied = change.IsMoveAlreadyApplied,
                     HasWholeResourceUnknownAfterApply = change.HasWholeResourceUnknownAfterApply,
                     BeforeSensitive = change.BeforeSensitive,
                     AfterSensitive = change.AfterSensitive,
@@ -240,6 +241,8 @@ public class ReportModelBuilderStageDelegationTests
                 ToDestroy = new ActionSummary(0, []),
                 ToReplace = new ActionSummary(0, []),
                 NoOp = new ActionSummary(0, []),
+                Imports = new ActionSummary(0, []),
+                Moves = new ActionSummary(0, []),
                 Total = 99
             };
         }

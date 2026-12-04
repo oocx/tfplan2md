@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using Oocx.TfPlan2Md.CodeAnalysis;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.RenderTargets;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -49,10 +51,13 @@ internal partial class ReportModelBuilder
         // Option fields
         _showSensitive = opts.ShowSensitive;
         _showUnchangedValues = opts.ShowUnchangedValues;
+        _hideUnchangedOutputs = opts.HideUnchangedOutputs;
+        _summaryNameAttributes = opts.SummaryNameAttributes;
         _ignoreAzureIdCaseChanges = opts.IgnoreAzureIdCaseChanges;
         _reportTitle = opts.ReportTitle;
         _hideMetadata = opts.HideMetadata;
         _detailsDisplayMode = opts.DetailsDisplayMode;
+        _driftDisplayMode = opts.DriftDisplayMode;
         _renderTarget = opts.RenderTarget;
         _largeValueFormat = ConvertRenderTargetToLargeValueFormat(opts.RenderTarget);
 
@@ -90,11 +95,26 @@ internal partial class ReportModelBuilder
     private readonly bool _showUnchangedValues;
 
     /// <summary>
+    /// Indicates whether effective no-op output changes should be removed before report grouping.
+    /// </summary>
+    private readonly bool _hideUnchangedOutputs;
+
+    /// <summary>
+    /// Ordered generic resource identity paths configured for this report.
+    /// </summary>
+    private readonly ImmutableArray<string> _summaryNameAttributes;
+
+    /// <summary>
     /// Indicates whether attribute change rows where before/after are Azure resource IDs
     /// differing only in casing should be suppressed.
     /// Related feature: docs/features/103-azure-id-case-insensitive-filter/specification.md.
     /// </summary>
     private readonly bool _ignoreAzureIdCaseChanges;
+
+    /// <summary>
+    /// Specifies which displayable drift entries should be included in the report.
+    /// </summary>
+    private readonly DriftDisplayMode _driftDisplayMode;
 
     /// <summary>
     /// Registry of attribute change filters consulted when <see cref="_ignoreAzureIdCaseChanges"/> is active.
@@ -319,15 +339,17 @@ internal partial class ReportModelBuilder
     /// Creates the default resource-change construction stage for this builder instance.
     /// </summary>
     /// <returns>The default resource-change stage.</returns>
-    private ResourceChangeStage CreateResourceChangeStage()
+    private ResourceChangeStage CreateResourceChangeStage(bool? showUnchangedValues = null)
     {
         return new ResourceChangeStage(
             _summaryBuilder,
             _showSensitive,
-            _showUnchangedValues,
+            showUnchangedValues ?? _showUnchangedValues,
             _viewModelFactoryRegistry,
             _principalMapper,
-            _iconProviderRegistry);
+            _iconProviderRegistry,
+            _valueFormatterRegistry,
+            _summaryNameAttributes);
     }
 
     /// <summary>

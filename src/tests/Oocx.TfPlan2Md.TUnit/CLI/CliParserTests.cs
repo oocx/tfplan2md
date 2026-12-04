@@ -16,6 +16,34 @@ public class CliParserTests
     private const string ReportTitleFlag = "--report-title";
     private const string PrincipalsJson = "principals.json";
     private const string PrincipalMappingFlag = "--principal-mapping";
+
+    [Test]
+    public void Parse_DriftOptionOmittedOrValidValue_SetsExpectedDisplayMode()
+    {
+        var omitted = CliParser.Parse([PlanJson]);
+        var all = CliParser.Parse(["--drift", "ALL", PlanJson]);
+        var relevant = CliParser.Parse(["--drift", "relevant", PlanJson]);
+        var none = CliParser.Parse(["--drift", "NoNe", PlanJson]);
+
+        omitted.InputFile.Should().Be(PlanJson);
+        omitted.DriftDisplayMode.Should().Be(DriftDisplayMode.All);
+        all.InputFile.Should().Be(PlanJson);
+        all.DriftDisplayMode.Should().Be(DriftDisplayMode.All);
+        relevant.InputFile.Should().Be(PlanJson);
+        relevant.DriftDisplayMode.Should().Be(DriftDisplayMode.Relevant);
+        none.InputFile.Should().Be(PlanJson);
+        none.DriftDisplayMode.Should().Be(DriftDisplayMode.None);
+    }
+
+    [Test]
+    public void Parse_DriftOptionInvalidOrMissingValue_ThrowsErrorListingAcceptedValues()
+    {
+        var invalid = () => CliParser.Parse(["--drift", "unexpected", PlanJson]);
+        var missing = () => CliParser.Parse(["--drift"]);
+
+        invalid.Should().Throw<CliParseException>().Which.Message.Should().ContainAll("all", "relevant", "none");
+        missing.Should().Throw<CliParseException>().Which.Message.Should().ContainAll("all", "relevant", "none");
+    }
     [Test]
     public void Parse_NoArgs_ReturnsDefaultOptions()
     {
@@ -35,10 +63,66 @@ public class CliParserTests
 
         options.ShowSensitive.Should().BeFalse();
         options.ShowUnchangedValues.Should().BeFalse();
+        options.SummaryNameAttributes.Should().BeEmpty();
+        options.HideUnchangedOutputs.Should().BeFalse();
         options.ShowHelp.Should().BeFalse();
         options.ShowVersion.Should().BeFalse();
         options.HideMetadata.Should().BeFalse();
         options.IgnoreAzureIdCaseChanges.Should().BeTrue();
+    }
+
+    [Test]
+    public void Parse_SummaryNameAttributes_TrimsEntriesAndPreservesOrder()
+    {
+        var options = CliParser.Parse([
+            "--summary-name-attributes",
+            " body.title , body.properties.title ",
+            PlanJson]);
+
+        options.SummaryNameAttributes.Should().BeEquivalentTo(
+            ["body.title", "body.properties.title"],
+            assertionOptions => assertionOptions.WithStrictOrdering());
+        options.InputFile.Should().Be(PlanJson);
+    }
+
+    [Test]
+    public void Parse_SummaryNameAttributes_MissingOrEmptyEntries_ThrowsOptionSpecificError()
+    {
+        var invalidArguments = new[]
+        {
+            new[] { "--summary-name-attributes" },
+            new[] { "--summary-name-attributes", string.Empty },
+            new[] { "--summary-name-attributes", "   " },
+            new[] { "--summary-name-attributes", ",name" },
+            new[] { "--summary-name-attributes", "name," },
+            new[] { "--summary-name-attributes", "name,,display_name" }
+        };
+
+        foreach (var arguments in invalidArguments)
+        {
+            var act = () => CliParser.Parse(arguments);
+
+            act.Should().Throw<CliParseException>()
+                .Which.Message.Should().Contain("--summary-name-attributes");
+        }
+    }
+
+    [Test]
+    public void Parse_SummaryNameAttributes_NonexistentPathsAreAccepted()
+    {
+        var options = CliParser.Parse(["--summary-name-attributes", "missing.path,name", PlanJson]);
+
+        options.SummaryNameAttributes.Should().BeEquivalentTo(
+            ["missing.path", "name"],
+            assertionOptions => assertionOptions.WithStrictOrdering());
+    }
+
+    [Test]
+    public void Parse_HideUnchangedOutputsFlag_SetsOption()
+    {
+        var options = CliParser.Parse(["--hide-unchanged-outputs"]);
+
+        options.HideUnchangedOutputs.Should().BeTrue();
     }
 
     /// <summary>

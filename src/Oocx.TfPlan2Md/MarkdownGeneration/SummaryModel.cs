@@ -26,13 +26,28 @@ internal sealed record SummaryModel
     public required ActionSummary ToReplace { get; init; }
 
     /// <summary>
+    /// Gets the summary of resources to be forgotten (removed from state without being destroyed).
+    /// </summary>
+    public ActionSummary ToForget { get; init; } = new(0, []);
+
+    /// <summary>
     /// Gets the summary of resources with no changes.
     /// </summary>
     public required ActionSummary NoOp { get; init; }
 
     /// <summary>
+    /// Gets the summary of resources brought into state via Terraform import blocks.
+    /// </summary>
+    public required ActionSummary Imports { get; init; }
+
+    /// <summary>
+    /// Gets the summary of resources relocated via Terraform moved blocks.
+    /// </summary>
+    public required ActionSummary Moves { get; init; }
+
+    /// <summary>
     /// Gets the Total count of resources with changes, excluding no-op resources.
-    /// Calculated as: ToAdd.Count + ToChange.Count + ToDestroy.Count + ToReplace.Count.
+    /// Calculated as: ToAdd.Count + ToChange.Count + ToDestroy.Count + ToReplace.Count + ToForget.Count.
     /// </summary>
     public int Total { get; init; }
 }

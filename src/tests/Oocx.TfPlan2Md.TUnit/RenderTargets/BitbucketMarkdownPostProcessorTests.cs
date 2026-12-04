@@ -83,4 +83,16 @@ public class BitbucketMarkdownPostProcessorTests
 
         await Task.CompletedTask;
     }
+
+    /// <summary>
+    /// Verifies the em-space indentation of name-matched element rows survives Bitbucket's Markdown-only rendering.
+    /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 13).
+    /// </summary>
+    [Test]
+    public void Process_EmSpaceEntity_ConvertedToEmSpaceCharacter()
+    {
+        var result = BitbucketMarkdownPostProcessor.Process("| &emsp;&emsp;protocol | - | `Http` |");
+
+        result.Should().Be("| \u2003\u2003protocol | - | `Http` |");
+    }
 }

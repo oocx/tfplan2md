@@ -12,6 +12,7 @@ namespace Oocx.TfPlan2Md;
 
 /// <summary>
 /// Executes the tfplan2md CLI workflow using explicit entry point helpers.
+/// Kept synchronous so NativeAOT can trim unused Task, ThreadPool, and async state-machine infrastructure.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Entry point orchestrates CLI, parsing, markdown generation, and rendering — coupling is intentional.")]
 internal static class ProgramEntry
@@ -21,7 +22,7 @@ internal static class ProgramEntry
     /// </summary>
     /// <param name="args">The command-line arguments.</param>
     /// <returns>The exit code for the process.</returns>
-    internal static async Task<int> RunAsync(string[] args)
+    internal static int Run(string[] args)
     {
         var options = ParseArguments(args);
         if (options is null)
@@ -29,7 +30,7 @@ internal static class ProgramEntry
             return 1;
         }
 
-        return await RunWithErrorHandlingAsync(options);
+        return RunWithErrorHandling(options);
     }
 
     /// <summary>
@@ -56,25 +57,25 @@ internal static class ProgramEntry
     /// </summary>
     /// <param name="options">The parsed CLI options.</param>
     /// <returns>The exit code produced by the workflow.</returns>
-    private static async Task<int> RunWithErrorHandlingAsync(CliOptions options)
+    private static int RunWithErrorHandling(CliOptions options)
     {
         try
         {
-            return await RunWorkflowAsync(options);
+            return RunWorkflow(options);
         }
         catch (TerraformPlanParseException ex)
         {
-            await Console.Error.WriteLineAsync($"Error: {ex.Message}");
+            Console.Error.WriteLine($"Error: {ex.Message}");
             return 1;
         }
         catch (MarkdownRenderException ex)
         {
-            await Console.Error.WriteLineAsync($"Error: {ex.Message}");
+            Console.Error.WriteLine($"Error: {ex.Message}");
             return 1;
         }
         catch (Exception ex)
         {
-            await Console.Error.WriteLineAsync($"Unexpected error: {ex.Message}");
+            Console.Error.WriteLine($"Unexpected error: {ex.Message}");
             return 1;
         }
     }
@@ -84,7 +85,7 @@ internal static class ProgramEntry
     /// </summary>
     /// <param name="options">The parsed CLI options.</param>
     /// <returns>The exit code for the workflow.</returns>
-    private static async Task<int> RunWorkflowAsync(CliOptions options)
+    private static int RunWorkflow(CliOptions options)
     {
         if (options.ShowHelp)
         {
@@ -103,7 +104,7 @@ internal static class ProgramEntry
         var services = compositionRoot.ComposeServices();
 
         // Read input
-        var json = await ReadInputAsync(options);
+        var json = ReadInput(options);
         if (json is null)
         {
             return 1;
@@ -119,7 +120,7 @@ internal static class ProgramEntry
         string markdown;
         if (options.TemplatePath is not null)
         {
-            markdown = await services.Renderer.RenderAsync(model, options.TemplatePath);
+            markdown = services.Renderer.Render(model, options.TemplatePath);
         }
         else
         {
@@ -140,7 +141,7 @@ internal static class ProgramEntry
         // Write output
         if (options.OutputFile is not null)
         {
-            await File.WriteAllTextAsync(options.OutputFile, markdown);
+            File.WriteAllText(options.OutputFile, markdown);
         }
         else
         {
@@ -157,7 +158,7 @@ internal static class ProgramEntry
 
         // Handle code analysis failure threshold
         if (services.CodeAnalysisInput?.FailOnLevel is not null
-            && await HandleCodeAnalysisFailureAsync(services.CodeAnalysisInput))
+            && HandleCodeAnalysisFailure(services.CodeAnalysisInput))
         {
             return 10;
         }
@@ -170,21 +171,21 @@ internal static class ProgramEntry
     /// </summary>
     /// <param name="options">The parsed CLI options.</param>
     /// <returns>The input content, or <c>null</c> when the input cannot be read.</returns>
-    private static async Task<string?> ReadInputAsync(CliOptions options)
+    private static string? ReadInput(CliOptions options)
     {
         if (options.InputFile is null)
         {
             using var reader = new StreamReader(Console.OpenStandardInput());
-            return await reader.ReadToEndAsync();
+            return reader.ReadToEnd();
         }
 
         if (!File.Exists(options.InputFile))
         {
-            await Console.Error.WriteLineAsync($"Error: Input file not found: {options.InputFile}");
+            Console.Error.WriteLine($"Error: Input file not found: {options.InputFile}");
             return null;
         }
 
-        return await File.ReadAllTextAsync(options.InputFile);
+        return File.ReadAllText(options.InputFile);
     }
 
     /// <summary>
@@ -208,17 +209,17 @@ internal static class ProgramEntry
     /// </summary>
     /// <param name="codeAnalysisInput">The code analysis input model.</param>
     /// <returns>True when a failure should terminate execution; otherwise false.</returns>
-    private static async Task<bool> HandleCodeAnalysisFailureAsync(CodeAnalysisInput codeAnalysisInput)
+    private static bool HandleCodeAnalysisFailure(CodeAnalysisInput codeAnalysisInput)
     {
         if (codeAnalysisInput.Warnings.Count > 0)
         {
-            await Console.Error.WriteLineAsync("Static code analysis input warnings detected:");
+            Console.Error.WriteLine("Static code analysis input warnings detected:");
             foreach (var warning in codeAnalysisInput.Warnings)
             {
-                await Console.Error.WriteLineAsync($"- {warning.FilePath}: {warning.Message}");
+                Console.Error.WriteLine($"- {warning.FilePath}: {warning.Message}");
             }
 
-            await Console.Error.FlushAsync();
+            Console.Error.Flush();
             return true;
         }
 
@@ -231,9 +232,9 @@ internal static class ProgramEntry
         }
 
         var severityLabel = CodeAnalysisFailureEvaluator.FormatSeverityLabel(codeAnalysisInput.FailOnLevel.Value);
-        await Console.Error.WriteLineAsync(
+        Console.Error.WriteLine(
             $"Static code analysis found {failureCount} {severityLabel} or higher findings");
-        await Console.Error.FlushAsync();
+        Console.Error.Flush();
         return true;
     }
 }

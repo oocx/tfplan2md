@@ -1,0 +1,672 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_firewall_policy_rule_collection_group.a_to_b",
+      "mode": "managed",
+      "type": "azurerm_firewall_policy_rule_collection_group",
+      "name": "a_to_b",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "rcg-a-to-b",
+          "priority": 500,
+          "firewall_policy_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub",
+          "nat_rule_collection": [
+            {
+              "name": "dnat-web",
+              "priority": 100,
+              "action": "Dnat",
+              "rule": [
+                {
+                  "name": "web-443",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "*"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_address": "20.1.2.3",
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "translated_address": "10.0.1.4",
+                  "translated_fqdn": null,
+                  "translated_port": "8443",
+                  "description": "Public web entry"
+                }
+              ]
+            }
+          ],
+          "network_rule_collection": [
+            {
+              "name": "A-to-B",
+              "priority": 150,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "a-to-b-https",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "10.1.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.2.0.0/16"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "description": "HTTPS between spokes"
+                }
+              ]
+            },
+            {
+              "name": "C-to-D",
+              "priority": 160,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "app-to-sql",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [],
+                  "source_ip_groups": [
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-app"
+                  ],
+                  "destination_addresses": [],
+                  "destination_ip_groups": [
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-old-a",
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-old-b"
+                  ],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "1433"
+                  ],
+                  "description": null
+                },
+                {
+                  "name": "app-to-web",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [],
+                  "source_ip_groups": [
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-app"
+                  ],
+                  "destination_addresses": [],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [
+                    "web.internal.example.com"
+                  ],
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "description": null
+                }
+              ]
+            },
+            {
+              "name": "E-to-F",
+              "priority": 170,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "e-to-f",
+                  "protocols": [
+                    "Any"
+                  ],
+                  "source_addresses": [
+                    "10.5.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.6.0.0/16"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "*"
+                  ],
+                  "description": null
+                }
+              ]
+            }
+          ],
+          "application_rule_collection": [
+            {
+              "name": "app-old",
+              "priority": 300,
+              "action": "Deny",
+              "rule": [
+                {
+                  "name": "legacy-out",
+                  "protocols": [
+                    {
+                      "type": "Http",
+                      "port": 80
+                    }
+                  ],
+                  "source_addresses": [
+                    "10.9.0.0/24"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [],
+                  "destination_fqdns": [],
+                  "destination_urls": [],
+                  "destination_fqdn_tags": [
+                    "WindowsUpdate"
+                  ],
+                  "web_categories": [],
+                  "terminate_tls": false,
+                  "http_headers": [],
+                  "description": null
+                }
+              ]
+            },
+            {
+              "name": "app-web",
+              "priority": 310,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "web-out",
+                  "protocols": [
+                    {
+                      "type": "Https",
+                      "port": 443
+                    },
+                    {
+                      "type": "Http",
+                      "port": 80
+                    }
+                  ],
+                  "source_addresses": [
+                    "10.0.0.0/24"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [],
+                  "destination_fqdns": [
+                    "example.com"
+                  ],
+                  "destination_urls": [],
+                  "destination_fqdn_tags": [],
+                  "web_categories": [],
+                  "terminate_tls": false,
+                  "http_headers": [
+                    {
+                      "name": "X-Env",
+                      "value": "test"
+                    }
+                  ],
+                  "description": "Web egress"
+                }
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "rcg-a-to-b",
+          "priority": 500,
+          "firewall_policy_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub",
+          "nat_rule_collection": [
+            {
+              "name": "dnat-web",
+              "priority": 100,
+              "action": "Dnat",
+              "rule": [
+                {
+                  "name": "web-443",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "*"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_address": "20.1.2.3",
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "translated_address": "10.0.1.4",
+                  "translated_fqdn": null,
+                  "translated_port": "8443",
+                  "description": "Public web entry"
+                }
+              ]
+            }
+          ],
+          "network_rule_collection": [
+            {
+              "name": "A-to-B",
+              "priority": 150,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "a-to-b-https",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "10.1.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.2.0.0/16"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "description": "HTTPS between spokes"
+                }
+              ]
+            },
+            {
+              "name": "C-to-D",
+              "priority": 160,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "app-to-dns",
+                  "protocols": [
+                    "UDP"
+                  ],
+                  "source_addresses": [],
+                  "source_ip_groups": [
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-app"
+                  ],
+                  "destination_addresses": [
+                    "10.0.0.4"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "53"
+                  ],
+                  "description": null
+                },
+                {
+                  "name": "app-to-sql",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [],
+                  "source_ip_groups": [
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-app"
+                  ],
+                  "destination_addresses": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "1433"
+                  ],
+                  "description": null
+                },
+                {
+                  "name": "app-to-web",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [],
+                  "source_ip_groups": [
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-app"
+                  ],
+                  "destination_addresses": [],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [
+                    "web.internal.example.com"
+                  ],
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "description": null
+                }
+              ]
+            },
+            {
+              "name": "E-to-F",
+              "priority": 175,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "e-to-f",
+                  "protocols": [
+                    "Any"
+                  ],
+                  "source_addresses": [
+                    "10.5.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.6.0.0/16"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "*"
+                  ],
+                  "description": null
+                }
+              ]
+            }
+          ],
+          "application_rule_collection": [
+            {
+              "name": "app-web",
+              "priority": 310,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "inspect-out",
+                  "protocols": [
+                    {
+                      "type": "Https",
+                      "port": 443
+                    }
+                  ],
+                  "source_addresses": [],
+                  "source_ip_groups": [
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-app"
+                  ],
+                  "destination_addresses": [],
+                  "destination_fqdns": [],
+                  "destination_urls": [
+                    "www.example.com/api"
+                  ],
+                  "destination_fqdn_tags": [],
+                  "web_categories": [],
+                  "terminate_tls": true,
+                  "http_headers": [],
+                  "description": "Inspected egress"
+                },
+                {
+                  "name": "web-out",
+                  "protocols": [
+                    {
+                      "type": "Https",
+                      "port": 443
+                    },
+                    {
+                      "type": "Http",
+                      "port": 80
+                    }
+                  ],
+                  "source_addresses": [
+                    "10.0.0.0/24"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [],
+                  "destination_fqdns": [
+                    "example.com",
+                    "www.example.com"
+                  ],
+                  "destination_urls": [],
+                  "destination_fqdn_tags": [],
+                  "web_categories": [],
+                  "terminate_tls": false,
+                  "http_headers": [
+                    {
+                      "name": "X-Env",
+                      "value": "prod"
+                    }
+                  ],
+                  "description": "Web egress"
+                }
+              ]
+            },
+            {
+              "name": "app-new",
+              "priority": 320,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "updates",
+                  "protocols": [
+                    {
+                      "type": "Https",
+                      "port": 443
+                    }
+                  ],
+                  "source_addresses": [
+                    "10.0.0.0/24"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [],
+                  "destination_fqdns": [],
+                  "destination_urls": [],
+                  "destination_fqdn_tags": [
+                    "WindowsUpdate"
+                  ],
+                  "web_categories": [
+                    "News"
+                  ],
+                  "terminate_tls": false,
+                  "http_headers": [],
+                  "description": null
+                }
+              ]
+            }
+          ]
+        },
+        "after_unknown": {
+          "network_rule_collection": [
+            {},
+            {
+              "rule": [
+                {},
+                {
+                  "destination_ip_groups": true
+                },
+                {}
+              ]
+            },
+            {}
+          ]
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_firewall_policy_rule_collection_group.created",
+      "mode": "managed",
+      "type": "azurerm_firewall_policy_rule_collection_group",
+      "name": "created",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "rcg-created",
+          "priority": 600,
+          "firewall_policy_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub",
+          "nat_rule_collection": [],
+          "network_rule_collection": [
+            {
+              "name": "net-allow",
+              "priority": 200,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "dns",
+                  "protocols": [
+                    "UDP"
+                  ],
+                  "source_addresses": [
+                    "10.0.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "168.63.129.16"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "53"
+                  ],
+                  "description": "Azure DNS"
+                },
+                {
+                  "name": "ntp",
+                  "protocols": [
+                    "UDP"
+                  ],
+                  "source_addresses": [
+                    "10.0.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [
+                    "time.windows.com"
+                  ],
+                  "destination_ports": [
+                    "123"
+                  ],
+                  "description": null
+                }
+              ]
+            }
+          ],
+          "application_rule_collection": [
+            {
+              "name": "app-allow",
+              "priority": 300,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "github",
+                  "protocols": [
+                    {
+                      "type": "Https",
+                      "port": 443
+                    }
+                  ],
+                  "source_addresses": [
+                    "10.0.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [],
+                  "destination_fqdns": [
+                    "github.com"
+                  ],
+                  "destination_urls": [],
+                  "destination_fqdn_tags": [],
+                  "web_categories": [],
+                  "terminate_tls": false,
+                  "http_headers": [],
+                  "description": null
+                }
+              ]
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_firewall_policy_rule_collection_group.deleted",
+      "mode": "managed",
+      "type": "azurerm_firewall_policy_rule_collection_group",
+      "name": "deleted",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "name": "rcg-deleted",
+          "priority": 700,
+          "firewall_policy_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub",
+          "nat_rule_collection": [
+            {
+              "name": "dnat-ssh",
+              "priority": 110,
+              "action": "Dnat",
+              "rule": [
+                {
+                  "name": "ssh",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "203.0.113.0/24"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_address": "20.1.2.4",
+                  "destination_ports": [
+                    "22"
+                  ],
+                  "translated_address": null,
+                  "translated_fqdn": "jump.internal.example.com",
+                  "translated_port": "22",
+                  "description": null
+                }
+              ]
+            }
+          ],
+          "network_rule_collection": [],
+          "application_rule_collection": []
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": false
+      }
+    }
+  ],
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_firewall_policy_rule_collection_group.a_to_b",
+          "mode": "managed",
+          "type": "azurerm_firewall_policy_rule_collection_group",
+          "name": "a_to_b",
+          "expressions": {
+            "priority": {
+              "constant_value": 500
+            },
+            "network_rule_collection": [
+              {
+                "name": {
+                  "constant_value": "C-to-D"
+                },
+                "rule": [
+                  {
+                    "name": {
+                      "constant_value": "app-to-sql"
+                    },
+                    "destination_ip_groups": {
+                      "references": [
+                        "azurerm_ip_group.new_a.id",
+                        "azurerm_ip_group.new_a",
+                        "azurerm_ip_group.new_b.id",
+                        "azurerm_ip_group.new_b"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

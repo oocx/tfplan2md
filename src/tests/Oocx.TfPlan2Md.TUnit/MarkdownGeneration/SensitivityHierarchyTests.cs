@@ -194,4 +194,31 @@ public class SensitivityHierarchyTests
     }
 
     #endregion
+
+    #region Per-element and descendant sensitivity detection
+
+    /// <summary>
+    /// Verifies that <see cref="SensitivityHelper.HasPathOrDescendantSensitivity"/> detects exact matches,
+    /// dotted children, and indexed elements without colliding with sibling prefixes or multi-digit indices.
+    /// </summary>
+    [Test]
+    public void HasPathOrDescendantSensitivity_ChecksExactAndDescendantPathsSafely()
+    {
+        Dictionary<string, string?> sensitivity = new()
+        {
+            ["rules[0].source_addresses[1]"] = "true",
+            ["rules[0].protocols[0].port"] = "true",
+            ["rules[0].destination_addresses[0]"] = "true",
+        };
+
+        SensitivityHelper.HasPathOrDescendantSensitivity("rules[0].source_addresses[1]", sensitivity).Should().BeTrue();
+        SensitivityHelper.HasPathOrDescendantSensitivity("rules[0].source_addresses", sensitivity).Should().BeTrue();
+        SensitivityHelper.HasPathOrDescendantSensitivity("rules[0].protocols[0]", sensitivity).Should().BeTrue();
+        SensitivityHelper.HasPathOrDescendantSensitivity("rules[0].source_addresses[0]", sensitivity).Should().BeFalse();
+        SensitivityHelper.HasPathOrDescendantSensitivity("rules[0].source_addresses[10]", sensitivity).Should().BeFalse();
+        SensitivityHelper.HasPathOrDescendantSensitivity("rules[0].destination_address", sensitivity).Should().BeFalse();
+        SensitivityHelper.HasPathOrDescendantSensitivity("rules[0].protocols[1]", sensitivity).Should().BeFalse();
+    }
+
+    #endregion
 }

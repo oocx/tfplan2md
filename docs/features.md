@@ -16,7 +16,7 @@ tfplan2md can append diagnostic information to reports to help troubleshoot issu
 
 - **Command-line flag**: Single `--debug` flag enables all diagnostics
 - **Output location**: Debug information is appended to the markdown report in a collapsible `<details>` block (collapsed by default)
-- **Collapsible format**: Debug section is wrapped in a `<details>` block to reduce visual clutter while keeping information accessible (Feature 086)
+- **Collapsible format**: Debug section is wrapped in a `<details>` block to reduce visual clutter while keeping information accessible (Feature 087)
 - **Principal mapping diagnostics**:
   - Load status (success/failure) and file path
   - Count of principals by type (users, groups, service principals)
@@ -68,7 +68,7 @@ The debug information is collapsed by default to reduce visual clutter in PR rev
 
 ## Output Display Enhancements
 
-**Status:** ✅ Implemented (Feature 086)
+**Status:** ✅ Implemented (Feature 087)
 
 tfplan2md includes display enhancements that improve readability and user experience in markdown reports, particularly for PR reviews:
 
@@ -83,28 +83,23 @@ The debug information section (enabled with `--debug` flag) is displayed in a co
 
 **Implementation:** The debug section is wrapped in `<details>` tags with `<summary>🐛 Debug Information</summary>` and is collapsed by default (no `open` attribute).
 
-### No-Changes Summary
+### Concise Summary Table
 
-When a Terraform plan contains no changes (zero add, change, replace, or destroy actions), the Summary section displays a simple "No changes" message instead of an empty summary table.
+The Summary table only includes rows for actions and refactoring operations whose count is greater than zero, and adds dedicated rows for `⏏️ Forget` (resources removed from Terraform state via `removed` blocks with `destroy = false`, separate from `❌ Destroy`), `📥 Import`, and `🔀 Move` operations when present. When no row would have any content, the table is replaced by a simple "No changes" message instead of being shown empty.
 
-**Before (empty table):**
+**Example (plan with adds, imports, and moves only):**
 ```markdown
 ## Summary
 
 | Action | Count | Resource Types |
 | -------- | ------- | ---------------- |
-| ➕ Add | 0 | |
-| 🔄 Change | 0 | |
-| ♻️ Replace | 0 | |
-| ❌ Destroy | 0 | |
-| **Total** | **0** | |
-
-## Resource Changes
-
-No changes
+| ➕ Add | 2 | 1 azurerm_resource_group<br/>1 azurerm_virtual_network |
+| 📥 Import | 2 | 1 azurerm_resource_group<br/>1 azurerm_storage_account |
+| 🔀 Move | 1 | 1 azurerm_virtual_network |
+| **Total** | **2** | |
 ```
 
-**After (clean message):**
+**No-changes example:**
 ```markdown
 ## Summary
 
@@ -112,13 +107,11 @@ No changes
 ```
 
 **Benefits:**
+- **Cleaner tables**: Zero-count action rows no longer clutter the summary
+- **Visibility for refactoring**: Imports and moves are now first-class entries in the summary
 - **Professional appearance**: No-changes plans show a clean, simple message
-- **Reduced redundancy**: Resource Changes section is omitted when Summary already shows "No changes"
-- **Better PR reviews**: Easier to scan multiple modules where many may have no changes (e.g., unaffected modules in a monorepo)
 
-**Implementation:** 
-- Templates check `summary.total == 0` and render "No changes" text instead of the table
-- Resource Changes section is omitted when `module_changes.size == 0` to avoid redundancy
+**Implementation:** The renderer hides any row whose `ActionSummary.Count` is 0; if all rows are filtered out, "No changes" is rendered instead of the table. The Resource Changes section is omitted when there are no module changes to display.
 
 ### User Experience
 
@@ -724,7 +717,7 @@ The summary table includes a "Resource Types" column that shows which resource t
 - Resource types are sorted alphabetically within each action
 - Each resource type appears on its own line using HTML `<br/>` tags
 - Empty when an action has 0 resources
-- The Total row shows only the sum of displayed actions (Add + Change + Replace + Destroy), excluding no-op resources
+- The Total row shows only the sum of displayed actions (Add + Change + Replace + Destroy + Forget), excluding no-op resources
 
     - **`bitbucket`**: Markdown-only output that removes HTML-only constructs and rewrites them into plain markdown for Bitbucket comments.
 **Example:**
@@ -738,7 +731,7 @@ The summary table includes a "Resource Types" column that shows which resource t
 | **Total** | **10** | |
 ```
 
-**Note**: The space between each action icon (➕, 🔄, ♻️, ❌) and the action label (Add, Change, Replace, Destroy) is a non-breaking space (U+00A0) to prevent the icon from wrapping to a different line than its label in narrow layouts.
+**Note**: The space between each action icon (➕, 🔄, ♻️, ❌, ⏏️) and the action label (Add, Change, Replace, Destroy, Forget) is a non-breaking space (U+00A0) to prevent the icon from wrapping to a different line than its label in narrow layouts.
 
 ### No-Op Resources
 
@@ -756,7 +749,7 @@ Resources are displayed with emoji symbols indicating the action. These symbols 
 - `🔄` - update (modify existing resource)
 - `❌` - delete (remove resource)
 - `♻️` - replace (delete and recreate resource)
-- `❌` - forget (remove resource from Terraform state without destroying infrastructure, Terraform 1.7+; counted in the Destroy total)
+- `⏏️` - forget (remove resource from Terraform state without destroying infrastructure, Terraform 1.7+; shown in its own Forget summary row, not counted in Destroy)
 - `⚠️` - unknown (unrecognized action combination; reported as a warning in debug output)
 
 ### Resource Summaries
@@ -831,6 +824,7 @@ All summary values are automatically escaped to ensure valid markdown output.
 Masking is applied comprehensively across all rendering paths:
 
 - **Attribute tables** — individual attributes marked sensitive by Terraform are shown as `(sensitive)`
+- **Primitive collections** — a collection marked sensitive as a whole is shown as `(sensitive)`; otherwise only its marked entries are shown as `(sensitive)`, each with its change marker (see [Compact Collection Diffs](#compact-collection-diffs-feature-148))
 - **AzApi body tables** — flattened JSON body properties (create, update, delete, replace) are masked when the corresponding `before_sensitive` / `after_sensitive` metadata marks them as sensitive
 - **Azure DevOps Variable Group diffs** — a variable cell is masked as `(sensitive / hidden)` when either the before or after state has `is_secret: true` (including transitions where a variable gains or loses secret status)
 
@@ -840,7 +834,8 @@ Masking is applied comprehensively across all rendering paths:
 |---|---|---|
 | Exact path | `{"password": true}` | `password` is masked |
 | Root boolean | `before_sensitive: true` | Every attribute in the resource is masked |
-| Array-parent | `{"secrets": true}` | `secrets[0]`, `secrets[1]`, … are all masked |
+| Array-parent | `{"secrets": true}` | `secrets[0]`, `secrets[1]`, … are all masked; a primitive list is shown as one masked row |
+| Per-entry list | `{"secrets": [false, true, false]}` | Only the marked entries are masked, each at its position; the other entries of a primitive list are shown (see [Compact Collection Diffs](#compact-collection-diffs-feature-148)) |
 | Nested path | `{"properties.accessPolicies": true}` | All child keys are masked |
 
 ### Attribute Tables
@@ -860,7 +855,7 @@ Attributes where both the before and after values are null (and the attribute is
 
 ## Known-After-Apply Rendering
 
-**Status:** ✅ Implemented (Feature 102)
+**Status:** ✅ Implemented (Feature 127)
 
 When Terraform cannot determine an attribute's final value until apply time (for example, because it depends on a resource that doesn't exist yet), plans encode this as `after_unknown: true`. Previously, tfplan2md silently dropped these attributes from reports. Now they are surfaced correctly.
 
@@ -949,7 +944,7 @@ tfplan2md plan.json --render-target bitbucket
 
 ## Bitbucket Render Target
 
-**Status:** ✅ Implemented (Feature 119)
+**Status:** ✅ Implemented (Feature 127)
 
 tfplan2md supports a dedicated Bitbucket render target for environments where Bitbucket pull request comments do not reliably render HTML-enhanced markdown.
 
@@ -1059,7 +1054,8 @@ Simple single-command interface with flags:
 | `--report-title <text>` | Override the report's level-1 heading |
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only output for Bitbucket comments) |
 | `--principal-mapping <file>` | Map Azure principal IDs to names using a JSON file |
-| `--show-unchanged-values` | Include unchanged attribute values in tables (hidden by default) |
+| `--drift <all\|relevant\|none>` | Control drift display: `all` (default), `relevant` (planned-change resources only), or `none` |
+| `--show-unchanged-values` | Include unchanged attribute values, named elements and table items (hidden by default) |
 | `--show-sensitive` | Show sensitive values unmasked |
 | `--hide-metadata` | Suppress tfplan2md version and generation timestamp from report header |
 | `--debug` | Append diagnostic information to the report for troubleshooting |
@@ -1527,26 +1523,30 @@ Azure AD resources now use specialized templates with semantic icons and informa
 
 ```markdown
 <details>
-<summary>➕ azuread_group <b><code>platform_team</code></b> — <code>👥 Platform Team</code> (<code>🆔 Platform Engineering</code>) Core platform engineering team | <code>3 👤 2 👥 1 💻 1 ❓</code></summary>
+<summary>➕ azuread_group <b><code>platform</code></b> — <code>👥 Platform Team</code> - Core platform engineering team | <code>2 👤 1 👥 1 💻 1 ❓</code> | ➕ 5 members</summary>
 <br>
 
 | Attribute | Value |
 | ----------- | ------- |
-| display_name | `Platform Team` |
-| mail_nickname | `Platform Engineering` |
 | description | `Core platform engineering team` |
-| members[0] | `user-100` |
-| members[1] | `user-101` |
-| members[2] | `group-100` |
-| members[3] | `spn-200` |
-| members[4] | `unknown-999` |
+| display_name | `Platform Team` |
+
+#### Members
+
+| Change | Member |
+| -------- | -------- |
+| ➕ | `user-100` |
+| ➕ | `user-101` |
+| ➕ | `group-100` |
+| ➕ | `spn-200` |
+| ➕ | `unknown-999` |
 
 </details>
 ```
 
-The member count `3 👤 2 👥 1 💻 1 ❓` shows:
-- 3 Users (👤)
-- 2 Groups (👥)
+`azuread_group` has its own renderer, so its members appear in a provider-specific **Members** table rather than as a generic attribute row. The member count `2 👤 1 👥 1 💻 1 ❓` shows:
+- 2 Users (👤)
+- 1 Group (👥)
 - 1 Service Principal (💻)
 - 1 Unknown principal type (❓)
 
@@ -1622,13 +1622,13 @@ The legacy flat format (all principals in one dictionary) is also supported for 
 ## Azure DevOps Principal Mapping
 
 **Status:** ✅ Implemented  
-**Related specification:** [docs/features/085-azdo-principal-mapping/specification.md](features/085-azdo-principal-mapping/specification.md)
+**Related specification:** [docs/features/086-azdo-principal-mapping/specification.md](features/086-azdo-principal-mapping/specification.md)
 
 tfplan2md now supports mapping Azure DevOps user IDs, group descriptors, and project IDs to human-readable display names using the same principal mapping JSON file as Azure AD entities. This enhancement makes Terraform plans for Azure DevOps resources significantly more readable by replacing cryptic GUIDs and descriptors with recognizable names.
 
 ### Features
 
-- **Three entity types**: Map Azure DevOps users, groups, and projects to display names
+- **Three entity types**: Map Azure DevOps users or identity descriptors, groups, and projects to display names
 - **Automatic resolution**: Entities are automatically resolved in group memberships, team rosters, and project references
 - **Unified mapping file**: Add `azdoUsers`, `azdoGroups`, and `azdoProjects` sections to your existing principals.json
 - **Consistent display format**: Azure DevOps entities display as `DisplayName (ID)`, matching Azure AD principal format
@@ -1649,7 +1649,8 @@ Add three new optional sections to your principal mapping JSON file:
   },
   "azdoUsers": {
     "4a2c5e2b-3b4f-4e6f-8a9b-1c2d3e4f5a6b": "John Smith",
-    "7f8e9d0c-1b2a-3c4d-5e6f-7a8b9c0d1e2f": "Alice Johnson"
+    "7f8e9d0c-1b2a-3c4d-5e6f-7a8b9c0d1e2f": "Alice Johnson",
+    "svc.<descriptor>": "Project Collection Build Service"
   },
   "azdoGroups": {
     "vssgp.Uy0xLTktMTU1MTM...": "Platform Team",
@@ -1662,7 +1663,7 @@ Add three new optional sections to your principal mapping JSON file:
 }
 ```
 
-All sections are optional—include only what you need.
+All sections are optional—include only what you need. `azdoUsers` accepts the user GUIDs returned by Azure DevOps as well as the descriptors emitted in membership attributes, including `svc.*` service identities.
 
 ### Rendered Output
 
@@ -1726,7 +1727,7 @@ tfplan2md --debug --principal-mapping principals.json plan.json
 ## Azure DevOps Repository Mapping and Branch/Repo Icons
 
 **Status:** ✅ Implemented  
-**Related specification:** [docs/features/096-azdo-repo-mapping-and-icons/specification.md](features/096-azdo-repo-mapping-and-icons/specification.md)
+**Related specification:** [docs/features/098-azdo-repo-mapping-and-icons/specification.md](features/098-azdo-repo-mapping-and-icons/specification.md)
 
 This feature extends the principal mapping system to support Azure DevOps repositories and adds semantic icons for repositories and branches/refs, making Terraform plans for Azure DevOps resources more readable and scannable.
 
@@ -1927,12 +1928,12 @@ The script scrapes the Azure SDK Specs Inventory to discover all Azure resource 
 
 ### Docker Image
 
-tfplan2md is distributed as a minimal Docker image optimized for CI/CD pipelines:
+tfplan2md is distributed as a multi-architecture Docker image optimized for CI/CD pipelines:
 
-- **Size**: 14.7MB (89.6% reduction from standard .NET runtime)
-- **Base image**: FROM scratch with minimal musl libraries for maximum security
-- **Compilation**: NativeAOT-compiled native binary (no JIT overhead)
-- **Security**: Non-root user (UID 1654), no shell, minimal attack surface
+- **AMD64**: NativeAOT-compiled native binary in a minimal `scratch` image
+- **ARM64**: Complete self-contained managed publish on pinned Alpine runtime dependencies
+- **Security**: Non-root user (UID 1654); AMD64 has no shell or package manager because it uses `scratch`, while ARM64 uses pinned Alpine runtime dependencies (including `/bin/sh`)
+- **Startup validation**: The Dockerfile's target-stage guard runs `tfplan2md --help`; PR Validation then loads the ARM64 image and checks help, stdin-to-mounted-output, and normalized Markdown parity against AMD64. Release Buildx runs the target-image startup guard separately.
 - **Registry**: Docker Hub (`oocx/tfplan2md`)
 - **Tagging**: Semantic versioning with multiple tags per release:
   - Full version: `1.2.3`
@@ -1942,22 +1943,25 @@ tfplan2md is distributed as a minimal Docker image optimized for CI/CD pipelines
 
 #### Performance Characteristics
 
-- **Image download**: 89.6% faster than standard .NET runtime (141MB → 14.7MB)
-- **Container startup**: Instant startup with native binary (no JIT compilation)
-- **Build time**: ~90 seconds (2x baseline) - acceptable tradeoff for deployment benefits
-- **Runtime performance**: Native code execution without JIT overhead
+- **Container startup**: Both platform variants are checked with `--help` before the image build completes; AMD64 starts as native code without JIT, while ARM64 starts the self-contained managed application
+- **Build time**: AMD64 NativeAOT and ARM64 managed cross-publish use separate build paths
+- **Runtime behavior**: Both variants use the same entrypoint and produce the same report format
 
 #### Technical Details
 
-The Docker image uses NativeAOT (Ahead-of-Time) compilation with full trimming to produce a self-contained native binary:
+The AMD64 Docker variant uses NativeAOT (Ahead-of-Time) compilation with full
+trimming to produce a self-contained native binary:
 
-- **Runtime**: linux-musl-x64 (Alpine-based)
-- **Libraries**: Only 3 essential files (ld-musl-x86_64.so.1, libgcc_s.so.1, libstdc++.so.6)
+- **Runtime**: linux-musl-x64 in the AMD64 `scratch` image
 - **Trimming**: TrimMode=full with aggressive size optimizations
 - **Globalization**: Invariant globalization (no culture-specific assemblies)
 - **Reflection**: All reflection patterns handled through explicit mapping (AotScriptObjectMapper)
 
-All features work identically to the standard build - templates, principal mapping, metadata extraction, and embedded resources are fully functional with AOT.
+The ARM64 variant instead copies the complete self-contained `linux-musl-arm64`
+publish output into a pinned `dotnet/runtime-deps:10.0-alpine` image. This supplies
+the musl runtime dependencies required by the managed apphost and includes Alpine
+utilities such as `/bin/sh`. Templates, principal mapping, metadata extraction, and
+embedded resources work identically on both variants.
 
 ### Usage Example
 
@@ -2047,11 +2051,13 @@ Pre-built binaries are ideal for:
 - **CI/CD without containers**: Build agents or legacy systems without container support
 - **Simplified deployment**: Direct binary execution without container orchestration
 
-For containerized environments, the Docker image remains the recommended distribution method due to its minimal size (14.7MB) and security characteristics.
+For containerized environments, the multi-architecture Docker image remains the
+recommended distribution method. AMD64 uses the smallest scratch-based package;
+ARM64 uses pinned Alpine runtime dependencies while preserving the same CLI behavior.
 
 ### Homebrew Installation
 
-**Status:** ✅ Implemented (Feature 089)
+**Status:** ✅ Implemented (Feature 091)
 
 tfplan2md is available via Homebrew for macOS and Linux users, providing a convenient package manager experience with automatic updates.
 
@@ -2127,6 +2133,7 @@ When rendering the full report, the default renderer applies resource-specific t
 | azapi | `azapi_update_resource` | Intelligent attribute grouping and array rendering for partial updates; dedicated Output Values section |
 | azurerm | `azurerm_firewall_application_rule_collection` | Application firewall rule diffing with FQDN targets |
 | azurerm | `azurerm_firewall_network_rule_collection` | Network firewall rule diffing with IP/port targets |
+| azurerm | `azurerm_firewall_policy_rule_collection_group` | One section per rule collection with merged source/destination columns (Feature 158) |
 | azurerm | `azurerm_network_security_group` | Security rule diffing with `diff_array` |
 | azuredevops | `azuredevops_build_definition` | Pipeline configuration tables with secret variable protection |
 | azuredevops | `azuredevops_variable_group` | Variable changes with secret value protection |
@@ -2323,7 +2330,7 @@ For `azurerm_firewall_network_rule_collection`, network rules are rendered in a 
 - **Added rules**: Shown with ➕ icon and the new values.
 - **Removed rules**: Shown with ❌ icon and the old values.
 - **Modified rules**: Shown with 🔄 icon. Changed attributes display both before and after values in the same cell, prefixed with `-` and `+` respectively, separated by `<br>` for visual clarity. Unchanged attributes show the single value without any prefix.
-- **Unchanged rules**: Shown with ⏺️ icon for completeness.
+- **Unchanged rules**: Hidden on update and replace. With `--show-unchanged-values` they are shown with ⏺️. When no rule is left to show, the "Rule Changes" heading and table are omitted.
 
 Example of a modified network rule with changed source addresses:
 ```markdown
@@ -2336,7 +2343,7 @@ For `azurerm_firewall_application_rule_collection`, application rules are render
 
 Application rules use protocol+port format (e.g., `Https:443`, `Http:80,8080`) instead of separate protocol and port columns. Long FQDN lists (>5 items) are truncated to the first 3 items with "... +N more" to maintain table readability.
 
-- **Change indicators**: Same as network rules (➕, 🔄, ❌, ⏺️)
+- **Change indicators**: Same as network rules (➕, 🔄, ❌, and ⏺️ only with `--show-unchanged-values`)
 - **Optional properties**: Source IP Groups and FQDN Tags are shown when present
 - **Inline diffs**: Modified properties show before/after values with `-` and `+` prefixes
 
@@ -2499,7 +2506,7 @@ These improvements are applied automatically during rendering and require no con
 
 **Status:** ✅ Implemented
 
-Rendering was simplified progressively across multiple features, culminating in the full removal of Scriban (Feature 107). All rendering logic is now implemented in pure C# with static typing and compile-time safety.
+Rendering was simplified progressively across multiple features, culminating in the full removal of Scriban (Feature 113). All rendering logic is now implemented in pure C# with static typing and compile-time safety.
 
 **Key Changes:**
 
@@ -2519,7 +2526,7 @@ Rendering was simplified progressively across multiple features, culminating in 
 - Zero third-party NuGet runtime dependencies for rendering
 - Single-file changes for formatting features
 
-See [docs/features/026-template-rendering-simplification/](features/026-template-rendering-simplification/) and [docs/features/107-remove-scriban/](features/107-remove-scriban/) for technical details.
+See [docs/features/026-template-rendering-simplification/](features/026-template-rendering-simplification/) and [docs/features/113-remove-scriban/](features/113-remove-scriban/) for technical details.
 
 ## Provider Code Separation
 
@@ -2855,7 +2862,7 @@ This creates a powerful workflow where security and quality issues are immediate
 - **Performance**: No impact on rendering performance; decision is made once per resource during rendering
 - **Validation**: Invalid mode values are rejected with a clear error message
 
-See [docs/features/092-details-display-mode/](features/092-details-display-mode/) for specification, architecture, and implementation details.
+See [docs/features/094-details-display-mode/](features/094-details-display-mode/) for specification, architecture, and implementation details.
 
 ## Terraform Outputs Support
 
@@ -2901,11 +2908,11 @@ Output values automatically benefit from existing display name mappings — for 
 - **Sensitivity precedence**: `after_sensitive` > `before_sensitive` > configuration `sensitive` flag
 - **Value formatting**: Reuses the existing `ValueFormatterRegistry` pipeline
 
-See [docs/features/097-terraform-outputs/](features/097-terraform-outputs/) for specification, architecture, and implementation details.
+See [docs/features/100-terraform-outputs/](features/100-terraform-outputs/) for specification, architecture, and implementation details.
 
 ## Case-Insensitive Azure Resource ID Filter
 
-**Status:** ✅ Implemented (Feature 103)
+**Status:** ✅ Implemented (Feature 113)
 
 The Azure Resource Manager (ARM) API occasionally returns resource IDs with inconsistent capitalisation on successive reads — for example, `/subscriptions/ABC123/resourceGroups/my-rg` versus `/subscriptions/abc123/resourceGroups/my-rg`. Terraform detects these as changes, and tfplan2md faithfully reports them. These casing-only differences have no real infrastructure impact but can create noise for reviewers.
 
@@ -2934,13 +2941,14 @@ With `--ignore-azure-id-case-changes`, only the `display_name` row is shown — 
 
 - Only **Azure resource ID** attribute values are subject to the filter. Plain display names, numeric values, boolean values, and null values are never suppressed.
 - The filter applies to `azurerm` resources and to body properties of `azapi` resources (`azapi_resource`, `azapi_update_resource`). Resources from other providers (e.g., `aws`) are unaffected.
+- On `azurerm` resources, a compact primitive collection of Azure resource IDs (see [Compact Collection Diffs](#compact-collection-diffs-feature-148)) is hidden when its only change is letter case. If the collection also gains or loses an element, or its order changes, the collection is shown. A masked entry never counts as a case-only difference.
 - Rows suppressed by `--ignore-azure-id-case-changes` remain hidden **even when `--show-unchanged-values` is also active** — casing-only Azure ID changes take precedence.
 - The resource entry itself still appears in the report even if all its attribute change rows are suppressed.
 - Plan summary counts (resources to add, change, destroy) are not affected.
 
-See [docs/features/103-azure-id-case-insensitive-filter/](features/103-azure-id-case-insensitive-filter/) for specification, architecture, and implementation details.
+See [docs/features/107-azure-id-case-insensitive-filter/](features/107-azure-id-case-insensitive-filter/) for specification, architecture, and implementation details.
 
-## azapi Output Values (Feature 106)
+## azapi Output Values (Feature 127)
 
 **Status:** ✅ Implemented
 
@@ -2963,9 +2971,9 @@ Output values benefit from the same rendering quality as body attributes:
 - Large-value collapsible handling
 - Before/after comparison tables for update/replace actions
 
-See [docs/features/106-azapi-output-values/](features/106-azapi-output-values/) for specification, architecture, and implementation details.
+See [docs/features/111-azapi-output-values/](features/111-azapi-output-values/) for specification, architecture, and implementation details.
 
-## Remove Scriban and Use Pure C# Rendering (Feature 107)
+## Remove Scriban and Use Pure C# Rendering (Feature 113)
 
 **Status:** ✅ Implemented
 
@@ -2990,9 +2998,9 @@ tfplan2md no longer uses Scriban templates. Markdown rendering now runs through 
 - NativeAOT trimming no longer requires Scriban preservation entries.
 - The project no longer carries third-party templating runtime overhead.
 
-See [docs/features/107-remove-scriban/](features/107-remove-scriban/) for full specification, architecture, tasks, and test plan.
+See [docs/features/113-remove-scriban/](features/113-remove-scriban/) for full specification, architecture, tasks, and test plan.
 
-## Azure DevOps Pipeline Variable: `tfplan2md_haschanges` (Feature 109)
+## Azure DevOps Pipeline Variable: `tfplan2md_haschanges` (Feature 124)
 
 **Status:** ✅ Implemented
 
@@ -3048,9 +3056,9 @@ steps:
 - The value reflects changes **after filtering** — for example, if `--ignore-azure-id-case-changes` suppresses all detected changes, `tfplan2md_haschanges` is set to `false`.
 - Plan summary counts (resources to add, change, destroy) displayed in the report are **not** affected by this variable.
 
-See [docs/features/109-azdo-has-changes-variable/](features/109-azdo-has-changes-variable/) for specification, architecture, and implementation details.
+See [docs/features/116-azdo-has-changes-variable/](features/116-azdo-has-changes-variable/) for specification, architecture, and implementation details.
 
-## Code Simplification (Feature 111)
+## Code Simplification (Feature 127)
 
 **Status:** ✅ Implemented
 
@@ -3070,9 +3078,9 @@ Internal refactoring to eliminate duplicate code, dead code, and unused paramete
 
 No changes to CLI options, output format, report content, or behaviour. All existing tests continue to pass without modification.
 
-See [docs/features/111-code-simplification/](features/111-code-simplification/) for specification, architecture, and implementation details.
+See [docs/features/119-code-simplification/](features/119-code-simplification/) for specification, architecture, and implementation details.
 
-## Azure DevOps User Entitlement Summary Fields (Feature 115)
+## Azure DevOps User Entitlement Summary Fields (Feature 123)
 
 **Status:** ✅ Implemented
 
@@ -3088,9 +3096,9 @@ See [docs/features/111-code-simplification/](features/111-code-simplification/) 
 - Fields are shown only when non-empty — absent or null values are silently omitted, keeping the summary clean.
 - When all three fields are empty the summary falls back to the resource address only (no regression from the previous provider-level fallback).
 
-See [docs/features/115-azuredevops-user-entitlement-summary/specification.md](features/115-azuredevops-user-entitlement-summary/specification.md) for the full specification.
+See [docs/features/123-azuredevops-user-entitlement-summary/specification.md](features/123-azuredevops-user-entitlement-summary/specification.md) for the full specification.
 
-## Azure AD App Role Assignment Enhancement (Feature 116)
+## Azure AD App Role Assignment Enhancement (Feature 124)
 
 **Status:** ✅ Implemented
 
@@ -3102,7 +3110,9 @@ Adds enhanced rendering for three Azure AD resource types:
 
 ### Key Capabilities
 
-- **GUID Resolution**: `app_role_id` GUIDs are resolved to human-readable Microsoft Graph permission names (e.g., `df021288-bdef-4463-88db-98f22de89214` → `User.Read.All`)
+- **GUID Resolution**: `app_role_id` GUIDs are resolved to human-readable Microsoft Graph permission names (e.g., `df021288-bdef-4463-88db-98f22de89214` → `User.Read.All`, `fb221be6-99f2-473f-bd32-01c6a0e9ca3b` → `Policy.ReadWrite.Authorization`) in both the resource summary line and the attribute table. The embedded mapping covers all 673 well-known Microsoft Graph **application** permission GUIDs published in the [Microsoft Graph permissions reference](https://learn.microsoft.com/graph/permissions-reference).
+- **Scope of the mapping**: Microsoft Graph **application** permissions only. Delegated `oauth2PermissionScopes` GUIDs and non-Graph APIs (SharePoint, Exchange, Office 365, Intune, Azure Service Management, etc.) are intentionally out of scope and will continue to render as raw GUIDs.
+- **Maintainable**: Maintainers can refresh the embedded mapping by running `python3 scripts/update-msgraph-app-roles.py`, which regenerates the JSON from the upstream Microsoft Graph permissions reference markdown source. See [docs/development.md](development.md#maintaining-microsoft-graph-app-role-mappings) for details.
 - **Principal/Resource Resolution**: `principal_object_id` and `resource_object_id` are resolved to display names via `IPrincipalMapper`
 - **Computed Attribute Fallbacks**: Falls back to `principal_display_name` and `resource_display_name` from Terraform state when mapper has no entry
 - **Icon Mappings**: Resources use contextual icons — 🛡️ (app role), 👤 (principal), 🎯 (resource), 💻 (service principal), 🛡️ (directory role), 📋 (delegated permission)
@@ -3115,7 +3125,320 @@ Adds enhanced rendering for three Azure AD resource types:
 ➕ azuread_service_principal_delegated_permission_grant example — 💻 My App → 📋 User.Read, openid → 🎯 Microsoft Graph
 ```
 
-See [docs/features/116-azuread-app-role-assignment/specification.md](features/116-azuread-app-role-assignment/specification.md) for the full specification.
+See [docs/features/124-azuread-app-role-assignment/specification.md](features/124-azuread-app-role-assignment/specification.md) for the full specification.
+
+## Terraform 1.14 / 1.15 Plan-JSON Support (Feature 130)
+
+**Status:** ✅ Implemented
+
+tfplan2md now renders every new field introduced by Terraform 1.14 and 1.15 in the `terraform show -json` plan format. All new sections are **always-on** — no CLI flag or opt-in is needed. Plans produced by Terraform 1.13 and all earlier supported versions continue to render identically (backwards-compatible, additive).
+
+### Action Invocations (Terraform 1.14)
+
+Provider-shipped Actions (e.g., `aws_lambda_invoke`, `aws_cloudfront_create_invalidation`) and lifecycle action triggers (`lifecycle { action_trigger { … } }`) are now surfaced in reports.
+
+#### Features
+
+- **Inline rendering** — lifecycle-triggered actions are rendered as a `🎬 Actions` H4 block inside the `<details>` section of the resource that triggers them, using the same parent-child registry pattern as existing inline children (NSG rules, Azure AD group members, etc.).
+- **`🎬 Other Actions` section** — invoke-mode actions and orphan lifecycle actions (whose triggering resource has no section in the plan) are collected in a dedicated H2 section placed between Resource Changes and the plan-context cluster. Sub-groups separate _Invoke actions_ from _Other lifecycle actions_.
+- **Deferred actions** — entries from `deferred_action_invocations[]` render in the same inline location under their triggering resource, with a `⏳` prefix and a deferred callout block.
+- **Generic renderer** — a single `ActionInvocationSectionRenderer` handles every action type from any provider; no provider-specific renderer is required.
+- **Sensitivity masking** — `config_values` are masked via the existing `SensitivityHelper` using `config_sensitive` / `config_unknown` metadata.
+
+#### Inline Actions Block Example
+
+```markdown
+#### 🎬 Actions
+
+| Action | Type | Provider | Trigger |
+|--------|------|----------|---------|
+| `aws_lambda_invoke.invoke_function` | `invoke` | `registry.terraform.io/hashicorp/aws` | `after_create` |
+```
+
+### Plan-Context Awareness (Terraform 1.14)
+
+New top-level plan-JSON fields (`applyable`, `complete`, `errored`, `resource_drift[]`, `relevant_attributes[]`) are now rendered to give reviewers full context on the state of the plan.
+
+#### Plan Status Banner
+
+A status banner is emitted immediately after the report title when any of the following is true:
+
+| Condition | Banner |
+|-----------|--------|
+| `errored: true` | 🛑 **This plan errored.** Terraform encountered errors and the plan may be incomplete. |
+| `applyable: false` and (`errored: true` or the plan is actionable) | ⛔ **This plan is not applyable.** |
+| `complete: false` | ⚠️ **This plan is incomplete.** Some changes may be deferred or pending. |
+
+No banner is emitted for ordinary, applyable, complete plans, or for effectively no-change/no-drift baselines where `applyable: false` would otherwise be a misleading warning.
+
+#### 🌀 Drift Detected Section
+
+When `resource_drift[]` is non-empty, a `🌀 Drift Detected` H2 section is rendered between Resource Changes and Refactoring Operations. Drift entries are passed through the same display-filtering stage used for normal resource changes, so no-op or fully suppressed entries are hidden. Remaining scalar entries are grouped by resource type, changed attribute path, and their normalized before-and-after values. Each collapsed group shows its count and transition, with all affected resource addresses available as a bullet list. Changed primitive collections are the exception: each drifted resource gets one collection entry that lists all of its changed collection paths (see [Compact Collection Diffs](#compact-collection-diffs-feature-148)). Values, paths, and addresses are safely escaped for the collapsed markup; line breaks are preserved as visible breaks within inline code.
+
+Use `--drift` to control which displayable drift entries appear:
+
+| Option | Behaviour |
+|--------|-----------|
+| `--drift all` (default) | Show all displayable drift entries, including drift on resources without a planned change. |
+| `--drift relevant` | Show drift only for resources that also have a displayable planned change. Terraform no-op and fully suppressed planned changes do not make drift relevant. |
+| `--drift none` | Omit the drift section, including its heading. |
+
+Omitting `--drift` is equivalent to `--drift all`. The option accepts `all`, `relevant`, and `none` case-insensitively. For example:
+
+```bash
+tfplan2md --drift relevant plan.json
+```
+
+For two resources with the same `repository[0].branch_name` transition, the grouped output is rendered as:
+
+```markdown
+## 🌀 Drift Detected
+
+<details><summary>🌀 2 azuredevops_build_definition resources — <code>repository[0].branch_name</code>: <code>refs/heads/main</code> → <code>main</code></summary>
+
+- <code>azuredevops_build_definition.api</code>
+- <code>azuredevops_build_definition.worker</code>
+
+</details>
+```
+
+Entries with different value transitions remain in separate groups. See the [Configurable, Aggregated Drift Rendering specification](features/145-drift-rendering/specification.md) for the complete behaviour and acceptance criteria.
+
+#### Relevant Attributes Annotations
+
+When `relevant_attributes[]` is present, tfplan2md now renders that plan context inline where it matters most:
+
+- **Forced replacement callout** — replaced or destroyed resources show a `⚠️ Forced replacement` blockquote when a `replace_paths` entry traces back to an upstream relevant attribute.
+- **Dependency context** — replaced or destroyed resources show a `🔗 Depends on:` (or `🔗 Also depends on:`) line listing correlated upstream inputs.
+- **Changing-upstream indicator** — upstream entries that are themselves being replaced or destroyed in the same plan are called out as **changing in this plan**.
+- **Fallback details block** — any relevant attributes that cannot be tied to a specific replaced or destroyed resource are preserved in a collapsible `🔗 Other plan inputs` section near the end of the report.
+
+In-place update resources and drift-only resources do not receive inline relevant-attribute annotations.
+
+### Deprecation Warnings (Terraform 1.15)
+
+Variables and outputs marked `deprecated` in `configuration.root_module` now produce warnings in the `### Warnings` section of the report (formerly `### Code Analysis Warnings`).
+
+#### Features
+
+- **Only referenced deprecations** — a warning is emitted only if the deprecated variable or output is actually referenced by the plan. Unreferenced declarations do not produce noise.
+- **Warning format** — each entry shows the subject kind (_variable_ or _output_), its name, and the deprecation message from Terraform.
+- **Unified warnings section** — the H3 heading is renamed from "Code Analysis Warnings" to "Warnings" to accommodate entries from multiple sources (SARIF findings and plan deprecations) in one place.
+
+#### Example
+
+```markdown
+### Warnings
+
+> ⚠️ **Warning:** Variable `legacy_api_key` is deprecated: Use `api_key` instead.
+> ⚠️ **Warning:** Output `old_endpoint` is deprecated: Replaced by `service_endpoint`.
+```
+
+### Backwards Compatibility
+
+Plans from Terraform 1.13 and all earlier supported versions that lack any of the new fields render identically to previous versions of tfplan2md. All new fields are optional in the parsed model; missing fields are treated as absent and produce no output.
+
+See [docs/features/130-terraform-1-15-support/](features/130-terraform-1-15-support/) for the full specification, ADRs, and implementation details.
+
+## Generic Resource Review Clarity (Feature 146)
+
+Generic resources such as `msgraph_resource`, `msgraph_update_resource`, and
+`azapi_resource` can represent different objects while sharing one Terraform type.
+Feature 146 makes their summaries easier to distinguish and reduces secondary report
+noise while keeping review-relevant values available.
+
+### Generic resource identities
+
+For resources without a resource-specific summary mapping, the report tries these
+paths in order: `name`, `display_name`, `displayName`, `body.displayName`,
+`body.properties.displayName`, and `body.name`. A candidate must resolve to a usable
+scalar; missing, null, empty, object, collection, masked-sensitive, and unknown values
+are skipped. Nested paths are traversed as attributes. For create/update/replace, the
+planned value is preferred; for delete, prior state is preferred. If a preferred
+candidate is unknown, a known value at the same path on the other side can still be
+used. Numeric zero and `false` are valid identities. Existing mapped summaries retain
+their identifying choices.
+
+`--summary-name-attributes <path1,path2,...>` replaces the generic fallback order for
+that run. Paths are tried in order, and nested paths such as `body.title` are supported.
+The option rejects missing values and empty list entries. It does not change existing
+resource-specific mappings. Resource summaries preserve the full Terraform instance
+suffix, including quoted `for_each` keys and numeric `count` indexes. Refactoring
+Summary import and move labels include the full resource address and append an
+available generic identity as context.
+
+### Review context and secondary details
+
+Computed values whose reference is only `each.key`, `each.value`, `count.index`, or
+`self` (including module-qualified forms) show the plain `(known after apply)` marker.
+Useful references, including specific `each.value.<attribute>` paths, remain visible.
+
+An imported resource whose prior attributes contain no meaningful state shows a note
+that the values are its full desired state. Empty values and import housekeeping
+attributes do not make prior state meaningful. The note is omitted when substantive
+prior state exists.
+
+For `msgraph_resource` and `msgraph_update_resource`, unchanged `api_version`, `url`,
+and `ignore_missing_property` values remain accessible in a collapsed **Provider
+settings** area. Creates and imports with empty prior state show desired settings
+there. If meaningful prior state shows one of these settings changing, the setting
+stays in the normal diff and contributes to the changed-attribute count. The setting
+remains collapsed even with `--show-unchanged-values`.
+
+### Unchanged outputs
+
+`--hide-unchanged-outputs` is an opt-in filter for no-op outputs at both root and module
+scope. Changed, created, and deleted outputs retain their normal values, markers, and
+sensitivity handling. Empty output sections and output-only module headings are
+omitted after filtering. Without the option, output selection is unchanged.
+
+```bash
+tfplan2md --summary-name-attributes body.title,body.properties.title \
+  --hide-unchanged-outputs plan.json
+```
+
+## Compact Collection Diffs (Feature 148)
+
+Primitive collections are reviewed as one logical attribute instead of one row per index. A collection is primitive when all of its known elements that are not masked as sensitive are strings, numbers, booleans or `null`. Lists, tuples and sets all qualify. Collections that contain objects or nested collections keep their indexed rows, with numeric indices sorted by value. The feature changes generic attribute tables and collection drift. Provider-specific tables keep their existing layouts. See the [Compact, Semantically Accurate Collection Diffs specification](features/148-compact-collection-diffs/specification.md) for the acceptance criteria.
+
+### Compact rows
+
+A primitive collection is one row for create, update, replace and delete. It counts as one changed attribute however many elements it has, so the resource summary and the attribute table agree.
+
+On an update, each side lists its elements in order, separated by `<br>`. An occurrence that exists only before is prefixed with ➖, and an occurrence that exists only after is prefixed with ➕. Kept occurrences have no prefix.
+
+```markdown
+| Attribute | Before | After |
+| ----------- | -------- | ------- |
+| address_space | `🌐 10.0.0.0/16` | `🌐 10.0.0.0/16`<br>➕ `🌐 10.1.0.0/16` |
+```
+
+Duplicates keep their multiplicity. Removing one of two equal values marks exactly one occurrence with ➖, for example `a`<br>➖ `a`<br>`b` before and `a`<br>`b` after. A create shows the elements without markers, for example `alpha`<br>`beta`<br>`gamma`.
+
+Values keep their Terraform type. An empty or whitespace-only string is always quoted (`""`, `" "`) so it stays visible. When the known elements on either side mix JSON kinds, for example strings with numbers, a string that looks like a number, boolean or `null` is quoted too, so `"1"` and `1` are visibly different. A collection whose elements are all strings shows them unquoted, so an all-string port list reads the same as before.
+
+### Order and set semantics
+
+- Every primitive collection is treated as ordered, because plan JSON writes lists, tuples and sets the same way. A reorder of the same occurrences shows `🔀 order changed` at the end of the after cell instead of removed and added values:
+
+```markdown
+| Attribute | Before | After |
+| ----------- | -------- | ------- |
+| dns_servers | `🌐 10.0.0.4`<br>`🌐 10.0.0.5` | `🌐 10.0.0.5`<br>`🌐 10.0.0.4`<br>🔀 order changed |
+```
+
+- Terraform writes set elements in sorted order, so a set does not report an order change. Adding or removing set members shows only the membership change.
+- Equality uses the raw Terraform value. Feature 147 (`guid-display-name-resolution`) adds display names as annotations beside raw values once it is merged. Names never change whether two elements are equal and never merge two distinct members.
+
+### Null, empty, unknown and sensitive values
+
+- An absent collection shows `-`, a JSON `null` shows `null`, and an empty collection shows `[]`. Terraform writes every unset nested block as `[]`, so absent, `null` and `[]` count as equal for change detection. A collection that has no elements on either side is therefore hidden, and so is an unchanged collection, unless `--show-unchanged-values` is used. The resource summary counts only the rows that are shown.
+- A transition from one of these states to a collection with elements stays visible, for example `[]` against ➕ `a`, or ➖ `x` against `[]`.
+- An unknown element shows `(known after apply)` in its position and is not reported as an added or removed value. A wholly unknown collection shows `(known after apply)` in its After cell.
+- A collection that Terraform marks sensitive as a whole is masked as one row, with `(sensitive)` on both sides and no element count, position or marker.
+- Otherwise only the entries that Terraform marks sensitive are masked, each at its own position on the side where it is marked. Entries that are not marked are shown normally, with their added, removed and order information. A masked entry shows `(sensitive)` in place of its value.
+- A masked entry is compared only with masked entries. It is never shown as equal to a visible entry, so changing a sensitive value to or from a visible value shows a removal and an addition. A masked entry on one side is equal to a masked entry on the other side, and shows no marker, only when both hold the same value. Each masked occurrence is its own placeholder, so two masked entries on one side are never reported as duplicates. Masked values never produce a display name or other annotation. The report reveals nothing else about a masked value, so changing a secret shows only through these markers.
+- A masked entry can carry a removed, added or unchanged marker, and it takes part in an order change like any other entry. `--show-sensitive` reveals the values and renders the collection as if nothing were sensitive.
+- The element-less rule applies to masked collections too. A sensitive collection that is absent, `null` or `[]` on both sides, such as an unset sensitive block list on a create or delete, produces no row and no collection drift entry. A transition from a masked `[]` to masked elements stays visible as `(sensitive)`.
+
+### Large collections
+
+When element text is long, the collection moves to the large-value section. Its body lists one element per line in a `text` block, with the same ➖ and ➕ markers and a `🔀 order changed` line when the order changed.
+
+- **Update:** each side is its own `text` block, labelled `Before:` and `After:`. A side with no elements uses the table placeholder: `-` when absent, `null`, or `[]` when empty. A side that is unknown as a whole shows `(known after apply)`, and a masked entry shows `(sensitive)` with its marker.
+- **Create and delete:** the collection is one `text` block, labelled only by the attribute name, with no markers.
+- **Summary:** the `Large values:` summary counts each added, removed or unknown element as one change, and a changed order as one more. A side that is unknown as a whole counts as one change, so such a collection never reads `0 changes`. For example, a list that gains one element, or a reordered list, reads `items (2 lines, 1 change)`.
+
+### Natural index order
+
+Numeric indices in visible attribute paths sort by their numeric value, so `rules[2]` comes before `rules[10]`. Nested indices sort segment by segment. Other path segments keep their ordinary text order.
+
+### Collection drift
+
+When a resource has drift in primitive collections, the drift section gets one entry for that resource. The entry lists every changed collection path, and each path shows its own added (➕) and removed (➖) occurrences and any order change:
+
+```markdown
+<details><summary>🌀 azuread_group <code>azuread_group.admins</code> — 2 changed collections: <code>members</code>, <code>owners</code></summary>
+
+- <code>members</code>
+  - ➕ <code>00000002-aaaa-4bbb-8ccc-000000000002</code>
+- <code>owners</code>
+  - 🔀 order changed: <code>00000007-aaaa-4bbb-8ccc-000000000007</code>, <code>00000008-aaaa-4bbb-8ccc-000000000008</code> → <code>00000008-aaaa-4bbb-8ccc-000000000008</code>, <code>00000007-aaaa-4bbb-8ccc-000000000007</code>
+
+</details>
+```
+
+- Entries are never combined across resources, even when the same path changes the same way, because each resource's element changes depend on its own membership and order.
+- A collection with unknown values is described as `unresolved: some values are known after apply`. A masked entry is listed at its position with the same ➖ or ➕ marker as in the attribute row, shown as `(sensitive)`. A collection that Terraform marks sensitive as a whole shows only `(sensitive)`.
+- The heading counts changed collection paths, not members or indices.
+- The `--drift all`, `--drift relevant` and `--drift none` options select collection entries in the same way as scalar entries.
+- Scalar drift still groups across resources as described in the Drift Detected Section above.
+
+## Name-Matched Object Lists (Feature 158)
+
+Lists of nested objects are matched by their `name` attribute instead of by index, so inserting or removing an element no longer shows every later element as changed. See the [Name-Matched Object Lists specification](features/158-name-matched-object-lists/specification.md) for the acceptance criteria.
+
+### Which lists are matched
+
+A list is matched by name when every element on both sides is an object with a `name` that is known, not null, not empty, not sensitive on either side and unique within its side. Any other list keeps its indexed rows, for example a list with duplicate names or an unknown name. Each list is evaluated on its own, at any depth. Names are compared case-sensitively, so a renamed element (including a case-only rename) is one removal and one addition.
+
+### Element groups in generic tables
+
+Each shown element is a group inside the normal attribute table. A header row names the list and the element, with a change marker, and the element's rows follow, indented with `&emsp;&emsp;` per nesting level and named relative to the element. The `name` attribute is not repeated.
+
+```markdown
+| Attribute | Before | After |
+| ----------- | -------- | ------- |
+| 🔄 **http_listener** `app-argocd-http` |  |  |
+| &emsp;&emsp;firewall_policy_id | - | WAF policy `🆔 wafpol-argocd` in … |
+| ➕ **http_listener** `app-private-http` |  |  |
+| &emsp;&emsp;host_name | - | `argocd.internal.example.com` |
+| &emsp;&emsp;protocol | - | `Http` |
+```
+
+- **Added (➕) and removed (❌) elements** show every attribute that a created or deleted resource would show.
+- **Changed elements (🔄)** show only their changed attributes. A parent whose only changes are in a nested list shows 🔄 and only the nested groups.
+- **Unchanged elements** are hidden. With `--show-unchanged-values` they are shown with ⏺️ and all attributes, and changed elements also show their unchanged attributes.
+- **Create and delete** group elements in the two-column table without change markers.
+- **Order-only changes**: when a matched list keeps the same elements with identical content in a different order, the list shows one row with the element names and the `🔀 order changed` line. Order is not reported when any element was also added, removed or changed, because sets may re-sort after a content change.
+- **Value rules are unchanged inside elements**: value formatting and icons, compact primitive collections, sensitive masking, known-after-apply placeholders, the case-only Azure ID filter, natural index order and the large-value section. A nested list that does not qualify keeps indexed rows inside its parent's group.
+
+### Paths, summaries and drift
+
+Outside the table, a matched element is identified in Terraform's key form, for example `http_listener["app-private-http"].host_name` in the large-value section and in drift entries. Quotes, backslashes and template sequences in names are escaped, and Markdown characters inside the key are neutralised.
+
+The resource summary counts and names elements instead of indexed attributes, for example `2 🔧 🔄 http_listener <code>app-argocd-http</code>, ➕ http_listener <code>app-private-http</code>`. An added, removed or changed element counts once; a parent with only nested changes and the nested elements of an added or removed element are not counted separately. Attributes outside matched lists count as before. Drift matches elements by name, so adding or removing an element produces entries only for that element. The `--drift` options and the grouping of scalar drift work as before.
+
+Resource-specific templates and parent-child child tables keep their own layouts; their summaries and drift paths follow name matching.
+
+### Firewall policy rule collection groups
+
+`azurerm_firewall_policy_rule_collection_group` uses a resource-specific template automatically. Group attributes (`name`, `priority`, `firewall_policy_id`) use the normal attribute table. Each shown rule collection then gets its own section:
+
+```markdown
+#### 🔄 Network rule collection `C-to-D` — priority `160`, `✅ Allow`
+
+| Change | Rule | Protocols | Source | Destination | Ports | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| ➕ | `🆔 app-to-dns` | `📨 UDP` | `🆔 ipg-app` | `🌐 10.0.0.4` | `🔌 53` | - |
+| 🔄 | `🆔 app-to-sql` | `🔗 TCP` | `🆔 ipg-app` | - `🆔 ipg-old-a`<br>+ `(known after apply: azurerm_ip_group.new_a)` | `🔌 1433` | - |
+
+#### 🔄 Network rule collection `E-to-F` — priority `170` → `175`, `✅ Allow`
+
+No rule changes.
+```
+
+- Collections are matched by name within their type and rules by name within their collection. Collections are ordered NAT, network, application (Azure Firewall processing order), then by ascending priority, then by name; rules are ordered by name.
+- Columns: network rules show Protocols, Source, Destination, Ports and Description; application rules show Protocols (`type:port`), Source, Destination, TLS inspection and Description; NAT rules show Protocols, Source, Destination (address and ports), Translated and Description.
+- Source merges addresses and IP groups. Destination merges every destination attribute of the rule type. Value kinds are marked: 🌐 address, 🆔 IP group (by resource name), plain FQDN, 📄 URL, 🏷️ FQDN tag, 📚 web category.
+- A changed rule shows every column; changed cells list each before item with `-` and each after item with `+`. A changed attribute without its own column (for example `http_headers`) is appended to the Description cell.
+- A value known only after apply shows the referenced resource where the configuration names it, for example `(known after apply: azurerm_ip_group.new_a)`, otherwise `(known after apply)`.
+- Unchanged rules and collections are hidden unless `--show-unchanged-values` is set. Create and delete show all collections and rules without a Change column.
+- If a collection or rule list cannot be matched by name (for example duplicate or unknown names), the resource falls back to the generic table.
+
+### Unchanged items in resource-specific tables
+
+On update and replace, the rule tables of `azurerm_firewall_network_rule_collection` and `azurerm_firewall_application_rule_collection`, NSG security rules, `azuredevops_variable_group` and `azuredevops_build_definition` variables, and inline children in parent-child tables hide unchanged items by default and show them with ⏺️ only with `--show-unchanged-values`. A table left without rows is omitted together with its heading. Create and delete output is unchanged. Azure AD group member counts in the summary still include hidden unchanged members.
 
 ## Future Considerations
 

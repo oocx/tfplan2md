@@ -1,0 +1,464 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.15.5",
+  "resource_changes": [
+    {
+      "address": "terraform_data.example",
+      "module_address": null,
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "example",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "id": "abc-123",
+          "input": "keep me",
+          "output": "keep me"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "azurerm_resource_group.created",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_resource_group",
+      "name": "created",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "name": "rg-new",
+          "location": "westeurope",
+          "tags": {
+            "env": "uat"
+          }
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_resource_group.destroyed",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_resource_group",
+      "name": "destroyed",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["delete"],
+        "before": {
+          "name": "rg-destroy",
+          "location": "westeurope",
+          "tags": {
+            "env": "legacy"
+          }
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "terraform_data.replaced_with_forget",
+      "module_address": null,
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "replaced_with_forget",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": ["create", "forget"],
+        "before": {
+          "id": "old-456",
+          "input": "prior value",
+          "output": "prior value"
+        },
+        "after": {
+          "id": null,
+          "input": "new value",
+          "output": null
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_account.keep",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "name": "stkeepme01",
+          "resource_group_name": "rg-keep",
+          "location": "westeurope",
+          "account_tier": "Standard",
+          "account_replication_type": "LRS",
+          "tags": {
+            "env": "prod",
+            "owner": "platform"
+          }
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "azurerm_virtual_network.keep",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_virtual_network",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "name": "vnet-keep",
+          "resource_group_name": "rg-keep",
+          "location": "westeurope",
+          "address_space": ["10.0.0.0/16"],
+          "subnet": [
+            {
+              "name": "snet-app",
+              "address_prefixes": ["10.0.1.0/24"],
+              "security_group": null
+            },
+            {
+              "name": "snet-data",
+              "address_prefixes": ["10.0.2.0/24"],
+              "security_group": null
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "azurerm_role_assignment.keep",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-keep",
+          "role_definition_id": "/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+          "principal_id": "11111111-1111-1111-1111-111111111111",
+          "principal_type": "ServicePrincipal",
+          "description": "Retained outside Terraform"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "azurerm_network_security_group.keep",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "name": "nsg-keep",
+          "resource_group_name": "rg-keep",
+          "location": "westeurope",
+          "security_rule": [
+            {
+              "name": "allow-https",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "destination_port_range": "443",
+              "source_address_prefix": "10.0.0.0/16",
+              "destination_address_prefix": "*",
+              "description": "Allow HTTPS traffic"
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "azurerm_firewall_network_rule_collection.keep",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_firewall_network_rule_collection",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "name": "fw-net-keep",
+          "azure_firewall_name": "fw-keep",
+          "resource_group_name": "rg-keep",
+          "priority": 200,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "allow-dns",
+              "protocols": ["UDP"],
+              "source_addresses": ["10.0.0.0/24"],
+              "destination_addresses": ["1.1.1.1"],
+              "destination_ports": ["53"],
+              "description": "DNS resolution"
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "module.firewall_app.azurerm_firewall_application_rule_collection.keep",
+      "module_address": "module.firewall_app",
+      "mode": "managed",
+      "type": "azurerm_firewall_application_rule_collection",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "name": "fw-app-keep",
+          "azure_firewall_name": "fw-keep",
+          "resource_group_name": "rg-keep",
+          "priority": 300,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "allow-web",
+              "source_addresses": ["10.0.0.0/24"],
+              "target_fqdns": ["example.com"],
+              "protocols": [
+                {
+                  "port": 443,
+                  "type": "Https"
+                }
+              ],
+              "description": "Outbound HTTPS"
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "azapi_resource.keep",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "name": "api-keep",
+          "type": "Microsoft.Storage/storageAccounts@2023-01-01",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-keep",
+          "location": "westeurope",
+          "tags": {
+            "env": "prod"
+          },
+          "body": {
+            "properties": {
+              "accessTier": "Hot",
+              "supportsHttpsTrafficOnly": true
+            }
+          },
+          "output": {
+            "primaryEndpoints": {
+              "blob": "https://apikeep.blob.core.windows.net/"
+            }
+          }
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "module.azapi_updates.azapi_update_resource.keep",
+      "module_address": "module.azapi_updates",
+      "mode": "managed",
+      "type": "azapi_update_resource",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "type": "Microsoft.Storage/storageAccounts@2023-01-01",
+          "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-keep/providers/Microsoft.Storage/storageAccounts/stkeepme01",
+          "body": {
+            "properties": {
+              "minimumTlsVersion": "TLS1_2"
+            }
+          }
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "azuredevops_variable_group.keep",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "name": "vg-keep",
+          "description": "Shared variables retained outside Terraform",
+          "allow_access": true,
+          "variable": [
+            {
+              "name": "ENV",
+              "value": "prod",
+              "enabled": true
+            }
+          ],
+          "secret_variable": [
+            {
+              "name": "API_TOKEN",
+              "value": "super-secret-value",
+              "enabled": true
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {
+          "secret_variable": [
+            {
+              "value": true
+            }
+          ]
+        },
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "module.azdo_pipelines.azuredevops_build_definition.keep",
+      "module_address": "module.azdo_pipelines",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "keep",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": ["forget"],
+        "before": {
+          "name": "ci-keep",
+          "path": "\\Pipelines",
+          "agent_pool_name": "Azure Pipelines",
+          "queue_status": "enabled",
+          "variable": [
+            {
+              "name": "BUILD_CFG",
+              "value": "Release",
+              "is_secret": false,
+              "allow_override": false
+            }
+          ],
+          "ci_trigger": [
+            {
+              "use_yaml": false,
+              "override": ["main"]
+            }
+          ],
+          "pull_request_trigger": [
+            {
+              "use_yaml": false,
+              "override": ["main"],
+              "forks": {
+                "enabled": false,
+                "share_secrets": "false"
+              }
+            }
+          ],
+          "schedules": [
+            {
+              "branch_filter": ["+refs/heads/main"],
+              "days_to_build": ["Mon", "Wed", "Fri"],
+              "schedule_only_with_changes": true,
+              "start_hours": 3,
+              "start_minutes": 0,
+              "time_zone": "(UTC) Coordinated Universal Time"
+            }
+          ],
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "repo-keep-1",
+              "branch_name": "refs/heads/main",
+              "yml_path": "azure-pipelines.yml",
+              "report_build_status": true
+            }
+          ],
+          "jobs": [
+            {
+              "name": "Build",
+              "condition": "succeeded()",
+              "timeout_in_minutes": 60
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "action_reason": "delete_because_no_resource_config"
+    }
+  ]
+}

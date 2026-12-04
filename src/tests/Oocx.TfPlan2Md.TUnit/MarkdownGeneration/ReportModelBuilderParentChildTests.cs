@@ -194,9 +194,9 @@ public class ReportModelBuilderParentChildTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithSeparateChildren()
     {
-        var parentAfter = JsonDocument.Parse("{\"id\":\"parent-1\"}").RootElement;
-        var childAfterOne = JsonDocument.Parse("{\"parent_id\":\"parent-1\",\"member\":\"alice\"}").RootElement;
-        var childAfterTwo = JsonDocument.Parse("{\"parent_id\":\"parent-1\",\"member\":\"bob\"}").RootElement;
+        var parentAfter = JsonElement.Parse("{\"id\":\"parent-1\"}");
+        var childAfterOne = JsonElement.Parse("{\"parent_id\":\"parent-1\",\"member\":\"alice\"}");
+        var childAfterTwo = JsonElement.Parse("{\"parent_id\":\"parent-1\",\"member\":\"bob\"}");
 
         return new TerraformPlan(
             "1.0",
@@ -236,8 +236,8 @@ public class ReportModelBuilderParentChildTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithInlineMembers()
     {
-        var before = JsonDocument.Parse("{\"id\":\"parent-1\",\"members\":[\"alice\"]}").RootElement;
-        var after = JsonDocument.Parse("{\"id\":\"parent-1\",\"members\":[\"alice\",\"bob\"]}").RootElement;
+        var before = JsonElement.Parse("{\"id\":\"parent-1\",\"members\":[\"alice\"]}");
+        var after = JsonElement.Parse("{\"id\":\"parent-1\",\"members\":[\"alice\",\"bob\"]}");
 
         return new TerraformPlan(
             "1.0",
@@ -261,9 +261,9 @@ public class ReportModelBuilderParentChildTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithMixedChildren()
     {
-        var parentBefore = JsonDocument.Parse("{\"id\":\"parent-1\",\"members\":[\"alice\"]}").RootElement;
-        var parentAfter = JsonDocument.Parse("{\"id\":\"parent-1\",\"members\":[\"alice\"]}").RootElement;
-        var childAfter = JsonDocument.Parse("{\"parent_id\":\"parent-1\",\"member\":\"bob\"}").RootElement;
+        var parentBefore = JsonElement.Parse("{\"id\":\"parent-1\",\"members\":[\"alice\"]}");
+        var parentAfter = JsonElement.Parse("{\"id\":\"parent-1\",\"members\":[\"alice\"]}");
+        var childAfter = JsonElement.Parse("{\"parent_id\":\"parent-1\",\"member\":\"bob\"}");
 
         return new TerraformPlan(
             "1.0",
@@ -294,9 +294,9 @@ public class ReportModelBuilderParentChildTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithKnownAfterApplyParent()
     {
-        var parentAfter = JsonDocument.Parse("{\"display_name\":\"Team\"}").RootElement;
-        var childAfterOne = JsonDocument.Parse("{\"parent_id\":null,\"member\":\"alice\"}").RootElement;
-        var childAfterTwo = JsonDocument.Parse("{\"parent_id\":null,\"member\":\"bob\"}").RootElement;
+        var parentAfter = JsonElement.Parse("{\"display_name\":\"Team\"}");
+        var childAfterOne = JsonElement.Parse("{\"parent_id\":null,\"member\":\"alice\"}");
+        var childAfterTwo = JsonElement.Parse("{\"parent_id\":null,\"member\":\"bob\"}");
         var configuration = BuildConfigurationElement("""
                         {
                             "root_module": {
@@ -385,10 +385,10 @@ public class ReportModelBuilderParentChildTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithMultipleParents()
     {
-        var parentAfter = JsonDocument.Parse("{\"display_name\":\"Team A\"}").RootElement;
-        var parentAfterB = JsonDocument.Parse("{\"display_name\":\"Team B\"}").RootElement;
-        var childAfterA = JsonDocument.Parse("{\"parent_id\":null,\"member\":\"alice\"}").RootElement;
-        var childAfterB = JsonDocument.Parse("{\"parent_id\":null,\"member\":\"bob\"}").RootElement;
+        var parentAfter = JsonElement.Parse("{\"display_name\":\"Team A\"}");
+        var parentAfterB = JsonElement.Parse("{\"display_name\":\"Team B\"}");
+        var childAfterA = JsonElement.Parse("{\"parent_id\":null,\"member\":\"alice\"}");
+        var childAfterB = JsonElement.Parse("{\"parent_id\":null,\"member\":\"bob\"}");
         var configuration = BuildConfigurationElement("""
                         {
                             "root_module": {
@@ -494,8 +494,8 @@ public class ReportModelBuilderParentChildTests
     /// <returns>The constructed Terraform plan.</returns>
     private static TerraformPlan BuildPlanWithForEachInstance()
     {
-        var parentAfter = JsonDocument.Parse("{\"display_name\":\"Team\"}").RootElement;
-        var childAfter = JsonDocument.Parse("{\"parent_id\":null,\"member\":\"user-100\"}").RootElement;
+        var parentAfter = JsonElement.Parse("{\"display_name\":\"Team\"}");
+        var childAfter = JsonElement.Parse("{\"parent_id\":null,\"member\":\"user-100\"}");
         var configuration = BuildConfigurationElement("""
                         {
                             "root_module": {
@@ -562,7 +562,7 @@ public class ReportModelBuilderParentChildTests
     /// <returns>The parsed configuration element.</returns>
     private static JsonElement BuildConfigurationElement(string json)
     {
-        return JsonDocument.Parse(json).RootElement;
+        return JsonElement.Parse(json);
     }
 
     /// <summary>

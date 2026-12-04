@@ -64,7 +64,7 @@ internal sealed class MarkdownWriter
             throw new ArgumentOutOfRangeException(nameof(level), "Heading level must be between 1 and 6.");
         }
 
-        _builder.Append(new string('#', level));
+        _builder.Append('#', level);
         _builder.Append(' ');
         _builder.Append(text);
         _builder.Append('\n');

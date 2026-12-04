@@ -27,11 +27,18 @@ jobs:
 
       - name: Setup .NET
         uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
           global-json-file: src/global.json
 
+      - name: Verify .NET SDK selection
+        run: |
+          dotnet --version
+          dotnet --version | grep -Eq '^11\.'
+
       - name: Restore dependencies
-        run: dotnet restore src/tfplan2md.slnx
+        run: dotnet restore src/tfplan2md.slnx --locked-mode
 
       - name: Restore .NET tools
         run: dotnet tool restore

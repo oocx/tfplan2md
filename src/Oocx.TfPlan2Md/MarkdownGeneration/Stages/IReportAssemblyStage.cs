@@ -41,4 +41,36 @@ internal sealed record ReportAssemblyInput(
     bool IgnoreAzureIdCaseChanges,
     bool ShowSensitive,
     RenderTargets.RenderTarget RenderTarget,
-    RenderTargets.DetailsDisplayMode DetailsDisplayMode);
+    RenderTargets.DetailsDisplayMode DetailsDisplayMode)
+{
+    /// <summary>
+    /// Gets the plan status information from Terraform 1.14+ plans.
+    /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
+    /// </summary>
+    public PlanStatusModel? PlanStatus { get; init; }
+
+    /// <summary>
+    /// Gets grouped resource drift detected outside Terraform.
+    /// Related feature: docs/features/145-drift-rendering/specification.md.
+    /// </summary>
+    public IReadOnlyList<DriftGroupModel>? Drift { get; init; }
+
+    /// <summary>
+    /// Gets per-resource drift in primitive collections. Never grouped across resources.
+    /// Related feature: docs/features/148-compact-collection-diffs/specification.md.
+    /// </summary>
+    public IReadOnlyList<CollectionDriftModel>? CollectionDrift { get; init; }
+
+    /// <summary>
+    /// Gets the relevant attributes that influenced downstream resource computation.
+    /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
+    /// </summary>
+    public IReadOnlyList<RelevantAttributeModel>? RelevantAttributes { get; init; }
+
+    /// <summary>
+    /// Gets the action invocations that do not attach to any rendered resource
+    /// (invoke-mode actions and lifecycle orphans). Null when no such actions exist.
+    /// Related feature: docs/features/122-terraform-1-15-support/adr-003-inline-action-rendering.md.
+    /// </summary>
+    public OtherActionsModel? OtherActions { get; init; }
+}

@@ -39,4 +39,11 @@ public sealed record ChildResourceGroup
     /// Used to conditionally show the Terraform Resource column.
     /// </summary>
     public bool HasExternalResources { get; init; }
+
+    /// <summary>
+    /// Gets the unchanged inline rows hidden from <see cref="Rows"/> because unchanged values are not shown (U1).
+    /// Provider callbacks that describe the whole membership (for example member counts) include them.
+    /// Related feature: docs/features/158-name-matched-object-lists/specification.md.
+    /// </summary>
+    internal IReadOnlyList<ChildResourceRow> HiddenUnchangedRows { get; init; } = [];
 }

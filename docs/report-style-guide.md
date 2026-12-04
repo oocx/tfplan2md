@@ -49,7 +49,7 @@ Resource changes are displayed in collapsible `<details>` sections with rich sum
 
 #### Components
 
-- **Action Icon**: Visual indicator (➕, 🔄, ♻️, ❌) followed by a non-breaking space before the resource type
+- **Action Icon**: Visual indicator (➕, 🔄, ♻️, ❌, ⏏️) followed by a non-breaking space before the resource type
 - **Resource Type**: Plain text (e.g., `azurerm_virtual_network`)
 - **Resource Name**: Bold + code-formatted (e.g., `<b><code>hub</code></b>`)
   - For resources in modules, only the **local name** is shown (e.g., `rg_reader` not `module.security.azurerm_role_assignment.rg_reader`)
@@ -81,18 +81,23 @@ Azure DevOps does not reliably render markdown backticks inside HTML `<summary>`
 <summary>❌ azurerm_resource_group <b><code>legacy</code></b> — <code>rg-old</code> <code>🌍 westus</code></summary>
 ```
 
+**Forget (removed from state without destroying):**
+```html
+<summary>⏏️ azurerm_storage_account <b><code>keep</code></b> — *Removed from state* | <code>🆔 stkeepme01</code> in <code>📁 rg-keep</code> <code>🌍 westeurope</code></summary>
+```
+
 **Role Assignment (with icons):**
 ```html
 <summary>➕ azurerm_role_assignment <b><code>rg_reader</code></b> — <code>👤 Jane Doe (User)</code> → <code>🛡️ Reader</code> on <code>rg-demo</code></summary>
 ```
 
-**Important**: In all these examples, the space between each action icon (➕, 🔄, ❌) and the following text, as well as the space between the 🔧 icon and attribute names, are non-breaking spaces (U+00A0), not regular spaces. This prevents icons from wrapping to a different line than their labels.
+**Important**: In all these examples, the space between each action icon (➕, 🔄, ♻️, ❌, ⏏️) and the following text, as well as the space between the 🔧 icon and attribute names, are non-breaking spaces (U+00A0), not regular spaces. This prevents icons from wrapping to a different line than their labels.
 
 Note: The resource name shows only `rg_reader` (local name), not the full module path.
 
 ### 3. Tags Display
 
-Tags are displayed as inline badges below the main attribute table for create and delete operations.
+Tags are displayed as inline badges below the main attribute table for create, delete, and forget operations (reading from prior state for delete and forget).
 
 - **Header**: Bold with 🏷️ icon (icon is **outside** code formatting)
 - **Format**: `**🏷️ Tags:** `key: value` `key: value` `key: value``
@@ -192,7 +197,7 @@ Note: The space between 📦 and "Module:" is a non-breaking space (U+00A0).
 
 ### Standard Columns
 
-- **Create/Delete**: `Attribute` | `Value`
+- **Create/Delete/Forget**: `Attribute` | `Value` (shows prior state for Delete and Forget)
 - **Update/Replace**: `Attribute` | `Before` | `After`
 
 ### Alignment
@@ -225,6 +230,54 @@ For multi-line strings or long values (>100 chars):
     - **Inline Diff**: HTML `<pre>` block with styled `<span>` elements for character-level highlighting.
     - **Simple Diff**: Code block with `diff` language identifier.
 
+### Collection Diffs
+
+A primitive collection (see [Compact Collection Diffs](features.md#compact-collection-diffs-feature-148)) is one attribute row. Its Before and After cells list one occurrence per `<br>`-separated line, each code-formatted:
+
+| Marker | Meaning | Where it appears |
+|--------|---------|------------------|
+| ➖ | Occurrence exists only before | Before cell, before the value |
+| ➕ | Occurrence exists only after | After cell, before the value |
+| 🔀 order changed | Kept occurrences changed order | Last line of the After cell, or the drift line |
+
+- **Each glyph is followed by a non-breaking space (U+00A0)**, like every icon that labels text.
+- **Markers sit outside the code span**, so element text cannot imitate a marker.
+- **Kept occurrences carry no marker.** The `order changed` line is the only signal for a reorder, so a reorder is never shown as removed and added values.
+- **Placeholders** use the same plain or code forms as elsewhere: `-` (absent), `null`, `[]` (empty), `(known after apply)` for unknown elements, and `(sensitive)` for a collection marked sensitive as a whole and for each masked entry.
+- **Masked entries keep their markers.** A masked entry shows `(sensitive)` in its position with ➖ or ➕ like any entry. It is never compared with a visible entry, so a visible value that becomes masked shows as ➖ and ➕ rather than as unchanged. It carries no marker only when it equals a masked entry on the other side. Masked entries are never labelled as duplicates of each other.
+- **Quoting** is the same as in the feature description: an empty or whitespace-only string is always quoted, and a string that looks like a number, boolean or `null` is quoted only when the collection mixes JSON kinds.
+- **Large collections** move to the large-value section as `text` blocks with one element per line and the same markers. On an update, the Before and After sides are separate blocks labelled `Before:` and `After:`, and an element-less side shows `-`, `null` or `[]`. A create or delete shows one unlabelled block without markers. The summary counts each changed element once, a wholly unknown side as one change, and a changed order as one more.
+
+**Example:**
+
+```markdown
+| Attribute | Before | After |
+| ----------- | -------- | ------- |
+| address_space | `🌐 10.0.0.0/16` | `🌐 10.0.0.0/16`<br>➕ `🌐 10.1.0.0/16` |
+| dns_servers | `🌐 10.0.0.4`<br>`🌐 10.0.0.5` | `🌐 10.0.0.5`<br>`🌐 10.0.0.4`<br>🔀 order changed |
+```
+
+### Name-Matched Element Groups
+
+Elements of lists matched by `name` (see [Name-Matched Object Lists](features.md#name-matched-object-lists-feature-158)) are groups inside the normal attribute table:
+
+- **Group header row**: indent, marker, the bold list name and the code-formatted element name (for example ``🔄 **http_listener** `app-http` ``), with empty value cells. The marker (➕ added, 🔄 changed, ❌ removed, ⏺️ unchanged with `--show-unchanged-values`) is followed by a non-breaking space. Create and delete tables omit the marker.
+- **Attribute rows** follow their header, indented one level further, with names relative to the element (`protocol`, not `http_listener["x"].protocol`). The `name` row is not repeated.
+- **Indentation** is `&emsp;&emsp;` per nesting level; the Bitbucket target converts it to the em-space character.
+- **Order**: rows and groups of one level are interleaved by attribute path; groups of one list are ordered by element name.
+- **Paths outside the table** (large-value headings, summaries, drift) use Terraform key form, for example `##### **http_listener["app-http"].host_name:**`. Markdown characters inside a key are escaped.
+- **Summary entries** name elements as `{marker} {list} <code>{name}</code>`.
+
+**Example:**
+
+```markdown
+| Attribute | Before | After |
+| ----------- | -------- | ------- |
+| 🔄 **network_rule_collection** `C-to-D` |  |  |
+| &emsp;&emsp;➕ **rule** `app-to-dns` |  |  |
+| &emsp;&emsp;&emsp;&emsp;protocols | - | `📨 UDP` |
+```
+
 ## Icons & Symbols
 
 ### Action Icons
@@ -237,7 +290,26 @@ Use the following standard set of icons to indicate resource change actions:
 | Update | 🔄 | Resource is being modified in-place | Appears before resource address in summaries |
 | Delete | ❌ | Resource is being destroyed | Appears before resource address in summaries |
 | Replace| ♻️ | Resource is being destroyed and recreated | Appears before resource address in summaries |
+| Forget | ⏏️ | Resource is being removed from Terraform state without destroying it | Appears before resource address in summaries and in the `⏏️ Forget` summary row |
 | No-Op  | ⏺️ | Resource is unchanged | Used in resource-specific rule change tables |
+
+#### Forget Action Conventions
+
+Resources with Terraform's `forget` action (`removed` blocks with `lifecycle { destroy = false }`) are rendered distinctly from `delete` actions:
+
+- **Summary Line Marker**: Standard resource summaries append `*Removed from state*` after `—` (followed by ` | <context>` when context attributes exist, e.g., `<summary>⏏️ terraform_data <b><code>example</code></b> — *Removed from state*</summary>`). Enriched role assignment summaries use `— forget <role> on <scope> from <principal>` with the `⏏️` icon.
+- **Callout Note**: Immediately before the attribute table or prior-state sub-section, renderers emit the shared blockquote callout (with a non-breaking space U+00A0 after `⏏️`):
+
+  ```markdown
+  > ⏏️ This resource will no longer be managed by Terraform, but will not be destroyed.
+  ```
+
+- **Prior-State Tables & Tags**: Default tables show two columns (`Attribute` | `Value`) from `before` state without `-` target columns, and tags render as inline badges from `before` state.
+- **Sub-Section Headings**: Provider renderers that suffix prior-state headings with `(being deleted)` for `delete` actions use `(removed from state)` for `forget` actions instead:
+  - AzApi (`azapi_resource`, `azapi_update_resource`): `#### Body (removed from state)`
+  - AzureRM Firewall rule collections: `#### Rules (removed from state)`
+  - Azure DevOps variable groups & build definitions: `#### Variables (removed from state)`, `#### CI Triggers (removed from state)`, `#### Pull Request Triggers (removed from state)`, `#### Schedules (removed from state)`, `#### Repository (removed from state)`, and `#### Jobs (removed from state)`
+- **Parent-Child Merging**: Forgotten inline child rows (e.g., virtual network subnets, NSG security rules) use `⏏️` in the `Change` column and in parent summary child counts (e.g., `⏏️ 2 subnets`).
 
 ### Semantic Value Icons
 
@@ -304,6 +376,7 @@ This rule applies to all icon+label combinations throughout the generated markdo
 | 🔒 | Security Findings | `🔒 **Security & Quality:**` | See Code Analysis Integration | Security findings header in resource details |
 | 📥 | Import Operation | `📥 Import` | See Refactoring Operations | Resource import operation indicator |
 | 🔀 | Move Operation | `🔀 Move` | See Refactoring Operations | Resource move operation indicator |
+| 🔀 | Order Changed | `🔀 order changed` | See Collection Diffs | Reorder of a primitive collection; not a move. Used only inside collection rows and collection drift lines |
 
 ### Icon Placement Rules
 
@@ -382,6 +455,15 @@ Custom templates (e.g., Firewall, NSG, Role Assignments) must adhere to these gu
 | 🔄 | `allow-dns` | `📨 UDP` | {inline_diff} | `🌐 168.63.129.16` | `🔌 53` | `DNS to Azure` |
 ```
 
+**Rule collection sections** (`azurerm_firewall_policy_rule_collection_group`):
+
+- Each collection is an H4 heading with the marker, the type (NAT, Network or Application), the code-formatted collection name, priority and action, for example ``#### 🔄 Network rule collection `C-to-D` — priority `160`, `✅ Allow` ``. A changed priority or action shows both values, for example ``priority `170` → `175` ``. Create and delete headings have no marker.
+- A collection that changed only at collection level shows the paragraph `No rule changes.` instead of a table.
+- Merged cells list one code-formatted item per `<br>` line with a kind marker: `🌐` address, `🆔` IP group (resource name), plain FQDN, `📄` URL, `🏷️` FQDN tag, `📚` web category.
+- Changed cells prefix every before item with `-` and every after item with `+` (coloured lines on Azure DevOps). Changed attributes without a column are appended to the Description cell as `- attribute: value` / `+ attribute: value` lines.
+
+**Unchanged items**: on update and replace, resource-specific item tables (firewall rules, NSG rules, Azure DevOps variables, parent-child child tables) list ⏺️ rows only with `--show-unchanged-values`; an emptied table is omitted with its heading.
+
 **Example (Role Assignment summary with icons and local name):**
 ```html
 <summary>➕ azurerm_role_assignment <b><code>rg_reader</code></b> — <code>👤 Jane Doe (User)</code> → <code>🛡️ Reader</code> on <code>rg-demo</code></summary>
@@ -442,6 +524,20 @@ Detailed findings are displayed in a collapsible section within the resource det
 
 Resources that are part of refactoring operations (import or move) display special indicators in their summaries and are listed in a separate Refactoring Summary section.
 
+For generic resources, the summary preserves the full Terraform instance suffix, such
+as `policy["block_legacy_auth"]` or `server[0]`, and may append a resolved display
+identity. Import and move entries in Refactoring Summary use the full resource address
+as their label and may append that identity as secondary context. Generic identity
+selection follows the ordered paths documented under [Generic Resource Review
+Clarity](features.md#generic-resource-review-clarity-feature-146). Existing
+resource-specific summary mappings keep their established identifying content.
+
+An imported resource with no meaningful prior state has a note immediately before its
+desired-state attributes explaining that those values are the full desired state.
+Unchanged Microsoft Graph provider settings appear in a collapsed **Provider
+settings** area within the resource card; changed settings remain in the ordinary
+attribute diff.
+
 ### Import Operations
 
 Resources being imported from existing infrastructure show the 📥 Import indicator:
@@ -478,13 +574,13 @@ A separate section summarizes all refactoring operations at the end of the repor
 
 | Operation | Resource | Details | Status |
 | --------- | -------- | ------- | ------ |
-| 📥 Import | azurerm_resource_group `rg-imported-existing` | ID: `📁 rg-imported-existing` in subscription `🔑 12345678-...` | ✅ Ready |
-| 🔀 Move | azurerm_virtual_network `vnet-legacy` | From: `module.legacy.azurerm_virtual_network.main` | ⚠️ Already moved |
+| 📥 Import | `module.identity.review_object.policy["admins"]` — <code>Require MFA</code> | ID: `existing-policy-id` | ✅ Ready |
+| 🔀 Move | `module.identity.review_object.policy["admins"]` — <code>Require MFA</code> | From: `module.identity.review_object.policy["legacy"]` | ⚠️ Already moved |
 ```
 
 **Columns:**
 - **Operation**: Icon (📥 or 🔀) and operation type
-- **Resource**: Resource type and local name (code-formatted)
+- **Resource**: Full Terraform address (code-formatted), optionally followed by a generic display identity
 - **Details**: For imports, the resource ID; for moves, the source address
 - **Status**: ✅ Ready or ⚠️ Already applied
 
@@ -609,7 +705,7 @@ The "Terraform Resource" column appears conditionally:
 
 ## Debug Section
 
-**Feature introduced:** v1.18.0 (Feature 086: Output Display Enhancements)
+**Feature introduced:** v1.18.0 (Feature 087: Output Display Enhancements)
 
 When the `--debug` flag is enabled, diagnostic information is appended to the report in a collapsible `<details>` block to reduce visual clutter while keeping debug information accessible.
 
@@ -655,9 +751,9 @@ The space between the 🐛 emoji and "Debug Information" text is a non-breaking 
 
 ## No-Changes Summary
 
-**Feature introduced:** v1.18.0 (Feature 086: Output Display Enhancements)
+**Feature introduced:** v1.18.0 (Feature 087: Output Display Enhancements)
 
-When a Terraform plan contains zero resource changes (no add, change, replace, or destroy actions), the Summary section displays a simple "No changes" message instead of an empty summary table.
+When a Terraform plan contains zero resource changes (no add, change, replace, destroy, or forget actions), the Summary section displays a simple "No changes" message instead of an empty summary table.
 
 ### Format
 

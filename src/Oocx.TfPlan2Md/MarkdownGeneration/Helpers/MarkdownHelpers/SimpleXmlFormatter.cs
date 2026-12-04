@@ -55,7 +55,7 @@ internal static class SimpleXmlFormatter
         var index = 0;
         while (index < input.Length)
         {
-            var lt = input.IndexOf('<', index);
+            var lt = input.IndexOf('<', index, StringComparison.Ordinal);
             if (lt < 0)
             {
                 tokens.AddText(input.AsSpan(index));
@@ -67,7 +67,7 @@ internal static class SimpleXmlFormatter
                 tokens.AddText(input.AsSpan(index, lt - index));
             }
 
-            var gt = input.IndexOf('>', lt + 1);
+            var gt = input.IndexOf('>', lt + 1, StringComparison.Ordinal);
             if (gt < 0)
             {
                 return false;
@@ -298,7 +298,7 @@ internal static class SimpleXmlFormatter
 
             while (i < tag.Length)
             {
-                var equalsIndex = tag.IndexOf('=', i);
+                var equalsIndex = tag.IndexOf('=', i, StringComparison.Ordinal);
                 if (equalsIndex < 0 || equalsIndex + 1 >= tag.Length)
                 {
                     sb.Append(tag, i, tag.Length - i);
@@ -322,7 +322,7 @@ internal static class SimpleXmlFormatter
                 }
 
                 var startQuoteIndex = i;
-                var endQuoteIndex = tag.IndexOf('\'', startQuoteIndex + 1);
+                var endQuoteIndex = tag.IndexOf('\'', startQuoteIndex + 1, StringComparison.Ordinal);
                 if (endQuoteIndex < 0)
                 {
                     // Malformed; give up and return original.

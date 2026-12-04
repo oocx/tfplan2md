@@ -39,9 +39,9 @@ Pass `--show-unchanged-values` to also show the section for updates whose condit
 
 ## 📸 Screenshots
 
-Condition section with delegation warnings, summary table, raw condition and referenced IDs (`azurerm_role_assignment`):
+Condition section with delegation warnings and the start of the summary table (`azurerm_role_assignment`):
 
-<!-- release-screenshot: target-resource-id="azurerm_role_assignment.escalation"; focus="Shows the condition section with High and Medium delegation warnings, the summary table with resolved role names, the collapsed raw condition and the Referenced IDs table" -->
+<!-- release-screenshot: target-resource-id="azurerm_role_assignment.escalation"; focus="Shows the condition heading, High and Medium delegation warnings and the start of the summary table with resolved role names" -->
 ![ABAC condition section with warnings](https://raw.githubusercontent.com/oocx/tfplan2md/v1.51.0/docs/features/159-abac-condition-display/abac-escalation.png)
 
 ## 🔗 Commits

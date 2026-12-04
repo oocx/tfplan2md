@@ -19,7 +19,7 @@ internal static class ConditionSectionRenderer
     /// <param name="context">The render context, for the large-value diff format.</param>
     internal static void Render(MarkdownWriter writer, ConditionSectionModel model, IRenderContext context)
     {
-        var label = model.VersionText is null ? "**Condition:**" : $"**Condition ({model.VersionText}):**";
+        var label = model.VersionText is null ? "**Condition:**" : $"**Condition ({ConditionCellFormatter.EscapeText(model.VersionText)}):**";
         writer.Raw($"{label} {model.Verdict}\n\n");
 
         if (model.Warnings.Count > 0)

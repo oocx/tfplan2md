@@ -485,12 +485,12 @@ Bitbucket is covered by snapshot and lint tests, not by UAT.
 
 Each task leaves the build green and its tests passing. Test names refer to the matrices above.
 
-- [ ] **Task 1: Tokenizer, parser and AST** (P1, deps: none)
+- [x] **Task 1: Tokenizer, parser and AST** (P1, deps: none)
   `ConditionSyntax.cs`, `ConditionTokenizer.cs`, `ConditionParser.cs` (§2.1).
   Tests: `ConditionParserTests` (`Parse_*`, including ambiguity flag, failure cases, the eight
   Microsoft examples parse). Covers D2 groundwork, error behaviour.
 
-- [ ] **Task 2: Delegation recogniser and model** (P1, deps: 1)
+- [x] **Task 2: Delegation recogniser and model** (P1, deps: 1)
   `DelegationCondition.cs` (ConstraintSet semantic equality), `DelegationConditionRecognizer.cs`
   (§2.2). Tests: all `Recognize_*`. Covers D1, D2, D3, D5.
 

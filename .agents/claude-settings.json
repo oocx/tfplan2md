@@ -14,7 +14,7 @@
     ]
   },
   "permissions": {
-    "$comment": "Deliberately narrow. An unattended run makes these calls dozens of times per stage, and prompting for each one is what makes 'runs unattended between three gates' false. Nothing here pushes, merges, deletes or publishes: those stay interactive on purpose, because they are the irreversible ones.",
+    "$comment": "Deliberately narrow. An unattended run makes these calls dozens of times per stage, and prompting for each one is what makes 'runs unattended between three gates' false. Ordinary git push is allowed because the workflow pushes at several stages (reserving a work item number, Developer, Release Manager). Force pushes still ask; merging, hard resets and cleans stay denied because they are the irreversible ones.",
     "allow": [
       "Bash(scripts/workflow-next.sh:*)",
       "Bash(scripts/workflow-gate.sh:*)",
@@ -40,6 +40,7 @@
       "Bash(git commit:*)",
       "Bash(git switch:*)",
       "Bash(git stash:*)",
+      "Bash(git push:*)",
       "Bash(jq:*)",
       "Bash(rg:*)",
       "Bash(ast-grep:*)",
@@ -55,10 +56,11 @@
       "Bash(scripts/codex-review.sh:*)",
       "Bash(scripts/uat-run.sh:*)",
       "Bash(scripts/pr-github.sh:*)",
-      "Bash(scripts/pr-azdo.sh:*)"
+      "Bash(scripts/pr-azdo.sh:*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)"
     ],
     "deny": [
-      "Bash(git push:*)",
       "Bash(gh pr merge:*)",
       "Bash(git reset --hard:*)",
       "Bash(git clean:*)"

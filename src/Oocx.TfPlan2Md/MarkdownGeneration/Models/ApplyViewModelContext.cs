@@ -21,6 +21,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Models;
 /// <param name="PrincipalMapper">Mapper used for Azure principal resolution.</param>
 /// <param name="IconProviderRegistry">Optional registry of icon providers for summary rendering.</param>
 /// <param name="ShowSensitive">Whether sensitive values may appear unmasked in provider view models.</param>
+/// <param name="ValueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
 internal sealed record ApplyViewModelContext(
     ResourceChangeModel Model,
     ResourceChange ResourceChange,
@@ -28,4 +29,5 @@ internal sealed record ApplyViewModelContext(
     IReadOnlyList<AttributeChangeModel> AttributeChanges,
     IPrincipalMapper PrincipalMapper,
     IconProviderRegistry? IconProviderRegistry,
-    bool ShowSensitive = false);
+    bool ShowSensitive = false,
+    ValueFormatterRegistry? ValueFormatterRegistry = null);

@@ -4,6 +4,7 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -165,5 +166,94 @@ public class AzureRMApimNamedValueFactoryTests
         var valueChange = model.AttributeChanges.Single(item => item.Name == ValueAttributeName);
         valueChange.IsSensitive.Should().BeTrue();
         valueChange.After.Should().Be(SensitivePlaceholder);
+    }
+
+    /// <summary>
+    /// Verifies that a non-secret named value exceeding 100 characters stays inline when a formatter resolves it,
+    /// while a multiline named value still marks <see cref="AttributeChangeModel.IsLarge"/> true.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/667.
+    /// </summary>
+    [Test]
+    public void ApplyViewModel_LongSingleLineFormattedValueWhenSecretFalse_KeepsIsLargeFalse()
+    {
+        const string longSingleLineScope = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-apim/providers/Microsoft.KeyVault/vaults/kv-demo-01";
+        var inlineModel = BuildAndApplyNamedValue(longSingleLineScope, out var valueFormatterRegistry);
+        inlineModel.AttributeChanges.Single(item => item.Name == ValueAttributeName).IsLarge.Should().BeFalse();
+
+        var multilineModel = BuildAndApplyNamedValue("line1\nline2", out _, valueFormatterRegistry);
+        multilineModel.AttributeChanges.Single(item => item.Name == ValueAttributeName).IsLarge.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// Builds and applies <see cref="AzureRMApimNamedValueFactory"/> for an unmasked named value test case.
+    /// </summary>
+    /// <param name="value">The named value content.</param>
+    /// <param name="formatterRegistry">The created or reused formatter registry.</param>
+    /// <param name="existingRegistry">Optional existing formatter registry to reuse.</param>
+    /// <returns>The updated resource change model.</returns>
+    private static ResourceChangeModel BuildAndApplyNamedValue(
+        string value,
+        out ValueFormatterRegistry formatterRegistry,
+        ValueFormatterRegistry? existingRegistry = null)
+    {
+        formatterRegistry = existingRegistry ?? new ValueFormatterRegistry();
+        if (existingRegistry is null)
+        {
+            formatterRegistry.Register(
+                new MatchPattern(null, "azurerm_api_management_named_value", "^value$", null),
+                new FixedValueFormatter("`🔑\u00A0kv-demo-01`"));
+        }
+
+        var afterDocument = JsonDocument.Parse(JsonSerializer.Serialize(new { secret = false, value }));
+        var change = new Change([CreateAction], null, afterDocument.RootElement, null, null, null);
+        var resourceChange = new ResourceChange(
+            "azurerm_api_management_named_value.endpoint",
+            null,
+            "managed",
+            "azurerm_api_management_named_value",
+            "endpoint",
+            "azurerm",
+            change);
+        var model = new ResourceChangeModel
+        {
+            Address = resourceChange.Address,
+            Type = resourceChange.Type,
+            Name = resourceChange.Name,
+            ProviderName = resourceChange.ProviderName,
+            Action = CreateAction,
+            ActionSymbol = ActionIcons.Add,
+            AttributeChanges = new List<AttributeChangeModel>
+            {
+                new()
+                {
+                    Name = ValueAttributeName,
+                    Before = SensitivePlaceholder,
+                    After = SensitivePlaceholder,
+                    IsSensitive = true,
+                    IsLarge = false
+                }
+            }
+        };
+
+        new AzureRMApimNamedValueFactory().ApplyViewModel(new ApplyViewModelContext(
+            model,
+            resourceChange,
+            CreateAction,
+            model.AttributeChanges,
+            new NullPrincipalMapper(),
+            null,
+            ValueFormatterRegistry: formatterRegistry));
+
+        return model;
+    }
+
+    /// <summary>
+    /// Fixed formatter returning a constant formatted output for unit testing.
+    /// </summary>
+    /// <param name="formatted">The fixed output string.</param>
+    private sealed class FixedValueFormatter(string formatted) : IValueFormatter
+    {
+        /// <inheritdoc />
+        public string? TryFormat(ServiceResolutionContext context) => formatted;
     }
 }

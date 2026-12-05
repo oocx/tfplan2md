@@ -114,8 +114,13 @@ internal sealed class AzureDevOpsDescriptorRowExtractor : IChildRowExtractor
                 formattedElements.Add(formatted);
             }
 
-            // Return as backtick-enclosed comma-separated list
-            return $"`{string.Join(", ", formattedElements.Select(e => e.Trim('`')))}`";
+            if (formattedElements.Count == 0)
+            {
+                return "-";
+            }
+
+            // Preserve individual backticked code spans per element rather than merging into a single span.
+            return string.Join(", ", formattedElements);
         }
         catch
         {
@@ -188,9 +193,6 @@ internal sealed class AzureDevOpsDescriptorRowExtractor : IChildRowExtractor
     /// <param name="iconProviderRegistry">The icon provider registry for semantic icons.</param>
     /// <param name="largeValueFormat">The preferred format for rendering large value diffs.</param>
     /// <returns>A mapping from column property names to formatted display values with inline diffs.</returns>
-    /// <remarks>
-    /// Descriptors are typically added or removed, not modified. This method falls back to showing after state.
-    /// </remarks>
     public IReadOnlyDictionary<string, string> ExtractDiffRow(
         object? beforeState,
         object? afterState,
@@ -199,8 +201,58 @@ internal sealed class AzureDevOpsDescriptorRowExtractor : IChildRowExtractor
         IconProviderRegistry? iconProviderRegistry,
         LargeValueFormat largeValueFormat)
     {
-        // Descriptors don't typically change values, they're added or removed
-        // Fall back to showing the after state
-        return ExtractRow(afterState, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var beforePlain = FormatPlainDescriptorValue(beforeState, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var afterPlain = FormatPlainDescriptorValue(afterState, providerName, valueFormatterRegistry, iconProviderRegistry);
+
+        if (string.Equals(beforePlain, afterPlain, StringComparison.Ordinal))
+        {
+            return ExtractRow(afterState, providerName, valueFormatterRegistry, iconProviderRegistry);
+        }
+
+        var diff = MarkdownHelpers.FormatDiff(beforePlain, afterPlain, largeValueFormat.ToString());
+        return new Dictionary<string, string> { [_columnKey] = diff };
+    }
+
+    /// <summary>
+    /// Formats a descriptor or descriptor array into plain text (with resolved display names/icons and no backticks)
+    /// for <see cref="MarkdownHelpers.FormatDiff"/> comparison.
+    /// </summary>
+    private string FormatPlainDescriptorValue(
+        object? state,
+        string providerName,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
+    {
+        var rawValue = ResolveDescriptor(state);
+        if (string.IsNullOrWhiteSpace(rawValue))
+        {
+            return "-";
+        }
+
+        if (rawValue.StartsWith('[') && rawValue.EndsWith(']'))
+        {
+            try
+            {
+                var array = JsonElement.Parse(rawValue);
+                var items = new List<string>();
+                foreach (var element in array.EnumerateArray())
+                {
+                    var itemValue = element.ValueKind == JsonValueKind.String
+                        ? element.GetString() ?? string.Empty
+                        : element.ToString();
+                    items.Add(MarkdownHelpers.ResolvePlainLargeValue(
+                        itemValue, _attributeName, providerName, null, valueFormatterRegistry, iconProviderRegistry) ?? itemValue);
+                }
+
+                return items.Count == 0 ? "-" : string.Join(", ", items);
+            }
+            catch
+            {
+                return rawValue;
+            }
+        }
+
+        return MarkdownHelpers.ResolvePlainLargeValue(
+            rawValue, _attributeName, providerName, null, valueFormatterRegistry, iconProviderRegistry) ?? rawValue;
     }
 }

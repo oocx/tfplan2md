@@ -60,8 +60,24 @@ public class AzureDevOpsSnapshotTests
 
         markdown.Should().Contain("👥\u00A0Readers", "the long group descriptor is resolved before large-value rendering");
         markdown.Should().Contain("👤\u00A0Build Service", "the flattened member descriptor is resolved before large-value rendering");
+        markdown.Should().Contain("👤\u00A0Deploy Service Principal", "the mapped >100-character svc.* descriptor stays inline");
+        markdown.Should().Contain("👥\u00A0Security Auditors", "nested vssgp.* descriptors in members resolve inline");
+        markdown.Should().Contain("Large values: members", "unmapped >100-character descriptors still fall back cleanly to Large values");
         markdown.Should().NotContain("Large values: group", "mapped descriptors belong in the attribute table");
         markdown.Should().NotContain("Large values: members[0]", "mapped member descriptors belong in the attribute table");
+    }
+
+    /// <summary>
+    /// Verifies the Azure DevOps long principal mapping snapshot matches the approved baseline.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/667.
+    /// </summary>
+    [Test]
+    public void Snapshot_AzureDevOps_LongPrincipalMapping_MatchesBaseline()
+    {
+        AssertAzureDevOpsSnapshot(
+            "azuredevops-long-principal-mapping-plan.json",
+            "azuredevops-long-principal-mapping.md",
+            mappingFile: "TestData/azdo-long-principal-mapping.json");
     }
 
     /// <summary>

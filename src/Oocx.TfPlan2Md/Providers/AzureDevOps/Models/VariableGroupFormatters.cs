@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 using static Oocx.TfPlan2Md.Providers.AzureDevOps.Models.AzureDevOpsFormatterHelpers;
 
@@ -20,20 +21,24 @@ internal static class VariableGroupFormatters
     /// Formats variable values for create/delete tables.
     /// </summary>
     /// <param name="variables">Raw variable values.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
     /// <returns>Formatted variable rows.</returns>
     public static List<VariableRowViewModel> FormatVariableRows(
-        IReadOnlyList<VariableValues> variables)
+        IReadOnlyList<VariableValues> variables,
+        string? providerName = null,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         return variables
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
             .Select(variable => new VariableRowViewModel
             {
                 Name = $"`{EscapeMarkdown(variable.Name)}`",
-                Value = FormatVariableValue(variable),
+                Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
                 Enabled = FormatEnabled(variable.Enabled),
                 ContentType = FormatOptionalString(variable.ContentType),
                 Expires = FormatOptionalString(variable.Expires),
-                IsLargeValue = IsLargeValue(variable)
+                IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
             })
             .ToList();
     }
@@ -42,19 +47,24 @@ internal static class VariableGroupFormatters
     /// Creates a formatted row for an added variable.
     /// </summary>
     /// <param name="variable">Variable values from the after state.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
     /// <returns>Formatted change row.</returns>
-    public static VariableChangeRowViewModel CreateAddedRow(VariableValues variable)
+    public static VariableChangeRowViewModel CreateAddedRow(
+        VariableValues variable,
+        string? providerName = null,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         return new VariableChangeRowViewModel
         {
             Change = AddedChange,
             ChangeIcon = ActionIcons.Add,
             Name = $"`{EscapeMarkdown(variable.Name)}`",
-            Value = FormatVariableValue(variable),
+            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
             Enabled = FormatEnabled(variable.Enabled),
             ContentType = FormatOptionalString(variable.ContentType),
             Expires = FormatOptionalString(variable.Expires),
-            IsLargeValue = IsLargeValue(variable)
+            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
         };
     }
 
@@ -62,19 +72,24 @@ internal static class VariableGroupFormatters
     /// Creates a formatted row for a removed variable.
     /// </summary>
     /// <param name="variable">Variable values from the before state.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
     /// <returns>Formatted change row.</returns>
-    public static VariableChangeRowViewModel CreateRemovedRow(VariableValues variable)
+    public static VariableChangeRowViewModel CreateRemovedRow(
+        VariableValues variable,
+        string? providerName = null,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         return new VariableChangeRowViewModel
         {
             Change = RemovedChange,
             ChangeIcon = ActionIcons.Delete,
             Name = $"`{EscapeMarkdown(variable.Name)}`",
-            Value = FormatVariableValue(variable),
+            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
             Enabled = FormatEnabled(variable.Enabled),
             ContentType = FormatOptionalString(variable.ContentType),
             Expires = FormatOptionalString(variable.Expires),
-            IsLargeValue = IsLargeValue(variable)
+            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
         };
     }
 
@@ -82,19 +97,24 @@ internal static class VariableGroupFormatters
     /// Creates a formatted row for an unchanged variable.
     /// </summary>
     /// <param name="variable">Variable values.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
     /// <returns>Formatted change row.</returns>
-    public static VariableChangeRowViewModel CreateUnchangedRow(VariableValues variable)
+    public static VariableChangeRowViewModel CreateUnchangedRow(
+        VariableValues variable,
+        string? providerName = null,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         return new VariableChangeRowViewModel
         {
             Change = UnchangedChange,
             ChangeIcon = ActionIcons.Unchanged,
             Name = $"`{EscapeMarkdown(variable.Name)}`",
-            Value = FormatVariableValue(variable),
+            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
             Enabled = FormatEnabled(variable.Enabled),
             ContentType = FormatOptionalString(variable.ContentType),
             Expires = FormatOptionalString(variable.Expires),
-            IsLargeValue = IsLargeValue(variable)
+            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
         };
     }
 
@@ -104,11 +124,15 @@ internal static class VariableGroupFormatters
     /// <param name="before">Variable values before the change.</param>
     /// <param name="after">Variable values after the change.</param>
     /// <param name="largeValueFormat">Preferred diff format.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
     /// <returns>Formatted diff row.</returns>
     public static VariableChangeRowViewModel CreateDiffRow(
         VariableValues before,
         VariableValues after,
-        LargeValueFormat largeValueFormat)
+        LargeValueFormat largeValueFormat,
+        string? providerName = null,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var format = largeValueFormat.ToString();
 
@@ -118,7 +142,11 @@ internal static class VariableGroupFormatters
         // Related issue: docs/issues/098-sensitive-info-exposure/analysis.md.
         var valueDisplay = (before.IsSecret || after.IsSecret)
             ? "`(sensitive / hidden)`"
-            : FormatDiff(before.Value, after.Value, format);
+            : FormatVariableValueDiff(before, after, format, providerName, valueFormatterRegistry);
+
+        var isLarge = !(before.IsSecret || after.IsSecret)
+            && (IsLargeValue(before, providerName, valueFormatterRegistry)
+                || IsLargeValue(after, providerName, valueFormatterRegistry));
 
         return new VariableChangeRowViewModel
         {
@@ -129,7 +157,7 @@ internal static class VariableGroupFormatters
             Enabled = FormatEnabledDiff(before.Enabled, after.Enabled, format),
             ContentType = FormatOptionalDiff(before.ContentType, after.ContentType, format),
             Expires = FormatOptionalDiff(before.Expires, after.Expires, format),
-            IsLargeValue = IsLargeValue(after)
+            IsLargeValue = isLarge
         };
     }
 
@@ -137,8 +165,13 @@ internal static class VariableGroupFormatters
     /// Formats a variable value, showing "(sensitive / hidden)" for secrets.
     /// </summary>
     /// <param name="variable">The variable.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Formatted value.</returns>
-    private static string FormatVariableValue(VariableValues variable)
+    private static string FormatVariableValue(
+        VariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
         if (variable.IsSecret)
         {
@@ -150,7 +183,52 @@ internal static class VariableGroupFormatters
             return "-";
         }
 
+        if (valueFormatterRegistry is not null)
+        {
+            var resolved = valueFormatterRegistry.TryFormat(
+                new ServiceResolutionContext(providerName, "azuredevops_variable_group", "value", variable.Value));
+            if (!string.IsNullOrWhiteSpace(resolved))
+            {
+                return resolved;
+            }
+        }
+
         return $"`{EscapeMarkdown(variable.Value)}`";
+    }
+
+    /// <summary>
+    /// Formats a variable value diff while resolving formatter-matched values when available.
+    /// </summary>
+    /// <param name="before">Variable values before the change.</param>
+    /// <param name="after">Variable values after the change.</param>
+    /// <param name="format">Diff format string.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <returns>Formatted diff or single value.</returns>
+    private static string FormatVariableValueDiff(
+        VariableValues before,
+        VariableValues after,
+        string format,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry)
+    {
+        if (string.Equals(before.Value, after.Value, StringComparison.Ordinal)
+            && !string.IsNullOrEmpty(after.Value)
+            && valueFormatterRegistry is not null)
+        {
+            var resolved = valueFormatterRegistry.TryFormat(
+                new ServiceResolutionContext(providerName, "azuredevops_variable_group", "value", after.Value));
+            if (!string.IsNullOrWhiteSpace(resolved))
+            {
+                return resolved;
+            }
+        }
+
+        var beforePlain = ResolvePlainLargeValue(
+            before.Value, "value", providerName, "azuredevops_variable_group", valueFormatterRegistry, null);
+        var afterPlain = ResolvePlainLargeValue(
+            after.Value, "value", providerName, "azuredevops_variable_group", valueFormatterRegistry, null);
+        return FormatDiff(beforePlain, afterPlain, format);
     }
 
     /// <summary>
@@ -212,17 +290,28 @@ internal static class VariableGroupFormatters
 
     /// <summary>
     /// Determines if a variable value should be treated as large.
-    /// Secret variables are never large (value is masked).
+    /// Secret variables are never large (value is masked). Single-line values exceeding 100 characters
+    /// remain inline when a registered value formatter resolves them.
     /// </summary>
     /// <param name="variable">The variable.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>True if large; otherwise false.</returns>
-    private static bool IsLargeValue(VariableValues variable)
+    private static bool IsLargeValue(
+        VariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
         if (variable.IsSecret)
         {
             return false;
         }
 
-        return MarkdownHelpers.IsLargeValue(variable.Value, null);
+        return MarkdownHelpers.IsLargeValue(
+            variable.Value,
+            providerName,
+            "azuredevops_variable_group",
+            "value",
+            valueFormatterRegistry);
     }
 }

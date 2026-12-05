@@ -36,6 +36,44 @@ internal static partial class MarkdownHelpers
     }
 
     /// <summary>
+    /// Determines whether a value should be rendered as a large value after consulting registered value formatters.
+    /// Multi-line values always remain large, while single-line values longer than 100 characters stay inline
+    /// when a registered formatter produces a concise formatted representation.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md.
+    /// </summary>
+    /// <param name="input">The raw value.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">The Terraform resource type.</param>
+    /// <param name="attributeName">The attribute path for formatter matching.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <returns><c>true</c> when the value should be rendered in a large-value block; otherwise <c>false</c>.</returns>
+    internal static bool IsLargeValue(
+        string? input,
+        string? providerName,
+        string? resourceType,
+        string? attributeName,
+        ValueFormatterRegistry? valueFormatterRegistry)
+    {
+        if (!IsLargeValue(input, providerName))
+        {
+            return false;
+        }
+
+        if (input!.Contains('\n', StringComparison.Ordinal) || input.Contains('\r', StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (valueFormatterRegistry is null || string.IsNullOrWhiteSpace(input))
+        {
+            return true;
+        }
+
+        var context = new ServiceResolutionContext(providerName, resourceType, attributeName, input);
+        return string.IsNullOrWhiteSpace(valueFormatterRegistry.TryFormat(context));
+    }
+
+    /// <summary>
     /// Formats attribute values with provider-aware logic (Azure IDs are rendered readably; others as inline code).
     /// Related feature: docs/features/019-azure-resource-id-formatting/specification.md.
     /// </summary>

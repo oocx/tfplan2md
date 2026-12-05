@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
@@ -18,11 +19,14 @@ internal static class VariableGroupViewModelFactory
     /// <param name="change">The resource change containing before/after state.</param>
     /// <param name="providerName">The provider name for semantic formatting.</param>
     /// <param name="largeValueFormat">Preferred large value format for diff rendering.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
     /// <returns>Populated <see cref="VariableGroupViewModel"/>.</returns>
-    public static VariableGroupViewModel Build(ResourceChange change, string providerName, LargeValueFormat largeValueFormat)
+    public static VariableGroupViewModel Build(
+        ResourceChange change,
+        string providerName,
+        LargeValueFormat largeValueFormat,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
-        _ = providerName; // Not used for Azure DevOps variables
-
         var name = VariableGroupExtractors.ExtractName(change.Change.After) ?? VariableGroupExtractors.ExtractName(change.Change.Before);
         var description = VariableGroupExtractors.ExtractDescription(change.Change.After) ?? VariableGroupExtractors.ExtractDescription(change.Change.Before);
 
@@ -42,7 +46,7 @@ internal static class VariableGroupViewModelFactory
             {
                 Name = name,
                 Description = description,
-                AfterVariables = VariableGroupFormatters.FormatVariableRows(afterVariables),
+                AfterVariables = VariableGroupFormatters.FormatVariableRows(afterVariables, providerName, valueFormatterRegistry),
                 KeyVaultBlocks = keyVaultBlocks
             };
         }
@@ -52,16 +56,16 @@ internal static class VariableGroupViewModelFactory
             {
                 Name = name,
                 Description = description,
-                BeforeVariables = VariableGroupFormatters.FormatVariableRows(beforeVariables),
+                BeforeVariables = VariableGroupFormatters.FormatVariableRows(beforeVariables, providerName, valueFormatterRegistry),
                 KeyVaultBlocks = keyVaultBlocks
             };
         }
         else // update or replace
         {
-            var added = VariableGroupChangeBuilders.BuildAdded(afterVariables, beforeVariables);
-            var removed = VariableGroupChangeBuilders.BuildRemoved(beforeVariables, afterVariables);
-            var modified = VariableGroupChangeBuilders.BuildModified(beforeVariables, afterVariables, largeValueFormat);
-            var unchanged = VariableGroupChangeBuilders.BuildUnchanged(beforeVariables, afterVariables);
+            var added = VariableGroupChangeBuilders.BuildAdded(afterVariables, beforeVariables, providerName, valueFormatterRegistry);
+            var removed = VariableGroupChangeBuilders.BuildRemoved(beforeVariables, afterVariables, providerName, valueFormatterRegistry);
+            var modified = VariableGroupChangeBuilders.BuildModified(beforeVariables, afterVariables, largeValueFormat, providerName, valueFormatterRegistry);
+            var unchanged = VariableGroupChangeBuilders.BuildUnchanged(beforeVariables, afterVariables, providerName, valueFormatterRegistry);
 
             var changeRows = new List<VariableChangeRowViewModel>();
             changeRows.AddRange(added);
@@ -74,8 +78,8 @@ internal static class VariableGroupViewModelFactory
                 Name = name,
                 Description = description,
                 VariableChanges = changeRows,
-                AfterVariables = VariableGroupFormatters.FormatVariableRows(afterVariables),
-                BeforeVariables = VariableGroupFormatters.FormatVariableRows(beforeVariables),
+                AfterVariables = VariableGroupFormatters.FormatVariableRows(afterVariables, providerName, valueFormatterRegistry),
+                BeforeVariables = VariableGroupFormatters.FormatVariableRows(beforeVariables, providerName, valueFormatterRegistry),
                 KeyVaultBlocks = keyVaultBlocks
             };
         }

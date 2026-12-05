@@ -57,6 +57,12 @@
       "assumed": "The Developer updates those lines in the same change (documentation follows code; a stale skill would tell the next agent to edit an array that no longer exists) and regenerates .claude/ with scripts/sync-agent-config.sh. No other .agents/ edits.",
       "raised_by": "architect",
       "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Fixing the markdownlint stdin argument (--stdin was ignored, so the Docker lint tests linted 0 files) exposed MD047 on Bitbucket output: BitbucketMarkdownPostProcessor.Process ends with TrimEnd(), so a Bitbucket report written with --output has no final newline. Fix it here (changes rendered output and snapshots, fires UAT) or separately?",
+      "assumed": "Separately, as its own fix item, because this item must not change rendered output. Until then Lint_RoleAssignmentConditions_Bitbucket_PassesAllRules lints the Bitbucket report as the CLI prints it to stdout (Console.WriteLine adds the newline), with a comment naming the bug.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-05"
     }
   ],
   "arch_contested": false

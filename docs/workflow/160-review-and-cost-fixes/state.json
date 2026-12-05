@@ -2,7 +2,7 @@
   "type": "workflow",
   "slug": "160-review-and-cost-fixes",
   "stage": "release-manager",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

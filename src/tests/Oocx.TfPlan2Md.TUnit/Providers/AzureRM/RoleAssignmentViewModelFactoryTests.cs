@@ -460,6 +460,44 @@ public class RoleAssignmentViewModelFactoryTests
     }
 
     /// <summary>
+    /// Verifies that empty attributeChanges fallback on create includes all non-null state keys rather than
+    /// a hardcoded six-attribute subset.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/695.
+    /// </summary>
+    [Test]
+    public async Task Build_WithEmptyAttributeChangesOnCreate_IncludesAllNonNullStateAttributes()
+    {
+        var after = JsonElement.Parse("""
+            {
+                "scope": "/subscriptions/sub-id",
+                "role_definition_id": "role-id",
+                "role_definition_name": "Contributor",
+                "principal_id": "principal-1",
+                "principal_type": "ServicePrincipal",
+                "skip_service_principal_aad_check": true,
+                "delegated_managed_identity_resource_id": "/subscriptions/sub-id/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/mi-1",
+                "custom_metadata": "extra-value"
+            }
+            """);
+
+        var change = CreateChange(before: null, after: after, actions: ["create"]);
+
+        var viewModel = RoleAssignmentViewModelFactory.Build(
+            change,
+            action: "create",
+            attributeChanges: [],
+            principalMapper: new NullPrincipalMapper(),
+            scopeFormatter: null);
+
+        viewModel.SmallAttributes.Should().Contain(item => item.Name == "skip_service_principal_aad_check");
+        viewModel.SmallAttributes.Should().Contain(item => item.Name == "role_definition_name");
+        viewModel.SmallAttributes.Should().Contain(item => item.Name == "delegated_managed_identity_resource_id");
+        viewModel.SmallAttributes.Should().Contain(item => item.Name == "custom_metadata");
+
+        await Task.CompletedTask;
+    }
+
+    /// <summary>
     /// Creates a resource change model for tests.
     /// </summary>
     /// <param name="before">Before state JSON.</param>

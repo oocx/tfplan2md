@@ -233,6 +233,23 @@ public class MarkdownWriterTests
     }
 
     /// <summary>
+    /// Verifies a paragraph containing a pipe above a table keeps the required blank line before the table.
+    /// </summary>
+    [Test]
+    public void Build_ParagraphWithPipeBeforeTable_PreservesBlankLine()
+    {
+        var writer = new MarkdownWriter();
+
+        var output = writer
+            .Paragraph("**Collection:** `net` | **Action:** `Allow`")
+            .BlankLine()
+            .Raw("| Attribute | Value |\n| --- | --- |\n| k | v |\n")
+            .Build();
+
+        output.Should().Be("**Collection:** `net` | **Action:** `Allow`\n\n| Attribute | Value |\n| --- | --- |\n| k | v |\n");
+    }
+
+    /// <summary>
     /// Verifies indentation is removed from table rows.
     /// </summary>
     [Test]

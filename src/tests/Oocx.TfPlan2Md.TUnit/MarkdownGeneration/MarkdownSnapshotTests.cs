@@ -328,6 +328,14 @@ public class MarkdownSnapshotTests
     public void FirewallPolicyRuleCollectionGroup_Bitbucket_MatchesSnapshot()
         => AssertPlanSnapshot("firewall-policy-rule-collection-group-plan.json", "firewall-policy-rule-collection-group-bitbucket.md", new ReportModelBuilderOptions(RenderTarget: RenderTarget.Bitbucket));
 
+    /// <summary>
+    /// Verifies the NSG multi-address-prefixes snapshot covers full address lists and diffs without item counts.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/666.
+    /// </summary>
+    [Test]
+    public void Snapshot_NsgMultiAddressPrefixes_MatchesBaseline()
+        => AssertPlanSnapshot("nsg-multi-address-prefixes-plan.json", "nsg-multi-address-prefixes.md", new ReportModelBuilderOptions());
+
     private void AssertPlanSnapshot(string planFile, string snapshotName, ReportModelBuilderOptions options)
     {
         var plan = _parser.Parse(File.ReadAllText(Path.Combine("TestData", planFile)));

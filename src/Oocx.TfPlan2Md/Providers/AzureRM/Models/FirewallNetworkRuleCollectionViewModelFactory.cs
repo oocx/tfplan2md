@@ -16,6 +16,18 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 internal static class FirewallNetworkRuleCollectionViewModelFactory
 {
     /// <summary>
+    /// Network rule property names already rendered in dedicated columns or ignored as internal metadata.
+    /// </summary>
+    private static readonly HashSet<string> ColumnedRuleKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "protocols",
+        "source_addresses",
+        "destination_addresses",
+        "destination_ports",
+        "description"
+    };
+    /// <summary>
     /// Creates a view model for the provided firewall network rule collection change.
     /// </summary>
     /// <param name="change">The resource change containing before/after state.</param>
@@ -150,6 +162,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
             var destinationAddresses = GetStringList(ruleElement, "destination_addresses");
             var destinationPorts = GetStringList(ruleElement, "destination_ports");
             var description = GetString(ruleElement, "description");
+            var extraAttributes = AzureRmUncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
 
             rules.Add(new FirewallRuleValues(
                 name,
@@ -157,7 +170,8 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
                 sourceAddresses,
                 destinationAddresses,
                 destinationPorts,
-                description));
+                description,
+                extraAttributes));
         }
 
         return rules;
@@ -241,7 +255,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
                 SourceAddresses = FormatList("source_addresses", rule.SourceAddresses, providerName),
                 DestinationAddresses = FormatList("destination_addresses", rule.DestinationAddresses, providerName),
                 DestinationPorts = FormatList("destination_ports", rule.DestinationPorts, providerName),
-                Description = FormatDescriptionCell(rule.Description)
+                Description = FormatDescriptionCell(rule.Description, rule.ExtraAttributes)
             })
             .ToList();
     }
@@ -259,7 +273,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
             SourceAddresses = FormatList("source_addresses", rule.SourceAddresses, providerName),
             DestinationAddresses = FormatList("destination_addresses", rule.DestinationAddresses, providerName),
             DestinationPorts = FormatList("destination_ports", rule.DestinationPorts, providerName),
-            Description = FormatDescriptionCell(rule.Description)
+            Description = FormatDescriptionCell(rule.Description, rule.ExtraAttributes)
         };
     }
 
@@ -276,7 +290,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
             SourceAddresses = FormatList("source_addresses", rule.SourceAddresses, providerName),
             DestinationAddresses = FormatList("destination_addresses", rule.DestinationAddresses, providerName),
             DestinationPorts = FormatList("destination_ports", rule.DestinationPorts, providerName),
-            Description = FormatDescriptionCell(rule.Description)
+            Description = FormatDescriptionCell(rule.Description, rule.ExtraAttributes)
         };
     }
 
@@ -293,7 +307,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
             SourceAddresses = FormatList("source_addresses", rule.SourceAddresses, providerName),
             DestinationAddresses = FormatList("destination_addresses", rule.DestinationAddresses, providerName),
             DestinationPorts = FormatList("destination_ports", rule.DestinationPorts, providerName),
-            Description = FormatDescriptionCell(rule.Description)
+            Description = FormatDescriptionCell(rule.Description, rule.ExtraAttributes)
         };
     }
 
@@ -307,6 +321,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
         LargeValueFormat largeValueFormat)
     {
         var format = largeValueFormat.ToString();
+        var baseDescription = FormatDiff(before.Description, after.Description, format);
 
         return new FirewallRuleChangeRowViewModel
         {
@@ -316,7 +331,11 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
             SourceAddresses = FormatListDiff("source_addresses", before.SourceAddresses, after.SourceAddresses, providerName, format),
             DestinationAddresses = FormatListDiff("destination_addresses", before.DestinationAddresses, after.DestinationAddresses, providerName, format),
             DestinationPorts = FormatListDiff("destination_ports", before.DestinationPorts, after.DestinationPorts, providerName, format),
-            Description = FormatDiff(before.Description, after.Description, format)
+            Description = AzureRmUncolumnedAttributeHelper.AppendDiff(
+                baseDescription,
+                before.ExtraAttributes,
+                after.ExtraAttributes,
+                largeValueFormat)
         };
     }
 
@@ -362,13 +381,20 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
     }
 
     /// <summary>
-    /// Formats description values while preserving dash placeholders as plain text.
+    /// Formats description values while preserving dash placeholders as plain text and appending any extra
+    /// uncolumned rule properties.
     /// </summary>
     /// <param name="description">Rule description.</param>
+    /// <param name="extraAttributes">Extra uncolumned rule properties.</param>
     /// <returns>Formatted description value for markdown tables.</returns>
-    private static string FormatDescriptionCell(string description)
+    private static string FormatDescriptionCell(
+        string description,
+        IReadOnlyDictionary<string, string> extraAttributes)
     {
-        return description == "-" ? "-" : $"`{EscapeMarkdown(description)}`";
+        var baseCell = string.IsNullOrEmpty(description) || description == "-"
+            ? "-"
+            : $"`{EscapeMarkdown(description)}`";
+        return AzureRmUncolumnedAttributeHelper.AppendSingle(baseCell, extraAttributes, wrapPlainBaseWithBackticks: false);
     }
 
     /// <summary>
@@ -402,7 +428,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
     }
 
     /// <summary>
-    /// Retrieves a string property value.
+    /// Retrieves a scalar property value as a string, handling string, numeric, and boolean JSON kinds.
     /// </summary>
     private static string GetString(JsonElement element, string propertyName)
     {
@@ -411,7 +437,14 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
             return string.Empty;
         }
 
-        return property.ValueKind == JsonValueKind.String ? property.GetString() ?? string.Empty : string.Empty;
+        return property.ValueKind switch
+        {
+            JsonValueKind.String => property.GetString() ?? string.Empty,
+            JsonValueKind.Number => property.GetRawText(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            _ => string.Empty
+        };
     }
 
     /// <summary>
@@ -450,7 +483,8 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
                && ListsEqual(before.Protocols, after.Protocols)
                && ListsEqual(before.SourceAddresses, after.SourceAddresses)
                && ListsEqual(before.DestinationAddresses, after.DestinationAddresses)
-               && ListsEqual(before.DestinationPorts, after.DestinationPorts);
+               && ListsEqual(before.DestinationPorts, after.DestinationPorts)
+               && AzureRmUncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 
     /// <summary>
@@ -483,5 +517,6 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
         IReadOnlyList<string> SourceAddresses,
         IReadOnlyList<string> DestinationAddresses,
         IReadOnlyList<string> DestinationPorts,
-        string Description);
+        string Description,
+        IReadOnlyDictionary<string, string> ExtraAttributes);
 }

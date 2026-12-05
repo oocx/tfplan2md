@@ -1,5 +1,6 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -80,4 +81,12 @@ internal sealed record DefaultResourceRendererOptions
     /// A predicate returning <c>true</c> when custom layout rendered content; otherwise <c>false</c>.
     /// </value>
     public Func<ResourceChangeModel, IRenderContext, bool>? SuppressNoChangesMessage { get; init; }
+
+    /// <summary>
+    /// Gets an optional predicate controlling whether a child resource group is rendered by <see cref="DefaultResourceRenderer"/>.
+    /// </summary>
+    /// <value>
+    /// A predicate returning <c>true</c> to render the child group or <c>false</c> to skip it when a custom renderer renders it directly.
+    /// </value>
+    public Func<ResourceChangeModel, ChildResourceGroup, bool>? ShouldRenderChildGroup { get; init; }
 }

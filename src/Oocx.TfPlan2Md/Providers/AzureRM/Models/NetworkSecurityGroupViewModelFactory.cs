@@ -16,6 +16,26 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 internal static class NetworkSecurityGroupViewModelFactory
 {
     /// <summary>
+    /// Security rule properties already surfaced in dedicated table columns or ignored as internal metadata.
+    /// </summary>
+    private static readonly HashSet<string> ColumnedRuleKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "priority",
+        "direction",
+        "access",
+        "protocol",
+        "source_address_prefix",
+        "source_address_prefixes",
+        "source_port_range",
+        "source_port_ranges",
+        "destination_address_prefix",
+        "destination_address_prefixes",
+        "destination_port_range",
+        "destination_port_ranges",
+        "description"
+    };
+    /// <summary>
     /// Creates a view model for the provided network security group change.
     /// </summary>
     /// <param name="change">The resource change containing before/after state.</param>
@@ -109,6 +129,7 @@ internal static class NetworkSecurityGroupViewModelFactory
             var sourcePorts = ComposeValue(ruleElement, "source_port_ranges", "source_port_range");
             var destinationPorts = ComposeValue(ruleElement, "destination_port_ranges", "destination_port_range");
             var description = NormalizeDescription(GetString(ruleElement, "description"));
+            var extras = AzureRmUncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
 
             rules.Add(new SecurityRuleValues(
                 name,
@@ -121,7 +142,8 @@ internal static class NetworkSecurityGroupViewModelFactory
                 sourcePorts,
                 destinationAddresses,
                 destinationPorts,
-                description));
+                description,
+                extras));
         }
 
         return rules;
@@ -217,11 +239,11 @@ internal static class NetworkSecurityGroupViewModelFactory
                 Direction = FormatAttributeValueTable("direction", rule.Direction, providerName),
                 Access = FormatAttributeValueTable("access", rule.Access, providerName),
                 Protocol = FormatNsgProtocol(rule.Protocol),
-                SourceAddresses = FormatNsgAddresses(rule.SourceAddresses, "source_address_prefix", providerName),
-                SourcePorts = FormatAttributeValueTable("source_ports", rule.SourcePorts, providerName),
-                DestinationAddresses = FormatNsgAddresses(rule.DestinationAddresses, "destination_address_prefix", providerName),
-                DestinationPorts = FormatAttributeValueTable("destination_ports", rule.DestinationPorts, providerName),
-                Description = FormatDescriptionCell(rule.Description, providerName)
+                SourceAddresses = FormatNsgValueList(rule.SourceAddresses, "source_address_prefix", providerName),
+                SourcePorts = FormatNsgValueList(rule.SourcePorts, "source_ports", providerName),
+                DestinationAddresses = FormatNsgValueList(rule.DestinationAddresses, "destination_address_prefix", providerName),
+                DestinationPorts = FormatNsgValueList(rule.DestinationPorts, "destination_ports", providerName),
+                Description = FormatDescriptionCell(rule.Description, providerName, rule.ExtraAttributes)
             })
             .ToList();
     }
@@ -242,11 +264,11 @@ internal static class NetworkSecurityGroupViewModelFactory
             Direction = FormatAttributeValueTable("direction", rule.Direction, providerName),
             Access = FormatAttributeValueTable("access", rule.Access, providerName),
             Protocol = FormatNsgProtocol(rule.Protocol),
-            SourceAddresses = FormatNsgAddresses(rule.SourceAddresses, "source_address_prefix", providerName),
-            SourcePorts = FormatAttributeValueTable("source_ports", rule.SourcePorts, providerName),
-            DestinationAddresses = FormatNsgAddresses(rule.DestinationAddresses, "destination_address_prefix", providerName),
-            DestinationPorts = FormatAttributeValueTable("destination_ports", rule.DestinationPorts, providerName),
-            Description = FormatDescriptionCell(rule.Description, providerName)
+            SourceAddresses = FormatNsgValueList(rule.SourceAddresses, "source_address_prefix", providerName),
+            SourcePorts = FormatNsgValueList(rule.SourcePorts, "source_ports", providerName),
+            DestinationAddresses = FormatNsgValueList(rule.DestinationAddresses, "destination_address_prefix", providerName),
+            DestinationPorts = FormatNsgValueList(rule.DestinationPorts, "destination_ports", providerName),
+            Description = FormatDescriptionCell(rule.Description, providerName, rule.ExtraAttributes)
         };
     }
 
@@ -266,11 +288,11 @@ internal static class NetworkSecurityGroupViewModelFactory
             Direction = FormatAttributeValueTable("direction", rule.Direction, providerName),
             Access = FormatAttributeValueTable("access", rule.Access, providerName),
             Protocol = FormatNsgProtocol(rule.Protocol),
-            SourceAddresses = FormatNsgAddresses(rule.SourceAddresses, "source_address_prefix", providerName),
-            SourcePorts = FormatAttributeValueTable("source_ports", rule.SourcePorts, providerName),
-            DestinationAddresses = FormatNsgAddresses(rule.DestinationAddresses, "destination_address_prefix", providerName),
-            DestinationPorts = FormatAttributeValueTable("destination_ports", rule.DestinationPorts, providerName),
-            Description = FormatDescriptionCell(rule.Description, providerName)
+            SourceAddresses = FormatNsgValueList(rule.SourceAddresses, "source_address_prefix", providerName),
+            SourcePorts = FormatNsgValueList(rule.SourcePorts, "source_ports", providerName),
+            DestinationAddresses = FormatNsgValueList(rule.DestinationAddresses, "destination_address_prefix", providerName),
+            DestinationPorts = FormatNsgValueList(rule.DestinationPorts, "destination_ports", providerName),
+            Description = FormatDescriptionCell(rule.Description, providerName, rule.ExtraAttributes)
         };
     }
 
@@ -290,11 +312,11 @@ internal static class NetworkSecurityGroupViewModelFactory
             Direction = FormatAttributeValueTable("direction", rule.Direction, providerName),
             Access = FormatAttributeValueTable("access", rule.Access, providerName),
             Protocol = FormatNsgProtocol(rule.Protocol),
-            SourceAddresses = FormatNsgAddresses(rule.SourceAddresses, "source_address_prefix", providerName),
-            SourcePorts = FormatAttributeValueTable("source_ports", rule.SourcePorts, providerName),
-            DestinationAddresses = FormatNsgAddresses(rule.DestinationAddresses, "destination_address_prefix", providerName),
-            DestinationPorts = FormatAttributeValueTable("destination_ports", rule.DestinationPorts, providerName),
-            Description = FormatDescriptionCell(rule.Description, providerName)
+            SourceAddresses = FormatNsgValueList(rule.SourceAddresses, "source_address_prefix", providerName),
+            SourcePorts = FormatNsgValueList(rule.SourcePorts, "source_ports", providerName),
+            DestinationAddresses = FormatNsgValueList(rule.DestinationAddresses, "destination_address_prefix", providerName),
+            DestinationPorts = FormatNsgValueList(rule.DestinationPorts, "destination_ports", providerName),
+            Description = FormatDescriptionCell(rule.Description, providerName, rule.ExtraAttributes)
         };
     }
 
@@ -315,20 +337,20 @@ internal static class NetworkSecurityGroupViewModelFactory
     };
 
     /// <summary>
-    /// comma-separated addresses, each is formatted individually using the value table formatter.
+    /// Formats a single value or comma-separated list of NSG addresses/ports individually using the value table formatter.
     /// </summary>
-    /// <param name="addresses">Single address or comma-separated list from <see cref="ComposeValue"/>.</param>
-    /// <param name="attributeName">Attribute name for the icon registry lookup (e.g. "source_address_prefix").</param>
+    /// <param name="values">Single value or comma-separated list from <see cref="ComposeValue"/>.</param>
+    /// <param name="attributeName">Attribute name for icon registry lookup (e.g. "source_address_prefix" or "destination_ports").</param>
     /// <param name="providerName">Provider name for formatting.</param>
-    /// <returns>Icon-prefixed address string or joined list.</returns>
-    private static string FormatNsgAddresses(string addresses, string attributeName, string providerName)
+    /// <returns>Formatted value string or comma-separated formatted items.</returns>
+    private static string FormatNsgValueList(string values, string attributeName, string providerName)
     {
-        if (!addresses.Contains(',', StringComparison.Ordinal))
+        if (!values.Contains(',', StringComparison.Ordinal))
         {
-            return FormatAttributeValueTable(attributeName, addresses, providerName);
+            return FormatAttributeValueTable(attributeName, values, providerName);
         }
 
-        var parts = addresses.Split(',');
+        var parts = values.Split(',');
         return string.Join(", ", parts.Select(p => FormatAttributeValueTable(attributeName, p.Trim(), providerName)));
     }
 
@@ -400,14 +422,20 @@ internal static class NetworkSecurityGroupViewModelFactory
     }
 
     /// <summary>
-    /// Formats description values while preserving the plain dash placeholder for empty descriptions.
+    /// Formats description values while preserving the plain dash placeholder for empty descriptions and appending
+    /// any uncolumned rule attributes.
     /// </summary>
     /// <param name="description">Raw normalized description value.</param>
     /// <param name="providerName">Provider name for semantic formatting.</param>
+    /// <param name="extraAttributes">Additional uncolumned properties extracted from the rule JSON.</param>
     /// <returns>Formatted description cell value.</returns>
-    private static string FormatDescriptionCell(string description, string providerName)
+    private static string FormatDescriptionCell(
+        string description,
+        string providerName,
+        IReadOnlyDictionary<string, string> extraAttributes)
     {
-        return description == "-" ? "-" : FormatAttributeValueTable("description", description, providerName);
+        var baseCell = description == "-" ? "-" : FormatAttributeValueTable("description", description, providerName);
+        return AzureRmUncolumnedAttributeHelper.AppendSingle(baseCell, extraAttributes, wrapPlainBaseWithBackticks: false);
     }
 
     /// <summary>
@@ -427,7 +455,8 @@ internal static class NetworkSecurityGroupViewModelFactory
                && string.Equals(before.SourcePorts, after.SourcePorts, StringComparison.Ordinal)
                && string.Equals(before.DestinationAddresses, after.DestinationAddresses, StringComparison.Ordinal)
                && string.Equals(before.DestinationPorts, after.DestinationPorts, StringComparison.Ordinal)
-               && string.Equals(before.Description, after.Description, StringComparison.Ordinal);
+               && string.Equals(before.Description, after.Description, StringComparison.Ordinal)
+               && AzureRmUncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 
     /// <summary>
@@ -459,5 +488,6 @@ internal static class NetworkSecurityGroupViewModelFactory
         string SourcePorts,
         string DestinationAddresses,
         string DestinationPorts,
-        string Description);
+        string Description,
+        IReadOnlyDictionary<string, string> ExtraAttributes);
 }

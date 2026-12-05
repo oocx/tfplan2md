@@ -539,7 +539,7 @@ Retired backup delegation
 | name | `🆔 aaaa0010` |
 | description | `Retired backup delegation` |
 | skip_service_principal_aad_check | `❌ false` |
-| id | `/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-delegation/providers/Microsoft.Authorization/roleAssignments/aaaa0010` |
+| id | RoleAssignments `🆔 aaaa0010` in resource group `📁 rg-delegation` of subscription `🔑 00000000-0000-0000-0000-000000000000` |
 | role_definition_name | `🛡️ Role Based Access Control Administrator` |
 
 **Condition (ABAC v2.0):** role assignment delegation

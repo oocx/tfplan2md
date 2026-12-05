@@ -165,4 +165,74 @@ public class MarkdownRendererNsgTemplateTests
         normalized.Should().NotContain("allow-monitoring");
         normalized.Should().NotContain($"| {ActionIcons.Unchanged} |");
     }
+
+    /// <summary>
+    /// Verifies that an inline NSG renders top-level resource attributes, tags, large values, and actions
+    /// alongside the Security Rules table and uncolumned rule attributes.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/695.
+    /// </summary>
+    [Test]
+    public void Render_NsgWithResourceAttributesTagsAndLargeValues_RendersTopLevelAndRules()
+    {
+        var longNote = new string('n', 120);
+        var json = $$"""
+        {
+          "format_version": "1.2",
+          "terraform_version": "1.14.0",
+          "resource_changes": [
+            {
+              "address": "azurerm_network_security_group.web",
+              "mode": "managed",
+              "type": "azurerm_network_security_group",
+              "name": "web",
+              "provider_name": "registry.terraform.io/hashicorp/azurerm",
+              "change": {
+                "actions": ["create"],
+                "before": null,
+                "after": {
+                  "name": "nsg-web",
+                  "location": "westeurope",
+                  "resource_group_name": "rg-network",
+                  "tags": {
+                    "env": "prod"
+                  },
+                  "custom_policy_note": "{{longNote}}",
+                  "security_rule": [
+                    {
+                      "name": "allow-app",
+                      "priority": 100,
+                      "direction": "Inbound",
+                      "access": "Allow",
+                      "protocol": "Tcp",
+                      "source_port_range": "*",
+                      "destination_port_ranges": ["80", "443", "8080"],
+                      "source_address_prefixes": ["10.1.0.0/24", "10.2.0.0/24", "10.3.0.0/24"],
+                      "destination_address_prefix": "*",
+                      "source_application_security_group_ids": ["/subscriptions/sub-1/resourceGroups/rg-network/providers/Microsoft.Network/applicationSecurityGroups/asg-web"],
+                      "description": "Allow web traffic"
+                    }
+                  ]
+                },
+                "after_unknown": {}
+              }
+            }
+          ]
+        }
+        """;
+
+        var plan = _parser.Parse(json);
+        var model = CreateBuilder().Build(plan);
+        var result = _renderer.Render(model);
+
+        result.Should().Contain("| location | `🌍\u00A0westeurope` |");
+        result.Should().Contain("| name | `🆔\u00A0nsg-web` |");
+        result.Should().Contain("| resource_group_name | `📁\u00A0rg-network` |");
+        result.Should().Contain("**🏷️\u00A0Tags:**");
+        result.Should().Contain("Large values: custom_policy_note");
+        result.Should().Contain(longNote);
+        result.Should().Contain("#### Security Rules");
+        result.Should().Contain("🌐\u00A010.3.0.0/24");
+        result.Should().Contain("`🔌\u00A080`, `🔌\u00A0443`, `🔌\u00A08080`");
+        result.Should().Contain("source_application_security_group_ids");
+    }
 }

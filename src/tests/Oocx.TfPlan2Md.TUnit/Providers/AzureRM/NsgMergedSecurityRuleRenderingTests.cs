@@ -181,6 +181,76 @@ public class NsgMergedSecurityRuleRenderingTests
     }
 
     /// <summary>
+    /// Verifies that a merged NSG renders top-level parent attributes (location, name, resource_group_name, tags)
+    /// and uncolumned ASG attributes inside the merged Security Rules Description cell.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/695.
+    /// </summary>
+    [Test]
+    public void Render_MergedNsgWithResourceAttributesAndAsgIds_RendersAllAttributes()
+    {
+        var parentNsg = CreateResourceChange(
+            ParentNsgAddress,
+            NetworkSecurityGroupType,
+            ParentNsgName,
+            new Change(
+                [CreateAction],
+                null,
+                JsonElement.Parse("""
+                {
+                  "name": "my-nsg",
+                  "location": "westeurope",
+                  "resource_group_name": "rg-monitoring",
+                  "tags": {
+                    "tier": "edge"
+                  },
+                  "security_rule": []
+                }
+                """),
+                null,
+                null,
+                null));
+
+        var separateRule = CreateResourceChange(
+            $"{MonitoringModulePath}.{NetworkSecurityRuleType}.asg_rule",
+            NetworkSecurityRuleType,
+            "asg_rule",
+            new Change(
+                [CreateAction],
+                null,
+                JsonElement.Parse("""
+                {
+                  "name": "AllowFromWebAsg",
+                  "network_security_group_name": "my-nsg",
+                  "priority": 150,
+                  "direction": "Inbound",
+                  "access": "Allow",
+                  "protocol": "Tcp",
+                  "source_port_range": "*",
+                  "destination_port_range": "443",
+                  "source_application_security_group_ids": [
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-monitoring/providers/Microsoft.Network/applicationSecurityGroups/asg-web"
+                  ],
+                  "destination_address_prefix": "10.0.1.0/24",
+                  "description": "Allow ASG traffic"
+                }
+                """),
+                null,
+                null,
+                null));
+
+        var markdown = Render(new TerraformPlan("1.2", "1.14.0", [parentNsg, separateRule]));
+
+        markdown.Should().Contain("| location | `🌍\u00A0westeurope` |");
+        markdown.Should().Contain("| name | `🆔\u00A0my-nsg` |");
+        markdown.Should().Contain("| resource_group_name | `📁\u00A0rg-monitoring` |");
+        markdown.Should().Contain("**🏷️\u00A0Tags:**");
+        markdown.Should().Contain("#### Security Rules");
+        markdown.Should().Contain("AllowFromWebAsg");
+        markdown.Should().Contain("source_application_security_group_ids");
+        markdown.Should().Contain("asg-web");
+    }
+
+    /// <summary>
     /// Renders markdown for the provided Terraform plan.
     /// </summary>
     /// <param name="plan">The plan to render.</param>

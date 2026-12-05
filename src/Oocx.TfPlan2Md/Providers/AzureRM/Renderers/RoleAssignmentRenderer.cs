@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Platforms.Azure;
@@ -9,13 +11,13 @@ using Oocx.TfPlan2Md.RenderTargets;
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 
 /// <summary>
-/// Renders <c>azurerm_role_assignment</c> resources with enriched principal, role, and scope display,
-/// and the ABAC condition in its own section.
-/// Supports create, update, delete, and replace scenarios via <see cref="RoleAssignmentViewModelFactory"/>.
-/// Related feature: docs/features/107-remove-scriban/specification.md.
-/// Related feature: docs/features/159-abac-condition-display/specification.md.
+/// Renders <c>azurerm_role_assignment</c> resources by composing enriched principal, role, scope,
+/// and ABAC condition presentation onto <see cref="DefaultResourceRenderer"/> so large non-condition attributes,
+/// extra fields, tags, findings, inline annotations, and Terraform 1.14 actions are never dropped.
+/// Related features: docs/features/107-remove-scriban/specification.md, docs/features/159-abac-condition-display/specification.md,
+/// docs/features/163-complete-attribute-rendering/specification.md.
 /// </summary>
-[SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "The renderer joins the view model, the condition section and the shared details markup for one resource type.")]
+[SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Composes RoleAssignment view model and ABAC condition section onto DefaultResourceRenderer.")]
 internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
 {
     /// <summary>Mapper used for principal display name resolution.</summary>
@@ -74,40 +76,77 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
             _principalMapper,
             _scopeFormatter,
             _roleDefinitionResolver,
-            excludeCondition: conditionInput.HasCondition);
+            excludeCondition: conditionInput.HasCondition,
+            valueFormatterRegistry: context.ValueFormatterRegistry,
+            iconProviderRegistry: context.IconProviderRegistry);
 
-        // Fall back to default renderer when the view model cannot produce meaningful content.
         if (viewModel.SmallAttributes.Count == 0 && viewModel.LargeAttributes.Count == 0 && conditionSection is null)
         {
             base.Render(writer, change, context);
             return;
         }
 
-        WriteEnrichedDetailsOpen(writer, change, context, viewModel.SummaryText, conditionSection?.HasWarnings == true);
+        var smallAttributeNames = viewModel.SmallAttributes
+            .Select(attr => attr.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        var hasSmallParagraphDescription = !viewModel.IsDescriptionLarge && !string.IsNullOrWhiteSpace(viewModel.Description);
+        var renderedCustomContent = viewModel.SmallAttributes.Count > 0 || conditionSection is not null || hasSmallParagraphDescription;
 
-        // Render description as a plain paragraph before the attribute table, if present.
-        if (!string.IsNullOrWhiteSpace(viewModel.Description))
+        var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
         {
-            writer.Raw(viewModel.Description + "\n\n");
-        }
+            ResolveSummary = (model, _) => BuildEnrichedSummary(model, viewModel.SummaryText),
+            ShouldOpenDetails = (_, _) => conditionSection?.HasWarnings == true,
+            RenderPreTableSection = (w, model, _) =>
+            {
+                if (hasSmallParagraphDescription)
+                {
+                    w.Raw(viewModel.Description + "\n\n");
+                }
 
-        RenderActionNotes(writer, change);
+                if (viewModel.SmallAttributes.Count > 0)
+                {
+                    RenderAttributeTable(w, model, viewModel);
+                    w.BlankLine();
+                }
+            },
+            RenderAdditionalSection = (w, _, ctx) =>
+            {
+                if (conditionSection is not null)
+                {
+                    ConditionSectionRenderer.Render(w, conditionSection, ctx);
+                }
+            },
+            ExcludePath = (_, _, path) =>
+                (conditionInput.HasCondition && IsConditionPath(path))
+                || smallAttributeNames.Contains(path),
+            SuppressNoChangesMessage = (_, _) => renderedCustomContent
+        });
 
-        if (viewModel.SmallAttributes.Count > 0)
-        {
-            RenderAttributeTable(writer, change, viewModel);
-            writer.BlankLine();
-        }
-
-        if (conditionSection is not null)
-        {
-            ConditionSectionRenderer.Render(writer, conditionSection, context);
-        }
-
-        writer.BlankLine();
-        writer.DetailsClose();
-        writer.BlankLine();
+        composedRenderer.Render(writer, change, context);
     }
+
+    /// <summary>
+    /// Builds the enriched summary line combining base action/type/name with principal → role on scope context.
+    /// </summary>
+    /// <param name="change">The resource change model.</param>
+    /// <param name="summaryText">Role assignment summary suffix produced by the view model factory.</param>
+    /// <returns>The formatted HTML summary string.</returns>
+    private static string BuildEnrichedSummary(ResourceChangeModel change, string? summaryText)
+    {
+        var baseSummary = $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} <b>{MarkdownHelpers.FormatCodeSummary(change.NameWithInstanceSuffix)}</b>";
+        return !string.IsNullOrWhiteSpace(summaryText)
+            ? $"{baseSummary} — {summaryText}"
+            : baseSummary;
+    }
+
+    /// <summary>
+    /// Determines whether a path refers to the condition or condition_version attributes consumed by the condition section.
+    /// </summary>
+    /// <param name="path">The attribute path.</param>
+    /// <returns><c>true</c> for condition attributes; otherwise <c>false</c>.</returns>
+    private static bool IsConditionPath(string path)
+        => string.Equals(path, AzureRoleAssignmentAttributes.Condition, StringComparison.Ordinal)
+        || string.Equals(path, AzureRoleAssignmentAttributes.ConditionVersion, StringComparison.Ordinal);
 
     /// <summary>
     /// Writes the attribute table: before and after columns for update and replace, one value column otherwise.
@@ -140,40 +179,5 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
             var value = isDeleteOrForget ? attr.Before : attr.After;
             writer.TableRow([MarkdownHelpers.EscapeMarkdown(attr.Name), value ?? string.Empty]);
         }
-    }
-
-    /// <summary>
-    /// Writes the opening details tag with an enriched summary line that appends role-assignment-specific
-    /// "principal → role on scope" text to the generic action/type/name summary.
-    /// Related feature: docs/features/107-remove-scriban/specification.md.
-    /// </summary>
-    /// <param name="writer">Markdown writer.</param>
-    /// <param name="change">The resource change model providing generic summary and finding data.</param>
-    /// <param name="context">The render context providing display mode settings.</param>
-    /// <param name="summaryText">Role-assignment-specific enriched summary fragment produced by the view model factory.</param>
-    /// <param name="hasConditionWarnings">Whether the condition section shows warnings, which opens the resource in auto mode (W6).</param>
-    private static void WriteEnrichedDetailsOpen(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context, string? summaryText, bool hasConditionWarnings)
-    {
-        // Build the base prefix from scratch rather than using change.SummaryHtml, because
-        // SummaryHtml for role assignments may already include provider-specific content
-        // (e.g. Azure resource name badge, change-count badges) that is not part of the
-        // plain action/type/name prefix the snapshot expects.
-        var baseSummary = $"{change.ActionSymbol} {MarkdownHelpers.EscapeMarkdown(change.Type)} <b>{MarkdownHelpers.FormatCodeSummary(change.NameWithInstanceSuffix)}</b>";
-        var enrichedSummary = !string.IsNullOrWhiteSpace(summaryText)
-            ? $"{baseSummary} — {summaryText}"
-            : baseSummary;
-
-        var detailsTag = context.DetailsDisplayMode switch
-        {
-            DetailsDisplayMode.Open => "<details open",
-            DetailsDisplayMode.Closed => "<details",
-            _ => change.CodeAnalysisFindings.Count > 0 || hasConditionWarnings ? "<details open" : "<details"
-        };
-
-        writer.Raw(detailsTag + DetailsStyle + ">\n");
-        writer.Raw("<summary>");
-        writer.Raw(enrichedSummary);
-        writer.Raw("</summary>\n");
-        writer.Raw("<br>\n\n");
     }
 }

@@ -56,6 +56,13 @@ bug fix — that is `analysis.md` and belongs to the Issue Analyst.
 
 5. **Write the specification**, commit it, and append your work-protocol entry.
 
+**Search-based criteria** ("no X remains in Y") are only as good as their pattern. Make
+it case-insensitive and cover every form the text takes: badges and URLs
+(`.NET-10.0`, `net10.0`), hyphenated and spaced variants, and values split across table
+cells (`| 10.0 |`). Run it on `main` and list the expected hits in the criterion. On
+feature 162 a narrow pattern missed the README badge and two table rows, which cost a
+rework round.
+
 **No HTML mock-ups by default.** Describe output in the `User Experience` section with
 markdown examples built from existing report patterns. Produce a rendered mock-up only
 when the Maintainer asks for one, or when the feature introduces a visual layout that

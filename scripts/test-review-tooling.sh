@@ -25,12 +25,16 @@ assert_eq() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "expected '$2', go
 #   usage    - print agy's real usage error for a flag followed by a flag, exit 2
 #   flaky    - fail with a transient error, exit 1
 #   ok       - answer with a valid agy JSON envelope
+#   empty    - exit 0 with an empty response and a denied shell command (162)
+#   prose    - a verdict after a prose line, repeated (agy, seen in 164's probes)
 make_stub() {
     local stub="$SANDBOX/$1"
     case "$2" in
         usage) body='echo "Error: --print took \"--model\" as its prompt, so the intended prompt was left as an argument and ignored." >&2; exit 2' ;;
         flaky) body='echo "AGY_ERROR: {\"status\":\"UNAVAILABLE\",\"retryable\":true}" >&2; exit 1' ;;
         ok)    body='cat >/dev/null; echo "{\"status\":\"SUCCESS\",\"response\":\"{\\\"verdict\\\":\\\"APPROVED\\\",\\\"summary\\\":\\\"s\\\",\\\"verification\\\":\\\"v\\\",\\\"spec_compliance\\\":\\\"c\\\",\\\"probed\\\":\\\"p\\\",\\\"findings\\\":[]}\",\"duration_seconds\":3.2,\"usage\":{\"total_tokens\":1234}}"' ;;
+        empty) body='cat >/dev/null; echo "{\"status\":\"SUCCESS\",\"response\":\"\",\"duration_seconds\":46.3,\"denied_actions\":[{\"action\":\"command\",\"display_name\":\"Bash\"}]}"' ;;
+        prose) body='cat >/dev/null; echo "{\"status\":\"SUCCESS\",\"response\":\"Running grep first.\\n{\\\"verdict\\\":\\\"APPROVED\\\",\\\"findings\\\":[]}\\n{\\\"findings\\\":[],\\\"verdict\\\":\\\"APPROVED\\\"}\\n\"}"' ;;
     esac
     printf '#!/usr/bin/env bash\necho x >> "%s.calls"\n%s\n' "$stub" "$body" > "$stub"
     chmod +x "$stub"
@@ -83,6 +87,15 @@ stub="$(make_stub agy-ok ok)"
 GEMINI_REVIEW_BIN="$stub" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
 assert_eq "self-test passes when the CLI returns a parseable verdict" "0" "$?"
 
+estub="$(make_stub agy-empty-selftest empty)"
+GEMINI_REVIEW_BIN="$estub" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
+assert_eq "self-test: an empty answer exits 2 after one retry" "2" "$?"
+assert_eq "self-test: an empty answer is retried once" "2" "$(calls_of "$estub")"
+
+pstub="$(make_stub agy-prose prose)"
+GEMINI_REVIEW_BIN="$pstub" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
+assert_eq "a verdict after prose, or repeated, is still parsed" "0" "$?"
+
 GEMINI_REVIEW_BIN="$SANDBOX/does-not-exist" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
 assert_eq "an absent reviewer CLI exits 2 (fall back)" "2" "$?"
 
@@ -92,7 +105,7 @@ W="$SANDBOX/review"
 WI="docs/features/900-x"
 mkdir -p "$W/scripts" "$W/$WI"
 cp -r "$REPO_ROOT/.agents" "$W/"
-cp "$REPO_ROOT"/scripts/{env-paths.sh,workflow-lib.sh,wp-append.sh,code-review.sh,codex-review.sh,review-report.sh,review-diff.sh} "$W/scripts/"
+cp "$REPO_ROOT"/scripts/{env-paths.sh,workflow-lib.sh,wp-append.sh,code-review.sh,codex-review.sh,review-report.sh,review-diff.sh,review-extract.sh} "$W/scripts/"
 git -C "$W" init -q -b main
 git -C "$W" config user.email t@t.t
 git -C "$W" config user.name t
@@ -102,6 +115,20 @@ printf '# Work Protocol\n\n## Agent Work Log\n' > "$W/$WI/work-protocol.md"
 jq -n '{type:"feature", slug:"900-x", stage:"code-reviewer", status:"running",
         gates:{spec:"approved", arch:"n/a", uat:"n/a"}, attempts:{}, open_questions:[]}' > "$W/$WI/state.json"
 git -C "$W" add -A && git -C "$W" commit -qm work
+
+# 162: agy exited 0 with "response":"" after a denied shell command. The script
+# said "treating as REWORK" and exited 1, which the driver reads as "already
+# routed to the Developer" although nothing was routed and no report written.
+empty="$(make_stub agy-empty empty)"
+out="$(cd "$W" && GEMINI_REVIEW_BIN="$empty" scripts/code-review.sh --reviewer gemini "$WI" 2>&1)"
+assert_eq "an empty review answer exits 2 (fall back), not 1 (REWORK)" "2" "$?"
+assert_eq "an empty review answer is retried once" "2" "$(calls_of "$empty")"
+case "$out" in *"denied actions: Bash"*) ok "an empty review answer names the denied actions" ;;
+    *) bad "an empty review answer names the denied actions" "$out" ;; esac
+assert_eq "an empty review answer routes no rework" "code-reviewer {}" \
+    "$(jq -r '"\(.stage) \(.attempts | tojson)"' "$W/$WI/state.json")"
+assert_eq "an empty review answer writes no report" "no" "$([ -f "$W/$WI/code-review.md" ] && echo yes || echo no)"
+
 out="$(cd "$W" && GEMINI_REVIEW_BIN="$stub" scripts/code-review.sh --reviewer gemini "$WI" 2>&1)"
 case "$out" in *"Cost: 1234 tokens, 3s"*) ok "a review prints the CLI's own token and duration figures" ;;
     *) bad "a review prints the CLI's own token and duration figures" "$out" ;; esac
@@ -121,10 +148,21 @@ assert_eq "a codex REWORK exits 1" "1" "$?"
 assert_eq "a codex REWORK routes the work item back to the Developer" "developer" "$(jq -r .stage "$W/$WI/state.json")"
 assert_eq "the codex report has the shared layout" "1" "$(grep -c '^### Majors$' "$W/$WI/code-review.md")"
 
+mkdir -p "$SANDBOX/bin-empty"
+printf '#!/usr/bin/env bash\necho x >> "%s"\nwhile [ $# -gt 0 ]; do [ "$1" = --output-last-message ] && out="$2"; shift; done\ncat >/dev/null\n: > "$out"\n' \
+    "$SANDBOX/codex-empty.calls" > "$SANDBOX/bin-empty/codex"
+chmod +x "$SANDBOX/bin-empty/codex"
+jq '.stage = "code-reviewer" | .attempts = {}' "$W/$WI/state.json" > "$SANDBOX/st" && mv "$SANDBOX/st" "$W/$WI/state.json"
+(cd "$W" && PATH="$SANDBOX/bin-empty:$PATH" scripts/code-review.sh --reviewer codex "$WI" >/dev/null 2>&1)
+assert_eq "an empty codex answer exits 2 (fall back), not 1 (REWORK)" "2" "$?"
+assert_eq "an empty codex answer is retried once" "2" "$(calls_of "$SANDBOX/codex-empty")"
+assert_eq "an empty codex answer routes no rework" "code-reviewer {}" \
+    "$(jq -r '"\(.stage) \(.attempts | tojson)"' "$W/$WI/state.json")"
+
 # --- the report is lint-clean whatever markdown the reviewer writes ----------
 # Reviewer prose put a list straight after a sentence (MD032) in 160's reports.
-jq -n '{verdict:"APPROVED", summary:"Reviewed it.\nFindings:\n* first\n*   second\nAfter the list.",
-    verification:"# Heading in prose\nText with <T>   \n\n\n\n```\ncode\n```\nafter the fence",
+jq -n '{verdict:"APPROVED", summary:"Reviewed it: a > b & c.\nFindings:\n* first\n*   second\nAfter the list.",
+    verification:"# Heading in prose\nText with <T> and `Count > 0 && x<y>`   \n\n\n\n```\nList<T> a = b & c;\n```\nafter the fence",
     spec_compliance:null, probed:"1. one\n2. two\nend",
     findings:[{severity:"Minor", title:"Broken\nthing", detail:"Line one.\nSteps:\n- a\n- b\nDone.", file:"src/x.cs", line:3},
               {severity:"Minor", title:"Second", detail:"Just text.", file:null, line:null}]}' > "$SANDBOX/messy.json"
@@ -135,6 +173,13 @@ assert_eq "a list in reviewer prose gets a blank line before it" "[]" \
     "$(awk '/^- first$/ { print "[" prev "]" } { prev = $0 }' "$MESSY")"
 assert_eq "headings in reviewer prose sit below the report's own" "1" "$(grep -c '^#### Heading in prose$' "$MESSY")"
 assert_eq "a multi-line finding detail stays inside its list item" "1" "$(grep -c '^  - a$' "$MESSY")"
+# 162's report showed `a &amp; b` and `Count &gt; 0`: only a tag-opening `<`
+# outside code needs escaping.
+assert_eq "'>' and '&' in prose are left as written" "1" "$(grep -cF 'Reviewed it: a > b & c.' "$MESSY")"
+assert_eq "'<' in prose is escaped, code spans are untouched" "1" \
+    "$(grep -cF 'Text with \<T> and `Count > 0 && x<y>`' "$MESSY")"
+assert_eq "code fences are untouched" "1" "$(grep -cxF 'List<T> a = b & c;' "$MESSY")"
+assert_eq "the report contains no HTML entities" "0" "$(grep -cE '&(amp|lt|gt);' "$MESSY")"
 if command -v npx >/dev/null 2>&1 \
     && out="$(cd "$SANDBOX" && timeout 120 npx --yes markdownlint-cli2@0.20.0 --config "$REPO_ROOT/.markdownlint.json" "$MESSY" 2>&1)"; then
     ok "the rendered report passes markdownlint"

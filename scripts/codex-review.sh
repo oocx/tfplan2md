@@ -9,8 +9,9 @@
 #
 # Exit codes:
 #   0  APPROVED
-#   1  REWORK (including a failed or unparseable review — never approval)
-#   2  codex unavailable; caller should fall back to a Claude reviewer
+#   1  REWORK, already routed back to the Developer (only after a real verdict)
+#   2  codex unavailable, or failed / returned no parseable verdict twice;
+#      caller should fall back to a Claude reviewer
 set -euo pipefail
 _script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/env-paths.sh
@@ -84,20 +85,18 @@ EOF
 
 echo "Reviewing ${DIR#"$REPO_ROOT"/} against $BASE using codex ($MODEL)..."
 
-if ! run_codex; then
-    echo "codex review failed; retrying once..." >&2
-    if ! run_codex; then
-        echo "codex review failed twice — fall back to a Claude reviewer." >&2
+# An unparseable answer is retried like a failed run and never reported as
+# REWORK: exit 1 tells the caller the item was already routed to the Developer.
+codex_verdict() { run_codex && jq -e '.verdict' "$RESULT" >/dev/null 2>&1; }
+
+if ! codex_verdict; then
+    echo "codex review produced no verdict; retrying once..." >&2
+    if ! codex_verdict; then
+        echo "codex review produced no verdict twice — fall back to a Claude reviewer." >&2
+        head -20 "$RESULT" 2>/dev/null | sed 's/^/    /' >&2
         echo "Record 'reviewer: claude-fallback' in work-protocol.md." >&2
         exit 2
     fi
-fi
-
-if ! jq -e '.verdict' "$RESULT" >/dev/null 2>&1; then
-    echo "codex returned no parseable verdict — treating as REWORK." >&2
-    echo "Raw output:" >&2
-    head -40 "$RESULT" >&2
-    exit 1
 fi
 
 "$REPO_ROOT/scripts/review-report.sh" --result "$RESULT" --report "$REPORT" \

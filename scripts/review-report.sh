@@ -51,8 +51,24 @@ if [ "$VERDICT" = "APPROVED" ] && [ "$BLOCKERS" -gt 0 ]; then
 fi
 
 # Reviewer prose regularly contains tokens like <slug> or <T>, which
-# markdownlint reads as inline HTML and rejects.
-md_escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+# markdownlint reads as inline HTML (MD033) and rejects. Only `<` can open a tag,
+# so only `<` is escaped, as `\<`, and only outside code spans: an entity such as
+# `&gt;` shows literally in the raw file and inside code (162's report showed
+# `a &amp; b` and `Count &gt; 0`). A lone `>` or `&` renders as itself.
+ESC_AWK='
+    function esc(line,    n, parts, i, out, code) {
+        n = split(line, parts, "`")
+        out = ""
+        for (i = 1; i <= n; i++) {
+            # Odd parts are outside code spans; an unmatched final backtick
+            # leaves the last part as plain text too.
+            code = (i % 2 == 0) && (i < n || n % 2 == 1)
+            if (!code) gsub(/</, "\\<", parts[i])
+            out = out (i > 1 ? "`" : "") parts[i]
+        }
+        return out
+    }'
+md_escape() { awk "$ESC_AWK"' { print esc($0) }'; }
 
 # Reviewer prose is free-form markdown. Make it lint-clean before it lands under
 # docs/: blank lines around lists, headings and code fences (MD022/31/32), one
@@ -60,7 +76,7 @@ md_escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
 # below the report's own (MD025), no trailing spaces (MD009) or blank-line runs
 # (MD012). Code fences pass through untouched.
 md_normalize() {
-    awk '
+    awk "$ESC_AWK"'
         # Blank line needed between a line of kind a and the next line of kind b.
         function sep(a, b, line) {
             if (a == "heading" || b == "heading" || a == "fence-end") return 1
@@ -88,18 +104,18 @@ md_normalize() {
                 print; prev = $0; infence = 1
                 next
             }
-            if ($0 ~ /^#+[ \t]/) { sub(/^#+[ \t]+/, "#### "); emit($0, "heading"); next }
+            if ($0 ~ /^#+[ \t]/) { sub(/^#+[ \t]+/, "#### "); emit(esc($0), "heading"); next }
             if ($0 ~ /^[ \t]*[-*+][ \t]+/) {
                 match($0, /^[ \t]*/); ind = substr($0, 1, RLENGTH)
                 rest = substr($0, RLENGTH + 1); sub(/^[-*+][ \t]+/, "", rest)
-                emit(ind "- " rest, "list"); next
+                emit(ind "- " esc(rest), "list"); next
             }
             if ($0 ~ /^[ \t]*[0-9]+[.)][ \t]+/) {
                 match($0, /^[ \t]*[0-9]+[.)]/); head = substr($0, 1, RLENGTH)
                 rest = substr($0, RLENGTH + 1); sub(/^[ \t]+/, "", rest)
-                emit(head " " rest, "list"); next
+                emit(head " " esc(rest), "list"); next
             }
-            emit($0, "text")
+            emit(esc($0), "text")
         }
         END { if (infence) print "```" }
     '
@@ -116,7 +132,7 @@ render() {
     echo
     echo "## Summary"
     echo
-    jq -r '.summary // ""' "$RESULT" | md_escape | md_normalize
+    jq -r '.summary // ""' "$RESULT" | md_normalize
     local section value sev count i
     for section in verification spec_compliance probed; do
         value="$(jq -r --arg s "$section" '.[$s] // empty' "$RESULT")"
@@ -127,7 +143,7 @@ render() {
             probed)           echo; echo "## What I Tried To Break" ;;
         esac
         echo
-        printf '%s\n' "$value" | md_escape | md_normalize
+        printf '%s\n' "$value" | md_normalize
     done
     echo
     echo "## Issues Found"
@@ -149,7 +165,7 @@ render() {
                 ' "$RESULT" | md_escape
                 jq -r --arg s "$sev" --argjson i "$i" \
                     '[(.findings // [])[] | select(.severity == $s)][$i].detail // ""' "$RESULT" \
-                    | md_escape | md_normalize | indent
+                    | md_normalize | indent
             done
         done
     fi

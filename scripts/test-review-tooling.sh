@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Exercise the cross-family review and UAT precondition tooling without a network.
+#
+# Feature 159's cross-family review never ran: scripts/code-review.sh called agy
+# with `--print --model ...`, agy took `--model` as the prompt and exited with a
+# usage error, the script retried the identical call and then told the caller to
+# fall back to the implementer's model family. Nothing noticed until the
+# retrospective. These cases pin the invocation shape and the failure handling
+# with stub CLIs, so the defect class fails here instead of in a real review.
+#
+# Usage: scripts/test-review-tooling.sh
+set -uo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SANDBOX="$(mktemp -d)"
+trap 'rm -rf "$SANDBOX"' EXIT
+
+pass=0
+fail=0
+ok()  { printf '  \033[32mPASS\033[0m %s\n' "$1"; pass=$((pass + 1)); }
+bad() { printf '  \033[31mFAIL\033[0m %s\n     %s\n' "$1" "${2:-}"; fail=$((fail + 1)); }
+assert_eq() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "expected '$2', got '$3'"; fi; }
+
+# make_stub <name> <behaviour>: an executable that counts its calls in <name>.calls.
+#   usage    - print agy's real usage error for a flag followed by a flag, exit 2
+#   flaky    - fail with a transient error, exit 1
+#   ok       - answer with a valid agy JSON envelope
+make_stub() {
+    local stub="$SANDBOX/$1"
+    case "$2" in
+        usage) body='echo "Error: --print took \"--model\" as its prompt, so the intended prompt was left as an argument and ignored." >&2; exit 2' ;;
+        flaky) body='echo "AGY_ERROR: {\"status\":\"UNAVAILABLE\",\"retryable\":true}" >&2; exit 1' ;;
+        ok)    body='cat >/dev/null; echo "{\"status\":\"SUCCESS\",\"response\":\"{\\\"verdict\\\":\\\"APPROVED\\\",\\\"summary\\\":\\\"s\\\",\\\"verification\\\":\\\"v\\\",\\\"spec_compliance\\\":\\\"c\\\",\\\"probed\\\":\\\"p\\\",\\\"findings\\\":[]}\",\"duration_seconds\":3.2,\"usage\":{\"total_tokens\":1234}}"' ;;
+    esac
+    printf '#!/usr/bin/env bash\necho x >> "%s.calls"\n%s\n' "$stub" "$body" > "$stub"
+    chmod +x "$stub"
+    echo "$stub"
+}
+calls_of() { [ -f "$1.calls" ] && wc -l < "$1.calls" | tr -d ' ' || echo 0; }
+
+echo "Review tooling"
+echo
+
+# --- the agy invocation shape -----------------------------------------------
+# agy's --print/-p/--prompt take the prompt as their value. Bare, they swallow
+# the next flag. The prompt is piped on stdin, so none of them may appear bare.
+mapfile -t argv < <(GEMINI_REVIEW_BIN=agy "$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer gemini)
+bare_print=0
+for a in "${argv[@]}"; do
+    case "$a" in --print|-p|--prompt) bare_print=1 ;; esac
+done
+assert_eq "agy argv has no bare --print/-p/--prompt" "0" "$bare_print"
+
+# Every agy flag that takes a value must be followed by a value, not by a flag.
+flag_as_value=""
+for i in "${!argv[@]}"; do
+    case "${argv[$i]}" in
+        --model|--mode|--settings|--print-timeout|--output-format|--json-schema|--effort)
+            case "${argv[$((i + 1))]:-}" in -*|"") flag_as_value="${argv[$i]}" ;; esac ;;
+    esac
+done
+assert_eq "every agy value flag is followed by a value" "" "$flag_as_value"
+
+case " ${argv[*]} " in *" --mode plan "*) ok "agy review runs in plan mode (writes denied)" ;;
+    *) bad "agy review runs in plan mode (writes denied)" "argv: ${argv[*]}" ;; esac
+
+# --- failure handling ---------------------------------------------------------
+stub="$(make_stub agy-usage usage)"
+GEMINI_REVIEW_BIN="$stub" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
+assert_eq "a CLI usage error exits 3 (misconfigured), not 2 (fall back)" "3" "$?"
+assert_eq "a CLI usage error is not retried" "1" "$(calls_of "$stub")"
+
+stub="$(make_stub agy-flaky flaky)"
+GEMINI_REVIEW_BIN="$stub" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
+assert_eq "a transient failure exits 2 after one retry" "2" "$?"
+assert_eq "a transient failure is retried once" "2" "$(calls_of "$stub")"
+
+stub="$(make_stub agy-ok ok)"
+GEMINI_REVIEW_BIN="$stub" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
+assert_eq "self-test passes when the CLI returns a parseable verdict" "0" "$?"
+
+GEMINI_REVIEW_BIN="$SANDBOX/does-not-exist" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
+assert_eq "an absent reviewer CLI exits 2 (fall back)" "2" "$?"
+
+stub="$(make_stub agy-doctor usage)"
+GEMINI_REVIEW_BIN="$stub" "$REPO_ROOT/scripts/agent-doctor.sh" --reviewer-smoke >/dev/null 2>&1
+assert_eq "agent-doctor --reviewer-smoke fails on a misconfigured review CLI" "1" "$?"
+
+# --- UAT artifact freshness ignores test-only commits -----------------------
+R="$SANDBOX/fresh"
+mkdir -p "$R/src/Oocx.TfPlan2Md" "$R/src/tests/Oocx.TfPlan2Md.TUnit"
+git -C "$R" init -q
+git -C "$R" config user.email t@t.t
+git -C "$R" config user.name t
+echo a > "$R/src/Oocx.TfPlan2Md/Renderer.cs"
+echo a > "$R/src/tests/Oocx.TfPlan2Md.TUnit/RendererTests.cs"
+git -C "$R" add -A && git -C "$R" commit -qm base
+printf 'Generated by tfplan2md 1.0.0 (%s) on today\n' "$(git -C "$R" rev-parse --short HEAD)" > "$R/artifact.md"
+git -C "$R" add -A && git -C "$R" commit -qm artifact
+echo b >> "$R/src/tests/Oocx.TfPlan2Md.TUnit/RendererTests.cs"
+git -C "$R" commit -qam "test only"
+
+freshness() {
+    (
+        cd "$R" || exit 9
+        log_info() { :; }; log_warn() { :; }; log_error() { :; }
+        # shellcheck source=scripts/uat-helpers.sh
+        . "$REPO_ROOT/scripts/uat-helpers.sh"
+        check_artifact_freshness artifact.md
+    )
+}
+freshness
+assert_eq "a test-only commit does not make UAT artifacts stale" "0" "$?"
+echo b >> "$R/src/Oocx.TfPlan2Md/Renderer.cs"
+git -C "$R" commit -qam "product change"
+freshness
+assert_eq "a product source commit still makes UAT artifacts stale" "1" "$?"
+
+# --- UAT clean-tree check ignores the workflow state lock -------------------
+if git -C "$REPO_ROOT" check-ignore -q docs/features/000-x/state.json.lock; then
+    ok "state.json.lock is git-ignored"
+else
+    bad "state.json.lock is git-ignored" "add it to .gitignore; uat-run.sh refuses a dirty tree"
+fi
+
+echo
+echo "$pass passed, $fail failed"
+[ "$fail" -eq 0 ]

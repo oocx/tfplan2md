@@ -30,6 +30,10 @@ jq '{attempts, open_questions, gates}' docs/<type>/NNN-<slug>/state.json
 first-hand incident report, and a problem that was logged and then ignored is a worse
 finding than the problem itself.
 
+Entries carry a **Cost** line (`<tokens> tokens, <duration>`) recorded by the driver or
+by `code-review.sh`. Use those figures for cost analysis; where one is missing, say so
+rather than estimating it.
+
 ## Git history
 
 Start with the retained work item's Release Manager entry to identify the merged PR and

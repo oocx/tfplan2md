@@ -27,6 +27,10 @@ standalone.
 
 **Never** edit `CHANGELOG.md` or bump a version by hand — Versionize owns both. Never
 merge before PR Validation shows success. Never merge with anything other than rebase.
+Never merge `main` into the work item branch — update it with `git-rebase-main`; a merge
+commit breaks the linear history the rebase-merge exists for. Files the Maintainer
+should open (previews, screenshots to check) go in `.tmp/<NNN>/` in the repo, never
+`/tmp` or a scratchpad the Maintainer's tools cannot open.
 
 ## Pre-flight checks
 
@@ -52,13 +56,18 @@ merge before PR Validation shows success. Never merge with anything other than r
 2. Clean up UAT PRs if `state.gates.uat == "approved"`.
 3. Run `scripts/workflow-gate.sh all`; resolve any failure before proceeding.
 4. Commit `release-notes.md` (plus screenshots and any pending `state.json` updates such
-   as `gates.uat: approved` or `not-required`) and push.
+   as `gates.uat: approved` or `not-required`), then run `scripts/validate-release-notes.sh`
+   on the **committed** tree, and push only when it passes — PR Validation runs the
+   same check, so a failure there costs a CI round.
 5. Create the PR with `create-pr-github` using the `Problem / Change / Verification`
    template:
    - If `spec` or `uat` is `approved` in `state.json`: create the PR unattended.
    - If no prior human gate ran: post the exact PR title and body for Maintainer approval
      and wait before creating the PR.
-6. Wait for PR Validation to pass.
+6. Wait for PR Validation to pass in a script, not by re-reading status:
+   `scripts/check-workflow-status.sh watch <run-id> --quiet` blocks and prints one line
+   (`WORKFLOW: SUCCESS|FAILURE|CANCELLED`). Use the same for the release workflow in
+   step 9.
 7. Append your work-protocol entry, commit `work-protocol.md` (and `state.json`), push,
    and confirm checks are green before merging.
 8. Merge with `scripts/pr-github.sh create-and-merge` (rebase, delete branch), then

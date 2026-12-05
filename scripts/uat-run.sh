@@ -8,7 +8,7 @@
 #     --report <feature-artifact.md> --instructions "<test-instructions>" \
 #     [--report <another.md>        --instructions "<instructions2>"] \
 #     [--platform both|github|azdo] \
-#     [--create-only]
+#     [--create-only | --check-only]
 #
 #   scripts/uat-run.sh --cleanup-last [--state-file <path>]
 #
@@ -20,6 +20,8 @@
 # Optional:
 #   --platform both|github|azdo  (default: both)
 #   --create-only                Create PRs but do not poll; save state for later cleanup.
+#   --check-only                 Run only the preconditions (branch, clean tree, artifact
+#                                freshness) and exit 0/1. --instructions may be omitted.
 #   --cleanup-last               Clean up PRs and branches from the last --create-only run.
 #   --state-file <path>          Override default state file path.
 #
@@ -93,7 +95,7 @@ restore_submodule_head() {
 }
 
 die_usage() {
-  log_error "Usage: $0 --report <file> --instructions <text> [--report <file2> --instructions <text2>] [--platform both|github|azdo] [--create-only]"
+  log_error "Usage: $0 --report <file> --instructions <text> [--report <file2> --instructions <text2>] [--platform both|github|azdo] [--create-only|--check-only]"
   log_error "       $0 --cleanup-last [--state-file <path>]"
   log_error ""
   log_error "Required (at least one pair):"
@@ -183,6 +185,7 @@ cmd_cleanup_last() {
 }
 
 create_only=false
+check_only=false
 cleanup_last=false
 state_file="$state_file_default"
 
@@ -239,6 +242,10 @@ while [[ $# -gt 0 ]]; do
       create_only=true
       shift
       ;;
+    --check-only)
+      check_only=true
+      shift
+      ;;
     *)
       die_usage
       ;;
@@ -257,7 +264,7 @@ if [[ ${#report_files[@]} -eq 0 ]]; then
 fi
 
 # Validate: equal number of --report and --instructions
-if [[ ${#report_files[@]} -ne ${#report_instructions[@]} ]]; then
+if [[ "$check_only" != "true" && ${#report_files[@]} -ne ${#report_instructions[@]} ]]; then
   log_error "Each --report must have a corresponding --instructions (got ${#report_files[@]} reports, ${#report_instructions[@]} instructions)."
   die_usage
 fi
@@ -277,14 +284,13 @@ if [[ "$original_branch" == "main" ]]; then
   exit 1
 fi
 
-dirty_files="$(git status --porcelain | grep -vE '^.. docs/(features|issues|workflow|website)/[^/]+/state\.json$' || true)"
+# state.json is driver bookkeeping committed with the next real change, and
+# state.json.lock is the transient flock file workflow-lib.sh leaves behind.
+dirty_files="$(git status --porcelain | grep -vE '^.. docs/(features|issues|workflow|website)/[^/]+/state\.json(\.lock)?$' || true)"
 if [[ -n "$dirty_files" ]]; then
   log_error "Working tree is not clean. Commit or stash changes before running UAT."
   exit 1
 fi
-
-# Ensure UAT git repositories are initialized (falls back to .tmp/uat-repos/* when gitlinks are absent)
-ensure_git_submodules "$platform" || exit 1
 
 # Comprehensive demo artifacts (always appended automatically as regression tests)
 regression_artifact_github="artifacts/comprehensive-demo-simple-diff.md"
@@ -311,6 +317,17 @@ if [[ "$platform" == "both" || "$platform" == "azdo" ]]; then
     log_warn "Regression artifact not found: $regression_artifact_azdo (will be skipped)"
   fi
 fi
+
+# Cheap preconditions (arguments, branch, clean tree, artifact freshness) run
+# above, before any network or submodule work, so a blocked UAT run fails in
+# seconds instead of after a long setup.
+if [[ "$check_only" == "true" ]]; then
+  log_info "UAT preconditions passed (--check-only)."
+  exit 0
+fi
+
+# Ensure UAT git repositories are initialized (falls back to .tmp/uat-repos/* when gitlinks are absent)
+ensure_git_submodules "$platform" || exit 1
 
 log_info "Feature reports: ${#report_files[@]}"
 for i in "${!report_files[@]}"; do

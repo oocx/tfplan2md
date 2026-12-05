@@ -77,3 +77,6 @@ artifacts/uat-simulation-*.md
 # Python
 __pycache__/
 *.pyc
+
+# Workflow state lock file (scripts/workflow-lib.sh flock)
+state.json.lock

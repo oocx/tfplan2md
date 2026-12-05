@@ -256,7 +256,18 @@ for attempt in $(seq 1 $MAX_RETRIES); do
         --height "$HEIGHT" \
         "${TARGET_ARGS[@]}" \
         "${OPEN_DETAILS_ARGS[@]}"; then
-        # Success - screenshot generated
+        # Success - screenshot generated. A targeted capture can come out larger
+        # than requested, and validate-release-notes.sh rejects anything over
+        # the limit (feature 159 had to crop by hand), so crop to the size here.
+        if command -v identify >/dev/null 2>&1 && command -v magick >/dev/null 2>&1; then
+            read -r actual_w actual_h < <(identify -format '%w %h' "$OUTPUT_FILE")
+            if (( actual_w > WIDTH || actual_h > HEIGHT )); then
+                magick "$OUTPUT_FILE" -crop "${WIDTH}x${HEIGHT}+0+0" +repage "$OUTPUT_FILE"
+                echo "⚠️  Output was ${actual_w}×${actual_h}; cropped to ${WIDTH}×${HEIGHT} from the top-left. Check it still shows the feature."
+            fi
+        else
+            echo "⚠️  ImageMagick (identify/magick) not found — output size not checked against ${WIDTH}×${HEIGHT}."
+        fi
         echo ""
         echo "✅ Release screenshot generated successfully!"
         echo ""

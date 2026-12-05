@@ -4,7 +4,12 @@
 # Usage:
 #   Complete a stage (appends the log entry and advances .stage):
 #     scripts/wp-append.sh --role "Developer" --summary "..." \
-#         [--artifacts "..."] [--problems "..."]
+#         [--artifacts "..."] [--problems "..."] [--tokens 150k] [--duration "9 min"]
+#
+#   Record a finished stage's cost under its entry (the driver, right after the
+#   role's subagent returns — the role itself cannot see its own usage):
+#     scripts/wp-append.sh --tokens 150k --duration "9 min"
+#   A retrospective then reads cost from work-protocol.md instead of estimating it.
 #     scripts/wp-append.sh --work-item docs/features/NNN-slug --role "Retrospective" ...
 #
 #   Record a question without blocking (away from a gate):
@@ -25,7 +30,7 @@ require_jq
 MAX_ATTEMPTS=3
 
 INIT_TYPE="" INIT_SLUG=""
-ROLE="" SUMMARY="" ARTIFACTS="" PROBLEMS="None"
+ROLE="" SUMMARY="" ARTIFACTS="" PROBLEMS="None" TOKENS="" DURATION=""
 QUESTION="" ASSUMED=""
 GATE="" DECISION=""
 REWORK="" REASON=""
@@ -38,6 +43,8 @@ while [ $# -gt 0 ]; do
         --summary)   SUMMARY="$2"; shift 2 ;;
         --artifacts) ARTIFACTS="$2"; shift 2 ;;
         --problems)  PROBLEMS="$2"; shift 2 ;;
+        --tokens)    TOKENS="$2"; shift 2 ;;
+        --duration)  DURATION="$2"; shift 2 ;;
         --question)  QUESTION="$2"; shift 2 ;;
         --assumed)   ASSUMED="$2"; shift 2 ;;
         --gate)      GATE="$2"; shift 2 ;;
@@ -48,7 +55,7 @@ while [ $# -gt 0 ]; do
             [ $# -ge 2 ] || die "--work-item needs a path"
             WORK_ITEM_OVERRIDE="$2"
             shift 2 ;;
-        -h|--help)   sed -n '2,20p' "$0"; exit 0 ;;
+        -h|--help)   sed -n '2,22p' "$0"; exit 0 ;;
         *) die "unknown argument: $1" ;;
     esac
 done
@@ -208,6 +215,17 @@ if [ -n "$REWORK" ]; then
     exit 0
 fi
 
+# --- record the cost of the entry just appended -----------------------------
+# work-protocol.md is append-only, so the line lands under the latest entry —
+# call this immediately after the role's subagent returns.
+if [ -z "$ROLE" ] && { [ -n "$TOKENS" ] || [ -n "$DURATION" ]; }; then
+    [ -f "$WP" ] || die "no work-protocol.md in $DIR"
+    grep -qE '^### ' "$WP" || die "work-protocol.md has no entry to attach a cost to"
+    printf -- '- **Cost:** %s tokens, %s\n' "${TOKENS:-unknown}" "${DURATION:-unknown duration}" >> "$WP"
+    echo "Recorded cost under \"$(grep -E '^### ' "$WP" | tail -1 | sed 's/^### //')\""
+    exit 0
+fi
+
 # --- complete a stage -------------------------------------------------------
 [ -n "$ROLE" ] || die "nothing to do — pass --role, --question, --gate or --rework (see --help)"
 [ -n "$SUMMARY" ] || die "--role requires --summary"
@@ -242,6 +260,9 @@ fi
     printf -- '- **Summary:** %s\n' "$SUMMARY"
     printf -- '- **Artifacts Produced:** %s\n' "${ARTIFACTS:-None}"
     printf -- '- **Problems Encountered:** %s\n' "$PROBLEMS"
+    if [ -n "$TOKENS" ] || [ -n "$DURATION" ]; then
+        printf -- '- **Cost:** %s tokens, %s\n' "${TOKENS:-unknown}" "${DURATION:-unknown duration}"
+    fi
 } >> "$WP"
 
 # Advance to the next stage in this workflow type.

@@ -54,6 +54,26 @@ Do not paste the role file into the prompt; the subagent reads it. Do not add yo
 instructions about how to do the role's job — if they were needed, they belong in the
 role file.
 
+**Record each stage's cost** right after its subagent returns, from the usage the
+harness reports for it (the role cannot see its own usage). The line lands under the
+entry the role just appended:
+
+```bash
+scripts/wp-append.sh --tokens 150k --duration "9 min"
+```
+
+`code-review.sh` records its own cost from the reviewer CLI's output.
+
+**Before the first `developer` attempt**, check that the cross-family reviewer works, so
+a broken reviewer is fixed before the review is due rather than discovered by it:
+
+```bash
+scripts/agent-doctor.sh --reviewer-smoke
+```
+
+If it fails, stop and report blocked: the review would otherwise degrade to the same
+model family.
+
 **One exception:** the `code-reviewer` stage runs in the paired cross-family CLI via
 `scripts/code-review.sh`, not as a subagent:
 
@@ -68,10 +88,11 @@ Its exit code decides what happens next, and it advances the stage itself:
 |------|---------|-------------|
 | 0 | APPROVED | Continue the loop |
 | 1 | REWORK | Continue the loop — it has already routed back to the Developer |
-| 2 | reviewer CLI unavailable or failed twice | Spawn an isolated `Code Reviewer` subagent instead (which reads `.agents/roles/code-reviewer.md` and writes `code-review.md`), and pass `--problems "reviewer: same-family-fallback"` on its work-protocol entry so the retrospective can see the review was single-family |
+| 2 | reviewer CLI unavailable or failed twice | Spawn an isolated `Code Reviewer` subagent instead (which reads `.agents/roles/code-reviewer.md` and writes `code-review.md`), pass `--problems "reviewer: same-family-fallback"` on its work-protocol entry, **and** record why with `wp-append.sh --question "Code review ran same-family: <reason>" --assumed "..."`. `workflow-gate.sh work-protocol` fails a fallback without that question |
+| 3 | reviewer CLI rejected the script's arguments | Do **not** fall back. The script is broken, not the CLI: stop and report blocked with the printed error, so the Maintainer can start a Workflow Engineer fix |
 
-Exit 2 is **not** a rework signal. Treating it as one sends the Developer back for a
-review that never happened.
+Exit 2 and 3 are **not** rework signals. Treating either as one sends the Developer back
+for a review that never happened.
 
 ## Starting a new work item
 

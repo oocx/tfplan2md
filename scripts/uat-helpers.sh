@@ -245,8 +245,8 @@ ensure_github_credential_helper() {
 #
 # Validates that the artifact was generated from the current version of
 # tfplan2md. Extracts the git commit hash embedded in the artifact header
-# and checks if any source files (*.cs, *.sbn, *.csproj) changed since
-# that commit.
+# and checks if any product source files (*.cs, *.sbn, *.csproj under src/,
+# excluding src/tests/) changed since that commit.
 #
 # Returns 0 if the artifact is up-to-date, 1 if it is stale.
 # Warns (and returns 0) if the commit hash cannot be verified.
@@ -296,9 +296,12 @@ check_artifact_freshness() {
         return 0
     fi
 
-    # Check if any source files changed between the artifact commit and HEAD
+    # Check if any product source files changed between the artifact commit and
+    # HEAD. Test code cannot change rendered output, so src/tests/ is excluded:
+    # counting it made a test-only review fix block UAT and forced a Developer
+    # rerun and a re-review with no product change (feature 159).
     local changed_src
-    changed_src="$(git diff --name-only "${artifact_full_hash}..HEAD" -- 'src/' 2>/dev/null \
+    changed_src="$(git diff --name-only "${artifact_full_hash}..HEAD" -- 'src/' ':(exclude)src/tests/' 2>/dev/null \
         | grep -E '\.(cs|sbn|csproj)$' | head -5 || echo "")"
 
     if [[ -n "$changed_src" ]]; then

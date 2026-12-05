@@ -36,11 +36,13 @@ scripts/update-test-snapshots.sh
 
 This single command:
 
-1. Deletes all existing snapshot files in `src/tests/Oocx.TfPlan2Md.Tests/TestData/Snapshots/`
-2. Runs snapshot tests (which will fail but create new snapshots)
-3. Counts generated snapshots to verify success
-4. Runs snapshot tests again to verify they pass with new baselines
-5. Reports success with instructions to review changes
+1. Deletes all existing snapshot files in `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/`
+2. Runs the snapshot test classes listed in `SNAPSHOT_TEST_CLASSES` (they fail but create new snapshots)
+3. Restores from git any snapshot no listed class regenerated, with a warning — add the
+   missing class to `SNAPSHOT_TEST_CLASSES` if that snapshot should be regenerated
+4. Counts generated snapshots to verify success
+5. Runs snapshot tests again to verify they pass with new baselines
+6. Reports success with instructions to review changes
 
 ## Expected Output
 
@@ -54,7 +56,7 @@ This single command:
 [INFO] ✅ All snapshot tests pass!
 
 Snapshots updated successfully. Review changes with:
-  git diff src/tests/Oocx.TfPlan2Md.Tests/TestData/Snapshots
+  git diff src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots
 ```
 
 ## When to Use
@@ -67,7 +69,7 @@ Snapshots updated successfully. Review changes with:
 
 ## What Gets Updated
 
-Snapshot files in `src/tests/Oocx.TfPlan2Md.Tests/TestData/Snapshots/`:
+Snapshot files in `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/`:
 
 - `comprehensive-demo.md` - Full comprehensive demo output
 - `summary-template.md` - Summary template output
@@ -81,12 +83,12 @@ Snapshot files in `src/tests/Oocx.TfPlan2Md.Tests/TestData/Snapshots/`:
 Always review the changes:
 
 ```bash
-git diff src/tests/Oocx.TfPlan2Md.Tests/TestData/Snapshots/
+git diff src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/
 ```
 
 Verify the changes match your expectations, then stage and commit:
 
 ```bash
-git add src/tests/Oocx.TfPlan2Md.Tests/TestData/Snapshots/
+git add src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/
 git commit -m "test: update snapshots after [describe change]"
 ```

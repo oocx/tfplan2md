@@ -9,11 +9,15 @@
 #
 # Usage:
 #   scripts/code-review.sh [--reviewer claude|gemini|codex] [--orchestrator claude|gemini] [work-item-dir]
+#   scripts/code-review.sh --self-test [--reviewer ...]       one tiny prompt through the real invocation
+#   scripts/code-review.sh --print-command [--reviewer ...]   print the reviewer argv, one per line (no network)
 #
 # Exit codes:
-#   0  APPROVED
+#   0  APPROVED (--self-test: the reviewer CLI answered with a parseable verdict)
 #   1  REWORK (including a failed or unparseable review — never approval)
 #   2  reviewer CLI unavailable or failed twice; caller should fall back to an isolated Code Reviewer subagent
+#   3  reviewer CLI rejected its arguments — this script is misconfigured. Fix it; do not
+#      fall back silently, or every later review degrades to the same family unnoticed.
 set -euo pipefail
 # shellcheck source=scripts/workflow-lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/workflow-lib.sh"
@@ -23,6 +27,7 @@ require_jq
 REVIEWER=""
 ORCHESTRATOR="${WORKFLOW_HARNESS:-claude}"
 WORK_ITEM_ARG=""
+MODE="review"
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -34,8 +39,14 @@ while [ $# -gt 0 ]; do
             [ $# -ge 2 ] || die "--orchestrator needs claude or gemini"
             ORCHESTRATOR="$2"
             shift 2 ;;
+        --self-test)
+            MODE="self-test"
+            shift ;;
+        --print-command)
+            MODE="print-command"
+            shift ;;
         -h|--help)
-            sed -n '2,16p' "$0"
+            sed -n '2,21p' "$0"
             exit 0 ;;
         -*)
             die "unknown argument: $1" ;;
@@ -50,12 +61,14 @@ if [ -z "$REVIEWER" ]; then
     REVIEWER="$(resolve_reviewer_harness "$ORCHESTRATOR")"
 fi
 
-DIR="${WORK_ITEM_ARG:-$(work_item_dir)}"
-[ -d "$DIR" ] || DIR="$REPO_ROOT/$DIR"
-[ -d "$DIR" ] || die "work item directory not found: ${WORK_ITEM_ARG:-}"
+if [ "$MODE" = "review" ]; then
+    DIR="${WORK_ITEM_ARG:-$(work_item_dir)}"
+    [ -d "$DIR" ] || DIR="$REPO_ROOT/$DIR"
+    [ -d "$DIR" ] || die "work item directory not found: ${WORK_ITEM_ARG:-}"
 
-if [ "$REVIEWER" = "codex" ]; then
-    exec "$REPO_ROOT/scripts/codex-review.sh" "$DIR"
+    if [ "$REVIEWER" = "codex" ]; then
+        exec "$REPO_ROOT/scripts/codex-review.sh" "$DIR"
+    fi
 fi
 
 case "$REVIEWER" in
@@ -65,38 +78,99 @@ esac
 
 ROLE_FILE="$ROLES_DIR/code-reviewer.md"
 SCHEMA="$REPO_ROOT/.agents/codex-review-schema.json"
-REPORT="$DIR/code-review.md"
+REPORT="${DIR:-.}/code-review.md"
 
 BASE="origin/main"
 git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE" >/dev/null || BASE="main"
 
-EFFORT="$(resolve_effort code-reviewer "$REVIEWER")"
+# Outside a work item (self-test, print-command) there is no state.json to
+# read escalation from, so use the role's declared effort or its tier default.
+if [ "$MODE" = "review" ]; then
+    EFFORT="$(resolve_effort code-reviewer "$REVIEWER")"
+else
+    EFFORT="$(role_effort code-reviewer)"
+    [ -n "$EFFORT" ] || EFFORT="$(jq -r --arg t "$(role_tier code-reviewer)" --arg h "$REVIEWER" \
+        '.tiers[$t].effort[$h] // empty' "$TIERS_JSON")"
+fi
+
+FALLBACK_NOTE="Record 'reviewer: same-family-fallback' in work-protocol.md AND as an open question
+(scripts/wp-append.sh --question ...), or workflow-gate.sh work-protocol fails."
+
+# GEMINI_REVIEW_BIN / the PATH decide which Gemini CLI runs; tests point it at a stub.
 if [ "$REVIEWER" = "claude" ]; then
     MODEL="${CLAUDE_REVIEW_MODEL:-$(jq -r '.tiers.deep.claude' "$TIERS_JSON")}"
-    if ! command -v claude >/dev/null 2>&1; then
-        echo "claude CLI is not installed — falling back to an isolated Code Reviewer subagent." >&2
-        echo "Record 'reviewer: same-family-fallback' in work-protocol.md." >&2
-        exit 2
-    fi
+    REVIEWER_BIN="claude"
 else
     MODEL="${GEMINI_REVIEW_MODEL:-$(jq -r '.tiers.deep.gemini' "$TIERS_JSON")}"
-    GEMINI_BIN=""
-    if command -v gemini >/dev/null 2>&1; then
-        GEMINI_BIN="gemini"
-    elif command -v agy >/dev/null 2>&1; then
-        GEMINI_BIN="agy"
-    else
-        echo "neither gemini nor agy CLI is installed — falling back to an isolated Code Reviewer subagent." >&2
-        echo "Record 'reviewer: same-family-fallback' in work-protocol.md." >&2
-        exit 2
+    REVIEWER_BIN="${GEMINI_REVIEW_BIN:-}"
+    if [ -z "$REVIEWER_BIN" ]; then
+        if command -v gemini >/dev/null 2>&1; then REVIEWER_BIN="gemini"; else REVIEWER_BIN="agy"; fi
     fi
+fi
+
+SCHEMA_COMPACT="$(jq -c . "$SCHEMA")"
+
+# Fill REVIEW_CMD with the exact argv used for every call, so --print-command,
+# --self-test and the real review cannot drift apart.
+#
+# agy: `--print`/`-p` take the prompt as their VALUE. Followed by another flag,
+# agy swallows that flag as the prompt and exits with a usage error, which is
+# how 159's review silently fell back to the same family. The prompt goes on
+# stdin and agy runs non-interactively without --print. `--mode plan` denies
+# writes and shell commands; the permissions allow-list re-admits read-only
+# commands so the reviewer can still read the diff.
+build_review_cmd() {
+    case "$REVIEWER_BIN" in
+        claude)
+            REVIEW_CMD=(claude -p
+                --model "$MODEL"
+                --permission-mode plan
+                --tools "Read,Glob,Grep,Bash"
+                --disallowed-tools "Edit,Write,NotebookEdit"
+                --no-session-persistence
+                --output-format json
+                --json-schema "$SCHEMA_COMPACT") ;;
+        gemini)
+            # Unverified: no gemini CLI on the machine this was last checked on.
+            REVIEW_CMD=(gemini --model "$MODEL" --output-format json) ;;
+        *)
+            REVIEW_CMD=("$REVIEWER_BIN"
+                --model "$MODEL"
+                --mode plan
+                --sandbox
+                --settings '{"permissions":{"allow":["command(git diff)","command(git log)","command(git show)","command(git status)","command(git grep)","command(git ls-files)","command(git rev-parse)","command(ls)","command(cat)","command(head)","command(tail)","command(wc)"]}}'
+                --print-timeout "${REVIEW_TIMEOUT:-1800s}"
+                --output-format json
+                --json-schema "$SCHEMA") ;;
+    esac
+    if [ -n "$EFFORT" ] && [ "$REVIEWER_BIN" != "gemini" ]; then
+        REVIEW_CMD+=(--effort "$EFFORT")
+    fi
+}
+build_review_cmd
+
+if [ "$MODE" = "print-command" ]; then
+    printf '%s\n' "${REVIEW_CMD[@]}"
+    exit 0
+fi
+
+if ! command -v "$REVIEWER_BIN" >/dev/null 2>&1; then
+    echo "$REVIEWER reviewer CLI ($REVIEWER_BIN) is not installed — fall back to an isolated Code Reviewer subagent." >&2
+    echo "$FALLBACK_NOTE" >&2
+    exit 2
 fi
 
 RAW_RESULT="$(mktemp)"
 RESULT="$(mktemp)"
-trap 'rm -f "$RAW_RESULT" "$RESULT"' EXIT
+ERR_LOG="$(mktemp)"
+trap 'rm -f "$RAW_RESULT" "$RESULT" "$ERR_LOG"' EXIT
 
 build_prompt() {
+    if [ "$MODE" = "self-test" ]; then
+        echo 'This is a connectivity self-test. Do not read any files or run any commands.'
+        echo 'Reply ONLY with this JSON object: {"verdict":"APPROVED","summary":"self-test","verification":"n/a","spec_compliance":"n/a","probed":"n/a","findings":[]}'
+        return
+    fi
     cat "$ROLE_FILE"
     cat <<EOF
 
@@ -147,53 +221,54 @@ extract_review_json() {
     return 1
 }
 
+# Run from the repository root: the reviewer CLI treats its cwd as the workspace.
 run_reviewer() {
-    local schema_compact
-    schema_compact="$(jq -c . "$SCHEMA")"
     : > "$RAW_RESULT"
     : > "$RESULT"
-
-    if [ "$REVIEWER" = "claude" ]; then
-        local claude_args=(
-            -p
-            --model "$MODEL"
-            --permission-mode plan
-            --tools "Read,Glob,Grep,Bash"
-            --disallowed-tools "Edit,Write,NotebookEdit"
-            --no-session-persistence
-            --output-format json
-            --json-schema "$schema_compact"
-        )
-        [ -n "$EFFORT" ] && claude_args+=(--effort "$EFFORT")
-        build_prompt | claude "${claude_args[@]}" > "$RAW_RESULT"
-    elif [ "$GEMINI_BIN" = "gemini" ]; then
-        build_prompt | gemini \
-            --model "$MODEL" \
-            --output-format json \
-            > "$RAW_RESULT"
-    else
-        local agy_args=(
-            --print
-            --model "$MODEL"
-            --mode plan
-            --sandbox
-            --output-format json
-            --json-schema "$SCHEMA"
-        )
-        [ -n "$EFFORT" ] && agy_args+=(--effort "$EFFORT")
-        build_prompt | agy "${agy_args[@]}" > "$RAW_RESULT"
-    fi
+    : > "$ERR_LOG"
+    build_prompt | (cd "$REPO_ROOT" && "${REVIEW_CMD[@]}") > "$RAW_RESULT" 2> "$ERR_LOG"
 }
 
-echo "Reviewing ${DIR#"$REPO_ROOT"/} against $BASE using $REVIEWER ($MODEL${EFFORT:+, effort: $EFFORT})..."
+# A usage error is deterministic: retrying repeats it, and exiting 2 would make
+# the caller fall back to the same family as if the CLI were merely absent.
+is_usage_error() {
+    grep -qiE 'flag needs an argument|unknown (flag|setting|option|shorthand)|took "[^"]*" as its prompt|invalid (value|argument) .*for .*--|^Error: --|^Usage of ' "$ERR_LOG"
+}
+
+fail_misconfigured() {
+    echo "$REVIEWER_BIN rejected its arguments — scripts/code-review.sh is misconfigured:" >&2
+    sed 's/^/    /' "$ERR_LOG" | head -20 >&2
+    echo "Fix the invocation (see --print-command); do not fall back silently." >&2
+    exit 3
+}
+
+if [ "$MODE" = "self-test" ]; then
+    echo "Self-test: $REVIEWER via $REVIEWER_BIN ($MODEL${EFFORT:+, effort: $EFFORT})..."
+else
+    echo "Reviewing ${DIR#"$REPO_ROOT"/} against $BASE using $REVIEWER via $REVIEWER_BIN ($MODEL${EFFORT:+, effort: $EFFORT})..."
+fi
 
 if ! run_reviewer; then
+    is_usage_error && fail_misconfigured
     echo "$REVIEWER review failed; retrying once..." >&2
+    sed 's/^/    /' "$ERR_LOG" | head -10 >&2
     if ! run_reviewer; then
+        is_usage_error && fail_misconfigured
         echo "$REVIEWER review failed twice — fall back to an isolated Code Reviewer subagent." >&2
-        echo "Record 'reviewer: same-family-fallback' in work-protocol.md." >&2
+        sed 's/^/    /' "$ERR_LOG" | head -10 >&2
+        echo "$FALLBACK_NOTE" >&2
         exit 2
     fi
+fi
+
+if [ "$MODE" = "self-test" ]; then
+    if extract_review_json "$RAW_RESULT" "$RESULT"; then
+        echo "ok: $REVIEWER_BIN answered with a parseable verdict."
+        exit 0
+    fi
+    echo "FAIL: $REVIEWER_BIN ran but returned no parseable verdict:" >&2
+    head -20 "$RAW_RESULT" >&2
+    exit 1
 fi
 
 if ! extract_review_json "$RAW_RESULT" "$RESULT"; then
@@ -265,12 +340,27 @@ SEVERITIES="$(jq -r '"Findings: " + ([(.findings // [])[] | .severity] | group_b
 echo "$SEVERITIES"
 echo "VERDICT: $VERDICT"
 
+# Cost as the reviewer CLI reported it (agy: usage.total_tokens, duration_seconds;
+# claude: usage.*_tokens, duration_ms). Absent fields leave the cost unrecorded.
+REVIEW_TOKENS="$(jq -r '
+    if (.usage.total_tokens? // null) != null then .usage.total_tokens
+    elif (.usage.input_tokens? // null) != null then
+        ([.usage.input_tokens, .usage.output_tokens, .usage.cache_read_input_tokens, .usage.cache_creation_input_tokens] | map(. // 0) | add)
+    else empty end' "$RAW_RESULT" 2>/dev/null || true)"
+REVIEW_DURATION="$(jq -r '
+    if (.duration_seconds? // null) != null then "\(.duration_seconds | floor)s"
+    elif (.duration_ms? // null) != null then "\(.duration_ms / 1000 | floor)s"
+    else empty end' "$RAW_RESULT" 2>/dev/null || true)"
+COST_ARGS=()
+[ -n "$REVIEW_TOKENS" ] && COST_ARGS+=(--tokens "$REVIEW_TOKENS")
+[ -n "$REVIEW_DURATION" ] && COST_ARGS+=(--duration "$REVIEW_DURATION")
+
 if [ "$(state_get '.stage')" = "code-reviewer" ]; then
     "$REPO_ROOT/scripts/wp-append.sh" \
         --role "Code Reviewer" \
-        --summary "Reviewed against $BASE in $REVIEWER ($MODEL). Verdict: $VERDICT. $SEVERITIES" \
+        --summary "Reviewed against $BASE in $REVIEWER via $REVIEWER_BIN ($MODEL). Verdict: $VERDICT. $SEVERITIES" \
         --artifacts "${REPORT#"$REPO_ROOT"/}" \
-        --problems "None" >/dev/null
+        --problems "None" "${COST_ARGS[@]}" >/dev/null
 
     if [ "$VERDICT" = "REWORK" ]; then
         "$REPO_ROOT/scripts/wp-append.sh" --rework code-reviewer \

@@ -114,7 +114,7 @@ Conventional Commits, enforced by a git hook. Types: `feat`, `fix`, `docs`, `sty
 version. A change touching only `.github/`, `.agents/`, `scripts/`, `docs/` or
 `website/` must use `workflow:`, `docs:`, `chore:` or `ci:` instead.
 
-Snapshot changes under `src/tests/Oocx.TfPlan2Md.Tests/TestData/Snapshots/` must be
+Snapshot changes under `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/` must be
 intentional: regenerate with `scripts/update-test-snapshots.sh` and put
 `SNAPSHOT_UPDATE_OK` in a commit message explaining why they are correct.
 

@@ -73,3 +73,10 @@
 - **Summary:** Round 3 review (scope bead8979..e56fa728, F2a short display values). Behavior correct in all probed scenarios (display >100, update mapped->unmapped, multi-line exclusion, masked/unknown). Verified: full suite 2123 total/2122 passed/1 failed (Docker lint timeout, confirmed unrelated: Docker category, renders without principal mapping); clean worktree Release non-Docker 2109/2109, coverage line 91.47%/branch 84.61% PASS, format clean, 0 warnings; uat-plan.md and comprehensive demo lint clean; artifacts fresh (3199378). REWORK: Major - no tests for F2a multi-line exclusion, display value >100, and update Before/After compact cells. Minor - new MD024 in azuredevops-long-principal-mapping snapshot (pre-existing pattern on main), developer coverage/format evidence missing.
 - **Artifacts Produced:** docs/features/163-complete-attribute-rendering/code-review.md
 - **Problems Encountered:** reviewer: same-family-fallback
+
+### UAT Tester (round 2)
+
+- **Date:** 2026-12-05
+- **Summary:** Round 2 (F2a-only) UAT: closed round 1 PRs (#132, AzDO 117), created GitHub #133 and AzDO #118 with F2a instructions and demo regression comment; left open for Maintainer.
+- **Artifacts Produced:** docs/features/163-complete-attribute-rendering/uat-report.md
+- **Problems Encountered:** None

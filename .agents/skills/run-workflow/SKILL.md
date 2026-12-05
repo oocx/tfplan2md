@@ -68,7 +68,7 @@ scripts/wp-append.sh --tokens 150k --duration "9 min"
 a broken reviewer is fixed before the review is due rather than discovered by it:
 
 ```bash
-scripts/agent-doctor.sh --reviewer-smoke
+scripts/agent-doctor.sh --reviewer-smoke --harness <claude|gemini>
 ```
 
 If it fails, stop and report blocked: the review would otherwise degrade to the same

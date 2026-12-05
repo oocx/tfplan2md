@@ -172,6 +172,7 @@ Whenever `docs/workflow.md`, `.agents/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, o
 - `scripts/validate-agents.py`
 - `scripts/sync-agent-config.sh --check`
 - `scripts/test-workflow-driver.sh`
+- `scripts/test-review-tooling.sh`
 
 Whenever a path matching `uat_trigger_paths` in `.agents/workflow.json` changed, `scripts/workflow-gate.sh preflight` verifies `artifacts/*.md` freshness via `check_artifact_freshness`.
 

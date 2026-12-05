@@ -260,8 +260,11 @@ for attempt in $(seq 1 $MAX_RETRIES); do
         # than requested, and validate-release-notes.sh rejects anything over
         # the limit (feature 159 had to crop by hand), so crop to the size here.
         if command -v identify >/dev/null 2>&1 && command -v magick >/dev/null 2>&1; then
-            read -r actual_w actual_h < <(identify -format '%w %h' "$OUTPUT_FILE")
-            if (( actual_w > WIDTH || actual_h > HEIGHT )); then
+            # A here-string supplies the trailing newline identify omits; without
+            # it `read` returns 1 at EOF and set -e aborts the script.
+            read -r actual_w actual_h <<< "$(identify -format '%w %h' "$OUTPUT_FILE")"
+            if [[ "$actual_w" =~ ^[0-9]+$ && "$actual_h" =~ ^[0-9]+$ ]] \
+                && (( actual_w > WIDTH || actual_h > HEIGHT )); then
                 magick "$OUTPUT_FILE" -crop "${WIDTH}x${HEIGHT}+0+0" +repage "$OUTPUT_FILE"
                 echo "⚠️  Output was ${actual_w}×${actual_h}; cropped to ${WIDTH}×${HEIGHT} from the top-left. Check it still shows the feature."
             fi

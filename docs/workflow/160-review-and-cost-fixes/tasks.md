@@ -15,7 +15,7 @@ smaller findings.
 | High | `run-workflow`: run `agent-doctor.sh --reviewer-smoke` before the first Developer attempt. Exit 3 stops the run. Exit 2 needs an open question. | ✅ Done | A broken reviewer is now found before the review is due. |
 | High | `scripts/workflow-gate.sh work-protocol` fails when the protocol logs a `same-family-fallback` and no matching open question exists. | ✅ Done | A fallback now shows up at the next gate and in the PR, not only in a retrospective. |
 | High | New `scripts/test-review-tooling.sh` with stub CLIs: no bare `--print`, no flag used as a value, plan mode, usage error gives exit 3 with no retry, transient error gives one retry then exit 2, absent CLI gives exit 2, doctor fails on a broken CLI. Runs from `workflow-gate.sh preflight`. | ✅ Done | With `--print` put back, the test fails. |
-| High | One real review run through `agy`, reviewing this branch. | ✅ Done | See the work-protocol entry for the result and cost. |
+| High | Real review runs through `agy`, reviewing this branch. | ✅ Done | The first run ended with no verdict: plan mode had denied a shell command, so the diff is now embedded in the prompt. The second run worked; its findings are below. The work-protocol entry has the results. |
 
 ## Priority 2: Token, Cost and Speed
 
@@ -42,8 +42,25 @@ smaller findings.
 | Low | Developer: settings and tooling fixes stay off feature branches. Log them as a problem instead. | ✅ Done | 159 review Minor 6. |
 | Low | Husky hooks on a machine with only .NET 11 | ✅ Done earlier | Already fixed on `main` (d91a6fc3). |
 | Low | `update-test-snapshots.sh` regenerates only 11 hard-coded test classes. 113 tracked snapshots come from classes that are not in the list. | ⏭️ Follow-up | The restore step makes this safe. Building the list from the code, for example every `*SnapshotTests` class, belongs to the Developer. |
-| Low | `code-review.sh` (373 lines) and `codex-review.sh` both contain the same report rendering. | ⏭️ Follow-up | Moving it into a shared helper would bring `code-review.sh` under the 300-line guideline. It was left out to keep this change focused on behaviour. |
+| Low | `code-review.sh` (about 390 lines) and `codex-review.sh` both contain the same report rendering. | ⏭️ Follow-up | Moving it into a shared helper would bring `code-review.sh` under the 300-line guideline. It was left out to keep this change focused on behaviour. |
 | Low | The `gemini` CLI branch of `code-review.sh` has never been run. | ⏸️ Deferred | No `gemini` CLI is installed here. `agy` is the path that runs. `--print-command` shows the argv for when the CLI is available. |
+
+## Findings from the Real Review (round 1)
+
+The first real `agy` review of this branch returned REWORK with 1 Blocker, 4 Major,
+3 Minor and 1 Suggestion. All findings were fixed except the suggestion to cap the
+size of the embedded diff (see the last row).
+
+| Priority | Task | Status | Rationale |
+|---|---|---|---|
+| High | `generate-release-screenshots.sh`: `read` on `identify` output that has no trailing newline aborted the script under `set -e`. Fixed with a here-string and a numeric guard. | ✅ Done | Blocker. Rechecked under `set -euo pipefail` with an image that is too large and one that fits. |
+| High | `code-review.sh`: `sed \| head` under `pipefail` could exit 141 instead of 3 or 2. The pipeline is now `head \| sed`. | ✅ Done | Major. |
+| High | `agent-doctor.sh --harness`. The test pins the harness and checks the smoke-test FAIL line, not only the exit code. | ✅ Done | Major. The old test also passed on any machine that was missing a tool. |
+| High | Tests for `uat-run.sh --check-only` (lock file, dirty tree, stale artifact), reviewer cost extraction, and `validate-snapshot-changes.sh`. | ✅ Done | Major. With the old lock filter restored, the lock-file test fails. |
+| Medium | The fallback gate matches `reviewer: same-family-fallback`, not every mention of the word. | ✅ Done | Minor. This item's own protocol would otherwise have tripped it. |
+| Medium | `test-review-tooling.sh` added to `pre-pr-checklist` and PR Validation, together with the wider workflow-script path filter. | ✅ Done | Minor. |
+| Low | `workflow-next.sh` prints the meaning of exit 3. `code-review.sh` always prints `Cost:`. | ✅ Done | Minor and Suggestion. |
+| Low | Cap the size of the diff embedded in the review prompt. | ⏭️ Follow-up | No cap is needed yet. 159's diff fits easily. Revisit if a review hits the context limit. |
 
 Still open from earlier workflow items: the arc42 installer warning
 (`docs/workflow/152-skill-frontmatter/tasks.md`, deferred).

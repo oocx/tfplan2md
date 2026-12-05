@@ -1,0 +1,23 @@
+{
+  "servicePrincipals": {
+    "11111111-1111-1111-1111-111111111111": "Delegation Pipeline SP"
+  },
+  "subscriptions": [
+    {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "displayName": "Production Shared"
+    }
+  ],
+  "azdoUsers": {
+    "aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw": "Build Service Account",
+    "svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw": "Deploy Pipeline Identity"
+  },
+  "azdoGroups": {
+    "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw": "Platform Readers",
+    "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC05OTk5OTk5OTk5": "Engineering Leads",
+    "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3": "Security Auditors"
+  },
+  "azdoProjects": {
+    "00000000-0000-0000-0000-000000000001": "Core Infrastructure"
+  }
+}

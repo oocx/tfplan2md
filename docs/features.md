@@ -771,7 +771,7 @@ Each resource change displays a concise one-line summary above the `<details>` s
 Large attribute values (multi-line text or strings > 100 characters) are automatically moved from the main attribute table to a separate collapsible `<details>` section to improve readability.
 
 **Features:**
-- **Automatic Detection**: Values with newlines or exceeding 100 characters are treated as large.
+- **Automatic Detection**: Values with newlines or exceeding 100 characters are treated as large. Registered value formatters (such as Azure DevOps principal/group mappings and resource scope formatters) run regardless of string length, and formatted leaves inside large collections keep their resolved display names.
 - **Collapsible Section**: Large values are grouped in a `<details>` section below the resource table.
 - **Summary Line**: The summary shows the number of lines and changed lines for each large attribute.
 - **Formatting Options** (via `--render-target`):
@@ -1687,7 +1687,7 @@ tfplan2md now supports mapping Azure DevOps user IDs, group descriptors, and pro
 - **Automatic resolution**: Entities are automatically resolved in group memberships, team rosters, and project references
 - **Unified mapping file**: Add `azdoUsers`, `azdoGroups`, and `azdoProjects` sections to your existing principals.json
 - **Consistent display format**: Azure DevOps entities display as `DisplayName (ID)`, matching Azure AD principal format
-- **Full descriptor support**: Group descriptors are displayed in full without truncation
+- **Full descriptor support**: Group and user descriptors (`vssgp.*`, `aad.*`, and mapped `svc.*`) resolve to `DisplayName (descriptor)` across scalar fields (`group`, `descriptor`), parent-child member and administrator tables (`azuredevops_group`, `azuredevops_team`), and `Large values` collection blocks without truncation or being bypassed when exceeding 100 characters
 - **Diagnostic support**: Debug output shows entity counts and failed resolutions
 
 ### Mapping File Format
@@ -2178,7 +2178,7 @@ Resource-specific templates solve this by:
 - Showing which items were added, removed, modified, or unchanged
 - Providing clear, table-based output for complex nested structures
 
-When rendering the full report, the default renderer applies resource-specific templates automatically for any resources that have a matching template; if none exists, the global default template is used.
+When rendering the full report, the default renderer applies resource-specific templates automatically for any resources that have a matching template; if none exists, the global default template is used. Every resource-specific template composes onto `DefaultResourceRenderer` (`ADR-013`), so any non-sensitive plan attributes not consumed by a specialized section—such as unconsumed top-level fields, updated collection headers, uncolumned child/rule properties, tags, static analysis findings, and `Large values`—are still rendered cleanly alongside the template.
 
 ### Supported Resources
 
@@ -2189,7 +2189,8 @@ When rendering the full report, the default renderer applies resource-specific t
 | azurerm | `azurerm_firewall_application_rule_collection` | Application firewall rule diffing with FQDN targets |
 | azurerm | `azurerm_firewall_network_rule_collection` | Network firewall rule diffing with IP/port targets |
 | azurerm | `azurerm_firewall_policy_rule_collection_group` | One section per rule collection with merged source/destination columns (Feature 158) |
-| azurerm | `azurerm_network_security_group` | Security rule diffing with `diff_array` |
+| azurerm | `azurerm_network_security_group` | Security rule diffing with `diff_array` and full address/port lists |
+| azurerm | `azurerm_role_assignment` | Role assignment summary, scope/principal formatting, and ABAC condition table |
 | azuredevops | `azuredevops_build_definition` | Pipeline configuration tables with secret variable protection |
 | azuredevops | `azuredevops_variable_group` | Variable changes with secret value protection |
 
@@ -2199,7 +2200,8 @@ The `azapi_resource` resource type from the AzAPI Terraform provider manages Azu
 
 **Key Features:**
 - **Flattened body representation**: JSON properties displayed in tables with dot notation (e.g., `properties.sku.name`)
-- **Before/after comparison**: Update operations show changed properties with before/after values
+- **Complete top-level attribute coverage**: Unconsumed top-level attributes (such as `response_export_values`, `schema_validation_enabled`) and changed top-level `tags`, `location`, or `parent_id` attributes render via the fallback attribute table and `Large values` section alongside `Body`
+- **Before/after comparison**: Update and replace operations (when both before and after bodies are present) show changed properties with before/after values; `--show-unchanged-values` includes unchanged properties in `Body` and `Output Values`
 - **Smart array filtering**: For update operations, only changed array items are displayed in nested array structures (e.g., if `allOf[4]` changes, only that item is shown, not all items in the `allOf` array)
 - **Auto-generated documentation links**: Best-effort links to Azure REST API documentation on Microsoft Learn
 - **Per-property sensitive masking**: Respects Terraform's sensitivity markers at the property level (not just entire body)
@@ -2411,12 +2413,12 @@ Both templates make it easy to inspect per-rule changes without index-shift nois
 
 #### Network Security Groups
 
-For `azurerm_network_security_group`, security rules are rendered in a single table with columns for Name, Priority, Direction, Access, Protocol, Source Addresses, Source Ports, Destination Addresses, Destination Ports, and Description. Rules are matched by name, categorized (➕, 🔄, ❌, ⏺️), and sorted by ascending priority.
+For `azurerm_network_security_group`, security rules are rendered in a single table with columns for Name, Priority, Direction, Access, Protocol, Source Addresses, Source Ports, Destination Addresses, Destination Ports, and Description. Rules are matched by name, categorized (➕, 🔄, ❌, ⏺️), and sorted by ascending priority. Resource-level attributes (`name`, `location`, `resource_group_name`, `tags`, and extra attributes) remain visible, full address and port lists (`source_address_prefixes`, `destination_address_prefixes`, `source_port_ranges`, `destination_port_ranges`) render every item with `🌐`/`✳️`/`🔌` icons without item-count truncation, and uncolumned rule attributes (such as `source_application_security_group_ids`) are appended to the Description cell.
 
 - **Added rules**: ➕ with the new values.
 - **Removed rules**: ❌ with the old values.
 - **Modified rules**: 🔄 with before/after values in the same cell using `-` and `+` prefixes separated by `<br>`.
-- **Unchanged rules**: ⏺️ for completeness.
+- **Unchanged rules**: Hidden on update and replace by default (`⏺️` only with `--show-unchanged-values`). When all security rules of an updated or replaced NSG are unchanged, `#### Security Rules` renders `_N security rule(s) unchanged._`.
 
 Example of a modified NSG rule with a port change and description update:
 
@@ -3493,7 +3495,7 @@ No rule changes.
 
 ### Unchanged items in resource-specific tables
 
-On update and replace, the rule tables of `azurerm_firewall_network_rule_collection` and `azurerm_firewall_application_rule_collection`, NSG security rules, `azuredevops_variable_group` and `azuredevops_build_definition` variables, and inline children in parent-child tables hide unchanged items by default and show them with ⏺️ only with `--show-unchanged-values`. A table left without rows is omitted together with its heading. Create and delete output is unchanged. Azure AD group member counts in the summary still include hidden unchanged members.
+On update and replace, the rule tables of `azurerm_firewall_network_rule_collection` and `azurerm_firewall_application_rule_collection`, NSG security rules, `azuredevops_variable_group` and `azuredevops_build_definition` variables, and inline or separate child rows in parent-child tables hide unchanged items by default and show them with `⏺️` only with `--show-unchanged-values`. For standalone rule and variable tables (`azurerm_firewall_*_rule_collection`, `azuredevops_variable_group`, `azuredevops_build_definition`), an empty table is omitted together with its heading. For parent-child tables (such as VNet subnets, route table routes, NSG security rules, DNS records, Azure AD group members, and Azure DevOps group/team members and administrators), when every child row is hidden on an updated or replaced parent, the child heading (`#### ...`) stays and renders `_{count} <item|items> unchanged._` (for example `_1 route unchanged._` or `_5 routes unchanged._`). Create and delete output is unchanged, and unchanged parents with only unchanged children remain omitted from resource changes. Azure AD group member counts in the summary still include hidden unchanged members.
 
 ## Future Considerations
 

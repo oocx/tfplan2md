@@ -437,13 +437,13 @@ Custom templates (e.g., Firewall, NSG, Role Assignments) must adhere to these gu
 2. **Headers**: Use code formatting for dynamic values (e.g., `**Collection:** `public-egress``).
 
 3. **Rule Tables**: All data cells (names, IPs, ports, protocols) must be code-formatted with appropriate semantic icons:
-   - IPs: `🌐 10.1.1.0/24`
+   - IPs: `🌐 10.1.1.0/24` (NSG rules list all configured `source_address_prefixes`, `destination_address_prefixes`, `source_port_ranges`, and `destination_port_ranges` items without count truncation; uncolumned rule properties are appended to Description)
    - Ports: `🔌 443`
    - Protocols: `🔗 TCP`, `📨 UDP`, `📡 ICMP`
    - Access: `✅ Allow`, `⛔ Deny`
    - Direction: `⬇️ Inbound`, `⬆️ Outbound`
 
-4. **Diffs**: Use inline HTML diffs with semantic icons preserved via `format_attribute_value_plain` helper.
+4. **Diffs**: Use inline HTML diffs with semantic icons preserved via `format_attribute_value_plain` helper. Custom templates compose on `DefaultResourceRenderer` (`ADR-013`) so remaining non-custom attributes, tags, findings, and `Large values` remain present.
 
 5. **Local Resource Names**: For resources in modules, display only the local name in summaries (e.g., `rg_reader` not `module.security.azurerm_role_assignment.rg_reader`).
 
@@ -462,7 +462,7 @@ Custom templates (e.g., Firewall, NSG, Role Assignments) must adhere to these gu
 - Merged cells list one code-formatted item per `<br>` line with a kind marker: `🌐` address, `🆔` IP group (resource name), plain FQDN, `📄` URL, `🏷️` FQDN tag, `📚` web category.
 - Changed cells prefix every before item with `-` and every after item with `+` (coloured lines on Azure DevOps). Changed attributes without a column are appended to the Description cell as `- attribute: value` / `+ attribute: value` lines.
 
-**Unchanged items**: on update and replace, resource-specific item tables (firewall rules, NSG rules, Azure DevOps variables, parent-child child tables) list ⏺️ rows only with `--show-unchanged-values`; an emptied table is omitted with its heading.
+**Unchanged items**: on update and replace, resource-specific item tables (firewall rules, NSG rules, Azure DevOps variables, parent-child child tables) list ⏺️ rows only with `--show-unchanged-values`. An emptied standalone rule or variable table is omitted with its heading, while an emptied parent-child child group keeps its heading (`#### <Label>`) and renders `_{count} <singular|plural> unchanged._` (for example `_1 route unchanged._` or `_5 routes unchanged._`).
 
 **Example (Role Assignment summary with icons and local name):**
 ```html

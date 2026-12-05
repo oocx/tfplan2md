@@ -254,11 +254,12 @@ the reasoning that produced it:
 - When **Gemini** orchestrates and implements, **Claude Opus** reviews via the `claude` CLI (`--reviewer claude`).
 - When **Claude** orchestrates and implements, **Gemini Neon** reviews via the `gemini` / `agy` CLI (`--reviewer gemini`).
 
-The review must end with `VERDICT: APPROVED` or `VERDICT: REWORK`; the driver parses
-that line and treats anything else as `REWORK`.
+The reviewer answers with a structured verdict, `APPROVED` or `REWORK`. Only a real
+`REWORK` verdict exits `1`, after the wrapper has routed the item back to the Developer.
 
-If the paired reviewer CLI is unavailable or fails twice, the wrapper exits `2` and the
-driver falls back to an isolated `Code Reviewer` subagent, recording
+If the paired reviewer CLI is unavailable, fails twice, or twice returns no parseable
+verdict (an empty answer, for example after a denied tool call), the wrapper exits `2`,
+naming any denied actions, and the driver falls back to an isolated `Code Reviewer` subagent, recording
 `reviewer: same-family-fallback` in `work-protocol.md` and as an open question —
 `scripts/workflow-gate.sh work-protocol` refuses the release otherwise. If the CLI
 rejects the wrapper's arguments, the wrapper exits `3` without retrying and the run
@@ -271,4 +272,5 @@ reviewer being allowed to run git. `scripts/review-diff.sh` caps it at
 `REVIEW_DIFF_MAX_BYTES` (400 KB by default): whole files are added while they fit, and
 the rest are listed for the reviewer to read. `scripts/review-report.sh` renders
 `code-review.md` for both `code-review.sh` and `codex-review.sh`, and normalises the
-reviewer's prose so the report passes markdownlint.
+reviewer's prose so the report passes markdownlint. It escapes only a `<` outside code,
+as `\<`; `>` and `&` stay as written.

@@ -71,7 +71,10 @@ should open (previews, screenshots to check) go in `.tmp/<NNN>/` in the repo, ne
    (`WORKFLOW: SUCCESS|FAILURE|CANCELLED`). Use the same for the release workflow in
    step 9.
 7. Append your work-protocol entry, commit `work-protocol.md` (and `state.json`), push,
-   and confirm checks are green before merging.
+   and confirm checks are green before merging. If any CI job was re-run or a test
+   flaked, `--problems` names the run ID, job, test and reason, never `None`. On 162 a
+   rerun for a regex timeout was logged as `None`, hiding the flake from the
+   Retrospective.
 8. Merge with `scripts/pr-github.sh create-and-merge` (rebase, delete branch), then
    verify docs like `docs/architecture.md` and `docs/spec.md` were not reverted.
 9. Switch to `main` and pull (`git switch main && git pull --ff-only origin main`), wait

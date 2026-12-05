@@ -14,8 +14,9 @@
 #
 # Exit codes:
 #   0  APPROVED (--self-test: the reviewer CLI answered with a parseable verdict)
-#   1  REWORK (including a failed or unparseable review — never approval)
-#   2  reviewer CLI unavailable or failed twice; caller should fall back to an isolated Code Reviewer subagent
+#   1  REWORK, already routed back to the Developer (only after a real verdict)
+#   2  reviewer CLI unavailable, or failed / returned no parseable verdict twice;
+#      caller should fall back to an isolated Code Reviewer subagent
 #   3  reviewer CLI rejected its arguments — this script is misconfigured. Fix it; do not
 #      fall back silently, or every later review degrades to the same family unnoticed.
 set -euo pipefail
@@ -142,7 +143,7 @@ build_review_cmd() {
                 --model "$MODEL"
                 --mode plan
                 --sandbox
-                --settings '{"permissions":{"allow":["command(git diff)","command(git log)","command(git show)","command(git status)","command(git grep)","command(git ls-files)","command(git rev-parse)","command(ls)","command(cat)","command(head)","command(tail)","command(wc)"]}}'
+                --settings '{"permissions":{"allow":["command(git diff)","command(git log)","command(git show)","command(git status)","command(git grep)","command(git ls-files)","command(git rev-parse)","command(git blame)","command(ls)","command(cat)","command(head)","command(tail)","command(wc)","command(grep)"]}}'
                 --print-timeout "${REVIEW_TIMEOUT:-1800s}"
                 --output-format json
                 --json-schema "$SCHEMA") ;;
@@ -188,10 +189,11 @@ The work item is at ${DIR#"$REPO_ROOT"/}. Read its specification (or analysis)
 and design.md (for features) before reading the diff, and review against intent.
 
 You are running in a read-only review pass: do not modify files or edit src/.
-Read files with your file-reading tools. Shell access is limited to single,
-read-only commands (git diff/log/show/status/grep/ls-files, ls, cat, head,
-tail, wc). Pipes, '&&', 'cd' and any other command are denied, and a denied
-command can end the review without a verdict.
+Read and search files with your built-in file-reading and search tools; you
+should not need the shell. If you do use it, run single, read-only commands only
+(git diff/log/show/status/grep/ls-files/rev-parse/blame, ls, cat, head, tail,
+wc, grep). Pipes, redirects, '&&', ';', 'cd' and every other command are
+denied, and a denied command ends the review without a verdict.
 Verify by reading the code, and by checking the evidence the Developer recorded
 in work-protocol.md. If that evidence is missing, that is itself a finding.
 No pull request or CI run exists yet: CI belongs to the Release Manager, so
@@ -208,33 +210,7 @@ EOF
     "$REPO_ROOT/scripts/review-diff.sh" "$BASE"
 }
 
-extract_review_json() {
-    local src="$1" dest="$2"
-    if [ ! -s "$src" ]; then
-        return 1
-    fi
-
-    # Extract structured output across CLI envelope formats (.structured_output,
-    # root object, .result JSON string, or .response JSON string).
-    if jq -e '
-        if type == "object" and (.structured_output | type == "object") and (.structured_output.verdict? != null) then
-            .structured_output
-        elif type == "object" and (.verdict? != null) then
-            .
-        elif type == "object" and (.result? | type == "string") then
-            (.result | fromjson? // empty)
-        elif type == "object" and (.response? | type == "string") then
-            (.response | fromjson? // empty)
-        else
-            empty
-        end
-        | select(type == "object" and (.verdict? != null))
-    ' "$src" > "$dest" 2>/dev/null && [ -s "$dest" ]; then
-        return 0
-    fi
-
-    return 1
-}
+extract_review_json() { "$REPO_ROOT/scripts/review-extract.sh" "$1" "$2"; }
 
 # Run from the repository root: the reviewer CLI treats its cwd as the workspace.
 run_reviewer() {
@@ -263,34 +239,57 @@ else
     echo "Reviewing ${DIR#"$REPO_ROOT"/} against $BASE using $REVIEWER via $REVIEWER_BIN ($MODEL${EFFORT:+, effort: $EFFORT})..."
 fi
 
-if ! run_reviewer; then
-    is_usage_error && fail_misconfigured
-    echo "$REVIEWER review failed; retrying once..." >&2
-    head -10 "$ERR_LOG" | sed 's/^/    /' >&2
+# One attempt: 0 = parseable verdict in $RESULT, 1 = CLI failed, 2 = the CLI
+# exited cleanly but returned no verdict. A usage error exits 3 at once.
+attempt_review() {
     if ! run_reviewer; then
         is_usage_error && fail_misconfigured
-        echo "$REVIEWER review failed twice — fall back to an isolated Code Reviewer subagent." >&2
+        return 1
+    fi
+    extract_review_json "$RAW_RESULT" "$RESULT" && return 0
+    return 2
+}
+
+# Why the last attempt failed, for the operator: the CLI's error output, or for
+# an empty answer the tools agy denied (seen in 162: `"response":""` with
+# `denied_actions: Bash` after a denied shell command ended the turn).
+report_attempt() {
+    if [ "$1" -eq 1 ]; then
         head -10 "$ERR_LOG" | sed 's/^/    /' >&2
+        return
+    fi
+    local denied
+    denied="$(jq -r '[(.denied_actions // [])[] | (.display_name // .action // "?") + (if .detail then ": \(.detail)" else "" end)] | join(", ")' "$RAW_RESULT" 2>/dev/null || true)"
+    echo "    no parseable verdict in the reviewer's answer${denied:+; denied actions: $denied}" >&2
+    head -c 600 "$RAW_RESULT" | sed 's/^/    /' >&2
+    echo >&2
+}
+
+# An empty or unparseable answer is retried like a CLI failure, and never
+# reported as REWORK: exit 1 promises the caller that --rework already routed the
+# item back to the Developer, and no review happened.
+rc=0
+attempt_review || rc=$?
+if [ "$rc" -ne 0 ]; then
+    echo "$REVIEWER review produced no verdict (attempt 1); retrying once..." >&2
+    report_attempt "$rc"
+    rc=0
+    attempt_review || rc=$?
+    if [ "$rc" -ne 0 ]; then
+        report_attempt "$rc"
+        if [ "$MODE" = "self-test" ]; then
+            echo "FAIL: $REVIEWER_BIN produced no parseable verdict twice." >&2
+            exit 2
+        fi
+        echo "$REVIEWER review produced no verdict twice — fall back to an isolated Code Reviewer subagent." >&2
         echo "$FALLBACK_NOTE" >&2
         exit 2
     fi
 fi
 
 if [ "$MODE" = "self-test" ]; then
-    if extract_review_json "$RAW_RESULT" "$RESULT"; then
-        echo "ok: $REVIEWER_BIN answered with a parseable verdict."
-        exit 0
-    fi
-    echo "FAIL: $REVIEWER_BIN ran but returned no parseable verdict:" >&2
-    head -20 "$RAW_RESULT" >&2
-    exit 1
-fi
-
-if ! extract_review_json "$RAW_RESULT" "$RESULT"; then
-    echo "$REVIEWER returned no parseable verdict — treating as REWORK." >&2
-    echo "Raw output:" >&2
-    head -40 "$RAW_RESULT" >&2
-    exit 1
+    echo "ok: $REVIEWER_BIN answered with a parseable verdict."
+    exit 0
 fi
 
 "$REPO_ROOT/scripts/review-report.sh" --result "$RESULT" --report "$REPORT" --raw "$RAW_RESULT" \

@@ -21,7 +21,7 @@ public class StyleGuideComplianceTests
     {
         var files = new List<string>();
 
-        // Tests run from bin/Debug/net10.0/, so we need to go up to the repo root
+        // Tests run from bin/<Configuration>/<TargetFramework>/, so we need to go up to the repo root
         var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", ".."));
 
         // Add artifacts directory files

@@ -51,11 +51,11 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 
 | Constraint | Background |
 |------------|------------|
-| **.NET 10** | Latest LTS framework for long-term support and modern C# features |
-| **C# 13** | Modern language features (records, pattern matching, file-scoped namespaces) |
+| **.NET 11** | Current .NET release (STS), pinned by `src/global.json`, with modern C# features |
+| **C# 15** | Modern language features (records, pattern matching, file-scoped namespaces) |
 | **Docker Distribution** | Primary distribution mechanism; architecture-specific runtime packaging |
 | **NativeAOT** | Ahead-of-time compiled self-contained binary (~5MB); no .NET runtime required |
-| **System.Text.Json** | Built-in JSON parser for .NET 10 |
+| **System.Text.Json** | Built-in JSON parser for .NET 11 |
 | **No External APIs** | Tool must work offline without external dependencies |
 
 ### 2.2 Organizational Constraints
@@ -152,7 +152,7 @@ flowchart LR
 |----------|-----------|---------------|
 | **Pure C# rendering** | Zero third-party dependencies; compile-time safety; NativeAOT-friendly; removes ~1,500 lines of Scriban glue | ADR-010 |
 | **Chiseled Docker image** | Superseded by NativeAOT scratch image (ADR-008) | ADR-002 (Superseded) |
-| **Modern C# 13 patterns** | Records for immutability, file-scoped namespaces, nullable reference types | ADR-003 |
+| **Modern C# patterns (C# 15)** | Records for immutability, file-scoped namespaces, nullable reference types | ADR-003 |
 | **Pure Dependency Injection** | AOT-compatible, explicit composition root, no container overhead | ADR-006 |
 | **Architecture boundaries** | Layer enforcement via NetArchTest to prevent cross-layer coupling | ADR-007 |
 | **Multi-platform binaries** | NativeAOT self-contained binaries for direct CLI use without Docker | ADR-008 |
@@ -1187,7 +1187,7 @@ flowchart TD
         RA1[Static NativeAOT executable<br/>non-root UID 1654]
     end
 
-    subgraph RuntimeArm64["🐳 ARM64 Runtime (pinned runtime-deps:10.0-alpine)"]
+    subgraph RuntimeArm64["🐳 ARM64 Runtime (pinned runtime-deps:11.0-alpine)"]
         RB1[Complete self-contained managed publish<br/>non-root UID 1654]
     end
 
@@ -1715,8 +1715,8 @@ All significant architecture decisions are documented as ADRs:
 
 - **arc42 Template:** https://arc42.org/
 - **Terraform JSON Plan Format:** https://developer.hashicorp.com/terraform/internals/json-format
-- **.NET 10 Documentation:** https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10
-- **C# 13 Documentation:** https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-13
+- **.NET 11 Documentation:** https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview
+- **C# 15 Documentation:** https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15
 - **Conventional Commits:** https://www.conventionalcommits.org/
 - **Semantic Versioning:** https://semver.org/
 

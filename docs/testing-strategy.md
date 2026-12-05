@@ -13,8 +13,8 @@ The tfplan2md project uses a comprehensive testing strategy with **TUnit v1.9.26
 - **Test Execution**: `dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/` or use `scripts/test-with-timeout.sh`
 
 PR Validation and the post-merge Coverage Data workflow restore the SDK declared by
-`src/global.json` and verify that the selected SDK is .NET 10 before restoring,
-building, and testing the solution. The release jobs use the same explicit .NET 10
+`src/global.json` and verify that the selected SDK is .NET 11 before restoring,
+building, and testing the solution. The release jobs use the same explicit .NET 11
 selection for the non-musl binary builds; this avoids hosted-runner SDK updates
 changing analyzer behavior or build results.
 

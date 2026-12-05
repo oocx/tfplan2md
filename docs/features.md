@@ -401,7 +401,7 @@ This script automatically:
 Before using the screenshot generator, install Chromium browser binaries once after building:
 
 ```bash
-pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net10.0/playwright.ps1 install chromium --with-deps
+pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net11.0/playwright.ps1 install chromium --with-deps
 ```
 
 For CI/CD environments, use the `--with-deps` flag to install system dependencies required by Chromium.
@@ -2013,7 +2013,7 @@ trimming to produce a self-contained native binary:
 - **Reflection**: All reflection patterns handled through explicit mapping (AotScriptObjectMapper)
 
 The ARM64 variant instead copies the complete self-contained `linux-musl-arm64`
-publish output into a pinned `dotnet/runtime-deps:10.0-alpine` image. This supplies
+publish output into a pinned `dotnet/runtime-deps:11.0-alpine` image. This supplies
 the musl runtime dependencies required by the managed apphost and includes Alpine
 utilities such as `/bin/sh`. Templates, principal mapping, metadata extraction, and
 embedded resources work identically on both variants.

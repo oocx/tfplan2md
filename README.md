@@ -200,7 +200,7 @@ Download pre-built binaries for your platform from [GitHub Releases](https://git
 
 ### Option 4: Build from Source
 
-Requires .NET 10 SDK.
+Requires .NET 11 SDK.
 
 ```bash
 git clone https://github.com/oocx/tfplan2md.git
@@ -495,7 +495,7 @@ dotnet run --project src/tools/Oocx.TfPlan2Md.HtmlRenderer -- \
 Generate PNG or JPEG screenshots from HTML using Playwright in [src/tools/Oocx.TfPlan2Md.ScreenshotGenerator](src/tools/Oocx.TfPlan2Md.ScreenshotGenerator). Install the browser once after build:
 
 ```bash
-pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net10.0/playwright.ps1 install chromium --with-deps
+pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net11.0/playwright.ps1 install chromium --with-deps
 ```
 
 **Automated screenshot generation (recommended for website):**
@@ -731,7 +731,7 @@ See [docs/features/001-resource-specific-templates/specification.md](docs/featur
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - [Docker](https://www.docker.com/) (for container builds and integration tests)
 - [Git](https://git-scm.com/)
 

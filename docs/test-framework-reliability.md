@@ -115,9 +115,9 @@ public async Task Test_With_Timeout() { }
 **Example from our test run**:
 ```
 TUnit (showing progress):
-[+128/x0/?0] Oocx.TfPlan2Md.TUnit.dll (net10.0|x64) - 3 tests running (3s)
-[+382/x0/?0] Oocx.TfPlan2Md.TUnit.dll (net10.0|x64) - 4 tests running (6s)
-[+385/x0/?0] Oocx.TfPlan2Md.TUnit.dll (net10.0|x64) - Lint_AllTestPlans_PassAllRules (12s)
+[+128/x0/?0] Oocx.TfPlan2Md.TUnit.dll (net11.0|x64) - 3 tests running (3s)
+[+382/x0/?0] Oocx.TfPlan2Md.TUnit.dll (net11.0|x64) - 4 tests running (6s)
+[+385/x0/?0] Oocx.TfPlan2Md.TUnit.dll (net11.0|x64) - Lint_AllTestPlans_PassAllRules (12s)
 ```
 
 xUnit/MSTest: No progress until completion or timeout.

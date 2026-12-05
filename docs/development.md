@@ -351,7 +351,7 @@ For comprehensive architecture details, see:
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - [Git](https://git-scm.com/)
 - [Docker](https://www.docker.com/) (for running integration tests)
 - **Shell tools**: Keep release scripts POSIX-compatible; avoid GNU awk-only extensions (e.g., function-local params, match capture arrays). Use `POSIXLY_CORRECT=1` when testing shell changes locally.
@@ -381,7 +381,7 @@ runs on the .NET 11 runtime through `rollForward: true`. These are the exception
 
 | Tool | Why it rolls forward |
 |---|---|
-| husky | No release targets net11.0 (newest: 0.9.1, up to net10.0). |
+| husky | No release targets net11.0 (newest: 0.9.1, whose latest target is net10). |
 
 Every other local tool ships a `net11.0` build. Remove a row once its tool ships one.
 

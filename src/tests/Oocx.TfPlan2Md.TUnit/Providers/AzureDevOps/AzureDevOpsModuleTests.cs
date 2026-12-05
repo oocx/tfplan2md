@@ -52,6 +52,32 @@ public class AzureDevOpsModuleTests
     }
 
     /// <summary>
+    /// Verifies that <see cref="ValueFormatterRegistry.TryFormatDisplayValue"/> returns only the icon and display
+    /// name for mapped Azure DevOps descriptors, and <c>null</c> for unmapped descriptors.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2, UAT rework).
+    /// </summary>
+    [Test]
+    public void TryFormatDisplayValue_MappedAndUnmappedDescriptors_ReturnsDisplayValueOnlyWhenMapped()
+    {
+        const string groupDescriptor = "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTQwMDAwMDAwMDAtMC0wLTEyMzQ1Njc4OTA";
+        const string userDescriptor = "aad.YzFhOTlhZTctY2E1NC00YjQ5LTgyYzktNzE4N2ViODQ1ZTRiLTIyMjIyMjIyLTMzMzMtNDQ0NC01NTU1LTY2NjY2NjY2NjY2Ng";
+        const string unmappedDescriptor = "aad.YzFhOTlhZTctY2E1NC00YjQ5LTgyYzktNzE4N2ViODQ1ZTRiLTIyMjIyMjIyLTMzMzMtNDQ0NC01NTU1LTk5OTk5OTk5OTk5OQ";
+
+        var module = new AzureDevOpsModule(
+            azdoUserMapper: new AzdoUserMapper(new Dictionary<string, string> { [userDescriptor] = "Alice User" }.ToFrozenDictionary(), null),
+            azdoGroupMapper: new AzdoGroupMapper(new Dictionary<string, string> { [groupDescriptor] = "Platform Admins" }.ToFrozenDictionary(), null));
+        var registry = new ValueFormatterRegistry();
+        module.RegisterValueFormatters(registry);
+
+        registry.TryFormatDisplayValue(new ServiceResolutionContext("azuredevops", null, "group", groupDescriptor))
+            .Should().Be("👥 Platform Admins");
+        registry.TryFormatDisplayValue(new ServiceResolutionContext("azuredevops", null, "members[0]", userDescriptor))
+            .Should().Be("👤 Alice User");
+        registry.TryFormatDisplayValue(new ServiceResolutionContext("azuredevops", null, "members[1]", unmappedDescriptor))
+            .Should().BeNull();
+    }
+
+    /// <summary>
     /// Verifies <see cref="AzureDevOpsDescriptorRowExtractor.ExtractRow"/> keeps comma-separated array elements as
     /// individual code spans and <see cref="AzureDevOpsDescriptorRowExtractor.ExtractDiffRow"/> renders before/after diffs.
     /// </summary>

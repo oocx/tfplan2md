@@ -33,12 +33,12 @@ public class ValueFormatterRegistryTests
     }
 
     /// <summary>
-    /// Verifies that a single-line descriptor exceeding 100 characters stays inline when a registered value
-    /// formatter resolves it, while unmapped &gt;100-character or multi-line values remain large.
-    /// Related issue: https://github.com/oocx/tfplan2md/issues/667.
+    /// Verifies that a mapped single-line descriptor exceeding 100 characters shows just its display value in the
+    /// attribute table and the display value with the descriptor in <c>Large values</c>.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/667; docs/features/163-complete-attribute-rendering/specification.md (F2a).
     /// </summary>
     [Test]
-    public void FormatLongSingleLineDescriptor_Exceeds100Chars_StaysInlineAndResolves()
+    public void FormatLongSingleLineDescriptor_Exceeds100Chars_ShowsDisplayValueInTableAndDescriptorInLargeValues()
     {
         const string mappedSvcDescriptor = "svc.YzFhOTlhZTctY2E1NC00YjQ5LTgyYzktNzE4N2ViODQ1ZTRiOkJ1aWxkOjExMTExMTExLTIyMjItMzMzMy00NDQ0LTU1NTU1NTU1NTU1NQ";
         var module = new AzureDevOpsModule(
@@ -90,11 +90,31 @@ public class ValueFormatterRegistryTests
             providerContributions: contributions).Render(model);
 
         mappedSvcDescriptor.Length.Should().BeGreaterThan(100);
-        model.Changes.Single().AttributeChanges.Single(a => a.Name == "user").IsLarge.Should().BeFalse();
+        var user = model.Changes.Single().AttributeChanges.Single(a => a.Name == "user");
+        user.IsLarge.Should().BeTrue();
+        user.HasCompactDisplay.Should().BeTrue();
         valueFormatterRegistry.TryFormat(new ServiceResolutionContext("azuredevops", "azuredevops_group_membership", "user", mappedSvcDescriptor))
             .Should().Be($"`👤\u00A0Project Collection Build Service ({mappedSvcDescriptor})`");
-        markdown.Should().Contain($"| user | `👤\u00A0Project Collection Build Service ({mappedSvcDescriptor})` |");
-        markdown.Should().NotContain("Large values: user");
+        markdown.Should().Contain("| user | `👤\u00A0Project Collection Build Service` |");
+        markdown.Should().Contain("Large values: user");
+        markdown.Should().Contain($"👤\u00A0Project Collection Build Service ({mappedSvcDescriptor})");
+    }
+
+    /// <summary>
+    /// Verifies that a value handled by a formatter without a separate display value has no display value, so long
+    /// formatted values such as readable resource IDs keep their placement.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2a).
+    /// </summary>
+    [Test]
+    public void TryFormatDisplayValue_HandlingFormatterWithoutDisplayValue_ReturnsNull()
+    {
+        var registry = new ValueFormatterRegistry();
+        registry.Register(new MatchPattern(null, null, null, null), new NullFormatter());
+        registry.Register(new MatchPattern(null, null, null, null), new FixedFormatter("formatted"));
+
+        var result = registry.TryFormatDisplayValue(new ServiceResolutionContext("provider", "resource", "attribute", "value"));
+
+        result.Should().BeNull();
     }
 
     /// <summary>

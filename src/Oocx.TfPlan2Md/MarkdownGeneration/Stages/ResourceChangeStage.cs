@@ -391,8 +391,13 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             return null;
         }
 
-        var isLarge = IsLargeUnresolvedValue(beforeDisplay, providerName, resourceType, sourcePath)
-            || IsLargeUnresolvedValue(afterDisplay, providerName, resourceType, sourcePath);
+        var largeness = ClassifyLargeness(
+            [beforeDisplay, afterDisplay],
+            providerName,
+            resourceType,
+            static (path, _) => path,
+            sourcePath,
+            static value => value);
 
         return WithElement(alignment, new AttributeChangeModel
         {
@@ -400,7 +405,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             Before = beforeDisplay,
             After = afterDisplay,
             IsSensitive = isSensitive,
-            IsLarge = isLarge,
+            IsLarge = largeness.IsLarge,
+            HasCompactDisplay = largeness.HasCompactDisplay,
             IsUnchanged = valuesEqual
         }, sourcePath);
     }
@@ -413,6 +419,66 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     private bool IsLargeUnresolvedValue(string? value, string providerName, string resourceType, string attributeName)
     {
         return MarkdownHelpers.IsLargeValue(value, providerName, resourceType, attributeName, _valueFormatterRegistry);
+    }
+
+    /// <summary>
+    /// Classifies a row's values as large and decides whether the row also gets a compact table row.
+    /// </summary>
+    /// <remarks>
+    /// A row is large when a multi-line value or an unresolved long single-line value exists. A row whose long values
+    /// are single-line identifiers, at least one of which resolves to a display value of at most the large-value
+    /// threshold (for example a mapped Azure DevOps descriptor), is large and has a compact display: the attribute
+    /// table shows the display values and <c>Large values</c> shows the full formatted values. A long value that
+    /// resolves without a display value (for example a formatted resource ID) keeps rendering inline as before.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2).
+    /// </remarks>
+    /// <typeparam name="T">The value item type.</typeparam>
+    /// <param name="items">The values (or elements) of the row.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">The Terraform resource type.</param>
+    /// <param name="pathOf">Returns the formatter path of an item from the row's source path.</param>
+    /// <param name="sourcePath">The row's source path.</param>
+    /// <param name="valueOf">Returns the value of an item.</param>
+    /// <returns>Whether the row is large and whether it has a compact display.</returns>
+    private (bool IsLarge, bool HasCompactDisplay) ClassifyLargeness<T>(
+        IEnumerable<T> items,
+        string providerName,
+        string resourceType,
+        Func<string, T, string> pathOf,
+        string sourcePath,
+        Func<T, string?> valueOf)
+    {
+        var isLarge = false;
+        var hasDisplayValue = false;
+        var hasMultiLine = false;
+        foreach (var item in items)
+        {
+            var value = valueOf(item);
+            if (!MarkdownHelpers.IsLargeValue(value, providerName))
+            {
+                continue;
+            }
+
+            if (value!.Contains('\n', StringComparison.Ordinal) || value.Contains('\r', StringComparison.Ordinal))
+            {
+                hasMultiLine = true;
+                isLarge = true;
+                continue;
+            }
+
+            var path = pathOf(sourcePath, item);
+            if (MarkdownHelpers.TryGetCompactDisplayValue(value, providerName, resourceType, path, _valueFormatterRegistry) is not null)
+            {
+                hasDisplayValue = true;
+                isLarge = true;
+            }
+            else if (IsLargeUnresolvedValue(value, providerName, resourceType, path))
+            {
+                isLarge = true;
+            }
+        }
+
+        return (isLarge, hasDisplayValue && !hasMultiLine);
     }
 
 }

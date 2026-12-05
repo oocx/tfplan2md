@@ -44,8 +44,10 @@ internal sealed partial class DefaultResourceRenderer
     {
         var collection = attribute.Collection!;
         var state = beforeSide ? collection.BeforeState : collection.AfterState;
-        string Format(string name, string? text) => MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-            name, text, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+        string Format(string name, string? text) => attribute.HasCompactDisplay
+            ? MarkdownHelpers.FormatCompactTableValue(name, text, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry)
+            : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
+                name, text, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
 
         switch (state)
         {

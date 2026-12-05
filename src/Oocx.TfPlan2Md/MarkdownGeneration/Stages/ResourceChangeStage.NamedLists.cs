@@ -29,6 +29,7 @@ internal sealed partial class ResourceChangeStage
             After = row.After,
             IsSensitive = row.IsSensitive,
             IsLarge = row.IsLarge,
+            HasCompactDisplay = row.HasCompactDisplay,
             Collection = row.Collection,
             IsUnchanged = row.IsUnchanged,
             SourcePath = sourcePath,

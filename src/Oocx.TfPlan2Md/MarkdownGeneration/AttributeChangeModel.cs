@@ -39,6 +39,15 @@ public class AttributeChangeModel
     public bool IsLarge { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether a large attribute also renders a compact row in the attribute table.
+    /// Set when the attribute is large only because of long single-line identifiers and at least one of them resolves
+    /// to a short display value (for example a mapped Azure DevOps descriptor). The table row shows the display values;
+    /// the <c>Large values</c> section keeps the full formatted values (display value and identifier).
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2).
+    /// </summary>
+    public bool HasCompactDisplay { get; init; }
+
+    /// <summary>
     /// Gets the structured diff when this row is a compact primitive collection; <c>null</c> for scalar rows.
     /// Related feature: docs/features/148-compact-collection-diffs/specification.md.
     /// </summary>

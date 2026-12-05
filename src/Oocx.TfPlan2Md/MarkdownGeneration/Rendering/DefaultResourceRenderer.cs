@@ -109,7 +109,7 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         var shownAttributes = pathExclusion is null
             ? change.AttributeChanges
             : change.AttributeChanges.Where(attribute => !pathExclusion(attribute.Name)).ToList();
-        var smallAttributes = shownAttributes.Where(attribute => !attribute.IsLarge).ToArray();
+        var smallAttributes = shownAttributes.Where(IsTableAttribute).ToArray();
         var largeAttributes = shownAttributes.Where(attribute => attribute.IsLarge).ToArray();
 
         ImportPriorStateNoteRenderer.Render(writer, change);

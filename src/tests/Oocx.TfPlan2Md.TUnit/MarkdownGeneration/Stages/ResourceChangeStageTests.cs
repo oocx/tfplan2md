@@ -83,11 +83,12 @@ public class ResourceChangeStageTests
     }
 
     /// <summary>
-    /// Verifies mapped Azure DevOps descriptors remain in the attribute table even when their raw values exceed the large-value threshold.
-    /// Related issue: https://github.com/oocx/tfplan2md/issues/667.
+    /// Verifies mapped Azure DevOps descriptors exceeding the large-value threshold are large and keep a compact
+    /// attribute table row with their short display value.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/667; docs/features/163-complete-attribute-rendering/specification.md (F2a).
     /// </summary>
     [Test]
-    public void ResourceChangeStage_Build_MappedLongAzureDevOpsDescriptors_AreNotLarge()
+    public void ResourceChangeStage_Build_MappedLongAzureDevOpsDescriptors_AreLargeWithCompactDisplay()
     {
         const string groupDescriptor = "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw";
         const string memberDescriptor = "aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw";
@@ -108,8 +109,8 @@ public class ResourceChangeStageTests
 
         var attributes = stage.Build(plan).Single().AttributeChanges;
 
-        attributes.Should().ContainSingle(attribute => attribute.Name == "group" && !attribute.IsLarge);
-        attributes.Should().ContainSingle(attribute => attribute.Name == "members" && !attribute.IsLarge);
+        attributes.Should().ContainSingle(attribute => attribute.Name == "group" && attribute.IsLarge && attribute.HasCompactDisplay);
+        attributes.Should().ContainSingle(attribute => attribute.Name == "members" && attribute.IsLarge && attribute.HasCompactDisplay);
     }
 
     /// <summary>

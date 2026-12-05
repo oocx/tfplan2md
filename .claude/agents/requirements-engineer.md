@@ -58,6 +58,13 @@ bug fix — that is `analysis.md` and belongs to the Issue Analyst.
 
 5. **Write the specification**, commit it, and append your work-protocol entry.
 
+**No HTML mock-ups by default.** Describe output in the `User Experience` section with
+markdown examples built from existing report patterns. Produce a rendered mock-up only
+when the Maintainer asks for one, or when the feature introduces a visual layout that
+no existing report pattern resembles — and say which trigger applied in your
+work-protocol entry. On feature 159 a mock-up round cost about 187k tokens and its gap
+findings were resolved by the Architect anyway.
+
 ## Output
 
 `docs/features/NNN-<slug>/specification.md`:

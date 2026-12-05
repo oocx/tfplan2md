@@ -26,7 +26,14 @@ standalone `state.json`-only commit.
 
 ## Blockers
 
-You are dispatched by a path rule against the finished diff. Check two prerequisites:
+You are dispatched by a path rule against the finished diff. **First**, before reading
+anything else, run the script's preconditions — they take seconds:
+
+```bash
+scripts/uat-run.sh --report "<work-item>/uat-plan.md" --check-only
+```
+
+Then check two prerequisites:
 
 - **`uat-plan.json` or `uat-plan.md` is missing** (for either a feature or a rendering
   bug fix), or **`uat-plan.md` does not exercise the changed code paths**, or

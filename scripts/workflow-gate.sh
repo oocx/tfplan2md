@@ -56,6 +56,22 @@ check_work_protocol() {
         echo "  A release cannot proceed until every required role has logged its work."
         fail=1
     fi
+
+    # A same-family review is allowed, but never silently: feature 159 ran both
+    # reviews in the implementer's family because of a script defect, and only a
+    # retrospective noticed. Requiring an open question surfaces it at the next gate
+    # and in the PR description.
+    if grep -qi 'same-family-fallback' "$WP"; then
+        if [ "$(state_get '[.open_questions[]? | select((.q + " " + .assumed) | test("same-family|cross-family"; "i"))] | length')" -gt 0 ]; then
+            printf '  ok    same-family review fallback is recorded as an open question\n'
+        else
+            echo
+            echo "  FAIL: work-protocol.md records a same-family-fallback review, but state.json has"
+            echo "  no open question about it. Record why the cross-family reviewer did not run:"
+            echo "    scripts/wp-append.sh --question \"Code review ran same-family: <why>\" --assumed \"...\""
+            fail=1
+        fi
+    fi
 }
 
 check_uat() {
@@ -139,7 +155,7 @@ check_preflight() {
         git -C "$REPO_ROOT" ls-files --others --exclude-standard 2>/dev/null || true
     } | sort -u)"
 
-    wf_pattern='^(\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|docs/workflow\.md$|scripts/(env-paths|sync-agent-config|validate-agents|workflow-|wp-append|code-review|codex-review|test-workflow-driver|render-workflow-diagram|workflow_diagram_svg))'
+    wf_pattern='^(\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|docs/workflow\.md$|scripts/(env-paths|sync-agent-config|validate-agents|workflow-|wp-append|code-review|codex-review|agent-doctor|uat-helpers|uat-run|test-workflow-driver|test-review-tooling|render-workflow-diagram|workflow_diagram_svg))'
     if printf '%s\n' "$changed" | grep -qE "$wf_pattern"; then
         echo "  workflow/agent changes detected — running validation checks:"
         if [ -x "$REPO_ROOT/scripts/render-workflow-diagram.py" ]; then
@@ -153,6 +169,9 @@ check_preflight() {
         fi
         if [ "${WORKFLOW_GATE_SKIP_DRIVER_TEST:-0}" != "1" ] && [ -x "$REPO_ROOT/scripts/test-workflow-driver.sh" ]; then
             (cd "$REPO_ROOT" && scripts/test-workflow-driver.sh) || fail=1
+        fi
+        if [ "${WORKFLOW_GATE_SKIP_DRIVER_TEST:-0}" != "1" ] && [ -x "$REPO_ROOT/scripts/test-review-tooling.sh" ]; then
+            (cd "$REPO_ROOT" && scripts/test-review-tooling.sh) || fail=1
         fi
     else
         echo "  ok    no workflow/agent file changes"

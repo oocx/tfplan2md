@@ -92,7 +92,7 @@
       "after_stage_per_type": true
     }
   },
-  "uat_trigger_paths": "^(src/Oocx\\.TfPlan2Md/(MarkdownGeneration|RenderTargets)/|examples/|website/)",
+  "uat_trigger_paths": "^(src/Oocx\\.TfPlan2Md/(MarkdownGeneration|RenderTargets|Providers|Platforms)/|src/tests/[^/]+/TestData/Snapshots/|examples/|website/)",
   "rework_targets": {
     "code-reviewer": "developer",
     "uat-tester": "developer",

@@ -389,6 +389,41 @@ set_gate "$R11" spec pending
 assert_exit "an undecided gate fails the pre-release check" 1 \
     env -C "$R11" scripts/workflow-gate.sh gates
 
+# A same-family review fallback must surface at the next gate, not only in the
+# log: feature 159 ran both reviews in the implementer's family unnoticed.
+R12="$(new_repo workflow 915-fallback release-manager)"
+WP12="$(find "$R12/docs" -name work-protocol.md | head -1)"
+printf '\n### Workflow Engineer\n\n- **Summary:** s\n- reviewer: same-family-fallback\n' >> "$WP12"
+assert_exit "an unexplained same-family review fails the pre-release check" 1 \
+    env -C "$R12" scripts/workflow-gate.sh work-protocol
+(cd "$R12" && scripts/wp-append.sh --question "Code review ran same-family: agy failed" \
+    --assumed "Opus subagent review is acceptable") >/dev/null 2>&1
+assert_exit "a same-family review recorded as an open question passes" 0 \
+    env -C "$R12" scripts/workflow-gate.sh work-protocol
+
+# --- UAT trigger paths ------------------------------------------------------
+# Feature 159 changed rendering under Providers/ and Platforms/ and was first
+# reported as needing no UAT.
+for p in "src/Oocx.TfPlan2Md/Providers/AzureRM/Renderer.cs" \
+         "src/Oocx.TfPlan2Md/Platforms/AzureDevOps/Renderer.cs" \
+         "src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/x.md"; do
+    R13="$(new_repo feature 916-uatpath developer "$p")"
+    assert_exit "a change to $p requires UAT" 0 env -C "$R13" scripts/workflow-gate.sh uat
+done
+R14="$(new_repo feature 917-testonly developer "src/tests/Oocx.TfPlan2Md.TUnit/RendererTests.cs")"
+assert_exit "a test-code-only change does not require UAT" 1 env -C "$R14" scripts/workflow-gate.sh uat
+
+# --- stage cost is recorded, not estimated ---------------------------------
+R15="$(new_repo workflow 918-cost workflow-engineer)"
+(cd "$R15" && scripts/wp-append.sh --role "Workflow Engineer" --summary s \
+    --tokens 150k --duration "9 min") >/dev/null 2>&1
+WP15="$(find "$R15/docs" -name work-protocol.md | head -1)"
+assert_eq "--tokens/--duration are written into the entry" "1" \
+    "$(grep -c '^- \*\*Cost:\*\* 150k tokens, 9 min$' "$WP15")"
+(cd "$R15" && scripts/wp-append.sh --tokens 80k --duration "24 min") >/dev/null 2>&1
+assert_eq "the driver can attach a cost to the latest entry" "1" \
+    "$(grep -c '^- \*\*Cost:\*\* 80k tokens, 24 min$' "$WP15")"
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

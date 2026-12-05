@@ -23,7 +23,10 @@ stage. Commit work-item docs and `state.json` updates alongside real deliverable
 **Never** move on with a failing or skipped test. Never update a snapshot to make a test
 pass without diagnosing why the output changed. Never perform UAT (UAT Tester owns it).
 Never create `release-notes.md` or a PR (Release Manager owns both). Never commit
-unrelated `.agents/` or `scripts/` workflow edits onto `feature/` or `fix/` branches.
+unrelated `.agents/`, `.claude/` settings or `scripts/` workflow edits onto `feature/` or
+`fix/` branches — if the environment needs a settings or tooling fix to proceed, record
+it as a problem in your work-protocol entry and leave it for the Maintainer to land on
+`main`, so the review does not carry it.
 
 ## Steps
 
@@ -47,6 +50,9 @@ unrelated `.agents/` or `scripts/` workflow edits onto `feature/` or `fix/` bran
      `design.md` (for features).
 4. **When implementation is complete:**
    - Run the full suite via the `run-dotnet-tests` skill: zero failures, zero skips.
+     During tasks, run only the tests for the area you changed (`--treenode-filter`);
+     run the full suite once here, and once more after each rework round. Each full
+     run costs minutes, and repeating it between tasks verifies nothing new.
    - Whenever rendering/output code (`uat_trigger_paths` or `src/Oocx.TfPlan2Md/`)
      changed, regenerate demo artifacts in round 1 (`generate-demo-artifacts` skill) and
      update `examples/comprehensive-demo/plan.json` if needed.

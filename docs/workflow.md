@@ -79,7 +79,7 @@ described below to keep the diagram focused on the forward sequence.
 | # | Role | Produces |
 |---|------|----------|
 | 1 | Requirements Engineer | `specification.md`, `work-protocol.md`, `state.json` |
-| — | **GATE: specification approval** | always human |
+| — | **GATE: specification approval** | always human (no HTML mock-up unless the Maintainer asks or the layout is new — see the role) |
 | 2 | Architect | `design.md` (architecture/trade-offs, test & UAT plan, ordered tasks), `docs/adr-*.md` when cross-cutting |
 | — | **GATE: architecture choice** | only when options genuinely compete |
 | 3 | Developer | code, tests, `uat-plan.json`, `uat-plan.md`, refreshed `artifacts/*.md`, updated global docs |
@@ -119,16 +119,18 @@ Three, and only three. Everything else runs unattended.
 | Architecture | Two or more viable options with material trade-offs | Maintainer; otherwise the Architect decides and records the reasoning in `design.md` / ADR |
 | UAT | The diff touches user-visible output, **and** the work type has a UAT gate | Maintainer's explicit pass/fail, after the artifacts exist — the UAT PRs for a feature or fix, the deployed preview for a website change |
 
-The UAT gate is a path rule, not a judgement:
+The UAT gate is a path rule, not a judgement. The pattern lives in one place,
+`uat_trigger_paths` in `.agents/workflow.json`:
 
 ```bash
-git diff --name-only origin/main...HEAD | grep -qE \
-  '^(src/Oocx\.TfPlan2Md/(MarkdownGeneration|RenderTargets)/|examples/|website/)'
+git diff --name-only origin/main...HEAD | grep -qE "$(jq -r .uat_trigger_paths .agents/workflow.json)"
 ```
 
-A change to parsing, CLI wiring, tests or documentation never triggers UAT. A change to
-rendering, render targets, bundled examples or the website does — for feature, fix and
-website work items.
+A change to parsing, CLI wiring, test code or documentation never triggers UAT. A change
+to rendering (`MarkdownGeneration/`, `RenderTargets/`, and the provider- and
+platform-specific renderers under `Providers/` and `Platforms/`), to a markdown snapshot
+(a snapshot change means rendered output changed), bundled examples or the website
+does — for feature, fix and website work items.
 
 Whether a type has the gate at all is declared in `.agents/workflow.json` as
 `uat_gate_after`, naming the stage after which it opens: the UAT Tester for a feature or
@@ -168,6 +170,10 @@ the entry role creates it with:
 ```bash
 scripts/wp-append.sh --init <type> <slug>
 ```
+
+After each stage's subagent returns, the driver records its cost under the role's
+work-protocol entry with `scripts/wp-append.sh --tokens <n> --duration <d>`, so the
+Retrospective reads cost from the record instead of estimating it.
 
 Keep `state.json` updated cleanly alongside real role commits (`design.md`, implementation,
 `code-review.md`, `uat-report.md`, `release-notes.md`, `retrospective.md`) — do not
@@ -250,4 +256,9 @@ that line and treats anything else as `REWORK`.
 
 If the paired reviewer CLI is unavailable or fails twice, the wrapper exits `2` and the
 driver falls back to an isolated `Code Reviewer` subagent, recording
-`reviewer: same-family-fallback` in `work-protocol.md`.
+`reviewer: same-family-fallback` in `work-protocol.md` and as an open question —
+`scripts/workflow-gate.sh work-protocol` refuses the release otherwise. If the CLI
+rejects the wrapper's arguments, the wrapper exits `3` without retrying and the run
+stops: that is a broken script, and falling back would hide it. Before the first
+Developer attempt the driver runs `scripts/agent-doctor.sh --reviewer-smoke`, which
+sends one tiny prompt through the exact review invocation.

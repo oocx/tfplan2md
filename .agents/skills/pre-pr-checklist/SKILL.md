@@ -109,7 +109,7 @@ scripts/test-with-timeout.sh -- dotnet test --solution src/tfplan2md.slnx --conf
 
 ### Snapshot changes
 
-If any file under `src/tests/Oocx.TfPlan2Md.Tests/TestData/Snapshots/` changed, use the `update-test-snapshots` skill and include `SNAPSHOT_UPDATE_OK` in at least one commit message:
+If any file under `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/` changed, use the `update-test-snapshots` skill and include `SNAPSHOT_UPDATE_OK` in at least one commit message:
 
 ```bash
 git commit --amend -m "$(git log -1 --format=%B)
@@ -173,7 +173,7 @@ Whenever `docs/workflow.md`, `.agents/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, o
 - `scripts/sync-agent-config.sh --check`
 - `scripts/test-workflow-driver.sh`
 
-Whenever `uat_trigger_paths` changed (`src/Oocx.TfPlan2Md/MarkdownGeneration/`, `src/Oocx.TfPlan2Md/RenderTargets/`, `examples/`, `website/`), `scripts/workflow-gate.sh preflight` verifies `artifacts/*.md` freshness via `check_artifact_freshness`.
+Whenever a path matching `uat_trigger_paths` in `.agents/workflow.json` changed, `scripts/workflow-gate.sh preflight` verifies `artifacts/*.md` freshness via `check_artifact_freshness`.
 
 All checks default to comparing against `origin/main`. Fix any reported errors before pushing.
 

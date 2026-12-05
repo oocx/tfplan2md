@@ -46,7 +46,7 @@ while [ $# -gt 0 ]; do
             MODE="print-command"
             shift ;;
         -h|--help)
-            sed -n '2,21p' "$0"
+            sed -n '2,20p' "$0"
             exit 0 ;;
         -*)
             die "unknown argument: $1" ;;
@@ -65,6 +65,7 @@ if [ "$MODE" = "review" ]; then
     DIR="${WORK_ITEM_ARG:-$(work_item_dir)}"
     [ -d "$DIR" ] || DIR="$REPO_ROOT/$DIR"
     [ -d "$DIR" ] || die "work item directory not found: ${WORK_ITEM_ARG:-}"
+    DIR="$(cd "$DIR" && pwd -P)"
     # Read and advance the state of the work item under review, not whatever
     # the current branch resolves to.
     export WORK_ITEM_OVERRIDE="$DIR"

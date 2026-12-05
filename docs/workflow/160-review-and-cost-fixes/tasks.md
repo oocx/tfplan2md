@@ -74,5 +74,21 @@ Round 2 returned REWORK with 1 Blocker, 1 Major, 2 Minor and 2 Suggestions. It c
 | Medium | `validate-snapshot-changes` added to both workflow-script path filters. The `--work-item` example in `wp-append.sh` usage is back in the right place. | ✅ Done | Minor. |
 | Low | `agent-doctor.sh --harness` accepts only `claude` or `gemini`. The screenshot crop falls back to ImageMagick 6 `convert`. | ✅ Done | Suggestions. |
 
+## Findings from the Real Review (round 3)
+
+Round 3 returned **APPROVED** with 1 Major, 2 Minor and 1 Suggestion. It cost 191,236
+tokens and 330 s on Gemini. The Major was the missing work-protocol entry again. That
+entry is written last because appending it moves the stage on to the Release Manager.
+The three reports are kept out of the repository, because a workflow item has no
+Code Reviewer stage. Reviewer prose also failed markdownlint MD032 (see the follow-up
+below).
+
+| Priority | Task | Status | Rationale |
+|---|---|---|---|
+| Low | The `--help` line ranges in `code-review.sh` and `agent-doctor.sh` printed `set -euo pipefail`. | ✅ Done | Minor. |
+| Low | `code-review.sh` resolves the work-item path to an absolute path, so a relative path works from any directory. | ✅ Done | Minor. |
+| Low | `code-review.sh` can write a `code-review.md` that fails markdownlint, for example MD032 when reviewer prose contains a list with no blank line before it. | ⏭️ Follow-up | Run `markdownlint-cli2 --fix` on the report, or normalise blank lines around lists when rendering. PR Validation lints `docs/`, so this can fail a feature PR. |
+| Low | Static check that the `claude` reviewer argv uses plan mode and has no edit tools. | ✅ Done | Suggestion. A stub for Claude's cost envelope was not added: the `claude` binary name is fixed, so a stub would need a PATH override. |
+
 Still open from earlier workflow items: the arc42 installer warning
 (`docs/workflow/152-skill-frontmatter/tasks.md`, deferred).

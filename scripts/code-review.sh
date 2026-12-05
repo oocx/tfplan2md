@@ -176,21 +176,33 @@ build_prompt() {
 
 ---
 
-Review the changes on this branch. The diff under review is:
-
-    git diff $BASE...HEAD
+Review the changes on this branch (git diff $BASE...HEAD). The full diff is
+included at the end of this prompt.
 
 The work item is at ${DIR#"$REPO_ROOT"/}. Read its specification (or analysis)
 and design.md (for features) before reading the diff, and review against intent.
 
 You are running in a read-only review pass: do not modify files or edit src/.
+Read files with your file-reading tools. Shell access is limited to single,
+read-only commands (git diff/log/show/status/grep/ls-files, ls, cat, head,
+tail, wc). Pipes, '&&', 'cd' and any other command are denied, and a denied
+command can end the review without a verdict.
 Verify by reading the code, and by checking the evidence the Developer recorded
 in work-protocol.md. If that evidence is missing, that is itself a finding.
 No pull request or CI run exists yet: CI belongs to the Release Manager, so
 never report missing CI as a finding.
 
 Respond ONLY with a valid JSON object matching the required review schema.
+
+## Diff under review
+
 EOF
+    # Embedded so the review does not depend on the reviewer being allowed to
+    # run git: in agy print mode a denied shell command ends the turn without a
+    # verdict (seen on the first real run after the --print fix).
+    git -C "$REPO_ROOT" diff --stat "$BASE...HEAD"
+    echo
+    git -C "$REPO_ROOT" diff "$BASE...HEAD"
 }
 
 extract_review_json() {

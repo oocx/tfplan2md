@@ -64,3 +64,106 @@ No criterion lacks a test.
 ## Decision
 
 `VERDICT: APPROVED`
+
+---
+
+# Round 3: UAT Rework (F2a)
+
+**Reviewer:** claude (opus), as a same-family fallback because the Gemini reviewer is out of quota (Maintainer's request) · **Scope:** `bead8979..e56fa728` only (commits 3199378f and e56fa728) · **Date:** 2026-12-05
+
+## Summary
+
+This round reviews only the UAT rework for spec change F2a. When a value is large only because of a long single-line identifier, and that identifier resolves to a display value of at most 100 characters, the attribute table now shows just the display value. The `Large values` section shows the display value together with the identifier. The design is small and well placed:
+
+- `IDisplayValueFormatter` is an opt-in extension of `IValueFormatter`.
+- `ValueFormatterRegistry.TryFormatDisplayValue` asks only the formatter that handles the value. A formatter with no display value therefore blocks a later formatter from supplying one.
+- `ResourceChangeStage.ClassifyLargeness` is one classifier shared by scalars and collection elements.
+- `DefaultResourceRenderer.IsTableAttribute` together with `FormatCompactTableValue` renders the compact cells.
+
+The behavior matches F2a in every scenario I rendered, including edge cases the Developer did not test. The full suite, coverage, format and build all pass. The developer's claim that the lint-test timeout is unrelated to this change holds. One Major finding remains: three explicit F2a sub-rules have no automated test. Each test is cheap to add. The new snapshot also has a markdownlint MD024 error. That error comes from a pattern that already exists on main, so I rate it Minor.
+
+## Verification Results
+
+Everything below was run by me.
+
+- **Full suite (Debug, feature worktree at e56fa728):** 2123 total, 2122 passed, 1 failed, 0 skipped. The failure is `MarkdownLintIntegrationTests.Lint_AllTestPlans_PassAllRules`, which timed out at its 2-minute limit (`[Timeout(120_000)]`). This matches the Developer's numbers.
+- **Clean detached worktree at e56fa728 (Release):**
+  - Build: 0 warnings, 0 errors.
+  - Non-Docker suite (same filter as CI `pr-validation.yml`): 2109 passed, 0 failed.
+  - CoverageEnforcer: line 91.47% (threshold 84.48%) PASS; branch 84.61% (threshold 72.80%) PASS.
+  - `dotnet format whitespace` and `dotnet format style` on the changed .cs files: no changes needed.
+- **Lint-timeout claim:**
+  - Confirmed: the test is `[Category("Docker")]` and returns early unless `DockerFixture.IsDockerAvailable`. A docker shim (`docker version 6.2.1`, podman) is now on PATH, so the test runs and lints about 120 fixtures, one container each, which takes longer than 120 s.
+  - It renders with `new ReportModelBuilder()` and no principal mapping, so no AzDO display values resolve and the F2a code path cannot change its output.
+  - The 2109/2109 non-Docker run in the clean worktree confirms nothing else fails. CI runs the Docker category in its own `docker-tests` job.
+  - Verdict: unrelated to this change and environment-caused. It does mean this sweep was not checked locally.
+- **markdownlint-cli2 v0.20.0** (via `scripts/markdownlint.sh`, repo `.markdownlint.json`):
+  - `uat-plan.md`: 0 errors. `artifacts/comprehensive-demo.md`: 0 errors.
+  - `src/tests/.../Snapshots/azuredevops-long-principal-mapping.md`: 2 errors, MD024 at lines 60 and 66 (see Minor 1). Before this change (bead8979) the snapshot linted clean.
+- **Artifact freshness:** artifacts, examples and `uat-plan.md` carry `(3199378)`, which is the last commit touching `src/`. e56fa728 touches only docs and artifacts.
+- **Snapshot:** 3199378f carries `SNAPSHOT_UPDATE_OK` with a specific justification. The diff changes only the group, members and descriptor rows and adds their Large values entries.
+- **Commit types:** `feat:` (minor bump, appropriate for a user-visible rendering change) and `docs(163):`. There are no `.agents/` or `scripts/` changes, and `CHANGELOG.md` is untouched.
+
+## Specification Compliance
+
+| F2a rule | Code | Test |
+|---|---|---|
+| Single value: the table shows the display value; Large values shows display value + descriptor | `ResourceChangeStage.cs:443`, `DefaultResourceRenderer.AttributeTables.cs` (`FormatTableValue`) | `AzureDevOpsSnapshotTests` (`readers`/`engineering` blocks), `ValueFormatterRegistryTests` (`user`), snapshot |
+| List: each mapped entry shows its display value; an unmapped long entry shows `(see Large values)`; Large values lists every entry | `DefaultResourceRenderer.Collections.cs:47`, `ValueFormatting.cs:126` | `AzureDevOpsSnapshotTests` (`mixed_readers`, per-resource block assertions) |
+| An entry whose display value exceeds 100 characters is treated as having none | `ValueFormatting.cs:94` (`IsLargeValue(display)` check) | **None** (probe only, see below) |
+| Never applies to multi-line values | `ResourceChangeStage.cs:443` (`hasMultiLine`) | **None** (probe only) |
+| Long values formatted without a display value keep their placement | `ValueFormatterRegistry.cs:50` | `TryFormatDisplayValue_HandlingFormatterWithoutDisplayValue_ReturnsNull` |
+| Dedicated Members/Administrators tables keep `DisplayName (descriptor)` | unchanged child-table path | `AzureDevOpsSnapshotTests` (`engineering` ➕ row) |
+| Update (Before/After) compact cells with ➖/➕ markers | `FormatCollectionCell` with the compact `Format` | **None** (UAT plan `rotate_approvers` only) |
+
+Docs: specification.md (F2a, example, the superseded OQ#2, success criterion), design.md (rework option, Task 7, UAT scope), docs/features.md, docs/report-style-guide.md, README.md and docs/architecture.md (the `IDisplayValueFormatter` class diagram) are all updated. The testing-strategy.md skip is justified. The three Developer open questions in state.json match the implemented behavior.
+
+## What I Tried To Break
+
+I rendered a probe plan with the built CLI and `--principal-mapping`:
+
+- **Display name over 100 characters, scalar `group`:** the full `👥 <long name> (vssgp.…)` stays inline and is not moved to Large values. This is consistent with "keep current placement", because the formatter resolves it without a short display value.
+- **Update where the mapped group becomes an unmapped long group:** Before shows `👥 Platform Readers` and After shows `(see Large values)`. Large values shows an inline diff of `👥 Platform Readers (vssgp.…)` against the raw descriptor. Correct.
+- **A members list with one mapped long entry and one multi-line entry:** the members row is removed from the table and appears only in Large values. The `group` row stays compact. This matches "never to multi-line values".
+- **Unmapped long `group` with mapped long `members`:** the group appears only in Large values and members is compact. Correct.
+- **Other `IsLarge` consumers** (`AzureDevOpsCompositionSupport`, AzApi composition, `RoleAssignmentViewModelFactory`): these still treat compact rows as large. For AzDO, those paths cover build-definition and variable-group blocks and header delegation, which the AzDO user/group formatter patterns do not match. I found no double rendering or lost rows.
+- **Masked and unknown values:** a fully masked collection is forced to `(false, false)`. Masked elements are filtered out before classification. `(known after apply)` is not large. No leakage.
+- **Formatter priority:** a handling formatter with no display value returns a non-null `DisplayResolution(null)`, so `TryResolveFirst` stops there and later formatters cannot supply a display value. Covered by a test.
+- **Element path consistency:** classification uses `members[i]` and rendering uses `$"{path}[{element.Index}]"`. These match.
+
+Not verified: the Bitbucket render target, and the Docker lint sweep (it timed out locally).
+
+## Issues Found
+
+### Blockers
+
+None.
+
+### Major
+
+- **Three F2a sub-rules have no automated test** (`ResourceChangeStage.cs:443`, `ValueFormatting.cs:94`, `DefaultResourceRenderer.Collections.cs:47`). The spec states each rule explicitly, and my probes show each one works, but nothing would catch a regression:
+  1. Multi-line exclusion: a list or scalar that contains a multi-line value alongside a mapped long descriptor must have `HasCompactDisplay == false` and no table row.
+  2. Display value over 100 characters: a mapped descriptor whose display name exceeds 100 characters gets no compact display. For a scalar it stays inline. In a list that also has a short mapped entry, it shows `(see Large values)`.
+  3. Update cells: Before/After compact cells with markers, for example `➖ \`(see Large values)\`` and `➕ \`👤 …\``, as in the UAT plan's `rotate_approvers`. Assert each resource block separately.
+
+  Suggested fix: add stage-level tests for 1 and 2 (`ResourceChangeStageTests`), and a per-resource assertion for 3, either in `AzureDevOpsSnapshotTests` or as a new fixture resource.
+
+### Minor
+
+1. **New MD024 (duplicate heading) errors in the snapshot** (`src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/azuredevops-long-principal-mapping.md:60,66`).
+   - Two `azuredevops_group_membership` resources in the same module now each emit `##### **group:**` and `##### **members:**`. With `"MD024": { "siblings_only": true }`, sibling headings under one module heading collide.
+   - The cause is not new: Large values headings are not scoped per resource. origin/main already ships MD024 in `artifacts/azuredevops-feature-096.md`, `azure-rm-batch-2-feature-test.md`, `azure-rm-parent-child-demo.md` and `azapi-mapped-resources-demo.md`, 15 errors in total.
+   - F2a makes the pattern common for AzDO users, because every module with two or more mapped long-group memberships now triggers it.
+   - The Developer's "markdownlint clean" evidence used `uat-plan.md`, where each resource sits in its own module. That layout hides the issue.
+   - Recommend a follow-up work item to make Large values headings unique per resource, or to scope them so they no longer collide.
+2. **Developer evidence is incomplete.** The round-3 work-protocol entry records test counts but no coverage, format or build results. I ran them myself (see Verification Results), and all pass.
+
+### Suggestions
+
+- Running `ClassifyLargeness` and then `FormatCompactTableValue` calls `TryFormatDisplayValue` twice per long value (once to classify, once to render). This is negligible for real plans, so caching is optional.
+
+## Decision
+
+The implementation is correct and well documented. My probes found no behavioral defect. Rework is limited to adding the three missing tests in the Major finding. No production code needs to change, unless a new test shows a defect.
+
+`VERDICT: REWORK`

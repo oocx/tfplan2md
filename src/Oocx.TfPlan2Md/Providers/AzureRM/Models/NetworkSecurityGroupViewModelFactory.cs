@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
@@ -129,7 +130,7 @@ internal static class NetworkSecurityGroupViewModelFactory
             var sourcePorts = ComposeValue(ruleElement, "source_port_ranges", "source_port_range");
             var destinationPorts = ComposeValue(ruleElement, "destination_port_ranges", "destination_port_range");
             var description = NormalizeDescription(GetString(ruleElement, "description"));
-            var extras = AzureRmUncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
+            var extras = UncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
 
             rules.Add(new SecurityRuleValues(
                 name,
@@ -435,7 +436,7 @@ internal static class NetworkSecurityGroupViewModelFactory
         IReadOnlyDictionary<string, string> extraAttributes)
     {
         var baseCell = description == "-" ? "-" : FormatAttributeValueTable("description", description, providerName);
-        return AzureRmUncolumnedAttributeHelper.AppendSingle(baseCell, extraAttributes, wrapPlainBaseWithBackticks: false);
+        return UncolumnedAttributeHelper.AppendSingle(baseCell, extraAttributes, wrapPlainBaseWithBackticks: false);
     }
 
     /// <summary>
@@ -456,7 +457,7 @@ internal static class NetworkSecurityGroupViewModelFactory
                && string.Equals(before.DestinationAddresses, after.DestinationAddresses, StringComparison.Ordinal)
                && string.Equals(before.DestinationPorts, after.DestinationPorts, StringComparison.Ordinal)
                && string.Equals(before.Description, after.Description, StringComparison.Ordinal)
-               && AzureRmUncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
+               && UncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 
     /// <summary>

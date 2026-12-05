@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
@@ -7,24 +9,25 @@ using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
 namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
 
 /// <summary>
-/// Base class for AzApi resource renderers.
-/// Related feature: docs/features/107-remove-scriban/specification.md.
+/// Base class for AzApi resource renderers providing shared header, metadata, body, and output helpers.
+/// Related features: docs/features/107-remove-scriban/specification.md,
+/// docs/features/163-complete-attribute-rendering/specification.md.
 /// </summary>
 internal abstract class AzApiRendererBase(string resourceType) : IResourceRenderer
 {
-    private const string DetailsStyle = " style=\"margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;\"";
-
-    /// <summary>
-    /// Provider used for type formatting in AzAPI metadata.
-    /// </summary>
+    /// <summary>Provider used for type formatting in AzAPI metadata.</summary>
     private const string AzApiProviderName = "azapi";
+
+    /// <summary>Attribute name for the resource output payload.</summary>
     private const string OutputPropertyName = "output";
+
+    /// <summary>Heading for output values tables.</summary>
     private const string OutputValuesHeading = "Output Values";
+
+    /// <summary>Action identifier for replace operations.</summary>
     private const string ReplaceAction = "replace";
 
-    /// <summary>
-    /// Provider used for Azure ID-aware value formatting.
-    /// </summary>
+    /// <summary>Provider used for Azure ID-aware value formatting.</summary>
     private const string AzureRmProviderName = "azurerm";
 
     /// <inheritdoc />
@@ -34,37 +37,10 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
     public abstract void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context);
 
     /// <summary>
-    /// Opens the details/summary block for a resource.
+    /// Renders common type and API documentation section.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
-    /// <param name="change">Resource change.</param>
-    /// <param name="context">Render context.</param>
-    /// <param name="hasConditionWarnings">Whether the condition section shows warnings, which opens the resource in auto mode (W6).</param>
-    protected static void RenderDetailsOpen(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context, bool hasConditionWarnings = false)
-    {
-        var detailsTag = context.DetailsDisplayMode switch
-        {
-            RenderTargets.DetailsDisplayMode.Open => "<details open",
-            RenderTargets.DetailsDisplayMode.Closed => "<details",
-            _ => change.CodeAnalysisFindings.Count > 0 || hasConditionWarnings ? "<details open" : "<details"
-        };
-
-        var summary = string.IsNullOrWhiteSpace(change.SummaryHtml)
-            ? $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} {MarkdownHelpers.FormatCodeTable(change.NameWithInstanceSuffix)}"
-            : change.SummaryHtml;
-
-        writer.Raw(detailsTag + DetailsStyle + ">\n");
-        writer.Raw("<summary>");
-        writer.Raw(summary);
-        writer.Raw("</summary>\n");
-        writer.Raw("<br>\n\n");
-    }
-
-    /// <summary>
-    /// Renders common metadata section.
-    /// </summary>
-    /// <param name="writer">Markdown writer.</param>
-    /// <param name="metadata">AzAPI metadata.</param>
+    /// <param name="metadata">Extracted AzAPI metadata.</param>
     /// <param name="context">Render context.</param>
     protected static void RenderTypeAndDocs(MarkdownWriter writer, AzApiMetadata metadata, IRenderContext context)
     {
@@ -92,95 +68,91 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
     /// Renders metadata table for azapi_resource.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
-    /// <param name="metadata">Extracted metadata.</param>
+    /// <param name="metadata">Filtered AzAPI metadata.</param>
     /// <param name="context">Render context.</param>
-    protected static void RenderResourceMetadataTable(MarkdownWriter writer, AzApiMetadata metadata, IRenderContext context)
+    /// <returns><c>true</c> if a table was written; otherwise <c>false</c>.</returns>
+    protected static bool RenderResourceMetadataTable(MarkdownWriter writer, AzApiMetadata metadata, IRenderContext context)
     {
         if (string.IsNullOrWhiteSpace(metadata.Name)
             && string.IsNullOrWhiteSpace(metadata.ParentId)
             && string.IsNullOrWhiteSpace(metadata.Location))
         {
-            return;
+            return false;
         }
 
         writer.BlankLine();
         writer.Raw("| Attribute | Value |\n");
         writer.Raw("|-----------|-------|\n");
 
-        if (!string.IsNullOrWhiteSpace(metadata.Name))
-        {
-            var formatted = MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                "name",
-                metadata.Name,
-                AzApiProviderName,
-                null,
-                context.ValueFormatterRegistry,
-                context.IconProviderRegistry);
-            writer.Raw($"| name | {formatted} |\n");
-        }
+        WriteMetadataRow(writer, "name", metadata.Name, AzApiProviderName, context);
+        WriteMetadataRow(writer, "parent_id", metadata.ParentId, AzureRmProviderName, context);
+        WriteMetadataRow(writer, "location", metadata.Location, AzApiProviderName, context);
 
-        if (!string.IsNullOrWhiteSpace(metadata.ParentId))
-        {
-            var formatted = MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                "parent_id",
-                metadata.ParentId,
-                AzureRmProviderName,
-                null,
-                context.ValueFormatterRegistry,
-                context.IconProviderRegistry);
-            writer.Raw($"| parent_id | {formatted} |\n");
-        }
-
-        if (!string.IsNullOrWhiteSpace(metadata.Location))
-        {
-            var formatted = MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                "location",
-                metadata.Location,
-                AzApiProviderName,
-                null,
-                context.ValueFormatterRegistry,
-                context.IconProviderRegistry);
-            writer.Raw($"| location | {formatted} |\n");
-        }
+        return true;
     }
 
     /// <summary>
     /// Renders resource_id table for azapi_update_resource.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
-    /// <param name="metadata">Extracted metadata.</param>
+    /// <param name="metadata">Filtered AzAPI metadata.</param>
     /// <param name="context">Render context.</param>
-    protected static void RenderResourceIdTable(MarkdownWriter writer, AzApiMetadata metadata, IRenderContext context)
+    /// <returns><c>true</c> if a table was written; otherwise <c>false</c>.</returns>
+    protected static bool RenderResourceIdTable(MarkdownWriter writer, AzApiMetadata metadata, IRenderContext context)
     {
         if (string.IsNullOrWhiteSpace(metadata.ResourceId))
         {
-            return;
+            return false;
         }
 
         writer.BlankLine();
         writer.Raw("| Attribute | Value |\n");
         writer.Raw("|-----------|-------|\n");
+        WriteMetadataRow(writer, "resource_id", metadata.ResourceId, AzureRmProviderName, context);
+        return true;
+    }
+
+    /// <summary>
+    /// Writes a single AzApi metadata attribute row when non-empty.
+    /// </summary>
+    /// <param name="writer">Markdown writer.</param>
+    /// <param name="attributeName">Metadata attribute key.</param>
+    /// <param name="rawValue">Raw metadata value.</param>
+    /// <param name="providerName">Provider name controlling formatter matching.</param>
+    /// <param name="context">Render context.</param>
+    private static void WriteMetadataRow(
+        MarkdownWriter writer,
+        string attributeName,
+        string? rawValue,
+        string providerName,
+        IRenderContext context)
+    {
+        if (string.IsNullOrWhiteSpace(rawValue))
+        {
+            return;
+        }
 
         var formatted = MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-            "resource_id",
-            metadata.ResourceId,
-            AzureRmProviderName,
+            attributeName,
+            rawValue,
+            providerName,
             null,
             context.ValueFormatterRegistry,
             context.IconProviderRegistry);
-        writer.Raw($"| resource_id | {formatted} |\n");
+        writer.Raw($"| {attributeName} | {formatted} |\n");
     }
 
     /// <summary>
     /// Renders tags badge section in multiline format.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
-    /// <param name="metadata">Extracted metadata.</param>
-    protected static void RenderTags(MarkdownWriter writer, AzApiMetadata metadata)
+    /// <param name="metadata">Extracted AzAPI metadata.</param>
+    /// <returns><c>true</c> if tags were written; otherwise <c>false</c>.</returns>
+    protected static bool RenderTags(MarkdownWriter writer, AzApiMetadata metadata)
     {
         if (metadata.Tags is null || metadata.Tags.Count == 0)
         {
-            return;
+            return false;
         }
 
         writer.BlankLine();
@@ -189,13 +161,15 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         {
             writer.Paragraph($" `{MarkdownHelpers.EscapeMarkdown(key)}: {MarkdownHelpers.EscapeMarkdown(value)}`");
         }
+
+        return true;
     }
 
     /// <summary>
     /// Renders AzAPI body section according to action.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
-    /// <param name="change">Resource change.</param>
+    /// <param name="change">Resource change model.</param>
     /// <param name="context">Render context.</param>
     /// <param name="excludedPaths">Body paths shown in their own section, or <c>null</c>.</param>
     protected static void RenderBody(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context, IReadOnlySet<string>? excludedPaths = null)
@@ -250,7 +224,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
     /// Renders output-values section.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
-    /// <param name="change">Resource change.</param>
+    /// <param name="change">Resource change model.</param>
     /// <param name="context">Render context.</param>
     [SuppressMessage("Maintainability", "CA1502:Avoid excessive complexity", Justification = "Action-specific output rendering mirrors historical azapi template behavior.")]
     [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high", Justification = "Preserves template-compatible branch behavior for create/update/delete output-values rendering.")]
@@ -326,8 +300,8 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
     /// <summary>
     /// Checks whether an output-unknown marker is present.
     /// </summary>
-    /// <param name="outputUnknown">Output unknown marker.</param>
-    /// <returns><c>true</c> when unknown.</returns>
+    /// <param name="outputUnknown">Output unknown marker value.</param>
+    /// <returns><c>true</c> when unknown; otherwise <c>false</c>.</returns>
     private static bool IsUnknown(object? outputUnknown)
     {
         return outputUnknown switch
@@ -340,10 +314,14 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
 }
 
 /// <summary>
-/// Renders <c>azapi_update_resource</c> resources.
+/// Renders <c>azapi_update_resource</c> resources by composing metadata, body, and output sections onto
+/// <see cref="DefaultResourceRenderer"/>.
 /// </summary>
 internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
 {
+    /// <summary>Metadata attributes managed in the pre-table header when small and unchanged.</summary>
+    private static readonly HashSet<string> MetadataAttributes = new(StringComparer.Ordinal) { "type", "resource_id" };
+
     /// <summary>
     /// Initializes a new instance of the <see cref="AzApiUpdateResourceRenderer"/> class.
     /// </summary>
@@ -355,24 +333,42 @@ internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        RenderDetailsOpen(writer, change, context);
-
         var metadata = AzApiMetadataExtractor.Extract(change);
-        RenderTypeAndDocs(writer, metadata, context);
-        ImportPriorStateNoteRenderer.Render(writer, change);
-        ForgetActionNoteRenderer.Render(writer, change);
-        RenderResourceIdTable(writer, metadata, context);
-        RenderBody(writer, change, context);
-        RenderOutputValues(writer, change, context);
+        var delegated = AzApiCompositionSupport.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
+        var filteredMetadata = delegated.Contains("resource_id") ? metadata with { ResourceId = null } : metadata;
 
-        writer.BlankLine();
-        writer.DetailsClose();
-        writer.BlankLine();
+        bool ExcludePath(string path)
+            => AzApiCompositionSupport.MatchesPathPrefix(path, "body")
+               || AzApiCompositionSupport.MatchesPathPrefix(path, "output")
+               || (MetadataAttributes.Contains(path) && !delegated.Contains(path));
+
+        var hasExtraSmallTable = AzApiCompositionSupport.WillRenderAttributeTable(change, ExcludePath, singleSidedSkipsTagPrefix: true);
+
+        var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
+        {
+            RenderPreTableSection = (w, _, ctx) =>
+            {
+                RenderTypeAndDocs(w, metadata, ctx);
+                var renderedIdTable = RenderResourceIdTable(w, filteredMetadata, ctx);
+                AzApiCompositionSupport.WritePreTableTransition(
+                    w, renderedIdTable, renderedTags: false, !string.IsNullOrWhiteSpace(metadata.Type), hasExtraSmallTable);
+            },
+            RenderAdditionalSection = (w, model, ctx) =>
+            {
+                RenderBody(w, model, ctx);
+                RenderOutputValues(w, model, ctx);
+            },
+            ExcludePath = (_, _, path) => ExcludePath(path),
+            SuppressNoChangesMessage = (_, _) => true
+        });
+
+        composedRenderer.Render(writer, change, context);
     }
 }
 
 /// <summary>
-/// Renders pseudo output-values rows represented by <c>azapi_output_values</c>.
+/// Renders pseudo output-values rows represented by <c>azapi_output_values</c> via
+/// <see cref="DefaultResourceRenderer"/> composition.
 /// </summary>
 internal sealed class AzApiOutputValuesRenderer : AzApiRendererBase
 {
@@ -387,13 +383,13 @@ internal sealed class AzApiOutputValuesRenderer : AzApiRendererBase
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        RenderDetailsOpen(writer, change, context);
-        ImportPriorStateNoteRenderer.Render(writer, change);
-        ForgetActionNoteRenderer.Render(writer, change);
-        RenderOutputValues(writer, change, context);
+        var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
+        {
+            RenderAdditionalSection = (w, model, ctx) => RenderOutputValues(w, model, ctx),
+            ExcludePath = (_, _, path) => AzApiCompositionSupport.MatchesPathPrefix(path, "output"),
+            SuppressNoChangesMessage = (_, _) => true
+        });
 
-        writer.BlankLine();
-        writer.DetailsClose();
-        writer.BlankLine();
+        composedRenderer.Render(writer, change, context);
     }
 }

@@ -1,17 +1,35 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Platforms.Azure;
-using Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
 
 /// <summary>
-/// Renders <c>azapi_resource</c> resources, with a role assignment condition in its own section.
-/// Related feature: docs/features/159-abac-condition-display/design.md (section 7).
+/// Renders <c>azapi_resource</c> resources by composing metadata, tags, body, ABAC condition, and output sections
+/// onto <see cref="DefaultResourceRenderer"/> so unconsumed top-level attributes (<c>response_export_values</c>,
+/// <c>locks</c>, <c>schema_validation_enabled</c>), changed metadata/tags diffs, top-level large attributes,
+/// code analysis findings, inline annotations, and Terraform actions are never dropped.
+/// Related features: docs/features/159-abac-condition-display/design.md (section 7),
+/// docs/features/163-complete-attribute-rendering/specification.md.
 /// </summary>
+[SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Composes AzAPI metadata, tags, body, ABAC condition, and output sections onto DefaultResourceRenderer.")]
 internal sealed class AzApiResourceRenderer : AzApiRendererBase
 {
+    /// <summary>
+    /// Top-level metadata attributes handled in the custom pre-table block when unchanged and small.
+    /// </summary>
+    private static readonly HashSet<string> MetadataAttributes = new(StringComparer.Ordinal)
+    {
+        "type",
+        "name",
+        "parent_id",
+        "location"
+    };
+
     /// <summary>Mapper for principal GUIDs in role assignment conditions.</summary>
     private readonly IPrincipalMapper _principalMapper;
 
@@ -34,31 +52,47 @@ internal sealed class AzApiResourceRenderer : AzApiRendererBase
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
         var metadata = AzApiMetadataExtractor.Extract(change);
+        var conditionSection = AzApiConditionSupport.TryBuildConditionSection(
+            change, metadata.Type, context, _roleDefinitionResolver, _principalMapper);
 
-        // A role assignment condition gets its own section; its warnings decide whether the resource opens (W6).
-        var conditionInput = AzApiRoleAssignmentConditionInput.TryCreate(change, metadata.Type);
-        var hasCondition = conditionInput?.HasCondition == true;
-        var conditionSection = hasCondition
-            ? ConditionSectionBuilder.Build(conditionInput!, context, _roleDefinitionResolver, _principalMapper)
-            : null;
-
-        RenderDetailsOpen(writer, change, context, conditionSection?.HasWarnings == true);
-        RenderTypeAndDocs(writer, metadata, context);
-        ImportPriorStateNoteRenderer.Render(writer, change);
-        ForgetActionNoteRenderer.Render(writer, change);
-        RenderResourceMetadataTable(writer, metadata, context);
-        RenderTags(writer, metadata);
-        RenderBody(writer, change, context, hasCondition ? AzApiRoleAssignmentConditionInput.ExcludedPaths : null);
-        if (conditionSection is not null)
+        var delegatedMetadata = AzApiCompositionSupport.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
+        var filteredMetadata = metadata with
         {
-            writer.BlankLine();
-            ConditionSectionRenderer.Render(writer, conditionSection, context);
-        }
+            Name = delegatedMetadata.Contains("name") ? null : metadata.Name,
+            ParentId = delegatedMetadata.Contains("parent_id") ? null : metadata.ParentId,
+            Location = delegatedMetadata.Contains("location") ? null : metadata.Location
+        };
 
-        RenderOutputValues(writer, change, context);
+        var renderCustomTags = !AzApiCompositionSupport.IsTwoSidedAction(change.Action)
+            || !AzApiCompositionSupport.HasChangedOrLargeUnderPrefix(change, "tags", requireDiffForSmall: true);
 
-        writer.BlankLine();
-        writer.DetailsClose();
-        writer.BlankLine();
+        bool ExcludePath(string path)
+            => AzApiCompositionSupport.ShouldExcludeResourcePath(change, path, MetadataAttributes, delegatedMetadata, renderCustomTags);
+
+        var hasExtraSmallTable = AzApiCompositionSupport.WillRenderAttributeTable(change, ExcludePath, singleSidedSkipsTagPrefix: true);
+
+        var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
+        {
+            SuppressTagsBadges = true,
+            ShouldOpenDetails = (_, _) => conditionSection?.HasWarnings == true,
+            RenderPreTableSection = (w, _, ctx) =>
+            {
+                RenderTypeAndDocs(w, metadata, ctx);
+                var renderedTable = RenderResourceMetadataTable(w, filteredMetadata, ctx);
+                var renderedTags = renderCustomTags && RenderTags(w, metadata);
+                AzApiCompositionSupport.WritePreTableTransition(
+                    w, renderedTable, renderedTags, !string.IsNullOrWhiteSpace(metadata.Type), hasExtraSmallTable);
+            },
+            RenderAdditionalSection = (w, model, ctx) =>
+            {
+                RenderBody(w, model, ctx, AzApiConditionSupport.GetExcludedBodyPaths(conditionSection));
+                AzApiConditionSupport.RenderOptionalConditionSection(w, conditionSection, ctx);
+                RenderOutputValues(w, model, ctx);
+            },
+            ExcludePath = (_, _, path) => ExcludePath(path),
+            SuppressNoChangesMessage = (_, _) => true
+        });
+
+        composedRenderer.Render(writer, change, context);
     }
 }

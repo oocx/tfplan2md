@@ -188,7 +188,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
             RowExtractor = new AzureDevOpsDescriptorRowExtractor(
                 columnKey: "member",
                 attributeName: "member",
-                propertyNames: ["member", "descriptor"])
+                propertyNames: ["members", "member", "descriptor"],
+                excludedReferenceAttributes: ["group"])
         });
 
         registry.Register(new ParentChildRelationship
@@ -202,7 +203,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
             RowExtractor = new AzureDevOpsDescriptorRowExtractor(
                 columnKey: "member",
                 attributeName: "member",
-                propertyNames: ["members", "member", "descriptor"])
+                propertyNames: ["members", "member", "descriptor"],
+                excludedReferenceAttributes: ["team_id"])
         });
 
         registry.Register(new ParentChildRelationship
@@ -216,7 +218,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
             RowExtractor = new AzureDevOpsDescriptorRowExtractor(
                 columnKey: "administrator",
                 attributeName: "administrator",
-                propertyNames: ["administrators", "administrator", "descriptor"])
+                propertyNames: ["administrators", "administrator", "descriptor"],
+                excludedReferenceAttributes: ["team_id"])
         });
     }
 

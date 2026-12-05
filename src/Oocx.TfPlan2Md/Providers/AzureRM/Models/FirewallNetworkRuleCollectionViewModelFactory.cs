@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
@@ -162,7 +163,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
             var destinationAddresses = GetStringList(ruleElement, "destination_addresses");
             var destinationPorts = GetStringList(ruleElement, "destination_ports");
             var description = GetString(ruleElement, "description");
-            var extraAttributes = AzureRmUncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
+            var extraAttributes = UncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
 
             rules.Add(new FirewallRuleValues(
                 name,
@@ -331,7 +332,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
             SourceAddresses = FormatListDiff("source_addresses", before.SourceAddresses, after.SourceAddresses, providerName, format),
             DestinationAddresses = FormatListDiff("destination_addresses", before.DestinationAddresses, after.DestinationAddresses, providerName, format),
             DestinationPorts = FormatListDiff("destination_ports", before.DestinationPorts, after.DestinationPorts, providerName, format),
-            Description = AzureRmUncolumnedAttributeHelper.AppendDiff(
+            Description = UncolumnedAttributeHelper.AppendDiff(
                 baseDescription,
                 before.ExtraAttributes,
                 after.ExtraAttributes,
@@ -394,7 +395,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
         var baseCell = string.IsNullOrEmpty(description) || description == "-"
             ? "-"
             : $"`{EscapeMarkdown(description)}`";
-        return AzureRmUncolumnedAttributeHelper.AppendSingle(baseCell, extraAttributes, wrapPlainBaseWithBackticks: false);
+        return UncolumnedAttributeHelper.AppendSingle(baseCell, extraAttributes, wrapPlainBaseWithBackticks: false);
     }
 
     /// <summary>
@@ -484,7 +485,7 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
                && ListsEqual(before.SourceAddresses, after.SourceAddresses)
                && ListsEqual(before.DestinationAddresses, after.DestinationAddresses)
                && ListsEqual(before.DestinationPorts, after.DestinationPorts)
-               && AzureRmUncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
+               && UncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 
     /// <summary>

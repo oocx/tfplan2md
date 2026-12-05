@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -16,6 +18,20 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 /// </remarks>
 internal sealed class AzureRmRouteRowExtractor : IChildRowExtractor
 {
+    /// <summary>
+    /// Route property names already rendered in dedicated columns or skipped as parent-link metadata.
+    /// </summary>
+    private static readonly HashSet<string> ColumnedOrReferenceKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "address_prefix",
+        "next_hop_type",
+        "next_hop_in_ip_address",
+        "route_table_name",
+        "resource_group_name",
+        "id"
+    };
+
     /// <summary>
     /// Extracts the route row values from Azure RM route state.
     /// </summary>
@@ -38,7 +54,11 @@ internal sealed class AzureRmRouteRowExtractor : IChildRowExtractor
         var name = FormatAttribute(element, "name", providerName, valueFormatterRegistry, iconProviderRegistry);
         var addressPrefix = FormatAttribute(element, "address_prefix", providerName, valueFormatterRegistry, iconProviderRegistry);
         var nextHopType = JsonStateReader.GetStringProperty(element, "next_hop_type") ?? "-";
-        var nextHopAddress = FormatNextHopAddress(element, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var extras = UncolumnedAttributeHelper.Extract(element, ColumnedOrReferenceKeys);
+        var nextHopAddress = UncolumnedAttributeHelper.AppendSingle(
+            FormatNextHopAddress(element, providerName, valueFormatterRegistry, iconProviderRegistry),
+            extras,
+            wrapPlainBaseWithBackticks: false);
 
         return new Dictionary<string, string>
         {
@@ -137,7 +157,14 @@ internal sealed class AzureRmRouteRowExtractor : IChildRowExtractor
 
         var beforeNextHopAddress = ExtractRawNextHopAddress(beforeElement, providerName, iconProviderRegistry);
         var afterNextHopAddress = ExtractRawNextHopAddress(afterElement, providerName, iconProviderRegistry);
-        var nextHopAddressDiff = MarkdownHelpers.FormatDiff(beforeNextHopAddress, afterNextHopAddress, format);
+        var baseNextHopDiff = MarkdownHelpers.FormatDiff(beforeNextHopAddress, afterNextHopAddress, format);
+        var beforeExtras = UncolumnedAttributeHelper.Extract(beforeElement, ColumnedOrReferenceKeys);
+        var afterExtras = UncolumnedAttributeHelper.Extract(afterElement, ColumnedOrReferenceKeys);
+        var nextHopAddressDiff = UncolumnedAttributeHelper.AppendDiff(
+            baseNextHopDiff,
+            beforeExtras,
+            afterExtras,
+            largeValueFormat);
 
         return new Dictionary<string, string>
         {

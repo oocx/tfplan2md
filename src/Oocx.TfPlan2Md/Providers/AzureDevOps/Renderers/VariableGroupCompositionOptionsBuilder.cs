@@ -1,0 +1,37 @@
+using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
+using Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
+
+namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
+
+/// <summary>
+/// Builds <see cref="DefaultResourceRendererOptions"/> for <see cref="VariableGroupRenderer"/>.
+/// </summary>
+internal static class VariableGroupCompositionOptionsBuilder
+{
+    /// <summary>
+    /// Creates configured <see cref="DefaultResourceRendererOptions"/> for a variable group change.
+    /// </summary>
+    /// <param name="change">Variable group resource change model.</param>
+    /// <param name="context">Active render context.</param>
+    /// <returns>Configured <see cref="DefaultResourceRendererOptions"/> instance.</returns>
+    internal static DefaultResourceRendererOptions BuildOptions(ResourceChangeModel change, IRenderContext context)
+    {
+        var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget);
+        var viewModel = VariableGroupViewModelFactory.Build(
+            change.ResourceChange!,
+            change.ProviderName,
+            largeValueFormat,
+            context.ValueFormatterRegistry);
+
+        var prepared = VariableGroupExclusionFilter.Prepare(change, viewModel, context.ShowUnchangedValues);
+
+        return new DefaultResourceRendererOptions
+        {
+            RenderPreTableSection = (w, _, _) => VariableGroupTableWriter.RenderHeaderParagraphs(w, viewModel, prepared.DelegatedHeaders),
+            RenderAdditionalSection = (w, model, _) => VariableGroupTableWriter.RenderCustomSections(w, model.Action, viewModel, prepared),
+            ExcludePath = (_, _, path) => prepared.ExcludePath(path),
+            SuppressNoChangesMessage = (_, _) => prepared.HasCustomContent
+        };
+    }
+}

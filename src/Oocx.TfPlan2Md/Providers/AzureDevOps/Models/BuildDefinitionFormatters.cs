@@ -33,13 +33,17 @@ internal static class BuildDefinitionFormatters
     {
         return variables
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
-            .Select(variable => new BuildDefinitionVariableRowViewModel
+            .Select(variable =>
             {
-                Name = FormatAttributeValueTable("name", variable.Name, providerName),
-                Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
-                IsSecret = FormatBoolean(variable.IsSecret),
-                AllowOverride = FormatBoolean(variable.AllowOverride),
-                IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
+                var isLarge = IsLargeValue(variable, providerName, valueFormatterRegistry);
+                return new BuildDefinitionVariableRowViewModel
+                {
+                    Name = FormatAttributeValueTable("name", variable.Name, providerName),
+                    Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
+                    IsSecret = FormatBoolean(variable.IsSecret),
+                    AllowOverride = AppendExtrasSingle(FormatBoolean(variable.AllowOverride), variable.ExtraAttributes),
+                    IsLargeValue = isLarge
+                };
             })
             .ToList();
     }
@@ -55,18 +59,7 @@ internal static class BuildDefinitionFormatters
         BuildDefinitionVariableValues variable,
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry = null)
-    {
-        return new BuildDefinitionVariableChangeRowViewModel
-        {
-            Change = AddedChange,
-            ChangeIcon = ActionIcons.Add,
-            Name = FormatAttributeValueTable("name", variable.Name, providerName),
-            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
-            IsSecret = FormatBoolean(variable.IsSecret),
-            AllowOverride = FormatBoolean(variable.AllowOverride),
-            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
-        };
-    }
+        => CreateSingleStateVariableRow(AddedChange, ActionIcons.Add, variable, providerName, valueFormatterRegistry);
 
     /// <summary>
     /// Creates a formatted row for a removed variable.
@@ -79,18 +72,7 @@ internal static class BuildDefinitionFormatters
         BuildDefinitionVariableValues variable,
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry = null)
-    {
-        return new BuildDefinitionVariableChangeRowViewModel
-        {
-            Change = RemovedChange,
-            ChangeIcon = ActionIcons.Delete,
-            Name = FormatAttributeValueTable("name", variable.Name, providerName),
-            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
-            IsSecret = FormatBoolean(variable.IsSecret),
-            AllowOverride = FormatBoolean(variable.AllowOverride),
-            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
-        };
-    }
+        => CreateSingleStateVariableRow(RemovedChange, ActionIcons.Delete, variable, providerName, valueFormatterRegistry);
 
     /// <summary>
     /// Creates a formatted row for an unchanged variable.
@@ -103,16 +85,28 @@ internal static class BuildDefinitionFormatters
         BuildDefinitionVariableValues variable,
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry = null)
+        => CreateSingleStateVariableRow(UnchangedChange, ActionIcons.Unchanged, variable, providerName, valueFormatterRegistry);
+
+    /// <summary>
+    /// Creates a single-state variable change row (added, removed, or unchanged) without duplicating mapping logic.
+    /// </summary>
+    private static BuildDefinitionVariableChangeRowViewModel CreateSingleStateVariableRow(
+        string change,
+        string changeIcon,
+        BuildDefinitionVariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
+        var isLarge = IsLargeValue(variable, providerName, valueFormatterRegistry);
         return new BuildDefinitionVariableChangeRowViewModel
         {
-            Change = UnchangedChange,
-            ChangeIcon = ActionIcons.Unchanged,
+            Change = change,
+            ChangeIcon = changeIcon,
             Name = FormatAttributeValueTable("name", variable.Name, providerName),
-            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
+            Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
             IsSecret = FormatBoolean(variable.IsSecret),
-            AllowOverride = FormatBoolean(variable.AllowOverride),
-            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
+            AllowOverride = AppendExtrasSingle(FormatBoolean(variable.AllowOverride), variable.ExtraAttributes),
+            IsLargeValue = isLarge
         };
     }
 
@@ -133,16 +127,24 @@ internal static class BuildDefinitionFormatters
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var format = largeValueFormat.ToString();
-
-        // SECURITY: For secret variables, always show masked value (no diff)
-        // If is_secret changes to true, we still mask the value
-        var valueDisplay = (before.IsSecret || after.IsSecret)
-            ? "`(sensitive / hidden)`"
-            : FormatVariableValueDiff(before, after, format, providerName, valueFormatterRegistry);
-
         var isLarge = !(before.IsSecret || after.IsSecret)
             && (IsLargeValue(before, providerName, valueFormatterRegistry)
                 || IsLargeValue(after, providerName, valueFormatterRegistry));
+
+        // SECURITY: Always mask secret variables on either side of an update transition.
+        string valueDisplay;
+        if (before.IsSecret || after.IsSecret)
+        {
+            valueDisplay = "`(sensitive / hidden)`";
+        }
+        else if (isLarge)
+        {
+            valueDisplay = "`(see Large values)`";
+        }
+        else
+        {
+            valueDisplay = FormatVariableValueDiff(before, after, format, providerName, valueFormatterRegistry);
+        }
 
         return new BuildDefinitionVariableChangeRowViewModel
         {
@@ -151,7 +153,11 @@ internal static class BuildDefinitionFormatters
             Name = FormatAttributeValueTable("name", after.Name, providerName),
             Value = valueDisplay,
             IsSecret = FormatBooleanDiff(before.IsSecret, after.IsSecret, format),
-            AllowOverride = FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format),
+            AllowOverride = AppendExtrasDiff(
+                FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format),
+                before.ExtraAttributes,
+                after.ExtraAttributes,
+                largeValueFormat),
             IsLargeValue = isLarge
         };
     }
@@ -338,7 +344,7 @@ internal static class BuildDefinitionFormatters
         return new CiTriggerRowViewModel
         {
             UseYaml = FormatBoolean(trigger.UseYaml),
-            Override = FormatStringList(trigger.Override)
+            Override = AppendExtrasSingle(FormatStringList(trigger.Override), trigger.ExtraAttributes)
         };
     }
 
@@ -354,7 +360,9 @@ internal static class BuildDefinitionFormatters
             UseYaml = FormatBoolean(trigger.UseYaml),
             Override = FormatStringList(trigger.Override),
             ForksEnabled = FormatBoolean(trigger.ForksEnabled),
-            ForksCommentRequirement = FormatOptionalString(trigger.ForksCommentRequirement)
+            ForksCommentRequirement = AppendExtrasSingle(
+                FormatOptionalString(trigger.ForksCommentRequirement),
+                trigger.ExtraAttributes)
         };
     }
 
@@ -371,7 +379,7 @@ internal static class BuildDefinitionFormatters
             DaysToBuild = FormatStringList(schedule.DaysToBuild),
             ScheduleOnlyWithChanges = FormatBoolean(schedule.ScheduleOnlyWithChanges),
             StartTime = FormatTime(schedule.StartHours, schedule.StartMinutes),
-            TimeZone = FormatOptionalString(schedule.TimeZone)
+            TimeZone = AppendExtrasSingle(FormatOptionalString(schedule.TimeZone), schedule.ExtraAttributes)
         };
     }
 
@@ -406,7 +414,9 @@ internal static class BuildDefinitionFormatters
                 : FormatIconValueTable($"⎇\u00A0{repository.BranchName}"),
             YmlPath = FormatOptionalString(repository.YmlPath),
             ReportBuildStatus = FormatBoolean(repository.ReportBuildStatus),
-            ServiceConnectionId = FormatOptionalString(repository.ServiceConnectionId),
+            ServiceConnectionId = AppendExtrasSingle(
+                FormatOptionalString(repository.ServiceConnectionId),
+                repository.ExtraAttributes),
             GithubEnterpriseUrl = FormatOptionalString(repository.GithubEnterpriseUrl)
         };
     }
@@ -423,9 +433,9 @@ internal static class BuildDefinitionFormatters
         {
             Name = string.IsNullOrEmpty(job.Name) ? "-" : FormatAttributeValueTable("name", job.Name, providerName),
             Condition = FormatOptionalString(job.Condition),
-            TimeoutInMinutes = job.TimeoutInMinutes.HasValue
-                ? $"`{job.TimeoutInMinutes.Value}`"
-                : "-"
+            TimeoutInMinutes = AppendExtrasSingle(
+                job.TimeoutInMinutes.HasValue ? $"`{job.TimeoutInMinutes.Value}`" : "-",
+                job.ExtraAttributes)
         };
     }
 }

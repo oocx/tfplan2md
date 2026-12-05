@@ -122,6 +122,65 @@ public class MarkdownLintFixture
     }
 
     /// <summary>
+    /// Lints several markdown documents in one container run.
+    /// </summary>
+    /// <param name="markdownByFileName">The documents, keyed by a plain file name ending in <c>.md</c>.</param>
+    /// <returns>The exit code, raw output, violations grouped by file name and linted-file count.</returns>
+    /// <remarks>
+    /// The documents are written to a temporary directory that is mounted read-only into the
+    /// container, together with the repository configuration. The directory gets mode 0755 and the
+    /// files 0644 on non-Windows hosts: the container runs as its own user, which cannot read the
+    /// default 0700 temporary directory when the host user differs. The directory is deleted
+    /// afterwards, even when Docker fails.
+    /// </remarks>
+    public async Task<MarkdownLintBatchResult> LintFilesAsync(IReadOnlyDictionary<string, string> markdownByFileName)
+    {
+        ArgumentNullException.ThrowIfNull(markdownByFileName);
+
+        var directory = Directory.CreateTempSubdirectory("tfplan2md-markdownlint-");
+        try
+        {
+            SetReadableByAll(directory.FullName, isDirectory: true);
+
+            foreach (var (fileName, markdown) in markdownByFileName)
+            {
+                if (!fileName.EndsWith(".md", StringComparison.Ordinal) || Path.GetFileName(fileName) != fileName)
+                {
+                    throw new ArgumentException($"'{fileName}' must be a plain file name ending in .md.", nameof(markdownByFileName));
+                }
+
+                await WriteReadableFileAsync(Path.Combine(directory.FullName, fileName), markdown);
+            }
+
+            await WriteReadableFileAsync(Path.Combine(directory.FullName, ConfigFileName), await File.ReadAllTextAsync(ConfigPath));
+
+            string[] arguments =
+            [
+                "run", "--rm",
+                "-v", $"{directory.FullName}:{ContainerWorkDir}:ro",
+                MarkdownLintImage,
+                "*.md",
+            ];
+
+            var (exitCode, stdout, stderr) = await RunDockerAsync(arguments, null);
+            var combined = stdout + "\n" + stderr;
+
+            var violationsByFile = ParseViolations(combined)
+                .GroupBy(v => v.File, StringComparer.Ordinal)
+                .ToDictionary(
+                    group => group.Key,
+                    group => (IReadOnlyList<MarkdownLintViolation>)[.. group],
+                    StringComparer.Ordinal);
+
+            return new MarkdownLintBatchResult(exitCode, stdout, stderr, violationsByFile, ParseLintedFileCount(combined));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>
     /// Parses markdownlint-cli2 output into individual violations.
     /// </summary>
     /// <param name="output">The raw output (stdout and stderr) from markdownlint-cli2.</param>
@@ -234,6 +293,38 @@ public class MarkdownLintFixture
     }
 
     /// <summary>
+    /// Writes a file and makes it readable by every user on non-Windows hosts.
+    /// </summary>
+    /// <param name="path">The file path.</param>
+    /// <param name="content">The file content.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    private static async Task WriteReadableFileAsync(string path, string content)
+    {
+        await File.WriteAllTextAsync(path, content);
+        SetReadableByAll(path, isDirectory: false);
+    }
+
+    /// <summary>
+    /// Sets mode 0755 on a directory or 0644 on a file, so the container user can read it.
+    /// Does nothing on Windows, where Docker Desktop handles mount access.
+    /// </summary>
+    /// <param name="path">The directory or file path.</param>
+    /// <param name="isDirectory">Whether <paramref name="path"/> is a directory.</param>
+    private static void SetReadableByAll(string path, bool isDirectory)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        const UnixFileMode ReadableByAll = UnixFileMode.UserRead | UnixFileMode.UserWrite |
+            UnixFileMode.GroupRead | UnixFileMode.OtherRead;
+        const UnixFileMode Traversable = UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
+
+        File.SetUnixFileMode(path, isDirectory ? ReadableByAll | Traversable : ReadableByAll);
+    }
+
+    /// <summary>
     /// Finds the repository's <c>.markdownlint.json</c> by walking up from the test output directory.
     /// </summary>
     /// <returns>The full path of the configuration file.</returns>
@@ -310,3 +401,18 @@ public record MarkdownLintViolation(
     string RuleId,
     string RuleName,
     string Message);
+
+/// <summary>
+/// Represents the result of one markdownlint run over several files.
+/// </summary>
+/// <param name="ExitCode">The exit code from markdownlint (0 = success).</param>
+/// <param name="StdOut">The standard output from the linting process.</param>
+/// <param name="StdErr">The standard error from the linting process.</param>
+/// <param name="ViolationsByFile">The parsed violations, keyed by the linted file name. Files without violations are absent.</param>
+/// <param name="LintedFileCount">The number of files markdownlint reports it linted, or null if not reported.</param>
+public record MarkdownLintBatchResult(
+    int ExitCode,
+    string StdOut,
+    string StdErr,
+    IReadOnlyDictionary<string, IReadOnlyList<MarkdownLintViolation>> ViolationsByFile,
+    int? LintedFileCount);

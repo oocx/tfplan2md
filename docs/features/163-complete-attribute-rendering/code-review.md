@@ -167,3 +167,58 @@ None.
 The implementation is correct and well documented. My probes found no behavioral defect. Rework is limited to adding the three missing tests in the Major finding. No production code needs to change, unless a new test shows a defect.
 
 `VERDICT: REWORK`
+
+# Round 4: CI Fix Rework
+
+Scope: only commit range `f31cd328..a64be20e` (commit `a64be20e`), per Maintainer scoping. Same-family review (Claude): the Gemini reviewer was out of quota.
+
+## Summary
+
+Test-only changes that make PR #705 CI green. No `src/` product code, template, or rendered tool output changed:
+
+- `MarkdownLintIntegrationTests.cs:345-349`: Bitbucket renders in `Lint_Feature163Snapshots_AzureDevOpsGitHubAndBitbucket_Pass` get a final `"\n"` before linting (MD047).
+- `azuredevops-long-principal-mapping-plan.json:29-30,53-54`: `mixed_readers` and `engineering` moved into `module.mixed_access` and `module.engineering`, so no two resources that share `Large values` headings are siblings (MD024). The snapshot `azuredevops-long-principal-mapping.md` only gains two module headings.
+- `DocumentationAlignmentTests.cs:53-59`: `RegexOptions.NonBacktracking` added to the `IProviderModule` guard (RegexMatchTimeout on slow CI runners).
+
+## Verification Results
+
+- `gh pr checks 705`: all checks pass (Build and test, Check formatting, Docker integration tests, Docker Test Results, Guardrails, UAT artifact validation, CodeQL, ARM64 AOT, smoke tests). Website is skipped. I did not re-run the suite locally, as the Maintainer asked.
+- Developer evidence in `work-protocol.md` (Developer round 4) lists the full Release suite at 2139/2139 passed, 0 skipped, a clean `dotnet format`, and both Docker lint tests run in isolation. The numbers are concrete.
+- The snapshot diff is covered by `SNAPSHOT_UPDATE_OK` in the commit message, with a justification that matches the diff: 8 added lines, all `---` / `### 📦 Module:` headings.
+
+## Specification Compliance
+
+No specification criterion is affected. F2's proving test `RenderAzureDevOpsPlan_LongDescriptorsWithShortDisplayValues_...` (`AzureDevOpsSnapshotTests.cs:56-84`) is unchanged and still asserts per resource block (`readers`, `mixed_readers`, `engineering`) through `ResourceBlock`. Its markers are `<code>name</code>`, which do not depend on the address. Each block now also contains the trailing module heading of the next module, but no assertion depends on what follows the block.
+
+## What I Tried To Break
+
+- **Fixture address change vs. mapping file:** `azdo-long-principal-mapping.json` is keyed by principal descriptors, not resource addresses (0 `azuredevops_` keys), so the module move does not change mapping coverage. The other consumers of the fixture (`AttributeCompletenessTestSupport.cs:82`, `MarkdownLintIntegrationTests.cs:323`) reference it by file name only.
+- **Masking by the module move:** the move hides a real renderer limitation. `Large values` headings are not scoped per resource, so sibling resources with the same large attribute produce duplicate headings (MD024). It is pre-existing on main (the Developer cites `artifacts/azuredevops-feature-096.md`) and has the same root cause as the open MD024 question in `docs/features/162-net11-migration-cleanup/state.json:70`. Feature 163 did not introduce it. The fix changes approved output, so it is correctly out of scope here. See Suggestions.
+- **Masking by the `+ "\n"` in the Bitbucket lint:** this mirrors the existing, documented exemption (`docs/features/162-net11-migration-cleanup/state.json:64-65`) and the comment names the bug. Only MD047 is affected. Every other rule still runs against the Bitbucket post-processed output.
+- **NonBacktracking semantics:** the pattern has no backreferences, lookarounds, or atomic groups, so `NonBacktracking` accepts it, and `IsMatch` gives the same result as the backtracking engine. `NonBacktracking` still honors the `TimeSpan` match timeout. The guard keeps its strength.
+- **Bundled workflow changes:** the commit touches only `src/tests/` and the work item's `state.json` / `work-protocol.md`. It does not change `.agents/`, `scripts/`, or `CHANGELOG.md`.
+- **Commit type:** `test:` matches a test-only change and does not bump the version.
+
+## Issues Found
+
+### Blockers
+
+None.
+
+### Major
+
+None.
+
+### Minor
+
+None.
+
+### Suggestions
+
+- Track the per-resource scoping of `Large values` headings (MD024 across sibling resources) as its own fix item, or add this feature to the existing 162 MD024 open question. Right now it is recorded only in the Developer's "Problems Encountered", and the fixture split will hide it from the Feature 163 lint test.
+
+## Decision
+
+The CI fix rework is correct and minimal, and it keeps the F2 assertions intact. CI is green. No Blocker or Major issues were found.
+
+`VERDICT: APPROVED`

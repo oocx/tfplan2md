@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
-  "stage": "code-reviewer",
+  "stage": "uat-tester",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -76,6 +76,12 @@
       "q": "Developer exceeded the 3-attempt cap (CI failures on PR #705)",
       "assumed": "Maintainer explicitly approved a 4th Developer attempt to fix CI; block cleared",
       "raised_by": "developer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Code review ran same-family again (round 4): Gemini out of quota; Maintainer asked for Claude subagent review scoped to rework changes",
+      "assumed": "Claude Code Reviewer reviews only f31cd328..a64be20e (test-only CI fixes)",
+      "raised_by": "code-reviewer",
       "raised_at": "2026-12-05"
     }
   ],

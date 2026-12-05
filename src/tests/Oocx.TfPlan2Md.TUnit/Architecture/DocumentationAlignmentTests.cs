@@ -50,9 +50,12 @@ public class DocumentationAlignmentTests
             GetRepositoryFilePath("README.md")
         };
 
+        // Singleline ".*" spans the whole document. The backtracking engine retries it from every
+        // "implement" match, which is quadratic and exceeded the timeout on slow CI runners.
+        // NonBacktracking matches the same language in linear time.
         var pattern = new Regex(
             "implement.*IProviderModule|IProviderModule.*extend",
-            RegexOptions.IgnoreCase | RegexOptions.Singleline,
+            RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.NonBacktracking,
             TimeSpan.FromSeconds(1));
 
         foreach (var path in activeDocs)

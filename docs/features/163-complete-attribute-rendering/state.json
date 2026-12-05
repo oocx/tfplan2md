@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
-  "stage": "release-manager",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -9,7 +9,7 @@
     "uat": "approved"
   },
   "attempts": {
-    "developer": 2
+    "developer": 3
   },
   "open_questions": [
     {
@@ -70,6 +70,12 @@
       "q": "Round-3 code review returned REWORK for missing tests on three F2a rules (multi-line exclusion, >100-char display values, update Before/After compact cells); a 4th Developer attempt would exceed the attempt cap",
       "assumed": "Maintainer decision: accept the finding as-is and proceed to UAT without a further Developer attempt",
       "raised_by": "uat-tester",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Developer exceeded the 3-attempt cap (CI failures on PR #705)",
+      "assumed": "Maintainer explicitly approved a 4th Developer attempt to fix CI; block cleared",
+      "raised_by": "developer",
       "raised_at": "2026-12-05"
     }
   ],

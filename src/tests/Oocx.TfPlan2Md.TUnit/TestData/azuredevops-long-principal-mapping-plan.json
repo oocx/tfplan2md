@@ -26,8 +26,8 @@
       }
     },
     {
-      "address": "azuredevops_group_membership.mixed_readers",
-      "module_address": null,
+      "address": "module.mixed_access.azuredevops_group_membership.mixed_readers",
+      "module_address": "module.mixed_access",
       "mode": "managed",
       "type": "azuredevops_group_membership",
       "name": "mixed_readers",
@@ -50,8 +50,8 @@
       }
     },
     {
-      "address": "azuredevops_group.engineering",
-      "module_address": null,
+      "address": "module.engineering.azuredevops_group.engineering",
+      "module_address": "module.engineering",
       "mode": "managed",
       "type": "azuredevops_group",
       "name": "engineering",

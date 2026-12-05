@@ -64,9 +64,33 @@ The critical path becomes `test-image` (about 3 min) followed by `docker-tests` 
 2.5 min). `build-test` takes about 4 min and runs alongside. Expected wall time: **about
 5.5 to 6 minutes**, down from 9 to 12.
 
+Measured on this item's PR run (47524496740, PR 702). The first run (47523818133)
+failed only because `docker-tests` lacked `pull-requests: write` for the test result
+comment (403). The tests passed. Fixed in a follow-up commit.
+
+| Job | Time |
+|---|---|
+| Detect changes | 7 s |
+| Guardrails and workflow checks | 27 s |
+| Check formatting | 145 s |
+| Build Docker test image (critical path, step 1) | 153 s |
+| Build and test | 215 s |
+| Smoke test AMD64 and ARM64 containers | 100 s |
+| Docker integration tests (critical path, step 2) | 175 s |
+| Native ARM64 AOT container | 311 s |
+| **Total wall time** | **342 s (5 min 42 s)** |
+
+Result: 342 s against 524 to 691 s before (average about 606 s), roughly 44% faster, in
+line with the expected 5.5 to 6 minutes. The critical path is `test-image` followed by
+`docker-tests`, as predicted. The native ARM64 job (311 s, was 154 to 341 s) is now
+close to the critical path. In `build-test`, restore took 55 s, build 96 s and test 18 s.
+
+Coverage matches the previous figures exactly: 90.46% line (threshold 84.48%) and
+83.45% branch (threshold 72.80%).
+
 | Task | Status | Rationale |
 |---|---|---|
-| Record the measured "after" from this item's PR run. | ⏳ Pending PR run | PR Validation only runs on a pull request, and the Release Manager creates it. Record the job timings from that run here, or in the Release Manager's work-protocol entry. |
+| Record the measured "after" from this item's PR run. | ✅ Done | See the table above. |
 
 ## Part 3: .NET 11 Wording
 

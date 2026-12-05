@@ -93,27 +93,33 @@ internal sealed partial class ResourceChangeStage
             return null;
         }
 
+        var largeness = wholeMasked ? (IsLarge: false, HasCompactDisplay: false) : ClassifyElements(model, providerName, resourceType, sourcePath);
         return new AttributeChangeModel
         {
             Name = path,
             Before = beforeDisplay,
             After = afterDisplay,
             IsSensitive = isSensitive,
-            IsLarge = !wholeMasked && HasLargeElement(model, providerName, resourceType, sourcePath),
+            IsLarge = largeness.IsLarge,
+            HasCompactDisplay = largeness.HasCompactDisplay,
             Collection = model,
             IsUnchanged = valuesEqual
         };
     }
 
     /// <summary>
-    /// Determines whether any known, non-masked element needs the dedicated large-value section. Masked entries never
-    /// take part, so a masked value's length cannot change how the row renders.
+    /// Determines whether any known, non-masked element needs the dedicated large-value section, and whether the row
+    /// also gets a compact table row (see <see cref="ClassifyLargeness{T}"/>). Masked entries never take part, so a
+    /// masked value's length cannot change how the row renders.
     /// </summary>
-    private bool HasLargeElement(CollectionChangeModel model, string providerName, string resourceType, string path)
-        => model.Before.Concat(model.After).Any(element =>
-            element.Status != CollectionElementStatus.Unknown
-            && !element.IsMasked
-            && IsLargeUnresolvedValue(element.Value, providerName, resourceType, $"{path}[{element.Index}]"));
+    private (bool IsLarge, bool HasCompactDisplay) ClassifyElements(CollectionChangeModel model, string providerName, string resourceType, string path)
+        => ClassifyLargeness(
+            model.Before.Concat(model.After).Where(element => element.Status != CollectionElementStatus.Unknown && !element.IsMasked),
+            providerName,
+            resourceType,
+            static (sourcePath, element) => $"{sourcePath}[{element.Index}]",
+            path,
+            static element => element.Value);
 
     /// <summary>
     /// Returns the canonical before and after texts. With masked entries the texts are built from the model, never

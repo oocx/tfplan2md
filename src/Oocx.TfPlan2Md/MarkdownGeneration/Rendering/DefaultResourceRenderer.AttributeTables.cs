@@ -83,7 +83,7 @@ internal sealed partial class DefaultResourceRenderer
         writer.DetailsOpen(MarkdownHelpers.EscapeMarkdown(title));
         writer.BlankLine();
 
-        var smallAttributes = attributes.Where(attribute => !attribute.IsLarge).ToArray();
+        var smallAttributes = attributes.Where(IsTableAttribute).ToArray();
         var largeAttributes = attributes.Where(attribute => attribute.IsLarge).ToArray();
         if (smallAttributes.Length > 0)
         {
@@ -205,8 +205,7 @@ internal sealed partial class DefaultResourceRenderer
         var raw = useAfter ? attribute.After : attribute.Before;
         var value = attribute.Collection is not null
             ? FormatCollectionCell(attribute, !useAfter, false, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
-            : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                attribute.SourcePath, raw, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+            : FormatTableValue(attribute, raw, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
         var indicator = GetAttributeFindingIndicator(attribute.SourcePath, change.CodeAnalysisFindings);
         return [nameCell + indicator, value];
     }
@@ -234,12 +233,10 @@ internal sealed partial class DefaultResourceRenderer
         {
             var beforeValue = attribute.Collection is not null
                 ? FormatCollectionCell(attribute, true, true, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
-                : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                    attribute.SourcePath, attribute.Before, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+                : FormatTableValue(attribute, attribute.Before, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
             var afterValue = attribute.Collection is not null
                 ? FormatCollectionCell(attribute, false, true, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
-                : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                    attribute.SourcePath, attribute.After, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+                : FormatTableValue(attribute, attribute.After, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
             var indicator = GetAttributeFindingIndicator(attribute.SourcePath, change.CodeAnalysisFindings);
 
             return [
@@ -285,4 +282,30 @@ internal sealed partial class DefaultResourceRenderer
             ? null
             : NamedElementTree.Build(change.AttributeChanges.Where(row => !excludePath(row.Name)), elements, showUnchangedValues);
     }
+
+    /// <summary>
+    /// Determines whether an attribute has a row in the attribute table: every non-large attribute, and every large
+    /// attribute with a compact display (see <see cref="AttributeChangeModel.HasCompactDisplay"/>).
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2).
+    /// </summary>
+    /// <param name="attribute">The attribute change.</param>
+    /// <returns><c>true</c> when the attribute has a table row; otherwise <c>false</c>.</returns>
+    internal static bool IsTableAttribute(AttributeChangeModel attribute)
+        => !attribute.IsLarge || attribute.HasCompactDisplay;
+
+    /// <summary>
+    /// Formats one scalar value for an attribute table cell, using the compact display for rows that also render in
+    /// <c>Large values</c>.
+    /// </summary>
+    private static string FormatTableValue(
+        AttributeChangeModel attribute,
+        string? raw,
+        string? providerName,
+        string? resourceType,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
+        => attribute.HasCompactDisplay
+            ? MarkdownHelpers.FormatCompactTableValue(attribute.SourcePath, raw, providerName, resourceType, valueFormatterRegistry, iconProviderRegistry)
+            : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
+                attribute.SourcePath, raw, providerName, resourceType, valueFormatterRegistry, iconProviderRegistry);
 }

@@ -74,6 +74,74 @@ internal static partial class MarkdownHelpers
     }
 
     /// <summary>
+    /// The placeholder shown in a compact table cell for a long value that has no short display value.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2).
+    /// </summary>
+    internal const string SeeLargeValuesPlaceholder = "(see Large values)";
+
+    /// <summary>
+    /// Returns the short plain-text display value of a large single-line value (for example the icon and display name
+    /// of a mapped Azure DevOps descriptor), or <c>null</c> when the value is not large, has no display value, or the
+    /// display value itself exceeds the large-value threshold.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2).
+    /// </summary>
+    /// <param name="value">The raw value.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">The Terraform resource type.</param>
+    /// <param name="attributeName">The attribute path for formatter matching.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <returns>The display value, or <c>null</c>.</returns>
+    internal static string? TryGetCompactDisplayValue(
+        string? value,
+        string? providerName,
+        string? resourceType,
+        string? attributeName,
+        ValueFormatterRegistry? valueFormatterRegistry)
+    {
+        if (valueFormatterRegistry is null
+            || !IsLargeValue(value, providerName)
+            || value!.Contains('\n', StringComparison.Ordinal)
+            || value.Contains('\r', StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var display = valueFormatterRegistry.TryFormatDisplayValue(
+            new ServiceResolutionContext(providerName, resourceType, attributeName, value));
+        return display is null || IsLargeValue(display, providerName) ? null : display;
+    }
+
+    /// <summary>
+    /// Formats one value for the compact table row of a large attribute: a long value shows its short display value,
+    /// or <see cref="SeeLargeValuesPlaceholder"/> when it has none; any other value is formatted as usual.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2).
+    /// </summary>
+    /// <param name="attributeName">The attribute path for formatter matching.</param>
+    /// <param name="value">The raw value.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">The resource type for icon resolution.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <returns>Formatted value suitable for markdown tables.</returns>
+    internal static string FormatCompactTableValue(
+        string? attributeName,
+        string? value,
+        string? providerName,
+        string? resourceType,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
+    {
+        if (!IsLargeValue(value, providerName))
+        {
+            return FormatAttributeValueTableWithRegistryResource(
+                attributeName, value, providerName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+        }
+
+        var display = TryGetCompactDisplayValue(value, providerName, resourceType, attributeName, valueFormatterRegistry);
+        return FormatCodeTable(display ?? SeeLargeValuesPlaceholder);
+    }
+
+    /// <summary>
     /// Formats attribute values with provider-aware logic (Azure IDs are rendered readably; others as inline code).
     /// Related feature: docs/features/019-azure-resource-id-formatting/specification.md.
     /// </summary>

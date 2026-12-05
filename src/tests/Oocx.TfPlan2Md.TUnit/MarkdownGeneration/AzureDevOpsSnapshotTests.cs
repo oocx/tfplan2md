@@ -48,23 +48,55 @@ public class AzureDevOpsSnapshotTests
     }
 
     /// <summary>
-    /// Verifies long mapped group and member descriptors remain inline and render their display names.
-    /// Related issue: https://github.com/oocx/tfplan2md/issues/667.
+    /// Verifies that long mapped descriptors show only their short display value in the attribute table, while the
+    /// <c>Large values</c> section keeps the display value together with the full descriptor.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2, UAT rework).
     /// </summary>
     [Test]
-    public void RenderAzureDevOpsPlan_MappedLongMembershipDescriptors_RendersFormattedInlineValues()
+    public void RenderAzureDevOpsPlan_LongDescriptorsWithShortDisplayValues_ShowsDisplayValueInTableAndFullValueInLargeValues()
     {
         var markdown = RenderAzureDevOpsPlan(
             "azuredevops-long-principal-mapping-plan.json",
             "TestData/azdo-long-principal-mapping.json");
 
-        markdown.Should().Contain("👥\u00A0Readers", "the long group descriptor is resolved before large-value rendering");
-        markdown.Should().Contain("👤\u00A0Build Service", "the flattened member descriptor is resolved before large-value rendering");
-        markdown.Should().Contain("👤\u00A0Deploy Service Principal", "the mapped >100-character svc.* descriptor stays inline");
-        markdown.Should().Contain("👥\u00A0Security Auditors", "nested vssgp.* descriptors in members resolve inline");
-        markdown.Should().Contain("Large values: members", "unmapped >100-character descriptors still fall back cleanly to Large values");
-        markdown.Should().NotContain("Large values: group", "mapped descriptors belong in the attribute table");
-        markdown.Should().NotContain("Large values: members[0]", "mapped member descriptors belong in the attribute table");
+        var readers = ResourceBlock(markdown, "<code>readers</code>");
+        readers.Should().Contain("| group | `👥\u00A0Readers` |", "the table shows only the short display value of the long group descriptor");
+        readers.Should().Contain(
+            "| members | `👤\u00A0Build Service`<br>`👤\u00A0Deploy Service Principal`<br>`👥\u00A0Security Auditors` |",
+            "the table shows only the short display values of the long member descriptors");
+        readers.Should().Contain("Large values: group (1 line, 1 change), members (3 lines, 3 changes)", "the full descriptors move to Large values");
+        readers.Should().Contain("👥\u00A0Readers (vssgp.", "Large values keeps the display value and the descriptor");
+        readers.Should().Contain("👤\u00A0Build Service (aad.", "Large values keeps the display value and the descriptor");
+
+        var mixed = ResourceBlock(markdown, "<code>mixed_readers</code>");
+        mixed.Should().Contain(
+            "| members | `👤\u00A0Build Service`<br>`👤\u00A0Deploy Service Principal`<br>`👥\u00A0Security Auditors`<br>`(see Large values)` |",
+            "an unmapped long entry in a partially mapped list points to Large values instead of repeating the descriptor");
+        mixed.Should().Contain("Large values: group (1 line, 1 change), members (4 lines, 4 changes)", "the members list stays in Large values");
+        mixed.Should().Contain(
+            "\naad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC04ODg4ODg4ODg4\n",
+            "the unmapped descriptor stays visible in full in Large values");
+
+        var group = ResourceBlock(markdown, "<code>engineering</code>");
+        group.Should().Contain("| descriptor | `👥\u00A0Engineering Leads` |", "the group's own descriptor follows the same rule");
+        group.Should().Contain("Large values: descriptor (1 line, 1 change)", "the full descriptor moves to Large values");
+        group.Should().Contain("| ➕ | `👥\u00A0Security Auditors (vssgp.", "dedicated member tables are not attribute tables and keep name and descriptor");
+    }
+
+    /// <summary>
+    /// Returns the resource <c>&lt;details&gt;</c> block whose summary contains <paramref name="marker"/>.
+    /// </summary>
+    /// <param name="markdown">The rendered report.</param>
+    /// <param name="marker">Text that identifies the resource summary.</param>
+    /// <returns>The resource block.</returns>
+    private static string ResourceBlock(string markdown, string marker)
+    {
+        const string blockStart = "<details style=";
+        var summaryIndex = markdown.IndexOf(marker, System.StringComparison.Ordinal);
+        summaryIndex.Should().BeGreaterThan(-1, $"the report contains a resource with {marker}");
+        var start = markdown.LastIndexOf(blockStart, summaryIndex, System.StringComparison.Ordinal);
+        var next = markdown.IndexOf(blockStart, summaryIndex, System.StringComparison.Ordinal);
+        return next < 0 ? markdown[start..] : markdown[start..next];
     }
 
     /// <summary>

@@ -44,4 +44,31 @@ internal static class AzdoFormatterHelper
         var enriched = $"{icon}\u00A0{displayName} ({rawValue})";
         return MarkdownHelpers.FormatCodeTable(enriched);
     }
+
+    /// <summary>
+    /// Attempts to resolve an Azure DevOps entity identifier into its plain-text display value (icon and display name,
+    /// without the identifier).
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2).
+    /// </summary>
+    /// <param name="rawValue">The raw identifier value from the Terraform attribute.</param>
+    /// <param name="getName">A delegate that resolves the identifier to a display name.</param>
+    /// <param name="icon">The emoji icon to prepend to the display name.</param>
+    /// <returns>The display value when a mapping is found; otherwise <c>null</c>.</returns>
+    internal static string? TryFormatDisplayValue(string? rawValue, Func<string, string?> getName, string icon)
+    {
+        ArgumentNullException.ThrowIfNull(getName);
+
+        if (string.IsNullOrWhiteSpace(rawValue))
+        {
+            return null;
+        }
+
+        var displayName = getName(rawValue);
+        if (string.IsNullOrWhiteSpace(displayName) || displayName.Equals(rawValue, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        return $"{icon}\u00A0{displayName}";
+    }
 }

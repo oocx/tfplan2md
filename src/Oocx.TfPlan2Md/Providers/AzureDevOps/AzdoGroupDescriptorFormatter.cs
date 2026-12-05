@@ -9,7 +9,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps;
 /// <remarks>
 /// Related feature: docs/features/085-azdo-principal-mapping/specification.md.
 /// </remarks>
-internal sealed class AzdoGroupDescriptorFormatter : IValueFormatter
+internal sealed class AzdoGroupDescriptorFormatter : IDisplayValueFormatter
 {
     /// <summary>
     /// Mapper used to resolve Azure DevOps group display names.
@@ -35,5 +35,17 @@ internal sealed class AzdoGroupDescriptorFormatter : IValueFormatter
     {
         ArgumentNullException.ThrowIfNull(context);
         return AzdoFormatterHelper.TryFormat(context.Value, _groupMapper.GetName, "👥");
+    }
+
+    /// <summary>
+    /// Attempts to resolve the identifier into its display value (icon and display name, without the identifier).
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2).
+    /// </summary>
+    /// <param name="context">The resolution context to evaluate.</param>
+    /// <returns>The display value when resolved; otherwise null.</returns>
+    public string? TryFormatDisplayValue(ServiceResolutionContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return AzdoFormatterHelper.TryFormatDisplayValue(context.Value, _groupMapper.GetName, "👥");
     }
 }

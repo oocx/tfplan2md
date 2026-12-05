@@ -1,5 +1,39 @@
 # UAT Report: 163 Complete Attribute Rendering
 
+## Round 2: F2a rework (current)
+
+**Date:** 2026-12-05
+**Artifact Commit:** `c1ea9f4` (no source changes since build)
+**Scope:** Limited to F2a at the Maintainer's request (see `design.md` "UAT Rework Scope"). The `uat-plan.md` covers 4 resources rendered with `uat-azdo-principals.json`.
+
+### Pull requests
+
+- **GitHub:** <https://github.com/oocx/tfplan2md-uat/pull/133>
+- **Azure DevOps:** <https://dev.azure.com/oocx/test/_git/test/pullrequest/118>
+- **Overview:** <https://github.com/oocx/tfplan2md-uat/pulls> and <https://dev.azure.com/oocx/test/_git/test/pullrequests?_a=mine>
+
+Both PRs are open, each with the F2a feature comment and the comprehensive demo regression comment. The round 1 PRs (GitHub #132, Azure DevOps #117) were closed/abandoned and their branches deleted via `scripts/uat-run.sh --cleanup-last` before creating these, since the cleanup state file tracks only one run.
+
+### What to test
+
+1. `module.azdo_mapped` `fully_mapped_members`: table shows only display values for `group` and `members`; `Large values` shows `DisplayName (descriptor)`.
+2. `module.azdo` `mixed_long_descriptors`: mapped entries show display values; the unmapped long `aad.*` entry shows `(see Large values)`; `Large values` lists all entries.
+3. `azuredevops_group` with long mapped `descriptor`: table shows display value only; `Large values` shows display value with descriptor.
+4. The updated `azuredevops_group_membership` renders correctly.
+5. Comprehensive demo regression comment renders cleanly on both platforms.
+
+### Decision
+
+Pending Maintainer.
+
+### Defects
+
+None reported yet.
+
+---
+
+## Round 1 (superseded by F2a rework; PRs #132 / #117 closed)
+
 **Work Item:** `docs/features/163-complete-attribute-rendering/`
 **Date:** 2026-12-05
 **Artifact Commit:** `7108bcf` (no source changes since build)

@@ -1,12 +1,12 @@
 {
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
-  "stage": "uat-tester",
+  "stage": "release-manager",
   "status": "running",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
-    "uat": "rework"
+    "uat": "pending"
   },
   "attempts": {
     "developer": 2

@@ -62,5 +62,17 @@ size of the embedded diff (see the last row).
 | Low | `workflow-next.sh` prints the meaning of exit 3. `code-review.sh` always prints `Cost:`. | ✅ Done | Minor and Suggestion. |
 | Low | Cap the size of the diff embedded in the review prompt. | ⏭️ Follow-up | No cap is needed yet. 159's diff fits easily. Revisit if a review hits the context limit. |
 
+## Findings from the Real Review (round 2)
+
+Round 2 returned REWORK with 1 Blocker, 1 Major, 2 Minor and 2 Suggestions. It cost
+199,705 tokens and 304 s on Gemini, as recorded by the new Cost output.
+
+| Priority | Task | Status | Rationale |
+|---|---|---|---|
+| High | The cost test ran review mode against this repository's live work-item state and failed on a detached HEAD. It now runs in a throwaway repository. `code-review.sh` reads and advances the state of the work item it was given (`WORK_ITEM_OVERRIDE`), not the state the branch name points to. | ✅ Done | Blocker. Also rechecked from a detached-HEAD worktree, as PR Validation runs it. |
+| High | Workflow Engineer work-protocol entry with the verification evidence. | ✅ Done | Major. The entry is the last step of this stage. |
+| Medium | `validate-snapshot-changes` added to both workflow-script path filters. The `--work-item` example in `wp-append.sh` usage is back in the right place. | ✅ Done | Minor. |
+| Low | `agent-doctor.sh --harness` accepts only `claude` or `gemini`. The screenshot crop falls back to ImageMagick 6 `convert`. | ✅ Done | Suggestions. |
+
 Still open from earlier workflow items: the arc42 installer warning
 (`docs/workflow/152-skill-frontmatter/tasks.md`, deferred).

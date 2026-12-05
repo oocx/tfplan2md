@@ -21,7 +21,10 @@ HARNESS="${WORKFLOW_HARNESS:-claude}"
 while [ $# -gt 0 ]; do
     case "$1" in
         --reviewer-smoke) SMOKE=1; shift ;;
-        --harness) HARNESS="${2:?--harness needs claude or gemini}"; shift 2 ;;
+        --harness)
+            case "${2:-}" in claude|gemini) HARNESS="$2" ;;
+                *) echo "--harness needs claude or gemini" >&2; exit 1 ;; esac
+            shift 2 ;;
         -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
         *) echo "unknown argument: $1 (see --help)" >&2; exit 1 ;;
     esac

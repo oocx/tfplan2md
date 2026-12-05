@@ -80,7 +80,7 @@ jobs:
             echo "website_changed=false" >> $GITHUB_OUTPUT
           fi
 
-          AGENTS_CHANGED=$(echo "$CHANGED_FILES" | grep -E '^(\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|docs/workflow\.md$|scripts/(env-paths|sync-agent-config|validate-agents|workflow-|wp-append|code-review|codex-review|agent-doctor|uat-helpers|uat-run|test-workflow-driver|test-review-tooling|render-workflow-diagram|workflow_diagram_svg))' || true)
+          AGENTS_CHANGED=$(echo "$CHANGED_FILES" | grep -E '^(\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|docs/workflow\.md$|scripts/(env-paths|sync-agent-config|validate-agents|workflow-|wp-append|code-review|codex-review|agent-doctor|uat-helpers|uat-run|validate-snapshot-changes|test-workflow-driver|test-review-tooling|render-workflow-diagram|workflow_diagram_svg))' || true)
           if [ -n "$AGENTS_CHANGED" ]; then
             echo "agents_changed=true" >> $GITHUB_OUTPUT
           else

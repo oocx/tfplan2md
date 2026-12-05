@@ -82,9 +82,28 @@ assert_eq "self-test passes when the CLI returns a parseable verdict" "0" "$?"
 GEMINI_REVIEW_BIN="$SANDBOX/does-not-exist" "$REPO_ROOT/scripts/code-review.sh" --self-test --reviewer gemini >/dev/null 2>&1
 assert_eq "an absent reviewer CLI exits 2 (fall back)" "2" "$?"
 
-out="$(GEMINI_REVIEW_BIN="$stub" "$REPO_ROOT/scripts/code-review.sh" --reviewer gemini "$SANDBOX" 2>&1)"
-case "$out" in *"Cost: 1234 tokens, 3s"*) ok "a review reports the CLI's own token and duration figures" ;;
-    *) bad "a review reports the CLI's own token and duration figures" "$out" ;; esac
+# A full review runs in a throwaway repository: review mode reads and advances
+# the work item's state, which must never be this repository's live state.
+W="$SANDBOX/review"
+WI="docs/features/900-x"
+mkdir -p "$W/scripts" "$W/$WI"
+cp -r "$REPO_ROOT/.agents" "$W/"
+cp "$REPO_ROOT"/scripts/{env-paths.sh,workflow-lib.sh,wp-append.sh,code-review.sh} "$W/scripts/"
+git -C "$W" init -q -b main
+git -C "$W" config user.email t@t.t
+git -C "$W" config user.name t
+git -C "$W" add -A && git -C "$W" commit -qm base
+git -C "$W" checkout -q -b feature/900-x
+printf '# Work Protocol\n\n## Agent Work Log\n' > "$W/$WI/work-protocol.md"
+jq -n '{type:"feature", slug:"900-x", stage:"code-reviewer", status:"running",
+        gates:{spec:"approved", arch:"n/a", uat:"n/a"}, attempts:{}, open_questions:[]}' > "$W/$WI/state.json"
+git -C "$W" add -A && git -C "$W" commit -qm work
+out="$(cd "$W" && GEMINI_REVIEW_BIN="$stub" scripts/code-review.sh --reviewer gemini "$WI" 2>&1)"
+case "$out" in *"Cost: 1234 tokens, 3s"*) ok "a review prints the CLI's own token and duration figures" ;;
+    *) bad "a review prints the CLI's own token and duration figures" "$out" ;; esac
+assert_eq "the review records its cost in the work protocol" "1" \
+    "$(grep -c '^- \*\*Cost:\*\* 1234 tokens, 3s$' "$W/$WI/work-protocol.md")"
+assert_eq "an approved review advances the reviewed work item" "uat-tester" "$(jq -r .stage "$W/$WI/state.json")"
 
 # Pin the harness: the doctor exits 1 for any missing tool too, so assert on the
 # smoke-test line itself, and keep WORKFLOW_HARNESS from routing to a live claude.

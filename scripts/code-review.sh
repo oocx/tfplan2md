@@ -65,6 +65,9 @@ if [ "$MODE" = "review" ]; then
     DIR="${WORK_ITEM_ARG:-$(work_item_dir)}"
     [ -d "$DIR" ] || DIR="$REPO_ROOT/$DIR"
     [ -d "$DIR" ] || die "work item directory not found: ${WORK_ITEM_ARG:-}"
+    # Read and advance the state of the work item under review, not whatever
+    # the current branch resolves to.
+    export WORK_ITEM_OVERRIDE="$DIR"
 
     if [ "$REVIEWER" = "codex" ]; then
         exec "$REPO_ROOT/scripts/codex-review.sh" "$DIR"

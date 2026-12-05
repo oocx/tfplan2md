@@ -2,7 +2,7 @@
   "type": "workflow",
   "slug": "161-ci-speed-and-160-followups",
   "stage": "release-manager",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

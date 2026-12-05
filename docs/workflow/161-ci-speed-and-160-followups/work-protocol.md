@@ -15,3 +15,10 @@
 - **Artifacts Produced:** docs/workflow/161-ci-speed-and-160-followups/{tasks.md,state.json,work-protocol.md}; .github/workflows/pr-validation.yml; .github/actions/dotnet-restore/action.yml; scripts/{review-report.sh,review-diff.sh,code-review.sh,codex-review.sh,workflow-gate.sh,test-review-tooling.sh,test-workflow-driver.sh,test-with-timeout.sh}; .agents/workflow.json; .agents/roles/release-manager.md; .agents/skills/{run-dotnet-tests,agent-runtime,generate-release-screenshots}/SKILL.md; .claude/ (regenerated); AGENTS.md; docs/workflow.md; docs/testing-strategy.md (one CI paragraph)
 - **Problems Encountered:** actionlint could not be run (the Docker invocation was refused by the permission policy), so the new workflow is only checked by a YAML parse until its own PR run. Coverage in PR Validation is now measured without the Docker category (as coverage-data.yml already does on main); compare against 90.46% line / 83.45% branch in the PR run. Lint_AllTestPlans_PassAllRules timed out at 2:00 locally (known, handed off). docs/testing-strategy.md has pre-existing markdownlint errors (MD056, MD031) and .NET 10 wording, left for the Developer item.
 - **Cost:** 205k tokens, 19 min
+
+### Release Manager
+
+- **Date:** 2026-12-05
+- **Summary:** Wrote release notes, ran workflow-gate all (pass), got Maintainer approval of PR title/body, created PR 702 (not merged). First PR Validation run 47523818133 failed: docker-tests lacked pull-requests: write, so the test result comment got 403 (tests passed). Added the permission in a follow-up commit. Second run 47524496740 succeeded in 342 s total (before 524-691 s). Per-job times and coverage (90.46% line / 83.45% branch, unchanged) are recorded in tasks.md.
+- **Artifacts Produced:** docs/workflow/161-ci-speed-and-160-followups/{release-notes.md,tasks.md,work-protocol.md}; .github/workflows/pr-validation.yml (permission fix); PR 702
+- **Problems Encountered:** The new workflow's first run failed on a missing pull-requests: write permission in docker-tests (actionlint could not catch it). Fixed with a separate follow-up commit instead of an amend because the branch was already pushed and the PR open.

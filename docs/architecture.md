@@ -280,6 +280,7 @@ tfplan2md/
 │   │   ├── IAttributeChangeFilter.cs, AttributeChangeFilterContext.cs
 │   │   ├── PatternMatchingRegistry.cs  # Generic specificity-based resolver
 │   │   ├── IValueFormatter.cs, IIconProvider.cs
+│   │   ├── IDisplayValueFormatter.cs  # Optional short display value (icon + name) for long identifiers
 │   │   ├── FileBasedIconProvider.cs, StaticIconProvider.cs
 │   │   ├── AzureResourceIdFormatter.cs
 │   │   └── ServiceRegistrationException.cs
@@ -1545,6 +1546,7 @@ classDiagram
     class ValueFormatterRegistry {
         +Register(pattern, formatter)
         +Format(name, value, resourceType) string
+        +TryFormatDisplayValue(context) string?
     }
     
     class IconProviderRegistry {
@@ -1575,6 +1577,12 @@ classDiagram
         +Enrich(scriptObject, change)
     }
     
+    class IDisplayValueFormatter {
+        <<interface>>
+        +TryFormatDisplayValue(context) string?
+    }
+
+    IValueFormatter <|-- IDisplayValueFormatter
     ValueFormatterRegistry --> IValueFormatter
     IconProviderRegistry --> IIconProvider
     ResourceModelMapperRegistry --> IResourceModelMapper

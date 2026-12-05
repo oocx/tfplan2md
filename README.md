@@ -423,7 +423,7 @@ The new sections use an array-of-objects format; existing principal-only files r
 - `azdoProjects`: Map Azure DevOps project GUIDs to display names
 - `azdoRepositories`: Map Azure DevOps repository GUIDs to display names
 
-Azure DevOps entities are automatically resolved in group memberships, team rosters, project references, repository attributes, and `Large values` blocks regardless of descriptor length. Repositories display as `🗃️ DisplayName [GUID]` when mapped. Branch/ref attributes (e.g., `default_branch`, `branch_name`) are shown with the ⎇ icon for improved visual scanning.
+Azure DevOps entities are automatically resolved in group memberships, team rosters, project references, repository attributes, and `Large values` blocks regardless of descriptor length. When a long descriptor resolves to a short display name, the attribute table shows just the display name and `Large values` shows the display name with the descriptor. Repositories display as `🗃️ DisplayName [GUID]` when mapped. Branch/ref attributes (e.g., `default_branch`, `branch_name`) are shown with the ⎇ icon for improved visual scanning.
 
 #### Azure CLI Export Commands
 

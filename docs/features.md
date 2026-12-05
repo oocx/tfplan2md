@@ -772,6 +772,7 @@ Large attribute values (multi-line text or strings > 100 characters) are automat
 
 **Features:**
 - **Automatic Detection**: Values with newlines or exceeding 100 characters are treated as large. Registered value formatters (such as Azure DevOps principal/group mappings and resource scope formatters) run regardless of string length, and formatted leaves inside large collections keep their resolved display names.
+- **Short display values stay in the table**: A value that is large only because of a long identifier, but resolves to a display value of at most 100 characters (a mapped Azure DevOps descriptor), keeps a row in the attribute table with just the display value; its `Large values` entry shows the display value together with the identifier.
 - **Collapsible Section**: Large values are grouped in a `<details>` section below the resource table.
 - **Summary Line**: The summary shows the number of lines and changed lines for each large attribute.
 - **Formatting Options** (via `--render-target`):
@@ -1687,7 +1688,8 @@ tfplan2md now supports mapping Azure DevOps user IDs, group descriptors, and pro
 - **Automatic resolution**: Entities are automatically resolved in group memberships, team rosters, and project references
 - **Unified mapping file**: Add `azdoUsers`, `azdoGroups`, and `azdoProjects` sections to your existing principals.json
 - **Consistent display format**: Azure DevOps entities display as `DisplayName (ID)`, matching Azure AD principal format
-- **Full descriptor support**: Group and user descriptors (`vssgp.*`, `aad.*`, and mapped `svc.*`) resolve to `DisplayName (descriptor)` across scalar fields (`group`, `descriptor`), parent-child member and administrator tables (`azuredevops_group`, `azuredevops_team`), and `Large values` collection blocks without truncation or being bypassed when exceeding 100 characters
+- **Full descriptor support**: Group and user descriptors (`vssgp.*`, `aad.*`, and mapped `svc.*`) resolve to `DisplayName (descriptor)` in parent-child member and administrator tables (`azuredevops_group`, `azuredevops_team`) and in `Large values` blocks, without truncation or being bypassed when exceeding 100 characters
+- **Short display values for long descriptors**: When an attribute in the attribute table (such as `group`, `descriptor` or `members` of `azuredevops_group_membership` and `azuredevops_group`) is large only because of a descriptor longer than 100 characters, and the descriptor resolves to a display value of at most 100 characters, the attribute table shows just the display value (for example `👥 Platform Readers`), and `Large values` shows the display value with the descriptor (`👥 Platform Readers (vssgp.…)`). In a list, a long entry without a mapping shows `(see Large values)` in the table cell and stays in full in `Large values`
 - **Diagnostic support**: Debug output shows entity counts and failed resolutions
 
 ### Mapping File Format

@@ -133,8 +133,8 @@ flowchart LR
 
 | Component | Technology | Version | Purpose |
 |-----------|-----------|---------|---------|
-| **Runtime** | .NET Runtime | 10.0 | Execute compiled application |
-| **Language** | C# | 13 | Implementation language |
+| **Runtime** | .NET Runtime | 11.0 | Execute compiled application |
+| **Language** | C# | 15 | Implementation language |
 | **JSON Parser** | System.Text.Json | Built-in | Parse Terraform plan JSON |
 | **Container Base** | scratch for AMD64; pinned Alpine runtime-deps for ARM64 | - | Architecture-specific minimal images |
 | **Test Framework** | TUnit | 1.9.26 | Unit, integration, and snapshot tests |

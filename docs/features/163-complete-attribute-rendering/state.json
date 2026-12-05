@@ -1,10 +1,10 @@
 {
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
-  "stage": "architect",
+  "stage": "developer",
   "status": "running",
   "gates": {
-    "spec": "pending",
+    "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
@@ -40,5 +40,6 @@
       "raised_by": "requirements-engineer",
       "raised_at": "2026-12-05"
     }
-  ]
+  ],
+  "arch_contested": false
 }

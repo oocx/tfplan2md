@@ -551,8 +551,12 @@ Docker-based integration tests that run the actual markdownlint-cli2 tool to val
 `MarkdownLintFixture` applies the repository's `.markdownlint.json` to every run, the same
 rule set as the committed artifacts. A single report goes in on stdin (glob `-`). Many
 reports go through `LintFilesAsync`, which writes them to a read-only mounted temporary
-directory and lints them in one container run. Both paths share one output parser and
-check the `Linting: N file(s)` count, so a run that lints nothing fails instead of passing.
+directory and lints them in one container run. Both paths share one output parser
+(`MarkdownLintOutputParser`) and check the `Linting: N file(s)` count, so a run that lints
+nothing fails instead of passing. `LintFilesAsync` rejects file names the parser could not
+attribute (whitespace, colons) or the `*.md` glob would skip (a leading dot), and
+`Lint_AllTestPlans_PassAllRules` compares the `Summary: N error(s)` count with the parsed
+violations, so a dropped violation line fails the test.
 
 | Test Name | Description |
 |-----------|-------------|
@@ -563,8 +567,8 @@ check the `Linting: N file(s)` count, so a run that lints nothing fails instead 
 | `Lint_BreakingPlan_PassesAllRules` | Verifies markdown with special characters passes linting |
 | `Lint_RoleAssignmentConditions_*_PassesAllRules` | Verifies the role assignment conditions plan for Azure DevOps, GitHub and Bitbucket |
 
-`MarkdownLintFixtureParsingTests` covers the output parser without Docker, using output
-captured from the v0.20.0 image.
+`MarkdownLintFixtureParsingTests` covers `MarkdownLintOutputParser` without Docker, using
+output captured from the v0.20.0 image.
 
 ### Markdown Invariant Tests (`MarkdownGeneration/MarkdownInvariantTests.cs`)
 

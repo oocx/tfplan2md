@@ -8,7 +8,9 @@
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "Husky has no .NET 11 build (newest 0.9.1 targets up to net10.0). Keep Husky running on .NET 11 through roll-forward as a documented exception, or replace it so no net10.0-targeted tool remains?",

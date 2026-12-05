@@ -180,6 +180,20 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         AzApiMetadataExtractor.TryGetProperty(change.AfterSensitive, "body", out var afterSensitiveBody);
         AzApiMetadataExtractor.TryGetProperty(change.BeforeSensitive, "body", out var beforeSensitiveBody);
 
+        if (change.Action == ReplaceAction && beforeBody is not null && afterBody is not null)
+        {
+            AzApiBodyRenderer.RenderUpdateBody(
+                writer,
+                "Body (replacing existing resource)",
+                beforeBody,
+                afterBody,
+                beforeSensitiveBody,
+                afterSensitiveBody,
+                context,
+                excludedPaths);
+            return;
+        }
+
         if (change.Action is "create" or ReplaceAction)
         {
             if (afterBody is null)

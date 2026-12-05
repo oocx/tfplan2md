@@ -153,7 +153,76 @@ public class AzApiResourceRendererTests
         markdown.Should().Contain("disableLocalAuth");
     }
 
-    private string RenderPlan(string planJson, RenderTarget target)
+    /// <summary>
+    /// Verifies that <c>azapi_resource</c> update rendering surfaces unchanged body and output values
+    /// when <c>--show-unchanged-values</c> is enabled.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/695.
+    /// </summary>
+    [Test]
+    public void Render_AzApiUpdateWithShowUnchangedValues_IncludesUnchangedBodyAndOutputs()
+    {
+        const string planJson = """
+        {
+          "format_version": "1.2",
+          "terraform_version": "1.14.0",
+          "resource_changes": [
+            {
+              "address": "azapi_resource.account",
+              "mode": "managed",
+              "type": "azapi_resource",
+              "name": "account",
+              "provider_name": "registry.terraform.io/azure/azapi",
+              "change": {
+                "actions": ["update"],
+                "before": {
+                  "type": "Microsoft.Automation/automationAccounts@2021-06-22",
+                  "name": "acct",
+                  "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg",
+                  "location": "eastus",
+                  "body": {
+                    "properties": {
+                      "sku": {
+                        "name": "Basic"
+                      }
+                    }
+                  },
+                  "output": {
+                    "state": "Ok",
+                    "serviceUrl": "https://unchanged.azure.com"
+                  }
+                },
+                "after": {
+                  "type": "Microsoft.Automation/automationAccounts@2021-06-22",
+                  "name": "acct",
+                  "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg",
+                  "location": "eastus",
+                  "body": {
+                    "properties": {
+                      "sku": {
+                        "name": "Basic"
+                      }
+                    }
+                  },
+                  "output": {
+                    "state": "Ok",
+                    "serviceUrl": "https://unchanged.azure.com"
+                  }
+                },
+                "after_unknown": {}
+              }
+            }
+          ]
+        }
+        """;
+
+        var markdown = RenderPlan(planJson, RenderTarget.GitHub, showUnchangedValues: true);
+
+        markdown.Should().Contain("Basic");
+        markdown.Should().Contain("Ok");
+        markdown.Should().Contain("https://unchanged.azure.com");
+    }
+
+    private string RenderPlan(string planJson, RenderTarget target, bool showUnchangedValues = false)
     {
         var plan = _parser.Parse(planJson);
         var providerRegistry = new ProviderRegistry();
@@ -161,7 +230,7 @@ public class AzApiResourceRendererTests
         var contributions = providerRegistry.CreateContributionSet();
 
         var model = new ReportModelBuilder(
-            new ReportModelBuilderOptions(RenderTarget: target),
+            new ReportModelBuilderOptions(RenderTarget: target, ShowUnchangedValues: showUnchangedValues),
             new ReportModelBuilderServices(
                 ProviderRegistry: providerRegistry,
                 ProviderContributions: contributions,

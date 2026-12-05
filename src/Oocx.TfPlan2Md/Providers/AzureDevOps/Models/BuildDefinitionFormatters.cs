@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 using static Oocx.TfPlan2Md.Providers.AzureDevOps.Models.AzureDevOpsFormatterHelpers;
 
@@ -23,20 +24,22 @@ internal static class BuildDefinitionFormatters
     /// </summary>
     /// <param name="variables">Raw variable values.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Formatted variable rows.</returns>
     public static List<BuildDefinitionVariableRowViewModel> FormatVariableRows(
         IReadOnlyList<BuildDefinitionVariableValues> variables,
-        string? providerName)
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         return variables
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
             .Select(variable => new BuildDefinitionVariableRowViewModel
             {
                 Name = FormatAttributeValueTable("name", variable.Name, providerName),
-                Value = FormatVariableValue(variable),
+                Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
                 IsSecret = FormatBoolean(variable.IsSecret),
                 AllowOverride = FormatBoolean(variable.AllowOverride),
-                IsLargeValue = IsLargeValue(variable)
+                IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
             })
             .ToList();
     }
@@ -46,18 +49,22 @@ internal static class BuildDefinitionFormatters
     /// </summary>
     /// <param name="variable">Variable values from the after state.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Formatted change row.</returns>
-    public static BuildDefinitionVariableChangeRowViewModel CreateAddedRow(BuildDefinitionVariableValues variable, string? providerName)
+    public static BuildDefinitionVariableChangeRowViewModel CreateAddedRow(
+        BuildDefinitionVariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         return new BuildDefinitionVariableChangeRowViewModel
         {
             Change = AddedChange,
             ChangeIcon = ActionIcons.Add,
             Name = FormatAttributeValueTable("name", variable.Name, providerName),
-            Value = FormatVariableValue(variable),
+            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
             IsSecret = FormatBoolean(variable.IsSecret),
             AllowOverride = FormatBoolean(variable.AllowOverride),
-            IsLargeValue = IsLargeValue(variable)
+            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
         };
     }
 
@@ -66,18 +73,22 @@ internal static class BuildDefinitionFormatters
     /// </summary>
     /// <param name="variable">Variable values from the before state.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Formatted change row.</returns>
-    public static BuildDefinitionVariableChangeRowViewModel CreateRemovedRow(BuildDefinitionVariableValues variable, string? providerName)
+    public static BuildDefinitionVariableChangeRowViewModel CreateRemovedRow(
+        BuildDefinitionVariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         return new BuildDefinitionVariableChangeRowViewModel
         {
             Change = RemovedChange,
             ChangeIcon = ActionIcons.Delete,
             Name = FormatAttributeValueTable("name", variable.Name, providerName),
-            Value = FormatVariableValue(variable),
+            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
             IsSecret = FormatBoolean(variable.IsSecret),
             AllowOverride = FormatBoolean(variable.AllowOverride),
-            IsLargeValue = IsLargeValue(variable)
+            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
         };
     }
 
@@ -86,18 +97,22 @@ internal static class BuildDefinitionFormatters
     /// </summary>
     /// <param name="variable">Variable values.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Formatted change row.</returns>
-    public static BuildDefinitionVariableChangeRowViewModel CreateUnchangedRow(BuildDefinitionVariableValues variable, string? providerName)
+    public static BuildDefinitionVariableChangeRowViewModel CreateUnchangedRow(
+        BuildDefinitionVariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         return new BuildDefinitionVariableChangeRowViewModel
         {
             Change = UnchangedChange,
             ChangeIcon = ActionIcons.Unchanged,
             Name = FormatAttributeValueTable("name", variable.Name, providerName),
-            Value = FormatVariableValue(variable),
+            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
             IsSecret = FormatBoolean(variable.IsSecret),
             AllowOverride = FormatBoolean(variable.AllowOverride),
-            IsLargeValue = IsLargeValue(variable)
+            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
         };
     }
 
@@ -108,12 +123,14 @@ internal static class BuildDefinitionFormatters
     /// <param name="after">Variable values after the change.</param>
     /// <param name="largeValueFormat">Preferred diff format.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Formatted diff row.</returns>
     public static BuildDefinitionVariableChangeRowViewModel CreateDiffRow(
         BuildDefinitionVariableValues before,
         BuildDefinitionVariableValues after,
         LargeValueFormat largeValueFormat,
-        string? providerName)
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var format = largeValueFormat.ToString();
 
@@ -121,7 +138,11 @@ internal static class BuildDefinitionFormatters
         // If is_secret changes to true, we still mask the value
         var valueDisplay = (before.IsSecret || after.IsSecret)
             ? "`(sensitive / hidden)`"
-            : FormatVariableValueDiff(before, after, format);
+            : FormatVariableValueDiff(before, after, format, providerName, valueFormatterRegistry);
+
+        var isLarge = !(before.IsSecret || after.IsSecret)
+            && (IsLargeValue(before, providerName, valueFormatterRegistry)
+                || IsLargeValue(after, providerName, valueFormatterRegistry));
 
         return new BuildDefinitionVariableChangeRowViewModel
         {
@@ -131,7 +152,7 @@ internal static class BuildDefinitionFormatters
             Value = valueDisplay,
             IsSecret = FormatBooleanDiff(before.IsSecret, after.IsSecret, format),
             AllowOverride = FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format),
-            IsLargeValue = IsLargeValue(after)
+            IsLargeValue = isLarge
         };
     }
 
@@ -140,8 +161,13 @@ internal static class BuildDefinitionFormatters
     /// SECURITY: This method ensures secret values are NEVER displayed.
     /// </summary>
     /// <param name="variable">The variable.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Formatted value.</returns>
-    private static string FormatVariableValue(BuildDefinitionVariableValues variable)
+    private static string FormatVariableValue(
+        BuildDefinitionVariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
         // SECURITY: Always mask secret variables
         if (variable.IsSecret)
@@ -154,6 +180,16 @@ internal static class BuildDefinitionFormatters
             return "-";
         }
 
+        if (valueFormatterRegistry is not null)
+        {
+            var resolved = valueFormatterRegistry.TryFormat(
+                new ServiceResolutionContext(providerName, "azuredevops_build_definition", "value", variable.Value));
+            if (!string.IsNullOrWhiteSpace(resolved))
+            {
+                return resolved;
+            }
+        }
+
         return $"`{EscapeMarkdown(variable.Value)}`";
     }
 
@@ -163,21 +199,37 @@ internal static class BuildDefinitionFormatters
     /// <param name="before">Before variable.</param>
     /// <param name="after">After variable.</param>
     /// <param name="format">Diff format.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Formatted diff or single value.</returns>
     private static string FormatVariableValueDiff(
         BuildDefinitionVariableValues before,
         BuildDefinitionVariableValues after,
-        string format)
+        string format,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
         var beforeStr = string.IsNullOrEmpty(before.Value) ? "-" : before.Value;
         var afterStr = string.IsNullOrEmpty(after.Value) ? "-" : after.Value;
 
-        if (beforeStr == afterStr)
+        if (beforeStr == afterStr
+            && !string.IsNullOrEmpty(after.Value)
+            && valueFormatterRegistry is not null)
         {
-            return FormatVariableValue(after);
+            var resolved = valueFormatterRegistry.TryFormat(
+                new ServiceResolutionContext(providerName, "azuredevops_build_definition", "value", after.Value));
+            if (!string.IsNullOrWhiteSpace(resolved))
+            {
+                return resolved;
+            }
         }
 
-        return FormatDiff(beforeStr, afterStr, format);
+        var beforePlain = ResolvePlainLargeValue(
+            beforeStr, "value", providerName, "azuredevops_build_definition", valueFormatterRegistry, null);
+        var afterPlain = ResolvePlainLargeValue(
+            afterStr, "value", providerName, "azuredevops_build_definition", valueFormatterRegistry, null);
+
+        return FormatDiff(beforePlain, afterPlain, format);
     }
 
     /// <summary>
@@ -250,11 +302,17 @@ internal static class BuildDefinitionFormatters
 
     /// <summary>
     /// Determines if a variable value should be treated as large.
-    /// Secret variables are never large (value is masked).
+    /// Secret variables are never large (value is masked). Single-line values exceeding 100 characters
+    /// remain inline when a registered value formatter resolves them.
     /// </summary>
     /// <param name="variable">The variable.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>True if large; otherwise false.</returns>
-    private static bool IsLargeValue(BuildDefinitionVariableValues variable)
+    private static bool IsLargeValue(
+        BuildDefinitionVariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
         // SECURITY: Secret variables are never large (value is masked)
         if (variable.IsSecret)
@@ -262,7 +320,12 @@ internal static class BuildDefinitionFormatters
             return false;
         }
 
-        return MarkdownHelpers.IsLargeValue(variable.Value, null);
+        return MarkdownHelpers.IsLargeValue(
+            variable.Value,
+            providerName,
+            "azuredevops_build_definition",
+            "value",
+            valueFormatterRegistry);
     }
 
     /// <summary>

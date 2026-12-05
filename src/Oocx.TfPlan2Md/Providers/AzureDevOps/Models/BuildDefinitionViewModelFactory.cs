@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
@@ -21,8 +22,14 @@ internal static class BuildDefinitionViewModelFactory
     /// <param name="providerName">The provider name for semantic formatting.</param>
     /// <param name="largeValueFormat">Preferred large value format for diff rendering.</param>
     /// <param name="repositoryMapper">Optional mapper for resolving repository display names.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
     /// <returns>Populated <see cref="BuildDefinitionViewModel"/>.</returns>
-    public static BuildDefinitionViewModel Build(ResourceChange change, string providerName, LargeValueFormat largeValueFormat, AzdoRepositoryMapper? repositoryMapper = null)
+    public static BuildDefinitionViewModel Build(
+        ResourceChange change,
+        string providerName,
+        LargeValueFormat largeValueFormat,
+        AzdoRepositoryMapper? repositoryMapper = null,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         // Extract metadata
         var name = BuildDefinitionExtractors.ExtractName(change.Change.After)
@@ -67,7 +74,7 @@ internal static class BuildDefinitionViewModelFactory
                 Path = path,
                 AgentPoolName = agentPoolName,
                 QueueStatus = queueStatus,
-                AfterVariables = BuildDefinitionFormatters.FormatVariableRows(afterVariables, providerName),
+                AfterVariables = BuildDefinitionFormatters.FormatVariableRows(afterVariables, providerName, valueFormatterRegistry),
                 AfterCiTriggers = FormatCiTriggerRows(afterCiTriggers),
                 AfterPullRequestTriggers = FormatPullRequestTriggerRows(afterPullRequestTriggers),
                 AfterSchedules = FormatScheduleRows(afterSchedules),
@@ -83,7 +90,7 @@ internal static class BuildDefinitionViewModelFactory
                 Path = path,
                 AgentPoolName = agentPoolName,
                 QueueStatus = queueStatus,
-                BeforeVariables = BuildDefinitionFormatters.FormatVariableRows(beforeVariables, providerName),
+                BeforeVariables = BuildDefinitionFormatters.FormatVariableRows(beforeVariables, providerName, valueFormatterRegistry),
                 BeforeCiTriggers = FormatCiTriggerRows(beforeCiTriggers),
                 BeforePullRequestTriggers = FormatPullRequestTriggerRows(beforePullRequestTriggers),
                 BeforeSchedules = FormatScheduleRows(beforeSchedules),
@@ -94,10 +101,10 @@ internal static class BuildDefinitionViewModelFactory
         else // update or replace
         {
             // Build variable changes using semantic diffing
-            var added = BuildDefinitionChangeBuilders.BuildAdded(afterVariables, beforeVariables, providerName);
-            var removed = BuildDefinitionChangeBuilders.BuildRemoved(beforeVariables, afterVariables, providerName);
-            var modified = BuildDefinitionChangeBuilders.BuildModified(beforeVariables, afterVariables, largeValueFormat, providerName);
-            var unchanged = BuildDefinitionChangeBuilders.BuildUnchanged(beforeVariables, afterVariables, providerName);
+            var added = BuildDefinitionChangeBuilders.BuildAdded(afterVariables, beforeVariables, providerName, valueFormatterRegistry);
+            var removed = BuildDefinitionChangeBuilders.BuildRemoved(beforeVariables, afterVariables, providerName, valueFormatterRegistry);
+            var modified = BuildDefinitionChangeBuilders.BuildModified(beforeVariables, afterVariables, largeValueFormat, providerName, valueFormatterRegistry);
+            var unchanged = BuildDefinitionChangeBuilders.BuildUnchanged(beforeVariables, afterVariables, providerName, valueFormatterRegistry);
 
             var variableChanges = new List<BuildDefinitionVariableChangeRowViewModel>();
             variableChanges.AddRange(added);

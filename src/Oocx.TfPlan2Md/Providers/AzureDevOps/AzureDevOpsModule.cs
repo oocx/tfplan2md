@@ -121,12 +121,12 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
         if (_azdoGroupMapper is not null)
         {
             var groupFormatter = new AzdoGroupDescriptorFormatter(_azdoGroupMapper);
-            // Match group/descriptor attributes
+            // Match group/descriptor attributes as well as member/administrator entries so nested vssgp.* descriptors resolve
             registry.Register(
                 new MatchPattern(
                     "(^azuredevops$|.*/azuredevops$)",
                     null,
-                    "^group$|^descriptor$",
+                    "^group$|^descriptor$|^members?(?:\\[\\d+\\])?$|^administrators?(?:\\[\\d+\\])?$",
                     null),
                 groupFormatter);
         }

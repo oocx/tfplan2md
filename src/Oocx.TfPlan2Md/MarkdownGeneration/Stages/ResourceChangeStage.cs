@@ -262,7 +262,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
                 attributeChanges,
                 _principalMapper,
                 _iconProviderRegistry,
-                _showSensitive));
+                _showSensitive,
+                _valueFormatterRegistry));
         }
 
         if (string.IsNullOrWhiteSpace(model.Summary))
@@ -411,18 +412,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     /// </summary>
     private bool IsLargeUnresolvedValue(string? value, string providerName, string resourceType, string attributeName)
     {
-        if (!MarkdownHelpers.IsLargeValue(value, providerName))
-        {
-            return false;
-        }
-
-        if (_valueFormatterRegistry is null || string.IsNullOrWhiteSpace(value))
-        {
-            return true;
-        }
-
-        var context = new ServiceResolutionContext(providerName, resourceType, attributeName, value);
-        return string.IsNullOrWhiteSpace(_valueFormatterRegistry.TryFormat(context));
+        return MarkdownHelpers.IsLargeValue(value, providerName, resourceType, attributeName, _valueFormatterRegistry);
     }
 
 }

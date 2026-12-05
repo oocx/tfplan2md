@@ -3,9 +3,12 @@ using System.Linq;
 using System.Text.Json;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.MsGraph;
+using Oocx.TfPlan2Md.Providers.MsGraph.Models;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Providers.MsGraph;
@@ -223,6 +226,71 @@ public class MsGraphProviderSettingsModelTests
             afterUnknown: unknown).Changes.Single();
 
         visible.SecondaryAttributeChanges.Single(attribute => attribute.Name == "url").After.Should().Be("do-not-leak");
+    }
+
+    /// <summary>
+    /// Verifies that single-line settings exceeding 100 characters remain inline when a registered value
+    /// formatter resolves them, while multiline values still classify as large.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/667.
+    /// </summary>
+    [Test]
+    public void ApplyViewModel_LongSingleLineFormattedSetting_KeepsIsLargeFalseAndMultilineTrue()
+    {
+        var longUrl = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/Microsoft.Graph/" + new string('a', 40);
+        var desired = JsonSerializer.Serialize(new
+        {
+            api_version = "line1\nline2",
+            url = longUrl,
+            body = new { displayName = "New Group" }
+        });
+
+        var resourceChange = new ResourceChange(
+            "msgraph_resource.sample",
+            null,
+            "managed",
+            "msgraph_resource",
+            "sample",
+            "registry.terraform.io/microsoft/msgraph",
+            new Change(["create"], null, ParseState(desired), null, null, null));
+
+        var formatterRegistry = new ValueFormatterRegistry();
+        formatterRegistry.Register(
+            new MatchPattern(null, "msgraph_resource", "^url$", null),
+            new FixedFormatter("`🌐\u00A0Resolved URL`"));
+
+        var model = new ResourceChangeModel
+        {
+            Address = resourceChange.Address,
+            Type = resourceChange.Type,
+            Name = resourceChange.Name,
+            ProviderName = resourceChange.ProviderName,
+            Action = "create",
+            ActionSymbol = ActionIcons.Add,
+            AttributeChanges = []
+        };
+
+        var factory = new MsGraphResourceViewModelFactory();
+        factory.ApplyViewModel(new ApplyViewModelContext(
+            model,
+            resourceChange,
+            "create",
+            model.AttributeChanges,
+            new NullPrincipalMapper(),
+            null,
+            ValueFormatterRegistry: formatterRegistry));
+
+        model.SecondaryAttributeChanges.Single(a => a.Name == "url").IsLarge.Should().BeFalse();
+        model.SecondaryAttributeChanges.Single(a => a.Name == "api_version").IsLarge.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// Value formatter returning a fixed string for unit tests.
+    /// </summary>
+    /// <param name="formatted">The formatted output to return.</param>
+    private sealed class FixedFormatter(string formatted) : IValueFormatter
+    {
+        /// <inheritdoc />
+        public string? TryFormat(ServiceResolutionContext context) => formatted;
     }
 
     /// <summary>

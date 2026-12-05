@@ -177,8 +177,18 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
             Before = beforeDisplay,
             After = afterDisplay,
             IsSensitive = isSensitive,
-            IsLarge = MarkdownHelpers.IsLargeValue(beforeDisplay, context.ResourceChange.ProviderName)
-                || MarkdownHelpers.IsLargeValue(afterDisplay, context.ResourceChange.ProviderName)
+            IsLarge = MarkdownHelpers.IsLargeValue(
+                    beforeDisplay,
+                    context.ResourceChange.ProviderName,
+                    context.ResourceChange.Type,
+                    settingName,
+                    context.ValueFormatterRegistry)
+                || MarkdownHelpers.IsLargeValue(
+                    afterDisplay,
+                    context.ResourceChange.ProviderName,
+                    context.ResourceChange.Type,
+                    settingName,
+                    context.ValueFormatterRegistry)
         };
     }
 

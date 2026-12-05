@@ -4,6 +4,7 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 using TUnit.Core;
@@ -377,6 +378,41 @@ public class VariableGroupViewModelFactoryTests
         dbPwd.Value.Should().NotContain("new-secret-value");
     }
 
+    /// <summary>
+    /// Verifies that single-line variable values exceeding 100 characters remain inline when resolved by a
+    /// registered value formatter, while multiline variable values continue to classify as large.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/667.
+    /// </summary>
+    [Test]
+    public void Build_LongSingleLineFormattedVariableValue_KeepsInlineWhileMultilineIsLarge()
+    {
+        var longResolvedInput = "vssgp." + new string('X', 120);
+        var formatterRegistry = new ValueFormatterRegistry();
+        formatterRegistry.Register(
+            new MatchPattern(null, "azuredevops_variable_group", "^value$", $"^{longResolvedInput}$"),
+            new FixedFormatter("`👥\u00A0Readers`"));
+
+        var changeJson = CreateResourceChange("create", null, new
+        {
+            name = "test-group",
+            variable = new object[]
+            {
+                new { name = "RESOLVED_LONG", value = longResolvedInput, enabled = true, content_type = "", expires = "" },
+                new { name = "MULTILINE_VAR", value = "line1\nline2", enabled = true, content_type = "", expires = "" }
+            },
+            secret_variable = Array.Empty<object>()
+        });
+
+        var viewModel = VariableGroupViewModelFactory.Build(changeJson, ProviderName, DefaultFormat, formatterRegistry);
+
+        var resolvedRow = viewModel.AfterVariables.Single(v => v.Name == "`RESOLVED_LONG`");
+        resolvedRow.IsLargeValue.Should().BeFalse();
+        resolvedRow.Value.Should().Be("`👥\u00A0Readers`");
+
+        var multilineRow = viewModel.AfterVariables.Single(v => v.Name == "`MULTILINE_VAR`");
+        multilineRow.IsLargeValue.Should().BeTrue();
+    }
+
     #endregion
 
     #region Helper Methods
@@ -412,4 +448,14 @@ public class VariableGroupViewModelFactoryTests
     }
 
     #endregion
+
+    /// <summary>
+    /// Test formatter returning a fixed formatted output when matched.
+    /// </summary>
+    /// <param name="formatted">The formatted output string.</param>
+    private sealed class FixedFormatter(string formatted) : IValueFormatter
+    {
+        /// <inheritdoc />
+        public string? TryFormat(ServiceResolutionContext context) => formatted;
+    }
 }

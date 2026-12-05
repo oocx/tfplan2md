@@ -98,7 +98,15 @@ internal static partial class AzApiBodyRenderer
             }
             else
             {
-                writer.Raw(MarkdownHelpers.FormatLargeValue(null, property.Value?.ToString(), largeValueFormat));
+                writer.Raw(MarkdownHelpers.FormatLargeValue(
+                    null,
+                    property.Value?.ToString(),
+                    largeValueFormat,
+                    property.DisplayPath,
+                    "azapi",
+                    null,
+                    context.ValueFormatterRegistry,
+                    context.IconProviderRegistry));
                 writer.Raw("\n");
             }
 
@@ -132,7 +140,15 @@ internal static partial class AzApiBodyRenderer
             }
             else
             {
-                writer.Raw(MarkdownHelpers.FormatLargeValue(property.Before?.ToString(), property.After?.ToString(), largeValueFormat));
+                writer.Raw(MarkdownHelpers.FormatLargeValue(
+                    property.Before?.ToString(),
+                    property.After?.ToString(),
+                    largeValueFormat,
+                    property.DisplayPath,
+                    "azapi",
+                    null,
+                    context.ValueFormatterRegistry,
+                    context.IconProviderRegistry));
                 writer.Raw("\n");
             }
 

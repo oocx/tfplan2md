@@ -94,7 +94,7 @@ internal sealed class VariableGroupRenderer : AzureDevOpsDelegatingRenderer
         }
 
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget);
-        var viewModel = VariableGroupViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat);
+        var viewModel = VariableGroupViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat, context.ValueFormatterRegistry);
 
         var detailsTag = context.DetailsDisplayMode switch
         {
@@ -252,7 +252,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
         }
 
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget);
-        var viewModel = BuildDefinitionViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat, _repositoryMapper);
+        var viewModel = BuildDefinitionViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat, _repositoryMapper, context.ValueFormatterRegistry);
 
         var isForget = string.Equals(change.Action, "forget", StringComparison.OrdinalIgnoreCase);
         RenderHeader(writer, change, context, viewModel);

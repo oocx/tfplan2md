@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 
@@ -20,17 +21,19 @@ internal static class BuildDefinitionChangeBuilders
     /// <param name="afterVariables">Variables from the after state.</param>
     /// <param name="beforeVariables">Variables from the before state.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Ordered added variable rows.</returns>
     public static List<BuildDefinitionVariableChangeRowViewModel> BuildAdded(
         IReadOnlyList<BuildDefinitionVariableValues> afterVariables,
         IReadOnlyList<BuildDefinitionVariableValues> beforeVariables,
-        string? providerName)
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var beforeNames = new HashSet<string>(beforeVariables.Select(v => v.Name), StringComparer.OrdinalIgnoreCase);
         return afterVariables
             .Where(variable => !beforeNames.Contains(variable.Name))
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
-            .Select(variable => BuildDefinitionFormatters.CreateAddedRow(variable, providerName))
+            .Select(variable => BuildDefinitionFormatters.CreateAddedRow(variable, providerName, valueFormatterRegistry))
             .ToList();
     }
 
@@ -40,17 +43,19 @@ internal static class BuildDefinitionChangeBuilders
     /// <param name="beforeVariables">Variables from the before state.</param>
     /// <param name="afterVariables">Variables from the after state.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Ordered removed variable rows.</returns>
     public static List<BuildDefinitionVariableChangeRowViewModel> BuildRemoved(
         IReadOnlyList<BuildDefinitionVariableValues> beforeVariables,
         IReadOnlyList<BuildDefinitionVariableValues> afterVariables,
-        string? providerName)
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var afterNames = new HashSet<string>(afterVariables.Select(v => v.Name), StringComparer.OrdinalIgnoreCase);
         return beforeVariables
             .Where(variable => !afterNames.Contains(variable.Name))
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
-            .Select(variable => BuildDefinitionFormatters.CreateRemovedRow(variable, providerName))
+            .Select(variable => BuildDefinitionFormatters.CreateRemovedRow(variable, providerName, valueFormatterRegistry))
             .ToList();
     }
 
@@ -61,19 +66,21 @@ internal static class BuildDefinitionChangeBuilders
     /// <param name="afterVariables">Variables from the after state.</param>
     /// <param name="largeValueFormat">Preferred diff format.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Ordered modified variable rows.</returns>
     public static List<BuildDefinitionVariableChangeRowViewModel> BuildModified(
         IReadOnlyList<BuildDefinitionVariableValues> beforeVariables,
         IReadOnlyList<BuildDefinitionVariableValues> afterVariables,
         LargeValueFormat largeValueFormat,
-        string? providerName)
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var beforeLookup = beforeVariables.ToDictionary(v => v.Name, StringComparer.OrdinalIgnoreCase);
 
         return afterVariables
             .Where(after => beforeLookup.TryGetValue(after.Name, out var before) && !VariablesEqual(before!, after))
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
-            .Select(after => BuildDefinitionFormatters.CreateDiffRow(beforeLookup[after.Name], after, largeValueFormat, providerName))
+            .Select(after => BuildDefinitionFormatters.CreateDiffRow(beforeLookup[after.Name], after, largeValueFormat, providerName, valueFormatterRegistry))
             .ToList();
     }
 
@@ -83,18 +90,20 @@ internal static class BuildDefinitionChangeBuilders
     /// <param name="beforeVariables">Variables from the before state.</param>
     /// <param name="afterVariables">Variables from the after state.</param>
     /// <param name="providerName">The Terraform provider name for semantic formatting.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
     /// <returns>Ordered unchanged variable rows.</returns>
     public static List<BuildDefinitionVariableChangeRowViewModel> BuildUnchanged(
         IReadOnlyList<BuildDefinitionVariableValues> beforeVariables,
         IReadOnlyList<BuildDefinitionVariableValues> afterVariables,
-        string? providerName)
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var beforeLookup = beforeVariables.ToDictionary(v => v.Name, StringComparer.OrdinalIgnoreCase);
 
         return afterVariables
             .Where(after => beforeLookup.TryGetValue(after.Name, out var before) && VariablesEqual(before!, after))
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
-            .Select(variable => BuildDefinitionFormatters.CreateUnchangedRow(variable, providerName))
+            .Select(variable => BuildDefinitionFormatters.CreateUnchangedRow(variable, providerName, valueFormatterRegistry))
             .ToList();
     }
 

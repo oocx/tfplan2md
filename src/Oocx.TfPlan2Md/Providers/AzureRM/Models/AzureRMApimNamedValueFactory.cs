@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
@@ -32,7 +33,7 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
         var state = ResourceChangeHelpers.ResolveActiveState(context.ResourceChange, context.Action);
         context.Model.SummaryHtml = AzureRMApimSummaryBuilder.BuildSubresourceSummaryHtml(context.Model, state);
 
-        OverrideSensitiveValueWhenNotSecret(context.ResourceChange, context.AttributeChanges);
+        OverrideSensitiveValueWhenNotSecret(context.ResourceChange, context.AttributeChanges, context.ValueFormatterRegistry);
     }
 
     /// <summary>
@@ -40,9 +41,11 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
     /// </summary>
     /// <param name="resourceChange">The resource change data.</param>
     /// <param name="attributeChanges">The attribute changes computed by the core builder.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
     private static void OverrideSensitiveValueWhenNotSecret(
         ResourceChange resourceChange,
-        IReadOnlyList<AttributeChangeModel> attributeChanges)
+        IReadOnlyList<AttributeChangeModel> attributeChanges,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
         if (!TryGetNamedValueSecret(resourceChange, out var isSecret) || isSecret)
         {
@@ -68,8 +71,8 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
         beforeValues.TryGetValue(ValueAttributeName, out var beforeValue);
         afterValues.TryGetValue(ValueAttributeName, out var afterValue);
 
-        var isLarge = IsLargeValue(beforeValue, resourceChange.ProviderName)
-            || IsLargeValue(afterValue, resourceChange.ProviderName);
+        var isLarge = IsLargeValue(beforeValue, resourceChange.ProviderName, resourceChange.Type, ValueAttributeName, valueFormatterRegistry)
+            || IsLargeValue(afterValue, resourceChange.ProviderName, resourceChange.Type, ValueAttributeName, valueFormatterRegistry);
 
         mutableChanges[valueIndex] = new AttributeChangeModel
         {

@@ -145,10 +145,12 @@ internal sealed partial class DefaultResourceRenderer
 
     private static void RenderLargeAttributes(
         MarkdownWriter writer,
+        ResourceChangeModel change,
         AttributeChangeModel[] largeAttributes,
         bool hasSmallAttributesOrTags,
         bool twoSided,
-        IRenderContext context)
+        IRenderContext context,
+        bool useResourceTypeForAttributeIcons = false)
     {
         if (largeAttributes.Length == 0)
         {
@@ -162,7 +164,7 @@ internal sealed partial class DefaultResourceRenderer
             writer.Raw("<details>\n");
             writer.Raw($"<summary>{summary}</summary>\n");
             writer.BlankLine();
-            RenderLargeAttributeBodies(writer, largeAttributes, twoSided, context);
+            RenderLargeAttributeBodies(writer, change, largeAttributes, twoSided, context, useResourceTypeForAttributeIcons);
             writer.Raw("</details>\n");
             writer.BlankLine();
             return;
@@ -170,22 +172,37 @@ internal sealed partial class DefaultResourceRenderer
 
         writer.Paragraph(summary);
         writer.BlankLine();
-        RenderLargeAttributeBodies(writer, largeAttributes, twoSided, context);
+        RenderLargeAttributeBodies(writer, change, largeAttributes, twoSided, context, useResourceTypeForAttributeIcons);
     }
 
-    private static void RenderLargeAttributeBodies(MarkdownWriter writer, AttributeChangeModel[] largeAttributes, bool twoSided, IRenderContext context)
+    private static void RenderLargeAttributeBodies(
+        MarkdownWriter writer,
+        ResourceChangeModel change,
+        AttributeChangeModel[] largeAttributes,
+        bool twoSided,
+        IRenderContext context,
+        bool useResourceTypeForAttributeIcons)
     {
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget) == LargeValueFormat.SimpleDiff
             ? "simple-diff"
             : "inline-diff";
+        var resourceType = useResourceTypeForAttributeIcons ? change.Type : null;
 
         foreach (var attribute in largeAttributes)
         {
             writer.Heading($"**{MarkdownHelpers.EscapeAttributePath(attribute.Name)}:**", 5);
             writer.BlankLine();
             writer.Raw(attribute.Collection is not null
-                ? FormatLargeCollection(attribute, twoSided)
-                : MarkdownHelpers.FormatLargeValue(attribute.Before, attribute.After, largeValueFormat));
+                ? FormatLargeCollection(attribute, twoSided, change.ProviderName, resourceType, context)
+                : MarkdownHelpers.FormatLargeValue(
+                    attribute.Before,
+                    attribute.After,
+                    largeValueFormat,
+                    attribute.SourcePath,
+                    change.ProviderName,
+                    resourceType,
+                    context.ValueFormatterRegistry,
+                    context.IconProviderRegistry));
             writer.BlankLine();
         }
     }

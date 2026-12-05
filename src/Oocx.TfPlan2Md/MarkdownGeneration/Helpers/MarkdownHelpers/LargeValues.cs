@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -51,6 +52,144 @@ internal static partial class MarkdownHelpers
             LargeValueFormat.SimpleDiff => BuildSimpleDiff(diffBefore, diffAfter),
             _ => BuildInlineDiff(diffBefore, diffAfter)
         };
+    }
+
+    /// <summary>
+    /// Formats large attribute values while applying registered semantic value formatters and icon providers to
+    /// single-line resolvable leaves before code-fence or diff emission.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md.
+    /// </summary>
+    /// <param name="before">The value before the change (may be null or whitespace).</param>
+    /// <param name="after">The value after the change (may be null or whitespace).</param>
+    /// <param name="format">The rendering format to use (e.g., "inline-diff", "simple-diff").</param>
+    /// <param name="attributeName">The attribute path driving formatter and icon matching.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">Optional resource type for resource-scoped icon matching.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <returns>Formatted markdown string representing the value change.</returns>
+    internal static string FormatLargeValue(
+        string? before,
+        string? after,
+        string format,
+        string? attributeName,
+        string? providerName,
+        string? resourceType,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
+    {
+        if (valueFormatterRegistry is null && iconProviderRegistry is null)
+        {
+            return FormatLargeValue(before, after, format);
+        }
+
+        var resolvedBefore = ResolvePlainLargeValue(
+            before, attributeName, providerName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+        var resolvedAfter = ResolvePlainLargeValue(
+            after, attributeName, providerName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+
+        return FormatLargeValue(resolvedBefore, resolvedAfter, format);
+    }
+
+    /// <summary>
+    /// Resolves a single-line value through registered formatters and icon providers and strips inline-code
+    /// delimiters so fenced blocks and HTML diffs show clean resolved display text.
+    /// </summary>
+    /// <param name="value">The raw value to resolve.</param>
+    /// <param name="attributeName">The attribute path for pattern matching.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">Optional resource type.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <returns>Plain resolved text when matched; otherwise the original <paramref name="value"/>.</returns>
+    internal static string? ResolvePlainLargeValue(
+        string? value,
+        string? attributeName,
+        string? providerName,
+        string? resourceType,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return value;
+        }
+
+        // Preserve multiline values (scripts, policies, JSON/XML documents, heredocs) verbatim.
+        if (value.Contains('\n', StringComparison.Ordinal) || value.Contains('\r', StringComparison.Ordinal))
+        {
+            return value;
+        }
+
+        if (valueFormatterRegistry is not null)
+        {
+            var formatterContext = new ServiceResolutionContext(providerName, resourceType, attributeName, value);
+            var formatted = valueFormatterRegistry.TryFormat(formatterContext);
+            if (!string.IsNullOrWhiteSpace(formatted))
+            {
+                return UnformatMarkdownCodeForPlainText(formatted);
+            }
+        }
+
+        var trimmed = value.Trim();
+        var looksLikeStructuredData = trimmed.StartsWith('{') || trimmed.StartsWith('[') || trimmed.StartsWith('<');
+        if (!looksLikeStructuredData && iconProviderRegistry is not null)
+        {
+            var iconContext = new ServiceResolutionContext(providerName, resourceType, attributeName, value);
+            var icon = iconProviderRegistry.TryGetIcon(iconContext);
+            if (!string.IsNullOrWhiteSpace(icon))
+            {
+                return $"{icon}\u00A0{trimmed}";
+            }
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    /// Strips markdown inline-code delimiters and table-cell escapes from formatted values intended for fenced blocks.
+    /// </summary>
+    /// <param name="formatted">Markdown-formatted string returned by an <see cref="IValueFormatter"/>.</param>
+    /// <returns>Plain text suitable for fenced code blocks and <c>&lt;pre&gt;&lt;code&gt;</c> diffs.</returns>
+    private static string UnformatMarkdownCodeForPlainText(string formatted)
+    {
+        var sb = new StringBuilder(formatted.Length);
+        var i = 0;
+        while (i < formatted.Length)
+        {
+            var ch = formatted[i];
+            if (ch == '\\' && i + 1 < formatted.Length && formatted[i + 1] is '\\' or '|' or '`')
+            {
+                sb.Append(formatted[i + 1]);
+                i += 2;
+                continue;
+            }
+
+            if (ch == '`')
+            {
+                i++;
+                continue;
+            }
+
+            if (ch == '&' && formatted.AsSpan(i).StartsWith("&amp;", StringComparison.Ordinal))
+            {
+                sb.Append('&');
+                i += 5;
+                continue;
+            }
+
+            if (ch == '<' && formatted.AsSpan(i).StartsWith("<br/>", StringComparison.Ordinal))
+            {
+                sb.Append('\n');
+                i += 5;
+                continue;
+            }
+
+            sb.Append(ch);
+            i++;
+        }
+
+        return sb.ToString();
     }
 
     /// <summary>

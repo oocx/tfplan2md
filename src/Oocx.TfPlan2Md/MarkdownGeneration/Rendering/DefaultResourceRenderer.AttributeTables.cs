@@ -99,7 +99,7 @@ internal sealed partial class DefaultResourceRenderer
             writer.BlankLine();
         }
 
-        RenderLargeAttributes(writer, largeAttributes, smallAttributes.Length > 0, IsTwoSided(change), context);
+        RenderLargeAttributes(writer, change, largeAttributes, smallAttributes.Length > 0, IsTwoSided(change), context);
         writer.DetailsClose();
         writer.BlankLine();
     }

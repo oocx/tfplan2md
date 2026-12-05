@@ -127,8 +127,16 @@ internal sealed partial class DefaultResourceRenderer
     /// </remarks>
     /// <param name="attribute">The large collection row.</param>
     /// <param name="twoSided"><c>true</c> when the resource shows before and after values (not a create or delete).</param>
+    /// <param name="providerName">Terraform provider name for formatter matching.</param>
+    /// <param name="resourceType">Optional resource type for resource-scoped icon lookup.</param>
+    /// <param name="context">Render context providing value formatter and icon registries.</param>
     /// <returns>Markdown for the attribute body.</returns>
-    private static string FormatLargeCollection(AttributeChangeModel attribute, bool twoSided)
+    private static string FormatLargeCollection(
+        AttributeChangeModel attribute,
+        bool twoSided,
+        string? providerName,
+        string? resourceType,
+        IRenderContext context)
     {
         var collection = attribute.Collection!;
         var showBefore = twoSided || collection.BeforeState != CollectionState.Absent;
@@ -138,12 +146,12 @@ internal sealed partial class DefaultResourceRenderer
 
         if (showBefore)
         {
-            AppendLargeFence(builder, labelled ? "Before" : null, LargeSideLines(attribute, beforeSide: true, withMarkers: twoSided));
+            AppendLargeFence(builder, labelled ? "Before" : null, LargeSideLines(attribute, beforeSide: true, withMarkers: twoSided, providerName, resourceType, context));
         }
 
         if (showAfter)
         {
-            AppendLargeFence(builder, labelled ? "After" : null, LargeSideLines(attribute, beforeSide: false, withMarkers: twoSided));
+            AppendLargeFence(builder, labelled ? "After" : null, LargeSideLines(attribute, beforeSide: false, withMarkers: twoSided, providerName, resourceType, context));
         }
 
         return builder.ToString().TrimEnd('\n') + "\n";
@@ -153,7 +161,13 @@ internal sealed partial class DefaultResourceRenderer
     /// Returns the lines of one side of a large collection. Element-less states use the table's placeholders, and a
     /// side masked or unknown as a whole uses the row's display text, which never holds a masked value.
     /// </summary>
-    private static List<string> LargeSideLines(AttributeChangeModel attribute, bool beforeSide, bool withMarkers)
+    private static List<string> LargeSideLines(
+        AttributeChangeModel attribute,
+        bool beforeSide,
+        bool withMarkers,
+        string? providerName,
+        string? resourceType,
+        IRenderContext context)
     {
         var collection = attribute.Collection!;
         var state = beforeSide ? collection.BeforeState : collection.AfterState;
@@ -170,7 +184,15 @@ internal sealed partial class DefaultResourceRenderer
                 return [(beforeSide ? attribute.Before : attribute.After) ?? "-"];
         }
 
-        var lines = LargeLines(beforeSide ? collection.Before : collection.After, withMarkers, collection.HasMixedKinds);
+        var lines = LargeLines(
+            beforeSide ? collection.Before : collection.After,
+            withMarkers,
+            collection.HasMixedKinds,
+            attribute.SourcePath,
+            providerName,
+            resourceType,
+            context.ValueFormatterRegistry,
+            context.IconProviderRegistry);
         if (withMarkers && !beforeSide && collection.OrderChanged)
         {
             lines.Add(OrderChangedLine);
@@ -179,10 +201,40 @@ internal sealed partial class DefaultResourceRenderer
         return lines;
     }
 
-    private static List<string> LargeLines(IEnumerable<CollectionElementModel> elements, bool withMarkers, bool quoteAmbiguous)
+    /// <summary>
+    /// Formats individual lines for a fenced <c>text</c> large-collection block, applying registered value formatters
+    /// and icon providers to unmasked, known leaf values without introducing raw markdown backtick delimiters.
+    /// </summary>
+    private static List<string> LargeLines(
+        IEnumerable<CollectionElementModel> elements,
+        bool withMarkers,
+        bool quoteAmbiguous,
+        string sourcePath,
+        string? providerName,
+        string? resourceType,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
         => elements.Select(element =>
         {
-            var text = CollectionValues.ElementDisplayText(element, quoteAmbiguous).Replace("\r\n", "\\n", StringComparison.Ordinal)
+            string text;
+            if (element.IsMasked || element.Status == CollectionElementStatus.Unknown || string.IsNullOrWhiteSpace(element.Value))
+            {
+                text = CollectionValues.ElementDisplayText(element, quoteAmbiguous);
+            }
+            else
+            {
+                var displayText = CollectionValues.ElementDisplayText(element, quoteAmbiguous);
+                var resolved = MarkdownHelpers.ResolvePlainLargeValue(
+                    displayText,
+                    $"{sourcePath}[{element.Index}]",
+                    providerName,
+                    resourceType,
+                    valueFormatterRegistry,
+                    iconProviderRegistry);
+                text = resolved ?? displayText;
+            }
+
+            text = text.Replace("\r\n", "\\n", StringComparison.Ordinal)
                 .Replace("\n", "\\n", StringComparison.Ordinal)
                 .Replace("\r", "\\n", StringComparison.Ordinal);
             if (!withMarkers)

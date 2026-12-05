@@ -56,6 +56,11 @@ Expected outcome: **Every attribute value in a Terraform plan is either rendered
 
 - **F1. Formatters apply regardless of value length.** Semantic value formatters (including `--principal-mapping` resolution for Azure AD and Azure DevOps users, groups, service principals, projects, repositories, subscriptions, management groups, tenants, and role definitions, as well as IP/port/Azure resource ID formatting) must run on attribute values even when the raw value exceeds 100 characters. Long values must never skip formatting solely because of length.
 - **F2. Resolved Azure DevOps descriptors.** In `azuredevops_group_membership` (`group`, `members`) and related Azure DevOps group/team attributes (`azuredevops_group.members`, `azuredevops_team.members`, `azuredevops_team.administrators`), long descriptors (> 100 characters, such as `vssgp.*`, `aad.*`, and explicitly mapped `svc.*` entries in `azdoGroups`/`azdoUsers`) must resolve via `--principal-mapping` and display their mapped display name and identifier.
+- **F2a. Short display values for long identifiers (UAT rework, Maintainer decision).** When an attribute value would move to `Large values` only because of a long single-line identifier (> 100 characters), and that identifier resolves to a display value of at most 100 characters, the attribute table shows just the display value (for example `👥 Platform Readers`), and the `Large values` section shows the display value together with the identifier (`👥 Platform Readers (vssgp.…)`). The rule applies to single values and to lists:
+  - **Single value** (`azuredevops_group_membership.group`, `azuredevops_group.descriptor`): the table row shows the display value; `Large values` shows the display value and the descriptor.
+  - **List** (`azuredevops_group_membership.members`): the table cell lists each entry's display value; a long entry without a mapping (or whose display value exceeds 100 characters) shows `(see Large values)`; short entries render as usual. `Large values` lists every entry as before (display value and descriptor for mapped entries, the full raw descriptor for unmapped entries).
+  - The rule applies only when at least one long value has a short display value, and never to multi-line values (those stay in `Large values` only). Long values that format without a separate display value (for example readable resource IDs) keep their current placement.
+  - Dedicated member/administrator tables of `azuredevops_group` and `azuredevops_team` are not attribute tables, have no `Large values` counterpart, and keep `DisplayName (descriptor)`.
 - **F3. Large-value block formatting.** When an attribute legitimately renders in a `Large values` block (for example, unmapped > 100-char values or multi-line values), applicable formatting/resolution still applies rather than leaving resolvable leaves unformatted (aligning with Feature 147's rule that large-value presentation must not bypass resolution).
 - **F4. Snapshot fixture.** Add a snapshot fixture covering `azuredevops_group_membership` with long (> 100-char) Azure DevOps descriptor(s) and a matching `--principal-mapping` file.
 
@@ -142,14 +147,32 @@ Given a `--principal-mapping` file mapping a > 100-char `vssgp.*` group descript
 </details>
 ```
 
-**After (formatters applied regardless of raw length):**
+**After (formatters applied regardless of raw length; short display values in the table, display value and descriptor in `Large values`, per F2a):**
 
-```markdown
+````markdown
 | Attribute | Value |
 | ----------- | ------- |
-| group | `👥 Platform Team (vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTQwMDAwMDAwMDAtMC0wLTA)` |
-| members | `👤 Alice Johnson (aad.YzFhOTlhZTctY2E1NC00YjQ5LTgyYzktNzE4N2ViODQ1ZTRiLTIyMjIyMjIyLTMzMzMtNDQ0NC01NTU1LTY2NjY2NjY2NjY2Ng)` |
+| group | `👥 Platform Team` |
+| members | `👤 Alice Johnson`<br>`(see Large values)` |
+
+<details>
+<summary>Large values: group (1 line, 1 change), members (2 lines, 2 changes)</summary>
+
+##### **group:**
+
 ```
+👥 Platform Team (vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTQwMDAwMDAwMDAtMC0wLTA)
+```
+
+##### **members:**
+
+```text
+👤 Alice Johnson (aad.YzFhOTlhZTctY2E1NC00YjQ5LTgyYzktNzE4N2ViODQ1ZTRiLTIyMjIyMjIyLTMzMzMtNDQ0NC01NTU1LTY2NjY2NjY2NjY2Ng)
+aad.YzFhOTlhZTctY2E1NC00YjQ5LTgyYzktNzE4N2ViODQ1ZTRiLTIyMjIyMjIyLTMzMzMtNDQ0NC01NTU1LTk5OTk5OTk5OTk5OQ
+```
+
+</details>
+````
 
 ### 3. NSG Security Rules Show Actual Address Lists (#666)
 
@@ -203,7 +226,7 @@ When `--show-unchanged-values` is passed, all 14 routes appear in the table mark
 The following ambiguities and intersections with existing documented features were recorded in `state.json` for confirmation at specification review:
 
 1. **Feature 158 U2 vs. `#679` (all-unchanged inline child tables and hidden-count footer):** Feature 158 (`U2`) currently specifies omitting both the heading and table when `--show-unchanged-values` hides every row, whereas `#679` asks for a one-line note instead of the table when all children are unchanged (and optionally mentions a hidden-count footer under partially filtered tables). *Assumed:* For inline parent-child tables, keep the child section heading and show a one-line note (`_N <items> unchanged._`) when every child is unchanged on update/replace (unless `--show-unchanged-values` is set), and omit an optional hidden-count footer under partially filtered tables unless aligned across all child tables. Non-parent-child tables (`azurerm_firewall_*`, `azuredevops_*`) keep Feature 158's empty-table omission unless unified consistently.
-2. **`#667` placement of formatted > 100-char single-line identifiers:** When a > 100-character descriptor resolves via `--principal-mapping` to `DisplayName (descriptor)` (still > 100 chars), should it stay inline in the attribute table (like long Azure Resource IDs) or move to `Large values` with the display name shown inside the block? *Assumed:* Keep resolved single-line descriptors/identifiers inline in the attribute table (consistent with universal Azure Resource ID formatting), while unmapped > 100-character strings and multi-line values stay in `Large values` (still formatted where applicable).
+2. **`#667` placement of formatted > 100-char single-line identifiers:** When a > 100-character descriptor resolves via `--principal-mapping` to `DisplayName (descriptor)` (still > 100 chars), should it stay inline in the attribute table (like long Azure Resource IDs) or move to `Large values` with the display name shown inside the block? *Assumed:* Keep resolved single-line descriptors/identifiers inline in the attribute table (consistent with universal Azure Resource ID formatting), while unmapped > 100-character strings and multi-line values stay in `Large values` (still formatted where applicable). *Superseded at UAT (Maintainer decision):* a long descriptor that resolves to a short display value shows just the display value in the attribute table and the display value with the descriptor in `Large values` (see F2a).
 3. **`#667` secondary issue (`azdoUsers` and `svc.*`):** `docs/features.md` already documents `svc.*` descriptor keys in `azdoUsers`, while `#667`'s secondary issue asks for Graph API resolution / service-identity enumeration. *Assumed:* Static `svc.*` keys in `azdoUsers` work via the > 100-char formatter fix; runtime Graph API lookups, synthetic decoding, and mapping-schema/enumeration additions are out of scope.
 4. **`#666` NSG address list cell layout:** How multi-entry `source_address_prefixes` and `destination_address_prefixes` should separate items in table cells (comma vs. `<br>`) and whether long lists stay inline. *Assumed:* Render every address inline in the table cell using semantic `🌐` formatting separated consistently per `docs/report-style-guide.md`, never replaced by `"N items"` or truncated.
 5. **`#695` completeness allowlist vs. documented rules:** How Feature 159's dedicated Condition section (`condition`, `condition_version`) and classic `azurerm_firewall_application_rule_collection` FQDN truncation (`> 5 items`) interact with the completeness invariant test. *Assumed:* Attributes rendered in a documented dedicated section (`condition`/`condition_version` via Feature 159, `tags`, inline parent-child tables) count as accounted for; non-condition large attributes on `azurerm_role_assignment` render via the standard `Large values` path; and documented intentional omissions/truncations (if retained) are explicitly allowlisted in the invariant check.
@@ -214,7 +237,7 @@ The following ambiguities and intersections with existing documented features we
 - [ ] On `azurerm_role_assignment`, a multi-line heredoc `condition` renders in full (via Feature 159's Condition section without duplication), and any other large attribute (such as a multi-line or > 100-character `description`) renders in `Large values` rather than being dropped.
 - [ ] An automated completeness invariant test runs over the test suite's plan fixtures and fails if any known, non-null, non-sensitive leaf attribute value in `before`/`after` is absent from the rendered report without matching an explicit, documented suppression rule.
 - [ ] Every custom renderer has regression test coverage containing at least one multi-line attribute value and one single-line attribute value exceeding 100 characters.
-- [ ] Single-line values over 100 characters (and leaf values in large displays) pass through semantic value formatters; in `azuredevops_group_membership`, > 100-char `group` (`vssgp.*`) and `members` (`aad.*`, `svc.*`) descriptors resolve via `--principal-mapping` (`azdoGroups`, `azdoUsers`) when a mapping entry exists.
+- [ ] Single-line values over 100 characters (and leaf values in large displays) pass through semantic value formatters; in `azuredevops_group_membership`, > 100-char `group` (`vssgp.*`) and `members` (`aad.*`, `svc.*`) descriptors resolve via `--principal-mapping` (`azdoGroups`, `azdoUsers`) when a mapping entry exists. Per F2a, the attribute table shows just the short display value and `Large values` shows the display value with the descriptor; unmapped long list entries show `(see Large values)` in the table cell.
 - [ ] The `svc.*` runtime lookup / Graph API / schema-redesign secondary issue from `#667`, along with `#674` and `#441`, remains excluded and documented under Out of Scope with follow-up notes.
 - [ ] In `azurerm_network_security_group` security rule tables (inline and parent-child merged), `source_address_prefixes` and `destination_address_prefixes` render all actual addresses with `🌐` formatting and `-`/`+` update diffs instead of `"N items"`.
 - [ ] Unless `#679` is explicitly deferred in `design.md`, inline parent-child tables (`azurerm_route_table` routes, NSG rules, VNet subnets, DNS/private DNS records, group/team members) hide `⏺️` unchanged rows by default on update/replace, reveal them with `--show-unchanged-values`, and show a one-line note under the child heading when every child is unchanged.

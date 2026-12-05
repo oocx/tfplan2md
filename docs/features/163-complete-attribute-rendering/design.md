@@ -31,6 +31,11 @@ Because Option A clearly dominates Options B and C and preserves existing archit
   - `DefaultResourceRenderer.RenderLargeAttributeBodies`, `DefaultResourceRenderer.FormatLargeCollection` (`LargeLines`), `MarkdownHelpers.FormatLargeValue`, and `AzApiBodyRenderer` (`WriteLargeCreateDeleteProperties`, `WriteLargeUpdateProperties`) accept `ValueFormatterRegistry`, `IconProviderRegistry`, `providerName`, `resourceType`, and `SourcePath` so resolvable leaves inside `Large values` blocks and mixed large collections still render resolved display names/icons.
   - Extend `AzureDevOpsModule` `AzdoGroupDescriptorFormatter` registration pattern from `^group$|^descriptor$` to `^group$|^descriptor$|^members?(?:\[\d+\])?$|^administrators?(?:\[\d+\])?$` so nested `vssgp.*` group descriptors in `members` and `administrators` also resolve cleanly alongside `AzdoUserIdFormatter` without false-failure diagnostic noise on miss.
 - **Option B — Render resolved long descriptors in `Large values` only:** Rejected per Maintainer confirmation of Open Question #2 and existing `RenderAzureDevOpsPlan_MappedLongMembershipDescriptors_RendersFormattedInlineValues` behavior.
+- **UAT rework (Maintainer decision, spec `F2a`) — short display value in the table, display value and identifier in `Large values`:** The UAT showed full `DisplayName (descriptor)` values crowding the attribute table. The rule now is: a value that is large only because of a long single-line identifier, and that resolves to a display value of at most 100 characters, keeps a compact table row with just the display value, while its `Large values` entry keeps the full formatted value.
+  - `IDisplayValueFormatter` (`MarkdownGeneration/Services`) extends `IValueFormatter` with `TryFormatDisplayValue` (plain icon + name). `AzdoUserIdFormatter` and `AzdoGroupDescriptorFormatter` implement it via `AzdoFormatterHelper.TryFormatDisplayValue`. `ValueFormatterRegistry.TryFormatDisplayValue` asks the formatter that would format the value, so a value handled by a formatter without a display value (for example readable resource IDs) has none and keeps its current placement.
+  - `ResourceChangeStage.ClassifyLargeness` (scalars and collection elements) sets `AttributeChangeModel.IsLarge` and the new `HasCompactDisplay` flag: large when a multi-line, unresolved long, or long display-capable value exists; compact when at least one long single-line value has a short display value and no value is multi-line.
+  - `DefaultResourceRenderer.IsTableAttribute` puts compact rows in the attribute table (and `RenderAdditionalAttributeSection`); their cells use `MarkdownHelpers.FormatCompactTableValue`: a long value shows its display value or `` `(see Large values)` `` when it has none, other values format as usual. `Large values` rendering is unchanged.
+  - Affected attributes (any `azuredevops` attribute matched by the AzDO user/group formatters in an attribute table): `azuredevops_group_membership.group` and `.members`, `azuredevops_group.descriptor`, and a long mapped `user` attribute. Dedicated `#### Members` / `#### Administrators` child tables of `azuredevops_group` and `azuredevops_team` are not attribute tables, have no `Large values` counterpart, and keep `DisplayName (descriptor)`. Other formatters (Azure principals, tenants, management groups, AzDO projects/repositories) resolve identifiers of at most 100 characters and are unaffected.
 
 #### 3. Actual NSG Address Lists and Child Cell Formatting (`#666` `N1`–`N3`)
 
@@ -142,6 +147,10 @@ Create `docs/features/163-complete-attribute-rendering/uat-plan.json` (plus comp
 5. **`azapi_resource` (`#695`):**
    - Includes `response_export_values`, `schema_validation_enabled`, multi-line body property, and `tags` so UAT confirms previously dropped top-level AzApi attributes appear alongside `Body`.
 
+### UAT Rework Scope (attempt 3)
+
+At the Maintainer's request, the UAT after the `F2a` rework covers only the resources affected by the new rule: `azuredevops_group_membership` with a fully mapped `members` list, with a partially mapped `members` list (one unmapped long descriptor), and `azuredevops_group` with a long mapped `descriptor`. The `uat-plan.json` is replaced by this minimal plan; the comprehensive demo regression comment still runs.
+
 ### Platform Validation Focus (GitHub & Azure DevOps)
 
 - Use `scripts/uat-run.sh --platform both` with `--report docs/features/163-complete-attribute-rendering/uat-plan.md` and detailed verification instructions covering all 5 resource groups above (plus comprehensive demo regression comment).
@@ -181,3 +190,6 @@ Create `docs/features/163-complete-attribute-rendering/uat-plan.json` (plus comp
   - Intentionally regenerate affected baseline snapshots using `scripts/update-test-snapshots.sh` (commit with `SNAPSHOT_UPDATE_OK` once verified) and run full `.NET` tests (`scripts/test-with-timeout.sh`) including `ArchitectureBoundaryTests`.
   - Verify all new and updated rendered reports pass `scripts/markdownlint.sh` across `azuredevops`, `github`, and `bitbucket`.
   - Update `docs/features.md`, `README.md`, and `docs/report-style-guide.md` for complete attribute rendering, NSG address lists, resolved long AzDO descriptors (preserving offline `azdoUsers` `svc.*` boundary documentation), and the all-unchanged parent-child one-line note.
+- [x] **Task 7 (UAT rework): Short display values for long identifiers (`F2a`)** (Priority: High; Deps: Task 2; Criteria: `F2a`)
+  - Add `IDisplayValueFormatter`, `ValueFormatterRegistry.TryFormatDisplayValue`, `AttributeChangeModel.HasCompactDisplay`, `ResourceChangeStage.ClassifyLargeness`, and compact table cells (`MarkdownHelpers.FormatCompactTableValue`, `(see Large values)` for unmapped long list entries).
+  - Update tests and the `azuredevops-long-principal-mapping` snapshot, regenerate demo artifacts, and replace `uat-plan.json` with a minimal plan covering only the affected resources.

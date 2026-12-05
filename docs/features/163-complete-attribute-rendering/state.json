@@ -1,15 +1,15 @@
 {
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
-  "stage": "release-manager",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
-    "uat": "pending"
+    "uat": "rework"
   },
   "attempts": {
-    "developer": 1
+    "developer": 2
   },
   "open_questions": [
     {
@@ -40,6 +40,24 @@
       "q": "For #695's completeness invariant test, confirm that attributes rendered in a dedicated section (such as Feature 159's azurerm_role_assignment.condition and condition_version, tags badges, and inline parent-child rows) count as accounted for, and decide whether classic azurerm_firewall_application_rule_collection FQDN truncation (>5 items) stays allowlisted per Feature 158 or should also surface full FQDNs.",
       "assumed": "Attributes rendered by a dedicated section count as accounted for; non-condition large attributes on azurerm_role_assignment (e.g., long description) render via Large values; and documented Feature 158 FQDN truncation stays allowlisted unless the audit exposes full values cleanly without clutter.",
       "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "F2a (UAT rework): how should a long entry without a mapping (or whose display value exceeds 100 characters) appear in the table cell of a partially mapped list such as azuredevops_group_membership.members?",
+      "assumed": "Show a code-formatted (see Large values) placeholder per such entry, in list order (with the usual ➖/➕ markers on updates); mapped entries show their display value and short entries render as usual. The full raw descriptor stays in Large values. This matches the existing (see Large values) convention of variable group/build definition tables.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "F2a (UAT rework): does the rule also apply to single values such as azuredevops_group_membership.group and azuredevops_group.descriptor, which were previously kept inline as DisplayName (descriptor)?",
+      "assumed": "Yes, consistently: the table shows just the display value (e.g. 👥 Platform Readers) and Large values shows the display value with the descriptor. This supersedes the earlier assumption that resolved long descriptors stay inline.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "F2a (UAT rework): should the dedicated #### Members / #### Administrators child tables of azuredevops_group and azuredevops_team also show only display names?",
+      "assumed": "No: they are not attribute tables and have no Large values counterpart, so dropping the descriptor would lose information; they keep DisplayName (descriptor). Long values formatted without a separate display value (e.g. readable resource IDs) also keep their current placement.",
+      "raised_by": "developer",
       "raised_at": "2026-12-05"
     }
   ],

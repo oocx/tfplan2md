@@ -226,6 +226,7 @@ For multi-line strings or long values (>100 chars):
 
 - **Container**: `<details>` block.
 - **Summary**: `<summary>Large values: <attribute_name> (<stats>)</summary>`
+- **Short display values**: When a value is large only because of a long identifier that resolves to a display value of at most 100 characters (a mapped Azure DevOps descriptor), the attribute table keeps a row with just the display value (`` `👥 Platform Readers` ``), and `Large values` shows the display value with the identifier. In a list, an entry without a short display value shows `` `(see Large values)` `` in the table cell.
 - **Content**:
     - **Inline Diff**: HTML `<pre>` block with styled `<span>` elements for character-level highlighting.
     - **Simple Diff**: Code block with `diff` language identifier.

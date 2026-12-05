@@ -97,7 +97,7 @@ state what remains, and ask one question.
 
 ## Running tests
 
-Use the `run-dotnet-tests` skill. Never call `dotnet test` directly — .NET 10 has two
+Use the `run-dotnet-tests` skill. Never call `dotnet test` directly — the .NET 11 SDK has two
 test runners and a direct call from the repo root fails with `MSB1001`.
 
 Test naming: `MethodName_Scenario_ExpectedResult`. TUnit is the only test framework in

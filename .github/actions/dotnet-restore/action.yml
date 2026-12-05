@@ -1,0 +1,36 @@
+name: Set up .NET and restore
+description: >
+  Install the SDK from src/global.json with a NuGet package cache, restore the
+  solution and the .NET tools, and build the source generator that the
+  solution and dotnet format both need. Shared by every PR Validation job that
+  builds .NET, so the jobs cannot drift apart.
+
+runs:
+  using: composite
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+      with:
+        global-json-file: src/global.json
+        cache: true
+        cache-dependency-path: src/**/packages.lock.json
+
+    - name: Verify .NET SDK selection
+      shell: bash
+      run: |
+        dotnet --version
+        dotnet --version | grep -Eq '^11\.'
+
+    - name: Restore dependencies
+      shell: bash
+      run: dotnet restore src/tfplan2md.slnx --locked-mode
+
+    - name: Restore .NET tools
+      shell: bash
+      run: dotnet tool restore
+
+    - name: Build source generators
+      shell: bash
+      run: dotnet build src/tools/JsonEmbedGenerator/JsonEmbedGenerator.csproj --no-restore

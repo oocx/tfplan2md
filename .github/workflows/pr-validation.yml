@@ -11,14 +11,17 @@ concurrency:
 permissions:
   contents: read
 
+# Independent checks run as parallel jobs. Before workflow 161 one job ran them
+# all in sequence (about 10 minutes); the slowest chain is now the Docker image
+# build followed by the Docker-category tests. Timings: docs/workflow/161-*/tasks.md.
 jobs:
-  validate:
-    name: Validate PR
+  changes:
+    name: Detect changes
     runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-      checks: write
-
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      website: ${{ steps.filter.outputs.website }}
+      workflow: ${{ steps.filter.outputs.workflow }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -58,47 +61,45 @@ jobs:
 
           echo "✓ Commit messages OK for internal-only PR."
 
-      - name: Check if validation is needed
+      - name: Classify changed files
         id: filter
         run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-
-          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" || true)
+          set -euo pipefail
+          CHANGED_FILES=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" || true)
           if [ -z "$CHANGED_FILES" ]; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-            echo "website_changed=false" >> $GITHUB_OUTPUT
-            echo "agents_changed=true" >> $GITHUB_OUTPUT
-            echo "No changed files detected; running validation"
+            echo "No changed files detected; running all validation"
+            { echo "code=true"; echo "website=false"; echo "workflow=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          WEBSITE_CHANGED=$(echo "$CHANGED_FILES" | grep -E '^website/' || true)
-          if [ -n "$WEBSITE_CHANGED" ]; then
-            echo "website_changed=true" >> $GITHUB_OUTPUT
+          has() { if echo "$CHANGED_FILES" | grep -Eq "$1"; then echo true; else echo false; fi; }
+
+          # The workflow-tooling path list lives in .agents/workflow.json, shared
+          # with scripts/workflow-gate.sh preflight.
+          echo "workflow=$(has "$(jq -r '.workflow_tooling_paths' .agents/workflow.json)")" >> "$GITHUB_OUTPUT"
+          echo "website=$(has '^website/')" >> "$GITHUB_OUTPUT"
+
+          # .NET and container validation runs unless only these paths changed.
+          # A change to this workflow file itself runs everything, so a CI change
+          # is proven by its own PR run.
+          NON_IGNORED=$(echo "$CHANGED_FILES" | grep -Ev '^(docs/|website/|website\.old/|\.github/|\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|\.gitignore$|scripts/|src/tests/shell/)' || true)
+          if [ -n "$NON_IGNORED" ] || echo "$CHANGED_FILES" | grep -Eq '^\.github/(workflows/pr-validation\.yml|actions/)'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
           else
-            echo "website_changed=false" >> $GITHUB_OUTPUT
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "Only docs/website/.github/.agents/scripts/shell-tests changed; skipping .NET and container validation"
           fi
 
-          AGENTS_CHANGED=$(echo "$CHANGED_FILES" | grep -E '^(\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|docs/workflow\.md$|scripts/(env-paths|sync-agent-config|validate-agents|workflow-|wp-append|code-review|codex-review|agent-doctor|uat-helpers|uat-run|validate-snapshot-changes|test-workflow-driver|test-review-tooling|render-workflow-diagram|workflow_diagram_svg))' || true)
-          if [ -n "$AGENTS_CHANGED" ]; then
-            echo "agents_changed=true" >> $GITHUB_OUTPUT
-          else
-            echo "agents_changed=false" >> $GITHUB_OUTPUT
-          fi
-
-          NON_IGNORED=$(echo "$CHANGED_FILES" | grep -Ev '^(docs/|website/|website\.old/|\.github/|\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|scripts/|src/tests/shell/)' || true)
-
-          if [ -z "$NON_IGNORED" ]; then
-            echo "changed=false" >> $GITHUB_OUTPUT
-            echo "Only docs/website/.github/.agents/scripts/shell-tests changed; skipping non-website validation"
-          else
-            echo "changed=true" >> $GITHUB_OUTPUT
-            echo "Non-ignored files changed; running validation"
-          fi
+  website:
+    name: Website
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Setup Node
-        if: steps.filter.outputs.website_changed == 'true'
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
           node-version: 20
@@ -106,100 +107,109 @@ jobs:
           cache-dependency-path: website/package-lock.json
 
       - name: Install Website dependencies
-        if: steps.filter.outputs.website_changed == 'true'
         working-directory: website
         run: npm ci
 
       - name: Verify Website
-        if: steps.filter.outputs.website_changed == 'true'
         run: scripts/website-verify.sh --all
 
+  checks:
+    name: Guardrails and workflow checks
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
       - name: Snapshot integrity guardrail
-        if: steps.filter.outputs.changed == 'true'
+        if: needs.changes.outputs.code == 'true'
         run: scripts/validate-snapshot-changes.sh --base-ref "${{ github.event.pull_request.base.sha }}" --head-ref "${{ github.event.pull_request.head.sha }}"
 
+      # Runs for every PR: it passes when no work item changed, and
+      # scripts/workflow-gate.sh release-notes checks the same rule before a PR.
       - name: Release notes guardrail
-        if: steps.filter.outputs.changed == 'true'
         run: scripts/validate-release-notes.sh --base-ref "${{ github.event.pull_request.base.sha }}" --head-ref "${{ github.event.pull_request.head.sha }}"
 
       - name: Shell test (timeout wrapper)
-        if: steps.filter.outputs.changed == 'true'
         run: src/tests/shell/test_with_timeout_test.sh
 
       - name: Shell test (validate release notes)
-        if: steps.filter.outputs.changed == 'true'
         run: src/tests/shell/validate_release_notes_test.sh
 
       - name: Validate agent role definitions
-        if: steps.filter.outputs.agents_changed == 'true'
+        if: needs.changes.outputs.workflow == 'true'
         run: scripts/validate-agents.py
 
       - name: Check generated .claude/ is in sync with .agents/
-        if: steps.filter.outputs.agents_changed == 'true'
+        if: needs.changes.outputs.workflow == 'true'
         run: scripts/sync-agent-config.sh --check
 
       - name: Shell test (workflow driver)
-        if: steps.filter.outputs.agents_changed == 'true'
+        if: needs.changes.outputs.workflow == 'true'
         run: scripts/test-workflow-driver.sh
 
       - name: Shell test (review and UAT tooling)
-        if: steps.filter.outputs.agents_changed == 'true'
+        if: needs.changes.outputs.workflow == 'true'
         run: scripts/test-review-tooling.sh
 
       - name: Check the website workflow diagram is current
-        if: steps.filter.outputs.agents_changed == 'true'
+        if: needs.changes.outputs.workflow == 'true'
         run: scripts/render-workflow-diagram.py --check
 
-      - name: Setup .NET
-        if: steps.filter.outputs.changed == 'true'
-        uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
-        env:
-          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
-        with:
-          global-json-file: src/global.json
+  format:
+    name: Check formatting
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - name: Verify .NET SDK selection
-        if: steps.filter.outputs.changed == 'true'
-        run: |
-          dotnet --version
-          dotnet --version | grep -Eq '^11\.'
-
-      - name: Restore dependencies
-        if: steps.filter.outputs.changed == 'true'
-        run: dotnet restore src/tfplan2md.slnx --locked-mode
-
-      - name: Restore .NET tools
-        if: steps.filter.outputs.changed == 'true'
-        run: dotnet tool restore
-
-      - name: Build source generators
-        if: steps.filter.outputs.changed == 'true'
-        run: dotnet build src/tools/JsonEmbedGenerator/JsonEmbedGenerator.csproj --no-restore
+      - name: Set up .NET and restore
+        uses: ./.github/actions/dotnet-restore
 
       - name: Check formatting
-        if: steps.filter.outputs.changed == 'true'
         run: dotnet format src/tfplan2md.slnx --verify-no-changes --verbosity diagnostic
 
-      - name: Build
-        if: steps.filter.outputs.changed == 'true'
-        run: dotnet build src/tfplan2md.slnx --no-restore --configuration Release
+  test-image:
+    name: Build Docker test image
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Prepare Docker test image
-        if: steps.filter.outputs.changed == 'true'
-        run: |
-          chmod +x scripts/prepare-test-image.sh
-          scripts/prepare-test-image.sh
+        run: scripts/prepare-test-image.sh
+
+      - name: Save Docker test image
+        run: docker save tfplan2md-test:latest | gzip > tfplan2md-test.tar.gz
+
+      - name: Upload Docker test image
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: tfplan2md-test-image
+          path: tfplan2md-test.tar.gz
+          retention-days: 1
+
+  container-smoke:
+    name: Smoke test AMD64 and ARM64 containers
+    needs: test-image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Set up QEMU for ARM64 container smoke
-        if: steps.filter.outputs.changed == 'true'
         uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a # v4.0.0
 
       - name: Set up Docker Buildx for ARM64 container smoke
-        if: steps.filter.outputs.changed == 'true'
         uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
 
       - name: Build ARM64 container smoke image
-        if: steps.filter.outputs.changed == 'true'
         run: |
           docker buildx build \
             --file src/Dockerfile \
@@ -208,19 +218,95 @@ jobs:
             --tag tfplan2md-arm64-smoke:latest \
             .
 
+      - name: Download Docker test image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: tfplan2md-test-image
+
+      - name: Load Docker test image
+        run: gunzip -c tfplan2md-test.tar.gz | docker load
+
       - name: Smoke test AMD64 and ARM64 containers
-        if: steps.filter.outputs.changed == 'true'
         run: scripts/smoke-container-platforms.sh tfplan2md-test:latest tfplan2md-arm64-smoke:latest
 
+  docker-tests:
+    name: Docker integration tests
+    needs: test-image
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up .NET and restore
+        uses: ./.github/actions/dotnet-restore
+
+      - name: Build tests
+        run: dotnet build src/tests/Oocx.TfPlan2Md.TUnit/ --no-restore --configuration Release
+
+      - name: Download Docker test image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: tfplan2md-test-image
+
+      # The Docker tests return early, and pass, when the image is missing, so
+      # make its absence a failure here instead of a silent skip.
+      - name: Load Docker test image
+        run: |
+          gunzip -c tfplan2md-test.tar.gz | docker load
+          docker image inspect tfplan2md-test:latest > /dev/null
+
+      - name: Test (Docker category)
+        run: |
+          scripts/test-with-timeout.sh --timeout-seconds 120 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category=Docker]" --report-trx
+
+      - name: Verify Docker tests ran
+        if: success() || failure()
+        run: |
+          test_count=$(grep -ho 'outcome="Passed"' ./TestResults/*.trx 2>/dev/null | wc -l)
+          echo "Docker tests passed: $test_count"
+          if [ "$test_count" -eq 0 ]; then
+            echo "❌ ERROR: No Docker tests ran."
+            exit 1
+          fi
+
+      - name: Publish test results
+        if: success() || failure()
+        uses: EnricoMi/publish-unit-test-result-action@2ceeed2b8f26e15b06c3846719f75354febd9e7b # v2.23.0
+        with:
+          files: ./TestResults/*.trx
+          check_name: 'Docker Test Results'
+
+  build-test:
+    name: Build and test
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up .NET and restore
+        uses: ./.github/actions/dotnet-restore
+
+      - name: Build
+        run: dotnet build src/tfplan2md.slnx --no-restore --configuration Release
+
+      # The Docker category (the container tests and the markdownlint-in-Docker
+      # tests) runs in the docker-tests job, so this job never waits for the
+      # image build. Coverage is therefore measured without that category, the
+      # same way coverage-data.yml measures it on main.
       - name: Test
         id: test
-        if: steps.filter.outputs.changed == 'true'
         run: |
-          chmod +x scripts/test-with-timeout.sh
-          scripts/test-with-timeout.sh --timeout-seconds 120 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --results-directory ${{ github.workspace }}/TestResults -- --report-trx --coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura
+          scripts/test-with-timeout.sh --timeout-seconds 120 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category!=Docker]" --report-trx --coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura
 
       - name: Generate coverage report
-        if: steps.filter.outputs.changed == 'true' && (success() || failure())
+        if: success() || failure()
         run: |
           dotnet tool run reportgenerator \
             -reports:"./TestResults/**/coverage.cobertura.xml" \
@@ -229,7 +315,6 @@ jobs:
 
       - name: Check coverage override label
         id: coverage_override
-        if: steps.filter.outputs.changed == 'true'
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
@@ -237,7 +322,7 @@ jobs:
             core.setOutput('active', labels.includes('coverage-override'));
 
       - name: Enforce coverage thresholds
-        if: steps.filter.outputs.changed == 'true' && (success() || failure())
+        if: success() || failure()
         run: |
           report_path="./TestResults/coverage.cobertura.xml"
           if [ ! -f "$report_path" ]; then
@@ -245,7 +330,7 @@ jobs:
             exit 1
           fi
 
-          dotnet run --project src/tools/Oocx.TfPlan2Md.CoverageEnforcer/Oocx.TfPlan2Md.CoverageEnforcer.csproj -- \
+          dotnet run --project src/tools/Oocx.TfPlan2Md.CoverageEnforcer/Oocx.TfPlan2Md.CoverageEnforcer.csproj --configuration Release --no-build -- \
             --report "$report_path" \
             --line-threshold 84.48 \
             --branch-threshold 72.80 \
@@ -254,11 +339,11 @@ jobs:
             --override-active "${{ steps.coverage_override.outputs.active }}"
 
       - name: Publish coverage summary
-        if: steps.filter.outputs.changed == 'true' && (success() || failure())
+        if: success() || failure()
         run: cat ./TestResults/coverage-summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify tests ran
-        if: steps.filter.outputs.changed == 'true' && (success() || failure())
+        if: success() || failure()
         run: |
           # Check if TestResults directory exists and contains .trx files
           if [ ! -d "./TestResults" ] || [ -z "$(ls -A ./TestResults/*.trx 2>/dev/null)" ]; then
@@ -276,21 +361,21 @@ jobs:
           fi
 
       - name: Publish test results
-        if: steps.filter.outputs.changed == 'true' && (success() || failure())
+        if: success() || failure()
         uses: EnricoMi/publish-unit-test-result-action@2ceeed2b8f26e15b06c3846719f75354febd9e7b # v2.23.0
         with:
           files: ./TestResults/*.trx
           check_name: 'Test Results'
 
       - name: Upload coverage report
-        if: steps.filter.outputs.changed == 'true' && (success() || failure())
+        if: success() || failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: coverage-report
           path: ./TestResults/coverage-report
 
       - name: Upload Cobertura report
-        if: steps.filter.outputs.changed == 'true' && (success() || failure())
+        if: success() || failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: coverage-cobertura
@@ -298,9 +383,9 @@ jobs:
 
       - name: Update coverage badge and history
         id: coverage_badge_history
-        if: steps.filter.outputs.changed == 'true' && github.event.pull_request.head.repo.full_name == github.repository && (success() || steps.coverage_override.outputs.active == 'true')
+        if: github.event.pull_request.head.repo.full_name == github.repository && (success() || steps.coverage_override.outputs.active == 'true')
         run: |
-          dotnet run --project src/tools/Oocx.TfPlan2Md.CoverageEnforcer/Oocx.TfPlan2Md.CoverageEnforcer.csproj -- \
+          dotnet run --project src/tools/Oocx.TfPlan2Md.CoverageEnforcer/Oocx.TfPlan2Md.CoverageEnforcer.csproj --configuration Release --no-build -- \
             --report ./TestResults/coverage.cobertura.xml \
             --line-threshold 84.48 \
             --branch-threshold 72.80 \
@@ -311,7 +396,7 @@ jobs:
             --override-active "${{ steps.coverage_override.outputs.active }}"
 
       - name: Upload coverage badge and history
-        if: steps.filter.outputs.changed == 'true' && (success() || failure())
+        if: success() || failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: coverage-badge-history
@@ -320,7 +405,7 @@ jobs:
             ./TestResults/coverage-history.json
 
       - name: Post coverage summary comment
-        if: steps.filter.outputs.changed == 'true' && (success() || failure()) && github.event.pull_request.head.repo.full_name == github.repository
+        if: (success() || failure()) && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
@@ -355,23 +440,19 @@ jobs:
             }
 
       - name: Setup Node
-        if: steps.filter.outputs.changed == 'true'
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
           node-version: 20
 
       - name: Generate comprehensive demo report
-        if: steps.filter.outputs.changed == 'true'
         run: |
           mkdir -p artifacts
-          dotnet run --project src/Oocx.TfPlan2Md/Oocx.TfPlan2Md.csproj -- examples/comprehensive-demo/plan.json --principals examples/comprehensive-demo/demo-principals.json --output artifacts/comprehensive-demo.md
+          dotnet run --project src/Oocx.TfPlan2Md/Oocx.TfPlan2Md.csproj --configuration Release --no-build -- examples/comprehensive-demo/plan.json --principals examples/comprehensive-demo/demo-principals.json --output artifacts/comprehensive-demo.md
 
       - name: Lint comprehensive demo markdown
-        if: steps.filter.outputs.changed == 'true'
         run: npx markdownlint-cli2 artifacts/comprehensive-demo.md
 
       - name: Check for vulnerable packages
-        if: steps.filter.outputs.changed == 'true'
         run: |
           dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerability-report.txt
           if grep -q "has the following vulnerable packages" vulnerability-report.txt; then
@@ -379,12 +460,10 @@ jobs:
             exit 1
           fi
 
-      - name: Skip validation (no relevant files changed)
-        if: steps.filter.outputs.changed == 'false'
-        run: echo "✅ PR validation skipped for non-code checks (docs/website/website.old/.github-only changes)"
-
   validate-arm64-native:
     name: Validate Native ARM64 AOT Container
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -392,28 +471,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          fetch-depth: 0
-
-      - name: Check if container validation is needed
-        id: filter
-        run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" || true)
-          NON_IGNORED=$(echo "$CHANGED_FILES" | grep -Ev '^(docs/|website/|website\.old/|\.github/|\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|scripts/|src/tests/shell/)' || true)
-          if [ -z "$CHANGED_FILES" ] || [ -n "$NON_IGNORED" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Set up Docker Buildx
-        if: steps.filter.outputs.changed == 'true'
         uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
 
       - name: Build native ARM64 NativeAOT scratch image
-        if: steps.filter.outputs.changed == 'true'
         run: |
           docker buildx build \
             --file src/Dockerfile \
@@ -423,7 +485,6 @@ jobs:
             .
 
       - name: Smoke test native ARM64 scratch image
-        if: steps.filter.outputs.changed == 'true'
         run: |
           set -euo pipefail
           image_size=$(docker image inspect tfplan2md-arm64-native:latest --format '{{.Size}}')

@@ -180,8 +180,9 @@ build_prompt() {
 
 ---
 
-Review the changes on this branch (git diff $BASE...HEAD). The full diff is
-included at the end of this prompt.
+Review the changes on this branch (git diff $BASE...HEAD). The diff is included
+at the end of this prompt; a very large one is cut, and the files left out are
+listed there.
 
 The work item is at ${DIR#"$REPO_ROOT"/}. Read its specification (or analysis)
 and design.md (for features) before reading the diff, and review against intent.
@@ -204,9 +205,7 @@ EOF
     # Embedded so the review does not depend on the reviewer being allowed to
     # run git: in agy print mode a denied shell command ends the turn without a
     # verdict (seen on the first real run after the --print fix).
-    git -C "$REPO_ROOT" diff --stat "$BASE...HEAD"
-    echo
-    git -C "$REPO_ROOT" diff "$BASE...HEAD"
+    "$REPO_ROOT/scripts/review-diff.sh" "$BASE"
 }
 
 extract_review_json() {
@@ -294,97 +293,5 @@ if ! extract_review_json "$RAW_RESULT" "$RESULT"; then
     exit 1
 fi
 
-VERDICT="$(jq -r '.verdict' "$RESULT")"
-BLOCKERS="$(jq '[(.findings // [])[] | select(.severity == "Blocker")] | length' "$RESULT")"
-
-if [ "$VERDICT" = "APPROVED" ] && [ "$BLOCKERS" -gt 0 ]; then
-    echo "warning: verdict was APPROVED with $BLOCKERS blocker(s); overriding to REWORK." >&2
-    VERDICT="REWORK"
-fi
-
-# Reviewer prose regularly contains tokens like <slug> or <T>, which
-# markdownlint reads as inline HTML and rejects.
-md_escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
-
-{
-    echo "# Code Review: $(basename "$DIR")"
-    echo
-    echo "**Reviewer:** $REVIEWER ($MODEL) · **Base:** \`$BASE\` · **Date:** $(date +%Y-%m-%d)"
-    echo
-    echo "## Summary"
-    echo
-    jq -r '.summary // ""' "$RESULT" | md_escape
-    for section in verification spec_compliance probed; do
-        value="$(jq -r --arg s "$section" '.[$s] // empty' "$RESULT")"
-        [ -n "$value" ] || continue
-        case "$section" in
-            verification)     echo; echo "## Verification Results" ;;
-            spec_compliance)  echo; echo "## Specification Compliance" ;;
-            probed)           echo; echo "## What I Tried To Break" ;;
-        esac
-        echo
-        echo "$value" | md_escape
-    done
-    echo
-    echo "## Issues Found"
-    if [ "$(jq '(.findings // []) | length' "$RESULT")" -eq 0 ]; then
-        echo
-        echo "None."
-    else
-        for sev in Blocker Major Minor Suggestion; do
-            count="$(jq --arg s "$sev" '[(.findings // [])[] | select(.severity == $s)] | length' "$RESULT")"
-            [ "$count" -gt 0 ] || continue
-            echo
-            echo "### ${sev}s"
-            echo
-            jq -r --arg s "$sev" '
-                (.findings // [])[] | select(.severity == $s)
-                | "- **\(.title)**"
-                  + (if .file then " — `\(.file)\(if .line then ":\(.line)" else "" end)`" else "" end)
-                  + "\n  \(.detail)"
-            ' "$RESULT" | md_escape
-        done
-    fi
-    echo
-    echo "## Decision"
-    echo
-    echo "\`VERDICT: $VERDICT\`"
-} > "$REPORT"
-
-echo "Wrote ${REPORT#"$REPO_ROOT"/}"
-SEVERITIES="$(jq -r '"Findings: " + ([(.findings // [])[] | .severity] | group_by(.) | map("\(length) \(.[0])") | join(", ") // "none")' "$RESULT")"
-echo "$SEVERITIES"
-echo "VERDICT: $VERDICT"
-
-# Cost as the reviewer CLI reported it (agy: usage.total_tokens, duration_seconds;
-# claude: usage.*_tokens, duration_ms). Absent fields leave the cost unrecorded.
-REVIEW_TOKENS="$(jq -r '
-    if (.usage.total_tokens? // null) != null then .usage.total_tokens
-    elif (.usage.input_tokens? // null) != null then
-        ([.usage.input_tokens, .usage.output_tokens, .usage.cache_read_input_tokens, .usage.cache_creation_input_tokens] | map(. // 0) | add)
-    else empty end' "$RAW_RESULT" 2>/dev/null || true)"
-REVIEW_DURATION="$(jq -r '
-    if (.duration_seconds? // null) != null then "\(.duration_seconds | floor)s"
-    elif (.duration_ms? // null) != null then "\(.duration_ms / 1000 | floor)s"
-    else empty end' "$RAW_RESULT" 2>/dev/null || true)"
-COST_ARGS=()
-[ -n "$REVIEW_TOKENS" ] && COST_ARGS+=(--tokens "$REVIEW_TOKENS")
-[ -n "$REVIEW_DURATION" ] && COST_ARGS+=(--duration "$REVIEW_DURATION")
-echo "Cost: ${REVIEW_TOKENS:-unknown} tokens, ${REVIEW_DURATION:-unknown duration}"
-
-if [ "$(state_get '.stage')" = "code-reviewer" ]; then
-    "$REPO_ROOT/scripts/wp-append.sh" \
-        --role "Code Reviewer" \
-        --summary "Reviewed against $BASE in $REVIEWER via $REVIEWER_BIN ($MODEL). Verdict: $VERDICT. $SEVERITIES" \
-        --artifacts "${REPORT#"$REPO_ROOT"/}" \
-        --problems "None" "${COST_ARGS[@]}" >/dev/null
-
-    if [ "$VERDICT" = "REWORK" ]; then
-        "$REPO_ROOT/scripts/wp-append.sh" --rework code-reviewer \
-            --reason "code review returned REWORK" >/dev/null
-    fi
-else
-    echo "note: stage is '$(state_get '.stage')', not code-reviewer — state not advanced." >&2
-fi
-
-[ "$VERDICT" = "APPROVED" ] && exit 0 || exit 1
+"$REPO_ROOT/scripts/review-report.sh" --result "$RESULT" --report "$REPORT" --raw "$RAW_RESULT" \
+    --reviewer "$REVIEWER ($MODEL)" --base "$BASE" --via "$REVIEWER via $REVIEWER_BIN ($MODEL)"

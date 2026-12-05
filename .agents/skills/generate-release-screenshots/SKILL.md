@@ -13,7 +13,7 @@ Provide clear, actionable guidance for generating actual PNG screenshot files fo
 
 ### Must
 
-- [ ] **Install Playwright before generating screenshots**: Build the ScreenshotGenerator project (`dotnet build src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/`), then install the browser via `pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net10.0/playwright.ps1 install chromium --with-deps`. Do NOT use `npx playwright install` — the npm version differs from the .NET package version.
+- [ ] **Install Playwright before generating screenshots**: Build the ScreenshotGenerator project (`dotnet build src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/`), then install the browser via `pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net11.0/playwright.ps1 install chromium --with-deps`. Do NOT use `npx playwright install` — the npm version differs from the .NET package version.
 - [ ] Generate actual PNG files, NOT markdown links to source files or empty image references.
 - [ ] Use `scripts/generate-release-screenshots.sh` for release note screenshots (includes retry logic and error reporting).
 - [ ] Use `scripts/generate-screenshot.sh` for individual screenshots with full control (light/dark themes, DPI, crops).
@@ -96,7 +96,7 @@ Before any screenshot generation, ensure the correct Chromium browser is install
 dotnet build src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/
 
 # 2. Install Chromium using the .NET project's Playwright script
-pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net10.0/playwright.ps1 install chromium --with-deps
+pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net11.0/playwright.ps1 install chromium --with-deps
 ```
 
 **⚠️ Do NOT use `npx playwright install`** — the npm Playwright version differs from the .NET `Microsoft.Playwright` NuGet package version, causing browser version mismatches (e.g., the .NET package expects `chromium_headless_shell-1200` but npm installs `chromium_headless_shell-1208`). Always use the .NET project's `playwright.ps1` script to ensure version compatibility.
@@ -303,7 +303,7 @@ scripts/generate-release-screenshots.sh --plan ... --output-prefix feature ...
 
 ```bash
 dotnet build src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/
-pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net10.0/playwright.ps1 install chromium --with-deps
+pwsh src/tools/Oocx.TfPlan2Md.ScreenshotGenerator/bin/Debug/net11.0/playwright.ps1 install chromium --with-deps
 scripts/generate-release-screenshots.sh --plan ... --output-prefix feature ...
 ```
 

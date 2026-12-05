@@ -9,6 +9,7 @@
 #   scripts/workflow-gate.sh gates           every required gate is decided
 #   scripts/workflow-gate.sh uat             does the diff warrant UAT?
 #   scripts/workflow-gate.sh preflight       workflow/agent checks & artifact freshness
+#   scripts/workflow-gate.sh release-notes   the work item has release-notes.md
 #   scripts/workflow-gate.sh status          all gates and open questions
 #   scripts/workflow-gate.sh all             every check (used before release)
 set -euo pipefail
@@ -145,6 +146,19 @@ check_status() {
     fi
 }
 
+# PR Validation requires release-notes.md in every changed work item folder,
+# workflow items included. Checked here so a missing file stops the release
+# before the PR, not one CI round later (160).
+check_release_notes() {
+    echo "Release notes:"
+    if [ -f "$DIR/release-notes.md" ]; then
+        echo "  ok    $REL_DIR/release-notes.md"
+    else
+        echo "  FAIL  $REL_DIR/release-notes.md is missing (PR Validation requires it)" >&2
+        fail=1
+    fi
+}
+
 check_preflight() {
     echo "Pre-flight:"
     local base changed wf_pattern
@@ -157,7 +171,7 @@ check_preflight() {
         git -C "$REPO_ROOT" ls-files --others --exclude-standard 2>/dev/null || true
     } | sort -u)"
 
-    wf_pattern='^(\.agents/|\.claude/|AGENTS\.md$|CLAUDE\.md$|docs/workflow\.md$|scripts/(env-paths|sync-agent-config|validate-agents|workflow-|wp-append|code-review|codex-review|agent-doctor|uat-helpers|uat-run|validate-snapshot-changes|test-workflow-driver|test-review-tooling|render-workflow-diagram|workflow_diagram_svg))'
+    wf_pattern="$(jq -r '.workflow_tooling_paths' "$WORKFLOW_JSON")"
     if printf '%s\n' "$changed" | grep -qE "$wf_pattern"; then
         echo "  workflow/agent changes detected — running validation checks:"
         if [ -x "$REPO_ROOT/scripts/render-workflow-diagram.py" ]; then
@@ -213,10 +227,11 @@ case "$CHECK" in
     work-protocol) check_work_protocol ;;
     uat)           check_uat; exit $? ;;
     preflight)     check_preflight ;;
+    release-notes) check_release_notes ;;
     status)        check_status ;;
     gates)         check_gates ;;
-    all)           check_status; echo; check_gates; echo; check_work_protocol; echo; check_uat || true; echo; check_preflight ;;
-    *)             die "unknown check: $CHECK (expected work-protocol, gates, uat, preflight, status or all)" ;;
+    all)           check_status; echo; check_gates; echo; check_work_protocol; echo; check_uat || true; echo; check_release_notes; echo; check_preflight ;;
+    *)             die "unknown check: $CHECK (expected work-protocol, gates, uat, preflight, release-notes, status or all)" ;;
 esac
 
 exit "$fail"

@@ -32,7 +32,7 @@ cannot tell who you are working for, ask before changing anything.
 ## Project
 
 `tfplan2md` converts Terraform plan JSON into human-readable markdown reports.
-.NET 10 / C# 13, root namespace `Oocx.TfPlan2Md`, single CLI project plus test projects.
+.NET 11 / C# 15, root namespace `Oocx.TfPlan2Md`, single CLI project plus test projects.
 Full spec: [docs/spec.md](docs/spec.md).
 
 ## How work is organised
@@ -122,7 +122,7 @@ Commit before handing off to the next role, so the next role sees complete work.
 
 ## Terminal
 
-- **Never call `dotnet test` directly.** Use the `run-dotnet-tests` skill — .NET 10 has
+- **Never call `dotnet test` directly.** Use the `run-dotnet-tests` skill — the .NET 11 SDK has
   two test runners and a direct call from the repo root fails with `MSB1001`.
 - Run repo scripts directly (`scripts/uat-run.sh`), not through an interpreter
   (`bash scripts/uat-run.sh`). If a script is not directly invokable, fix it: add a

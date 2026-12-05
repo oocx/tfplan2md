@@ -92,7 +92,7 @@ W="$SANDBOX/review"
 WI="docs/features/900-x"
 mkdir -p "$W/scripts" "$W/$WI"
 cp -r "$REPO_ROOT/.agents" "$W/"
-cp "$REPO_ROOT"/scripts/{env-paths.sh,workflow-lib.sh,wp-append.sh,code-review.sh} "$W/scripts/"
+cp "$REPO_ROOT"/scripts/{env-paths.sh,workflow-lib.sh,wp-append.sh,code-review.sh,codex-review.sh,review-report.sh,review-diff.sh} "$W/scripts/"
 git -C "$W" init -q -b main
 git -C "$W" config user.email t@t.t
 git -C "$W" config user.name t
@@ -108,6 +108,51 @@ case "$out" in *"Cost: 1234 tokens, 3s"*) ok "a review prints the CLI's own toke
 assert_eq "the review records its cost in the work protocol" "1" \
     "$(grep -c '^- \*\*Cost:\*\* 1234 tokens, 3s$' "$W/$WI/work-protocol.md")"
 assert_eq "an approved review advances the reviewed work item" "uat-tester" "$(jq -r .stage "$W/$WI/state.json")"
+
+# --- codex-review.sh shares the report and state handling -------------------
+mkdir -p "$SANDBOX/bin"
+printf '#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = --output-last-message ] && out="$2"; shift; done\ncat >/dev/null\necho %s > "$out"\n' \
+    "'{\"verdict\":\"REWORK\",\"summary\":\"s\",\"verification\":null,\"spec_compliance\":null,\"probed\":null,\"findings\":[{\"severity\":\"Major\",\"title\":\"t\",\"detail\":\"d\",\"file\":null,\"line\":null}]}'" \
+    > "$SANDBOX/bin/codex"
+chmod +x "$SANDBOX/bin/codex"
+jq '.stage = "code-reviewer"' "$W/$WI/state.json" > "$SANDBOX/st" && mv "$SANDBOX/st" "$W/$WI/state.json"
+(cd "$W" && PATH="$SANDBOX/bin:$PATH" scripts/code-review.sh --reviewer codex "$WI" >/dev/null 2>&1)
+assert_eq "a codex REWORK exits 1" "1" "$?"
+assert_eq "a codex REWORK routes the work item back to the Developer" "developer" "$(jq -r .stage "$W/$WI/state.json")"
+assert_eq "the codex report has the shared layout" "1" "$(grep -c '^### Majors$' "$W/$WI/code-review.md")"
+
+# --- the report is lint-clean whatever markdown the reviewer writes ----------
+# Reviewer prose put a list straight after a sentence (MD032) in 160's reports.
+jq -n '{verdict:"APPROVED", summary:"Reviewed it.\nFindings:\n* first\n*   second\nAfter the list.",
+    verification:"# Heading in prose\nText with <T>   \n\n\n\n```\ncode\n```\nafter the fence",
+    spec_compliance:null, probed:"1. one\n2. two\nend",
+    findings:[{severity:"Minor", title:"Broken\nthing", detail:"Line one.\nSteps:\n- a\n- b\nDone.", file:"src/x.cs", line:3},
+              {severity:"Minor", title:"Second", detail:"Just text.", file:null, line:null}]}' > "$SANDBOX/messy.json"
+MESSY="$W/$WI/code-review.md"
+(cd "$W" && scripts/review-report.sh --result "$SANDBOX/messy.json" --report "$MESSY" \
+    --reviewer t --base main --via t >/dev/null 2>&1)
+assert_eq "a list in reviewer prose gets a blank line before it" "[]" \
+    "$(awk '/^- first$/ { print "[" prev "]" } { prev = $0 }' "$MESSY")"
+assert_eq "headings in reviewer prose sit below the report's own" "1" "$(grep -c '^#### Heading in prose$' "$MESSY")"
+assert_eq "a multi-line finding detail stays inside its list item" "1" "$(grep -c '^  - a$' "$MESSY")"
+if command -v npx >/dev/null 2>&1 \
+    && out="$(cd "$SANDBOX" && timeout 120 npx --yes markdownlint-cli2@0.20.0 --config "$REPO_ROOT/.markdownlint.json" "$MESSY" 2>&1)"; then
+    ok "the rendered report passes markdownlint"
+elif command -v npx >/dev/null 2>&1; then
+    bad "the rendered report passes markdownlint" "$out"
+else
+    echo "  SKIP the rendered report passes markdownlint (no npx)"
+fi
+
+# --- the embedded diff is capped, whole files first ---------------------------
+head -c 6000 /dev/zero | tr '\0' 'x' | fold -w 80 > "$W/big.txt"
+echo small > "$W/small.txt"
+git -C "$W" add -A && git -C "$W" commit -qm sizes
+out="$(cd "$W" && REVIEW_DIFF_MAX_BYTES=3000 scripts/review-diff.sh main)"
+case "$out" in *"+small"*"## Diff truncated"*"- big.txt"*) ok "an oversized file is listed, not embedded, and smaller files still are" ;;
+    *) bad "an oversized file is listed, not embedded, and smaller files still are" "$(printf '%s' "$out" | tail -8)" ;; esac
+case "$(cd "$W" && scripts/review-diff.sh main)" in *"Diff truncated"*) bad "a diff under the cap is embedded whole" ;;
+    *) ok "a diff under the cap is embedded whole" ;; esac
 
 # Pin the harness: the doctor exits 1 for any missing tool too, so assert on the
 # smoke-test line itself, and keep WORKFLOW_HARNESS from routing to a live claude.

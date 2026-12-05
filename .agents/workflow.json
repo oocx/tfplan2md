@@ -1,5 +1,5 @@
 {
-  "_comment": "Stage sequences and gate rules. Read by scripts/workflow-next.sh, workflow-gate.sh and wp-append.sh. Role display names are not duplicated here — they come from the `name:` frontmatter of .agents/roles/<stage>.md.",
+  "_comment": "Stage sequences and gate rules. Read by scripts/workflow-next.sh, workflow-gate.sh and wp-append.sh, and (workflow_tooling_paths) by PR Validation. Role display names are not duplicated here — they come from the `name:` frontmatter of .agents/roles/<stage>.md.",
   "types": {
     "feature": {
       "folder": "docs/features",
@@ -93,6 +93,7 @@
     }
   },
   "uat_trigger_paths": "^(src/Oocx\\.TfPlan2Md/(MarkdownGeneration|RenderTargets|Providers|Platforms)/|src/tests/[^/]+/TestData/Snapshots/|examples/|website/)",
+  "workflow_tooling_paths": "^(\\.agents/|\\.claude/|AGENTS\\.md$|CLAUDE\\.md$|docs/workflow\\.md$|scripts/(env-paths|sync-agent-config|validate-agents|workflow-|wp-append|code-review|codex-review|review-|agent-doctor|uat-helpers|uat-run|validate-snapshot-changes|test-workflow-driver|test-review-tooling|render-workflow-diagram|workflow_diagram_svg))",
   "rework_targets": {
     "code-reviewer": "developer",
     "uat-tester": "developer",

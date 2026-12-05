@@ -1,13 +1,13 @@
 ---
 name: run-dotnet-tests
-description: Run .NET tests correctly using the test-with-timeout.sh wrapper to handle .NET 10 dual test runner modes and prevent test hangs.
+description: Run .NET tests correctly using the test-with-timeout.sh wrapper to handle the .NET 11 SDK dual test runner modes and prevent test hangs.
 ---
 
 # Run .NET Tests
 
 ## Purpose
 
-Provide standardized instructions for running .NET 10 tests correctly. Ensures agents use the `scripts/test-with-timeout.sh` wrapper instead of direct `dotnet test` calls, which fail due to .NET 10's dual test runner architecture.
+Provide standardized instructions for running .NET 11 tests correctly. Ensures agents use the `scripts/test-with-timeout.sh` wrapper instead of direct `dotnet test` calls, which fail due to the .NET SDK's dual test runner architecture.
 
 ## When to Use This Skill
 
@@ -34,9 +34,9 @@ Provide standardized instructions for running .NET 10 tests correctly. Ensures a
 - Never ignore test failures or skip tests to make CI pass
 - Never modify test expectations to match broken output - fix the code, not the tests
 
-## .NET 10 Dual Test Runner Issue
+## .NET SDK Dual Test Runner Issue
 
-.NET 10 introduced two distinct test runners with incompatible CLI flags:
+The .NET SDK (since .NET 10; this repository uses .NET 11) has two distinct test runners with incompatible CLI flags:
 
 | Working Directory | Runner Mode | `--solution` | `--project` | `--treenode-filter` | Result |
 |-------------------|-------------|:---:|:---:|:---:|---|

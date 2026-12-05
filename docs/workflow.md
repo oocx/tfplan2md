@@ -220,6 +220,9 @@ verification that failed. `attempts` increments each time.
 `work-protocol.md` is the audit trail. The first role in the workflow creates it; every
 role appends an entry on completion. `scripts/workflow-gate.sh work-protocol` blocks
 release when a required role has no entry.
+`scripts/workflow-gate.sh release-notes`, part of `all`, blocks it when the work item
+has no `release-notes.md`. PR Validation requires that file for every changed work item,
+workflow items included.
 
 Required roles by workflow type:
 
@@ -262,3 +265,10 @@ rejects the wrapper's arguments, the wrapper exits `3` without retrying and the 
 stops: that is a broken script, and falling back would hide it. Before the first
 Developer attempt the driver runs `scripts/agent-doctor.sh --reviewer-smoke`, which
 sends one tiny prompt through the exact review invocation.
+
+The wrapper embeds the diff in the prompt, so the review does not depend on the
+reviewer being allowed to run git. `scripts/review-diff.sh` caps it at
+`REVIEW_DIFF_MAX_BYTES` (400 KB by default): whole files are added while they fit, and
+the rest are listed for the reviewer to read. `scripts/review-report.sh` renders
+`code-review.md` for both `code-review.sh` and `codex-review.sh`, and normalises the
+reviewer's prose so the report passes markdownlint.

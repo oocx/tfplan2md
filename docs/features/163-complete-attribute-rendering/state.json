@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
-  "stage": "uat-tester",
+  "stage": "release-manager",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -82,6 +82,12 @@
       "q": "Code review ran same-family again (round 4): Gemini out of quota; Maintainer asked for Claude subagent review scoped to rework changes",
       "assumed": "Claude Code Reviewer reviews only f31cd328..a64be20e (test-only CI fixes)",
       "raised_by": "code-reviewer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "After the round-4 CI-fix rework the stage advanced to uat-tester although the UAT gate is approved; should UAT re-run?",
+      "assumed": "No: f31cd328..a64be20e is test-only (no changes under src/Oocx.TfPlan2Md, artifacts, examples or uat-plan.md since the UAT round 2 approval), so the driver routed the stage to release-manager",
+      "raised_by": "release-manager",
       "raised_at": "2026-12-05"
     }
   ],

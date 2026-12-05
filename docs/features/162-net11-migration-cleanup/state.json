@@ -1,10 +1,10 @@
 {
   "type": "feature",
   "slug": "162-net11-migration-cleanup",
-  "stage": "architect",
+  "stage": "developer",
   "status": "running",
   "gates": {
-    "spec": "pending",
+    "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
@@ -51,6 +51,13 @@
       "assumed": "No version bump is expected. Commits use build/test/docs/chore types, not feat/fix. The Release Manager merges without expecting a new release.",
       "raised_by": "requirements-engineer",
       "raised_at": "2026-12-05"
+    },
+    {
+      "q": "scripts/update-test-snapshots.sh loses SNAPSHOT_TEST_CLASSES, which .agents/skills/update-test-snapshots/SKILL.md (steps 2-3) names. .agents/ is Workflow Engineer-owned. Who updates the skill text?",
+      "assumed": "The Developer updates those lines in the same change (documentation follows code; a stale skill would tell the next agent to edit an array that no longer exists) and regenerates .claude/ with scripts/sync-agent-config.sh. No other .agents/ edits.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-05"
     }
-  ]
+  ],
+  "arch_contested": false
 }

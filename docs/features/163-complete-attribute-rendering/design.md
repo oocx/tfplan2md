@@ -174,7 +174,7 @@ Create `docs/features/163-complete-attribute-rendering/uat-plan.json` (plus comp
   - Render `_{count} {singularOrPlural} unchanged._` under the child heading in `DefaultResourceRenderer.RenderChildResources` and `NsgRenderer`; update Feature 158 U2 assertions in `ExistingTablesUnchangedItemsTests.cs` and add `route-table-mostly-unchanged.md` snapshot.
   - Tests: `ExistingTablesUnchangedItemsTests.*`, `ReportModelBuilderNoOpParentWithChildrenTests.*`, `MarkdownSnapshotTests.Snapshot_RouteTableMostlyUnchanged_MatchesBaseline`.
 
-- [ ] **Task 6: Automated Completeness Invariant, Snapshot Refresh, Multi-Target Lint, and Docs** (Priority: High; Deps: Tasks 1–5; Criteria: `A1`, `A4`, `A5`, `U1`, `U2`)
+- [x] **Task 6: Automated Completeness Invariant, Snapshot Refresh, Multi-Target Lint, and Docs** (Priority: High; Deps: Tasks 1–5; Criteria: `A1`, `A4`, `A5`, `U1`, `U2`)
   - Implement `AttributeCompletenessInvariantTests` over all `TestData/*.json` plan fixtures (default, `--show-unchanged-values`, `AzureDevOps`, `GitHub`) enforcing the explicit `SuppressionRule` allowlist.
   - Intentionally regenerate affected baseline snapshots using `scripts/update-test-snapshots.sh` (commit with `SNAPSHOT_UPDATE_OK` once verified) and run full `.NET` tests (`scripts/test-with-timeout.sh`) including `ArchitectureBoundaryTests`.
   - Verify all new and updated rendered reports pass `scripts/markdownlint.sh` across `azuredevops`, `github`, and `bitbucket`.

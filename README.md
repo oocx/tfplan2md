@@ -277,7 +277,7 @@ resource-specific summaries keep their identifying content. Without
 
 #### Render Target Selection
 
-The `--render-target` flag controls platform-specific rendering behavior. Attributes with newlines or over 100 characters are automatically moved out of the main attribute table. On platforms that support HTML details they render in collapsible sections; the Bitbucket target rewrites those sections into plain markdown because Bitbucket comments do not support arbitrary HTML:
+The `--render-target` flag controls platform-specific rendering behavior. Attributes with newlines or over 100 characters are automatically moved out of the main attribute table (while preserving custom value formatting and display-name resolution inside `Large values`). On platforms that support HTML details they render in collapsible sections; the Bitbucket target rewrites those sections into plain markdown because Bitbucket comments do not support arbitrary HTML:
 
 - **`azuredevops`** (default, alias: `azdo`): Styled HTML with line-by-line and character-level diff highlighting. Optimized for Azure DevOps PR comments (GitHub strips styles but content remains readable).
 - **`github`**: Traditional diff format with `+`/`-` markers. Fully portable and works on both GitHub and Azure DevOps.
@@ -418,12 +418,12 @@ The new sections use an array-of-objects format; existing principal-only files r
 ```
 
 **Azure DevOps sections** (optional):
-- `azdoUsers`: Map Azure DevOps user GUIDs or descriptors (including service identities) to display names
-- `azdoGroups`: Map Azure DevOps group descriptors to display names (supports long descriptors)
+- `azdoUsers`: Map Azure DevOps user GUIDs or descriptors (including `svc.*` service identities) to display names
+- `azdoGroups`: Map Azure DevOps group descriptors (`vssgp.*`, `aadgp.*`) to display names (supports long >100-character descriptors)
 - `azdoProjects`: Map Azure DevOps project GUIDs to display names
 - `azdoRepositories`: Map Azure DevOps repository GUIDs to display names
 
-Azure DevOps entities are automatically resolved in group memberships, team rosters, project references, and repository attributes. Repositories display as `🗃️ DisplayName [GUID]` when mapped. Branch/ref attributes (e.g., `default_branch`, `branch_name`) are shown with the ⎇ icon for improved visual scanning.
+Azure DevOps entities are automatically resolved in group memberships, team rosters, project references, repository attributes, and `Large values` blocks regardless of descriptor length. Repositories display as `🗃️ DisplayName [GUID]` when mapped. Branch/ref attributes (e.g., `default_branch`, `branch_name`) are shown with the ⎇ icon for improved visual scanning.
 
 #### Azure CLI Export Commands
 
@@ -694,18 +694,18 @@ Available templates:
 
 ### Resource-Specific Templates
 
-For complex resources like firewall rule collections, tfplan2md provides resource-specific templates that show semantic diffs instead of confusing index-based changes. The default renderer (used by the CLI) applies resource-specific templates automatically when a matching template is available; the global default template is used as a fallback.
+For complex resources like firewall rule collections, tfplan2md provides resource-specific templates that show semantic diffs instead of confusing index-based changes. The default renderer (used by the CLI) applies resource-specific templates automatically when a matching template is available while composing fallback attribute tables and `Large values` sections so unconsumed attributes, updates, tags, findings, and actions are never dropped.
 
 **Currently supported:**
-- `azapi_resource` - Flattens JSON body into dot-notation tables with before/after comparison for updates; includes reliable documentation links to Microsoft Learn for 92 Azure resource types across 37 services
-- `azapi_update_resource` - Applies intelligent attribute grouping and array rendering to partial Azure resource updates; includes Azure API documentation links
-- `azurerm_firewall_application_rule_collection` - Shows application firewall rules with FQDNs, protocols (HTTP/HTTPS/MSSQL), and source addresses
-- `azurerm_firewall_network_rule_collection` - Shows network firewall rules with protocols, ports, and IP addresses
+- `azapi_resource` - Flattens JSON body into dot-notation tables with before/after comparison for updates and replacements, top-level fallback attributes, Output Values, and reliable documentation links to Microsoft Learn for 92 Azure resource types across 37 services
+- `azapi_update_resource` - Applies intelligent attribute grouping and array rendering to partial Azure resource updates; includes fallback top-level attributes and Azure API documentation links
+- `azurerm_firewall_application_rule_collection` - Shows application firewall rules with FQDNs, protocols (HTTP/HTTPS/MSSQL), source addresses, and collection attribute changes
+- `azurerm_firewall_network_rule_collection` - Shows network firewall rules with protocols, ports, IP addresses, and collection attribute changes
 - `azurerm_firewall_policy_rule_collection_group` - Shows one section per rule collection (NAT, network, application) with merged source and destination columns and IP groups by name
-- `azurerm_network_security_group` - Shows security rule changes with semantic diffing
-- `azurerm_role_assignment` - Displays human-readable role names, scopes, and principal information
-- `azuredevops_build_definition` - Shows pipeline variables, triggers, repository configuration, schedules, and jobs as structured tables with secret variable protection
-- `azuredevops_variable_group` - Shows all variables (regular and secret) with metadata, hiding only secret values
+- `azurerm_network_security_group` - Shows security rule changes with semantic diffing, complete source/destination address and port lists, uncolumned rule properties, and resource attributes
+- `azurerm_role_assignment` - Displays human-readable role names, scopes, principal information, ABAC condition analysis, and fallback large/extra attributes
+- `azuredevops_build_definition` - Shows pipeline variables, triggers, repository configuration, schedules, and jobs as structured tables with secret variable protection and unconsumed attributes
+- `azuredevops_variable_group` - Shows all variables (regular and secret) with metadata and fallback attributes, hiding only secret values
 
 Example output for a firewall rule update:
 
@@ -723,7 +723,7 @@ Example output for a firewall rule update:
 | ❌ | allow-ssh-old | TCP | 10.0.0.0/8 | 10.0.2.0/24 | 22 |
 ```
 
-Unchanged rules are hidden on update and replace; `--show-unchanged-values` shows them with ⏺️.
+Unchanged rules and parent-child rows are hidden on update and replace; `--show-unchanged-values` shows them with ⏺️. When all child rows of an updated or replaced parent-child resource (such as route table routes, VNet subnets, or NSG rules) are unchanged, the section heading remains and displays `_{count} <items> unchanged._`.
 
 See [docs/features/001-resource-specific-templates/specification.md](docs/features/001-resource-specific-templates/specification.md) for details on resource-specific renderers.
 

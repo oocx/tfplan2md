@@ -589,6 +589,10 @@ Property-based tests that verify markdown invariants that must ALWAYS hold, rega
 | `Invariant_HasTerraformPlanHeading_AllPlans` | Verifies every plan has a Terraform Plan heading |
 | `Invariant_HasSummarySection_NonEmptyPlans` | Verifies non-empty plans have a Summary section |
 
+### Attribute Completeness Invariant Tests (`MarkdownGeneration/AttributeCompletenessInvariantTests.cs`)
+
+Property-based completeness tests that render all valid `TestData/*.json` fixtures across default CLI options, `--show-unchanged-values`, and `--render-target github`, and assert that every known non-null, non-sensitive leaf value in the plan appears in the generated Markdown report unless explicitly matched by the documented `SuppressionRule` allowlist (`UnchangedOnUpdateOrReplace`, `NullOrEmpty`, `SensitiveMasked`, `UnknownAfterApplyOverride`, `AzureIdCaseOnlyDiff`, `ParentChildForeignKeyLink`, `ClassicFirewallAppFqdnTruncation`). A companion negative test (`SuppressionAllowlist_UnexpectedMissingLeaf_FailsInvariant`) guarantees no unapproved silent attribute drops pass unnoticed.
+
 ### Markdown Snapshot Tests (`MarkdownGeneration/MarkdownSnapshotTests.cs`)
 
 Golden file tests that detect unexpected changes in markdown output by comparing against approved baselines.

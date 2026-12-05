@@ -1,0 +1,44 @@
+{
+  "type": "feature",
+  "slug": "163-complete-attribute-rendering",
+  "stage": "architect",
+  "status": "running",
+  "gates": {
+    "spec": "pending",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "Feature 158 (U2) omits both heading and table when --show-unchanged-values hides all rows, whereas #679 asks for a one-line note instead of the table when all children are unchanged (and optionally a hidden-count footer under partial tables). Should inline parent-child tables keep the heading and show a one-line note (e.g. '_14 routes unchanged._'), and should this apply only to inline parent-child tables or also classic firewall/NSG/AzDO tables?",
+      "assumed": "For inline parent-child tables, keep the child heading and show a concise one-line note ('_N <items> unchanged._') when all children are unchanged on update/replace (unless --show-unchanged-values is set), and omit an optional hidden-count footer under partial tables unless aligned uniformly. Keep Feature 158 empty-table omission for non-parent-child tables unless unified.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "In #667, when a single-line >100-character value (such as an Azure DevOps group/member descriptor) resolves via --principal-mapping to 'DisplayName (descriptor)' (which still exceeds 100 chars), should it stay inline in the attribute table (like long Azure Resource IDs) or move to Large values with the resolved display name?",
+      "assumed": "Keep resolved single-line descriptors/identifiers inline in the attribute table (matching universal Azure Resource ID formatting), while unmapped >100-char values and multi-line values stay in Large values (still formatted where applicable).",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Confirm the decision on #667's secondary issue: docs/features.md already documents static svc.* keys in azdoUsers, while #667 also mentions Graph API descriptor lookups and service-identity enumeration. Should Graph API auto-resolution, synthetic svc.* decoding, and mapping-schema/tooling changes be excluded?",
+      "assumed": "Yes: static svc.* descriptor keys in azdoUsers work via the >100-char formatter fix (already documented in docs/features.md), while runtime Graph API lookups, synthetic svc.* decoding, and mapping-schema/enumeration tooling are explicitly out of scope to preserve offline execution.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "In #666, how should multi-entry NSG source_address_prefixes and destination_address_prefixes lists separate addresses inside the security-rule table cell (comma vs <br>), and should long lists stay in the cell?",
+      "assumed": "Render every address in the table cell with semantic 🌐 formatting (separated consistently per docs/report-style-guide.md), never replaced by 'N items' or truncated.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "For #695's completeness invariant test, confirm that attributes rendered in a dedicated section (such as Feature 159's azurerm_role_assignment.condition and condition_version, tags badges, and inline parent-child rows) count as accounted for, and decide whether classic azurerm_firewall_application_rule_collection FQDN truncation (>5 items) stays allowlisted per Feature 158 or should also surface full FQDNs.",
+      "assumed": "Attributes rendered by a dedicated section count as accounted for; non-condition large attributes on azurerm_role_assignment (e.g., long description) render via Large values; and documented Feature 158 FQDN truncation stays allowlisted unless the audit exposes full values cleanly without clutter.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    }
+  ]
+}

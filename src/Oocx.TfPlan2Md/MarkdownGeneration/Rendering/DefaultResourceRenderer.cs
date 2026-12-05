@@ -16,10 +16,17 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
 
     private readonly bool _useResourceTypeForAttributeIcons;
     private readonly bool _suppressNoAttributeChangesForNoOpParents;
+    private readonly bool _suppressTagsBadges;
+    private readonly Func<ResourceChangeModel, IRenderContext, string?>? _resolveSummary;
+    private readonly Func<ResourceChangeModel, IRenderContext, bool>? _shouldOpenDetails;
+    private readonly Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? _renderPreTableSection;
     private readonly Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? _renderAdditionalSection;
 
-    /// <summary>Optional predicate excluding rows and named elements rendered by the additional section.</summary>
-    private readonly Func<string, bool>? _excludePath;
+    /// <summary>Optional context-aware predicate excluding rows and named elements rendered by custom sections.</summary>
+    private readonly Func<ResourceChangeModel, IRenderContext, string, bool>? _excludePath;
+
+    /// <summary>Optional predicate suppressing the no-changes message when custom sections rendered primary content.</summary>
+    private readonly Func<ResourceChangeModel, IRenderContext, bool>? _suppressNoChangesMessage;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DefaultResourceRenderer"/> class.
@@ -41,11 +48,34 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         bool suppressNoAttributeChangesForNoOpParents = false,
         Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? renderAdditionalSection = null,
         Func<string, bool>? excludePath = null)
+        : this(new DefaultResourceRendererOptions
+        {
+            UseResourceTypeForAttributeIcons = useResourceTypeForAttributeIcons,
+            SuppressNoAttributeChangesForNoOpParents = suppressNoAttributeChangesForNoOpParents,
+            RenderAdditionalSection = renderAdditionalSection,
+            ExcludePath = excludePath is null ? null : (_, _, path) => excludePath(path)
+        })
     {
-        _useResourceTypeForAttributeIcons = useResourceTypeForAttributeIcons;
-        _suppressNoAttributeChangesForNoOpParents = suppressNoAttributeChangesForNoOpParents;
-        _renderAdditionalSection = renderAdditionalSection;
-        _excludePath = excludePath;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DefaultResourceRenderer"/> class with composition hooks.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md.
+    /// </summary>
+    /// <param name="options">Provider-neutral customization options controlling summary, details state, sections, and path exclusions.</param>
+    public DefaultResourceRenderer(DefaultResourceRendererOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        _useResourceTypeForAttributeIcons = options.UseResourceTypeForAttributeIcons;
+        _suppressNoAttributeChangesForNoOpParents = options.SuppressNoAttributeChangesForNoOpParents;
+        _suppressTagsBadges = options.SuppressTagsBadges;
+        _resolveSummary = options.ResolveSummary;
+        _shouldOpenDetails = options.ShouldOpenDetails;
+        _renderPreTableSection = options.RenderPreTableSection;
+        _renderAdditionalSection = options.RenderAdditionalSection;
+        _excludePath = options.ExcludePath;
+        _suppressNoChangesMessage = options.SuppressNoChangesMessage;
     }
 
     /// <inheritdoc />
@@ -58,8 +88,8 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(context);
 
-        var detailsTag = ResolveDetailsTag(change, context);
-        var summary = ResolveSummary(change);
+        var detailsTag = ResolveDetailsTag(change, context, _shouldOpenDetails);
+        var summary = ResolveSummary(change, context, _resolveSummary);
         var policy = DefaultResourceRenderPolicy.Resolve(change, context);
 
         WriteDetailsHeader(writer, detailsTag, summary, policy);
@@ -69,22 +99,34 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         // The "no attribute changes" message is decided on all rows, so a resource whose only changes are shown by the
         // additional section does not print it.
         var hasAnyAttribute = change.AttributeChanges.Count > 0;
-        var shownAttributes = _excludePath is null
+        Func<string, bool>? pathExclusion = _excludePath is null
+            ? null
+            : path => _excludePath(change, context, path);
+        var shownAttributes = pathExclusion is null
             ? change.AttributeChanges
-            : change.AttributeChanges.Where(attribute => !_excludePath(attribute.Name)).ToList();
+            : change.AttributeChanges.Where(attribute => !pathExclusion(attribute.Name)).ToList();
         var smallAttributes = shownAttributes.Where(attribute => !attribute.IsLarge).ToArray();
         var largeAttributes = shownAttributes.Where(attribute => attribute.IsLarge).ToArray();
 
         ImportPriorStateNoteRenderer.Render(writer, change);
         ForgetActionNoteRenderer.Render(writer, change);
-        RenderAttributeTable(writer, change, smallAttributes, policy.UseKnownAfterApplyFormatting, context.ValueFormatterRegistry, context.IconProviderRegistry, _useResourceTypeForAttributeIcons, context.ShowUnchangedValues, _excludePath);
+        _renderPreTableSection?.Invoke(writer, change, context);
+        RenderAttributeTable(writer, change, smallAttributes, policy.UseKnownAfterApplyFormatting, context.ValueFormatterRegistry, context.IconProviderRegistry, _useResourceTypeForAttributeIcons, context.ShowUnchangedValues, pathExclusion);
         _renderAdditionalSection?.Invoke(writer, change, context);
-        WriteTagsBadgesSection(writer, change);
-        WriteNoChangesMessage(writer, change, hasAnyAttribute, policy);
+        if (!_suppressTagsBadges)
+        {
+            WriteTagsBadgesSection(writer, change);
+        }
+
+        var suppressNoChanges = _suppressNoChangesMessage?.Invoke(change, context) == true;
+        WriteNoChangesMessage(writer, change, hasAnyAttribute, policy, suppressNoChanges);
 
         RenderChildResources(writer, change.ChildResourceGroups);
         RenderCodeAnalysisFindings(writer, change);
-        RenderLargeAttributes(writer, largeAttributes, smallAttributes.Length > 0 || !string.IsNullOrWhiteSpace(change.TagsBadges), IsTwoSided(change), context);
+        var hasSmallOrCustomContent = smallAttributes.Length > 0
+            || (!_suppressTagsBadges && !string.IsNullOrWhiteSpace(change.TagsBadges))
+            || suppressNoChanges;
+        RenderLargeAttributes(writer, change, largeAttributes, hasSmallOrCustomContent, IsTwoSided(change), context, _useResourceTypeForAttributeIcons);
 
         RenderInlineActions(writer, change, context);
 
@@ -123,19 +165,33 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     }
 
     /// <summary>Determines the appropriate details opening tag.</summary>
-    private static string ResolveDetailsTag(ResourceChangeModel change, IRenderContext context)
+    private static string ResolveDetailsTag(
+        ResourceChangeModel change,
+        IRenderContext context,
+        Func<ResourceChangeModel, IRenderContext, bool>? shouldOpenDetails)
     {
         return context.DetailsDisplayMode switch
         {
             RenderTargets.DetailsDisplayMode.Open => "<details open",
             RenderTargets.DetailsDisplayMode.Closed => "<details",
-            _ => change.CodeAnalysisFindings.Count > 0 ? "<details open" : "<details"
+            _ => change.CodeAnalysisFindings.Count > 0 || shouldOpenDetails?.Invoke(change, context) == true
+                ? "<details open"
+                : "<details"
         };
     }
 
     /// <summary>Resolves the HTML summary content for the details block.</summary>
-    private static string ResolveSummary(ResourceChangeModel change)
+    private static string ResolveSummary(
+        ResourceChangeModel change,
+        IRenderContext context,
+        Func<ResourceChangeModel, IRenderContext, string?>? resolveSummary)
     {
+        var customSummary = resolveSummary?.Invoke(change, context);
+        if (!string.IsNullOrWhiteSpace(customSummary))
+        {
+            return customSummary;
+        }
+
         return string.IsNullOrWhiteSpace(change.SummaryHtml)
             ? $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} {MarkdownHelpers.FormatCodeTable(change.NameWithInstanceSuffix)}"
             : change.SummaryHtml;
@@ -171,11 +227,13 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         MarkdownWriter writer,
         ResourceChangeModel change,
         bool hasAnyAttribute,
-        DefaultResourceRenderPolicyResult policy)
+        DefaultResourceRenderPolicyResult policy,
+        bool suppressNoChanges)
     {
         if (!hasAnyAttribute
+            && !suppressNoChanges
             && (change.ChildResourceGroups.Count == 0 || (!policy.IsNoOpParentWithChildren && !_suppressNoAttributeChangesForNoOpParents))
-            && string.IsNullOrWhiteSpace(change.TagsBadges))
+            && (_suppressTagsBadges || string.IsNullOrWhiteSpace(change.TagsBadges)))
         {
             writer.Paragraph(change.HasWholeResourceUnknownAfterApply
                 ? "_(all values known after apply)_"

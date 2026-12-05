@@ -147,7 +147,7 @@ Create `docs/features/163-complete-attribute-rendering/uat-plan.json` (plus comp
 
 ## Ordered Tasks
 
-- [ ] **Task 1: Core `DefaultResourceRenderer` Composition Hooks & Formatter-Aware Large Value Rendering** (Priority: High; Deps: None; Criteria: `A1`, `A3`, `F1`, `F3`)
+- [x] **Task 1: Core `DefaultResourceRenderer` Composition Hooks & Formatter-Aware Large Value Rendering** (Priority: High; Deps: None; Criteria: `A1`, `A3`, `F1`, `F3`)
   - Extend `DefaultResourceRenderer` with provider-neutral options (`ResolveSummary`, `ShouldOpenDetails`, `RenderPreTableSection`, context-aware `ExcludePath`, `SuppressNoChangesMessage`) keeping backward compatibility and `ArchitectureBoundaryTests` compliance.
   - Thread `ValueFormatterRegistry`, `IconProviderRegistry`, `providerName`, `resourceType`, and `SourcePath` into `MarkdownHelpers.FormatLargeValue` (via registry-aware overload), `DefaultResourceRenderer.RenderLargeAttributeBodies`, and `DefaultResourceRenderer.FormatLargeCollection` (`LargeLines`), plus harden `MarkdownHelpers.FormatChildValue` for mixed/comma-separated code spans (`#666`, `#667`).
   - Tests: `DefaultResourceRendererTests.RenderLargeCollection_MixedMappedAndLongUnmappedItems_FormatsMappedLeaves`, `CodeFormattingTests.FormatChildValue_MixedWildcardAndFormattedCidrs_ProducesValidCodeSpans`.

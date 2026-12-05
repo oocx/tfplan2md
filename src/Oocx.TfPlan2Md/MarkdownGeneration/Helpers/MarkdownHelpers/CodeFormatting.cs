@@ -78,8 +78,9 @@ internal static partial class MarkdownHelpers
             return value;
         }
 
-        // If the value already has backticks (from FormatAttributeValueTableWithRegistry), pass it through
-        if (value.StartsWith('`') && value.EndsWith('`'))
+        // If the value already contains balanced inline code spans (e.g., `val`, or mixed ✳️, `🌐 10.1.0.0/24`,
+        // or comma-separated `👤 Alice`, `👥 Team`), pass it through without adding corrupt outer backticks.
+        if (HasBalancedUnescapedCodeSpans(value))
         {
             return value;
         }
@@ -93,5 +94,34 @@ internal static partial class MarkdownHelpers
 
         // Wrap in backticks
         return $"`{value}`";
+    }
+
+    /// <summary>
+    /// Determines whether a child table cell already contains one or more balanced unescaped inline code spans.
+    /// </summary>
+    /// <param name="value">The child cell text to inspect.</param>
+    /// <returns><c>true</c> when at least two unescaped backticks form balanced code spans; otherwise <c>false</c>.</returns>
+    private static bool HasBalancedUnescapedCodeSpans(string value)
+    {
+        var unescapedBackticks = 0;
+        var backslashCount = 0;
+
+        foreach (var ch in value)
+        {
+            if (ch == '\\')
+            {
+                backslashCount++;
+                continue;
+            }
+
+            if (ch == '`' && backslashCount % 2 == 0)
+            {
+                unescapedBackticks++;
+            }
+
+            backslashCount = 0;
+        }
+
+        return unescapedBackticks >= 2 && unescapedBackticks % 2 == 0;
     }
 }

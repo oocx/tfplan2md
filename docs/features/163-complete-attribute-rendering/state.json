@@ -1,14 +1,16 @@
 {
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
-  "stage": "code-reviewer",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "Feature 158 (U2) omits both heading and table when --show-unchanged-values hides all rows, whereas #679 asks for a one-line note instead of the table when all children are unchanged (and optionally a hidden-count footer under partial tables). Should inline parent-child tables keep the heading and show a one-line note (e.g. '_14 routes unchanged._'), and should this apply only to inline parent-child tables or also classic firewall/NSG/AzDO tables?",

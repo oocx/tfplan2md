@@ -4,70 +4,63 @@
 
 ## Summary
 
-I reviewed Feature 163 (#695, #667, #666, #679) against specification.md and design.md. I read the visible diff, the commit history, the completeness invariant test and its support code, the regenerated artifacts and snapshots, and work-protocol.md. The design is sound: custom renderers now build on DefaultResourceRenderer, and the rendered output shows that previously dropped attributes are now visible. Examples include NSG top-level attributes and tags, firewall azure_firewall_name and priority diffs, AzApi response_export_values, AzDO project_id, GithubEnterpriseUrl and repository extras, and the role-assignment Large values section. The `N items` caps and the 50-character TXT truncation are gone, and the `_N routes unchanged._` note renders. I found no Blocker. There are four Major gaps. (1) The demo artifacts and uat-plan.md were generated at commit 6f16da3, but a later src/ commit (67564712) changed how AzApi replace bodies and unchanged values render, so they are stale. (2) The completeness invariant, the main safeguard against silent drops, matches values anywhere in the whole document instead of inside each resource's own section. It can therefore miss real drops. (3) Markdownlint was never run because Docker is not available. (4) No coverage numbers were recorded. This read-only pass could not write code-review.md or add a work-protocol entry; the orchestrator must persist this report.
+This is the round-2 review of Feature 163 (#695, #667, #666, #679), checked against specification.md and design.md. All four Major findings from round 1 are fixed. (1) Artifacts, examples and uat-plan.md now show commit 7108bcf, the last commit that touched src/; the final commit 1472d3f3 changes only docs and artifacts. (2) The completeness invariant now matches values only inside each resource's own &lt;details&gt; block (MapResourceBlocksByAddress, AttributeCompletenessTestSupport.cs:187-207). A new negative test shows that a dropped value still fails when the same value appears in a sibling resource. (3) Markdownlint was run with markdownlint-cli2 v0.20.0 and the repo's .markdownlint.json, with 0 errors recorded. (4) Coverage is recorded: CoverageEnforcer PASS, line 91.47%, branch 84.57%. The round-1 Minors and the Suggestion are also fixed: all 9 suppression rules are now documented, subnet attributes have their own conditional Other column, NSG ports render item by item, the Large values line counts are correct, and AzApi uses a single merged table. I found no Blockers or Majors. Note that this read-only pass could not write code-review.md or add the work-protocol entry, so the orchestrator must save this report.
 
 ## Verification Results
 
-work-protocol.md (Developer entry) records: full .NET suite 2114 passed, 0 failed, 0 skipped; format check and Release build passed. It records no coverage figures and no CoverageEnforcer result. That is missing evidence and counts as a Major. Markdownlint was not run: scripts/markdownlint.sh failed with `docker: command not found`, and the Docker-based MarkdownLintIntegrationTests returned early. The Developer substituted a manual Python check of a subset of rules (MD012/022/024/033/034/047), which is not equivalent to the repository's markdownlint configuration. So U1 (all three render targets pass lint) is unproven. Every snapshot-changing commit carries SNAPSHOT_UPDATE_OK with a justification (ef2d8531, 5cb60387, 2a8c559a, 6f16da39, 67564712). Every commit is feat: or docs:, which fits the version-bump rule. I could not run tests or lint myself, because shell access was limited to read-only commands. CI is not reviewed at this stage.
+Evidence comes from the Developer (round 2) entry in work-protocol.md: Release build with 0 warnings; full Release suite 2121 passed, 0 failed, 0 skipped; dotnet format with 0 issues; CoverageEnforcer PASS (line 91.47% vs 84.48% threshold, branch 84.57% vs 72.80%, over 2107 non-Docker tests); workflow-gate preflight PASS. markdownlint-cli2 v0.20.0 with .markdownlint.json reported 0 errors across the changed snapshots, uat-plan.md, the demo artifacts, and AzureDevOps/GitHub renders. Bitbucket renders have 0 rule errors except an MD047 trailing-newline omission that already existed in BitbucketMarkdownPostProcessor. scripts/markdownlint.sh itself could not run because Docker is not available, so the Docker-gated MarkdownLintIntegrationTests returned early locally. The snapshot commits carry SNAPSHOT_UPDATE_OK with justifications, including 7108bcf7, which lists each regenerated snapshot and why. All commit types are feat: or docs:. I could not run tests or lint myself, because shell access in this pass is limited to read-only commands.
 
 ## Specification Compliance
 
-A1/A3 (fallback through DefaultResourceRenderer): implemented in DefaultResourceRendererOptions.cs and DefaultResourceRenderer.cs, plus the composed renderers (NsgRenderer, FirewallNetworkRuleRenderer/FirewallAppRuleRenderer, RoleAssignmentRenderer, VariableGroupRenderer, BuildDefinitionRenderer, AzApi*Renderer). Tested by the MarkdownRenderer*TemplateTests, AzApiResourceRendererTests and the AzureDevOps*Tests; the regenerated artifacts show the newly visible attributes. A2 (audit): the remediation matrix is in design.md; the extractor fixes are in the Subnet/Route/DNS/NSG-rule/AzureAD/AzDO extractors, each with an extractor test. A4 (invariant): AttributeCompletenessInvariantTests runs three sweeps plus a negative test. The matching is unsound because presence is checked across the whole document (see Major). A5: CustomRendererLargeValueRegressionTests and the role-assignment-condition-large-attrs snapshot. F1–F4: IsLargeValue now consults value formatters, the AzDO formatter pattern is extended, and large-value and collection rendering pass the formatter registries. Tested by ValueFormatterRegistryTests, AzureDevOpsModuleTests, DefaultResourceRendererTests, AzApiBodyRendererTests and the azuredevops-long-principal-mapping snapshot. N1–N3: the caps are removed in AzureRmNetworkSecurityRuleRowExtractor, with extractor tests and the nsg-multi-address-prefixes snapshot. C1–C4: HideUnchangedRows now applies to separate rows as well, CreateChildResourceGroup keeps groups whose rows are all hidden, and RenderChildResources writes the note. Tested by ExistingTablesUnchangedItemsTests and the route-table-mostly-unchanged snapshot. U1: code exists, but lint was never run (Major). U2: docs/features.md, README.md, report-style-guide.md, architecture.md, testing-strategy.md and ADR-013 are updated. U3: uat-plan.json, uat-plan.md and uat-azdo-principals.json exist and cover role assignment, AzDO membership/group/team/variable group, NSG inline and merged, route table partial and all-unchanged, and azapi_resource. uat-plan.md is stale (see Major). No criterion is missing both code and a test.
+A1/A3 (structural fallback): DefaultResourceRendererOptions and its hooks (ResolveSummary, ShouldOpenDetails, RenderPreTableSection, context-aware ExcludePath, SuppressNoChangesMessage, ShouldRenderChildGroup), plus the composed RoleAssignment, NSG, Firewall*, VariableGroup, BuildDefinition and AzApi* renderers. Tested by MarkdownRenderer*TemplateTests, AzApiResourceRendererTests, AzApiUpdateResourceRendererTests and AzureDevOps*Tests.
+A2 (audit): the remediation matrix in design.md, with fixes in the Subnet, Route, DNS, NSG-rule, AzureAD and AzDO extractors and in FirewallPolicyOtherAttributeChanges. Each has extractor tests.
+A4 (invariant): AttributeCompletenessInvariantTests with default, show-unchanged and GitHub sweeps, plus two negative tests. Matching is scoped to each resource's block, and every suppression rule is named.
+A5: CustomRendererLargeValueRegressionTests and the role-assignment-condition-large-attrs snapshot.
+F1–F4: MarkdownHelpers.IsLargeValue is now formatter-aware; the AzDO group formatter pattern is extended; FormatLargeValue, LargeLines and AzApiBodyRenderer use the formatter registries. Tested by ValueFormatterRegistryTests, AzureDevOpsModuleTests, DefaultResourceRendererTests, AzApiBodyRendererTests and the azuredevops-long-principal-mapping snapshot.
+N1–N3: the address and port caps are removed. Tested by AzureRmNetworkSecurityRuleRowExtractorTests and the nsg-multi-address-prefixes snapshot.
+C1–C4: HideUnchangedRows now covers separate rows; CreateChildResourceGroup keeps hidden rows; RenderChildResources writes the `_N items unchanged._` note. Tested by ExistingTablesUnchangedItemsTests and the route-table-mostly-unchanged snapshot.
+U1: markdownlint-cli2 evidence is recorded.
+U2: features.md, README.md, report-style-guide.md, architecture.md, testing-strategy.md and ADR-013 are updated.
+U3: uat-plan.json, uat-plan.md and uat-azdo-principals.json are present and fresh, and they cover role assignment, the AzDO resources, NSG inline and merged, route tables, and azapi_resource.
+No criterion lacks a test.
 
 ## What I Tried To Break
 
-- Artifact freshness: compared each `Generated by ... (&lt;commit&gt;)` header against the latest src/ commit (stale; see Major).
-- Invariant soundness: read TryMatchSuppressionRule, IsValuePresentInMarkdown and IsSkippedNonDisplayedResource.
-  - Presence is checked against the whole document, not the resource's own section.
-  - Azure resource IDs pass if any parsed token (such as the resource group) appears anywhere.
-  - `*` passes if ✳ appears anywhere.
-  - There is an extra implicit-sensitive AzDO rule (secret_variable value, secret_value) that the documented 7-rule allowlist does not list.
-- Secret handling:
-  - The BuildDefinition diff masks secrets when either side is secret.
-  - The VariableGroup uat output shows `(sensitive / hidden)`.
-  - The invariant suppresses these secret paths, as noted above.
-- FormatChildValue change: plain text that contains balanced backticks is now passed through without code wrapping. This is acceptable but changes styling for free-text descriptions that contain backticks.
-- MarkdownWriter regex: the lookbehind is now anchored to the start of a line (Multiline), so blank lines are only collapsed between real table rows. It no longer merges when a `|` appears mid-line.
-- Parent-child #679 edge cases: there is a no-op parent with all no-op children (test retained). Separate rows are hidden only on Update/Replace. `HasExternalResources` is now true whenever separate rows exist, even if hidden.
-- Rendered output checks:
-  - azapi_resource now shows two consecutive `Attribute | Value` tables, separated by tags or an "Additional Attributes" heading.
-  - The Large values summary for a single-line description says `2 lines, 2 changes`.
-  - Subnet `service_endpoints` appears in the Delegation column.
-  - Merged NSG rules show ports as `🔌 443,8443,9443` while inline rules show separate tokens.
-- Unicode and long values: &gt;100-character `vssgp.`/`aad.`/`svc.` descriptors stay inline when mapped. A mixed collection with one unmapped long descriptor moves to Large values, while the mapped entries are still resolved.
-- Not verified:
-  - Runtime test results and lint.
-  - The full bodies of the truncated provider files (NsgRenderer, BuildDefinitionRenderer, VariableGroup*). I judged these from snapshots and artifacts only.
+- Artifact freshness: compared the commit in the `Generated by` headers (7108bcf) with the last src/ commit (7108bcf7); the later commit 1472d3f3 touches only docs and artifacts.
+- Invariant soundness:
+  - FindUnexpectedMissingLeaves now takes markdown from a single resource block.
+  - ExtractResourceDetailsBlocks skips fenced code blocks and nested &lt;details&gt;, and throws if the block count does not match the change count.
+  - Azure ID matching now uses only the scope's Name and SummaryName.
+  - The `*`→✳ check and the substring checks are now limited to the resource's own block.
+  - The negative test drops a token, a region and a storage name from one resource while the sibling keeps them, and expects failures.
+- Suppression rules: TryMatchSuppressionRule matches only the 9 named rules. Rule 2 needs isMergedComposite and a no-op action.
+- IsSkippedNonDisplayedResource: skips only resources that were not rendered and are no-op/read, or updates with no change other than Azure ID case. The `is X or Y` pattern binds correctly.
+- AttributeFilteringStage: unchanged rows that are identical are no longer sent to the case-change filters. The AzApi filter now requires an ordinal difference.
+- LargeValueSummary: single-sided values now count correctly (`1 line, 1 change`), which matches the spec example.
+- HasBalancedUnescapedCodeSpans: handles escaped backticks and odd backtick counts.
+- MarkdownWriter: the multiline-anchored regex still collapses blank lines between table rows.
+- Rendered output in uat-plan.md:
+  - AzApi shows one merged table.
+  - The NSG Description cell includes ASG IDs.
+  - Route notes use the right singular or plural noun.
+  - The unmapped aad descriptor stays raw inside Large values.
+  - The secret variable is masked.
+- Not verified: runtime test results, the full bodies of the BuildDefinition and VariableGroup renderers beyond their snapshots, and output for the Bitbucket target.
 
 ## Issues Found
 
-### Majors
-
-- **Demo artifacts and uat-plan.md are stale relative to the last src/ commit** — `artifacts/azapi-update-demo.md:3`
-  Every artifacts/*.md, examples/**/*.md and docs/features/163-complete-attribute-rendering/uat-plan.md has the header `Generated by tfplan2md 1.51.0 (6f16da3)`. Commit 67564712 came after that and changed src/ (AzApiBodyRenderPlanner.cs, AzApiBodyRenderer.cs, AzApiResourceRenderers.cs: replace with before+after bodies now renders a Body diff, and --show-unchanged-values now reaches the body/output tables). The UAT freshness check will fail, and AzApi artifacts may not match current output. Regenerate the artifacts, examples and uat-plan.md from HEAD.
-- **Completeness invariant searches the whole report, so it can miss real drops** — `src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/AttributeCompletenessTestSupport.Validation.cs:199`
-  FindUnexpectedMissingLeaves searches one decoded copy of the entire markdown report (AttributeCompletenessTestSupport.cs:180-184). IsValuePresentInMarkdown then accepts a leaf if its value appears anywhere. Azure resource IDs pass if the parsed name, resource group or subscription appears anywhere (Validation.cs:244-265), and `*` passes if ✳ appears anywhere (Validation.cs:284). Common values such as `true`, `100`, `Allow`, `eastus`, resource group names and subscription IDs appear many times in multi-resource fixtures. A renderer that drops one of these attributes on a single resource would therefore still pass, even though A4 promises to catch exactly that. The negative test only proves the check works for a unique sentinel string. Fix: limit the search to each resource's own `&lt;details&gt;` block (plus its merged parent block for children), and add a negative test where the dropped value also appears in another resource.
-- **Markdownlint never run; U1 unproven** — `docs/features/163-complete-attribute-rendering/work-protocol.md:30`
-  work-protocol.md says scripts/markdownlint.sh failed (`docker: command not found`) and the Docker-based MarkdownLintIntegrationTests returned early. A hand-picked Python check of six rules does not replace the repository's markdownlint config. The new output adds rendering shapes that lint could reject: consecutive tables with an `Additional Attributes` H4 in azapi_resource, italic paragraphs directly under H4s, and `&lt;br&gt;`-joined code spans in table cells. Run scripts/markdownlint.sh (or the integration test with Docker) on the new and updated snapshots for azuredevops, github and bitbucket, and record the result.
-- **No coverage evidence recorded** — `docs/features/163-complete-attribute-rendering/work-protocol.md:28`
-  The Developer entry records test counts (2114/0/0), the format check and the build, but gives no line or branch coverage and no CoverageEnforcer result. This change touches more than 100 files, including MarkdownGeneration/ and every custom renderer. Run coverage and record the numbers, and confirm the thresholds hold.
-
 ### Minors
 
-- **Suppression rules wider than the documented 7-rule allowlist** — `src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/AttributeCompletenessTestSupport.Validation.cs:95`
-  IsImplicitlySensitiveAzdoField suppresses azuredevops_variable_group secret_variable[*].value and azuredevops_build_definition variable[*].secret_value even without sensitivity markers. A second Rule-1 branch suppresses every unchanged leaf on no-op child resources, without checking a Kind match. Both are reasonable, but neither is listed in design.md, ADR-013 or testing-strategy.md, which all claim exactly 7 named rules with no blanket fallback. Document them, or make them explicit named rules.
-- **Uncolumned subnet attributes appear in the Delegation column** — `artifacts/comprehensive-demo.md:395`
-  In comprehensive-demo, `service_endpoints: ["Microsoft.Storage"]` now shows in the `Delegation` cell for snet-app. Service endpoints are not delegations, so a reviewer could read the cell wrongly. An `Other` column, or a clearer label, would avoid this.
-- **Port lists formatted differently for inline and merged NSG rules** — `docs/features/163-complete-attribute-rendering/uat-plan.md:258`
-  Inline rules show destination ports as separate tokens (`🔌 443`, `🔌 8443`), but merged rules (azurerm_network_security_rule) show one comma-joined span (`🔌 443,8443,9443`, and `🔌 8080,8443,9090` in the diff). report-style-guide.md now says port lists render item by item.
-- **Large values summary reports '2 lines' for a single-line description** — `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/role-assignment-condition-large-attrs.md:77`
-  role-assignment-condition-large-attrs.md:77 and uat-plan.md give the description as `(2 lines, 2 changes)`, but the value is a single line of more than 100 characters; spec section 1 shows `(1 line)`. The DEPLOY_REGIONS variable likewise shows `4 lines` for 3 lines. This is probably an existing off-by-one from a trailing newline, but it now appears in new golden snapshots and could confuse UAT.
+- **Uncolumned Azure resource IDs in NSG Description cells render raw** — `src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/UncolumnedAttributeHelper.cs:247`
+  In uat-plan.md the inline NSG rule's Description cell shows `source_application_security_group_ids: ["/subscriptions/.../applicationSecurityGroups/asg-spoke-web"]` as a raw compact JSON string. The value is complete, which meets A1. However, it skips the Azure scope formatter that other cells use. UncolumnedAttributeHelper.TryFormatCompactValue never consults ValueFormatterRegistry. This is acceptable for now; formatting extra values in a later change would improve readability.
+- **Invariant still uses substring matching within a resource block** — `src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/AttributeCompletenessTestSupport.Validation.cs:221`
+  Matching is now limited to each resource's block, but IsValuePresentInMarkdown still accepts short values such as `1`, `true` or `100` if they appear anywhere in that block. It also accepts case-insensitive booleans and protocol names. So inside one card, a dropped attribute can still pass when its value also appears in another row of the same card. This is a narrow residual risk, but worth noting for future renderer work.
 
 ### Suggestions
 
-- **AzApi resource shows two separate attribute tables** — `src/Oocx.TfPlan2Md/Providers/AzApi/Renderers/AzApiCompositionSupport.cs:185`
-  azapi_resource now writes a metadata table (name, parent_id, location), then tags, then a second `Attribute | Value` table for the newly visible attributes. When there are no tags, an `Additional Attributes` H4 separates them. Consider merging these into one table, which would also remove the WritePreTableTransition workaround in AzApiCompositionSupport.
+- **Invariant sweep does not include the Bitbucket render target** — `src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/AttributeCompletenessInvariantTests.cs:191`
+  RunInvariantSweep covers the default (azuredevops) and GitHub targets only. The Bitbucket post-processor rewrites &lt;details&gt; sections, so a Bitbucket sweep would need different block extraction. Consider adding one if Bitbucket-specific rendering changes in the future.
 
 ## Decision
 
-`VERDICT: REWORK`
+`VERDICT: APPROVED`

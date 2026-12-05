@@ -5,6 +5,58 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.52.0"></a>
+## [1.52.0](https://github.com/oocx/tfplan2md/compare/v1.51.0...v1.52.0) (2026-12-05)
+
+### ✨ Features
+
+* add completeness invariant and fix AzApi unchanged and replace body rendering ([4118fd5](https://github.com/oocx/tfplan2md/commit/4118fd584ed95336b1c26b7b9f318d9364e36d8a))
+* add DefaultResourceRenderer hooks and formatter-aware large rendering ([6f3191f](https://github.com/oocx/tfplan2md/commit/6f3191fa9265b4933730e2959627643f0993b5df))
+* compose AzureRM renderers onto DefaultResourceRenderer and render full NSG address lists ([316b2fc](https://github.com/oocx/tfplan2md/commit/316b2fc50f42ef3772a82e505fe4b7590266c1b3))
+* migrate AzDO and AzApi renderers and fix remaining child extractors ([d0ae458](https://github.com/oocx/tfplan2md/commit/d0ae4588a2b9eedbdbb69a6147da77477b421dcf))
+* resolve code review findings for complete attribute rendering ([ac414d7](https://github.com/oocx/tfplan2md/commit/ac414d721beec06aec709515961efbdf0b6b913a))
+* resolve long AzDO descriptors and large values regardless of threshold ([3015691](https://github.com/oocx/tfplan2md/commit/3015691f26ca84c49bd793cc69881e3392ef9bbb))
+* show short display values for long identifiers in attribute tables ([948da65](https://github.com/oocx/tfplan2md/commit/948da65afeac8848a2a661823d864213ed135c88))
+* show unchanged child count note when parent-child table rows are all hidden ([56736ea](https://github.com/oocx/tfplan2md/commit/56736ea57bdde82b1f375ff422f2e102e2eb38a4))
+
+### 🐛 Bug Fixes
+
+* omit empty separator in update summaries without context attributes ([66972fd](https://github.com/oocx/tfplan2md/commit/66972fdd1e845bc6e9d3d76ffe8c04da1ed4ba9e))
+
+### 📚 Documentation
+
+* add approved code review for 162-net11-migration-cleanup ([f77f60a](https://github.com/oocx/tfplan2md/commit/f77f60af0472bfff85c71532b007cbd8b9a6d72b))
+* add architecture design, ADR-013, and Architect work protocol for feature 163 ([2d94568](https://github.com/oocx/tfplan2md/commit/2d94568dc474ee02c548223a72de1fb632440167))
+* add design for 162-net11-migration-cleanup ([a2b7fcc](https://github.com/oocx/tfplan2md/commit/a2b7fccad8576da398f46addb890a22593d4e9fc))
+* add release notes and release manager work protocol entry for 160-review-and-cost-fixes ([e08de1c](https://github.com/oocx/tfplan2md/commit/e08de1c4354f5e1297750a16ecadba2970fa5d4e))
+* add release notes for 161-ci-speed-and-160-followups ([14609f2](https://github.com/oocx/tfplan2md/commit/14609f21c02056a10b999744bcecb4c2bb4ac385))
+* add release notes for 162-net11-migration-cleanup ([7e3e39c](https://github.com/oocx/tfplan2md/commit/7e3e39c4bdde094d9452e65b62d9686318103214))
+* add release notes for 163-complete-attribute-rendering ([91c8f84](https://github.com/oocx/tfplan2md/commit/91c8f841e2900969299ba7c4cec4ae1471f807d4))
+* add release notes for 164-review-verdict-and-retro-162-fixes ([8848aeb](https://github.com/oocx/tfplan2md/commit/8848aeb5f9ce451874c385e59264a855e518e1a7))
+* add retrospective for 159-abac-condition-display [skip ci] ([b6a1abf](https://github.com/oocx/tfplan2md/commit/b6a1abf64f7146bb7309ed4f8ea1b3296e8adba2))
+* add retrospective for 162-net11-migration-cleanup [skip ci] ([8b27132](https://github.com/oocx/tfplan2md/commit/8b271328a822138f688a5220f623d027afa1f8bc))
+* add specification for 162-net11-migration-cleanup ([ffab1da](https://github.com/oocx/tfplan2md/commit/ffab1da7faa3d7f9caa46379973c3e4db34fa5b1))
+* add specification for 163-complete-attribute-rendering ([3d2beb1](https://github.com/oocx/tfplan2md/commit/3d2beb17cba109ecf02b5e6b1aa3b50009cb528c))
+* add workflow engineer work protocol entry for 160-review-and-cost-fixes ([bde8ef8](https://github.com/oocx/tfplan2md/commit/bde8ef8d0dc998a3efc04c84eddf543869f4c24e))
+* describe the .NET 11 SDK and C# 15 in current docs ([e3035e0](https://github.com/oocx/tfplan2md/commit/e3035e0e2384b837ce5fe3ee23bb9a7deb435b97))
+* describe the batched markdownlint tests and tick design tasks ([6cc1866](https://github.com/oocx/tfplan2md/commit/6cc18664cee8f5f6eeff5315e3493cb6c19d4010))
+* record approved code review for feature 163 ([4770923](https://github.com/oocx/tfplan2md/commit/4770923bb64f03567f08b5acc9e4c9cd17adab29))
+* record code review rework findings for feature 163 ([9ac2014](https://github.com/oocx/tfplan2md/commit/9ac20147e95c7442f3118d56f483e63b13211828))
+* record developer verification for 162-net11-migration-cleanup ([d077fb3](https://github.com/oocx/tfplan2md/commit/d077fb3e0ec5a0f3c929839013f2768f7ed576e1))
+* record measured PR Validation timings and release manager work protocol entry ([793ff1b](https://github.com/oocx/tfplan2md/commit/793ff1b528da33ca173dfb7c719ffec566dd073d))
+* record release manager work protocol for 162-net11-migration-cleanup ([7bff2a4](https://github.com/oocx/tfplan2md/commit/7bff2a44070713cf182d7628f6e4581b03ca54a5))
+* record release manager work protocol for 164-review-verdict-and-retro-162-fixes ([21280ce](https://github.com/oocx/tfplan2md/commit/21280ce193c894cff14d9638b9c63ac29f2decff))
+* record round-3 code review (rework) for feature 163 ([a4e57cf](https://github.com/oocx/tfplan2md/commit/a4e57cf2d8e1e030f6aaf59867fd1aa2fd3f912b))
+* refresh demo artifacts, UAT report, and protocol after rework ([6ba9195](https://github.com/oocx/tfplan2md/commit/6ba9195e01ac79a36ad8c0b49014b2144cf60ed4))
+* update .NET 11 badge and architecture versions after code review ([507e7c7](https://github.com/oocx/tfplan2md/commit/507e7c70d30cb3f650e765e8c3d868bfd5251ced))
+* update global docs, UAT artifacts, demo reports, and protocol for feature 163 ([5721c5c](https://github.com/oocx/tfplan2md/commit/5721c5c9587ef8343a8b41163903981e9ae17e0c))
+* **163:** add code review round 4 for CI fix rework ([b166976](https://github.com/oocx/tfplan2md/commit/b166976fe2079b06a8ec78b80e035e4a525d4e38))
+* **163:** create UAT PRs and record UAT report ([e8a4256](https://github.com/oocx/tfplan2md/commit/e8a42566f86328d5d495a9f430445dce73a133f9))
+* **163:** document short display values, refresh UAT plan and artifacts ([82d1bd9](https://github.com/oocx/tfplan2md/commit/82d1bd9f24a22bae26dce5ffff4c4ae21e9314e8))
+* **163:** record UAT round 2 (F2a) PRs ([82ff8ef](https://github.com/oocx/tfplan2md/commit/82ff8efcfeba147f88ec3c88e31f060e08a6a875))
+* **163:** refresh demo artifacts and UAT plan after summary fix ([8708bf6](https://github.com/oocx/tfplan2md/commit/8708bf69b24c7d2543cdeae6aaf5ae74b74fa002))
+* **163:** route to release manager after test-only CI fix ([42aa13f](https://github.com/oocx/tfplan2md/commit/42aa13fe7e45ef36f14c4ae9a95f268829561c5e))
+
 <a name="1.51.0"></a>
 ## [1.51.0](https://github.com/oocx/tfplan2md/compare/v1.50.0...v1.51.0) (2026-12-04)
 

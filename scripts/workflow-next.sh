@@ -173,7 +173,7 @@ if [ "$STAGE" = "code-reviewer" ]; then
     HARNESS="$(resolve_reviewer_harness "$ORCHESTRATOR")"
     MODEL="$(resolve_model "$STAGE" "$HARNESS")"
     EFFORT="$(resolve_effort "$STAGE" "$HARNESS")"
-    RUN="scripts/code-review.sh --reviewer $HARNESS $REL_DIR  (exit 0=approved, 1=rework, 2=fall back to an isolated Code Reviewer subagent)"
+    RUN="scripts/code-review.sh --reviewer $HARNESS $REL_DIR  (exit 0=approved, 1=rework, 2=fall back to an isolated Code Reviewer subagent, 3=script misconfigured: stop, do not fall back)"
 else
     HARNESS="$ORCHESTRATOR"
     MODEL="$(resolve_model "$STAGE" "$HARNESS")"

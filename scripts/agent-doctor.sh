@@ -7,19 +7,25 @@
 #
 # Usage:
 #   scripts/agent-doctor.sh                    presence checks only
-#   scripts/agent-doctor.sh --reviewer-smoke   also send one tiny prompt through the
-#                                              exact cross-family review invocation
+#   scripts/agent-doctor.sh --reviewer-smoke [--harness claude|gemini]
+#                                              also send one tiny prompt through the exact
+#                                              review invocation paired with the harness
+#                                              that orchestrates (default: $WORKFLOW_HARNESS
+#                                              or claude, which pairs with the gemini reviewer)
 #
 # Exit 0 when everything required is present (and the smoke test passed), 1 otherwise.
 set -euo pipefail
 
 SMOKE=0
-case "${1:-}" in
-    "") ;;
-    --reviewer-smoke) SMOKE=1 ;;
-    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
-    *) echo "unknown argument: $1 (see --help)" >&2; exit 1 ;;
-esac
+HARNESS="${WORKFLOW_HARNESS:-claude}"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --reviewer-smoke) SMOKE=1; shift ;;
+        --harness) HARNESS="${2:?--harness needs claude or gemini}"; shift 2 ;;
+        -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+        *) echo "unknown argument: $1 (see --help)" >&2; exit 1 ;;
+    esac
+done
 
 # User-local and Homebrew tool directories are often added in interactive or
 # login shell profiles. Non-login shells — including the ones agents run commands
@@ -118,7 +124,7 @@ if [ "$SMOKE" = 1 ]; then
     echo
     echo "Reviewer smoke test"
     # pipefail (set above) makes the pipeline fail when code-review.sh does.
-    if ! "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/code-review.sh" --self-test 2>&1 | sed 's/^/  /'; then
+    if ! "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/code-review.sh" --self-test --orchestrator "$HARNESS" 2>&1 | sed 's/^/  /'; then
         printf '  \033[31mFAIL\033[0m  the cross-family review invocation does not work (see above)\n'
         missing=$((missing + 1))
     fi

@@ -249,7 +249,7 @@ is_usage_error() {
 
 fail_misconfigured() {
     echo "$REVIEWER_BIN rejected its arguments — scripts/code-review.sh is misconfigured:" >&2
-    sed 's/^/    /' "$ERR_LOG" | head -20 >&2
+    head -20 "$ERR_LOG" | sed 's/^/    /' >&2
     echo "Fix the invocation (see --print-command); do not fall back silently." >&2
     exit 3
 }
@@ -263,11 +263,11 @@ fi
 if ! run_reviewer; then
     is_usage_error && fail_misconfigured
     echo "$REVIEWER review failed; retrying once..." >&2
-    sed 's/^/    /' "$ERR_LOG" | head -10 >&2
+    head -10 "$ERR_LOG" | sed 's/^/    /' >&2
     if ! run_reviewer; then
         is_usage_error && fail_misconfigured
         echo "$REVIEWER review failed twice — fall back to an isolated Code Reviewer subagent." >&2
-        sed 's/^/    /' "$ERR_LOG" | head -10 >&2
+        head -10 "$ERR_LOG" | sed 's/^/    /' >&2
         echo "$FALLBACK_NOTE" >&2
         exit 2
     fi
@@ -366,6 +366,7 @@ REVIEW_DURATION="$(jq -r '
 COST_ARGS=()
 [ -n "$REVIEW_TOKENS" ] && COST_ARGS+=(--tokens "$REVIEW_TOKENS")
 [ -n "$REVIEW_DURATION" ] && COST_ARGS+=(--duration "$REVIEW_DURATION")
+echo "Cost: ${REVIEW_TOKENS:-unknown} tokens, ${REVIEW_DURATION:-unknown duration}"
 
 if [ "$(state_get '.stage')" = "code-reviewer" ]; then
     "$REPO_ROOT/scripts/wp-append.sh" \

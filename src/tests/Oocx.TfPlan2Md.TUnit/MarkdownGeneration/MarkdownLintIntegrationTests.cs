@@ -131,7 +131,11 @@ public class MarkdownLintIntegrationTests
             }
         }
 
+        await Assert.That(reports.Count).IsGreaterThan(0);
+
         var result = await Fixture.LintFilesAsync(reports);
+        var parsedViolationCount = result.ViolationsByFile.Values.Sum(violations => violations.Count);
+        var reportedErrorCount = MarkdownLintOutputParser.ParseErrorCount(result.StdOut + "\n" + result.StdErr);
 
         if (result.LintedFileCount != reports.Count)
         {
@@ -142,6 +146,11 @@ public class MarkdownLintIntegrationTests
         {
             failures.Add($"markdownlint exited with code {result.ExitCode} but no violation could be parsed. " +
                 $"Raw output:\n{result.StdOut}\n{result.StdErr}");
+        }
+        else if (reportedErrorCount != parsedViolationCount)
+        {
+            failures.Add($"markdownlint reported {reportedErrorCount?.ToString(CultureInfo.InvariantCulture) ?? "an unknown number of"} " +
+                $"error(s) but {parsedViolationCount} violation line(s) were parsed. Raw output:\n{result.StdOut}\n{result.StdErr}");
         }
 
         var violationsByPlan = result.ViolationsByFile.ToDictionary(

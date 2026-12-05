@@ -2,7 +2,7 @@
   "type": "workflow",
   "slug": "164-review-verdict-and-retro-162-fixes",
   "stage": "release-manager",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

@@ -5,6 +5,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Assertions;
 using TUnit.Assertions.Extensions;
@@ -301,6 +302,65 @@ public class MarkdownLintIntegrationTests
     [Test]
     public Task Lint_RoleAssignmentConditions_Bitbucket_PassesAllRules(CancellationToken cancellationToken)
         => AssertConditionsPlanLintsAsync(RenderTarget.Bitbucket, cancellationToken);
+
+    /// <summary>
+    /// Verifies the Feature 163 snapshot fixtures lint cleanly on Azure DevOps, GitHub, and Bitbucket targets.
+    /// Related feature: docs/features/163-complete-attribute-rendering/design.md.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public async Task Lint_Feature163Snapshots_AzureDevOpsGitHubAndBitbucket_Pass(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!Fixture.IsDockerAvailable || !Fixture.ImageReady)
+        {
+            return;
+        }
+
+        (string PlanFile, string? MappingFile)[] fixtures =
+        [
+            ("TestData/azuredevops-long-principal-mapping-plan.json", "TestData/azdo-long-principal-mapping.json"),
+            ("TestData/nsg-multi-address-prefixes-plan.json", null),
+            ("TestData/role-assignment-condition-large-attrs-plan.json", null),
+            ("TestData/route-table-mostly-unchanged-plan.json", null)
+        ];
+
+        RenderTarget[] targets = [RenderTarget.AzureDevOps, RenderTarget.GitHub, RenderTarget.Bitbucket];
+        var failures = new List<string>();
+
+        foreach (var (planFile, mappingFile) in fixtures)
+        {
+            var plan = _parser.Parse(await File.ReadAllTextAsync(planFile, cancellationToken));
+            foreach (var target in targets)
+            {
+                var targetFlag = target.ToString().ToLowerInvariant();
+                var (_, markdown, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(
+                    plan,
+                    mappingFile is null ? null : Path.GetFullPath(mappingFile),
+                    "--render-target",
+                    targetFlag);
+                if (target == RenderTarget.Bitbucket)
+                {
+                    markdown = BitbucketMarkdownPostProcessor.Process(markdown);
+                }
+
+                var result = await Fixture.LintAsync(markdown);
+                if (!result.IsValid)
+                {
+                    failures.Add($"{Path.GetFileName(planFile)} ({target}):\n" +
+                        string.Join("\n", result.Violations.Select(v => $"  Line {v.Line}: {v.RuleId} - {v.Message}")));
+                }
+            }
+        }
+
+        if (failures.Count > 0)
+        {
+            throw new Exception("Feature 163 snapshot lint failures:\n" + string.Join("\n", failures));
+        }
+
+        await Assert.That(failures).IsEmpty();
+    }
 
     /// <summary>
     /// Lints the role assignment conditions plan, rendered with its principal mapping, for one target.

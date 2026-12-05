@@ -86,6 +86,7 @@ internal static partial class AzApiBodyRenderPlanner
     /// <param name="showSensitive">Whether sensitive values may be shown.</param>
     /// <param name="ignoreAzureIdCaseChanges">Whether casing-only Azure resource ID changes should be ignored.</param>
     /// <param name="excludedPaths">Flattened paths shown elsewhere and left out of the plan, or <c>null</c>.</param>
+    /// <param name="showUnchangedValues">Whether unchanged body properties should remain included in update tables.</param>
     /// <returns>A render-ready plan.</returns>
     [SuppressMessage("Maintainability", "CA1502:Avoid excessive complexity", Justification = "AzApi planning preserves historical comparison and grouping behavior while moving policy out of markdown emission.")]
     [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high", Justification = "AzApi planning still needs grouped and array-aware branching to preserve baseline output.")]
@@ -97,11 +98,12 @@ internal static partial class AzApiBodyRenderPlanner
         object? afterSensitive,
         bool showSensitive,
         bool ignoreAzureIdCaseChanges,
-        IReadOnlySet<string>? excludedPaths = null)
+        IReadOnlySet<string>? excludedPaths = null,
+        bool showUnchangedValues = false)
     {
         var allComparisons = Compare(beforeBody, afterBody, beforeSensitive, afterSensitive, showUnchanged: true, showSensitive, ignoreAzureIdCaseChanges)
             .Where(property => !IsExcluded(property.Path, excludedPaths)).ToList();
-        var changedComparisons = Compare(beforeBody, afterBody, beforeSensitive, afterSensitive, showUnchanged: false, showSensitive, ignoreAzureIdCaseChanges)
+        var changedComparisons = Compare(beforeBody, afterBody, beforeSensitive, afterSensitive, showUnchanged: showUnchangedValues, showSensitive, ignoreAzureIdCaseChanges)
             .Where(property => !IsExcluded(property.Path, excludedPaths)).ToList();
 
         var smallAll = allComparisons.Where(property => !property.IsLarge).ToList();

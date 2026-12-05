@@ -88,7 +88,8 @@ internal static partial class AzApiBodyRenderer
             afterSensitive,
             context.ShowSensitive,
             context.IgnoreAzureIdCaseChanges,
-            excludedPaths);
+            excludedPaths,
+            context.ShowUnchangedValues);
 
         if (!plan.HasChanges && excludedPaths is not null)
         {

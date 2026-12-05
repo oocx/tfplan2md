@@ -374,6 +374,17 @@ dotnet build
 dotnet test
 ```
 
+#### Local tools that roll forward
+
+`dotnet-tools.json` pins each local tool. A tool whose publisher ships no .NET 11 build
+runs on the .NET 11 runtime through `rollForward: true`. These are the exceptions:
+
+| Tool | Why it rolls forward |
+|---|---|
+| husky | No release targets net11.0 (newest: 0.9.1, up to net10.0). |
+
+Every other local tool ships a `net11.0` build. Remove a row once its tool ships one.
+
 ### Pre-commit Hooks
 
 This project uses [Husky.Net](https://github.com/alirezanet/Husky.Net) for git hooks:

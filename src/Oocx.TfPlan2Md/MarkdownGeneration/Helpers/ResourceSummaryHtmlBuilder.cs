@@ -120,7 +120,11 @@ internal static class ResourceSummaryHtmlBuilder
 
         if (!string.IsNullOrWhiteSpace(model.ChangedAttributesSummary))
         {
-            detailParts.Add($"| {model.ChangedAttributesSummary!}");
+            // Only separate the changed-attributes part from preceding context; without context it
+            // follows the em dash directly instead of leaving an empty "— |" segment.
+            detailParts.Add(detailParts.Count > 0
+                ? $"| {model.ChangedAttributesSummary!}"
+                : model.ChangedAttributesSummary!);
         }
 
         // When principal_name was used as the primary identifier, include remaining mapped

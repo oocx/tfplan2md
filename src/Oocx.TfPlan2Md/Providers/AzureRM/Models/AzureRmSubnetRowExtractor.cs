@@ -55,18 +55,20 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
         var name = FormatAttribute(element, "name", providerName, valueFormatterRegistry, iconProviderRegistry);
         var addressPrefixes = FormatAddressPrefixes(element, providerName, valueFormatterRegistry, iconProviderRegistry);
         var nsg = FormatNsg(element, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var delegation = ExtractDelegation(element);
         var extras = UncolumnedAttributeHelper.Extract(element, ColumnedOrReferenceKeys);
-        var delegation = UncolumnedAttributeHelper.AppendSingle(
-            ExtractDelegation(element),
+        var other = UncolumnedAttributeHelper.AppendSingle(
+            "-",
             extras,
-            wrapPlainBaseWithBackticks: true);
+            wrapPlainBaseWithBackticks: false);
 
         return new Dictionary<string, string>
         {
             ["name"] = name,
             ["address_prefixes"] = addressPrefixes,
             ["nsg"] = nsg,
-            ["delegation"] = delegation
+            ["delegation"] = delegation,
+            ["other"] = other
         };
     }
 
@@ -197,11 +199,11 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
 
         var beforeDelegation = ExtractDelegation(beforeElement);
         var afterDelegation = ExtractDelegation(afterElement);
-        var baseDelegationDiff = MarkdownHelpers.FormatDiff(beforeDelegation, afterDelegation, format);
+        var delegationDiff = MarkdownHelpers.FormatDiff(beforeDelegation, afterDelegation, format);
         var beforeExtras = UncolumnedAttributeHelper.Extract(beforeElement, ColumnedOrReferenceKeys);
         var afterExtras = UncolumnedAttributeHelper.Extract(afterElement, ColumnedOrReferenceKeys);
-        var delegationDiff = UncolumnedAttributeHelper.AppendDiff(
-            baseDelegationDiff,
+        var otherDiff = UncolumnedAttributeHelper.AppendDiff(
+            "-",
             beforeExtras,
             afterExtras,
             largeValueFormat);
@@ -211,7 +213,8 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
             ["name"] = nameDiff,
             ["address_prefixes"] = addressPrefixesDiff,
             ["nsg"] = nsgDiff,
-            ["delegation"] = delegationDiff
+            ["delegation"] = delegationDiff,
+            ["other"] = otherDiff
         };
     }
 

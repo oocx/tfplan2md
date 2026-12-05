@@ -74,7 +74,7 @@ AND
 
 <br/>
 <details>
-<summary>Large values: custom_audit_note (3 lines, 3 changes), description (2 lines, 2 changes)</summary>
+<summary>Large values: custom_audit_note (2 lines, 2 changes), description (1 line, 1 change)</summary>
 
 ##### **custom_audit_note:**
 

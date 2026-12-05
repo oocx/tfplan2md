@@ -28,6 +28,10 @@ _No attribute changes._
 
 </details>
 
+---
+
+### 📦 Module: `module.all_unchanged`
+
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
 <summary>🔄 azurerm_route_table <b><code>all_unchanged</code></b> — <code>🆔 rt-core-hub</code> in <code>📁 rg-network</code> <code>🌍 westeurope</code> | 1 🔧 tags.env</summary>
 <br>
@@ -41,6 +45,10 @@ _No attribute changes._
 _14 routes unchanged._
 
 </details>
+
+---
+
+### 📦 Module: `module.single_unchanged`
 
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
 <summary>🔄 azurerm_route_table <b><code>single_unchanged</code></b> — <code>🆔 rt-edge</code> in <code>📁 rg-network</code> <code>🌍 westeurope</code> | 1 🔧 disable_bgp_route_propagation</summary>

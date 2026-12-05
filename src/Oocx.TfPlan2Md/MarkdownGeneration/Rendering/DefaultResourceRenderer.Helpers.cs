@@ -110,8 +110,15 @@ internal sealed partial class DefaultResourceRenderer
                 continue;
             }
 
+            var visibleColumns = group.Columns
+                .Where(column => !column.HideWhenEmpty || group.Rows.Any(row =>
+                    row.Values.TryGetValue(column.PropertyName, out var cellValue)
+                    && !string.IsNullOrWhiteSpace(cellValue)
+                    && !string.Equals(cellValue, "-", StringComparison.Ordinal)))
+                .ToList();
+
             var headers = new List<string> { "Change" };
-            headers.AddRange(group.Columns.Select(column => column.Header));
+            headers.AddRange(visibleColumns.Select(column => column.Header));
 
             if (group.HasExternalResources)
             {
@@ -127,7 +134,7 @@ internal sealed partial class DefaultResourceRenderer
             {
                 var cells = new List<string> { row.ChangeIndicator };
 
-                foreach (var column in group.Columns)
+                foreach (var column in visibleColumns)
                 {
                     row.Values.TryGetValue(column.PropertyName, out var value);
                     cells.Add(MarkdownHelpers.FormatChildValue(value));

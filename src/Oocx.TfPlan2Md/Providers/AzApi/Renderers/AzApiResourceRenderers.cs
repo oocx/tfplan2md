@@ -65,17 +65,26 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
     }
 
     /// <summary>
-    /// Renders metadata table for azapi_resource.
+    /// Renders metadata table for azapi_resource, optionally merging single-sided small attributes into the same table.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
     /// <param name="metadata">Filtered AzAPI metadata.</param>
     /// <param name="context">Render context.</param>
+    /// <param name="change">Optional resource change model when merging extra single-sided small attributes.</param>
+    /// <param name="mergePlan">Optional merge plan containing single-sided small attributes to append.</param>
     /// <returns><c>true</c> if a table was written; otherwise <c>false</c>.</returns>
-    protected static bool RenderResourceMetadataTable(MarkdownWriter writer, AzApiMetadata metadata, IRenderContext context)
+    protected static bool RenderResourceMetadataTable(
+        MarkdownWriter writer,
+        AzApiMetadata metadata,
+        IRenderContext context,
+        ResourceChangeModel? change = null,
+        AzApiCompositionSupport.AzApiTableMergePlan? mergePlan = null)
     {
+        var hasExtras = change is not null && mergePlan is { ExtraSmallAttributes.Count: > 0 };
         if (string.IsNullOrWhiteSpace(metadata.Name)
             && string.IsNullOrWhiteSpace(metadata.ParentId)
-            && string.IsNullOrWhiteSpace(metadata.Location))
+            && string.IsNullOrWhiteSpace(metadata.Location)
+            && !hasExtras)
         {
             return false;
         }
@@ -87,20 +96,32 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         WriteMetadataRow(writer, "name", metadata.Name, AzApiProviderName, context);
         WriteMetadataRow(writer, "parent_id", metadata.ParentId, AzureRmProviderName, context);
         WriteMetadataRow(writer, "location", metadata.Location, AzApiProviderName, context);
+        if (hasExtras)
+        {
+            AzApiCompositionSupport.WriteExtraSingleSidedRows(writer, change!, mergePlan!, context);
+        }
 
         return true;
     }
 
     /// <summary>
-    /// Renders resource_id table for azapi_update_resource.
+    /// Renders resource_id table for azapi_update_resource, optionally merging single-sided small attributes into the same table.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
     /// <param name="metadata">Filtered AzAPI metadata.</param>
     /// <param name="context">Render context.</param>
+    /// <param name="change">Optional resource change model when merging extra single-sided small attributes.</param>
+    /// <param name="mergePlan">Optional merge plan containing single-sided small attributes to append.</param>
     /// <returns><c>true</c> if a table was written; otherwise <c>false</c>.</returns>
-    protected static bool RenderResourceIdTable(MarkdownWriter writer, AzApiMetadata metadata, IRenderContext context)
+    protected static bool RenderResourceIdTable(
+        MarkdownWriter writer,
+        AzApiMetadata metadata,
+        IRenderContext context,
+        ResourceChangeModel? change = null,
+        AzApiCompositionSupport.AzApiTableMergePlan? mergePlan = null)
     {
-        if (string.IsNullOrWhiteSpace(metadata.ResourceId))
+        var hasExtras = change is not null && mergePlan is { ExtraSmallAttributes.Count: > 0 };
+        if (string.IsNullOrWhiteSpace(metadata.ResourceId) && !hasExtras)
         {
             return false;
         }
@@ -109,6 +130,11 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         writer.Raw("| Attribute | Value |\n");
         writer.Raw("|-----------|-------|\n");
         WriteMetadataRow(writer, "resource_id", metadata.ResourceId, AzureRmProviderName, context);
+        if (hasExtras)
+        {
+            AzApiCompositionSupport.WriteExtraSingleSidedRows(writer, change!, mergePlan!, context);
+        }
+
         return true;
     }
 
@@ -351,28 +377,33 @@ internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
         var delegated = AzApiCompositionSupport.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
         var filteredMetadata = delegated.Contains("resource_id") ? metadata with { ResourceId = null } : metadata;
 
-        bool ExcludePath(string path)
+        bool BaseExcludePath(string path)
             => AzApiCompositionSupport.MatchesPathPrefix(path, "body")
                || AzApiCompositionSupport.MatchesPathPrefix(path, "output")
                || (MetadataAttributes.Contains(path) && !delegated.Contains(path));
 
-        var hasExtraSmallTable = AzApiCompositionSupport.WillRenderAttributeTable(change, ExcludePath, singleSidedSkipsTagPrefix: true);
+        var mergePlan = AzApiCompositionSupport.PlanAttributeTableMerge(change, BaseExcludePath);
 
         var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
         {
-            RenderPreTableSection = (w, _, ctx) =>
+            RenderPreTableSection = (w, model, ctx) =>
             {
                 RenderTypeAndDocs(w, metadata, ctx);
-                var renderedIdTable = RenderResourceIdTable(w, filteredMetadata, ctx);
+                var renderedIdTable = RenderResourceIdTable(w, filteredMetadata, ctx, model, mergePlan);
                 AzApiCompositionSupport.WritePreTableTransition(
-                    w, renderedIdTable, renderedTags: false, !string.IsNullOrWhiteSpace(metadata.Type), hasExtraSmallTable);
+                    w,
+                    renderedIdTable,
+                    renderedTags: false,
+                    !string.IsNullOrWhiteSpace(metadata.Type),
+                    mergePlan.HasTwoSidedExtraSmallTable,
+                    mergePlan.MergedPaths is not null);
             },
             RenderAdditionalSection = (w, model, ctx) =>
             {
                 RenderBody(w, model, ctx);
                 RenderOutputValues(w, model, ctx);
             },
-            ExcludePath = (_, _, path) => ExcludePath(path),
+            ExcludePath = (_, _, path) => BaseExcludePath(path) || (mergePlan.MergedPaths?.Contains(path) ?? false),
             SuppressNoChangesMessage = (_, _) => true
         });
 

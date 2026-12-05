@@ -77,8 +77,11 @@ public class AttributeCompletenessInvariantTests
         """;
 
         var plan = new TerraformPlanParser().Parse(missingPlanJson);
-        var (model, _, mappings) = RenderWithCliPipeline(plan, mappingPath: null);
-        const string truncatedMarkdown = "Only rg-present was rendered here.";
+        var (model, markdown, mappings) = RenderWithCliPipeline(plan, mappingPath: null);
+        var truncatedMarkdown = markdown.Replace(
+            "unexpected-missing-leaf-sentinel-98765",
+            "redacted-unrelated-text",
+            StringComparison.Ordinal);
 
         var failures = FindUnexpectedMissingLeaves(
             "synthetic-drop.json",
@@ -91,6 +94,98 @@ public class AttributeCompletenessInvariantTests
         failures.Should().ContainSingle(f =>
             f.Path == "dropped_custom_property"
             && f.Value == "unexpected-missing-leaf-sentinel-98765");
+    }
+
+    /// <summary>
+    /// Proves that dropping a value on one resource fails the invariant even when the exact same
+    /// value, region, and shared Azure resource ID also appear in another resource in the same report.
+    /// </summary>
+    [Test]
+    public void SuppressionAllowlist_DroppedValuePresentInAnotherResource_FailsInvariant()
+    {
+        const string sharedPlanJson = """
+        {
+          "format_version": "1.2",
+          "terraform_version": "1.14.0",
+          "resource_changes": [
+            {
+              "address": "azurerm_resource_group.first",
+              "mode": "managed",
+              "type": "azurerm_resource_group",
+              "name": "first",
+              "provider_name": "registry.terraform.io/hashicorp/azurerm",
+              "change": {
+                "actions": ["create"],
+                "before": null,
+                "after": {
+                  "name": "rg-first",
+                  "location": "westeurope",
+                  "shared_note": "shared-across-resources-token",
+                  "parent_scope": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-shared/providers/Microsoft.Storage/storageAccounts/stshared"
+                },
+                "after_unknown": {},
+                "before_sensitive": {},
+                "after_sensitive": {}
+              }
+            },
+            {
+              "address": "azurerm_resource_group.second",
+              "mode": "managed",
+              "type": "azurerm_resource_group",
+              "name": "second",
+              "provider_name": "registry.terraform.io/hashicorp/azurerm",
+              "change": {
+                "actions": ["create"],
+                "before": null,
+                "after": {
+                  "name": "rg-second",
+                  "location": "westeurope",
+                  "shared_note": "shared-across-resources-token",
+                  "parent_scope": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-shared/providers/Microsoft.Storage/storageAccounts/stshared"
+                },
+                "after_unknown": {},
+                "before_sensitive": {},
+                "after_sensitive": {}
+              }
+            }
+          ]
+        }
+        """;
+
+        var plan = new TerraformPlanParser().Parse(sharedPlanJson);
+        var (model, markdown, mappings) = RenderWithCliPipeline(plan, mappingPath: null);
+
+        // Mutate ONLY the second resource's <details> block while preserving all values in the first resource.
+        var secondStart = markdown.IndexOf("<b><code>second</code></b>", StringComparison.Ordinal);
+        secondStart.Should().BeGreaterThan(0);
+        var firstHalf = markdown[..secondStart];
+        var secondHalf = markdown[secondStart..]
+            .Replace("shared-across-resources-token", "redacted-token", StringComparison.Ordinal)
+            .Replace("westeurope", "redacted-region", StringComparison.Ordinal)
+            .Replace("stshared", "redacted-storage", StringComparison.Ordinal);
+        var mutatedMarkdown = firstHalf + secondHalf;
+
+        var failures = FindUnexpectedMissingLeaves(
+            "shared-value-drop.json",
+            plan,
+            model,
+            mutatedMarkdown,
+            mappings,
+            showUnchangedValues: false);
+
+        failures.Should().Contain(f =>
+            f.ResourceAddress == "azurerm_resource_group.second"
+            && f.Path == "shared_note"
+            && f.Value == "shared-across-resources-token");
+        failures.Should().Contain(f =>
+            f.ResourceAddress == "azurerm_resource_group.second"
+            && f.Path == "location"
+            && f.Value == "westeurope");
+        failures.Should().Contain(f =>
+            f.ResourceAddress == "azurerm_resource_group.second"
+            && f.Path == "parent_scope"
+            && f.Value.Contains("stshared", StringComparison.Ordinal));
+        failures.Should().NotContain(f => f.ResourceAddress == "azurerm_resource_group.first");
     }
 
     private static List<MissingLeafFailure> RunInvariantSweep(bool showUnchangedValues, string[] renderTargetArgs)

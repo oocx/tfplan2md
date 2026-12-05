@@ -19,14 +19,20 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 /// </summary>
 internal enum SuppressionRule
 {
-    /// <summary>Attribute leaf is identical in before and after on update/replace when unchanged values are hidden.</summary>
+    /// <summary>Attribute leaf is identical in before and after on update/replace/import-with-prior-state when unchanged values are hidden.</summary>
     UnchangedOnUpdateOrReplace,
+
+    /// <summary>Attribute leaf is identical in before and after on a no-op parent with changed children or merged no-op child when unchanged values are hidden (#679).</summary>
+    UnchangedNoOpParentOrChild,
 
     /// <summary>Attribute leaf is JSON null, empty collection/object without unknown marker, or empty string.</summary>
     NullOrEmpty,
 
-    /// <summary>Attribute leaf is flagged sensitive in before_sensitive or after_sensitive (or provider schema secret).</summary>
+    /// <summary>Attribute leaf is explicitly flagged sensitive in before_sensitive or after_sensitive when show-sensitive is off.</summary>
     SensitiveMasked,
+
+    /// <summary>Provider schema secret field masked even when sensitivity markers are omitted (AzDO variable/build secrets).</summary>
+    ImplicitProviderSecretField,
 
     /// <summary>Attribute leaf is flagged unknown after apply (including computed output suppression on create).</summary>
     UnknownAfterApplyOverride,
@@ -177,12 +183,9 @@ internal static partial class AttributeCompletenessTestSupport
         bool ignoreAzureIdCaseChanges = true)
     {
         var failures = new List<MissingLeafFailure>();
-        var rawDecodedMarkdown = NormalizeDecodedMarkdown(markdown);
-        var normalizedMarkdown = rawDecodedMarkdown
-            .Replace("<br/>", "\n", StringComparison.OrdinalIgnoreCase)
-            .Replace("<br>", "\n", StringComparison.OrdinalIgnoreCase);
-        var collapsedMarkdown = WhitespaceCollapseRegex().Replace(normalizedMarkdown, " ");
-        var renderedAddresses = CollectRenderedAndMergedAddresses(model);
+        var (renderedAddresses, mergedCompositeAddresses) = CollectRenderedAndMergedAddresses(model);
+        var resourceBlocksByAddress = MapResourceBlocksByAddress(model, markdown);
+        var normalizedCache = new Dictionary<string, (string RawDecoded, string Normalized, string Collapsed)>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var rc in plan.ResourceChanges)
         {
@@ -191,6 +194,19 @@ internal static partial class AttributeCompletenessTestSupport
                 continue;
             }
 
+            var blockMarkdown = resourceBlocksByAddress.GetValueOrDefault(rc.Address, string.Empty);
+            if (!normalizedCache.TryGetValue(rc.Address, out var normalizedBlock))
+            {
+                var rawDecoded = NormalizeDecodedMarkdown(blockMarkdown);
+                var normalized = rawDecoded
+                    .Replace("<br/>", "\n", StringComparison.OrdinalIgnoreCase)
+                    .Replace("<br>", "\n", StringComparison.OrdinalIgnoreCase);
+                var collapsed = WhitespaceCollapseRegex().Replace(normalized, " ");
+                normalizedBlock = (rawDecoded, normalized, collapsed);
+                normalizedCache[rc.Address] = normalizedBlock;
+            }
+
+            var isMergedComposite = mergedCompositeAddresses.Contains(rc.Address);
             var action = ResolveAction(rc.Change.Actions);
             var isUpdateOrReplace = action is TerraformActions.Update or TerraformActions.Replace;
             var beforeLeaves = FlattenJsonLeaves(rc.Change.Before, rc.Change.BeforeSensitive, null, isBeforeSide: true);
@@ -209,13 +225,14 @@ internal static partial class AttributeCompletenessTestSupport
                             leaf,
                             counterparty,
                             isUpdateOrReplace,
+                            isMergedComposite,
                             showUnchangedValues,
                             showSensitive,
                             ignoreAzureIdCaseChanges,
                             mappings,
-                            rawDecodedMarkdown,
-                            normalizedMarkdown,
-                            collapsedMarkdown))
+                            normalizedBlock.RawDecoded,
+                            normalizedBlock.Normalized,
+                            normalizedBlock.Collapsed))
                     {
                         failures.Add(new MissingLeafFailure(planName, rc.Address, rc.Type, leaf.Path, "before", leaf.Value));
                     }
@@ -232,13 +249,14 @@ internal static partial class AttributeCompletenessTestSupport
                             leaf,
                             counterparty,
                             isUpdateOrReplace,
+                            isMergedComposite,
                             showUnchangedValues,
                             showSensitive,
                             ignoreAzureIdCaseChanges,
                             mappings,
-                            rawDecodedMarkdown,
-                            normalizedMarkdown,
-                            collapsedMarkdown))
+                            normalizedBlock.RawDecoded,
+                            normalizedBlock.Normalized,
+                            normalizedBlock.Collapsed))
                     {
                         failures.Add(new MissingLeafFailure(planName, rc.Address, rc.Type, leaf.Path, "after", leaf.Value));
                     }
@@ -430,31 +448,131 @@ internal static partial class AttributeCompletenessTestSupport
         return lookup.ByPath.GetValueOrDefault(leaf.Path);
     }
 
-    private static HashSet<string> CollectRenderedAndMergedAddresses(ReportModel model)
+    private static (HashSet<string> AllAddresses, HashSet<string> MergedCompositeAddresses) CollectRenderedAndMergedAddresses(ReportModel model)
     {
-        var addresses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var allAddresses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var mergedCompositeAddresses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var change in model.Changes)
         {
-            addresses.Add(change.Address);
-            foreach (var group in change.ChildResourceGroups)
+            allAddresses.Add(change.Address);
+            if (change.ChildResourceGroups.Count > 0)
             {
-                foreach (var address in group.Rows
-                    .Where(row => !string.IsNullOrWhiteSpace(row.OriginalResourceAddress))
-                    .Select(row => row.OriginalResourceAddress!))
+                mergedCompositeAddresses.Add(change.Address);
+            }
+
+            foreach (var address in GetChildResourceAddresses(change))
+            {
+                allAddresses.Add(address);
+                mergedCompositeAddresses.Add(address);
+            }
+        }
+
+        return (allAddresses, mergedCompositeAddresses);
+    }
+
+    private static IEnumerable<string> GetChildResourceAddresses(ResourceChangeModel change)
+        => change.ChildResourceGroups
+            .SelectMany(group => group.Rows.Concat(group.HiddenUnchangedRows))
+            .Where(row => !string.IsNullOrWhiteSpace(row.OriginalResourceAddress))
+            .Select(row => row.OriginalResourceAddress!);
+
+    private static Dictionary<string, string> MapResourceBlocksByAddress(ReportModel model, string markdown)
+    {
+        var orderedChanges = model.ModuleChanges.SelectMany(m => m.Changes).ToList();
+        var blocks = ExtractResourceDetailsBlocks(markdown);
+        if (blocks.Count != orderedChanges.Count)
+        {
+            throw new InvalidOperationException(
+                $"Expected {orderedChanges.Count} resource <details> block(s) in '## Resource Changes', found {blocks.Count}.");
+        }
+
+        var byAddress = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < orderedChanges.Count; i++)
+        {
+            var change = orderedChanges[i];
+            var block = blocks[i];
+            byAddress[change.Address] = block;
+
+            foreach (var address in GetChildResourceAddresses(change))
+            {
+                byAddress[address] = block;
+            }
+        }
+
+        return byAddress;
+    }
+
+    private static List<string> ExtractResourceDetailsBlocks(string markdown)
+    {
+        var blocks = new List<string>();
+        var normalized = markdown.Replace("\r\n", "\n", StringComparison.Ordinal);
+        var lines = normalized.Split('\n');
+
+        var resourceChangesIndex = Array.FindIndex(
+            lines,
+            line => string.Equals(line.TrimEnd(), "## Resource Changes", StringComparison.Ordinal));
+        if (resourceChangesIndex < 0)
+        {
+            return blocks;
+        }
+
+        var depth = 0;
+        var inFence = false;
+        var currentBlockLines = new List<string>();
+
+        for (var i = resourceChangesIndex + 1; i < lines.Length; i++)
+        {
+            var line = lines[i];
+            var trimmedStart = line.TrimStart();
+
+            if (trimmedStart.StartsWith("```", StringComparison.Ordinal))
+            {
+                inFence = !inFence;
+                if (depth > 0)
                 {
-                    addresses.Add(address);
+                    currentBlockLines.Add(line);
                 }
 
-                foreach (var address in group.HiddenUnchangedRows
-                    .Where(row => !string.IsNullOrWhiteSpace(row.OriginalResourceAddress))
-                    .Select(row => row.OriginalResourceAddress!))
+                continue;
+            }
+
+            if (depth == 0 && !inFence && trimmedStart.StartsWith("## ", StringComparison.Ordinal))
+            {
+                break;
+            }
+
+            // RenderRelevantAttributes ("Other plan inputs") appears right after Resource Changes without an H2 heading.
+            if (depth == 0
+                && !inFence
+                && trimmedStart.Equals("<details>", StringComparison.OrdinalIgnoreCase)
+                && i + 1 < lines.Length
+                && lines[i + 1].StartsWith("<summary>\U0001f517\u00A0Other plan inputs", StringComparison.Ordinal))
+            {
+                break;
+            }
+
+            if (!inFence && trimmedStart.StartsWith("<details", StringComparison.OrdinalIgnoreCase) && !trimmedStart.StartsWith('|'))
+            {
+                depth++;
+            }
+
+            if (depth > 0)
+            {
+                currentBlockLines.Add(line);
+            }
+
+            if (!inFence && depth > 0 && string.Equals(line.Trim(), "</details>", StringComparison.OrdinalIgnoreCase))
+            {
+                depth--;
+                if (depth == 0)
                 {
-                    addresses.Add(address);
+                    blocks.Add(string.Join('\n', currentBlockLines));
+                    currentBlockLines.Clear();
                 }
             }
         }
 
-        return addresses;
+        return blocks;
     }
 
     private static bool IsSkippedNonDisplayedResource(ResourceChange rc, HashSet<string> renderedAddresses, bool ignoreAzureIdCaseChanges)

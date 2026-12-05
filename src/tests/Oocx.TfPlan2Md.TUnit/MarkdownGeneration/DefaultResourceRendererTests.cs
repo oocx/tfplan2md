@@ -145,7 +145,7 @@ public class DefaultResourceRendererTests
         markdown.Should().Contain("| extra_attr | `visible-in-table` |");
         markdown.Should().NotContain("consumed_attr");
         markdown.Should().Contain("**Additional:** custom block");
-        markdown.Should().Contain("<summary>Large values: large_attr (2 lines, 2 changes)</summary>");
+        markdown.Should().Contain("<summary>Large values: large_attr (1 line, 1 change)</summary>");
         markdown.Should().NotContain("_No attribute changes._");
 
         var preTableIdx = markdown.IndexOf("**PreTable:**", StringComparison.Ordinal);

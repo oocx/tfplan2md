@@ -1905,6 +1905,8 @@ tfplan2md detects these configured parent-child relationships and renders the ch
 </details>
 ```
 
+When a subnet defines extra uncolumned attributes (such as `service_endpoints` or `private_endpoint_network_policies`), the table automatically includes an `Other` column to display them while keeping `Delegation` dedicated to delegations; when no subnet carries extra attributes, `Other` is omitted.
+
 ### Example (Network Security Group with rules)
 
 ```markdown

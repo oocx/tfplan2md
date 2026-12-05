@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -138,13 +139,13 @@ internal static class AzApiCompositionSupport
     }
 
     /// <summary>
-    /// Determines whether <see cref="DefaultResourceRenderer"/> will emit an attribute table for unexcluded small attributes.
+    /// Collects unexcluded small attributes that <see cref="DefaultResourceRenderer"/> would emit in an attribute table.
     /// </summary>
     /// <param name="change">Resource change model.</param>
     /// <param name="excludePath">Path exclusion predicate.</param>
     /// <param name="singleSidedSkipsTagPrefix">When <c>true</c>, accounts for <c>ShouldSkipTagAttribute</c> filtering.</param>
-    /// <returns><c>true</c> when an attribute table will follow <c>RenderPreTableSection</c>; otherwise <c>false</c>.</returns>
-    internal static bool WillRenderAttributeTable(
+    /// <returns>Unexcluded small attribute change models in display order.</returns>
+    internal static IReadOnlyList<AttributeChangeModel> GetUnexcludedSmallAttributes(
         ResourceChangeModel change,
         Func<string, bool> excludePath,
         bool singleSidedSkipsTagPrefix)
@@ -153,6 +154,7 @@ internal static class AzApiCompositionSupport
             && change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget
             && !string.IsNullOrWhiteSpace(change.TagsBadges);
 
+        var result = new List<AttributeChangeModel>();
         foreach (var attribute in change.AttributeChanges)
         {
             if (attribute.IsLarge || excludePath(attribute.Name))
@@ -165,10 +167,72 @@ internal static class AzApiCompositionSupport
                 continue;
             }
 
-            return true;
+            result.Add(attribute);
         }
 
-        return false;
+        return result;
+    }
+
+    /// <summary>
+    /// Determines whether <see cref="DefaultResourceRenderer"/> will emit an attribute table for unexcluded small attributes.
+    /// </summary>
+    /// <param name="change">Resource change model.</param>
+    /// <param name="excludePath">Path exclusion predicate.</param>
+    /// <param name="singleSidedSkipsTagPrefix">When <c>true</c>, accounts for <c>ShouldSkipTagAttribute</c> filtering.</param>
+    /// <returns><c>true</c> when an attribute table will follow <c>RenderPreTableSection</c>; otherwise <c>false</c>.</returns>
+    internal static bool WillRenderAttributeTable(
+        ResourceChangeModel change,
+        Func<string, bool> excludePath,
+        bool singleSidedSkipsTagPrefix)
+        => GetUnexcludedSmallAttributes(change, excludePath, singleSidedSkipsTagPrefix).Count > 0;
+
+    /// <summary>
+    /// Captures the planned attribute-table merging state for single-sided or two-sided AzApi resource rendering.
+    /// </summary>
+    /// <param name="ExtraSmallAttributes">Extra small attributes merged into the single-sided metadata table.</param>
+    /// <param name="MergedPaths">Attribute path set excluded from <see cref="DefaultResourceRenderer"/> after merging.</param>
+    /// <param name="HasTwoSidedExtraSmallTable">Whether a two-sided action still emits a fallback attribute table.</param>
+    internal sealed record AzApiTableMergePlan(
+        IReadOnlyList<AttributeChangeModel> ExtraSmallAttributes,
+        IReadOnlySet<string>? MergedPaths,
+        bool HasTwoSidedExtraSmallTable);
+
+    /// <summary>
+    /// Plans single-sided metadata + small-attribute table merging or two-sided fallback detection.
+    /// </summary>
+    /// <param name="change">Resource change model.</param>
+    /// <param name="baseExcludePath">Base path exclusion predicate before single-sided merging.</param>
+    /// <returns>The <see cref="AzApiTableMergePlan"/> for rendering.</returns>
+    internal static AzApiTableMergePlan PlanAttributeTableMerge(
+        ResourceChangeModel change,
+        Func<string, bool> baseExcludePath)
+    {
+        var isSingleSided = !IsTwoSidedAction(change.Action);
+        var extraSmall = isSingleSided
+            ? GetUnexcludedSmallAttributes(change, baseExcludePath, singleSidedSkipsTagPrefix: true)
+            : [];
+        var mergedPaths = extraSmall.Count > 0
+            ? extraSmall.Select(attribute => attribute.Name).ToHashSet(StringComparer.Ordinal)
+            : null;
+        var hasTwoSidedTable = !isSingleSided
+            && WillRenderAttributeTable(change, baseExcludePath, singleSidedSkipsTagPrefix: true);
+        return new AzApiTableMergePlan(extraSmall, mergedPaths, hasTwoSidedTable);
+    }
+
+    /// <summary>
+    /// Appends single-sided extra small attributes into an already open AzApi <c>Attribute | Value</c> table.
+    /// </summary>
+    /// <param name="writer">Markdown writer target.</param>
+    /// <param name="change">Resource change model.</param>
+    /// <param name="mergePlan">Merge plan providing extra small attributes.</param>
+    /// <param name="context">Render context.</param>
+    internal static void WriteExtraSingleSidedRows(
+        MarkdownWriter writer,
+        ResourceChangeModel change,
+        AzApiTableMergePlan mergePlan,
+        IRenderContext context)
+    {
+        DefaultResourceRenderer.AppendSingleValueRows(writer, change, mergePlan.ExtraSmallAttributes, context);
     }
 
     /// <summary>
@@ -180,13 +244,25 @@ internal static class AzApiCompositionSupport
     /// <param name="renderedTags">Whether the tags list was rendered after the metadata table.</param>
     /// <param name="hasTypeHeader">Whether a <c>**Type:**</c> line was rendered.</param>
     /// <param name="hasExtraSmallTable">Whether <see cref="DefaultResourceRenderer"/> will emit a small attribute table next.</param>
+    /// <param name="mergedSingleSided">Whether single-sided extra attributes were already merged into the metadata table.</param>
     internal static void WritePreTableTransition(
         MarkdownWriter writer,
         bool renderedMetadataTable,
         bool renderedTags,
         bool hasTypeHeader,
-        bool hasExtraSmallTable)
+        bool hasExtraSmallTable,
+        bool mergedSingleSided = false)
     {
+        if (mergedSingleSided)
+        {
+            if (!renderedTags && renderedMetadataTable)
+            {
+                writer.BlankLine();
+            }
+
+            return;
+        }
+
         if (!hasExtraSmallTable)
         {
             return;

@@ -128,14 +128,15 @@ internal static partial class MarkdownHelpers
 
     /// <summary>
     /// Counts total unique lines across before and after values.
+    /// Empty or absent sides contribute zero lines so single-sided create/delete attributes count accurately.
     /// </summary>
     /// <param name="before">The original value.</param>
     /// <param name="after">The updated value.</param>
     /// <returns>Total distinct line count.</returns>
     private static int CountTotalLines(string before, string after)
     {
-        var beforeLines = SplitLines(before);
-        var afterLines = SplitLines(after);
+        var beforeLines = SplitSummaryLines(before);
+        var afterLines = SplitSummaryLines(after);
         var set = new HashSet<string>(beforeLines, StringComparer.Ordinal);
         foreach (var line in afterLines)
         {
@@ -147,17 +148,26 @@ internal static partial class MarkdownHelpers
 
     /// <summary>
     /// Counts the number of changed lines between before and after values using diff tracking.
+    /// Empty or absent sides contribute zero lines so single-sided create/delete attributes do not count an artificial blank removal/addition.
     /// </summary>
     /// <param name="before">Original value.</param>
     /// <param name="after">Updated value.</param>
     /// <returns>Number of lines marked as added or removed.</returns>
     private static int CountChangedLines(string before, string after)
     {
-        var beforeLines = SplitLines(before);
-        var afterLines = SplitLines(after);
+        var beforeLines = SplitSummaryLines(before);
+        var afterLines = SplitSummaryLines(after);
         var diff = BuildLineDiff(beforeLines, afterLines);
         return diff.Count(d => d.Kind != DiffKind.Unchanged);
     }
+
+    /// <summary>
+    /// Splits a non-empty value into lines for summary statistics, returning an empty array for empty values.
+    /// </summary>
+    /// <param name="value">Raw attribute value.</param>
+    /// <returns>Line array, or empty array when <paramref name="value"/> is empty.</returns>
+    private static string[] SplitSummaryLines(string value)
+        => string.IsNullOrEmpty(value) ? [] : SplitLines(value);
 
     /// <summary>
     /// Counts removed, added and unknown occurrences of a collection, plus one when the order changed and one when

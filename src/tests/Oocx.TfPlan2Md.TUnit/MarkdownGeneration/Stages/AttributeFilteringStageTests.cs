@@ -70,4 +70,46 @@ public class AttributeFilteringStageTests
         filtered[0].ChangedAttributesSummary.Should().Contain(DisplayNameAttribute);
         filtered[0].ChangedAttributesSummary.Should().NotContain("scope");
     }
+
+    /// <summary>
+    /// Verifies unchanged Azure ID rows retained for <c>--show-unchanged-values</c> are never suppressed as case-only diffs.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/695.
+    /// </summary>
+    [Test]
+    public void AttributeFilteringStage_Build_RetainsExactMatchUnchangedAzureId()
+    {
+        const string identicalScope = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub";
+        var filterRegistry = new AttributeChangeFilterRegistry();
+        new AzureRMModule(LargeValueFormat.InlineDiff, new NullPrincipalMapper())
+            .RegisterAttributeChangeFilters(filterRegistry);
+        var stage = new AttributeFilteringStage(
+            ignoreAzureIdCaseChanges: true,
+            attributeChangeFilterRegistry: filterRegistry,
+            summaryBuilder: new ResourceSummaryBuilder());
+        var resourceChange = new ResourceChangeModel
+        {
+            Address = "azurerm_firewall_policy_rule_collection_group.a_to_b",
+            ModuleAddress = string.Empty,
+            Type = "azurerm_firewall_policy_rule_collection_group",
+            Name = "a_to_b",
+            ProviderName = "registry.terraform.io/hashicorp/azurerm",
+            Action = "update",
+            ActionSymbol = ActionIcons.Update,
+            AttributeChanges = new List<AttributeChangeModel>
+            {
+                new AttributeChangeModel
+                {
+                    Name = "firewall_policy_id",
+                    Before = identicalScope,
+                    After = identicalScope,
+                    IsUnchanged = true
+                }
+            }
+        };
+
+        var filtered = stage.Build([resourceChange]);
+
+        filtered.Should().ContainSingle();
+        filtered[0].AttributeChanges.Should().ContainSingle(a => a.Name == "firewall_policy_id");
+    }
 }

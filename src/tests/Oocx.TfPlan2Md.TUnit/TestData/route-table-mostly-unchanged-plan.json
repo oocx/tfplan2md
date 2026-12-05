@@ -68,7 +68,8 @@
       }
     },
     {
-      "address": "azurerm_route_table.all_unchanged",
+      "address": "module.all_unchanged.azurerm_route_table.all_unchanged",
+      "module_address": "module.all_unchanged",
       "mode": "managed",
       "type": "azurerm_route_table",
       "name": "all_unchanged",
@@ -271,7 +272,8 @@
       }
     },
     {
-      "address": "azurerm_route_table.single_unchanged",
+      "address": "module.single_unchanged.azurerm_route_table.single_unchanged",
+      "module_address": "module.single_unchanged",
       "mode": "managed",
       "type": "azurerm_route_table",
       "name": "single_unchanged",

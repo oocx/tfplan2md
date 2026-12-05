@@ -124,13 +124,29 @@ internal sealed class AttributeFilteringStage : IAttributeFilteringStage
     /// <returns><c>true</c> when the row should be removed.</returns>
     private bool ShouldSuppress(string providerName, AttributeChangeModel attributeChange)
     {
-        var collection = attributeChange.Collection;
-        if (collection is null)
+        if (attributeChange.Collection is { } collection)
         {
-            return _attributeChangeFilterRegistry.ShouldSuppress(
-                new AttributeChangeFilterContext(providerName, attributeChange.SourcePath, attributeChange.Before, attributeChange.After));
+            return ShouldSuppressCollection(providerName, attributeChange.SourcePath, collection);
         }
 
+        if (attributeChange.IsUnchanged || string.Equals(attributeChange.Before, attributeChange.After, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return _attributeChangeFilterRegistry.ShouldSuppress(
+            new AttributeChangeFilterContext(providerName, attributeChange.SourcePath, attributeChange.Before, attributeChange.After));
+    }
+
+    /// <summary>
+    /// Evaluates element-wise suppression rules for a compact primitive collection row.
+    /// </summary>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="sourcePath">The attribute source path.</param>
+    /// <param name="collection">The structured collection diff.</param>
+    /// <returns><c>true</c> when every changed position is suppressible.</returns>
+    private bool ShouldSuppressCollection(string providerName, string sourcePath, CollectionChangeModel collection)
+    {
         if (collection.IsUnresolved
             || collection.OrderChanged
             || collection.BeforeState != CollectionState.Elements
@@ -161,7 +177,7 @@ internal sealed class AttributeFilteringStage : IAttributeFilteringStage
             }
 
             differingPositions++;
-            var context = new AttributeChangeFilterContext(providerName, $"{attributeChange.SourcePath}[{index}]", before.Value, after.Value);
+            var context = new AttributeChangeFilterContext(providerName, $"{sourcePath}[{index}]", before.Value, after.Value);
             if (!_attributeChangeFilterRegistry.ShouldSuppress(context))
             {
                 return false;

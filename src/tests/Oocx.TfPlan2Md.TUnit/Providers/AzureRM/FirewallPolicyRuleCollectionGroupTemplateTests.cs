@@ -877,4 +877,45 @@ public class FirewallPolicyRuleCollectionGroupTemplateTests
         row.Should().Contain("| `(sensitive)`<br>`🔌 8443` |");
         row.Should().NotContain("10.0.1.4").And.NotContain("🌐 (sensitive)");
     }
+
+    /// <summary>
+    /// Verifies that uncolumned rule attributes such as <c>http_headers</c> are also surfaced on added,
+    /// removed, created, and deleted rules rather than only on changed rules.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/695.
+    /// </summary>
+    [Test]
+    public void Render_AddedAndRemovedRulesWithHttpHeaders_SurfacesUncolumnedAttributes()
+    {
+        static string AppRule(string name, string headerVal) =>
+            $$"""{"name":"{{name}}","protocols":[{"type":"Https","port":443}],"source_addresses":["*"],"destination_fqdns":["a.example.com"],"http_headers":[{"name":"X-Env","value":"{{headerVal}}"}],"description":"d"}""";
+
+        var updateMarkdown = Render(
+            ["update"],
+            Group(application: Coll("A", 100, AppRule("old-rule", "staging"))),
+            Group(application: Coll("A", 100, AppRule("new-rule", "prod"))),
+            null,
+            null,
+            "--render-target",
+            "github");
+
+        var addedRow = Line(updateMarkdown, "| ➕ |");
+        addedRow.Should().Contain("http_headers");
+        addedRow.Should().Contain("prod");
+
+        var removedRow = Line(updateMarkdown, "| ❌ |");
+        removedRow.Should().Contain("http_headers");
+        removedRow.Should().Contain("staging");
+
+        var createMarkdown = Render(
+            ["create"],
+            null,
+            Group(application: Coll("A", 100, AppRule("created-rule", "dev"))),
+            null,
+            null,
+            "--render-target",
+            "github");
+        var createRow = Line(createMarkdown, "| `🆔 created-rule`");
+        createRow.Should().Contain("http_headers");
+        createRow.Should().Contain("dev");
+    }
 }

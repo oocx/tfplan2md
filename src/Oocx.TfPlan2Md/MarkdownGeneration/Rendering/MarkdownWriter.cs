@@ -11,8 +11,8 @@ internal sealed class MarkdownWriter
 {
     /// <summary>Compiled regex to collapse blank lines between table rows.</summary>
     private static readonly Regex BlankLineInTableRegex = new(
-        @"(?<=\|[^\n]*)\n\s*\n(?=[ \t]*\|)",
-        RegexOptions.Compiled,
+        @"(?<=^[ \t]*\|[^\n]*)\n\s*\n(?=[ \t]*\|)",
+        RegexOptions.Compiled | RegexOptions.Multiline,
         TimeSpan.FromSeconds(2));
 
     /// <summary>Compiled regex to remove indentation from table rows.</summary>

@@ -44,12 +44,12 @@ internal static class FirewallPolicyOtherAttributeChanges
         Dictionary<string, string?> afterSensitive,
         FirewallPolicyRenderOptions options)
     {
+        var consumed = columns.SelectMany(column => column.Attributes).Append(FirewallPolicyRuleRowBuilder.NameAttribute).ToHashSet(System.StringComparer.Ordinal);
         if (rule.Status != NamedElementStatus.Changed)
         {
-            return descriptionCell;
+            return AppendSingleState(descriptionCell, rule, consumed, before, after, beforeSensitive, afterSensitive, options);
         }
 
-        var consumed = columns.SelectMany(column => column.Attributes).Append(FirewallPolicyRuleRowBuilder.NameAttribute).ToHashSet(System.StringComparer.Ordinal);
         // Nested named lists (for example http_headers matched by name) report their changes as nested elements.
         var nested = rule.Children
             .Where(child => child.Status != NamedElementStatus.Unchanged)
@@ -84,6 +84,62 @@ internal static class FirewallPolicyOtherAttributeChanges
 
         var diff = MarkdownHelpers.FormatItemListDiff(beforeLines, afterLines, options.Format);
         return descriptionCell == "-" ? diff : $"{descriptionCell}<br>{diff}";
+    }
+
+    /// <summary>
+    /// Appends uncolumned attributes for added, removed, or unchanged rules where only one rule state is displayed.
+    /// </summary>
+    /// <param name="descriptionCell">The formatted Description cell.</param>
+    /// <param name="rule">The rule node.</param>
+    /// <param name="consumed">Attributes already shown by dedicated rule columns.</param>
+    /// <param name="before">The raw before rule JSON.</param>
+    /// <param name="after">The raw after rule JSON.</param>
+    /// <param name="beforeSensitive">Flattened before-side sensitivity map.</param>
+    /// <param name="afterSensitive">Flattened after-side sensitivity map.</param>
+    /// <param name="options">The render options.</param>
+    /// <returns>The Description cell with any non-empty uncolumned properties appended.</returns>
+    private static string AppendSingleState(
+        string descriptionCell,
+        NamedElementNode rule,
+        HashSet<string> consumed,
+        JsonElement? before,
+        JsonElement? after,
+        Dictionary<string, string?> beforeSensitive,
+        Dictionary<string, string?> afterSensitive,
+        FirewallPolicyRenderOptions options)
+    {
+        var isRemoved = rule.Status == NamedElementStatus.Removed;
+        var state = isRemoved ? before : after;
+        var sourcePath = isRemoved ? rule.Element.BeforeSourcePath : rule.Element.AfterSourcePath;
+        var sensitivity = isRemoved ? beforeSensitive : afterSensitive;
+
+        if (state is not { ValueKind: JsonValueKind.Object } obj)
+        {
+            return descriptionCell;
+        }
+
+        var extras = AzureRmUncolumnedAttributeHelper.Extract(obj, consumed);
+        if (extras.Count == 0)
+        {
+            return descriptionCell;
+        }
+
+        var maskedExtras = new SortedDictionary<string, string>(System.StringComparer.Ordinal);
+        foreach (var (key, value) in extras)
+        {
+            var path = sourcePath is not null ? $"{sourcePath}.{key}" : null;
+            var isSensitive = SensitivityHelper.IsSensitiveAttribute(
+                    isRemoved ? path : null,
+                    isRemoved ? null : path,
+                    beforeSensitive,
+                    afterSensitive)
+                || (path is not null && SensitivityHelper.HasPathOrDescendantSensitivity(path, sensitivity));
+            maskedExtras[key] = !options.ShowSensitive && isSensitive
+                ? FirewallPolicyRuleRowBuilder.SensitivePlaceholder
+                : value;
+        }
+
+        return AzureRmUncolumnedAttributeHelper.AppendSingle(descriptionCell, maskedExtras, wrapPlainBaseWithBackticks: false);
     }
 
     /// <summary>

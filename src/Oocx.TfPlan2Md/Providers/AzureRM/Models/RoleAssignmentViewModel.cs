@@ -20,6 +20,12 @@ public sealed class RoleAssignmentViewModel
     public string? Description { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the role assignment description requires large-value rendering
+    /// (multi-line or exceeding 100 characters) instead of the pre-table summary paragraph.
+    /// </summary>
+    public bool IsDescriptionLarge { get; init; }
+
+    /// <summary>
     /// Gets the formatted summary text for the summary element (principal → role on scope).
     /// </summary>
     public string? SummaryText { get; init; }

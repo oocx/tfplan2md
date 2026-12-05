@@ -57,7 +57,7 @@ public class ExistingTablesUnchangedItemsTests
         var markdown = Render("azurerm_firewall_network_rule_collection", Azurerm, before, after);
 
         markdown.Should().NotContain("Rule Changes").And.NotContain("| Change |");
-        markdown.Should().Contain("**Priority:** `110`");
+        markdown.Should().Contain("| priority | `100` | `110` |");
     }
 
     [Test]

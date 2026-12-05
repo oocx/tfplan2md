@@ -34,6 +34,14 @@ public class RoleAssignmentConditionSnapshotTests
         => AssertSnapshot(Render("TestData/issue-695-condition-plan.json", principalsPath: null, RenderTarget.AzureDevOps), "role-assignment-condition-issue-695.md", RenderTarget.AzureDevOps);
 
     /// <summary>
+    /// Verifies heredoc ABAC condition rendering alongside large (>100-char) description and extra attributes.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/695.
+    /// </summary>
+    [Test]
+    public void Snapshot_RoleAssignmentConditionAndLargeDescription_MatchesBaseline()
+        => AssertSnapshot(Render("TestData/role-assignment-condition-large-attrs-plan.json", principalsPath: null, RenderTarget.AzureDevOps), "role-assignment-condition-large-attrs.md", RenderTarget.AzureDevOps);
+
+    /// <summary>
     /// Verifies the conditions plan on Azure DevOps.
     /// </summary>
     [Test]

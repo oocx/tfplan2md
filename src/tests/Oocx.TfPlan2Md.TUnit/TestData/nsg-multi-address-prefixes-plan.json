@@ -1,0 +1,137 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_network_security_group.spoke",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "spoke",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "name": "nsg-spoke-web",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "tags": {
+            "env": "prod"
+          },
+          "security_rule": [
+            {
+              "name": "allow-spoke-cidrs",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_address_prefixes": [
+                "10.1.0.0/24",
+                "10.2.0.0/24",
+                "10.3.0.0/24",
+                "10.4.0.0/24",
+                "10.5.0.0/24",
+                "CorpNetPublic",
+                "*"
+              ],
+              "source_port_range": "*",
+              "destination_address_prefixes": [
+                "10.10.0.0/24",
+                "10.11.0.0/24",
+                "Storage.WestEurope"
+              ],
+              "destination_port_ranges": ["80", "443", "8443"],
+              "source_application_security_group_ids": [
+                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/applicationSecurityGroups/asg-spoke"
+              ],
+              "description": "Allow multi-CIDR spoke web ingress"
+            }
+          ]
+        },
+        "after_unknown": {
+          "id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.hub",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "hub",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "name": "nsg-hub-api",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "security_rule": []
+        },
+        "after": {
+          "name": "nsg-hub-api",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "security_rule": []
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.hub_allow_api",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "hub_allow_api",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "name": "allow-api",
+          "network_security_group_name": "nsg-hub-api",
+          "resource_group_name": "rg-network",
+          "priority": 110,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefixes": [
+            "10.20.1.0/24",
+            "10.20.2.0/24",
+            "10.20.3.0/24"
+          ],
+          "source_port_range": "*",
+          "destination_address_prefixes": [
+            "10.30.1.0/24",
+            "10.30.2.0/24",
+            "10.30.3.0/24"
+          ],
+          "destination_port_ranges": ["443", "8443", "9443"],
+          "description": "Allow API traffic"
+        },
+        "after": {
+          "name": "allow-api",
+          "network_security_group_name": "nsg-hub-api",
+          "resource_group_name": "rg-network",
+          "priority": 110,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefixes": [
+            "10.20.1.0/24",
+            "10.20.2.0/24",
+            "10.20.3.0/24",
+            "10.20.4.0/24"
+          ],
+          "source_port_range": "*",
+          "destination_address_prefixes": [
+            "10.30.1.0/24",
+            "10.30.2.0/24",
+            "10.30.3.0/24",
+            "10.30.4.0/24"
+          ],
+          "destination_port_ranges": ["443", "8443", "9443"],
+          "description": "Allow API traffic"
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}

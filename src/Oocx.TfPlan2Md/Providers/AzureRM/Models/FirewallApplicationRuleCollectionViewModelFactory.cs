@@ -18,6 +18,20 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 internal static class FirewallApplicationRuleCollectionViewModelFactory
 {
     /// <summary>
+    /// Application rule property names already rendered in dedicated columns or ignored as internal metadata.
+    /// </summary>
+    private static readonly HashSet<string> ColumnedRuleKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "protocols",
+        "protocol",
+        "source_addresses",
+        "source_ip_groups",
+        "target_fqdns",
+        "fqdn_tags",
+        "description"
+    };
+    /// <summary>
     /// Creates a view model for the provided firewall application rule collection change.
     /// </summary>
     /// <param name="change">The resource change containing before/after state.</param>
@@ -153,6 +167,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
             var targetFqdns = GetStringList(ruleElement, "target_fqdns");
             var fqdnTags = GetStringList(ruleElement, "fqdn_tags");
             var description = GetString(ruleElement, "description");
+            var extraAttributes = AzureRmUncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
 
             rules.Add(new ApplicationRuleValues(
                 name,
@@ -161,7 +176,8 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
                 sourceIpGroups,
                 targetFqdns,
                 fqdnTags,
-                description));
+                description,
+                extraAttributes));
         }
 
         return rules;
@@ -246,7 +262,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
                 SourceIpGroups = FormatList(rule.SourceIpGroups),
                 TargetFqdns = FormatList(rule.TargetFqdns),
                 FqdnTags = FormatList(rule.FqdnTags),
-                Description = $"`{EscapeMarkdown(rule.Description)}`"
+                Description = FormatDescriptionCell(rule.Description, rule.ExtraAttributes)
             })
             .ToList();
     }
@@ -265,7 +281,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
             SourceIpGroups = FormatList(rule.SourceIpGroups),
             TargetFqdns = FormatList(rule.TargetFqdns),
             FqdnTags = FormatList(rule.FqdnTags),
-            Description = $"`{EscapeMarkdown(rule.Description)}`"
+            Description = FormatDescriptionCell(rule.Description, rule.ExtraAttributes)
         };
     }
 
@@ -283,7 +299,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
             SourceIpGroups = FormatList(rule.SourceIpGroups),
             TargetFqdns = FormatList(rule.TargetFqdns),
             FqdnTags = FormatList(rule.FqdnTags),
-            Description = $"`{EscapeMarkdown(rule.Description)}`"
+            Description = FormatDescriptionCell(rule.Description, rule.ExtraAttributes)
         };
     }
 
@@ -301,7 +317,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
             SourceIpGroups = FormatList(rule.SourceIpGroups),
             TargetFqdns = FormatList(rule.TargetFqdns),
             FqdnTags = FormatList(rule.FqdnTags),
-            Description = $"`{EscapeMarkdown(rule.Description)}`"
+            Description = FormatDescriptionCell(rule.Description, rule.ExtraAttributes)
         };
     }
 
@@ -315,6 +331,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
         LargeValueFormat largeValueFormat)
     {
         var format = largeValueFormat.ToString();
+        var baseDescription = FormatDiff(before.Description, after.Description, format);
 
         return new FirewallApplicationRuleChangeRowViewModel
         {
@@ -325,8 +342,32 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
             SourceIpGroups = FormatListDiff(before.SourceIpGroups, after.SourceIpGroups, format),
             TargetFqdns = FormatListDiff(before.TargetFqdns, after.TargetFqdns, format),
             FqdnTags = FormatListDiff(before.FqdnTags, after.FqdnTags, format),
-            Description = FormatDiff(before.Description, after.Description, format)
+            Description = AzureRmUncolumnedAttributeHelper.AppendDiff(
+                baseDescription,
+                before.ExtraAttributes,
+                after.ExtraAttributes,
+                largeValueFormat)
         };
+    }
+
+    /// <summary>
+    /// Formats a rule description cell while appending any uncolumned rule properties cleanly.
+    /// </summary>
+    /// <param name="description">The rule description string.</param>
+    /// <param name="extraAttributes">Additional uncolumned properties.</param>
+    /// <returns>The formatted description cell value.</returns>
+    private static string FormatDescriptionCell(
+        string description,
+        IReadOnlyDictionary<string, string> extraAttributes)
+    {
+        var baseCell = string.IsNullOrEmpty(description) ? "``" : $"`{EscapeMarkdown(description)}`";
+        if (extraAttributes.Count == 0)
+        {
+            return baseCell;
+        }
+
+        var normalizedBase = string.IsNullOrEmpty(description) ? "-" : baseCell;
+        return AzureRmUncolumnedAttributeHelper.AppendSingle(normalizedBase, extraAttributes, wrapPlainBaseWithBackticks: false);
     }
 
     /// <summary>
@@ -411,6 +452,8 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
         {
             JsonValueKind.String => property.GetString() ?? string.Empty,
             JsonValueKind.Number => property.GetRawText(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
             _ => string.Empty
         };
     }
@@ -491,7 +534,8 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
                && ListsEqual(before.SourceAddresses, after.SourceAddresses)
                && ListsEqual(before.SourceIpGroups, after.SourceIpGroups)
                && ListsEqual(before.TargetFqdns, after.TargetFqdns)
-               && ListsEqual(before.FqdnTags, after.FqdnTags);
+               && ListsEqual(before.FqdnTags, after.FqdnTags)
+               && AzureRmUncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 
     /// <summary>
@@ -525,5 +569,6 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
         IReadOnlyList<string> SourceIpGroups,
         IReadOnlyList<string> TargetFqdns,
         IReadOnlyList<string> FqdnTags,
-        string Description);
+        string Description,
+        IReadOnlyDictionary<string, string> ExtraAttributes);
 }

@@ -389,6 +389,11 @@ _No attribute changes._
 
 **Collection:** `public-egress` | **Priority:** `110` | **Action:** `✅ Allow`
 
+| Attribute | Value |
+| ----------- | ------- |
+| azure_firewall_name | `fw-demo` |
+| resource_group_name | `📁 rg-tfplan2md-demo` |
+
 #### Network Rules
 
 | Rule Name | Protocols | Source Addresses | Destination Addresses | Destination Ports | Description |
@@ -460,6 +465,11 @@ _No attribute changes._
 <br>
 
 **Collection:** `app-web-access` | **Priority:** `200` | **Action:** `✅ Allow`
+
+| Attribute | Value |
+| ----------- | ------- |
+| azure_firewall_name | `fw-hub` |
+| resource_group_name | `📁 rg-tfplan2md-demo` |
 
 #### Application Rules
 

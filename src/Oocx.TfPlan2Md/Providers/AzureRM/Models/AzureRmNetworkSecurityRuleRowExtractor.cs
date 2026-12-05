@@ -18,6 +18,30 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtractor
 {
     /// <summary>
+    /// Rule property names already shown in dedicated columns or intentionally skipped as parent-link metadata.
+    /// </summary>
+    private static readonly HashSet<string> ColumnedOrReferenceKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "priority",
+        "direction",
+        "access",
+        "protocol",
+        "source_address_prefix",
+        "source_address_prefixes",
+        "source_port_range",
+        "source_port_ranges",
+        "destination_address_prefix",
+        "destination_address_prefixes",
+        "destination_port_range",
+        "destination_port_ranges",
+        "description",
+        "network_security_group_name",
+        "resource_group_name",
+        "id"
+    };
+
+    /// <summary>
     /// Extracts the security rule row values from Azure RM network security rule state.
     /// </summary>
     /// <param name="childState">The child JSON state for the security rule.</param>
@@ -41,6 +65,11 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
         var direction = FormatDirection(element);
         var access = FormatAccess(element);
         var protocol = FormatProtocol(element);
+        var extras = AzureRmUncolumnedAttributeHelper.Extract(element, ColumnedOrReferenceKeys);
+        var description = AzureRmUncolumnedAttributeHelper.AppendSingle(
+            FormatDescription(element),
+            extras,
+            wrapPlainBaseWithBackticks: true);
 
         return new Dictionary<string, string>
         {
@@ -53,7 +82,7 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
             ["source_ports"] = FormatPorts(element, "source"),
             ["destination_addresses"] = FormatAddresses(element, "destination", providerName, valueFormatterRegistry, iconProviderRegistry),
             ["destination_ports"] = FormatPorts(element, "destination"),
-            ["description"] = FormatDescription(element)
+            ["description"] = description
         };
     }
 
@@ -160,7 +189,7 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
                 {
                     if (p == "*")
                     {
-                        formatted.Add("✳️");
+                        formatted.Add(prefixes.Count > 1 ? "`✳️`" : "✳️");
                     }
                     else if (IsServiceTag(p))
                     {
@@ -177,12 +206,7 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
                     }
                 }
 
-                if (formatted.Count <= 2)
-                {
-                    return string.Join(", ", formatted);
-                }
-
-                return $"✳️ {formatted.Count} items";
+                return string.Join(", ", formatted);
             }
         }
 
@@ -262,12 +286,7 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
                     return "✳️";
                 }
 
-                if (ranges.Count <= 2)
-                {
-                    return $"🔌\u00A0{string.Join(",", ranges)}";
-                }
-
-                return $"✳️ {ranges.Count} ranges";
+                return $"🔌\u00A0{string.Join(",", ranges)}";
             }
         }
 
@@ -354,7 +373,14 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
 
         var beforeDescription = FormatDescription(beforeElement);
         var afterDescription = FormatDescription(afterElement);
-        var descriptionDiff = MarkdownHelpers.FormatDiff(beforeDescription, afterDescription, format);
+        var baseDescriptionDiff = MarkdownHelpers.FormatDiff(beforeDescription, afterDescription, format);
+        var beforeExtras = AzureRmUncolumnedAttributeHelper.Extract(beforeElement, ColumnedOrReferenceKeys);
+        var afterExtras = AzureRmUncolumnedAttributeHelper.Extract(afterElement, ColumnedOrReferenceKeys);
+        var descriptionDiff = AzureRmUncolumnedAttributeHelper.AppendDiff(
+            baseDescriptionDiff,
+            beforeExtras,
+            afterExtras,
+            largeValueFormat);
 
         return new Dictionary<string, string>
         {
@@ -444,12 +470,7 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
                     }
                 }
 
-                if (formatted.Count <= 2)
-                {
-                    return string.Join(", ", formatted);
-                }
-
-                return $"✳️ {formatted.Count} items";
+                return string.Join(", ", formatted);
             }
         }
 

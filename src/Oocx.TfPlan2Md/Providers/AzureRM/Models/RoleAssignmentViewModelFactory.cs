@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
@@ -101,6 +102,8 @@ internal static class RoleAssignmentViewModelFactory
     /// Whether to leave out the <c>condition</c> and <c>condition_version</c> rows because the
     /// condition section shows them (docs/features/159-abac-condition-display/specification.md, P1, P5).
     /// </param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for length and value resolution.</param>
+    /// <param name="iconProviderRegistry">Optional icon provider registry for provider-aware icon lookup.</param>
     /// <returns>Populated <see cref="RoleAssignmentViewModel"/>.</returns>
     public static RoleAssignmentViewModel Build(
         ResourceChange change,
@@ -109,7 +112,9 @@ internal static class RoleAssignmentViewModelFactory
         IPrincipalMapper? principalMapper = null,
         EnrichedAzureScopeFormatter? scopeFormatter = null,
         IRoleDefinitionResolver? roleDefinitionResolver = null,
-        bool excludeCondition = false)
+        bool excludeCondition = false,
+        ValueFormatterRegistry? valueFormatterRegistry = null,
+        IconProviderRegistry? iconProviderRegistry = null)
     {
         var resolver = roleDefinitionResolver ?? AzureRoleDefinitionResolver.CreateBuiltIn();
         var effectivePrincipalMapper = principalMapper ?? new NullPrincipalMapper();
@@ -118,7 +123,10 @@ internal static class RoleAssignmentViewModelFactory
 
         var useBefore = action is DeleteAction or TerraformActions.Forget;
         var activeState = useBefore ? beforeState : afterState;
+        var alternateState = useBefore ? afterState : beforeState;
         var description = ExtractDescription(activeState);
+        var isDescriptionLarge = IsLargeDescription(
+            attributeChanges, description, change.ProviderName, change.Type, valueFormatterRegistry);
 
         var beforeScope = GetScopeInfo(beforeState);
         var afterScope = GetScopeInfo(afterState);
@@ -139,11 +147,9 @@ internal static class RoleAssignmentViewModelFactory
         // case the attribute table should be empty, not re-populated from raw resource data.
         // For create, delete, no-op, and other actions the empty-list fallback is preserved.
         // Related feature: docs/features/103-azure-id-case-insensitive-filter/specification.md.
-        var allAttributes = (attributeChanges.Count > 0
-                             || action == UpdateAction
-                             || action == ReplaceAction)
-            ? attributeChanges
-            : BuildDefaultAttributes();
+        var allAttributes = ShouldUseDefaultAttributes(action, attributeChanges)
+            ? BuildDefaultAttributes(activeState, alternateState, change.ProviderName, change.Type, valueFormatterRegistry)
+            : attributeChanges;
 
         var smallAttrs = new List<RoleAssignmentAttributeViewModel>();
         var largeAttrs = new List<RoleAssignmentAttributeViewModel>();
@@ -157,7 +163,10 @@ internal static class RoleAssignmentViewModelFactory
                 beforeRole,
                 beforePrincipal,
                 scopeFormatter,
-                change.Address);
+                change.Address,
+                change.ProviderName,
+                valueFormatterRegistry,
+                iconProviderRegistry);
             var afterValue = FormatRoleValue(
                 attr.Name,
                 afterState,
@@ -165,7 +174,10 @@ internal static class RoleAssignmentViewModelFactory
                 afterRole,
                 afterPrincipal,
                 scopeFormatter,
-                change.Address);
+                change.Address,
+                change.ProviderName,
+                valueFormatterRegistry,
+                iconProviderRegistry);
 
             if (string.IsNullOrWhiteSpace(beforeValue) && string.IsNullOrWhiteSpace(afterValue))
             {
@@ -196,6 +208,7 @@ internal static class RoleAssignmentViewModelFactory
         {
             ResourceName = ExtractResourceName(change.Address),
             Description = description,
+            IsDescriptionLarge = isDescriptionLarge,
             SummaryText = summaryText,
             SmallAttributes = orderedSmall,
             LargeAttributes = orderedLarge
@@ -324,6 +337,9 @@ internal static class RoleAssignmentViewModelFactory
     /// <param name="principal">The resolved principal information.</param>
     /// <param name="scopeFormatter">Optional scope formatter for display name enrichment.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <returns>Formatted value for the attribute, or null when unavailable.</returns>
     [SuppressMessage(
         "Maintainability",
@@ -336,7 +352,10 @@ internal static class RoleAssignmentViewModelFactory
         RoleInfo role,
         PrincipalInfo principal,
         EnrichedAzureScopeFormatter? scopeFormatter,
-        string resourceAddress)
+        string resourceAddress,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
     {
         if (state is not JsonElement element || element.ValueKind != JsonValueKind.Object)
         {
@@ -346,11 +365,11 @@ internal static class RoleAssignmentViewModelFactory
         return attrName switch
         {
             ScopeAttribute => FormatScopeValue(scope, scopeFormatter, resourceAddress),
-            RoleDefinitionIdAttribute => FormatRoleDefinitionIdValue(role),
+            RoleDefinitionIdAttribute => FormatRoleDefinitionIdValue(role, providerName),
             PrincipalIdAttribute => FormatPrincipalIdValue(principal),
-            PrincipalTypeAttribute => FormatPrincipalTypeValue(element),
-            RoleDefinitionNameAttribute => FormatRoleDefinitionNameValue(element),
-            _ => FormatDefaultValue(element, attrName)
+            PrincipalTypeAttribute => FormatPrincipalTypeValue(element, providerName),
+            RoleDefinitionNameAttribute => FormatRoleDefinitionNameValue(element, providerName),
+            _ => FormatDefaultValue(element, attrName, providerName, valueFormatterRegistry, iconProviderRegistry)
         };
     }
 
@@ -377,11 +396,12 @@ internal static class RoleAssignmentViewModelFactory
     /// Formats the role definition attribute using resolved role info.
     /// </summary>
     /// <param name="role">The resolved role information.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
     /// <returns>Formatted role definition string.</returns>
-    private static string? FormatRoleDefinitionIdValue(RoleInfo role)
+    private static string? FormatRoleDefinitionIdValue(RoleInfo role, string? providerName)
     {
         var roleName = !string.IsNullOrWhiteSpace(role.Name)
-            ? FormatAttributeValueTable(RoleDefinitionNameAttribute, role.Name, null)
+            ? FormatAttributeValueTable(RoleDefinitionNameAttribute, role.Name, providerName)
             : string.Empty;
         var roleId = !string.IsNullOrWhiteSpace(role.Id)
             ? FormatCodeTable(role.Id)
@@ -467,41 +487,57 @@ internal static class RoleAssignmentViewModelFactory
     /// Formats the principal type attribute.
     /// </summary>
     /// <param name="element">The JSON element to read from.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
     /// <returns>Formatted principal type value.</returns>
-    private static string? FormatPrincipalTypeValue(JsonElement element)
+    private static string? FormatPrincipalTypeValue(JsonElement element, string? providerName)
     {
         if (!TryGetStringProperty(element, PrincipalTypeAttribute, out var value))
         {
             return null;
         }
 
-        return FormatAttributeValueTable(PrincipalTypeAttribute, value, null);
+        return FormatAttributeValueTable(PrincipalTypeAttribute, value, providerName);
     }
 
     /// <summary>
     /// Formats the role definition name attribute.
     /// </summary>
     /// <param name="element">The JSON element to read from.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
     /// <returns>Formatted role definition name value.</returns>
-    private static string? FormatRoleDefinitionNameValue(JsonElement element)
+    private static string? FormatRoleDefinitionNameValue(JsonElement element, string? providerName)
     {
         if (!TryGetStringProperty(element, RoleDefinitionNameAttribute, out var value))
         {
             return null;
         }
 
-        return FormatAttributeValueTable(RoleDefinitionNameAttribute, value, null);
+        return FormatAttributeValueTable(RoleDefinitionNameAttribute, value, providerName);
     }
 
     /// <summary>
-    /// Formats a default attribute when no special handling exists.
+    /// Formats a default scalar attribute when no special handling exists; returns null for nested objects/arrays
+    /// so structured attributes fall through to the generic resource renderer table.
     /// </summary>
     /// <param name="element">The JSON element to read from.</param>
     /// <param name="attrName">The attribute name to format.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <returns>Formatted attribute value.</returns>
-    private static string? FormatDefaultValue(JsonElement element, string attrName)
+    private static string? FormatDefaultValue(
+        JsonElement element,
+        string attrName,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
     {
         if (!element.TryGetProperty(attrName, out var prop))
+        {
+            return null;
+        }
+
+        if (prop.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined or JsonValueKind.Object or JsonValueKind.Array)
         {
             return null;
         }
@@ -509,13 +545,52 @@ internal static class RoleAssignmentViewModelFactory
         var value = prop.ValueKind switch
         {
             JsonValueKind.String => prop.GetString(),
+            JsonValueKind.Number => prop.GetRawText(),
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",
             _ => prop.ToString()
         };
 
-        return string.IsNullOrWhiteSpace(value) ? null : FormatAttributeValueTable(attrName, value, null);
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return valueFormatterRegistry is not null || iconProviderRegistry is not null
+            ? FormatAttributeValueTableWithRegistry(attrName, value, providerName, valueFormatterRegistry, iconProviderRegistry)
+            : FormatAttributeValueTable(attrName, value, providerName);
     }
+
+    /// <summary>
+    /// Determines whether the role assignment description should render in the large-values section
+    /// rather than the pre-table summary paragraph.
+    /// </summary>
+    /// <param name="attributeChanges">Precomputed attribute changes.</param>
+    /// <param name="description">Extracted description text.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">The Terraform resource type.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <returns><c>true</c> if description is large or multiline; otherwise <c>false</c>.</returns>
+    private static bool IsLargeDescription(
+        IReadOnlyList<AttributeChangeModel> attributeChanges,
+        string? description,
+        string providerName,
+        string resourceType,
+        ValueFormatterRegistry? valueFormatterRegistry)
+    {
+        return attributeChanges.Any(a => string.Equals(a.Name, "description", StringComparison.Ordinal) && a.IsLarge)
+            || (!string.IsNullOrWhiteSpace(description)
+                && IsLargeValue(description, providerName, resourceType, "description", valueFormatterRegistry));
+    }
+
+    /// <summary>
+    /// Determines whether fallback attribute extraction from raw state should run.
+    /// </summary>
+    /// <param name="action">The Terraform action.</param>
+    /// <param name="attributeChanges">Precomputed attribute changes.</param>
+    /// <returns><c>true</c> for non-update/replace actions when <paramref name="attributeChanges"/> is empty.</returns>
+    private static bool ShouldUseDefaultAttributes(string action, IReadOnlyList<AttributeChangeModel> attributeChanges)
+        => attributeChanges.Count == 0 && action != UpdateAction && action != ReplaceAction;
 
     /// <summary>
     /// Attempts to read a string property from a JSON element.
@@ -544,19 +619,56 @@ internal static class RoleAssignmentViewModelFactory
     }
 
     /// <summary>
-    /// Builds default attributes when no attribute changes exist.
+    /// Builds default attributes from all non-null state keys when no precomputed attribute changes exist.
     /// </summary>
-    private static AttributeChangeModel[] BuildDefaultAttributes()
+    /// <param name="activeState">Primary JSON state object for the action.</param>
+    /// <param name="alternateState">Secondary JSON state object when present.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="resourceType">The Terraform resource type.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry for large-value classification.</param>
+    /// <returns>Attribute change models representing every non-null top-level key in state.</returns>
+    private static AttributeChangeModel[] BuildDefaultAttributes(
+        JsonElement? activeState,
+        JsonElement? alternateState,
+        string? providerName,
+        string? resourceType,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
-        return
-        [
-            new AttributeChangeModel { Name = ScopeAttribute, Before = null, After = null, IsSensitive = false, IsLarge = false },
-            new AttributeChangeModel { Name = RoleDefinitionIdAttribute, Before = null, After = null, IsSensitive = false, IsLarge = false },
-            new AttributeChangeModel { Name = PrincipalIdAttribute, Before = null, After = null, IsSensitive = false, IsLarge = false },
-            new AttributeChangeModel { Name = PrincipalTypeAttribute, Before = null, After = null, IsSensitive = false, IsLarge = false },
-            new AttributeChangeModel { Name = "name", Before = null, After = null, IsSensitive = false, IsLarge = false },
-            new AttributeChangeModel { Name = "description", Before = null, After = null, IsSensitive = false, IsLarge = false }
-        ];
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var attributes = new List<AttributeChangeModel>();
+
+        void Collect(JsonElement? state)
+        {
+            if (state is not JsonElement obj || obj.ValueKind != JsonValueKind.Object)
+            {
+                return;
+            }
+
+            foreach (var prop in obj.EnumerateObject())
+            {
+                if (prop.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
+                    || string.Equals(prop.Name, "_tfplan2md_metadata", StringComparison.OrdinalIgnoreCase)
+                    || !seen.Add(prop.Name))
+                {
+                    continue;
+                }
+
+                var raw = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() : prop.Value.GetRawText();
+                attributes.Add(new AttributeChangeModel
+                {
+                    Name = prop.Name,
+                    Before = null,
+                    After = null,
+                    IsSensitive = false,
+                    IsLarge = IsLargeValue(raw, providerName, resourceType, prop.Name, valueFormatterRegistry)
+                });
+            }
+        }
+
+        Collect(activeState);
+        Collect(alternateState);
+
+        return attributes.ToArray();
     }
 
     /// <summary>

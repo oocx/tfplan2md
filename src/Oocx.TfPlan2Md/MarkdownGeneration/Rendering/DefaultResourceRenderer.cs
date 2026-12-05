@@ -28,6 +28,9 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     /// <summary>Optional predicate suppressing the no-changes message when custom sections rendered primary content.</summary>
     private readonly Func<ResourceChangeModel, IRenderContext, bool>? _suppressNoChangesMessage;
 
+    /// <summary>Optional predicate filtering child resource groups rendered by custom renderers.</summary>
+    private readonly Func<ResourceChangeModel, ChildResourceGroup, bool>? _shouldRenderChildGroup;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="DefaultResourceRenderer"/> class.
     /// </summary>
@@ -76,6 +79,7 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         _renderAdditionalSection = options.RenderAdditionalSection;
         _excludePath = options.ExcludePath;
         _suppressNoChangesMessage = options.SuppressNoChangesMessage;
+        _shouldRenderChildGroup = options.ShouldRenderChildGroup;
     }
 
     /// <inheritdoc />
@@ -121,7 +125,10 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         var suppressNoChanges = _suppressNoChangesMessage?.Invoke(change, context) == true;
         WriteNoChangesMessage(writer, change, hasAnyAttribute, policy, suppressNoChanges);
 
-        RenderChildResources(writer, change.ChildResourceGroups);
+        var childGroups = _shouldRenderChildGroup is null
+            ? change.ChildResourceGroups
+            : change.ChildResourceGroups.Where(group => _shouldRenderChildGroup(change, group)).ToList();
+        RenderChildResources(writer, childGroups);
         RenderCodeAnalysisFindings(writer, change);
         var hasSmallOrCustomContent = smallAttributes.Length > 0
             || (!_suppressTagsBadges && !string.IsNullOrWhiteSpace(change.TagsBadges))

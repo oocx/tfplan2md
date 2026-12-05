@@ -2,7 +2,7 @@
   "type": "feature",
   "slug": "159-abac-condition-display",
   "stage": "retrospective",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "approved",
     "arch": "n/a",

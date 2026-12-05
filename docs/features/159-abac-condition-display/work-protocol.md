@@ -63,3 +63,10 @@
 - **Summary:** Wrote release notes and one cropped screenshot, retired UAT PRs, opened PR #700 with PR Validation green. Noted the two intentional non-feature commits (a346c26e, 75dc112f) in the PR body. First release-notes screenshot exceeded 580x400 and failed validation; cropped and re-pushed.
 - **Artifacts Produced:** release-notes.md, abac-escalation.png, work-protocol.md, state.json
 - **Problems Encountered:** Screenshot generator output was larger than the 580x400 limit and needed a manual crop; PR was created before the validator was re-run on the committed tree.
+
+### Retrospective
+
+- **Date:** 2026-12-05
+- **Summary:** Analysed feature 159. Root cause of failed cross-family review: agy branch of code-review.sh passes bare --print before --model while piping the prompt on stdin; verified dropping --print works. Recommended doctor smoke test, UAT freshness and trigger path fixes, and token/time reductions.
+- **Artifacts Produced:** docs/features/159-abac-condition-display/retrospective.md
+- **Problems Encountered:** None

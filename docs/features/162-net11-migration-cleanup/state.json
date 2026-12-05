@@ -1,0 +1,56 @@
+{
+  "type": "feature",
+  "slug": "162-net11-migration-cleanup",
+  "stage": "architect",
+  "status": "running",
+  "gates": {
+    "spec": "pending",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "Husky has no .NET 11 build (newest 0.9.1 targets up to net10.0). Keep Husky running on .NET 11 through roll-forward as a documented exception, or replace it so no net10.0-targeted tool remains?",
+      "assumed": "Keep Husky through roll-forward, listed as an exception with its reason in docs/development.md. Replacing the hook runner is a larger change than this migration.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "dotnet-coverage (net8.0 only, newest too) is in dotnet-tools.json but nothing in CI, scripts or docs calls it. Remove it?",
+      "assumed": "Yes, remove it, as an unused tool that runs only through roll-forward.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Should the ADRs (docs/adr-*.md) and docs/000-initial-project-setup-architecture.md be rewritten to say .NET 11 / C# 15?",
+      "assumed": "No. They are decision records, like CHANGELOG, past work-item folders and website.old, and stay as written.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Four .NET 10 / C# 13 strings are in website/src/_data/ (contributingPage.js, gettingStartedPage.js, architecturePage.js). website/src is Web Designer-owned, and any website/ change fires the UAT gate by path rule. Include them here or in a separate website item?",
+      "assumed": "A separate website work item, started after this one. This feature stays free of UAT.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "src/build-meziantou-baseline.txt is a tracked build log captured with SDK 10.0.101, and nothing current refers to it. Delete it?",
+      "assumed": "Yes, delete it. It is in git history.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Add a permanent CI check that fails on references to an older framework version in current files?",
+      "assumed": "No. This item checks once with the search in the Success Criteria. A guard can follow as its own item if wanted.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Should this item produce a tfplan2md release? Nothing user-visible changes.",
+      "assumed": "No version bump is expected. Commits use build/test/docs/chore types, not feat/fix. The Release Manager merges without expecting a new release.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-05"
+    }
+  ]
+}

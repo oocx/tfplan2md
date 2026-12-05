@@ -61,6 +61,10 @@ for i in "${!argv[@]}"; do
 done
 assert_eq "every agy value flag is followed by a value" "" "$flag_as_value"
 
+mapfile -t cargv < <("$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer claude)
+case " ${cargv[*]} " in *" --permission-mode plan "*"--disallowed-tools Edit,Write,NotebookEdit "*) ok "claude review runs in plan mode without edit tools" ;;
+    *) bad "claude review runs in plan mode without edit tools" "argv: ${cargv[*]}" ;; esac
+
 case " ${argv[*]} " in *" --mode plan "*) ok "agy review runs in plan mode (writes denied)" ;;
     *) bad "agy review runs in plan mode (writes denied)" "argv: ${argv[*]}" ;; esac
 

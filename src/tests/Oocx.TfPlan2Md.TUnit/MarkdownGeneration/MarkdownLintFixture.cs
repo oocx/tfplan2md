@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 
@@ -32,23 +30,6 @@ public class MarkdownLintFixture
     /// The working directory of the markdownlint-cli2 image, where it looks for configuration.
     /// </summary>
     private const string ContainerWorkDir = "/workdir";
-
-    /// <summary>
-    /// Matches one violation line: <c>&lt;file&gt;:&lt;line&gt;[:&lt;column&gt;] [error |warning ]&lt;RULE&gt;/&lt;names&gt; &lt;message&gt;</c>.
-    /// The file is <c>stdin</c> for input passed on standard input.
-    /// </summary>
-    private static readonly Regex ViolationPattern = new(
-        @"^(?<file>[^\s:]+):(?<line>\d+)(?::\d+)?\s+(?:(?:error|warning)\s+)?(?<rule>MD\d+)/(?<names>\S+)\s+(?<message>.+)$",
-        RegexOptions.CultureInvariant,
-        TimeSpan.FromSeconds(1));
-
-    /// <summary>
-    /// Matches the <c>Linting: N file(s)</c> summary line.
-    /// </summary>
-    private static readonly Regex LintedFileCountPattern = new(
-        @"^Linting:\s+(?<count>\d+)\s+file\(s\)",
-        RegexOptions.CultureInvariant | RegexOptions.Multiline,
-        TimeSpan.FromSeconds(1));
 
     /// <summary>
     /// Gets a value indicating whether Docker is available on the current system.
@@ -117,8 +98,8 @@ public class MarkdownLintFixture
             exitCode,
             stdout,
             stderr,
-            ParseViolations(combined),
-            ParseLintedFileCount(combined));
+            MarkdownLintOutputParser.ParseViolations(combined),
+            MarkdownLintOutputParser.ParseLintedFileCount(combined));
     }
 
     /// <summary>
@@ -144,11 +125,7 @@ public class MarkdownLintFixture
 
             foreach (var (fileName, markdown) in markdownByFileName)
             {
-                if (!fileName.EndsWith(".md", StringComparison.Ordinal) || Path.GetFileName(fileName) != fileName)
-                {
-                    throw new ArgumentException($"'{fileName}' must be a plain file name ending in .md.", nameof(markdownByFileName));
-                }
-
+                MarkdownLintOutputParser.ValidateFileName(fileName);
                 await WriteReadableFileAsync(Path.Combine(directory.FullName, fileName), markdown);
             }
 
@@ -165,61 +142,19 @@ public class MarkdownLintFixture
             var (exitCode, stdout, stderr) = await RunDockerAsync(arguments, null);
             var combined = stdout + "\n" + stderr;
 
-            var violationsByFile = ParseViolations(combined)
+            var violationsByFile = MarkdownLintOutputParser.ParseViolations(combined)
                 .GroupBy(v => v.File, StringComparer.Ordinal)
                 .ToDictionary(
                     group => group.Key,
                     group => (IReadOnlyList<MarkdownLintViolation>)[.. group],
                     StringComparer.Ordinal);
 
-            return new MarkdownLintBatchResult(exitCode, stdout, stderr, violationsByFile, ParseLintedFileCount(combined));
+            return new MarkdownLintBatchResult(exitCode, stdout, stderr, violationsByFile, MarkdownLintOutputParser.ParseLintedFileCount(combined));
         }
         finally
         {
             directory.Delete(recursive: true);
         }
-    }
-
-    /// <summary>
-    /// Parses markdownlint-cli2 output into individual violations.
-    /// </summary>
-    /// <param name="output">The raw output (stdout and stderr) from markdownlint-cli2.</param>
-    /// <returns>The violations, in output order. Header and summary lines are ignored.</returns>
-    internal static List<MarkdownLintViolation> ParseViolations(string output)
-    {
-        var violations = new List<MarkdownLintViolation>();
-
-        foreach (var rawLine in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-        {
-            // Example: broken.md:3 error MD012/no-multiple-blanks Multiple consecutive blank lines [Expected: 1; Actual: 2]
-            var match = ViolationPattern.Match(rawLine.TrimEnd('\r'));
-            if (!match.Success)
-            {
-                continue;
-            }
-
-            violations.Add(new MarkdownLintViolation(
-                match.Groups["file"].Value,
-                int.Parse(match.Groups["line"].Value, CultureInfo.InvariantCulture),
-                match.Groups["rule"].Value,
-                match.Groups["names"].Value,
-                match.Groups["message"].Value));
-        }
-
-        return violations;
-    }
-
-    /// <summary>
-    /// Reads the number of linted files from the <c>Linting: N file(s)</c> summary line.
-    /// </summary>
-    /// <param name="output">The raw output from markdownlint-cli2.</param>
-    /// <returns>The linted-file count, or <see langword="null"/> when the line is missing.</returns>
-    internal static int? ParseLintedFileCount(string output)
-    {
-        var match = LintedFileCountPattern.Match(output);
-        return match.Success
-            ? int.Parse(match.Groups["count"].Value, CultureInfo.InvariantCulture)
-            : null;
     }
 
     /// <summary>
@@ -344,75 +279,3 @@ public class MarkdownLintFixture
             $"Could not find {ConfigFileName} in any parent directory of {AppContext.BaseDirectory}.");
     }
 }
-
-/// <summary>
-/// Represents the result of a markdownlint validation run on a single input.
-/// </summary>
-/// <param name="ExitCode">The exit code from markdownlint (0 = success).</param>
-/// <param name="StdOut">The standard output from the linting process.</param>
-/// <param name="StdErr">The standard error from the linting process.</param>
-/// <param name="Violations">Parsed list of markdown violations found.</param>
-/// <param name="LintedFileCount">The number of files markdownlint reports it linted, or null if not reported.</param>
-public record MarkdownLintResult(
-    int ExitCode,
-    string StdOut,
-    string StdErr,
-    IReadOnlyList<MarkdownLintViolation> Violations,
-    int? LintedFileCount)
-{
-    /// <summary>
-    /// Gets a value indicating whether the markdown was actually linted and passed all rules.
-    /// </summary>
-    /// <remarks>
-    /// A run that lints no input exits with code 0, so the linted-file count must be 1 for the
-    /// result to count as valid.
-    /// </remarks>
-    public bool IsValid => ExitCode == 0 && Violations.Count == 0 && LintedFileCount == 1;
-
-    /// <summary>
-    /// Describes why the result is not valid: the violations, or the raw output when no
-    /// violation could be parsed (nothing linted, or an unrecognized output format).
-    /// </summary>
-    /// <returns>A multi-line description for a test failure message.</returns>
-    public string DescribeFailure()
-    {
-        if (Violations.Count > 0)
-        {
-            return $"{Violations.Count} violations:\n" +
-                string.Join("\n", Violations.Select(v => $"  Line {v.Line}: {v.RuleId} - {v.Message}"));
-        }
-
-        return $"exit code {ExitCode}, linted {LintedFileCount?.ToString(CultureInfo.InvariantCulture) ?? "unknown"} file(s), " +
-            $"no violation parsed. Raw output:\n{StdOut}\n{StdErr}";
-    }
-}
-
-/// <summary>
-/// Represents a single markdownlint violation.
-/// </summary>
-/// <param name="File">The linted file name, or <c>stdin</c> for input passed on standard input.</param>
-/// <param name="Line">The line number where the violation occurred.</param>
-/// <param name="RuleId">The rule ID (e.g., "MD012").</param>
-/// <param name="RuleName">The rule name (e.g., "no-multiple-blanks").</param>
-/// <param name="Message">The detailed violation message.</param>
-public record MarkdownLintViolation(
-    string File,
-    int Line,
-    string RuleId,
-    string RuleName,
-    string Message);
-
-/// <summary>
-/// Represents the result of one markdownlint run over several files.
-/// </summary>
-/// <param name="ExitCode">The exit code from markdownlint (0 = success).</param>
-/// <param name="StdOut">The standard output from the linting process.</param>
-/// <param name="StdErr">The standard error from the linting process.</param>
-/// <param name="ViolationsByFile">The parsed violations, keyed by the linted file name. Files without violations are absent.</param>
-/// <param name="LintedFileCount">The number of files markdownlint reports it linted, or null if not reported.</param>
-public record MarkdownLintBatchResult(
-    int ExitCode,
-    string StdOut,
-    string StdErr,
-    IReadOnlyDictionary<string, IReadOnlyList<MarkdownLintViolation>> ViolationsByFile,
-    int? LintedFileCount);

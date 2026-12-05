@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
@@ -167,7 +168,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
             var targetFqdns = GetStringList(ruleElement, "target_fqdns");
             var fqdnTags = GetStringList(ruleElement, "fqdn_tags");
             var description = GetString(ruleElement, "description");
-            var extraAttributes = AzureRmUncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
+            var extraAttributes = UncolumnedAttributeHelper.Extract(ruleElement, ColumnedRuleKeys);
 
             rules.Add(new ApplicationRuleValues(
                 name,
@@ -342,7 +343,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
             SourceIpGroups = FormatListDiff(before.SourceIpGroups, after.SourceIpGroups, format),
             TargetFqdns = FormatListDiff(before.TargetFqdns, after.TargetFqdns, format),
             FqdnTags = FormatListDiff(before.FqdnTags, after.FqdnTags, format),
-            Description = AzureRmUncolumnedAttributeHelper.AppendDiff(
+            Description = UncolumnedAttributeHelper.AppendDiff(
                 baseDescription,
                 before.ExtraAttributes,
                 after.ExtraAttributes,
@@ -367,7 +368,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
         }
 
         var normalizedBase = string.IsNullOrEmpty(description) ? "-" : baseCell;
-        return AzureRmUncolumnedAttributeHelper.AppendSingle(normalizedBase, extraAttributes, wrapPlainBaseWithBackticks: false);
+        return UncolumnedAttributeHelper.AppendSingle(normalizedBase, extraAttributes, wrapPlainBaseWithBackticks: false);
     }
 
     /// <summary>
@@ -535,7 +536,7 @@ internal static class FirewallApplicationRuleCollectionViewModelFactory
                && ListsEqual(before.SourceIpGroups, after.SourceIpGroups)
                && ListsEqual(before.TargetFqdns, after.TargetFqdns)
                && ListsEqual(before.FqdnTags, after.FqdnTags)
-               && AzureRmUncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
+               && UncolumnedAttributeHelper.DictionariesEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 
     /// <summary>

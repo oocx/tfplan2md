@@ -108,7 +108,7 @@ internal static class VariableGroupChangeBuilders
     }
 
     /// <summary>
-    /// Determines if two variables are equal.
+    /// Determines if two variables are equal across standard and uncolumned attributes.
     /// </summary>
     /// <param name="before">Before variable.</param>
     /// <param name="after">After variable.</param>
@@ -119,6 +119,7 @@ internal static class VariableGroupChangeBuilders
             && before.Enabled == after.Enabled
             && before.ContentType == after.ContentType
             && before.Expires == after.Expires
-            && before.IsSecret == after.IsSecret;
+            && before.IsSecret == after.IsSecret
+            && AzureDevOpsFormatterHelpers.ExtrasEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 }

@@ -79,4 +79,30 @@ public class AzureDevOpsModuleTests
         diffRow["member"].Should().Contain($"- 👤\u00A0Alice ({userDesc})");
         diffRow["member"].Should().Contain($"+ 👥\u00A0Team ({groupDesc})");
     }
+
+    /// <summary>
+    /// Verifies that extra uncolumned child attributes (such as <c>mode: "overwrite"</c> on
+    /// <c>azuredevops_group_membership</c>) are surfaced alongside extracted descriptor values
+    /// while skipping the excluded parent-reference attribute.
+    /// </summary>
+    [Test]
+    public void DescriptorRowExtractor_UncolumnedChildAttribute_PreservesModeAndSkipsParentReference()
+    {
+        const string userDesc = "aad.user-descriptor";
+
+        var module = new AzureDevOpsModule(
+            azdoUserMapper: new AzdoUserMapper(new Dictionary<string, string> { [userDesc] = "Alice" }.ToFrozenDictionary(), null));
+        var registry = new ValueFormatterRegistry();
+        module.RegisterValueFormatters(registry);
+
+        var extractor = new AzureDevOpsDescriptorRowExtractor("member", "member", ["members", "member", "descriptor"], ["group"]);
+
+        using var doc = JsonDocument.Parse($$"""{"group":"vssgp.parent","members":["{{userDesc}}"],"mode":"overwrite"}""");
+        var row = extractor.ExtractRow(doc.RootElement, "azuredevops", registry, null);
+
+        row["member"].Should().Contain($"👤\u00A0Alice ({userDesc})");
+        row["member"].Should().Contain("mode");
+        row["member"].Should().Contain("overwrite");
+        row["member"].Should().NotContain("vssgp.parent");
+    }
 }

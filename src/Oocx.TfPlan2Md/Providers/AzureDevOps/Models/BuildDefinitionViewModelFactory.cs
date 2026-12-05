@@ -46,20 +46,20 @@ internal static class BuildDefinitionViewModelFactory
         var afterVariables = BuildDefinitionExtractors.ExtractVariables(change.Change.After);
 
         // Extract other blocks
-        var beforeCiTriggers = BuildDefinitionExtractors.ExtractCiTriggers(change.Change.Before);
-        var afterCiTriggers = BuildDefinitionExtractors.ExtractCiTriggers(change.Change.After);
+        var beforeCiTriggers = BuildDefinitionBlockExtractors.ExtractCiTriggers(change.Change.Before);
+        var afterCiTriggers = BuildDefinitionBlockExtractors.ExtractCiTriggers(change.Change.After);
 
-        var beforePullRequestTriggers = BuildDefinitionExtractors.ExtractPullRequestTriggers(change.Change.Before);
-        var afterPullRequestTriggers = BuildDefinitionExtractors.ExtractPullRequestTriggers(change.Change.After);
+        var beforePullRequestTriggers = BuildDefinitionBlockExtractors.ExtractPullRequestTriggers(change.Change.Before);
+        var afterPullRequestTriggers = BuildDefinitionBlockExtractors.ExtractPullRequestTriggers(change.Change.After);
 
-        var beforeSchedules = BuildDefinitionExtractors.ExtractSchedules(change.Change.Before);
-        var afterSchedules = BuildDefinitionExtractors.ExtractSchedules(change.Change.After);
+        var beforeSchedules = BuildDefinitionBlockExtractors.ExtractSchedules(change.Change.Before);
+        var afterSchedules = BuildDefinitionBlockExtractors.ExtractSchedules(change.Change.After);
 
-        var beforeRepositories = BuildDefinitionExtractors.ExtractRepositories(change.Change.Before);
-        var afterRepositories = BuildDefinitionExtractors.ExtractRepositories(change.Change.After);
+        var beforeRepositories = BuildDefinitionBlockExtractors.ExtractRepositories(change.Change.Before);
+        var afterRepositories = BuildDefinitionBlockExtractors.ExtractRepositories(change.Change.After);
 
-        var beforeJobs = BuildDefinitionExtractors.ExtractJobs(change.Change.Before);
-        var afterJobs = BuildDefinitionExtractors.ExtractJobs(change.Change.After);
+        var beforeJobs = BuildDefinitionBlockExtractors.ExtractJobs(change.Change.Before);
+        var afterJobs = BuildDefinitionBlockExtractors.ExtractJobs(change.Change.After);
 
         // Determine action type (create, update, delete, forget)
         var actions = change.Change.Actions ?? Array.Empty<string>();

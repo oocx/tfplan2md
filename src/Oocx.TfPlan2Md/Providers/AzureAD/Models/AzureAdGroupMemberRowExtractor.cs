@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
@@ -14,6 +16,17 @@ namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
 /// </remarks>
 internal sealed class AzureAdGroupMemberRowExtractor : IChildRowExtractor
 {
+    /// <summary>
+    /// Property names already displayed in the member column or skipped as parent-link metadata.
+    /// </summary>
+    private static readonly HashSet<string> ColumnedOrReferenceKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "group_object_id",
+        "member_object_id",
+        "member",
+        "id"
+    };
+
     /// <summary>
     /// Extracts the member row values from Azure AD group member state.
     /// </summary>
@@ -36,7 +49,12 @@ internal sealed class AzureAdGroupMemberRowExtractor : IChildRowExtractor
             valueFormatterRegistry,
             iconProviderRegistry);
 
-        return new Dictionary<string, string> { ["member"] = formatted };
+        var extras = childState is JsonElement element
+            ? UncolumnedAttributeHelper.Extract(element, ColumnedOrReferenceKeys)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+        var combined = UncolumnedAttributeHelper.AppendSingle(formatted, extras, wrapPlainBaseWithBackticks: false);
+
+        return new Dictionary<string, string> { ["member"] = combined };
     }
 
     /// <summary>
@@ -77,9 +95,6 @@ internal sealed class AzureAdGroupMemberRowExtractor : IChildRowExtractor
     /// <param name="iconProviderRegistry">The icon provider registry for semantic icons.</param>
     /// <param name="largeValueFormat">The preferred format for rendering large value diffs.</param>
     /// <returns>A mapping from column property names to formatted display values with inline diffs.</returns>
-    /// <remarks>
-    /// Group members are typically added or removed, not modified. This method falls back to showing after state.
-    /// </remarks>
     public IReadOnlyDictionary<string, string> ExtractDiffRow(
         object? beforeState,
         object? afterState,
@@ -88,8 +103,51 @@ internal sealed class AzureAdGroupMemberRowExtractor : IChildRowExtractor
         IconProviderRegistry? iconProviderRegistry,
         LargeValueFormat largeValueFormat)
     {
-        // Group members don't typically change values, they're added or removed
-        // Fall back to showing the after state
-        return ExtractRow(afterState, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var beforeMember = ResolveMemberId(beforeState);
+        var afterMember = ResolveMemberId(afterState);
+        var beforeExtras = beforeState is JsonElement beforeElement
+            ? UncolumnedAttributeHelper.Extract(beforeElement, ColumnedOrReferenceKeys)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+        var afterExtras = afterState is JsonElement afterElement
+            ? UncolumnedAttributeHelper.Extract(afterElement, ColumnedOrReferenceKeys)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+
+        if (string.Equals(beforeMember, afterMember, StringComparison.Ordinal)
+            && UncolumnedAttributeHelper.DictionariesEqual(beforeExtras, afterExtras))
+        {
+            return ExtractRow(afterState, providerName, valueFormatterRegistry, iconProviderRegistry);
+        }
+
+        var beforePlain = FormatPlainMember(beforeMember, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var afterPlain = FormatPlainMember(afterMember, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var memberDiff = string.Equals(beforePlain, afterPlain, StringComparison.Ordinal)
+            ? MarkdownHelpers.FormatAttributeValueTableWithRegistry("member_object_id", afterMember, providerName, valueFormatterRegistry, iconProviderRegistry)
+            : MarkdownHelpers.FormatDiff(beforePlain, afterPlain, largeValueFormat.ToString());
+
+        var combined = UncolumnedAttributeHelper.AppendDiff(memberDiff, beforeExtras, afterExtras, largeValueFormat);
+        return new Dictionary<string, string> { ["member"] = combined };
+    }
+
+    /// <summary>
+    /// Resolves a member ID to plain text (without backticks) for inline diff comparison.
+    /// </summary>
+    private static string FormatPlainMember(
+        string rawMember,
+        string providerName,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry)
+    {
+        if (string.IsNullOrWhiteSpace(rawMember))
+        {
+            return "-";
+        }
+
+        return MarkdownHelpers.ResolvePlainLargeValue(
+            rawMember,
+            "member_object_id",
+            providerName,
+            null,
+            valueFormatterRegistry,
+            iconProviderRegistry) ?? rawMember;
     }
 }

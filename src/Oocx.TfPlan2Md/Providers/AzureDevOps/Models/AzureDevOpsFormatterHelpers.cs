@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
@@ -8,6 +12,9 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 /// </summary>
 internal static class AzureDevOpsFormatterHelpers
 {
+    /// <summary>Shared empty dictionary reused when a block has no uncolumned attributes.</summary>
+    internal static readonly IReadOnlyDictionary<string, string> EmptyExtras = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <summary>Change label used for added items.</summary>
     internal const string AddedChange = "add";
 
@@ -51,4 +58,43 @@ internal static class AzureDevOpsFormatterHelpers
 
         return $"`{EscapeMarkdown(value)}`";
     }
+
+    /// <summary>
+    /// Appends uncolumned attributes onto a single-state formatted table cell when present.
+    /// </summary>
+    /// <param name="baseCell">Existing cell display value.</param>
+    /// <param name="extras">Optional uncolumned attributes dictionary.</param>
+    /// <returns>Formatted cell value including any extra attributes.</returns>
+    internal static string AppendExtrasSingle(string baseCell, IReadOnlyDictionary<string, string>? extras)
+        => UncolumnedAttributeHelper.AppendSingle(baseCell, extras ?? EmptyExtras, wrapPlainBaseWithBackticks: false);
+
+    /// <summary>
+    /// Appends uncolumned attribute diffs onto an update table diff cell when present.
+    /// </summary>
+    /// <param name="baseDiffCell">Existing diff cell value.</param>
+    /// <param name="beforeExtras">Before-state extra attributes.</param>
+    /// <param name="afterExtras">After-state extra attributes.</param>
+    /// <param name="format">Diff format for item list diffs.</param>
+    /// <returns>Formatted diff cell including extra attribute diffs.</returns>
+    internal static string AppendExtrasDiff(
+        string baseDiffCell,
+        IReadOnlyDictionary<string, string>? beforeExtras,
+        IReadOnlyDictionary<string, string>? afterExtras,
+        LargeValueFormat format)
+        => UncolumnedAttributeHelper.AppendDiff(
+            baseDiffCell,
+            beforeExtras ?? EmptyExtras,
+            afterExtras ?? EmptyExtras,
+            format);
+
+    /// <summary>
+    /// Compares two optional extra-attribute dictionaries for exact ordinal equality.
+    /// </summary>
+    /// <param name="before">Before extra attributes.</param>
+    /// <param name="after">After extra attributes.</param>
+    /// <returns><c>true</c> if equal; otherwise <c>false</c>.</returns>
+    internal static bool ExtrasEqual(
+        IReadOnlyDictionary<string, string>? before,
+        IReadOnlyDictionary<string, string>? after)
+        => UncolumnedAttributeHelper.DictionariesEqual(before ?? EmptyExtras, after ?? EmptyExtras);
 }

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -16,6 +18,21 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 /// </remarks>
 internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
 {
+    /// <summary>
+    /// Subnet property names already rendered in dedicated columns or skipped as parent-link metadata.
+    /// </summary>
+    private static readonly HashSet<string> ColumnedOrReferenceKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "address_prefix",
+        "address_prefixes",
+        "security_group",
+        "delegation",
+        "virtual_network_name",
+        "resource_group_name",
+        "id"
+    };
+
     /// <summary>
     /// Extracts the subnet row values from Azure RM subnet state.
     /// </summary>
@@ -38,7 +55,11 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
         var name = FormatAttribute(element, "name", providerName, valueFormatterRegistry, iconProviderRegistry);
         var addressPrefixes = FormatAddressPrefixes(element, providerName, valueFormatterRegistry, iconProviderRegistry);
         var nsg = FormatNsg(element, providerName, valueFormatterRegistry, iconProviderRegistry);
-        var delegation = ExtractDelegation(element);
+        var extras = UncolumnedAttributeHelper.Extract(element, ColumnedOrReferenceKeys);
+        var delegation = UncolumnedAttributeHelper.AppendSingle(
+            ExtractDelegation(element),
+            extras,
+            wrapPlainBaseWithBackticks: true);
 
         return new Dictionary<string, string>
         {
@@ -74,7 +95,7 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
     }
 
     /// <summary>
-    /// Formats address prefixes as a comma-separated list or count indicator.
+    /// Formats all address prefixes as a comma-separated list with network icons.
     /// </summary>
     private static string FormatAddressPrefixes(
         JsonElement element,
@@ -108,17 +129,7 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
             }
         }
 
-        if (prefixes.Count == 0)
-        {
-            return "-";
-        }
-
-        if (prefixes.Count <= 2)
-        {
-            return string.Join(", ", prefixes);
-        }
-
-        return $"✳️ {prefixes.Count} items";
+        return prefixes.Count == 0 ? "-" : string.Join(", ", prefixes);
     }
 
     /// <summary>
@@ -186,7 +197,14 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
 
         var beforeDelegation = ExtractDelegation(beforeElement);
         var afterDelegation = ExtractDelegation(afterElement);
-        var delegationDiff = MarkdownHelpers.FormatDiff(beforeDelegation, afterDelegation, format);
+        var baseDelegationDiff = MarkdownHelpers.FormatDiff(beforeDelegation, afterDelegation, format);
+        var beforeExtras = UncolumnedAttributeHelper.Extract(beforeElement, ColumnedOrReferenceKeys);
+        var afterExtras = UncolumnedAttributeHelper.Extract(afterElement, ColumnedOrReferenceKeys);
+        var delegationDiff = UncolumnedAttributeHelper.AppendDiff(
+            baseDelegationDiff,
+            beforeExtras,
+            afterExtras,
+            largeValueFormat);
 
         return new Dictionary<string, string>
         {
@@ -221,7 +239,7 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
     }
 
     /// <summary>
-    /// Extracts raw address prefixes with icons but without backtick wrapping (for diff generation).
+    /// Extracts all raw address prefixes with icons but without backtick wrapping (for diff generation).
     /// </summary>
     private static string ExtractRawAddressPrefixes(
         JsonElement element,
@@ -253,17 +271,7 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
             }
         }
 
-        if (prefixes.Count == 0)
-        {
-            return "-";
-        }
-
-        if (prefixes.Count <= 2)
-        {
-            return string.Join(", ", prefixes);
-        }
-
-        return $"✳️ {prefixes.Count} items";
+        return prefixes.Count == 0 ? "-" : string.Join(", ", prefixes);
     }
 
     /// <summary>
@@ -288,34 +296,122 @@ internal sealed class AzureRmSubnetRowExtractor : IChildRowExtractor
     }
 
     /// <summary>
-    /// Extracts service delegation name from nested delegation structure.
+    /// Extracts all service delegation blocks including delegation names, service names, and actions.
     /// </summary>
     private static string ExtractDelegation(JsonElement element)
     {
-        if (!element.TryGetProperty("delegation", out var delegationProperty))
+        if (!element.TryGetProperty("delegation", out var delegationProperty)
+            || delegationProperty.ValueKind != JsonValueKind.Array
+            || delegationProperty.GetArrayLength() == 0)
         {
             return "-";
         }
 
-        if (delegationProperty.ValueKind != JsonValueKind.Array || delegationProperty.GetArrayLength() == 0)
+        var entries = new List<string>();
+        foreach (var delegation in delegationProperty.EnumerateArray())
         {
-            return "-";
+            if (delegation.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            AppendDelegationEntries(delegation, entries);
         }
 
-        var firstDelegation = delegationProperty[0];
-        if (!firstDelegation.TryGetProperty("service_delegation", out var serviceDelegationProperty))
+        return entries.Count == 0 ? "-" : string.Join(", ", entries);
+    }
+
+    /// <summary>
+    /// Formats service delegation items from one <c>delegation</c> block into <paramref name="entries"/>.
+    /// </summary>
+    /// <param name="delegation">The JSON object of a <c>delegation</c> item.</param>
+    /// <param name="entries">Accumulator list receiving formatted delegation summaries.</param>
+    private static void AppendDelegationEntries(JsonElement delegation, List<string> entries)
+    {
+        var outerName = JsonStateReader.GetStringProperty(delegation, "name");
+        if (!delegation.TryGetProperty("service_delegation", out var serviceList)
+            || serviceList.ValueKind != JsonValueKind.Array
+            || serviceList.GetArrayLength() == 0)
         {
-            return "-";
+            if (!string.IsNullOrEmpty(outerName))
+            {
+                entries.Add(outerName);
+            }
+
+            return;
         }
 
-        if (serviceDelegationProperty.ValueKind != JsonValueKind.Array || serviceDelegationProperty.GetArrayLength() == 0)
+        foreach (var serviceDelegation in serviceList.EnumerateArray())
         {
-            return "-";
+            if (serviceDelegation.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            var serviceName = JsonStateReader.GetStringProperty(serviceDelegation, "name");
+            var label = FormatDelegationLabel(outerName, serviceName);
+            var actions = ReadActions(serviceDelegation);
+            if (!string.IsNullOrEmpty(label) && actions.Count > 0)
+            {
+                entries.Add($"{label} [{string.Join(", ", actions)}]");
+            }
+            else if (!string.IsNullOrEmpty(label))
+            {
+                entries.Add(label);
+            }
+            else if (actions.Count > 0)
+            {
+                entries.Add($"[{string.Join(", ", actions)}]");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Combines optional outer delegation name and inner service delegation name without redundancy.
+    /// </summary>
+    /// <param name="outerName">Outer delegation block name.</param>
+    /// <param name="serviceName">Service delegation provider name.</param>
+    /// <returns>Formatted delegation label.</returns>
+    private static string FormatDelegationLabel(string? outerName, string? serviceName)
+    {
+        if (string.IsNullOrEmpty(outerName))
+        {
+            return serviceName ?? string.Empty;
         }
 
-        var firstServiceDelegation = serviceDelegationProperty[0];
-        var delegationName = JsonStateReader.GetStringProperty(firstServiceDelegation, "name");
+        if (string.IsNullOrEmpty(serviceName) || string.Equals(outerName, serviceName, StringComparison.Ordinal))
+        {
+            return outerName;
+        }
 
-        return string.IsNullOrEmpty(delegationName) ? "-" : delegationName;
+        return $"{outerName}: {serviceName}";
+    }
+
+    /// <summary>
+    /// Reads all action strings from a <c>service_delegation</c> JSON object.
+    /// </summary>
+    /// <param name="serviceDelegation">The <c>service_delegation</c> JSON object.</param>
+    /// <returns>List of non-empty action strings.</returns>
+    private static List<string> ReadActions(JsonElement serviceDelegation)
+    {
+        var actions = new List<string>();
+        if (!serviceDelegation.TryGetProperty("actions", out var actionsProperty) || actionsProperty.ValueKind != JsonValueKind.Array)
+        {
+            return actions;
+        }
+
+        foreach (var action in actionsProperty.EnumerateArray())
+        {
+            if (action.ValueKind == JsonValueKind.String)
+            {
+                var text = action.GetString();
+                if (!string.IsNullOrEmpty(text))
+                {
+                    actions.Add(text);
+                }
+            }
+        }
+
+        return actions;
     }
 }

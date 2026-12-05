@@ -108,7 +108,7 @@ internal static class BuildDefinitionChangeBuilders
     }
 
     /// <summary>
-    /// Determines if two variables are equal by comparing all their attributes.
+    /// Determines if two variables are equal by comparing standard and uncolumned attributes.
     /// </summary>
     /// <param name="before">Before variable.</param>
     /// <param name="after">After variable.</param>
@@ -117,6 +117,7 @@ internal static class BuildDefinitionChangeBuilders
     {
         return before.Value == after.Value
             && before.IsSecret == after.IsSecret
-            && before.AllowOverride == after.AllowOverride;
+            && before.AllowOverride == after.AllowOverride
+            && AzureDevOpsFormatterHelpers.ExtrasEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 }

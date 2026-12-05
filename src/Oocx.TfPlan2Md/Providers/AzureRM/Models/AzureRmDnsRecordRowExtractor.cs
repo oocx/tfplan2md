@@ -1,7 +1,8 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -17,6 +18,21 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 /// </remarks>
 internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
 {
+    /// <summary>
+    /// DNS record property names already rendered in dedicated columns or skipped as parent-link metadata.
+    /// </summary>
+    private static readonly HashSet<string> ColumnedOrReferenceKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "ttl",
+        "record",
+        "records",
+        "target_resource_id",
+        "zone_name",
+        "resource_group_name",
+        "id"
+    };
+
     /// <summary>
     /// Extracts the DNS record row values from Azure RM DNS record state.
     /// </summary>
@@ -39,7 +55,11 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
         var name = JsonStateReader.GetStringProperty(element, "name") ?? "-";
         var recordType = InferRecordType(element);
         var ttl = JsonStateReader.GetStringProperty(element, "ttl") ?? "-";
-        var value = FormatRecordValue(element, recordType, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var extras = UncolumnedAttributeHelper.Extract(element, ColumnedOrReferenceKeys);
+        var value = UncolumnedAttributeHelper.AppendSingle(
+            FormatRecordValue(element, recordType, providerName, valueFormatterRegistry, iconProviderRegistry),
+            extras,
+            wrapPlainBaseWithBackticks: true);
 
         return new Dictionary<string, string>
         {
@@ -72,20 +92,19 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
             return "CNAME";
         }
 
-        if (element.TryGetProperty("records", out _))
+        if (element.TryGetProperty("records", out _) || element.TryGetProperty("target_resource_id", out _))
         {
-            return "A"; // Default for records array
+            return "A";
         }
 
         return "Unknown";
     }
 
     /// <summary>
-    /// Extracts record type from resource type name (e.g., "azurerm_dns_a_record" → "A").
+    /// Extracts record type from resource type name (e.g., "azurerm_dns_a_record" -> "A").
     /// </summary>
     private static string ExtractRecordTypeFromResourceType(string resourceType)
     {
-        // Remove prefixes and suffix
         var cleaned = resourceType;
 
         if (cleaned.StartsWith("azurerm_private_dns_", StringComparison.OrdinalIgnoreCase))
@@ -106,22 +125,23 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
     }
 
     /// <summary>
-    /// Formats record value based on record type.
+    /// Formats record value based on record type, supporting <c>target_resource_id</c> alias targets.
     /// </summary>
     private static string FormatRecordValue(
         JsonElement element,
         string recordType,
         string providerName,
         ValueFormatterRegistry? valueFormatterRegistry,
-        IconProviderRegistry? iconProviderRegistry)
+        IconProviderRegistry? iconProviderRegistry,
+        bool plainText = false)
     {
         return recordType.ToUpperInvariant() switch
         {
-            "A" or "AAAA" => FormatIpRecords(element, providerName, valueFormatterRegistry, iconProviderRegistry),
-            "CNAME" => FormatCnameRecord(element),
+            "A" or "AAAA" => FormatIpOrAliasRecords(element, providerName, valueFormatterRegistry, iconProviderRegistry, plainText),
+            "CNAME" => FormatCnameOrAliasRecord(element, providerName, valueFormatterRegistry, iconProviderRegistry, plainText),
             "MX" => FormatMxRecords(element),
-            "NS" => FormatNsRecords(element),
-            "PTR" => FormatPtrRecords(element),
+            "NS" => FormatStringRecords(element),
+            "PTR" => FormatStringRecords(element),
             "SRV" => FormatSrvRecords(element),
             "TXT" => FormatTxtRecords(element),
             "CAA" => FormatCaaRecords(element),
@@ -130,48 +150,101 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
     }
 
     /// <summary>
-    /// Formats A/AAAA record IP addresses.
+    /// Formats A/AAAA record IP addresses, falling back to <c>target_resource_id</c> when alias records are used.
     /// </summary>
-    private static string FormatIpRecords(
+    private static string FormatIpOrAliasRecords(
         JsonElement element,
         string providerName,
         ValueFormatterRegistry? valueFormatterRegistry,
-        IconProviderRegistry? iconProviderRegistry)
+        IconProviderRegistry? iconProviderRegistry,
+        bool plainText)
     {
-        if (!element.TryGetProperty("records", out var recordsProperty) || recordsProperty.ValueKind != JsonValueKind.Array)
+        if (element.TryGetProperty("records", out var recordsProperty) && recordsProperty.ValueKind == JsonValueKind.Array)
         {
-            return "-";
-        }
-
-        var ips = new List<string>();
-        foreach (var record in recordsProperty.EnumerateArray())
-        {
-            if (record.ValueKind == JsonValueKind.String)
+            var ips = new List<string>();
+            foreach (var record in recordsProperty.EnumerateArray())
             {
+                if (record.ValueKind != JsonValueKind.String)
+                {
+                    continue;
+                }
+
                 var ip = record.GetString();
                 if (!string.IsNullOrEmpty(ip))
                 {
-                    var formatted = MarkdownHelpers.FormatAttributeValueTableWithRegistry(
-                        "ip_address",
-                        ip,
-                        providerName,
-                        valueFormatterRegistry,
-                        iconProviderRegistry);
-                    ips.Add(formatted);
+                    ips.Add(plainText
+                        ? MarkdownHelpers.FormatAttributeValuePlainWithRegistry(
+                            "ip_address",
+                            ip,
+                            providerName,
+                            iconProviderRegistry)
+                        : MarkdownHelpers.FormatAttributeValueTableWithRegistry(
+                            "ip_address",
+                            ip,
+                            providerName,
+                            valueFormatterRegistry,
+                            iconProviderRegistry));
                 }
+            }
+
+            if (ips.Count > 0)
+            {
+                return string.Join(", ", ips);
             }
         }
 
-        return ips.Count > 0 ? string.Join(", ", ips) : "-";
+        return FormatAliasTarget(element, providerName, valueFormatterRegistry, iconProviderRegistry, plainText) ?? "-";
     }
 
     /// <summary>
-    /// Formats CNAME record target.
+    /// Formats CNAME record target, falling back to <c>target_resource_id</c> when alias records are used.
     /// </summary>
-    private static string FormatCnameRecord(JsonElement element)
+    private static string FormatCnameOrAliasRecord(
+        JsonElement element,
+        string providerName,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry,
+        bool plainText)
     {
         var record = JsonStateReader.GetStringProperty(element, "record");
-        return string.IsNullOrEmpty(record) ? "-" : record;
+        if (!string.IsNullOrEmpty(record))
+        {
+            return record;
+        }
+
+        return FormatAliasTarget(element, providerName, valueFormatterRegistry, iconProviderRegistry, plainText) ?? "-";
+    }
+
+    /// <summary>
+    /// Formats <c>target_resource_id</c> alias targets for either table cells or plain inline diff text.
+    /// </summary>
+    private static string? FormatAliasTarget(
+        JsonElement element,
+        string providerName,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry,
+        bool plainText)
+    {
+        var aliasTarget = JsonStateReader.GetStringProperty(element, "target_resource_id");
+        if (string.IsNullOrEmpty(aliasTarget))
+        {
+            return null;
+        }
+
+        return plainText
+            ? MarkdownHelpers.ResolvePlainLargeValue(
+                aliasTarget,
+                "target_resource_id",
+                providerName,
+                null,
+                valueFormatterRegistry,
+                iconProviderRegistry) ?? aliasTarget
+            : MarkdownHelpers.FormatAttributeValueTableWithRegistry(
+                "target_resource_id",
+                aliasTarget,
+                providerName,
+                valueFormatterRegistry,
+                iconProviderRegistry);
     }
 
     /// <summary>
@@ -199,41 +272,31 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
     }
 
     /// <summary>
-    /// Formats NS records (nameservers).
+    /// Formats NS and PTR string record arrays.
     /// </summary>
-    private static string FormatNsRecords(JsonElement element)
+    private static string FormatStringRecords(JsonElement element)
     {
         if (!element.TryGetProperty("records", out var recordsProperty) || recordsProperty.ValueKind != JsonValueKind.Array)
         {
             return "-";
         }
 
-        var nameservers = recordsProperty.EnumerateArray()
-            .Where(r => r.ValueKind == JsonValueKind.String)
-            .Select(r => r.GetString() ?? string.Empty)
-            .Where(ns => !string.IsNullOrEmpty(ns))
-            .ToList();
-
-        return nameservers.Count > 0 ? string.Join(", ", nameservers) : "-";
-    }
-
-    /// <summary>
-    /// Formats PTR records (reverse DNS targets).
-    /// </summary>
-    private static string FormatPtrRecords(JsonElement element)
-    {
-        if (!element.TryGetProperty("records", out var recordsProperty) || recordsProperty.ValueKind != JsonValueKind.Array)
+        var values = new List<string>();
+        foreach (var record in recordsProperty.EnumerateArray())
         {
-            return "-";
+            if (record.ValueKind != JsonValueKind.String)
+            {
+                continue;
+            }
+
+            var text = record.GetString();
+            if (!string.IsNullOrEmpty(text))
+            {
+                values.Add(text);
+            }
         }
 
-        var targets = recordsProperty.EnumerateArray()
-            .Where(r => r.ValueKind == JsonValueKind.String)
-            .Select(r => r.GetString() ?? string.Empty)
-            .Where(t => !string.IsNullOrEmpty(t))
-            .ToList();
-
-        return targets.Count > 0 ? string.Join(", ", targets) : "-";
+        return values.Count > 0 ? string.Join(", ", values) : "-";
     }
 
     /// <summary>
@@ -264,7 +327,7 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
     }
 
     /// <summary>
-    /// Formats TXT records (truncated to 50 characters).
+    /// Formats TXT records in full without truncating values over 50 characters.
     /// </summary>
     private static string FormatTxtRecords(JsonElement element)
     {
@@ -279,8 +342,7 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
             var value = JsonStateReader.GetStringProperty(record, "value");
             if (!string.IsNullOrEmpty(value))
             {
-                var truncated = value.Length > 50 ? value[..50] + "..." : value;
-                records.Add($"\"{truncated}\"");
+                records.Add($"\"{value}\"");
             }
         }
 
@@ -351,10 +413,12 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
         var ttlDiff = MarkdownHelpers.FormatDiff(beforeTtl, afterTtl, format);
 
         // Extract RAW values without formatting, then format the diff
-        // FormatDiff will add HTML styling, so we must NOT pre-format with backticks
-        var beforeValue = ExtractRawRecordValue(beforeElement, beforeRecordType, providerName, iconProviderRegistry);
-        var afterValue = ExtractRawRecordValue(afterElement, afterRecordType, providerName, iconProviderRegistry);
-        var valueDiff = MarkdownHelpers.FormatDiff(beforeValue, afterValue, format);
+        var beforeValue = FormatRecordValue(beforeElement, beforeRecordType, providerName, valueFormatterRegistry, iconProviderRegistry, plainText: true);
+        var afterValue = FormatRecordValue(afterElement, afterRecordType, providerName, valueFormatterRegistry, iconProviderRegistry, plainText: true);
+        var baseValueDiff = MarkdownHelpers.FormatDiff(beforeValue, afterValue, format);
+        var beforeExtras = UncolumnedAttributeHelper.Extract(beforeElement, ColumnedOrReferenceKeys);
+        var afterExtras = UncolumnedAttributeHelper.Extract(afterElement, ColumnedOrReferenceKeys);
+        var valueDiff = UncolumnedAttributeHelper.AppendDiff(baseValueDiff, beforeExtras, afterExtras, largeValueFormat);
 
         return new Dictionary<string, string>
         {
@@ -363,62 +427,5 @@ internal sealed class AzureRmDnsRecordRowExtractor : IChildRowExtractor
             ["ttl"] = ttlDiff,
             ["value"] = valueDiff
         };
-    }
-
-    /// <summary>
-    /// Extracts raw record value with icons but without backtick wrapping (for diff generation).
-    /// </summary>
-    private static string ExtractRawRecordValue(
-        JsonElement element,
-        string recordType,
-        string providerName,
-        IconProviderRegistry? iconProviderRegistry)
-    {
-        return recordType.ToUpperInvariant() switch
-        {
-            "A" or "AAAA" => ExtractRawIpRecords(element, providerName, iconProviderRegistry),
-            "CNAME" => FormatCnameRecord(element),  // CNAME doesn't need backticks
-            "MX" => FormatMxRecords(element),  // MX format doesn't need backticks
-            "NS" => FormatNsRecords(element),  // NS doesn't need backticks
-            "PTR" => FormatPtrRecords(element),  // PTR doesn't need backticks
-            "SRV" => FormatSrvRecords(element),  // SRV format doesn't need backticks
-            "TXT" => FormatTxtRecords(element),  // TXT already has quotes
-            "CAA" => FormatCaaRecords(element),  // CAA format doesn't need backticks
-            _ => "-"
-        };
-    }
-
-    /// <summary>
-    /// Extracts raw A/AAAA record IP addresses with icons but without backtick wrapping (for diff generation).
-    /// </summary>
-    private static string ExtractRawIpRecords(
-        JsonElement element,
-        string providerName,
-        IconProviderRegistry? iconProviderRegistry)
-    {
-        if (!element.TryGetProperty("records", out var recordsProperty) || recordsProperty.ValueKind != JsonValueKind.Array)
-        {
-            return "-";
-        }
-
-        var ips = new List<string>();
-        foreach (var record in recordsProperty.EnumerateArray())
-        {
-            if (record.ValueKind == JsonValueKind.String)
-            {
-                var ip = record.GetString();
-                if (!string.IsNullOrEmpty(ip))
-                {
-                    var formatted = MarkdownHelpers.FormatAttributeValuePlainWithRegistry(
-                        "ip_address",
-                        ip,
-                        providerName,
-                        iconProviderRegistry);
-                    ips.Add(formatted);
-                }
-            }
-        }
-
-        return ips.Count > 0 ? string.Join(", ", ips) : "-";
     }
 }

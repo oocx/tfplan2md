@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
@@ -29,18 +28,25 @@ internal static class VariableGroupFormatters
         string? providerName = null,
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
-        return variables
-            .OrderBy(variable => variable.Name, StringComparer.Ordinal)
-            .Select(variable => new VariableRowViewModel
+        var sorted = new List<VariableValues>(variables);
+        sorted.Sort(static (left, right) => string.CompareOrdinal(left.Name, right.Name));
+
+        var rows = new List<VariableRowViewModel>(sorted.Count);
+        foreach (var variable in sorted)
+        {
+            var isLarge = IsLargeValue(variable, providerName, valueFormatterRegistry);
+            rows.Add(new VariableRowViewModel
             {
                 Name = $"`{EscapeMarkdown(variable.Name)}`",
-                Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
+                Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
                 Enabled = FormatEnabled(variable.Enabled),
                 ContentType = FormatOptionalString(variable.ContentType),
-                Expires = FormatOptionalString(variable.Expires),
-                IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
-            })
-            .ToList();
+                Expires = AppendExtrasSingle(FormatOptionalString(variable.Expires), variable.ExtraAttributes),
+                IsLargeValue = isLarge
+            });
+        }
+
+        return rows;
     }
 
     /// <summary>
@@ -54,19 +60,7 @@ internal static class VariableGroupFormatters
         VariableValues variable,
         string? providerName = null,
         ValueFormatterRegistry? valueFormatterRegistry = null)
-    {
-        return new VariableChangeRowViewModel
-        {
-            Change = AddedChange,
-            ChangeIcon = ActionIcons.Add,
-            Name = $"`{EscapeMarkdown(variable.Name)}`",
-            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
-            Enabled = FormatEnabled(variable.Enabled),
-            ContentType = FormatOptionalString(variable.ContentType),
-            Expires = FormatOptionalString(variable.Expires),
-            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
-        };
-    }
+        => CreateSingleStateChangeRow(AddedChange, ActionIcons.Add, variable, providerName, valueFormatterRegistry);
 
     /// <summary>
     /// Creates a formatted row for a removed variable.
@@ -79,19 +73,7 @@ internal static class VariableGroupFormatters
         VariableValues variable,
         string? providerName = null,
         ValueFormatterRegistry? valueFormatterRegistry = null)
-    {
-        return new VariableChangeRowViewModel
-        {
-            Change = RemovedChange,
-            ChangeIcon = ActionIcons.Delete,
-            Name = $"`{EscapeMarkdown(variable.Name)}`",
-            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
-            Enabled = FormatEnabled(variable.Enabled),
-            ContentType = FormatOptionalString(variable.ContentType),
-            Expires = FormatOptionalString(variable.Expires),
-            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
-        };
-    }
+        => CreateSingleStateChangeRow(RemovedChange, ActionIcons.Delete, variable, providerName, valueFormatterRegistry);
 
     /// <summary>
     /// Creates a formatted row for an unchanged variable.
@@ -104,17 +86,35 @@ internal static class VariableGroupFormatters
         VariableValues variable,
         string? providerName = null,
         ValueFormatterRegistry? valueFormatterRegistry = null)
+        => CreateSingleStateChangeRow(UnchangedChange, ActionIcons.Unchanged, variable, providerName, valueFormatterRegistry);
+
+    /// <summary>
+    /// Creates a single-state change row (added, removed, or unchanged) avoiding duplicate mapping logic.
+    /// </summary>
+    /// <param name="change">Change classification label.</param>
+    /// <param name="changeIcon">Icon corresponding to the change classification.</param>
+    /// <param name="variable">Extracted variable values.</param>
+    /// <param name="providerName">The Terraform provider name.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <returns>Formatted change row view model.</returns>
+    private static VariableChangeRowViewModel CreateSingleStateChangeRow(
+        string change,
+        string changeIcon,
+        VariableValues variable,
+        string? providerName,
+        ValueFormatterRegistry? valueFormatterRegistry)
     {
+        var isLarge = IsLargeValue(variable, providerName, valueFormatterRegistry);
         return new VariableChangeRowViewModel
         {
-            Change = UnchangedChange,
-            ChangeIcon = ActionIcons.Unchanged,
+            Change = change,
+            ChangeIcon = changeIcon,
             Name = $"`{EscapeMarkdown(variable.Name)}`",
-            Value = FormatVariableValue(variable, providerName, valueFormatterRegistry),
+            Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
             Enabled = FormatEnabled(variable.Enabled),
             ContentType = FormatOptionalString(variable.ContentType),
-            Expires = FormatOptionalString(variable.Expires),
-            IsLargeValue = IsLargeValue(variable, providerName, valueFormatterRegistry)
+            Expires = AppendExtrasSingle(FormatOptionalString(variable.Expires), variable.ExtraAttributes),
+            IsLargeValue = isLarge
         };
     }
 
@@ -135,18 +135,24 @@ internal static class VariableGroupFormatters
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var format = largeValueFormat.ToString();
-
-        // For secret variables, always show masked value (no diff).
-        // Mask when either side is secret to prevent leaking values during
-        // is_secret transitions (e.g., secret → non-secret would expose the old value).
-        // Related issue: docs/issues/098-sensitive-info-exposure/analysis.md.
-        var valueDisplay = (before.IsSecret || after.IsSecret)
-            ? "`(sensitive / hidden)`"
-            : FormatVariableValueDiff(before, after, format, providerName, valueFormatterRegistry);
-
         var isLarge = !(before.IsSecret || after.IsSecret)
             && (IsLargeValue(before, providerName, valueFormatterRegistry)
                 || IsLargeValue(after, providerName, valueFormatterRegistry));
+
+        // Mask when either side is secret to prevent leaking values during is_secret transitions.
+        string valueDisplay;
+        if (before.IsSecret || after.IsSecret)
+        {
+            valueDisplay = "`(sensitive / hidden)`";
+        }
+        else if (isLarge)
+        {
+            valueDisplay = "`(see Large values)`";
+        }
+        else
+        {
+            valueDisplay = FormatVariableValueDiff(before, after, format, providerName, valueFormatterRegistry);
+        }
 
         return new VariableChangeRowViewModel
         {
@@ -156,7 +162,11 @@ internal static class VariableGroupFormatters
             Value = valueDisplay,
             Enabled = FormatEnabledDiff(before.Enabled, after.Enabled, format),
             ContentType = FormatOptionalDiff(before.ContentType, after.ContentType, format),
-            Expires = FormatOptionalDiff(before.Expires, after.Expires, format),
+            Expires = AppendExtrasDiff(
+                FormatOptionalDiff(before.Expires, after.Expires, format),
+                before.ExtraAttributes,
+                after.ExtraAttributes,
+                largeValueFormat),
             IsLargeValue = isLarge
         };
     }

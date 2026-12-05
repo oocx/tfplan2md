@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -65,8 +66,8 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
         var direction = FormatDirection(element);
         var access = FormatAccess(element);
         var protocol = FormatProtocol(element);
-        var extras = AzureRmUncolumnedAttributeHelper.Extract(element, ColumnedOrReferenceKeys);
-        var description = AzureRmUncolumnedAttributeHelper.AppendSingle(
+        var extras = UncolumnedAttributeHelper.Extract(element, ColumnedOrReferenceKeys);
+        var description = UncolumnedAttributeHelper.AppendSingle(
             FormatDescription(element),
             extras,
             wrapPlainBaseWithBackticks: true);
@@ -374,9 +375,9 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
         var beforeDescription = FormatDescription(beforeElement);
         var afterDescription = FormatDescription(afterElement);
         var baseDescriptionDiff = MarkdownHelpers.FormatDiff(beforeDescription, afterDescription, format);
-        var beforeExtras = AzureRmUncolumnedAttributeHelper.Extract(beforeElement, ColumnedOrReferenceKeys);
-        var afterExtras = AzureRmUncolumnedAttributeHelper.Extract(afterElement, ColumnedOrReferenceKeys);
-        var descriptionDiff = AzureRmUncolumnedAttributeHelper.AppendDiff(
+        var beforeExtras = UncolumnedAttributeHelper.Extract(beforeElement, ColumnedOrReferenceKeys);
+        var afterExtras = UncolumnedAttributeHelper.Extract(afterElement, ColumnedOrReferenceKeys);
+        var descriptionDiff = UncolumnedAttributeHelper.AppendDiff(
             baseDescriptionDiff,
             beforeExtras,
             afterExtras,

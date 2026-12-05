@@ -118,7 +118,7 @@ internal static class FirewallPolicyOtherAttributeChanges
             return descriptionCell;
         }
 
-        var extras = AzureRmUncolumnedAttributeHelper.Extract(obj, consumed);
+        var extras = UncolumnedAttributeHelper.Extract(obj, consumed);
         if (extras.Count == 0)
         {
             return descriptionCell;
@@ -139,7 +139,7 @@ internal static class FirewallPolicyOtherAttributeChanges
                 : value;
         }
 
-        return AzureRmUncolumnedAttributeHelper.AppendSingle(descriptionCell, maskedExtras, wrapPlainBaseWithBackticks: false);
+        return UncolumnedAttributeHelper.AppendSingle(descriptionCell, maskedExtras, wrapPlainBaseWithBackticks: false);
     }
 
     /// <summary>

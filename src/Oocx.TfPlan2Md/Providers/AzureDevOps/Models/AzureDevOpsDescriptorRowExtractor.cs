@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
@@ -31,19 +33,34 @@ internal sealed class AzureDevOpsDescriptorRowExtractor : IChildRowExtractor
     private readonly IReadOnlyList<string> _propertyNames;
 
     /// <summary>
+    /// Property names excluded when extracting uncolumned attributes from object child states.
+    /// </summary>
+    private readonly HashSet<string> _excludedExtraKeys;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="AzureDevOpsDescriptorRowExtractor"/> class.
     /// </summary>
     /// <param name="columnKey">The column key used in row values.</param>
     /// <param name="attributeName">The attribute name for formatting.</param>
     /// <param name="propertyNames">The property names to probe for descriptor values.</param>
+    /// <param name="excludedReferenceAttributes">Optional parent-link metadata attribute names to ignore when surfacing uncolumned attributes.</param>
     public AzureDevOpsDescriptorRowExtractor(
         string columnKey,
         string attributeName,
-        IReadOnlyList<string> propertyNames)
+        IReadOnlyList<string> propertyNames,
+        IReadOnlyList<string>? excludedReferenceAttributes = null)
     {
         _columnKey = columnKey;
         _attributeName = attributeName;
         _propertyNames = propertyNames;
+        _excludedExtraKeys = new HashSet<string>(propertyNames, StringComparer.OrdinalIgnoreCase) { "id" };
+        if (excludedReferenceAttributes is not null)
+        {
+            foreach (var attr in excludedReferenceAttributes)
+            {
+                _excludedExtraKeys.Add(attr);
+            }
+        }
     }
 
     /// <summary>
@@ -61,22 +78,21 @@ internal sealed class AzureDevOpsDescriptorRowExtractor : IChildRowExtractor
         IconProviderRegistry? iconProviderRegistry)
     {
         var rawValue = ResolveDescriptor(childState);
+        var formatted = rawValue.StartsWith('[') && rawValue.EndsWith(']')
+            ? FormatArrayElements(rawValue, providerName, valueFormatterRegistry, iconProviderRegistry)
+            : MarkdownHelpers.FormatAttributeValueTableWithRegistry(
+                _attributeName,
+                rawValue,
+                providerName,
+                valueFormatterRegistry,
+                iconProviderRegistry);
 
-        // Check if the raw value is a JSON array
-        if (rawValue.StartsWith('[') && rawValue.EndsWith(']'))
-        {
-            var formattedElements = FormatArrayElements(rawValue, providerName, valueFormatterRegistry, iconProviderRegistry);
-            return new Dictionary<string, string> { [_columnKey] = formattedElements };
-        }
+        var extras = childState is JsonElement element
+            ? UncolumnedAttributeHelper.Extract(element, _excludedExtraKeys)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+        var combined = UncolumnedAttributeHelper.AppendSingle(formatted, extras, wrapPlainBaseWithBackticks: false);
 
-        var formatted = MarkdownHelpers.FormatAttributeValueTableWithRegistry(
-            _attributeName,
-            rawValue,
-            providerName,
-            valueFormatterRegistry,
-            iconProviderRegistry);
-
-        return new Dictionary<string, string> { [_columnKey] = formatted };
+        return new Dictionary<string, string> { [_columnKey] = combined };
     }
 
     /// <summary>
@@ -203,14 +219,34 @@ internal sealed class AzureDevOpsDescriptorRowExtractor : IChildRowExtractor
     {
         var beforePlain = FormatPlainDescriptorValue(beforeState, providerName, valueFormatterRegistry, iconProviderRegistry);
         var afterPlain = FormatPlainDescriptorValue(afterState, providerName, valueFormatterRegistry, iconProviderRegistry);
+        var beforeExtras = beforeState is JsonElement beforeElement
+            ? UncolumnedAttributeHelper.Extract(beforeElement, _excludedExtraKeys)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+        var afterExtras = afterState is JsonElement afterElement
+            ? UncolumnedAttributeHelper.Extract(afterElement, _excludedExtraKeys)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
 
-        if (string.Equals(beforePlain, afterPlain, StringComparison.Ordinal))
+        if (string.Equals(beforePlain, afterPlain, StringComparison.Ordinal)
+            && UncolumnedAttributeHelper.DictionariesEqual(beforeExtras, afterExtras))
         {
             return ExtractRow(afterState, providerName, valueFormatterRegistry, iconProviderRegistry);
         }
 
-        var diff = MarkdownHelpers.FormatDiff(beforePlain, afterPlain, largeValueFormat.ToString());
-        return new Dictionary<string, string> { [_columnKey] = diff };
+        var baseCell = string.Equals(beforePlain, afterPlain, StringComparison.Ordinal)
+            ? ExtractRow(afterState, providerName, valueFormatterRegistry, null)[_columnKey]
+            : MarkdownHelpers.FormatDiff(beforePlain, afterPlain, largeValueFormat.ToString());
+
+        // When only extras changed, preserve properly iconized/formatted base descriptor cell.
+        if (string.Equals(beforePlain, afterPlain, StringComparison.Ordinal))
+        {
+            var rawAfter = ResolveDescriptor(afterState);
+            baseCell = rawAfter.StartsWith('[') && rawAfter.EndsWith(']')
+                ? FormatArrayElements(rawAfter, providerName, valueFormatterRegistry, iconProviderRegistry)
+                : MarkdownHelpers.FormatAttributeValueTableWithRegistry(_attributeName, rawAfter, providerName, valueFormatterRegistry, iconProviderRegistry);
+        }
+
+        var combined = UncolumnedAttributeHelper.AppendDiff(baseCell, beforeExtras, afterExtras, largeValueFormat);
+        return new Dictionary<string, string> { [_columnKey] = combined };
     }
 
     /// <summary>

@@ -33,12 +33,11 @@ internal static class VariableGroupViewModelFactory
         var beforeVariables = VariableGroupExtractors.ExtractVariables(change.Change.Before);
         var afterVariables = VariableGroupExtractors.ExtractVariables(change.Change.After);
 
-        var keyVaultBlocks = VariableGroupExtractors.ExtractKeyVaultBlocks(change.Change.After) ?? VariableGroupExtractors.ExtractKeyVaultBlocks(change.Change.Before);
-
-        // Determine action type (create, update, delete, forget)
         var actions = change.Change.Actions ?? Array.Empty<string>();
         var isCreate = actions.Contains("create") && !actions.Contains("delete") && !actions.Contains(TerraformActions.Forget);
         var isDeleteOrForget = (actions.Contains("delete") || actions.Contains(TerraformActions.Forget)) && !actions.Contains("create");
+        var keyVaultBlocks = VariableGroupExtractors.ExtractKeyVaultBlocks(
+            isDeleteOrForget ? change.Change.Before : (change.Change.After ?? change.Change.Before));
 
         if (isCreate)
         {
@@ -95,4 +94,12 @@ internal static class VariableGroupViewModelFactory
 /// <param name="ContentType">The content type.</param>
 /// <param name="Expires">The expiration value.</param>
 /// <param name="IsSecret">Whether this is a secret variable.</param>
-internal record VariableValues(string Name, string? Value, bool? Enabled, string? ContentType, string? Expires, bool IsSecret);
+/// <param name="ExtraAttributes">Uncolumned non-empty attributes on the variable element.</param>
+internal record VariableValues(
+    string Name,
+    string? Value,
+    bool? Enabled,
+    string? ContentType,
+    string? Expires,
+    bool IsSecret,
+    IReadOnlyDictionary<string, string>? ExtraAttributes = null);

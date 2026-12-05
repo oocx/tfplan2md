@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
@@ -15,6 +16,28 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 /// </remarks>
 internal static class VariableGroupExtractors
 {
+    /// <summary>
+    /// Variable property names rendered in dedicated table columns.
+    /// </summary>
+    private static readonly HashSet<string> VariableColumnKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "value",
+        "enabled",
+        "content_type",
+        "expires"
+    };
+
+    /// <summary>
+    /// Key Vault block property names rendered in dedicated table columns.
+    /// </summary>
+    private static readonly HashSet<string> KeyVaultColumnKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name",
+        "service_endpoint_id",
+        "search_depth"
+    };
+
     /// <summary>
     /// Extracts the variable group name from the provided state JSON.
     /// </summary>
@@ -62,52 +85,14 @@ internal static class VariableGroupExtractors
         }
 
         var variables = new List<VariableValues>();
-
-        // Extract regular variables
-        if (element.TryGetProperty("variable", out var varsElement) && varsElement.ValueKind == JsonValueKind.Array)
-        {
-            foreach (var varElement in varsElement.EnumerateArray())
-            {
-                if (varElement.ValueKind != JsonValueKind.Object)
-                {
-                    continue;
-                }
-
-                var name = GetString(varElement, "name");
-                var value = GetString(varElement, "value");
-                var enabled = GetNullableBool(varElement, "enabled");
-                var contentType = GetString(varElement, "content_type");
-                var expires = GetString(varElement, "expires");
-
-                variables.Add(new VariableValues(name, value, enabled, contentType, expires, false));
-            }
-        }
-
-        // Extract secret variables
-        if (element.TryGetProperty("secret_variable", out var secretVarsElement) && secretVarsElement.ValueKind == JsonValueKind.Array)
-        {
-            foreach (var varElement in secretVarsElement.EnumerateArray())
-            {
-                if (varElement.ValueKind != JsonValueKind.Object)
-                {
-                    continue;
-                }
-
-                var name = GetString(varElement, "name");
-                var value = GetString(varElement, "value");
-                var enabled = GetNullableBool(varElement, "enabled");
-                var contentType = GetString(varElement, "content_type");
-                var expires = GetString(varElement, "expires");
-
-                variables.Add(new VariableValues(name, value, enabled, contentType, expires, true));
-            }
-        }
+        ExtractVariablesFromArray(element, "variable", isSecret: false, variables);
+        ExtractVariablesFromArray(element, "secret_variable", isSecret: true, variables);
 
         return variables;
     }
 
     /// <summary>
-    /// Extracts Key Vault blocks from the provided state JSON.
+    /// Extracts Key Vault blocks from the provided state JSON, preserving any uncolumned attributes.
     /// </summary>
     /// <param name="state">Terraform state object from the plan.</param>
     /// <returns>Collection of Key Vault block ViewModels.</returns>
@@ -134,12 +119,14 @@ internal static class VariableGroupExtractors
             var name = GetString(blockElement, "name");
             var serviceEndpointId = GetString(blockElement, "service_endpoint_id");
             var searchDepth = GetString(blockElement, "search_depth");
+            var baseSearchDepth = FormatAttributeValueTable("search_depth", searchDepth, null);
+            var extras = UncolumnedAttributeHelper.Extract(blockElement, KeyVaultColumnKeys);
 
             blocks.Add(new KeyVaultRowViewModel
             {
                 Name = FormatAttributeValueTable("name", name, null),
                 ServiceEndpointId = FormatAttributeValueTable("service_endpoint_id", serviceEndpointId, null),
-                SearchDepth = FormatAttributeValueTable("search_depth", searchDepth, null)
+                SearchDepth = UncolumnedAttributeHelper.AppendSingle(baseSearchDepth, extras, wrapPlainBaseWithBackticks: false)
             });
         }
 
@@ -147,16 +134,62 @@ internal static class VariableGroupExtractors
     }
 
     /// <summary>
-    /// Gets a string property from a JSON element.
+    /// Extracts variable entries from a named JSON array property on the variable group state.
+    /// </summary>
+    /// <param name="root">Variable group JSON object.</param>
+    /// <param name="propertyName">Either <c>variable</c> or <c>secret_variable</c>.</param>
+    /// <param name="isSecret">Whether items in this array are secret variables.</param>
+    /// <param name="target">Output list receiving extracted variables.</param>
+    private static void ExtractVariablesFromArray(
+        JsonElement root,
+        string propertyName,
+        bool isSecret,
+        List<VariableValues> target)
+    {
+        if (!root.TryGetProperty(propertyName, out var varsElement) || varsElement.ValueKind != JsonValueKind.Array)
+        {
+            return;
+        }
+
+        foreach (var varElement in varsElement.EnumerateArray())
+        {
+            if (varElement.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            var name = GetString(varElement, "name");
+            var value = GetString(varElement, "value");
+            var enabled = GetNullableBool(varElement, "enabled");
+            var contentType = GetString(varElement, "content_type");
+            var expires = GetString(varElement, "expires");
+            var extras = UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys);
+
+            target.Add(new VariableValues(name, value, enabled, contentType, expires, isSecret, extras));
+        }
+    }
+
+    /// <summary>
+    /// Gets a scalar property as a string from a JSON element.
     /// </summary>
     /// <param name="element">The JSON element.</param>
     /// <param name="propertyName">The property name.</param>
     /// <returns>The string value or empty string.</returns>
     private static string GetString(JsonElement element, string propertyName)
     {
-        return element.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.String
-            ? property.GetString() ?? string.Empty
-            : string.Empty;
+        if (!element.TryGetProperty(propertyName, out var property))
+        {
+            return string.Empty;
+        }
+
+        return property.ValueKind switch
+        {
+            JsonValueKind.String => property.GetString() ?? string.Empty,
+            JsonValueKind.Number => property.GetRawText(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            _ => string.Empty
+        };
     }
 
     /// <summary>

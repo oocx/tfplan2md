@@ -1,16 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using Oocx.TfPlan2Md.MarkdownGeneration;
-using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
-namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
+namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 /// <summary>
 /// Shared helper for extracting and formatting non-null uncolumned rule or child attributes in trailing table cells.
 /// Related feature: docs/features/163-complete-attribute-rendering/specification.md.
 /// </summary>
-internal static class AzureRmUncolumnedAttributeHelper
+internal static class UncolumnedAttributeHelper
 {
     /// <summary>
     /// Internal tfplan2md metadata property ignored when collecting uncolumned attributes.
@@ -18,11 +16,11 @@ internal static class AzureRmUncolumnedAttributeHelper
     private const string MetadataPropertyName = "_tfplan2md_metadata";
 
     /// <summary>
-    /// Extracts non-null, non-empty JSON properties outside the specified excluded key set, sorted by key.
+    /// Extracts non-null, non-empty JSON properties outside the specified excluded key set.
     /// </summary>
     /// <param name="element">The JSON object representing a rule or child item.</param>
     /// <param name="excludedKeys">Property names already displayed in dedicated columns or skipped as foreign keys.</param>
-    /// <returns>Ordered dictionary mapping attribute names to compact display strings.</returns>
+    /// <returns>Dictionary mapping attribute names to compact display strings.</returns>
     internal static IReadOnlyDictionary<string, string> Extract(JsonElement element, IReadOnlySet<string> excludedKeys)
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -49,32 +47,33 @@ internal static class AzureRmUncolumnedAttributeHelper
     }
 
     /// <summary>
-    /// Appends uncolumned attributes to a single-state description cell using balanced inline code spans.
-    /// Returns <paramref name="baseDescriptionCell"/> unchanged when <paramref name="extras"/> is empty.
+    /// Appends uncolumned attributes to a single-state cell using balanced inline code spans.
+    /// Returns <paramref name="baseCell"/> unchanged when <paramref name="extras"/> is empty.
     /// </summary>
-    /// <param name="baseDescriptionCell">The existing base cell value (either plain or formatted).</param>
+    /// <param name="baseCell">The existing base cell value (either plain or formatted).</param>
     /// <param name="extras">Uncolumned attributes extracted from the item JSON.</param>
     /// <param name="wrapPlainBaseWithBackticks">
-    /// True when <paramref name="baseDescriptionCell"/> is unbackticked plain text (e.g., from child extractors)
-    /// so combining lines with <c>&lt;br&gt;</c> keeps <see cref="MarkdownHelpers.FormatChildValue"/> from wrapping the whole cell.
+    /// True when <paramref name="baseCell"/> may be unbackticked plain text (e.g., from child extractors)
+    /// so combining lines with <c>&lt;br&gt;</c> preserves balanced inline code spans.
     /// </param>
     /// <returns>The combined cell value.</returns>
     internal static string AppendSingle(
-        string baseDescriptionCell,
+        string baseCell,
         IReadOnlyDictionary<string, string> extras,
         bool wrapPlainBaseWithBackticks)
     {
         if (extras.Count == 0)
         {
-            return baseDescriptionCell;
+            return baseCell;
         }
 
         var lines = new List<string>(extras.Count + 1);
-        if (!string.IsNullOrEmpty(baseDescriptionCell) && !string.Equals(baseDescriptionCell, "-", StringComparison.Ordinal))
+        if (!string.IsNullOrEmpty(baseCell) && !string.Equals(baseCell, "-", StringComparison.Ordinal))
         {
-            lines.Add(wrapPlainBaseWithBackticks
-                ? $"`{MarkdownHelpers.EscapeMarkdown(baseDescriptionCell)}`"
-                : baseDescriptionCell);
+            var shouldWrap = wrapPlainBaseWithBackticks && !baseCell.Contains('`', StringComparison.Ordinal);
+            lines.Add(shouldWrap
+                ? MarkdownHelpers.FormatCodeTable(baseCell)
+                : baseCell);
         }
 
         var keys = new List<string>(extras.Keys);
@@ -88,23 +87,23 @@ internal static class AzureRmUncolumnedAttributeHelper
     }
 
     /// <summary>
-    /// Appends before/after diffs and unchanged entries for uncolumned attributes to a diff description cell.
-    /// Returns <paramref name="baseDescriptionDiffCell"/> unchanged when both sides have no extra attributes.
+    /// Appends before/after diffs and unchanged entries for uncolumned attributes to a diff cell.
+    /// Returns <paramref name="baseDiffCell"/> unchanged when both sides have no extra attributes.
     /// </summary>
-    /// <param name="baseDescriptionDiffCell">The base diff cell computed for the description column.</param>
+    /// <param name="baseDiffCell">The base diff cell computed for the column.</param>
     /// <param name="beforeExtras">Uncolumned attributes extracted from the before JSON.</param>
     /// <param name="afterExtras">Uncolumned attributes extracted from the after JSON.</param>
     /// <param name="format">Diff format (<see cref="LargeValueFormat"/>).</param>
     /// <returns>The combined diff cell value.</returns>
     internal static string AppendDiff(
-        string baseDescriptionDiffCell,
+        string baseDiffCell,
         IReadOnlyDictionary<string, string> beforeExtras,
         IReadOnlyDictionary<string, string> afterExtras,
         LargeValueFormat format)
     {
         if (beforeExtras.Count == 0 && afterExtras.Count == 0)
         {
-            return baseDescriptionDiffCell;
+            return baseDiffCell;
         }
 
         var allKeys = CollectSortedUnionKeys(beforeExtras, afterExtras);
@@ -135,9 +134,9 @@ internal static class AzureRmUncolumnedAttributeHelper
         }
 
         var parts = new List<string>();
-        if (!string.IsNullOrEmpty(baseDescriptionDiffCell) && !string.Equals(baseDescriptionDiffCell, "-", StringComparison.Ordinal))
+        if (!string.IsNullOrEmpty(baseDiffCell) && !string.Equals(baseDiffCell, "-", StringComparison.Ordinal))
         {
-            parts.Add(baseDescriptionDiffCell);
+            parts.Add(baseDiffCell);
         }
 
         parts.AddRange(unchangedLines);
@@ -172,6 +171,40 @@ internal static class AzureRmUncolumnedAttributeHelper
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Merges two extra-attribute dictionaries using ordinal key semantics, returning the non-empty dictionary directly when possible.
+    /// </summary>
+    /// <param name="primary">Primary extra-attribute dictionary.</param>
+    /// <param name="secondary">Secondary extra-attribute dictionary whose keys overwrite matching primary keys.</param>
+    /// <returns>Merged read-only dictionary containing entries from both sources.</returns>
+    internal static IReadOnlyDictionary<string, string> Merge(
+        IReadOnlyDictionary<string, string> primary,
+        IReadOnlyDictionary<string, string> secondary)
+    {
+        if (secondary.Count == 0)
+        {
+            return primary;
+        }
+
+        if (primary.Count == 0)
+        {
+            return secondary;
+        }
+
+        var merged = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var kv in primary)
+        {
+            merged[kv.Key] = kv.Value;
+        }
+
+        foreach (var kv in secondary)
+        {
+            merged[kv.Key] = kv.Value;
+        }
+
+        return merged;
     }
 
     /// <summary>

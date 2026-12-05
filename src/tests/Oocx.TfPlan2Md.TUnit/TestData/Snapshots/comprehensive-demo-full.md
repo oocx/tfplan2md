@@ -392,7 +392,7 @@ _No attribute changes._
 
 | Change | Name | Address Prefixes | NSG | Delegation | Terraform Resource |
 | -------- | -------- | -------- | -------- | -------- | -------------------- |
-| ➕ | `🆔 snet-app` | `🌐 10.1.1.0/24` | - | - | `module.network.azurerm_subnet.app` |
+| ➕ | `🆔 snet-app` | `🌐 10.1.1.0/24` | - | `service_endpoints: ["Microsoft.Storage"]` | `module.network.azurerm_subnet.app` |
 | ♻️ | `🆔 snet-db` | `🌐 10.1.20.0/24` | - | - | `module.network.azurerm_subnet.db` |
 
 </details>

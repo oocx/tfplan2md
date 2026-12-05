@@ -336,6 +336,13 @@ R17="$(new_repo workflow 919-wfonly workflow-engineer "website/src/pages/x.njk")
 assert_exit "a workflow item is still never a UAT candidate" 1 \
     env -C "$R17" scripts/workflow-gate.sh uat
 
+# --- release notes are checked before the PR, workflow items included -------
+assert_exit "the release gate fails a workflow item without release-notes.md" 1 \
+    env -C "$R17" scripts/workflow-gate.sh release-notes
+touch "$(find "$R17/docs" -name state.json -printf '%h')/release-notes.md"
+assert_exit "the release gate passes once release-notes.md exists" 0 \
+    env -C "$R17" scripts/workflow-gate.sh release-notes
+
 # --- a repeatedly rejected gate must stop the run --------------------------
 R18="$(new_repo feature 920-gcap requirements-engineer)"
 for i in 1 2; do

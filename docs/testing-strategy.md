@@ -538,6 +538,12 @@ of its build; it is distinct from these functional PR checks. This catches
 incomplete managed publishes that would otherwise exit before the CLI can write a
 report.
 
+In PR Validation the whole `Docker` test category (these tests and the markdownlint
+integration tests) runs in its own `docker-tests` job, against the image that the
+`test-image` job builds once and shares as an artifact. The main test job runs
+everything else with `--treenode-filter "/**[Category!=Docker]"` and measures coverage
+the same way the post-merge Coverage Data workflow does.
+
 ### Markdown Lint Integration Tests (`MarkdownGeneration/MarkdownLintIntegrationTests.cs`)
 
 Docker-based integration tests that run the actual markdownlint-cli2 tool to validate markdown output. These tests use the `davidanson/markdownlint-cli2:v0.20.0` Docker image to ensure consistent validation across all environments.

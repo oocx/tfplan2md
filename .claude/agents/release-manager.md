@@ -44,8 +44,8 @@ should open (previews, screenshots to check) go in `.tmp/<NNN>/` in the repo, ne
    script so `validate-release-notes.sh` passes. Every screenshot needs targeting
    metadata (`generate-release-screenshots` skill).
 3. **Workflow & pre-flight gate** — run `scripts/workflow-gate.sh all` (checks `gates`,
-   `work-protocol`, `uat`, workflow diagram/agent validation/driver tests, and demo
-   artifact freshness). Any failure stops the release.
+   `work-protocol`, `uat`, `release-notes`, workflow diagram/agent validation/driver
+   tests, and demo artifact freshness). Any failure stops the release.
 4. **Commit types respect the version guardrail** — internal-only PRs (`.github/`,
    `.agents/`, `scripts/`, `docs/`, `website/`) must never use `feat:` or `fix:`.
 5. **UAT cleanup** — if `state.gates.uat` is `approved`, retire the open UAT PRs with

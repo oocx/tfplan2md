@@ -136,9 +136,59 @@ public class AzureRmNetworkSecurityRuleRowExtractorTests
             """);
 
         var row = extractor.ExtractRow(doc.RootElement, "azurerm", valueFormatterRegistry, iconProviderRegistry);
+        var formattedCell = MarkdownHelpers.FormatChildValue(row["destination_ports"]);
 
         row["destination_ports"].Should().NotContain("ranges");
-        row["destination_ports"].Should().Be("🔌\u00A080,443,8080-8090");
+        formattedCell.Should().Be("`🔌\u00A080`, `🔌\u00A0443`, `🔌\u00A08080-8090`");
+    }
+
+    /// <summary>
+    /// Verifies that updated multi-port rules format port lists item by item with 🔌 icons on both before and after lines.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/666.
+    /// </summary>
+    [Test]
+    public void ExtractDiffRow_MultiPortRangeChange_RendersItemByItemWithPlugIcon()
+    {
+        var (valueFormatterRegistry, iconProviderRegistry) = CreateAzureRmRegistries();
+        var extractor = new AzureRmNetworkSecurityRuleRowExtractor();
+        using var beforeDoc = JsonDocument.Parse("""
+            {
+              "name": "multi-ports",
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_address_prefix": "*",
+              "source_port_range": "*",
+              "destination_address_prefix": "*",
+              "destination_port_ranges": ["8443"],
+              "description": "Web ports"
+            }
+            """);
+        using var afterDoc = JsonDocument.Parse("""
+            {
+              "name": "multi-ports",
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_address_prefix": "*",
+              "source_port_range": "*",
+              "destination_address_prefix": "*",
+              "destination_port_ranges": ["8443", "9443"],
+              "description": "Web ports"
+            }
+            """);
+
+        var diffRow = extractor.ExtractDiffRow(
+            beforeDoc.RootElement,
+            afterDoc.RootElement,
+            "azurerm",
+            valueFormatterRegistry,
+            iconProviderRegistry,
+            LargeValueFormat.SimpleDiff);
+
+        diffRow["destination_ports"].Should().Be("- 🔌\u00A08443<br>+ 🔌\u00A08443, 🔌\u00A09443");
     }
 
     /// <summary>

@@ -137,15 +137,7 @@ internal sealed partial class DefaultResourceRenderer
         var useAfter = preferAfterValue || change.Action == "create";
         var resourceType = useResourceTypeForAttributeIcons ? change.Type : null;
         string[] Cells(AttributeChangeModel attribute, string nameCell)
-        {
-            var raw = useAfter ? attribute.After : attribute.Before;
-            var value = attribute.Collection is not null
-                ? FormatCollectionCell(attribute, !useAfter, false, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
-                : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
-                    attribute.SourcePath, raw, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
-            var indicator = GetAttributeFindingIndicator(attribute.SourcePath, change.CodeAnalysisFindings);
-            return [nameCell + indicator, value];
-        }
+            => FormatSingleValueRow(change, attribute, nameCell, useAfter, valueFormatterRegistry, iconProviderRegistry, resourceType);
 
         if (tree is not null)
         {
@@ -162,6 +154,61 @@ internal sealed partial class DefaultResourceRenderer
 
             writer.TableRow(Cells(attribute, MarkdownHelpers.EscapeAttributePath(attribute.Name)));
         }
+    }
+
+    /// <summary>
+    /// Appends two-column single-value attribute rows to an already open markdown attribute table.
+    /// </summary>
+    /// <param name="writer">Markdown writer target.</param>
+    /// <param name="change">Resource change model.</param>
+    /// <param name="attributes">Attributes to emit.</param>
+    /// <param name="context">Global render context.</param>
+    internal static void AppendSingleValueRows(
+        MarkdownWriter writer,
+        ResourceChangeModel change,
+        IReadOnlyList<AttributeChangeModel> attributes,
+        IRenderContext context)
+    {
+        var useAfter = change.Action == "create";
+        foreach (var attribute in attributes)
+        {
+            writer.TableRow(FormatSingleValueRow(
+                change,
+                attribute,
+                MarkdownHelpers.EscapeAttributePath(attribute.Name),
+                useAfter,
+                context.ValueFormatterRegistry,
+                context.IconProviderRegistry));
+        }
+    }
+
+    /// <summary>
+    /// Formats a two-column single-value attribute row using the standard table value formatter and finding indicator.
+    /// </summary>
+    /// <param name="change">Resource change model.</param>
+    /// <param name="attribute">Attribute change model.</param>
+    /// <param name="nameCell">Escaped attribute name cell.</param>
+    /// <param name="useAfter">True to render the after value; false for the before value.</param>
+    /// <param name="valueFormatterRegistry">Optional value formatter registry.</param>
+    /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <param name="resourceType">Optional resource type for resource-scoped icon lookup.</param>
+    /// <returns>Two-element table row containing attribute name (with finding badge) and formatted value.</returns>
+    internal static string[] FormatSingleValueRow(
+        ResourceChangeModel change,
+        AttributeChangeModel attribute,
+        string nameCell,
+        bool useAfter,
+        ValueFormatterRegistry? valueFormatterRegistry,
+        IconProviderRegistry? iconProviderRegistry,
+        string? resourceType = null)
+    {
+        var raw = useAfter ? attribute.After : attribute.Before;
+        var value = attribute.Collection is not null
+            ? FormatCollectionCell(attribute, !useAfter, false, change, resourceType, valueFormatterRegistry, iconProviderRegistry)
+            : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(
+                attribute.SourcePath, raw, change.ProviderName, resourceType, valueFormatterRegistry, iconProviderRegistry);
+        var indicator = GetAttributeFindingIndicator(attribute.SourcePath, change.CodeAnalysisFindings);
+        return [nameCell + indicator, value];
     }
 
     /// <summary>

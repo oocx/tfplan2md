@@ -9,7 +9,7 @@ using Oocx.TfPlan2Md.Platforms.Azure;
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 
 /// <summary>
-/// Semantic normalization and explicit 7-rule suppression checking for <see cref="AttributeCompletenessTestSupport"/>.
+/// Semantic normalization and explicit 9-rule suppression checking for <see cref="AttributeCompletenessTestSupport"/>.
 /// </summary>
 internal static partial class AttributeCompletenessTestSupport
 {
@@ -18,6 +18,7 @@ internal static partial class AttributeCompletenessTestSupport
         JsonLeafEntry leaf,
         JsonLeafEntry? counterparty,
         bool isUpdateOrReplace,
+        bool isMergedComposite,
         bool showUnchangedValues,
         bool showSensitive,
         bool ignoreAzureIdCaseChanges,
@@ -31,6 +32,7 @@ internal static partial class AttributeCompletenessTestSupport
                 leaf,
                 counterparty,
                 isUpdateOrReplace,
+                isMergedComposite,
                 showUnchangedValues,
                 showSensitive,
                 ignoreAzureIdCaseChanges,
@@ -43,19 +45,20 @@ internal static partial class AttributeCompletenessTestSupport
     }
 
     /// <summary>
-    /// Evaluates the 7 documented suppression rules strictly. Never returns true without matching a named rule.
+    /// Evaluates the 9 documented suppression rules strictly. Never returns true without matching a named rule.
     /// </summary>
     internal static bool TryMatchSuppressionRule(
         ResourceChange resource,
         JsonLeafEntry leaf,
         JsonLeafEntry? counterparty,
         bool isUpdateOrReplace,
+        bool isMergedComposite,
         bool showUnchangedValues,
         bool showSensitive,
         bool ignoreAzureIdCaseChanges,
         out SuppressionRule? matchedRule)
     {
-        // Rule 2: Null or empty leaf without unknown marker
+        // Rule 3: Null or empty leaf without unknown marker
         if (leaf.Kind is JsonValueKind.Null or JsonValueKind.Undefined
             || (!leaf.IsUnknown && (leaf.Value.Length == 0 || leaf.Value is "{}" or "[]")))
         {
@@ -63,14 +66,21 @@ internal static partial class AttributeCompletenessTestSupport
             return true;
         }
 
-        // Rule 3: Sensitive masked leaf (explicit sensitive flag or AzDO schema secret field)
-        if (!showSensitive && (leaf.IsSensitive || IsImplicitlySensitiveAzdoField(resource.Type, leaf.Path)))
+        // Rule 4: Sensitive masked leaf flagged explicitly in before_sensitive / after_sensitive
+        if (!showSensitive && leaf.IsSensitive)
         {
             matchedRule = SuppressionRule.SensitiveMasked;
             return true;
         }
 
-        // Rule 4: Unknown after apply (including azapi_resource.output suppressed on create)
+        // Rule 5: Implicit AzDO provider schema secret attribute masked even without sensitivity markers
+        if (!showSensitive && IsImplicitlySensitiveAzdoField(resource.Type, leaf.Path))
+        {
+            matchedRule = SuppressionRule.ImplicitProviderSecretField;
+            return true;
+        }
+
+        // Rule 6: Unknown after apply (including azapi_resource.output suppressed on create/replace)
         if (leaf.IsUnknown
             || (!leaf.IsBeforeSide
                 && string.Equals(resource.Type, "azapi_resource", StringComparison.OrdinalIgnoreCase)
@@ -81,9 +91,10 @@ internal static partial class AttributeCompletenessTestSupport
             return true;
         }
 
-        // Rule 1: Unchanged on update or replace when unchanged values are hidden
+        // Rule 1: Unchanged on update, replace, or import with populated prior state when unchanged values are hidden
+        var action = ResolveAction(resource.Change.Actions);
         if (!showUnchangedValues
-            && isUpdateOrReplace
+            && (isUpdateOrReplace || (action == TerraformActions.Create && resource.Change.Importing is not null))
             && counterparty is not null
             && string.Equals(leaf.Value, counterparty.Value, StringComparison.Ordinal)
             && leaf.Kind == counterparty.Kind)
@@ -92,17 +103,19 @@ internal static partial class AttributeCompletenessTestSupport
             return true;
         }
 
-        // Also Rule 1 when child resource inside an unchanged merged no-op child has unchanged values hidden on update
+        // Rule 2: Unchanged no-op parent wrapper with merged children or merged no-op child when unchanged values are hidden (#679)
         if (!showUnchangedValues
-            && ResolveAction(resource.Change.Actions) == TerraformActions.NoOp
+            && isMergedComposite
+            && action == TerraformActions.NoOp
             && counterparty is not null
-            && string.Equals(leaf.Value, counterparty.Value, StringComparison.Ordinal))
+            && string.Equals(leaf.Value, counterparty.Value, StringComparison.Ordinal)
+            && leaf.Kind == counterparty.Kind)
         {
-            matchedRule = SuppressionRule.UnchangedOnUpdateOrReplace;
+            matchedRule = SuppressionRule.UnchangedNoOpParentOrChild;
             return true;
         }
 
-        // Rule 5: Case-only Azure Resource ID difference when --ignore-azure-id-case-changes is active
+        // Rule 7: Case-only Azure Resource ID difference when --ignore-azure-id-case-changes is active
         if (ignoreAzureIdCaseChanges
             && isUpdateOrReplace
             && counterparty is not null
@@ -114,14 +127,14 @@ internal static partial class AttributeCompletenessTestSupport
             return true;
         }
 
-        // Rule 6: Parent-child foreign key link redundant when nested under parent
+        // Rule 8: Parent-child foreign key link redundant when nested under parent
         if (IsParentChildForeignKeyPath(resource.Type, leaf.Path))
         {
             matchedRule = SuppressionRule.ParentChildForeignKeyLink;
             return true;
         }
 
-        // Rule 7: Classic firewall application rule >5 target_fqdns truncation
+        // Rule 9: Classic firewall application rule >5 target_fqdns truncation
         if (string.Equals(resource.Type, "azurerm_firewall_application_rule_collection", StringComparison.OrdinalIgnoreCase)
             && TryGetArrayElementIndex(leaf.Path, ".target_fqdns[", out var fqdnIndex)
             && fqdnIndex >= 5)
@@ -240,21 +253,13 @@ internal static partial class AttributeCompletenessTestSupport
             }
         }
 
-        // Documented semantic transforms for Azure Resource IDs
+        // Documented semantic transforms for Azure Resource IDs:
+        // verify the target scope's primary identifier (resource name, RG name, subscription ID, or MG name)
+        // rather than letting a shared parent subscription/RG hide a dropped leaf resource ID.
         if (AzureScopeParser.IsAzureResourceId(value))
         {
             var scope = AzureScopeParser.Parse(value);
             if (!string.IsNullOrWhiteSpace(scope.Name) && normalizedMarkdown.Contains(scope.Name, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            if (!string.IsNullOrWhiteSpace(scope.ResourceGroup) && normalizedMarkdown.Contains(scope.ResourceGroup, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            if (!string.IsNullOrWhiteSpace(scope.SubscriptionId) && normalizedMarkdown.Contains(scope.SubscriptionId, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }

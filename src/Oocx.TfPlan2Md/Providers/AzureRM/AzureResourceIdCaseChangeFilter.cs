@@ -60,9 +60,8 @@ internal sealed class AzureResourceIdCaseChangeFilter : IAttributeChangeFilter
             return false;
         }
 
-        // Suppress when the sole difference between before and after is letter casing.
-        // Note: the caller already established that ordinal equality is false, so this
-        // specifically catches casing-only differences.
-        return string.Equals(context.BeforeValue, context.AfterValue, StringComparison.OrdinalIgnoreCase);
+        // Suppress only when values are identical case-insensitively but differ in casing.
+        return !string.Equals(context.BeforeValue, context.AfterValue, StringComparison.Ordinal)
+            && string.Equals(context.BeforeValue, context.AfterValue, StringComparison.OrdinalIgnoreCase);
     }
 }

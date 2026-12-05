@@ -135,7 +135,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Name", "name"),
                 new ChildTableColumn("Address Prefixes", "address_prefixes"),
                 new ChildTableColumn("NSG", "nsg"),
-                new ChildTableColumn("Delegation", "delegation")
+                new ChildTableColumn("Delegation", "delegation"),
+                new ChildTableColumn("Other", "other") { HideWhenEmpty = true }
             ],
             RowExtractor = new AzureRmSubnetRowExtractor()
         });

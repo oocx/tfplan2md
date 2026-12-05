@@ -224,4 +224,23 @@ public class AzApiResourceIdCaseChangeFilterTests
         result.Should().BeFalse("a genuine content change (different resource group) should not be suppressed");
         await Task.CompletedTask;
     }
+
+    /// <summary>
+    /// Identical Azure IDs (no difference in casing) are unchanged rows, not case diffs, so they must not be suppressed.
+    /// </summary>
+    [Test]
+    public async Task ShouldSuppress_IdenticalAzureId_ReturnsFalse()
+    {
+        const string identicalId = "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/app-rg-gwc";
+        var context = new AttributeChangeFilterContext(
+            ProviderName: "registry.terraform.io/azure/azapi",
+            AttributeName: "resource_id",
+            BeforeValue: identicalId,
+            AfterValue: identicalId);
+
+        var result = _filter.ShouldSuppress(context);
+
+        result.Should().BeFalse("identical Azure IDs must be preserved when --show-unchanged-values is enabled");
+        await Task.CompletedTask;
+    }
 }

@@ -647,6 +647,8 @@ Child resources are displayed in inline tables with appropriate columns for the 
 | ➕ | `backend` | `🌐 10.2.2.0/24` | `nsg-backend` | - | `azurerm_subnet.backend` |
 ```
 
+When any visible subnet row contains uncolumned attributes (such as `service_endpoints` or `private_endpoint_network_policies`), a conditional `Other` column is inserted between `Delegation` and `Terraform Resource`; otherwise the column is omitted.
+
 #### Members Table (Azure AD Groups)
 
 ```markdown

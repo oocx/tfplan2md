@@ -81,6 +81,8 @@ public class AzApiResourceRendererTests
         markdown.Should().Contain("**🏷️\u00A0Tags:**");
         markdown.Should().Contain("#### Body");
         markdown.Should().Contain("disableLocalAuth");
+        markdown.Split("| Attribute | Value |").Length.Should().Be(2, "metadata and extra top-level small attributes merge into one table");
+        markdown.Should().NotContain("#### Additional Attributes");
     }
 
     /// <summary>

@@ -226,4 +226,19 @@ public class MarkdownHelpersLargeValueTests
 
         summary.Should().Be("Large values: model (2 lines, 2 changes), readonly (2 lines, 2 changes), dictionary (2 lines, 2 changes)");
     }
+
+    [Test]
+    public void LargeAttributesSummary_SingleSidedCreateAndDelete_CountsExactLinesAndChanges()
+    {
+        var attrs = new List<AttributeChangeModel>
+        {
+            new() { Name = "description", Before = null, After = "single long line" },
+            new() { Name = "regions", Before = null, After = "westeurope\nnortheurope\neastus" },
+            new() { Name = "removed_note", Before = "line1\nline2", After = null }
+        };
+
+        var summary = LargeAttributesSummary(attrs);
+
+        summary.Should().Be("Large values: description (1 line, 1 change), regions (3 lines, 3 changes), removed_note (2 lines, 2 changes)");
+    }
 }

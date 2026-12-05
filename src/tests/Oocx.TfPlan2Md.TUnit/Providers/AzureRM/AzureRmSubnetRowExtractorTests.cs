@@ -2,10 +2,12 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.Providers.AzureRM;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
+using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Providers.AzureRM;
@@ -86,9 +88,11 @@ public class AzureRmSubnetRowExtractorTests
         singleRow["delegation"].Should().Contain("Microsoft.Web/serverFarms");
         singleRow["delegation"].Should().Contain("Microsoft.ContainerInstance/containerGroups");
         singleRow["delegation"].Should().Contain("Microsoft.Network/virtualNetworks/subnets/action");
-        singleRow["delegation"].Should().Contain("service_endpoints");
-        singleRow["delegation"].Should().Contain("Microsoft.Storage");
-        singleRow["delegation"].Should().Contain("private_endpoint_network_policies");
+        singleRow["delegation"].Should().NotContain("service_endpoints");
+        singleRow["delegation"].Should().NotContain("private_endpoint_network_policies");
+        singleRow["other"].Should().Contain("service_endpoints");
+        singleRow["other"].Should().Contain("Microsoft.Storage");
+        singleRow["other"].Should().Contain("private_endpoint_network_policies");
 
         var diffRow = extractor.ExtractDiffRow(
             beforeDoc.RootElement,
@@ -99,9 +103,10 @@ public class AzureRmSubnetRowExtractorTests
             LargeValueFormat.SimpleDiff);
         diffRow["address_prefixes"].Should().NotContain("items");
         diffRow["address_prefixes"].Should().Contain("🌐\u00A010.4.0.0/24");
-        diffRow["delegation"].Should().Contain("Microsoft.Sql");
-        diffRow["delegation"].Should().Contain("Disabled");
-        diffRow["delegation"].Should().Contain("Enabled");
+        diffRow["delegation"].Should().NotContain("Microsoft.Sql");
+        diffRow["other"].Should().Contain("Microsoft.Sql");
+        diffRow["other"].Should().Contain("Disabled");
+        diffRow["other"].Should().Contain("Enabled");
     }
 
     /// <summary>
@@ -147,6 +152,112 @@ public class AzureRmSubnetRowExtractorTests
             LargeValueFormat.SimpleDiff);
         diffRow["next_hop_in_ip_address"].Should().Contain("has_bgp_override: false");
         diffRow["next_hop_in_ip_address"].Should().Contain("has_bgp_override: true");
+    }
+
+    /// <summary>
+    /// Verifies that the subnet <c>Other</c> column is shown when subnets carry uncolumned attributes such as
+    /// <c>service_endpoints</c>, and omitted when all subnets only populate standard columns.
+    /// Related feature: docs/features/163-complete-attribute-rendering/specification.md.
+    /// </summary>
+    [Test]
+    public void VNetSubnetTable_OtherColumn_ShownOnlyWhenUncolumnedAttributesExist()
+    {
+        const string withoutExtrasPlan = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "azurerm_virtual_network.vnet",
+                  "mode": "managed",
+                  "type": "azurerm_virtual_network",
+                  "name": "vnet",
+                  "provider_name": "registry.terraform.io/hashicorp/azurerm",
+                  "change": {
+                    "actions": ["create"],
+                    "before": null,
+                    "after": {
+                      "name": "vnet-clean",
+                      "location": "westeurope",
+                      "resource_group_name": "rg-net",
+                      "address_space": ["10.0.0.0/16"],
+                      "subnet": [
+                        {
+                          "name": "snet-only",
+                          "address_prefixes": ["10.0.1.0/24"],
+                          "security_group": null,
+                          "delegation": []
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+            """;
+
+        const string withExtrasPlan = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "azurerm_virtual_network.vnet",
+                  "mode": "managed",
+                  "type": "azurerm_virtual_network",
+                  "name": "vnet",
+                  "provider_name": "registry.terraform.io/hashicorp/azurerm",
+                  "change": {
+                    "actions": ["create"],
+                    "before": null,
+                    "after": {
+                      "name": "vnet-extra",
+                      "location": "westeurope",
+                      "resource_group_name": "rg-net",
+                      "address_space": ["10.0.0.0/16"],
+                      "subnet": [
+                        {
+                          "name": "snet-app",
+                          "address_prefixes": ["10.0.1.0/24"],
+                          "security_group": null,
+                          "delegation": [],
+                          "service_endpoints": ["Microsoft.Storage"]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+            """;
+
+        var cleanMarkdown = RenderAzureRmPlan(withoutExtrasPlan);
+        cleanMarkdown.Should().Contain("| Change | Name | Address Prefixes | NSG | Delegation |");
+        cleanMarkdown.Should().NotContain("| Other |");
+
+        var extraMarkdown = RenderAzureRmPlan(withExtrasPlan);
+        extraMarkdown.Should().Contain("| Change | Name | Address Prefixes | NSG | Delegation | Other |");
+        extraMarkdown.Should().Contain("`service_endpoints: [\"Microsoft.Storage\"]`");
+    }
+
+    private static string RenderAzureRmPlan(string planJson)
+    {
+        var plan = new TerraformPlanParser().Parse(planJson);
+        var registry = new ProviderRegistry();
+        registry.RegisterProvider(new AzureRMModule(LargeValueFormat.SimpleDiff, new NullPrincipalMapper()));
+        var contributions = registry.CreateContributionSet();
+        var model = new ReportModelBuilder(
+            services: new ReportModelBuilderServices(
+                MetadataProvider: TestMetadataProvider.Instance,
+                ProviderRegistry: registry,
+                ProviderContributions: contributions,
+                IconProviderRegistry: contributions.CreateIconProviderRegistry())).Build(plan);
+        var renderer = new MarkdownRenderer(
+            providerRegistry: registry,
+            providerContributions: contributions,
+            valueFormatterRegistry: contributions.CreateValueFormatterRegistry(),
+            iconProviderRegistry: contributions.CreateIconProviderRegistry());
+        return renderer.Render(model);
     }
 
     private static (ValueFormatterRegistry ValueFormatterRegistry, IconProviderRegistry IconProviderRegistry) CreateAzureRmRegistries()

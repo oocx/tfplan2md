@@ -66,22 +66,27 @@ internal sealed class AzApiResourceRenderer : AzApiRendererBase
         var renderCustomTags = !AzApiCompositionSupport.IsTwoSidedAction(change.Action)
             || !AzApiCompositionSupport.HasChangedOrLargeUnderPrefix(change, "tags", requireDiffForSmall: true);
 
-        bool ExcludePath(string path)
+        bool BaseExcludePath(string path)
             => AzApiCompositionSupport.ShouldExcludeResourcePath(change, path, MetadataAttributes, delegatedMetadata, renderCustomTags);
 
-        var hasExtraSmallTable = AzApiCompositionSupport.WillRenderAttributeTable(change, ExcludePath, singleSidedSkipsTagPrefix: true);
+        var mergePlan = AzApiCompositionSupport.PlanAttributeTableMerge(change, BaseExcludePath);
 
         var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
         {
             SuppressTagsBadges = true,
             ShouldOpenDetails = (_, _) => conditionSection?.HasWarnings == true,
-            RenderPreTableSection = (w, _, ctx) =>
+            RenderPreTableSection = (w, model, ctx) =>
             {
                 RenderTypeAndDocs(w, metadata, ctx);
-                var renderedTable = RenderResourceMetadataTable(w, filteredMetadata, ctx);
+                var renderedTable = RenderResourceMetadataTable(w, filteredMetadata, ctx, model, mergePlan);
                 var renderedTags = renderCustomTags && RenderTags(w, metadata);
                 AzApiCompositionSupport.WritePreTableTransition(
-                    w, renderedTable, renderedTags, !string.IsNullOrWhiteSpace(metadata.Type), hasExtraSmallTable);
+                    w,
+                    renderedTable,
+                    renderedTags,
+                    !string.IsNullOrWhiteSpace(metadata.Type),
+                    mergePlan.HasTwoSidedExtraSmallTable,
+                    mergePlan.MergedPaths is not null);
             },
             RenderAdditionalSection = (w, model, ctx) =>
             {
@@ -89,7 +94,7 @@ internal sealed class AzApiResourceRenderer : AzApiRendererBase
                 AzApiConditionSupport.RenderOptionalConditionSection(w, conditionSection, ctx);
                 RenderOutputValues(w, model, ctx);
             },
-            ExcludePath = (_, _, path) => ExcludePath(path),
+            ExcludePath = (_, _, path) => BaseExcludePath(path) || (mergePlan.MergedPaths?.Contains(path) ?? false),
             SuppressNoChangesMessage = (_, _) => true
         });
 

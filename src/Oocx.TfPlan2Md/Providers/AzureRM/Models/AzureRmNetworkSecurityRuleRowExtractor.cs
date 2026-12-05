@@ -80,9 +80,9 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
             ["access"] = access,
             ["protocol"] = protocol,
             ["source_addresses"] = FormatAddresses(element, "source", providerName, valueFormatterRegistry, iconProviderRegistry),
-            ["source_ports"] = FormatPorts(element, "source"),
+            ["source_ports"] = FormatPorts(element, "source", wrapMultipleWithBackticks: true),
             ["destination_addresses"] = FormatAddresses(element, "destination", providerName, valueFormatterRegistry, iconProviderRegistry),
-            ["destination_ports"] = FormatPorts(element, "destination"),
+            ["destination_ports"] = FormatPorts(element, "destination", wrapMultipleWithBackticks: true),
             ["description"] = description
         };
     }
@@ -252,12 +252,16 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
     }
 
     /// <summary>
-    /// Formats source or destination port ranges with 🔌 icon.
+    /// Formats source or destination port ranges item by item with 🔌 icon.
     /// </summary>
     /// <param name="element">The JSON element containing port range data.</param>
     /// <param name="prefix">The prefix for port properties ("source" or "destination").</param>
+    /// <param name="wrapMultipleWithBackticks">
+    /// True for single-state cells so multi-item lists render as separate backticked tokens matching inline NSG rules;
+    /// false for raw diff inputs passed to <see cref="MarkdownHelpers.FormatDiff"/>.
+    /// </param>
     /// <returns>Formatted port range string with icon, or ✳️ for wildcard.</returns>
-    private static string FormatPorts(JsonElement element, string prefix)
+    private static string FormatPorts(JsonElement element, string prefix, bool wrapMultipleWithBackticks)
     {
         // Try single port first
         var portRange = JsonStateReader.GetStringProperty(element, $"{prefix}_port_range");
@@ -267,6 +271,7 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
             {
                 return "✳️";
             }
+
             return $"🔌\u00A0{portRange}";
         }
 
@@ -287,7 +292,25 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
                     return "✳️";
                 }
 
-                return $"🔌\u00A0{string.Join(",", ranges)}";
+                if (ranges.Count == 1)
+                {
+                    return $"🔌\u00A0{ranges[0]}";
+                }
+
+                var formatted = new List<string>(ranges.Count);
+                foreach (var range in ranges)
+                {
+                    if (range == "*")
+                    {
+                        formatted.Add(wrapMultipleWithBackticks ? "`✳️`" : "✳️");
+                    }
+                    else
+                    {
+                        formatted.Add(wrapMultipleWithBackticks ? $"`🔌\u00A0{range}`" : $"🔌\u00A0{range}");
+                    }
+                }
+
+                return string.Join(", ", formatted);
             }
         }
 
@@ -360,16 +383,16 @@ internal sealed class AzureRmNetworkSecurityRuleRowExtractor : IChildRowExtracto
         var afterSourceAddresses = ExtractRawAddresses(afterElement, "source", providerName, iconProviderRegistry);
         var sourceAddressesDiff = MarkdownHelpers.FormatDiff(beforeSourceAddresses, afterSourceAddresses, format);
 
-        var beforeSourcePorts = FormatPorts(beforeElement, "source");
-        var afterSourcePorts = FormatPorts(afterElement, "source");
+        var beforeSourcePorts = FormatPorts(beforeElement, "source", wrapMultipleWithBackticks: false);
+        var afterSourcePorts = FormatPorts(afterElement, "source", wrapMultipleWithBackticks: false);
         var sourcePortsDiff = MarkdownHelpers.FormatDiff(beforeSourcePorts, afterSourcePorts, format);
 
         var beforeDestinationAddresses = ExtractRawAddresses(beforeElement, "destination", providerName, iconProviderRegistry);
         var afterDestinationAddresses = ExtractRawAddresses(afterElement, "destination", providerName, iconProviderRegistry);
         var destinationAddressesDiff = MarkdownHelpers.FormatDiff(beforeDestinationAddresses, afterDestinationAddresses, format);
 
-        var beforeDestinationPorts = FormatPorts(beforeElement, "destination");
-        var afterDestinationPorts = FormatPorts(afterElement, "destination");
+        var beforeDestinationPorts = FormatPorts(beforeElement, "destination", wrapMultipleWithBackticks: false);
+        var afterDestinationPorts = FormatPorts(afterElement, "destination", wrapMultipleWithBackticks: false);
         var destinationPortsDiff = MarkdownHelpers.FormatDiff(beforeDestinationPorts, afterDestinationPorts, format);
 
         var beforeDescription = FormatDescription(beforeElement);

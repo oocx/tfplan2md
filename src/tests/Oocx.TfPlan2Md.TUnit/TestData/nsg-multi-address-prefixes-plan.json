@@ -54,7 +54,8 @@
       }
     },
     {
-      "address": "azurerm_network_security_group.hub",
+      "address": "module.hub.azurerm_network_security_group.hub",
+      "module_address": "module.hub",
       "mode": "managed",
       "type": "azurerm_network_security_group",
       "name": "hub",
@@ -77,7 +78,8 @@
       }
     },
     {
-      "address": "azurerm_network_security_rule.hub_allow_api",
+      "address": "module.hub.azurerm_network_security_rule.hub_allow_api",
+      "module_address": "module.hub",
       "mode": "managed",
       "type": "azurerm_network_security_rule",
       "name": "hub_allow_api",

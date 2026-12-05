@@ -69,6 +69,10 @@ aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1
 
 </details>
 
+---
+
+### 📦 Module: `module.team`
+
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
 <summary>➕ azuredevops_team <b><code>platform_team</code></b> — <code>🆔 Platform Team</code> | ➕ 2 members | ➕ 2 administrators</summary>
 <br>

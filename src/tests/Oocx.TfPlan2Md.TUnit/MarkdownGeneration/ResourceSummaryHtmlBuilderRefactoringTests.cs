@@ -140,4 +140,56 @@ public class ResourceSummaryHtmlBuilderRefactoringTests
             .And.Contain($"⚠️{NonBreakingSpace}*already imported*")
             .And.Contain($"⚠️{NonBreakingSpace}*already moved*");
     }
+
+    [Test]
+    public void BuildSummaryHtml_UpdateWithoutContextAttributes_OmitsEmptySeparatorSegment()
+    {
+        // Arrange
+        var model = new ResourceChangeModel
+        {
+            Address = "azuredevops_group_membership.rotate_approvers",
+            ModuleAddress = string.Empty,
+            Type = "azuredevops_group_membership",
+            Name = "rotate_approvers",
+            ProviderName = "provider",
+            Action = "update",
+            ActionSymbol = ActionIcons.Update,
+            AttributeChanges = [],
+            AfterJson = new Dictionary<string, object?>(),
+            ChangedAttributesSummary = "1 🔧 members"
+        };
+
+        // Act
+        var summary = ResourceSummaryHtmlBuilder.BuildSummaryHtml(model);
+
+        // Assert
+        summary.Should().EndWith("</b> — 1 🔧 members")
+            .And.NotContain("— |");
+    }
+
+    [Test]
+    public void BuildSummaryHtml_MovedUpdateWithoutContextAttributes_SeparatesChangesFromRefactoringContext()
+    {
+        // Arrange
+        var model = new ResourceChangeModel
+        {
+            Address = "azurerm_storage_account.data",
+            ModuleAddress = string.Empty,
+            Type = "azurerm_storage_account",
+            Name = "data",
+            ProviderName = "provider",
+            Action = "update",
+            ActionSymbol = ActionIcons.Update,
+            AttributeChanges = [],
+            AfterJson = new Dictionary<string, object?>(),
+            MovedFromAddress = "azurerm_storage_account.old",
+            ChangedAttributesSummary = "1 🔧 tags.note"
+        };
+
+        // Act
+        var summary = ResourceSummaryHtmlBuilder.BuildSummaryHtml(model);
+
+        // Assert
+        summary.Should().EndWith("</code> | 1 🔧 tags.note");
+    }
 }

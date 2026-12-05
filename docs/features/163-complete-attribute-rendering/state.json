@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
-  "stage": "code-reviewer",
+  "stage": "uat-tester",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -58,6 +58,18 @@
       "q": "F2a (UAT rework): should the dedicated #### Members / #### Administrators child tables of azuredevops_group and azuredevops_team also show only display names?",
       "assumed": "No: they are not attribute tables and have no Large values counterpart, so dropping the descriptor would lose information; they keep DisplayName (descriptor). Long values formatted without a separate display value (e.g. readable resource IDs) also keep their current placement.",
       "raised_by": "developer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Code review ran same-family: Maintainer instructed a Claude subagent review because Gemini is out of quota; scope limited to rework range bead8979..e56fa728",
+      "assumed": "Claude Code Reviewer subagent reviews only the UAT rework commits (F2a compact display values)",
+      "raised_by": "code-reviewer",
+      "raised_at": "2026-12-05"
+    },
+    {
+      "q": "Round-3 code review returned REWORK for missing tests on three F2a rules (multi-line exclusion, >100-char display values, update Before/After compact cells); a 4th Developer attempt would exceed the attempt cap",
+      "assumed": "Maintainer decision: accept the finding as-is and proceed to UAT without a further Developer attempt",
+      "raised_by": "uat-tester",
       "raised_at": "2026-12-05"
     }
   ],

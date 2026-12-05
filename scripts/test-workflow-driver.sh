@@ -393,7 +393,7 @@ assert_exit "an undecided gate fails the pre-release check" 1 \
 # log: feature 159 ran both reviews in the implementer's family unnoticed.
 R12="$(new_repo workflow 915-fallback release-manager)"
 WP12="$(find "$R12/docs" -name work-protocol.md | head -1)"
-printf '\n### Workflow Engineer\n\n- **Summary:** made same-family-fallback reviews loud\n' >> "$WP12"
+printf '\n### Workflow Engineer\n\n- **Summary:** a reviewer: same-family-fallback is now loud\n' >> "$WP12"
 assert_exit "prose that mentions same-family-fallback is not a fallback" 0 \
     env -C "$R12" scripts/workflow-gate.sh work-protocol
 printf -- '- **Problems Encountered:** reviewer: same-family-fallback\n' >> "$WP12"

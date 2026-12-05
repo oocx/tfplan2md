@@ -5,12 +5,12 @@
 #   Complete a stage (appends the log entry and advances .stage):
 #     scripts/wp-append.sh --role "Developer" --summary "..." \
 #         [--artifacts "..."] [--problems "..."] [--tokens 150k] [--duration "9 min"]
+#     scripts/wp-append.sh --work-item docs/features/NNN-slug --role "Retrospective" ...
 #
 #   Record a finished stage's cost under its entry (the driver, right after the
 #   role's subagent returns — the role itself cannot see its own usage):
 #     scripts/wp-append.sh --tokens 150k --duration "9 min"
 #   A retrospective then reads cost from work-protocol.md instead of estimating it.
-#     scripts/wp-append.sh --work-item docs/features/NNN-slug --role "Retrospective" ...
 #
 #   Record a question without blocking (away from a gate):
 #     scripts/wp-append.sh --question "..." --assumed "..."

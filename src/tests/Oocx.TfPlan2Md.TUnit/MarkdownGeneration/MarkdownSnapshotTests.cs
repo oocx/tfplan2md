@@ -336,6 +336,14 @@ public class MarkdownSnapshotTests
     public void Snapshot_NsgMultiAddressPrefixes_MatchesBaseline()
         => AssertPlanSnapshot("nsg-multi-address-prefixes-plan.json", "nsg-multi-address-prefixes.md", new ReportModelBuilderOptions());
 
+    /// <summary>
+    /// Verifies route tables hide unchanged routes on update and show a concise unchanged note when all routes are unchanged.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/679.
+    /// </summary>
+    [Test]
+    public void Snapshot_RouteTableMostlyUnchanged_MatchesBaseline()
+        => AssertPlanSnapshot("route-table-mostly-unchanged-plan.json", "route-table-mostly-unchanged.md", new ReportModelBuilderOptions());
+
     private void AssertPlanSnapshot(string planFile, string snapshotName, ReportModelBuilderOptions options)
     {
         var plan = _parser.Parse(File.ReadAllText(Path.Combine("TestData", planFile)));

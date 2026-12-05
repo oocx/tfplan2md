@@ -1,0 +1,315 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_route_table.partial_update",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "partial_update",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "name": "rt-spoke-a",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "disable_bgp_route_propagation": false,
+          "route": [
+            {
+              "name": "default-route",
+              "address_prefix": "0.0.0.0/0",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "spoke-b",
+              "address_prefix": "10.2.0.0/16",
+              "next_hop_type": "VnetLocal",
+              "next_hop_in_ip_address": null
+            },
+            {
+              "name": "spoke-a-old",
+              "address_prefix": "10.1.1.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ]
+        },
+        "after": {
+          "name": "rt-spoke-a",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "disable_bgp_route_propagation": false,
+          "route": [
+            {
+              "name": "default-route",
+              "address_prefix": "0.0.0.0/0",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "spoke-b",
+              "address_prefix": "10.2.0.0/16",
+              "next_hop_type": "VnetLocal",
+              "next_hop_in_ip_address": null
+            },
+            {
+              "name": "spoke-a-new",
+              "address_prefix": "10.1.2.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route_table.all_unchanged",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "all_unchanged",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "name": "rt-core-hub",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "disable_bgp_route_propagation": false,
+          "tags": {
+            "env": "staging"
+          },
+          "route": [
+            {
+              "name": "route-01",
+              "address_prefix": "10.1.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-02",
+              "address_prefix": "10.2.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-03",
+              "address_prefix": "10.3.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-04",
+              "address_prefix": "10.4.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-05",
+              "address_prefix": "10.5.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-06",
+              "address_prefix": "10.6.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-07",
+              "address_prefix": "10.7.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-08",
+              "address_prefix": "10.8.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-09",
+              "address_prefix": "10.9.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-10",
+              "address_prefix": "10.10.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-11",
+              "address_prefix": "10.11.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-12",
+              "address_prefix": "10.12.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-13",
+              "address_prefix": "10.13.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-14",
+              "address_prefix": "10.14.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ]
+        },
+        "after": {
+          "name": "rt-core-hub",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "disable_bgp_route_propagation": false,
+          "tags": {
+            "env": "prod"
+          },
+          "route": [
+            {
+              "name": "route-01",
+              "address_prefix": "10.1.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-02",
+              "address_prefix": "10.2.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-03",
+              "address_prefix": "10.3.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-04",
+              "address_prefix": "10.4.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-05",
+              "address_prefix": "10.5.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-06",
+              "address_prefix": "10.6.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-07",
+              "address_prefix": "10.7.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-08",
+              "address_prefix": "10.8.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-09",
+              "address_prefix": "10.9.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-10",
+              "address_prefix": "10.10.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-11",
+              "address_prefix": "10.11.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-12",
+              "address_prefix": "10.12.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-13",
+              "address_prefix": "10.13.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-14",
+              "address_prefix": "10.14.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route_table.single_unchanged",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "single_unchanged",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "name": "rt-edge",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "disable_bgp_route_propagation": false,
+          "route": [
+            {
+              "name": "only-route",
+              "address_prefix": "0.0.0.0/0",
+              "next_hop_type": "Internet",
+              "next_hop_in_ip_address": null
+            }
+          ]
+        },
+        "after": {
+          "name": "rt-edge",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "disable_bgp_route_propagation": true,
+          "route": [
+            {
+              "name": "only-route",
+              "address_prefix": "0.0.0.0/0",
+              "next_hop_type": "Internet",
+              "next_hop_in_ip_address": null
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

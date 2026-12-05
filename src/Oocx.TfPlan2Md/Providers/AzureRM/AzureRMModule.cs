@@ -128,6 +128,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             ChildReferenceAttribute = "virtual_network_name",
             ParentIdAttribute = "name",
             ChildGroupLabel = "Subnets",
+            SingularItemLabel = "subnet",
+            PluralItemLabel = "subnets",
             TableColumns =
             [
                 new ChildTableColumn("Name", "name"),
@@ -147,6 +149,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             ChildReferenceAttribute = "route_table_name",
             ParentIdAttribute = "name",
             ChildGroupLabel = "Routes",
+            SingularItemLabel = "route",
+            PluralItemLabel = "routes",
             TableColumns =
             [
                 new ChildTableColumn("Name", "name"),
@@ -166,6 +170,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             ChildReferenceAttribute = "network_security_group_name",
             ParentIdAttribute = "name",
             ChildGroupLabel = "Security Rules",
+            SingularItemLabel = "security rule",
+            PluralItemLabel = "security rules",
             TableColumns =
             [
                 new ChildTableColumn("Name", "name"),
@@ -215,6 +221,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 ChildReferenceAttribute = "zone_name",
                 ParentIdAttribute = "name",
                 ChildGroupLabel = "DNS Records",
+                SingularItemLabel = "DNS record",
+                PluralItemLabel = "DNS records",
                 TableColumns = dnsColumns,
                 RowExtractor = dnsRecordExtractor
             });
@@ -242,6 +250,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 ChildReferenceAttribute = "zone_name",
                 ParentIdAttribute = "name",
                 ChildGroupLabel = "DNS Records",
+                SingularItemLabel = "DNS record",
+                PluralItemLabel = "DNS records",
                 TableColumns = dnsColumns,
                 RowExtractor = dnsRecordExtractor
             });

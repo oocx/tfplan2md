@@ -83,6 +83,16 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
 
         if (!isCreate && !isDelete && !isForget && visibleRuleChanges.Count == 0)
         {
+            if (viewModel.RuleChanges.Count > 0)
+            {
+                var hiddenCount = viewModel.RuleChanges.Count;
+                var noun = hiddenCount == 1 ? "security rule" : "security rules";
+                writer.Heading("Security Rules", 4);
+                writer.BlankLine();
+                writer.Paragraph($"_{hiddenCount} {noun} unchanged._");
+                writer.BlankLine();
+            }
+
             return;
         }
 

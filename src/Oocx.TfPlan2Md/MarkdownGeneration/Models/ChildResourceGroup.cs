@@ -17,6 +17,20 @@ public sealed record ChildResourceGroup
     public required string Label { get; init; }
 
     /// <summary>
+    /// Gets the singular item noun shown when exactly one unchanged child row is hidden (e.g., <c>route</c>).
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/679.
+    /// </summary>
+    /// <value>The singular item noun, or <c>null</c> to derive from <see cref="Label"/>.</value>
+    public string? SingularItemLabel { get; init; }
+
+    /// <summary>
+    /// Gets the plural item noun shown when multiple unchanged child rows are hidden (e.g., <c>routes</c>).
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/679.
+    /// </summary>
+    /// <value>The plural item noun, or <c>null</c> to derive from <see cref="Label"/>.</value>
+    public string? PluralItemLabel { get; init; }
+
+    /// <summary>
     /// Gets the column definitions for the table header.
     /// </summary>
     /// <value>The ordered list of table columns.</value>

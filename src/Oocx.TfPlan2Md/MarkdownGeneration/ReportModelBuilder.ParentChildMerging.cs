@@ -47,8 +47,9 @@ internal partial class ReportModelBuilder
             foreach (var relationship in relationships)
             {
                 var allInlineRows = BuildInlineRows(parent, relationship);
-                var inlineRows = HideUnchangedInlineRows(parent, allInlineRows);
-                var separateRows = BuildSeparateRows(parent, relationship, changesByType, removedChildren);
+                var inlineRows = HideUnchangedRows(parent, allInlineRows);
+                var allSeparateRows = BuildSeparateRows(parent, relationship, changesByType, removedChildren);
+                var separateRows = HideUnchangedRows(parent, allSeparateRows);
 
                 // Inline children are rendered by the child table even when all of them are hidden as unchanged, so
                 // their attribute rows never fall back to the generic table (docs/features/158-name-matched-object-lists).
@@ -57,34 +58,17 @@ internal partial class ReportModelBuilder
                     inlineAttributeNames.Add(relationship.InlineAttributeName!);
                 }
 
-                if (inlineRows.Count == 0 && separateRows.Count == 0)
+                // Keep parent-child groups whose children are all hidden as unchanged so renderers can emit the
+                // heading and one-line unchanged count note (#679). Empty inline arrays without children still skip.
+                if (allInlineRows.Count == 0 && allSeparateRows.Count == 0)
                 {
                     continue;
                 }
 
-                var rows = inlineRows.Concat(separateRows).ToList();
-
-                // Determine if the Terraform Resource column should be visible.
-                // The column is shown when ANY row represents an external (separate) resource.
-                // External resources have TerraformResource values like "azurerm_subnet.example".
-                // Inline resources have TerraformResource values like "subnet attribute".
-                // The logic checks if any TerraformResource exists and doesn't contain "attribute".
-                // Test coverage: See ParentChildConditionalColumnTests.cs
-                var group = new ChildResourceGroup
-                {
-                    Label = relationship.ChildGroupLabel,
-                    Columns = relationship.TableColumns,
-                    Rows = rows,
-                    HasMixedSources = allInlineRows.Count > 0 && separateRows.Count > 0,
-                    HiddenUnchangedRows = allInlineRows.FindAll(row => !inlineRows.Exists(shown => ReferenceEquals(shown, row))),
-                    HasExternalResources = rows.Exists(r => !string.IsNullOrEmpty(r.TerraformResource) &&
-                                                             !r.TerraformResource.Contains("attribute"))
-                };
-
-                groups.Add(group);
+                groups.Add(CreateChildResourceGroup(relationship, allInlineRows, inlineRows, allSeparateRows, separateRows));
             }
 
-            if (groups.Count == 0 && inlineAttributeNames.Count == 0)
+            if (groups.Count == 0)
             {
                 continue;
             }
@@ -152,6 +136,8 @@ internal partial class ReportModelBuilder
             var mergedGroup = new ChildResourceGroup
             {
                 Label = firstGroup.Label,
+                SingularItemLabel = firstGroup.SingularItemLabel,
+                PluralItemLabel = firstGroup.PluralItemLabel,
                 Columns = firstGroup.Columns, // Use first group's columns (should be same for same label)
                 Rows = allRows,
                 HiddenUnchangedRows = labelGroup.SelectMany(g => g.HiddenUnchangedRows).ToList(),
@@ -226,13 +212,67 @@ internal partial class ReportModelBuilder
     }
 
     /// <summary>
-    /// Hides unchanged inline child rows on update and replace unless unchanged values are shown (U1).
-    /// Related feature: docs/features/158-name-matched-object-lists/specification.md.
+    /// Creates a merged <see cref="ChildResourceGroup"/> retaining both visible and hidden unchanged rows.
+    /// </summary>
+    /// <param name="relationship">Parent-child relationship definition.</param>
+    /// <param name="allInlineRows">All extracted inline child rows.</param>
+    /// <param name="inlineRows">Visible inline child rows after filtering unchanged items.</param>
+    /// <param name="allSeparateRows">All extracted separate child rows.</param>
+    /// <param name="separateRows">Visible separate child rows after filtering unchanged items.</param>
+    /// <returns>The constructed child resource group.</returns>
+    private static ChildResourceGroup CreateChildResourceGroup(
+        ParentChildRelationship relationship,
+        List<ChildResourceRow> allInlineRows,
+        List<ChildResourceRow> inlineRows,
+        List<ChildResourceRow> allSeparateRows,
+        List<ChildResourceRow> separateRows)
+    {
+        var rows = inlineRows.Concat(separateRows).ToList();
+        var hiddenRows = new List<ChildResourceRow>();
+        AppendHiddenRows(allInlineRows, inlineRows, hiddenRows);
+        AppendHiddenRows(allSeparateRows, separateRows, hiddenRows);
+
+        return new ChildResourceGroup
+        {
+            Label = relationship.ChildGroupLabel,
+            SingularItemLabel = relationship.SingularItemLabel,
+            PluralItemLabel = relationship.PluralItemLabel,
+            Columns = relationship.TableColumns,
+            Rows = rows,
+            HasMixedSources = allInlineRows.Count > 0 && allSeparateRows.Count > 0,
+            HiddenUnchangedRows = hiddenRows,
+            HasExternalResources = allSeparateRows.Count > 0 || rows.Exists(r =>
+                !string.IsNullOrEmpty(r.TerraformResource) && !r.TerraformResource.Contains("attribute"))
+        };
+    }
+
+    /// <summary>
+    /// Collects child rows hidden from display into <paramref name="destination"/>.
+    /// </summary>
+    /// <param name="allRows">Complete row list before hiding unchanged items.</param>
+    /// <param name="visibleRows">Visible row list after filtering.</param>
+    /// <param name="destination">Accumulator list receiving hidden rows.</param>
+    private static void AppendHiddenRows(
+        List<ChildResourceRow> allRows,
+        List<ChildResourceRow> visibleRows,
+        List<ChildResourceRow> destination)
+    {
+        foreach (var row in allRows)
+        {
+            if (!visibleRows.Exists(shown => ReferenceEquals(shown, row)))
+            {
+                destination.Add(row);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Hides unchanged child rows on parent update and replace unless unchanged values are shown (U1, #679).
     /// </summary>
     /// <param name="parent">The parent resource change model.</param>
-    /// <param name="rows">All inline rows of one relationship.</param>
+    /// <param name="rows">All child rows of one relationship source.</param>
     /// <returns>The rows to show.</returns>
-    private List<ChildResourceRow> HideUnchangedInlineRows(ResourceChangeModel parent, List<ChildResourceRow> rows)
+    private List<ChildResourceRow> HideUnchangedRows(ResourceChangeModel parent, List<ChildResourceRow> rows)
     {
         if (_showUnchangedValues || parent.Action is not (UpdateAction or ReplaceAction))
         {

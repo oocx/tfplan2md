@@ -6,8 +6,9 @@ namespace Oocx.TfPlan2Md.Tests.Providers;
 
 /// <summary>
 /// Tests that resource-specific item tables hide unchanged items on update and replace unless
-/// <c>--show-unchanged-values</c> is set, and omit tables left empty (U1, U2).
-/// Related feature: docs/features/158-name-matched-object-lists/design.md (section 12).
+/// <c>--show-unchanged-values</c> is set, omitting non-parent-child tables left empty (Feature 158 U2)
+/// while retaining parent-child headings with a concise unchanged note (#679 C1-C4).
+/// Related features: docs/features/158-name-matched-object-lists/design.md, docs/features/163-complete-attribute-rendering/design.md.
 /// </summary>
 public class ExistingTablesUnchangedItemsTests
 {
@@ -133,14 +134,45 @@ public class ExistingTablesUnchangedItemsTests
             .Should().Contain("| ⏺️ |").And.Contain("keep");
 
     [Test]
-    public void BuildInlineRows_AllInlineChildrenUnchanged_GroupNotAdded()
+    public void BuildInlineRows_AllInlineChildrenUnchanged_KeepsGroupWithHiddenRows()
+    {
+        var before = VNet(["10.0.0.0/16"], Subnet("keep-a", "10.0.1.0/24"), Subnet("keep-b", "10.0.2.0/24"));
+        var after = VNet(["10.0.0.0/16", "10.1.0.0/16"], Subnet("keep-a", "10.0.1.0/24"), Subnet("keep-b", "10.0.2.0/24"));
+
+        var (model, _) = RenderWithCliDefaults(PlanJson([Res(
+            ["update"],
+            before,
+            after,
+            address: "azurerm_virtual_network.vnet",
+            type: "azurerm_virtual_network",
+            provider: Azurerm)]));
+
+        var group = model.Changes.Single().ChildResourceGroups.Should().ContainSingle().Subject;
+        group.Label.Should().Be("Subnets");
+        group.Rows.Should().BeEmpty();
+        group.HiddenUnchangedRows.Should().HaveCount(2);
+    }
+
+    [Test]
+    public void Render_NsgInlineRulesUpdateAllUnchanged_ShowsHeadingAndOneLineNote()
     {
         var before = Nsg(Rule("keep", 100));
         var after = before.Replace("\"name\":\"nsg\"", "\"name\":\"nsg2\"", StringComparison.Ordinal);
 
         var markdown = Render("azurerm_network_security_group", Azurerm, before, after);
 
-        markdown.Should().NotContain("Security Rules").And.NotContain("keep").And.NotContain("security_rule");
+        markdown.Should().Contain("#### Security Rules")
+            .And.Contain("_1 security rule unchanged._")
+            .And.NotContain("| Change |")
+            .And.NotContain("keep")
+            .And.NotContain("security_rule");
+
+        var pluralMarkdown = Render(
+            "azurerm_network_security_group",
+            Azurerm,
+            Nsg(Rule("keep1", 100), Rule("keep2", 110)),
+            Nsg(Rule("keep1", 100), Rule("keep2", 110)).Replace("\"name\":\"nsg\"", "\"name\":\"nsg2\"", StringComparison.Ordinal));
+        pluralMarkdown.Should().Contain("_2 security rules unchanged._");
     }
 
     [Test]
@@ -236,7 +268,7 @@ public class ExistingTablesUnchangedItemsTests
     }
 
     [Test]
-    public void Render_VNetInlineSubnetsUpdateAllUnchanged_HeadingOmittedAndExcludedFromGenericTable()
+    public void Render_VNetInlineSubnetsUpdateAllUnchanged_ShowsHeadingAndOneLineNote()
     {
         var before = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"));
         var after = VNet(["10.0.0.0/16", "10.1.0.0/16"], Subnet("keep", "10.0.1.0/24"));
@@ -249,9 +281,16 @@ public class ExistingTablesUnchangedItemsTests
             type: "azurerm_virtual_network",
             provider: Azurerm)]));
 
-        markdown.Should().NotContain("#### Subnets").And.NotContain("keep").And.NotContain("**subnet**").And.NotContain("subnet[");
+        markdown.Should().Contain("#### Subnets")
+            .And.Contain("_1 subnet unchanged._")
+            .And.NotContain("| Change | Name |")
+            .And.NotContain("keep")
+            .And.NotContain("**subnet**")
+            .And.NotContain("subnet[");
         markdown.Should().Contain("address_space");
-        model.Changes.Single().ChildResourceGroups.Should().BeEmpty();
+        var group = model.Changes.Single().ChildResourceGroups.Should().ContainSingle().Subject;
+        group.Rows.Should().BeEmpty();
+        group.HiddenUnchangedRows.Should().ContainSingle();
         model.Changes.Single().NamedElements.Should().NotContain(element => element.ListPath == "subnet");
     }
 
@@ -285,16 +324,90 @@ public class ExistingTablesUnchangedItemsTests
     }
 
     [Test]
-    public void Render_VNetInlineSubnetsReplaceAllUnchanged_HeadingOmittedAndExcludedFromGenericTable()
+    public void Render_VNetInlineSubnetsReplaceAllUnchanged_ShowsHeadingAndOneLineNote()
     {
         var before = VNet(["10.0.0.0/16"], Subnet("keep", "10.0.1.0/24"));
         var after = VNet(["10.0.0.0/16", "10.1.0.0/16"], Subnet("keep", "10.0.1.0/24"));
 
         var markdown = RenderReplace("azurerm_virtual_network", Azurerm, before, after);
 
-        markdown.Should().NotContain("#### Subnets").And.NotContain("keep").And.NotContain("**subnet**").And.NotContain("subnet[");
+        markdown.Should().Contain("#### Subnets")
+            .And.Contain("_1 subnet unchanged._")
+            .And.NotContain("| Change | Name |")
+            .And.NotContain("keep")
+            .And.NotContain("**subnet**")
+            .And.NotContain("subnet[");
         markdown.Should().Contain("address_space");
     }
+
+    [Test]
+    public void Render_RouteTableUpdateAllUnchanged_ShowsOneLineNoteAndHidesWithShowUnchanged()
+    {
+        var beforeSingle = RouteTable("dev", Route("r1", "10.1.0.0/24"));
+        var afterSingle = RouteTable("prod", Route("r1", "10.1.0.0/24"));
+
+        var singleMarkdown = Render("azurerm_route_table", Azurerm, beforeSingle, afterSingle);
+        singleMarkdown.Should().Contain("#### Routes")
+            .And.Contain("_1 route unchanged._")
+            .And.NotContain("| Change | Name |")
+            .And.NotContain("r1");
+
+        var beforePlural = RouteTable("dev", Route("r1", "10.1.0.0/24"), Route("r2", "10.2.0.0/24"), Route("r3", "10.3.0.0/24"));
+        var afterPlural = RouteTable("prod", Route("r1", "10.1.0.0/24"), Route("r2", "10.2.0.0/24"), Route("r3", "10.3.0.0/24"));
+
+        var pluralMarkdown = Render("azurerm_route_table", Azurerm, beforePlural, afterPlural);
+        pluralMarkdown.Should().Contain("#### Routes")
+            .And.Contain("_3 routes unchanged._")
+            .And.NotContain("| Change | Name |")
+            .And.NotContain("r1");
+
+        var shownMarkdown = Render("azurerm_route_table", Azurerm, beforePlural, afterPlural, "--show-unchanged-values");
+        shownMarkdown.Should().Contain("| ⏺️ |").And.Contain("r1").And.Contain("r2").And.Contain("r3")
+            .And.NotContain("_3 routes unchanged._");
+    }
+
+    [Test]
+    public void Render_DnsZoneWithNoOpSeparateRecords_HidesUnchangedOnUpdateAndShowsNote()
+    {
+        var zoneBefore = """{"name":"example.com","resource_group_name":"rg-dns","tags":{"env":"dev"}}""";
+        var zoneAfter = """{"name":"example.com","resource_group_name":"rg-dns","tags":{"env":"prod"}}""";
+        var record = """{"name":"www","zone_name":"example.com","ttl":300,"records":["10.0.0.1"]}""";
+
+        var (_, singleMarkdown) = RenderWithCliDefaults(PlanJson([
+            Res(["update"], zoneBefore, zoneAfter, address: "azurerm_dns_zone.zone", type: "azurerm_dns_zone", provider: Azurerm),
+            Res(["no-op"], record, record, address: "azurerm_dns_a_record.www", type: "azurerm_dns_a_record", provider: Azurerm)
+        ]));
+
+        singleMarkdown.Should().Contain("#### DNS Records")
+            .And.Contain("_1 DNS record unchanged._")
+            .And.NotContain("| Change | Name |")
+            .And.NotContain("10.0.0.1");
+
+        var record2 = """{"name":"api","zone_name":"example.com","ttl":300,"records":["10.0.0.2"]}""";
+        var (_, pluralMarkdown) = RenderWithCliDefaults(PlanJson([
+            Res(["update"], zoneBefore, zoneAfter, address: "azurerm_dns_zone.zone", type: "azurerm_dns_zone", provider: Azurerm),
+            Res(["no-op"], record, record, address: "azurerm_dns_a_record.www", type: "azurerm_dns_a_record", provider: Azurerm),
+            Res(["no-op"], record2, record2, address: "azurerm_dns_a_record.api", type: "azurerm_dns_a_record", provider: Azurerm)
+        ]));
+
+        pluralMarkdown.Should().Contain("_2 DNS records unchanged._")
+            .And.NotContain("| Change | Name |");
+
+        var (_, shownMarkdown) = RenderWithCliDefaults(PlanJson([
+            Res(["update"], zoneBefore, zoneAfter, address: "azurerm_dns_zone.zone", type: "azurerm_dns_zone", provider: Azurerm),
+            Res(["no-op"], record, record, address: "azurerm_dns_a_record.www", type: "azurerm_dns_a_record", provider: Azurerm),
+            Res(["no-op"], record2, record2, address: "azurerm_dns_a_record.api", type: "azurerm_dns_a_record", provider: Azurerm)
+        ]), "--show-unchanged-values");
+
+        shownMarkdown.Should().Contain("| ⏺️ |").And.Contain("www").And.Contain("api")
+            .And.NotContain("_2 DNS records unchanged._");
+    }
+
+    private static string Route(string name, string prefix)
+        => $$"""{"name":"{{name}}","address_prefix":"{{prefix}}","next_hop_type":"VnetLocal","next_hop_in_ip_address":null}""";
+
+    private static string RouteTable(string envTag, params string[] routes)
+        => $$"""{"name":"rt","location":"westeurope","resource_group_name":"rg","disable_bgp_route_propagation":false,"tags":{"env":"{{envTag}}"},"route":[{{string.Join(',', routes)}}]}""";
 
     private static string Rule(string name, int priority)
         => $$"""{"name":"{{name}}","priority":{{priority}},"direction":"Inbound","access":"Allow","protocol":"Tcp","source_address_prefix":"*","source_port_range":"*","destination_address_prefix":"*","destination_port_range":"443","description":"d"}""";

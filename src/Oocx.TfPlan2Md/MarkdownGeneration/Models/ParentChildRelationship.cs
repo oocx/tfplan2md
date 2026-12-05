@@ -47,6 +47,20 @@ internal sealed record ParentChildRelationship
     public required string ChildGroupLabel { get; init; }
 
     /// <summary>
+    /// Gets the singular lowercase item noun shown when exactly one unchanged child is hidden (e.g., <c>route</c>).
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/679.
+    /// </summary>
+    /// <value>The singular item noun, or <c>null</c> to derive from <see cref="ChildGroupLabel"/>.</value>
+    public string? SingularItemLabel { get; init; }
+
+    /// <summary>
+    /// Gets the plural lowercase item noun shown when multiple unchanged children are hidden (e.g., <c>routes</c>).
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/679.
+    /// </summary>
+    /// <value>The plural item noun, or <c>null</c> to derive from <see cref="ChildGroupLabel"/>.</value>
+    public string? PluralItemLabel { get; init; }
+
+    /// <summary>
     /// Gets the column definitions for the child table.
     /// </summary>
     /// <value>The ordered list of table columns.</value>

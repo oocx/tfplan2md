@@ -184,6 +184,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
             ChildReferenceAttribute = "group",
             ParentIdAttribute = "descriptor",
             ChildGroupLabel = "Members",
+            SingularItemLabel = "member",
+            PluralItemLabel = "members",
             TableColumns = [new ChildTableColumn("Member", "member")],
             RowExtractor = new AzureDevOpsDescriptorRowExtractor(
                 columnKey: "member",
@@ -199,6 +201,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
             InlineAttributeName = "members",
             ChildReferenceAttribute = "team_id",
             ChildGroupLabel = "Members",
+            SingularItemLabel = "member",
+            PluralItemLabel = "members",
             TableColumns = [new ChildTableColumn("Member", "member")],
             RowExtractor = new AzureDevOpsDescriptorRowExtractor(
                 columnKey: "member",
@@ -214,6 +218,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
             InlineAttributeName = "administrators",
             ChildReferenceAttribute = "team_id",
             ChildGroupLabel = "Administrators",
+            SingularItemLabel = "administrator",
+            PluralItemLabel = "administrators",
             TableColumns = [new ChildTableColumn("Administrator", "administrator")],
             RowExtractor = new AzureDevOpsDescriptorRowExtractor(
                 columnKey: "administrator",

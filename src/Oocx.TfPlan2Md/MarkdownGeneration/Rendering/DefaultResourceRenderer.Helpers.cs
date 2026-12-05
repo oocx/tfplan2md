@@ -102,6 +102,14 @@ internal sealed partial class DefaultResourceRenderer
                 writer.BlankLine();
             }
 
+            if (group.Rows.Count == 0 && group.HiddenUnchangedRows.Count > 0)
+            {
+                var hiddenCount = group.HiddenUnchangedRows.Count;
+                writer.Paragraph($"_{hiddenCount} {ResolveChildItemLabel(group, hiddenCount)} unchanged._");
+                writer.BlankLine();
+                continue;
+            }
+
             var headers = new List<string> { "Change" };
             headers.AddRange(group.Columns.Select(column => column.Header));
 
@@ -135,6 +143,33 @@ internal sealed partial class DefaultResourceRenderer
 
             writer.BlankLine();
         }
+    }
+
+    /// <summary>
+    /// Resolves the singular or plural lowercase noun used for the all-unchanged child group summary note.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/679.
+    /// </summary>
+    /// <param name="group">Child resource group being rendered.</param>
+    /// <param name="count">Total hidden unchanged item count.</param>
+    /// <returns>The singular noun when <paramref name="count"/> is 1; otherwise the plural noun.</returns>
+    private static string ResolveChildItemLabel(ChildResourceGroup group, int count)
+    {
+        var plural = !string.IsNullOrWhiteSpace(group.PluralItemLabel)
+            ? group.PluralItemLabel
+            : group.Label.ToLowerInvariant();
+        if (count != 1)
+        {
+            return plural;
+        }
+
+        if (!string.IsNullOrWhiteSpace(group.SingularItemLabel))
+        {
+            return group.SingularItemLabel;
+        }
+
+        return plural.EndsWith('s') && plural.Length > 1
+            ? plural[..^1]
+            : plural;
     }
 
     /// <summary>

@@ -46,3 +46,12 @@
 - **Summary:** Rework round 1 after code review. Blockers: README.md .NET badge -> 11.0; docs/architecture.md Technology Mapping -> .NET Runtime 11.0 / C# 15 (broader grep of README.md and docs/*.md: remaining .NET 10 / C# 13 hits are only historical ADRs 000/002/003/006, left as records). Major: Release build --no-incremental 0 warnings / 0 errors; dotnet format src/tfplan2md.slnx --verify-no-changes exit 0 (after the final code edit); full suite via test-with-timeout.sh 2078 passed, 0 failed, 0 skipped (21 s, Docker ready). Coverage not re-measured: no production .cs under src/Oocx.TfPlan2Md/ changed; all changes are test-project code. Minors: output parser moved to MarkdownLintOutputParser.cs and records to MarkdownLintResult.cs / MarkdownLintViolation.cs / MarkdownLintBatchResult.cs (MarkdownLintFixture.cs 418 -> 281 lines); new ValidateFileName rejects whitespace, colons and leading dots (red first: CS0117, then green). Suggestions: Lint_AllTestPlans_PassAllRules asserts reports.Count > 0 and compares Summary: N error(s) (new ParseErrorCount, unit-tested) with parsed violations. Docs: docs/testing-strategy.md updated for the parser class and new guards; features.md, report-style-guide.md, README usage skipped (no user-facing change). No snapshot or rendered output change, so no demo/UAT artifacts. markdownlint clean on docs/testing-strategy.md and docs/architecture.md; README.md shows only pre-existing MD031/MD033 at lines 767-837, untouched.
 - **Artifacts Produced:** src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/{MarkdownLintFixture.cs, MarkdownLintOutputParser.cs, MarkdownLintResult.cs, MarkdownLintViolation.cs, MarkdownLintBatchResult.cs, MarkdownLintFixtureParsingTests.cs, MarkdownLintIntegrationTests.cs}, README.md, docs/architecture.md, docs/testing-strategy.md
 - **Problems Encountered:** SC8 grep regex in specification missed the hyphenated badge and table-separated versions; a broader search was needed. design.md still names MarkdownLintFixture as the parser host (Architect-owned, not edited).
+- **Cost:** 86k tokens, 5 min
+
+### Code Reviewer (round 2)
+
+- **Date:** 2026-12-05
+- **Summary:** Reviewed against origin/main in gemini via agy (gemini-4-neon). Verdict: APPROVED. Findings: 
+- **Artifacts Produced:** docs/features/162-net11-migration-cleanup/code-review.md
+- **Problems Encountered:** None
+- **Cost:** 107422 tokens, 128s

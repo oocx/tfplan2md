@@ -61,8 +61,9 @@ check_work_protocol() {
     # reviews in the implementer's family because of a script defect, and only a
     # retrospective noticed. Requiring an open question surfaces it at the next gate
     # and in the PR description.
-    # Match the marker the driver records, not prose that mentions it.
-    if grep -qiE 'reviewer:[[:space:]]*same-family-fallback' "$WP"; then
+    # Match the marker the driver records on the Problems line (run-workflow:
+    # --problems "reviewer: same-family-fallback"), not prose that mentions it.
+    if grep -qiE '^- \*\*Problems Encountered:\*\*.*reviewer:[[:space:]]*same-family-fallback' "$WP"; then
         if [ "$(state_get '[.open_questions[]? | select((.q + " " + .assumed) | test("same-family|cross-family"; "i"))] | length')" -gt 0 ]; then
             printf '  ok    same-family review fallback is recorded as an open question\n'
         else

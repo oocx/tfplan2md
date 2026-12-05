@@ -229,19 +229,19 @@ expected diff matches no `uat_trigger_paths` entry.
 Commit types follow the no-release assumption: `build`, `test`, `docs`, `chore`. Never
 `feat` or `fix`.
 
-- [ ] **Task 1: Bump NetAnalyzers to 11.0.100** (High, deps: none). Update
+- [x] **Task 1: Bump NetAnalyzers to 11.0.100** (High, deps: none). Update
   `src/Directory.Build.props`, regenerate the seven lock files with `--force-evaluate`,
   and build Release. Fix every new diagnostic in code. Any suppression gets a written
   reason. If a fix lands in a rendering path, note that the UAT path rule will fire
   (see UAT Plan). Covers SC1, SC2. Commit `build:`.
-- [ ] **Task 2: Update local tools** (High, deps: none). In `dotnet-tools.json`, set
+- [x] **Task 2: Update local tools** (High, deps: none). In `dotnet-tools.json`, set
   reportgenerator to 5.6.2 and remove `dotnet-coverage`. Add the "Local tools that roll
   forward" table with the Husky row to `docs/development.md`. Run `dotnet tool restore`
   and the PR Validation `reportgenerator` command locally against any cobertura file.
   Covers SC3, SC4, SC6 (local part). Commit `build:`.
-- [ ] **Task 3: Delete the stale build log** (Low, deps: none). Run
+- [x] **Task 3: Delete the stale build log** (Low, deps: none). Run
   `git rm src/build-meziantou-baseline.txt`. Covers SC7. Commit `chore:`.
-- [ ] **Task 4: Migrate the current docs and the source comment** (Medium, deps: Task 2,
+- [x] **Task 4: Migrate the current docs and the source comment** (Medium, deps: Task 2,
   which also edits `docs/development.md`). Files: `README.md` (3 hits), `docs/spec.md`,
   `docs/architecture.md`, `docs/features.md`, `docs/development.md`,
   `docs/testing-strategy.md`, `docs/release-notes-template.md`,
@@ -258,14 +258,14 @@ Commit types follow the no-release assumption: `build`, `test`, `docs`, `chore`.
 
   Run the SC8 search and confirm only the expected hits remain. Covers SC8. Commit
   `docs:`.
-- [ ] **Task 5: Shared multi-file lint parser with unit tests** (High, deps: none).
+- [x] **Task 5: Shared multi-file lint parser with unit tests** (High, deps: none).
   First capture real `markdownlint-cli2 v0.20.0` output, stdout and stderr, for one
   broken file over stdin and for two files in a mounted directory. Then make
   `ParseViolations` internal and multi-file (with `File` on each violation), add
   `ParseLintedFileCount`, and have `LintAsync` parse both streams. Add the four
   `MarkdownLintFixtureParsingTests` tests. The existing five single-input lint tests
   still pass. Covers part of SC10. Commit `test:`.
-- [ ] **Task 6: Batch `Lint_AllTestPlans_PassAllRules`** (High, deps: Task 5). Add
+- [x] **Task 6: Batch `Lint_AllTestPlans_PassAllRules`** (High, deps: Task 5). Add
   `LintFilesAsync` (temp dir with mode `0755`, read-only mount, cleanup in `finally`).
   Change the test to render everything, lint once, map violations back to `<plan>.json`,
   and assert the linted count. Add
@@ -273,7 +273,7 @@ Commit types follow the no-release assumption: `build`, `test`, `docs`, `chore`.
   that a deliberately broken plan fails the test with its file name and violations
   (local only, not committed). Record the selected plan count on `main` and on the
   branch. Covers SC10, SC11 (CI part follows on the PR). Commit `test:`.
-- [ ] **Task 7: Rewrite `update-test-snapshots.sh`** (High, deps: none). Implement the
+- [x] **Task 7: Rewrite `update-test-snapshots.sh`** (High, deps: none). Implement the
   D4 flow. Add `UpdateTestSnapshotsScriptTests`. Update the procedure text in
   `.agents/skills/update-test-snapshots/SKILL.md` (steps 2–3 and the expected output
   name `SNAPSHOT_TEST_CLASSES`), then run `scripts/sync-agent-config.sh` to regenerate

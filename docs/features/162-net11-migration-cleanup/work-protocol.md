@@ -62,3 +62,10 @@
 - **Summary:** Wrote release-notes.md, workflow-gate all passed, validate-release-notes passed on committed tree. Created PR #703 (build: finish .NET 11 migration cleanup) unattended (spec approved, UAT not required). PR Validation run 47532350285 green: reportgenerator 5.6.2 restored and Generate coverage report step succeeded (SC6); Docker integration tests job 14 passed, 0 failed (SC11). Not merged; Maintainer merges. No release expected (build/test/docs/chore commits only).
 - **Artifacts Produced:** docs/features/162-net11-migration-cleanup/release-notes.md, PR #703
 - **Problems Encountered:** None
+
+### Retrospective
+
+- **Date:** 2026-12-05
+- **Summary:** Reviewed the cycle: one rework round (stale-residue search), reviewer-script unrouted REWORK on empty agy response, double-escaped review report, doc-size-dependent regex flake. 5 improvements with locations and verification; none started.
+- **Artifacts Produced:** docs/features/162-net11-migration-cleanup/retrospective.md
+- **Problems Encountered:** None

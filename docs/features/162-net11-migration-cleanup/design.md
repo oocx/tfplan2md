@@ -280,7 +280,7 @@ Commit types follow the no-release assumption: `build`, `test`, `docs`, `chore`.
   the `.claude/` copy (see the open question logged by the Architect). Run the SC13,
   SC14 and SC15 checks. Covers SC12–SC15. Commit `test:` (script and test) plus the
   skill text in the same commit.
-- [ ] **Task 8: Final verification on the last commit** (High, deps: Tasks 1–7). Run the
+- [x] **Task 8: Final verification on the last commit** (High, deps: Tasks 1–7). Run the
   Release build with zero warnings (SC2), the SC5 container check, the SC8 search, the
   full suite under `scripts/test-with-timeout.sh` at its default timeout with Docker
   and the lint image ready, recording the wall time (SC9), and the SC16 snapshot diff.

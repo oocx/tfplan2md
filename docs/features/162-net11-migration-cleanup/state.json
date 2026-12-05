@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "162-net11-migration-cleanup",
-  "stage": "release-manager",
+  "stage": "retrospective",
   "status": "running",
   "gates": {
     "spec": "approved",

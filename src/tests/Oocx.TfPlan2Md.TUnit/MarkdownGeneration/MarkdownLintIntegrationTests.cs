@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
@@ -31,6 +32,19 @@ public class MarkdownLintIntegrationTests
             fixture.InitializeAsync().GetAwaiter().GetResult();
             return fixture;
         });
+
+    /// <summary>
+    /// Rule violations that <see cref="Lint_AllTestPlans_PassAllRules"/> tolerates per plan, until the
+    /// rendering fix tracked as an open question in docs/features/162-net11-migration-cleanup/state.json lands.
+    /// They surfaced when the lint tests started linting real input (the old stdin argument linted 0 files).
+    /// Any other rule fails the test, and so does an entry whose rule no longer occurs, so the list only shrinks.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> s_knownViolationsByPlan = new(StringComparer.Ordinal)
+    {
+        ["azapi-special-chars-plan.json"] = ["MD059"],
+        ["known-after-apply-all-scenarios-plan.json"] = ["MD036"],
+        ["role-assignment-conditions-plan.json"] = ["MD024"],
+    };
 
     private static MarkdownLintFixture Fixture => s_tunitFixture.Value;
     private readonly TerraformPlanParser _parser = new();
@@ -67,6 +81,8 @@ public class MarkdownLintIntegrationTests
 
     /// <summary>
     /// Verifies that all test plans in TestData produce valid markdown.
+    /// Every plan is rendered first and the reports are linted in one container run.
+    /// Related feature: docs/features/162-net11-migration-cleanup/design.md (D3).
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [Test]
@@ -79,9 +95,12 @@ public class MarkdownLintIntegrationTests
 
         var testDataDir = Path.GetFullPath("TestData");
         var planFiles = Directory.GetFiles(testDataDir, "*.json")
-            .Where(f => !f.EndsWith("demo-principals.json", StringComparison.Ordinal));
+            .Where(f => !f.EndsWith("demo-principals.json", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
 
         var failures = new List<string>();
+        var reports = new Dictionary<string, string>(StringComparer.Ordinal);
+        var planByReport = new Dictionary<string, string>(StringComparer.Ordinal);
 
         foreach (var planFile in planFiles)
         {
@@ -92,29 +111,61 @@ public class MarkdownLintIntegrationTests
                 continue;
             }
 
+            var fileName = Path.GetFileName(planFile);
             try
             {
                 var plan = _parser.Parse(json);
                 var model = new ReportModelBuilder().Build(plan);
                 var renderer = new MarkdownRenderer();
 
-                var markdown = renderer.Render(model);
-                var result = await Fixture.LintAsync(markdown);
-
-                if (!result.IsValid)
-                {
-                    var fileName = Path.GetFileName(planFile);
-                    failures.Add($"{fileName}: {result.Violations.Count} violations\n" +
-                        string.Join("\n", result.Violations.Take(5).Select(v => $"    Line {v.Line}: {v.RuleId} - {v.Message}")));
-                }
+                var reportName = Path.GetFileNameWithoutExtension(planFile) + ".md";
+                reports[reportName] = renderer.Render(model);
+                planByReport[reportName] = fileName;
             }
             catch (Exception ex)
             {
-                var fileName = Path.GetFileName(planFile);
                 if (!ex.Message.Contains("parse") && !ex.Message.Contains("format"))
                 {
                     failures.Add($"{fileName}: Exception - {ex.Message}");
                 }
+            }
+        }
+
+        var result = await Fixture.LintFilesAsync(reports);
+
+        if (result.LintedFileCount != reports.Count)
+        {
+            failures.Add($"markdownlint linted {result.LintedFileCount?.ToString(CultureInfo.InvariantCulture) ?? "an unknown number of"} " +
+                $"file(s), expected {reports.Count}. Raw output:\n{result.StdOut}\n{result.StdErr}");
+        }
+        else if (result.ExitCode != 0 && result.ViolationsByFile.Count == 0)
+        {
+            failures.Add($"markdownlint exited with code {result.ExitCode} but no violation could be parsed. " +
+                $"Raw output:\n{result.StdOut}\n{result.StdErr}");
+        }
+
+        var violationsByPlan = result.ViolationsByFile.ToDictionary(
+            entry => planByReport.GetValueOrDefault(entry.Key, entry.Key),
+            entry => entry.Value,
+            StringComparer.Ordinal);
+
+        foreach (var (planName, allViolations) in violationsByPlan.OrderBy(entry => entry.Key, StringComparer.Ordinal))
+        {
+            var known = s_knownViolationsByPlan.GetValueOrDefault(planName, []);
+            var violations = allViolations.Where(v => !known.Contains(v.RuleId, StringComparer.Ordinal)).ToList();
+            if (violations.Count > 0)
+            {
+                failures.Add($"{planName}: {violations.Count} violations\n" +
+                    string.Join("\n", violations.Take(5).Select(v => $"    Line {v.Line}: {v.RuleId} - {v.Message}")));
+            }
+        }
+
+        foreach (var (planName, knownRules) in s_knownViolationsByPlan)
+        {
+            var found = violationsByPlan.GetValueOrDefault(planName, []);
+            foreach (var rule in knownRules.Where(rule => !found.Any(v => v.RuleId == rule)))
+            {
+                failures.Add($"{planName}: known {rule} violation no longer occurs; remove it from s_knownViolationsByPlan.");
             }
         }
 
@@ -123,7 +174,36 @@ public class MarkdownLintIntegrationTests
             throw new Exception($"Expected all test plans to pass linting but found failures:\n{string.Join("\n", failures)}");
         }
 
+        await Assert.That(result.LintedFileCount).IsEqualTo(reports.Count);
         await Assert.That(failures).IsEmpty();
+    }
+
+    /// <summary>
+    /// Verifies the batch lint reports a violation under the broken file only and counts both files.
+    /// Covers the read-only mount, its file permissions and the multi-file parsing end to end.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public async Task LintFilesAsync_OneFileWithViolation_ReportsViolationUnderThatFileOnly(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!Fixture.IsDockerAvailable || !Fixture.ImageReady)
+        {
+            return;
+        }
+
+        var files = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["clean.md"] = "# Clean\n\nText\n",
+            ["broken.md"] = "# Broken\n\n\nText\n",
+        };
+
+        var result = await Fixture.LintFilesAsync(files);
+
+        await Assert.That(result.LintedFileCount).IsEqualTo(2);
+        await Assert.That(result.ExitCode).IsNotEqualTo(0);
+        await Assert.That(result.ViolationsByFile.Keys).IsEquivalentTo(["broken.md"]);
+        await Assert.That(result.ViolationsByFile["broken.md"].Select(v => v.RuleId)).Contains("MD012");
     }
 
     /// <summary>

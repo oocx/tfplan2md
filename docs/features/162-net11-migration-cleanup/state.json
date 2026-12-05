@@ -63,6 +63,12 @@
       "assumed": "Separately, as its own fix item, because this item must not change rendered output. Until then Lint_RoleAssignmentConditions_Bitbucket_PassesAllRules lints the Bitbucket report as the CLI prints it to stdout (Console.WriteLine adds the newline), with a comment naming the bug.",
       "raised_by": "developer",
       "raised_at": "2026-12-05"
+    },
+    {
+      "q": "With the lint tests linting real input under the repo .markdownlint.json, three TestData plans fail style rules in rendered output: azapi-special-chars-plan.json MD059 ([link](url) from plan values), known-after-apply-all-scenarios-plan.json MD036 (_(all values known after apply)_ line), role-assignment-conditions-plan.json MD024 (repeated **condition:** headings, default renderer without provider registry). Fix the rendering (or the rule config) here, or separately?",
+      "assumed": "Separately. This item must not change rendered output. Lint_AllTestPlans_PassAllRules keeps the full 112-plan set and tolerates exactly these plan+rule pairs in s_knownViolationsByPlan; any other violation fails, and a pair that no longer occurs fails as stale, so the list only shrinks.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-05"
     }
   ],
   "arch_contested": false

@@ -36,28 +36,38 @@ scripts/update-test-snapshots.sh
 
 This single command:
 
-1. Deletes all existing snapshot files in `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/`
-2. Runs the snapshot test classes listed in `SNAPSHOT_TEST_CLASSES` (they fail but create new snapshots)
-3. Restores from git any snapshot no listed class regenerated, with a warning — add the
-   missing class to `SNAPSHOT_TEST_CLASSES` if that snapshot should be regenerated
-4. Counts generated snapshots to verify success
-5. Runs snapshot tests again to verify they pass with new baselines
-6. Reports success with instructions to review changes
+1. Finds the snapshot test classes in the test code: every class declared in a file that
+   calls `SnapshotTestAssertions.AssertMatchesSnapshot`. A new snapshot class needs no
+   script edit.
+2. Derives the test build output directory from MSBuild (`TargetDir`), so no target
+   framework is hard-coded
+3. Deletes the existing snapshot files in `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/`
+   and in the build output, then builds the test project once
+4. Runs the discovered classes (they fail but create new snapshots) and copies the new
+   snapshots to the source tree. If nothing was regenerated, it restores the snapshots
+   from git and exits with an error
+5. Restores from git any tracked snapshot that no test wrote, with a warning listing them —
+   usually a snapshot written through a helper in another class
+6. Runs the classes again to verify they pass with the new baselines
 
 ## Expected Output
 
-```
+```text
+[INFO] Found 12 snapshot test classes
 [INFO] Deleting existing snapshot files...
-[INFO] ✓ Deleted 6 snapshot files
+[INFO] Building the test project...
 [INFO] Running snapshot tests to regenerate files...
 [INFO] (Tests will fail on first run, but will create new snapshots)
-[INFO] ✓ Generated 6 new snapshot files
+[INFO] Regenerated 113 snapshot files
+[WARN] No test writes these tracked snapshots:      (only if any)
 [INFO] Running snapshot tests again to verify...
 [INFO] ✅ All snapshot tests pass!
-
-Snapshots updated successfully. Review changes with:
-  git diff src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots
+[INFO] Snapshots updated successfully. Review changes with:
+[INFO]   git diff src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots
 ```
+
+If the output contains `[ERROR] No snapshots were regenerated - check the test build output path`,
+the tests wrote their snapshots somewhere else; the tracked snapshots have been restored.
 
 ## When to Use
 

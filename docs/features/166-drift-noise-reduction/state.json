@@ -55,6 +55,26 @@
       "assumed": "No: only azurerm_network_security_group/security_rule, azurerm_route_table/route and azurerm_virtual_network/subnet; the member relationships are ID lists, not named objects.",
       "raised_by": "requirements-engineer",
       "raised_at": "2026-12-06"
+    },
+    {
+      "q": "How should drift hidden by --drift-ignore be shown: one collapsed 🔕 note at the end of the drift section (one line per matching rule with resource count and addresses; heading plus note only when everything is ignored), or dropped silently with the section omitted when nothing is left? Examples in docs/features/166-drift-noise-reduction/specification.md, Open Questions 8 and drift-preview.html section 3c.",
+      "assumed": "One collapsed 🔕 note at the end of the drift section listing each matching rule with its resource count and addresses; when every entry is ignored the section keeps its heading and shows only the note; rules that match nothing produce no output.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "How are drift ignore rules configured? See docs/features/166-drift-noise-reduction/specification.md, In Scope §3 and Open Questions 9.",
+      "assumed": "Repeatable --drift-ignore <rule> option, rule form <resource type>.<attribute path> as drift entries display it, * for any type, [*] for any index or element key, a rule matches its path and everything below it, case-sensitive, by type not address, no configuration file; an invalid rule fails the run with a message naming the rule and the expected form.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06"
+    },
+    {
+      "q": "Decision Q3 (removed element with no child left counts as matching) and decision Q6 (classify parents without child resources) meet on a parent that never had children: should a removed inline element there be flagged ⚠️ (no child can explain it) or grouped 🔁 as matching per Q3? Examples in docs/features/166-drift-noise-reduction/specification.md, Open Questions 10 and drift-preview.html section 3a.",
+      "assumed": "Flag it ⚠️ as 'removed; not managed by any <child type> in this state': Q3's grouping applies only when the parent has at least one child of the relationship in prior_state.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06",
+      "visible": true
     }
   ]
 }

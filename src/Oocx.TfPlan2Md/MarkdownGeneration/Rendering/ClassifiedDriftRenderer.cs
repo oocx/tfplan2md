@@ -124,11 +124,13 @@ internal static class ClassifiedDriftRenderer
     };
 
     /// <summary>
-    /// Returns the managed resource's value, or that it lacks the attribute, for an attribute the child does not account for.
+    /// Returns the managed resource's value, or that it lacks the attribute or a value, for an attribute the child does
+    /// not account for.
     /// </summary>
     private static string ManagedAnnotation(DriftAttributeLine attribute) => attribute switch
     {
         { ManagedLacksAttribute: true } => $" (managed resource has no {FormatDriftCode(attribute.RelativeName)})",
+        { Differs: true, ManagedValue: null or "" } => " (managed resource has no value)",
         { Differs: true } => $" (managed resource has {FormatDriftCode(attribute.ManagedValue)})",
         _ => string.Empty
     };

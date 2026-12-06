@@ -79,6 +79,22 @@ public class DriftSectionRenderingTests
     }
 
     [Test]
+    [Arguments("null")]
+    [Arguments("\"\"")]
+    public void Render_DiffersFromEmptyManagedValue_SaysManagedResourceHasNoValue(string managedValue)
+    {
+        var table = RouteTable("azurerm_route_table.shared", [RouteJson("route-c", "10.0.0.4")], [RouteJson("route-c", "10.0.0.5")]);
+        var child = State("azurerm_route.route_c", "azurerm_route",
+            $"{{\"name\":\"route-c\",\"route_table_name\":\"rt\",\"resource_group_name\":\"{Rg}\",\"address_prefix\":\"10.250.0.0/24\",\"next_hop_type\":\"VirtualAppliance\",\"next_hop_in_ip_address\":{managedValue}}}");
+
+        var markdown = Build(Plan([table], [child])).Markdown;
+
+        markdown.Should().Contain(
+            "  - <code>next_hop_in_ip_address</code>: <code>10.0.0.4</code> → <code>10.0.0.5</code> (managed resource has no value)\n");
+        markdown.Should().NotContain("managed resource has )");
+    }
+
+    [Test]
     public void Render_MixedAttention_NeedsReviewWithPerElementReasons()
     {
         var markdown = Build(Plan(

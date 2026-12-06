@@ -55,7 +55,7 @@ internal static class DriftJson
             return leaf;
         }
 
-        return Property(values, property)?.GetRawText();
+        return Property(values, property) is { } value ? CollectionValues.Compact(value) : null;
     }
 
     /// <summary>

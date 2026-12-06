@@ -39,6 +39,12 @@ public class DriftIgnoreRuleTests
     [Arguments("t.[0]")]
     [Arguments("t.a.")]
     [Arguments("")]
+    [Arguments("   .size")]
+    [Arguments("t[0.size")]
+    [Arguments("t\".size")]
+    [Arguments("t x.size")]
+    [Arguments("t.a\"b")]
+    [Arguments("t.a\"")]
     public void TryParse_InvalidRule_ReturnsFalse(string text)
     {
         DriftIgnoreRule.TryParse(text, out var rule).Should().BeFalse();

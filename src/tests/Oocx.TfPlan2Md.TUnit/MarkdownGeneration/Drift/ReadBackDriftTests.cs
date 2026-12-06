@@ -44,6 +44,15 @@ public class ReadBackDriftTests
     }
 
     [Test]
+    public void Render_ReadBackToEmptyString_HasNoTrailingSpace()
+    {
+        var markdown = Render(PlanJson([], [Container("data", "{\"url\":null}", "{\"url\":\"\"}")]));
+
+        markdown.Should().Contain("- <code>azurerm_storage_container.data</code>:\n");
+        markdown.Should().NotContain("<code>azurerm_storage_container.data</code>: \n");
+    }
+
+    [Test]
     public void Render_ReadBackSingleResource_UsesSingular()
     {
         var markdown = Render(PlanJson([], [UrlContainer("logs")]));

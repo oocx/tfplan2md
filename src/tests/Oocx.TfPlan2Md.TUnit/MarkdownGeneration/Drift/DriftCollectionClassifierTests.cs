@@ -163,6 +163,37 @@ public class DriftCollectionClassifierTests
     }
 
     [Test]
+    public void Classify_AddedRuleSwappingEmptyAndNonEmptyPrefixes_Differs()
+    {
+        var added = "{\"name\":\"allow-web\",\"priority\":100,\"direction\":\"Inbound\",\"access\":\"Allow\",\"protocol\":\"*\"," +
+            "\"source_address_prefix\":\"*\",\"source_address_prefixes\":[],\"destination_port_range\":\"*\"}";
+        var child = State("azurerm_network_security_rule.allow_web", "azurerm_network_security_rule",
+            $"{{\"name\":\"allow-web\",\"network_security_group_name\":\"nsg\",\"resource_group_name\":\"{Rg}\",\"priority\":100,\"direction\":\"Inbound\"," +
+            "\"access\":\"Allow\",\"protocol\":\"*\",\"source_address_prefix\":\"\",\"source_address_prefixes\":[\"10.0.0.0/24\"],\"destination_port_range\":\"*\"}");
+
+        var element = SingleAttention(Build(Plan([Nsg("azurerm_network_security_group.web", [], [added])], [child])).Model);
+
+        element.Class.Should().Be(DriftElementClass.Differs);
+        element.Attributes.Single(attribute => attribute.RelativeName == "source_address_prefix").Differs.Should().BeTrue();
+    }
+
+    [Test]
+    public void Classify_ChangedRuleDiffersOnPrettyPrintedList_ShowsCompactManagedValue()
+    {
+        var plan = Plan(
+            [Nsg("azurerm_network_security_group.web",
+                ["{\"name\":\"allow-web\",\"priority\":100,\"source_address_prefixes\":[\"10.0.0.0/24\"]}"],
+                ["{\"name\":\"allow-web\",\"priority\":100,\"source_address_prefixes\":[\"10.0.0.0/16\"]}"])],
+            [State("azurerm_network_security_rule.allow_web", "azurerm_network_security_rule",
+                $"{{\n  \"name\": \"allow-web\",\n  \"network_security_group_name\": \"nsg\",\n  \"resource_group_name\": \"{Rg}\",\n  \"priority\": 100,\n" +
+                "  \"source_address_prefixes\": [\n    \"10.0.0.0/8\"\n  ]\n}")]);
+
+        var element = SingleAttention(Build(plan).Model);
+
+        element.Attributes.Should().Contain(attribute => attribute.Differs && attribute.ManagedValue == "[\"10.0.0.0/8\"]");
+    }
+
+    [Test]
     public void Classify_ChangedAttributeMissingOnChild_DiffersWithLacksAnnotation()
     {
         var plan = Plan(

@@ -107,8 +107,9 @@ internal static class ObjectCollectionClassifier
             {
                 var elementValue = DriftJson.Property(elementAfter, property);
                 var childValue = DriftJson.Property(child.Values, property);
-                if (!DriftValueComparer.IsEmpty(elementValue) && !DriftValueComparer.IsEmpty(childValue)
-                    && !DriftValueComparer.AreEqual(elementValue, childValue))
+                // Compare every property both sides have, so swapping an empty and a non-empty pair (for example
+                // source_address_prefix and source_address_prefixes) is caught; element-only properties are skipped.
+                if (elementValue is not null && childValue is not null && !DriftValueComparer.AreEqual(elementValue, childValue))
                 {
                     differing.Add(property);
                 }

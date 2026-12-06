@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 
@@ -61,7 +62,7 @@ internal sealed class DriftIgnoreRule
         }
 
         var resourceType = text[..separator];
-        if (!DriftPathTokenizer.TryTokenize(text[(separator + 1)..], allowWildcard: true, out var segments))
+        if (!IsValidResourceType(resourceType) || !DriftPathTokenizer.TryTokenize(text[(separator + 1)..], allowWildcard: true, out var segments))
         {
             return false;
         }
@@ -69,6 +70,13 @@ internal sealed class DriftIgnoreRule
         rule = new DriftIgnoreRule(text, resourceType, segments);
         return true;
     }
+
+    /// <summary>
+    /// Determines whether a rule's resource type is <c>*</c> or a Terraform type name (letters, digits, '_' and '-'),
+    /// so blank types and stray brackets or quotes are rejected.
+    /// </summary>
+    private static bool IsValidResourceType(string resourceType)
+        => resourceType == AnyType || resourceType.All(character => char.IsAsciiLetterOrDigit(character) || character is '_' or '-');
 
     /// <summary>
     /// Determines whether the rule matches one drift row.

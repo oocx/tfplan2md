@@ -490,7 +490,7 @@ Bitbucket is covered by snapshot tests, not by UAT.
   and drift rendering from `ReportRenderer.cs` to `DriftSectionRenderer.cs` (update
   `CollectionDriftRenderer` references). Introduce `DriftResource` and switch `GroupDrift` /
   `GroupCollectionDrift` to it. Pure refactor: every existing test and snapshot passes unchanged.
-- [ ] **Task 2: Ignore rule model** (P1, deps: none; I3, I10)
+- [x] **Task 2: Ignore rule model** (P1, deps: none; I3, I10)
   `DriftPathTokenizer`, `DriftIgnoreRule` (`TryParse`, `Matches`, expected-form constant),
   `DriftIgnoreRuleSet` (dedupe, order). Tests: `DriftIgnoreRuleTests`, `DriftIgnoreRuleSetTests`.
 - [ ] **Task 3: CLI options and rules file** (P1, deps: 2; I2, I10–I14, I16)

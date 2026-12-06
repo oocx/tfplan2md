@@ -54,9 +54,21 @@ internal partial class ReportModelBuilder
             : displayableDrift;
 
         var selected = selectedDrift.Select(change => new DriftResource(change, change.AttributeChanges)).ToList();
+        // Order matters (docs/features/166-drift-noise-reduction/design.md, overview): ignored rows never reach
+        // classification, and classified rows never become read-back or scalar groups.
         var (unignored, ignored) = DriftIgnoreFilter.Apply(selected, _driftIgnoreRules);
-        var (resources, readBack) = ReadBackDriftGrouper.Group(unignored);
-        return new DriftModels(GroupDrift(resources), GroupCollectionDrift(resources), ignored) { ReadBack = readBack };
+        var classification = DriftCollectionClassifier.Classify(
+            unignored,
+            _parentChildRelationshipRegistry,
+            new Lazy<PriorStateIndex>(() => PriorStateIndex.Build(plan.PriorState)),
+            _showSensitive);
+        var (resources, readBack) = ReadBackDriftGrouper.Group(classification.Remaining);
+        return new DriftModels(GroupDrift(resources), GroupCollectionDrift(resources), ignored)
+        {
+            ReadBack = readBack,
+            Attention = classification.Attention,
+            Matched = classification.Matched
+        };
     }
 
     /// <summary>
@@ -76,6 +88,16 @@ internal partial class ReportModelBuilder
         /// Gets the likely provider read-back groups.
         /// </summary>
         internal IReadOnlyList<ReadBackDriftGroupModel> ReadBack { get; init; } = [];
+
+        /// <summary>
+        /// Gets the parent collections with elements that need attention.
+        /// </summary>
+        internal IReadOnlyList<CollectionAttentionDriftModel> Attention { get; init; } = [];
+
+        /// <summary>
+        /// Gets the groups of parent-collection drift that managed children account for.
+        /// </summary>
+        internal IReadOnlyList<MatchedCollectionDriftModel> Matched { get; init; } = [];
     }
 
     /// <summary>

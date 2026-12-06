@@ -158,6 +158,19 @@ internal class ReportModel
     internal IgnoredDriftModel? IgnoredDrift { get; init; }
 
     /// <summary>
+    /// Gets the parent collections with drifted elements that need attention: not managed in this state, or differing
+    /// from their managed child.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §1).
+    /// </summary>
+    internal IReadOnlyList<CollectionAttentionDriftModel> AttentionDrift { get; init; } = [];
+
+    /// <summary>
+    /// Gets the groups of parent-collection drift that managed child resources account for.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §1).
+    /// </summary>
+    internal IReadOnlyList<MatchedCollectionDriftModel> MatchedDrift { get; init; } = [];
+
+    /// <summary>
     /// Gets the likely provider read-back drift groups, one per resource type and attribute path.
     /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §2).
     /// </summary>
@@ -167,7 +180,8 @@ internal class ReportModel
     /// Gets a value indicating whether the report has a drift section: any drift entry, or the ignored-drift note.
     /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 7).
     /// </summary>
-    internal bool HasDrift => Drift.Count > 0 || CollectionDrift.Count > 0 || ReadBackDrift.Count > 0 || IgnoredDrift is not null;
+    internal bool HasDrift => Drift.Count > 0 || CollectionDrift.Count > 0 || AttentionDrift.Count > 0 || MatchedDrift.Count > 0
+        || ReadBackDrift.Count > 0 || IgnoredDrift is not null;
 
     /// <summary>
     /// Gets the relevant attributes that influenced downstream resource computation.

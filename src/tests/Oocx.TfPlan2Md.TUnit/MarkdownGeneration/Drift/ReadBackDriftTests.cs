@@ -10,7 +10,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Drift;
 /// </summary>
 public class ReadBackDriftTests
 {
-    private const string Nbsp = " ";
+    private const string Nbsp = "\u00A0";
 
     private static Resource Container(string name, string before, string after, string? afterSensitive = null)
         => Res(["update"], before, after, $"azurerm_storage_container.{name}", "azurerm_storage_container", afterSensitive: afterSensitive);

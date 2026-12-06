@@ -10,6 +10,10 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 /// Related features: docs/features/145-drift-rendering/specification.md and
 /// docs/features/166-drift-noise-reduction/design.md (section 7).
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Maintainability",
+    "CA1506:Avoid excessive class coupling",
+    Justification = "The section renderer composes every drift entry kind in the order the specification defines.")]
 internal static class DriftSectionRenderer
 {
     /// <summary>
@@ -24,8 +28,15 @@ internal static class DriftSectionRenderer
             return;
         }
 
-        writer.Heading("🌀 Drift Detected", 2);
+        writer.Heading("🌀\u00A0Drift Detected", 2);
         writer.BlankLine();
+
+        // Section order (docs/features/166-drift-noise-reduction/specification.md, In Scope §4): 🚩 attention entries,
+        // today's entries, 🔁 matched groups, 📖 read-back groups, then the 🔕 note.
+        foreach (var entry in model.AttentionDrift)
+        {
+            ClassifiedDriftRenderer.RenderAttention(writer, entry);
+        }
 
         // Ordered by resource type; within a type scalar groups come first, then collection entries by address.
         var resourceTypes = model.Drift.Select(group => group.ResourceType)
@@ -44,6 +55,11 @@ internal static class DriftSectionRenderer
             {
                 CollectionDriftRenderer.Render(writer, entry);
             }
+        }
+
+        foreach (var group in model.MatchedDrift)
+        {
+            ClassifiedDriftRenderer.RenderMatched(writer, group);
         }
 
         foreach (var group in model.ReadBackDrift)
@@ -137,7 +153,7 @@ internal static class DriftSectionRenderer
     private static void RenderScalarDriftGroup(MarkdownWriter writer, DriftGroupModel group)
     {
         var safeResourceType = EncodeDriftText(group.ResourceType);
-        var summary = $"🌀 {group.Addresses.Count} {safeResourceType} resources — " +
+        var summary = $"🌀\u00A0{group.Addresses.Count} {safeResourceType} resources — " +
             $"{FormatDriftCode(group.AttributePath)}: " +
             $"{FormatDriftCode(group.Before)} → {FormatDriftCode(group.After)}";
         writer.DetailsOpen(summary);

@@ -514,16 +514,16 @@ Bitbucket is covered by snapshot tests, not by UAT.
   set on the seven registrations in `AzureRMModule`, `AzureADModule`, `AzureDevOpsModule`.
   Test: `ParentChildRelationshipRegistryTests` asserts the seven descriptors and that DNS
   relationships have none.
-- [ ] **Task 8: Object collection classification** (P1, deps: 1, 4, 6, 7; C1–C7, C11–C16, I5, I6)
+- [x] **Task 8: Object collection classification** (P1, deps: 1, 4, 6, 7; C1–C7, C11–C16, I5, I6)
   `DriftValueComparer`, `DriftCollectionClassifier` (objects), classified models, consumed rows,
   `ReportModel.AttentionDrift` / `MatchedDrift`. Tests: `DriftValueComparerTests`,
   `DriftCollectionClassifierTests`.
-- [ ] **Task 9: Member collection classification** (P1, deps: 8; C8)
+- [x] **Task 9: Member collection classification** (P1, deps: 8; C8)
   Members branch of the classifier. Tests: `DriftMemberClassificationTests`.
-- [ ] **Task 10: Render 🚩 and 🔁 entries and the full section order** (P1, deps: 4, 5, 8, 9; C4–C7, C9–C12, R5)
+- [x] **Task 10: Render 🚩 and 🔁 entries and the full section order** (P1, deps: 4, 5, 8, 9; C4–C7, C9–C12, R5)
   `ClassifiedDriftRenderer`, wording, plurals, markers, escaping; section order in
   `DriftSectionRenderer`. Tests: `DriftSectionRenderingTests`.
-- [ ] **Task 11: `--drift relevant` and end-to-end checks** (P2, deps: 10; O1, I7)
+- [x] **Task 11: `--drift relevant` and end-to-end checks** (P2, deps: 10; O1, I7)
   Tests for relevant mode and unchanged planned changes.
 - [ ] **Task 12: Snapshots and lint** (P2, deps: 10, 3; C10, I15, O2–O5)
   `drift-noise-reduction-plan.json` / `.md`, `drift-ignore-plan.json` + rules file / `.md`;

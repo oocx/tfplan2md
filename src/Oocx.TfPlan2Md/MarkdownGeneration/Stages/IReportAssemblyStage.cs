@@ -74,6 +74,18 @@ internal sealed record ReportAssemblyInput(
     public IReadOnlyList<ReadBackDriftGroupModel>? ReadBackDrift { get; init; }
 
     /// <summary>
+    /// Gets the parent collections with drifted elements that need attention.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §1).
+    /// </summary>
+    public IReadOnlyList<CollectionAttentionDriftModel>? AttentionDrift { get; init; }
+
+    /// <summary>
+    /// Gets the groups of parent-collection drift that managed child resources account for.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §1).
+    /// </summary>
+    public IReadOnlyList<MatchedCollectionDriftModel>? MatchedDrift { get; init; }
+
+    /// <summary>
     /// Gets the relevant attributes that influenced downstream resource computation.
     /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
     /// </summary>

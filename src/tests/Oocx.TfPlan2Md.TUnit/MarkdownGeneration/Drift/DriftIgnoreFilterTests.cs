@@ -13,7 +13,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Drift;
 /// </summary>
 public class DriftIgnoreFilterTests
 {
-    private const string Nbsp = " ";
+    private const string Nbsp = "\u00A0";
 
     internal static ReportModelBuilderOptions WithRules(params string[] rules)
         => new(DriftIgnoreRules: DriftIgnoreRuleSet.Create(rules.Select(text =>

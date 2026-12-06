@@ -551,7 +551,7 @@ The `## 🌀 Drift Detected` section contains only collapsed `<details>` entries
 
 - 🚩 verdicts: `not managed by any <code><child type></code> in this state` when no child manages the elements, `differs from its managed <code><child type></code>` (plural `differ from their managed … resources`) when a child holds other values, and `need review` when the entry mixes both.
 - Element lines use the change markers ➕ added, 🔄 changed and ❌ removed, followed by the element path. They add a suffix where the verdict alone is not enough, for example `— differs from managed <code><child address></code>`, `— removed, but still managed by <code><child address></code>` or `— removed; not managed by any <code><child type></code> in this state`.
-- A differing attribute ends with `(managed resource has <code><value></code>)`, or `(managed resource has no <code><attribute></code>)` when the child lacks it.
+- A differing attribute ends with `(managed resource has <code><value></code>)`, `(managed resource has no <code><attribute></code>)` when the child lacks it, or `(managed resource has no value)` when the child holds `null` or an empty string.
 - Never use words that assert intent or a cause, such as "manual", "ClickOps" or "out-of-band". The child may live in another root module.
 - 🔁 lines name the managing child in parentheses; a removed element says `(no <code><child type></code> manages it any more)`.
 - The 🔕 note lists each matching rule with its resource count and addresses. It never shows a rule's `reason` or source.

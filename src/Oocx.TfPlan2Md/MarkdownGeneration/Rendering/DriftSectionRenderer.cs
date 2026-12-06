@@ -101,7 +101,7 @@ internal static class DriftSectionRenderer
         writer.BlankLine();
         foreach (var entry in group.Entries)
         {
-            writer.Paragraph($"- {FormatDriftCode(entry.Address)}: {FormatDriftCode(entry.After)}");
+            writer.Paragraph($"- {FormatDriftCode(entry.Address)}: {FormatDriftCode(entry.After)}".TrimEnd());
         }
 
         writer.BlankLine();

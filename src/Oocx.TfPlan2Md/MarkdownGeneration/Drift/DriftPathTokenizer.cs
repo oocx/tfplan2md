@@ -83,14 +83,15 @@ internal static class DriftPathTokenizer
     }
 
     /// <summary>
-    /// Reads a bare name up to the next '.' or '['. An empty name or a stray ']' makes the path invalid.
+    /// Reads a bare name up to the next '.' or '['. An empty name, a stray ']' or a quote outside brackets makes the
+    /// path invalid.
     /// </summary>
     private static bool TryReadName(string path, ref int position, List<DriftPathSegment> result)
     {
         var start = position;
         while (position < path.Length && path[position] is not ('.' or '['))
         {
-            if (path[position] == ']')
+            if (path[position] is ']' or '"')
             {
                 return false;
             }

@@ -3295,7 +3295,7 @@ Each added, removed or changed element gets one of three classes:
 
 - **Matches a managed child (🔁).** A child of this parent manages the element. For an added object element, every attribute that both have holds the same value; attributes that only the parent's copy has, such as a subnet's `security_group`, are ignored. For a changed element, every changed attribute has the element's new value on the child. A removed element matches when the parent has child resources of this kind and none of them manages it any more, which is what a destroyed child leaves behind. Matched elements are grouped across parents by parent type and collection, one collapsed entry per group, and each line names the managing child.
 - **Not managed in this state (🚩).** No child of this parent manages an added or changed element, or a removed element belongs to a parent without any child resources of this kind. The wording says only that no child in this state manages the element, because the child may live in another root module; it never asserts a cause.
-- **Differs from the managed child (🚩).** A child with the same name exists but holds a different value, lacks a changed attribute, or still manages a removed element. The line names the child's address and shows the managed value, or says that the managed resource has no such attribute.
+- **Differs from the managed child (🚩).** A child with the same name exists but holds a different value, lacks a changed attribute, or still manages a removed element. The line names the child's address and shows the managed value, or says that the managed resource has no such attribute or no value.
 
 ```markdown
 <details><summary>🚩 azurerm_route_table <code>azurerm_route_table.shared</code> — 3 <code>route</code> elements need review: <code>route-c</code>, <code>route-x</code>, <code>route-y</code></summary>
@@ -3330,7 +3330,7 @@ Classified elements replace the parent's scalar groups and collection entry for 
 
 **Ignore rules (🔕).** Drift a team has accepted can be removed with `--drift-ignore <rule>` and `--drift-ignore-file <file>`. Both can be given any number of times.
 
-- A rule has the form `<resource type>.<attribute path>`. The resource type is an exact Terraform type or `*` for every type. The path is written the way drift entries show it, for example `size`, `repository[0].branch_name`, `route["route-b"].address_prefix` or `tags.owner`.
+- A rule has the form `<resource type>.<attribute path>`. The resource type is an exact Terraform type (letters, digits, `_` and `-`) or `*` for every type. The path is written the way drift entries show it, for example `size`, `repository[0].branch_name`, `route["route-b"].address_prefix` or `tags.owner`.
 - `[*]` matches any index or element key at that position, for example `repository[*].branch_name`.
 - A rule matches its path and everything below it: `azurerm_storage_account.tags` ignores every tag key. Matching is case-sensitive and selects by resource type, never by address.
 - Ignored drift is removed before classification and read-back grouping. A resource whose drift is all ignored gets no entry, and a rule on a classified collection, such as `azuread_group.members`, removes that collection's classification. Planned changes are never filtered.
@@ -3360,7 +3360,7 @@ A rules file is a JSON object with one property, `rules`. Each entry has a requi
 }
 ```
 
-The rules in effect are the command-line rules in the order given, then each file's rules in file order; a repeated rule counts once, at its first position. The 🔕 note lists rules in this order. An invalid rule, a missing or unreadable file, invalid JSON (reported with line and position), a wrong shape or an unknown property, such as a mistyped `"rul"`, stops tfplan2md with a non-zero exit code and an error that names the file and the first invalid entry; no report is written.
+The rules in effect are the command-line rules in the order given, then each file's rules in file order; a repeated rule counts once, at its first position. The 🔕 note lists rules in this order. An invalid rule (for example an empty type, a space or quote in the type, or an unbalanced bracket or quote), a missing or unreadable file, invalid JSON (reported with line and position), a wrong shape or an unknown property, such as a mistyped `"rul"`, stops tfplan2md with a non-zero exit code and an error that names the file and the first invalid entry; no report is written.
 
 ```markdown
 <details><summary>🔕 5 resources with ignored drift</summary>

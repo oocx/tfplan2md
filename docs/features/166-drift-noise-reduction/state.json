@@ -1,12 +1,12 @@
 {
   "type": "feature",
   "slug": "166-drift-noise-reduction",
-  "stage": "uat-tester",
+  "stage": "release-manager",
   "status": "running",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
-    "uat": "n/a"
+    "uat": "pending"
   },
   "attempts": {
     "developer": 1

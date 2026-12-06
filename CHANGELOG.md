@@ -5,6 +5,49 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.53.0"></a>
+## [1.53.0](https://github.com/oocx/tfplan2md/compare/v1.52.0...v1.53.0) (2026-12-06)
+
+### ✨ Features
+
+* add --drift-ignore and --drift-ignore-file ([9efb97a](https://github.com/oocx/tfplan2md/commit/9efb97a6855bb931fffb069fb6502265c21d9d80))
+* add drift ignore rule model ([79cad0f](https://github.com/oocx/tfplan2md/commit/79cad0f924845e990c9076c5f5625f669fd5c8a1))
+* classify parent-collection drift against managed children ([94d3162](https://github.com/oocx/tfplan2md/commit/94d3162747303880eb7191058aa14b373cdfc56e))
+* describe drift matching on parent-child relationships ([b906e6a](https://github.com/oocx/tfplan2md/commit/b906e6a34672235aad9772bd175498308271ba56))
+* group likely provider read-back drift ([930ace6](https://github.com/oocx/tfplan2md/commit/930ace6a87661e599f68c2b23caa67e629272030))
+* index managed resources of the refreshed prior_state ([ebcb3b7](https://github.com/oocx/tfplan2md/commit/ebcb3b7b6b0f36e7539e3bae3d2ed2a3166ee246))
+* snapshot drift noise reduction and drop trailing spaces in attention lines ([b23f0d2](https://github.com/oocx/tfplan2md/commit/b23f0d2dc2de692f85ee4fe67f4603fda91efa6b))
+
+### 🐛 Bug Fixes
+
+* address drift noise reduction review findings ([972c7e0](https://github.com/oocx/tfplan2md/commit/972c7e0d3e97fdfacda159a635f173d7088a898c))
+
+### ♻️ Refactoring
+
+* move drift building and rendering into dedicated files ([74cf6f3](https://github.com/oocx/tfplan2md/commit/74cf6f35cbf20737033deed62af752f481dff25f))
+
+### 📚 Documentation
+
+* add code review round 1 for 166-drift-noise-reduction ([41ca3c7](https://github.com/oocx/tfplan2md/commit/41ca3c75db6878a023e37e5bb37ac52211979dfa))
+* add code review round 2 for 166-drift-noise-reduction ([807726d](https://github.com/oocx/tfplan2md/commit/807726d5709d53ea4c2348ba9992e3ef8a6e8b00))
+* add design for 166-drift-noise-reduction ([eff811c](https://github.com/oocx/tfplan2md/commit/eff811c9fa9fa9cb147016ba4f78fde0516c6788))
+* add drift preview and record spec decisions for 166-drift-noise-reduction ([304c5cd](https://github.com/oocx/tfplan2md/commit/304c5cd3eb93ea5858c44a81261d60a9bc0a6914))
+* add release manager work protocol entry for 166-drift-noise-reduction ([ac137bc](https://github.com/oocx/tfplan2md/commit/ac137bcf156003e1a54b8fb88e547bf8a7844d4f))
+* add release notes for 165-retro-163-fixes ([190ea66](https://github.com/oocx/tfplan2md/commit/190ea66cbade4ce65dbcc17b7ea8806b0a953ef2))
+* add release notes for 166-drift-noise-reduction ([f9efeaf](https://github.com/oocx/tfplan2md/commit/f9efeafdd0f99d150d3906a409b8b0549c234753))
+* add retrospective for 163-complete-attribute-rendering [skip ci] ([a730b25](https://github.com/oocx/tfplan2md/commit/a730b25786c503ff1e92290bd38585c877d84533))
+* add specification for 166-drift-noise-reduction ([405ce89](https://github.com/oocx/tfplan2md/commit/405ce8977aec49f17ae401e1c791ebb585d1c318))
+* add UAT plan for 166-drift-noise-reduction and refresh demo artifacts ([f6527a7](https://github.com/oocx/tfplan2md/commit/f6527a74ce2ceb302608d6d792823170737f7414))
+* add UAT report for 166-drift-noise-reduction ([c04dc34](https://github.com/oocx/tfplan2md/commit/c04dc347146515a1d0b6661902f87f2a05c40dec))
+* describe drift noise reduction and drift ignore rules ([5550bab](https://github.com/oocx/tfplan2md/commit/5550bab00b40572c855b74d54ec8d62597c20ed1))
+* record Q8-Q10 decisions and drift ignore file for 166 ([925dfb6](https://github.com/oocx/tfplan2md/commit/925dfb670436aef306dd7e67750c6af5c8775fb5))
+* record release manager cost for 166-drift-noise-reduction ([6666408](https://github.com/oocx/tfplan2md/commit/66664083dabadd3a67eceec3fc1169fc129ffb57))
+* record release manager work protocol for 163-complete-attribute-rendering ([797e50e](https://github.com/oocx/tfplan2md/commit/797e50ee929ff021a8c41653843ed42193f1342e))
+* record release manager work protocol for 165-retro-163-fixes ([0aca884](https://github.com/oocx/tfplan2md/commit/0aca8847abfce6011defd0862855c4f329ad0030))
+* record workflow engineer cost for 165-retro-163-fixes ([ed59b34](https://github.com/oocx/tfplan2md/commit/ed59b340384da36605499a645e5e10c5e2ea5ae8))
+* refresh demo artifacts and UAT plan after drift review fixes ([fefa03c](https://github.com/oocx/tfplan2md/commit/fefa03c5fcf87d233a43544c256e714a4860f0b3))
+* revise 166-drift-noise-reduction spec for Q5-Q7 decisions ([343fc76](https://github.com/oocx/tfplan2md/commit/343fc768fa245412120f80f648e94aeca47f09e7))
+
 <a name="1.52.0"></a>
 ## [1.52.0](https://github.com/oocx/tfplan2md/compare/v1.51.0...v1.52.0) (2026-12-05)
 

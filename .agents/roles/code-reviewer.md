@@ -43,6 +43,12 @@ sensitivity masking, and files over 300 lines.
    Missing or vague numbers is a **Major**. Do **not** flag missing CI — PR Validation
    belongs to the Release Manager after review. If you can run commands, use the
    `run-dotnet-tests` skill and CoverageEnforcer.
+   When `src/` or test data changed, the Developer entry must carry the
+   `scripts/run-docker-tests.sh` line (`Docker tests: ran, N passed` or `NOT RUN
+   LOCALLY (...)`). A missing line is a **Major**: the Docker-category tests pass by
+   returning early, so the suite total does not cover them. Never accept a failing or
+   timed-out Docker-category test as "environment, unrelated" — on feature 163 that
+   argument passed two reviews and hid three CI failures.
 3. **Verify specification and test coverage:** map every criterion to code and proving
    tests (missing test is **Major**; missing both is **Blocker**). For bug fixes, check
    for red-green failing-test proof (`test:` before `fix:` or logged failing output) and

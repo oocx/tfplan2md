@@ -158,6 +158,10 @@ assert_eq "an empty codex answer exits 2 (fall back), not 1 (REWORK)" "2" "$?"
 assert_eq "an empty codex answer is retried once" "2" "$(calls_of "$SANDBOX/codex-empty")"
 assert_eq "an empty codex answer routes no rework" "code-reviewer {}" \
     "$(jq -r '"\(.stage) \(.attempts | tojson)"' "$W/$WI/state.json")"
+# The codex stub reports no usage. workflow-gate.sh requires a Cost line on every
+# entry, so the review must say the cost is unavailable rather than omit it.
+assert_eq "a review without usage figures records the cost as unavailable" "1" \
+    "$(grep -c '^- \*\*Cost:\*\* unavailable (reviewer CLI reported no usage)$' "$W/$WI/work-protocol.md")"
 
 # --- the report is lint-clean whatever markdown the reviewer writes ----------
 # Reviewer prose put a list straight after a sentence (MD032) in 160's reports.

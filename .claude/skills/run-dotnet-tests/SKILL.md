@@ -59,6 +59,10 @@ The `scripts/test-with-timeout.sh` wrapper automatically:
 scripts/test-with-timeout.sh -- dotnet test --solution src/tfplan2md.slnx
 ```
 
+The Docker-category tests return early, and count as passed, when Docker or their
+image is missing. To prove they ran, use `scripts/run-docker-tests.sh` (see the
+`pre-pr-checklist` skill).
+
 ### Run Tests with Build
 
 ```bash

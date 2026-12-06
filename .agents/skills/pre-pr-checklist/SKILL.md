@@ -107,6 +107,25 @@ Use the `run-dotnet-tests` skill. The project has mandatory coverage thresholds 
 scripts/test-with-timeout.sh -- dotnet test --solution src/tfplan2md.slnx --configuration Release
 ```
 
+### Docker-category tests
+
+The Docker-category tests (markdownlint and container tests) **return early and count
+as passed** when Docker or their image is missing, so the suite total above does not
+show that they ran. CI runs them in its own `docker-tests` job. Run them explicitly:
+
+```bash
+scripts/run-docker-tests.sh
+```
+
+It checks Docker (or a podman `docker` shim) and both images first, then runs only
+`Category=Docker` and prints one line. Put that line in the work protocol as printed:
+
+- `Docker tests: ran, N passed` — exit 0.
+- `Docker tests: ran, ... failed` or `TIMED OUT` — exit 1. Fix it before the PR; it
+  will fail CI the same way.
+- `Docker tests: NOT RUN LOCALLY (<reason>)` — exit 2. Never write "passed" for these
+  tests in that case; CI is then their first real run.
+
 ### Snapshot changes
 
 If any file under `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/` changed, use the `update-test-snapshots` skill and include `SNAPSHOT_UPDATE_OK` in at least one commit message:
@@ -205,6 +224,7 @@ Before calling `report_progress` or `scripts/pr-github.sh create`, compose the P
 | Format | `dotnet format src/tfplan2md.slnx --verify-no-changes` |
 | Build | `dotnet build src/tfplan2md.slnx --configuration Release --no-incremental` |
 | Tests | `scripts/test-with-timeout.sh -- dotnet test --solution src/tfplan2md.slnx` |
+| Docker tests | `scripts/run-docker-tests.sh`; log its `Docker tests: ...` line |
 | Snapshots | Use `update-test-snapshots` skill; add `SNAPSHOT_UPDATE_OK` to commit |
 | Demo | `dotnet run ... -- examples/comprehensive-demo/plan.json ... --output artifacts/comprehensive-demo.md` |
 | Lint demo | `npx markdownlint-cli2 artifacts/comprehensive-demo.md` |

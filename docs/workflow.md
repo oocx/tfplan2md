@@ -142,7 +142,10 @@ website work — the one type whose entire purpose is user-visible change.
 
 A role that hits ambiguity records the question **and the assumption it is proceeding
 on** into `state.json` → `open_questions`, then continues. The list surfaces at the next
-gate and in the PR description.
+gate and in the PR description. A question whose answer changes what users see in the
+output is recorded with `--visible`; the gate lists those first, and the driver puts each
+one to the Maintainer on its own, so a visible-output assumption is answered at the
+specification gate rather than discovered at UAT.
 
 This is deliberate. The previous rule — ask one question at a time and wait — made
 unattended runs impossible. Blocking is now correct only at a gate.
@@ -159,9 +162,16 @@ Each work item carries `state.json`:
   "status": "running",
   "gates": { "spec": "approved", "arch": "n/a", "uat": "n/a" },
   "attempts": { "developer": 1 },
-  "open_questions": [ { "q": "...", "assumed": "...", "raised_by": "developer" } ]
+  "open_questions": [ { "q": "...", "assumed": "...", "raised_by": "developer", "visible": true } ],
+  "accepted_findings": [ { "finding": "...", "follow_up": "#123", "accepted_at": "..." } ]
 }
 ```
+
+`visible` is present only on questions recorded with `--visible`. `accepted_findings`
+holds review findings the Maintainer accepted at the attempt cap instead of granting
+another attempt; each needs a follow-up item, recorded with
+`scripts/wp-append.sh --accept-finding "..." --follow-up "#123"`, and the Release Manager
+lists them in the PR.
 
 `stage` and the keys of `attempts` are **stage ids** — the basename of a file in
 `.agents/roles/`, so `code-reviewer`, never `review`. Do not hand-write this file;
@@ -172,8 +182,10 @@ scripts/wp-append.sh --init <type> <slug>
 ```
 
 After each stage's subagent returns, the driver records its cost under the role's
-work-protocol entry with `scripts/wp-append.sh --tokens <n> --duration <d>`, so the
-Retrospective reads cost from the record instead of estimating it.
+work-protocol entry with `scripts/wp-append.sh --tokens <n> --duration <d>`, or
+`--cost-unavailable "<why>"` when the harness reported none, so the Retrospective reads
+cost from the record instead of estimating it. `scripts/workflow-gate.sh work-protocol`
+fails when an entry has no Cost line, for work items created from 2026-12-06.
 
 Keep `state.json` updated cleanly alongside real role commits (`design.md`, implementation,
 `code-review.md`, `uat-report.md`, `release-notes.md`, `retrospective.md`) — do not
@@ -213,7 +225,15 @@ loses nothing, because the next stage is a script call rather than a memory.
 | Rework reveals a specification gap | Requirements Engineer |
 
 The Developer re-enters with the report, fixes the named findings, and re-runs the
-verification that failed. `attempts` increments each time.
+verification that failed. `attempts` increments each time. After three attempts at one
+stage the run is blocked for the Maintainer, who either grants another attempt or
+accepts the open finding with a follow-up item (`accepted_findings` above).
+
+The Docker-category tests (markdownlint and container tests) return early, and count as
+passed, when Docker or their image is missing. The Developer runs
+`scripts/run-docker-tests.sh` and logs the line it prints (`Docker tests: ran, N passed`
+or `NOT RUN LOCALLY (<reason>)`); the Code Reviewer treats a missing line as missing
+evidence.
 
 ## Work protocol
 

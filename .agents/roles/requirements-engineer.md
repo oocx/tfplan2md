@@ -46,6 +46,13 @@ bug fix — that is `analysis.md` and belongs to the Issue Analyst.
    scripts/wp-append.sh --question "Does X include Y?" --assumed "Yes, matching Z"
    ```
 
+   **When the answer changes what users see in the output** (inline vs `Large values`,
+   a column, a heading, a cell's format), add `--visible`, and show the output for each
+   option as a short markdown example in the spec's question. The gate then asks those
+   first, one by one. On feature 163 the assumption "keep resolved descriptors inline"
+   sat in the list unanswered, was the opposite of what the Maintainer wanted, and came
+   back at UAT as a new task and two more review rounds.
+
    Completing your stage opens the specification gate, and the driver puts those
    questions to the Maintainer alongside the spec. That is the review — you produce a
    spec worth reviewing, you do not conduct the review.

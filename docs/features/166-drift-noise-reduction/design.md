@@ -531,6 +531,6 @@ Bitbucket is covered by snapshot tests, not by UAT.
   commit with `SNAPSHOT_UPDATE_OK`. Confirm the four existing drift snapshots are byte-identical.
 - [x] **Task 13: Documentation** (P2, deps: 10, 3; I16, O6)
   `docs/features.md`, `docs/report-style-guide.md`, `README.md` as listed in Architecture §8.
-- [ ] **Task 14: UAT artifacts** (P2, deps: 12; O5)
+- [x] **Task 14: UAT artifacts** (P2, deps: 12; O5)
   `uat-plan.json`, `uat-drift-ignore.json`, rendered `uat-plan.md` per the UAT Plan. Do not run
   UAT; the UAT Tester does after code review.

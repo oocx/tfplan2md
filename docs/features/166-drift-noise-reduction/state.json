@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "166-drift-noise-reduction",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -113,6 +113,26 @@
       "q": "What does a removed object element list in a 🚩 entry?",
       "assumed": "Its drifted attributes with their before values ('attr: before'), mirroring added elements ('attr: after').",
       "raised_by": "architect",
+      "raised_at": "2026-12-06"
+    },
+    {
+      "q": "Attention entries list an object element's attributes without its name attribute, because the name is already in the element path (security_rule[\"allow-rdp\"]). Is that acceptable?",
+      "assumed": "Yes; the name line would only repeat the path",
+      "raised_by": "developer",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "UAT plan row 3 in design.md expects '2 route elements need review' for route-c (differs) and route-x (removed, still managed). Both are 'differs', so the rules render 'differ from their managed azurerm_route resources'. Is adding a third, unmanaged route (route-y) to show the mixed 'need review' wording acceptable?",
+      "assumed": "Yes; uat-plan.json and the snapshot fixture include route-y, so the entry reads '3 route elements need review'",
+      "raised_by": "developer",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "A plan whose drift is entirely removed by ignore rules now counts as having drift (ReportModel.HasDrift includes the ignore note), so the header treats it like other drift plans. Is that right?",
+      "assumed": "Yes; the spec keeps the drift heading and the 🔕 note when all drift is ignored, and the header should agree with the section",
+      "raised_by": "developer",
       "raised_at": "2026-12-06"
     }
   ],

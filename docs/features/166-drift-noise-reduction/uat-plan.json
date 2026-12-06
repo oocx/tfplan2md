@@ -1,0 +1,1447 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_route_table.shared",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "shared",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared",
+          "name": "rt-shared",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "bgp_route_propagation_enabled": true,
+          "route": [
+            {
+              "name": "route-c",
+              "address_prefix": "10.30.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.5"
+            },
+            {
+              "name": "route-y",
+              "address_prefix": "10.50.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ],
+          "tags": {}
+        },
+        "after": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared",
+          "name": "rt-shared",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "bgp_route_propagation_enabled": true,
+          "route": [
+            {
+              "name": "route-c",
+              "address_prefix": "10.30.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.5"
+            },
+            {
+              "name": "route-y",
+              "address_prefix": "10.50.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ],
+          "tags": {
+            "env": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "resource_drift": [
+    {
+      "address": "azurerm_network_security_group.hub",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "hub",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-hub",
+          "name": "nsg-hub",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "security_rule": [
+            {
+              "name": "deny-all",
+              "priority": 4096,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_port_range": "*",
+              "destination_port_range": "*",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "description": ""
+            }
+          ],
+          "tags": {
+            "owner": "network-team"
+          }
+        },
+        "after": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-hub",
+          "name": "nsg-hub",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "security_rule": [
+            {
+              "name": "allow-any-inbound|v2",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "*",
+              "source_port_range": "*",
+              "destination_port_range": "*",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "description": ""
+            },
+            {
+              "name": "deny-all",
+              "priority": 4000,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_port_range": "*",
+              "destination_port_range": "*",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "description": ""
+            }
+          ],
+          "tags": {
+            "owner": "platform-team"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.legacy",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "legacy",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-legacy",
+          "name": "nsg-legacy",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "security_rule": [
+            {
+              "name": "allow-old",
+              "priority": 200,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "destination_port_range": "8080",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "description": ""
+            }
+          ],
+          "tags": {}
+        },
+        "after": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-legacy",
+          "name": "nsg-legacy",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "security_rule": [
+            {
+              "name": "allow-rdp",
+              "priority": 300,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "destination_port_range": "3389",
+              "source_address_prefix": "10.10.0.0/16",
+              "destination_address_prefix": "*",
+              "description": ""
+            }
+          ],
+          "tags": {}
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route_table.shared",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "shared",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared",
+          "name": "rt-shared",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "bgp_route_propagation_enabled": true,
+          "route": [
+            {
+              "name": "route-c",
+              "address_prefix": "10.30.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-x",
+              "address_prefix": "10.40.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ],
+          "tags": {}
+        },
+        "after": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared",
+          "name": "rt-shared",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "bgp_route_propagation_enabled": true,
+          "route": [
+            {
+              "name": "route-c",
+              "address_prefix": "10.30.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.5"
+            },
+            {
+              "name": "route-y",
+              "address_prefix": "10.50.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ],
+          "tags": {}
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route_table.hub",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "hub",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-hub",
+          "name": "rt-hub",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "bgp_route_propagation_enabled": true,
+          "route": [],
+          "tags": {}
+        },
+        "after": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-hub",
+          "name": "rt-hub",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "bgp_route_propagation_enabled": true,
+          "route": [
+            {
+              "name": "route-b",
+              "address_prefix": "10.250.0.0/24",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ],
+          "tags": {}
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route_table.spoke",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "spoke",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-spoke",
+          "name": "rt-spoke",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "bgp_route_propagation_enabled": true,
+          "route": [
+            {
+              "name": "default",
+              "address_prefix": "0.0.0.0/0",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            },
+            {
+              "name": "route-old",
+              "address_prefix": "10.60.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ],
+          "tags": {}
+        },
+        "after": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-spoke",
+          "name": "rt-spoke",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "bgp_route_propagation_enabled": true,
+          "route": [
+            {
+              "name": "default",
+              "address_prefix": "0.0.0.0/0",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4"
+            }
+          ],
+          "tags": {}
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_virtual_network.core",
+      "mode": "managed",
+      "type": "azurerm_virtual_network",
+      "name": "core",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core",
+          "name": "vnet-core",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "address_space": [
+            "10.0.0.0/16"
+          ],
+          "subnet": [
+            {
+              "name": "data",
+              "address_prefixes": [
+                "10.0.2.0/24"
+              ],
+              "security_group": "",
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core/subnets/data"
+            }
+          ],
+          "tags": {}
+        },
+        "after": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core",
+          "name": "vnet-core",
+          "location": "westeurope",
+          "resource_group_name": "rg-network",
+          "address_space": [
+            "10.0.0.0/16"
+          ],
+          "subnet": [
+            {
+              "name": "app",
+              "address_prefixes": [
+                "10.0.1.0/24"
+              ],
+              "security_group": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-app",
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core/subnets/app"
+            },
+            {
+              "name": "data",
+              "address_prefixes": [
+                "10.0.2.0/24"
+              ],
+              "security_group": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-data",
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core/subnets/data"
+            }
+          ],
+          "tags": {}
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group.admins",
+      "mode": "managed",
+      "type": "azuread_group",
+      "name": "admins",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "11111111-2222-4333-8444-555555555555",
+          "object_id": "11111111-2222-4333-8444-555555555555",
+          "display_name": "Platform Admins",
+          "security_enabled": true,
+          "members": [
+            "00000001-aaaa-4bbb-8ccc-000000000001"
+          ]
+        },
+        "after": {
+          "id": "11111111-2222-4333-8444-555555555555",
+          "object_id": "11111111-2222-4333-8444-555555555555",
+          "display_name": "Platform Admins",
+          "security_enabled": true,
+          "members": [
+            "00000001-aaaa-4bbb-8ccc-000000000001",
+            "00000002-aaaa-4bbb-8ccc-000000000002",
+            "00000005-aaaa-4bbb-8ccc-000000000005"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_group.release_managers",
+      "mode": "managed",
+      "type": "azuredevops_group",
+      "name": "release_managers",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "vssgp.Uy0xLTktMTU1MTM3NDI0NS0x",
+          "descriptor": "vssgp.Uy0xLTktMTU1MTM3NDI0NS0x",
+          "display_name": "Release Managers",
+          "members": []
+        },
+        "after": {
+          "id": "vssgp.Uy0xLTktMTU1MTM3NDI0NS0x",
+          "descriptor": "vssgp.Uy0xLTktMTU1MTM3NDI0NS0x",
+          "display_name": "Release Managers",
+          "members": [
+            "aad.MDAwMDAwMDItYWFhYS00YmJi"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_team.platform",
+      "mode": "managed",
+      "type": "azuredevops_team",
+      "name": "platform",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "22222222-3333-4444-8555-666666666666",
+          "name": "platform",
+          "project_id": "project-1",
+          "members": [],
+          "administrators": []
+        },
+        "after": {
+          "id": "22222222-3333-4444-8555-666666666666",
+          "name": "platform",
+          "project_id": "project-1",
+          "members": [
+            "aad.MDAwMDAwMTEtYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEx",
+            "aad.MDAwMDAwMTItYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEy"
+          ],
+          "administrators": [
+            "aad.MDAwMDAwMTMtYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEz"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_container.data",
+      "mode": "managed",
+      "type": "azurerm_storage_container",
+      "name": "data",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "https://stdata.blob.core.windows.net/data",
+          "name": "data",
+          "storage_account_name": "stdata",
+          "container_access_type": "private",
+          "url": null,
+          "metadata": {}
+        },
+        "after": {
+          "id": "https://stdata.blob.core.windows.net/data",
+          "name": "data",
+          "storage_account_name": "stdata",
+          "container_access_type": "private",
+          "url": "https://stdata.blob.core.windows.net/data",
+          "metadata": {}
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_container.logs",
+      "mode": "managed",
+      "type": "azurerm_storage_container",
+      "name": "logs",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "https://stdata.blob.core.windows.net/logs",
+          "name": "logs",
+          "storage_account_name": "stdata",
+          "container_access_type": "private",
+          "url": null,
+          "metadata": {}
+        },
+        "after": {
+          "id": "https://stdata.blob.core.windows.net/logs",
+          "name": "logs",
+          "storage_account_name": "stdata",
+          "container_access_type": "private",
+          "url": "https://stdata.blob.core.windows.net/logs",
+          "metadata": {}
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_container.backup",
+      "mode": "managed",
+      "type": "azurerm_storage_container",
+      "name": "backup",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "https://stdata.blob.core.windows.net/backup",
+          "name": "backup",
+          "storage_account_name": "stdata",
+          "container_access_type": "private",
+          "url": null,
+          "metadata": {}
+        },
+        "after": {
+          "id": "https://stdata.blob.core.windows.net/backup",
+          "name": "backup",
+          "storage_account_name": "stdata",
+          "container_access_type": "private",
+          "url": "https://stdata.blob.core.windows.net/backup",
+          "metadata": {
+            "env": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_key_vault_secret.api",
+      "mode": "managed",
+      "type": "azurerm_key_vault_secret",
+      "name": "api",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "https://kv-app.vault.azure.net/secrets/api-key/1",
+          "name": "api-key",
+          "key_vault_id": "/subscriptions/x/vaults/kv-app",
+          "value": null
+        },
+        "after": {
+          "id": "https://kv-app.vault.azure.net/secrets/api-key/1",
+          "name": "api-key",
+          "key_vault_id": "/subscriptions/x/vaults/kv-app",
+          "value": "s3cr3t-value"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "value": true
+        },
+        "after_sensitive": {
+          "value": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_route.route_c",
+      "mode": "managed",
+      "type": "azurerm_route",
+      "name": "route_c",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "route-c",
+          "address_prefix": "10.30.0.0/16",
+          "next_hop_type": "VirtualAppliance",
+          "next_hop_in_ip_address": "10.0.0.3",
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared/routes/route-c",
+          "route_table_name": "rt-shared",
+          "resource_group_name": "rg-network"
+        },
+        "after": {
+          "name": "route-c",
+          "address_prefix": "10.30.0.0/16",
+          "next_hop_type": "VirtualAppliance",
+          "next_hop_in_ip_address": "10.0.0.4",
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared/routes/route-c",
+          "route_table_name": "rt-shared",
+          "resource_group_name": "rg-network"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_git_repository.api",
+      "mode": "managed",
+      "type": "azuredevops_git_repository",
+      "name": "api",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "repo-api",
+          "name": "api",
+          "project_id": "project-1",
+          "size": 1024,
+          "default_branch": "refs/heads/main"
+        },
+        "after": {
+          "id": "repo-api",
+          "name": "api",
+          "project_id": "project-1",
+          "size": 2048,
+          "default_branch": "refs/heads/main"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_git_repository.infra",
+      "mode": "managed",
+      "type": "azuredevops_git_repository",
+      "name": "infra",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "repo-infra",
+          "name": "infra",
+          "project_id": "project-1",
+          "size": 512,
+          "default_branch": "refs/heads/main"
+        },
+        "after": {
+          "id": "repo-infra",
+          "name": "infra",
+          "project_id": "project-1",
+          "size": 640,
+          "default_branch": "refs/heads/main"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_git_repository.web",
+      "mode": "managed",
+      "type": "azuredevops_git_repository",
+      "name": "web",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "repo-web",
+          "name": "web",
+          "project_id": "project-1",
+          "size": 4096,
+          "default_branch": "refs/heads/main"
+        },
+        "after": {
+          "id": "repo-web",
+          "name": "web",
+          "project_id": "project-1",
+          "size": 4100,
+          "default_branch": "refs/heads/main"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.ci",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "ci",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "12",
+          "name": "ci",
+          "project_id": "project-1",
+          "path": "\\",
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "repo-api",
+              "branch_name": "refs/heads/main",
+              "yml_path": "azure-pipelines.yml"
+            }
+          ]
+        },
+        "after": {
+          "id": "12",
+          "name": "ci",
+          "project_id": "project-1",
+          "path": "\\",
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "repo-api",
+              "branch_name": "main",
+              "yml_path": "azure-pipelines.yml"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_account.main",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "main",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/x/storageAccounts/stdata",
+          "name": "stdata",
+          "resource_group_name": "rg-data",
+          "etag": "0x8DC1",
+          "tags": {
+            "cost_center": "cc-100"
+          }
+        },
+        "after": {
+          "id": "/subscriptions/x/storageAccounts/stdata",
+          "name": "stdata",
+          "resource_group_name": "rg-data",
+          "etag": "0x8DC2",
+          "tags": {
+            "cost_center": "cc-200"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.14.0",
+    "values": {
+      "root_module": {
+        "resources": [
+          {
+            "address": "azurerm_network_security_group.hub",
+            "mode": "managed",
+            "type": "azurerm_network_security_group",
+            "name": "hub",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-hub",
+              "name": "nsg-hub",
+              "location": "westeurope",
+              "resource_group_name": "rg-network",
+              "security_rule": [
+                {
+                  "name": "allow-any-inbound|v2",
+                  "priority": 100,
+                  "direction": "Inbound",
+                  "access": "Allow",
+                  "protocol": "*",
+                  "source_port_range": "*",
+                  "destination_port_range": "*",
+                  "source_address_prefix": "*",
+                  "destination_address_prefix": "*",
+                  "description": ""
+                },
+                {
+                  "name": "deny-all",
+                  "priority": 4000,
+                  "direction": "Inbound",
+                  "access": "Deny",
+                  "protocol": "*",
+                  "source_port_range": "*",
+                  "destination_port_range": "*",
+                  "source_address_prefix": "*",
+                  "destination_address_prefix": "*",
+                  "description": ""
+                }
+              ],
+              "tags": {
+                "owner": "platform-team"
+              }
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_network_security_rule.deny_all",
+            "mode": "managed",
+            "type": "azurerm_network_security_rule",
+            "name": "deny_all",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "name": "deny-all",
+              "priority": 4000,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_port_range": "*",
+              "destination_port_range": "*",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "description": "",
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-hub/securityRules/deny-all",
+              "network_security_group_name": "nsg-hub",
+              "resource_group_name": "rg-network"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_network_security_group.legacy",
+            "mode": "managed",
+            "type": "azurerm_network_security_group",
+            "name": "legacy",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-legacy",
+              "name": "nsg-legacy",
+              "location": "westeurope",
+              "resource_group_name": "rg-network",
+              "security_rule": [
+                {
+                  "name": "allow-rdp",
+                  "priority": 300,
+                  "direction": "Inbound",
+                  "access": "Allow",
+                  "protocol": "Tcp",
+                  "source_port_range": "*",
+                  "destination_port_range": "3389",
+                  "source_address_prefix": "10.10.0.0/16",
+                  "destination_address_prefix": "*",
+                  "description": ""
+                }
+              ],
+              "tags": {}
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_route_table.shared",
+            "mode": "managed",
+            "type": "azurerm_route_table",
+            "name": "shared",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared",
+              "name": "rt-shared",
+              "location": "westeurope",
+              "resource_group_name": "rg-network",
+              "bgp_route_propagation_enabled": true,
+              "route": [
+                {
+                  "name": "route-c",
+                  "address_prefix": "10.30.0.0/16",
+                  "next_hop_type": "VirtualAppliance",
+                  "next_hop_in_ip_address": "10.0.0.5"
+                },
+                {
+                  "name": "route-y",
+                  "address_prefix": "10.50.0.0/16",
+                  "next_hop_type": "VirtualAppliance",
+                  "next_hop_in_ip_address": "10.0.0.4"
+                }
+              ],
+              "tags": {}
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_route.route_c",
+            "mode": "managed",
+            "type": "azurerm_route",
+            "name": "route_c",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "name": "route-c",
+              "address_prefix": "10.30.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4",
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared/routes/route-c",
+              "route_table_name": "rt-shared",
+              "resource_group_name": "rg-network"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_route.route_x",
+            "mode": "managed",
+            "type": "azurerm_route",
+            "name": "route_x",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "name": "route-x",
+              "address_prefix": "10.40.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4",
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-shared/routes/route-x",
+              "route_table_name": "rt-shared",
+              "resource_group_name": "rg-network"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_route_table.hub",
+            "mode": "managed",
+            "type": "azurerm_route_table",
+            "name": "hub",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-hub",
+              "name": "rt-hub",
+              "location": "westeurope",
+              "resource_group_name": "rg-network",
+              "bgp_route_propagation_enabled": true,
+              "route": [
+                {
+                  "name": "route-b",
+                  "address_prefix": "10.250.0.0/24",
+                  "next_hop_type": "VirtualAppliance",
+                  "next_hop_in_ip_address": "10.0.0.4"
+                }
+              ],
+              "tags": {}
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_route_table.spoke",
+            "mode": "managed",
+            "type": "azurerm_route_table",
+            "name": "spoke",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-spoke",
+              "name": "rt-spoke",
+              "location": "westeurope",
+              "resource_group_name": "rg-network",
+              "bgp_route_propagation_enabled": true,
+              "route": [
+                {
+                  "name": "default",
+                  "address_prefix": "0.0.0.0/0",
+                  "next_hop_type": "VirtualAppliance",
+                  "next_hop_in_ip_address": "10.0.0.4"
+                }
+              ],
+              "tags": {}
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_route.spoke_default",
+            "mode": "managed",
+            "type": "azurerm_route",
+            "name": "spoke_default",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "name": "default",
+              "address_prefix": "0.0.0.0/0",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.0.4",
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-spoke/routes/default",
+              "route_table_name": "rt-spoke",
+              "resource_group_name": "rg-network"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_virtual_network.core",
+            "mode": "managed",
+            "type": "azurerm_virtual_network",
+            "name": "core",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core",
+              "name": "vnet-core",
+              "location": "westeurope",
+              "resource_group_name": "rg-network",
+              "address_space": [
+                "10.0.0.0/16"
+              ],
+              "subnet": [
+                {
+                  "name": "app",
+                  "address_prefixes": [
+                    "10.0.1.0/24"
+                  ],
+                  "security_group": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-app",
+                  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core/subnets/app"
+                },
+                {
+                  "name": "data",
+                  "address_prefixes": [
+                    "10.0.2.0/24"
+                  ],
+                  "security_group": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-data",
+                  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core/subnets/data"
+                }
+              ],
+              "tags": {}
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_subnet.app",
+            "mode": "managed",
+            "type": "azurerm_subnet",
+            "name": "app",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core/subnets/app",
+              "name": "app",
+              "resource_group_name": "rg-network",
+              "virtual_network_name": "vnet-core",
+              "address_prefixes": [
+                "10.0.1.0/24"
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_subnet.data",
+            "mode": "managed",
+            "type": "azurerm_subnet",
+            "name": "data",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-core/subnets/data",
+              "name": "data",
+              "resource_group_name": "rg-network",
+              "virtual_network_name": "vnet-core",
+              "address_prefixes": [
+                "10.0.2.0/24"
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuread_group.admins",
+            "mode": "managed",
+            "type": "azuread_group",
+            "name": "admins",
+            "provider_name": "registry.terraform.io/hashicorp/azuread",
+            "schema_version": 0,
+            "values": {
+              "id": "11111111-2222-4333-8444-555555555555",
+              "object_id": "11111111-2222-4333-8444-555555555555",
+              "display_name": "Platform Admins",
+              "security_enabled": true,
+              "members": [
+                "00000001-aaaa-4bbb-8ccc-000000000001",
+                "00000002-aaaa-4bbb-8ccc-000000000002",
+                "00000005-aaaa-4bbb-8ccc-000000000005"
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuread_group_member.bob",
+            "mode": "managed",
+            "type": "azuread_group_member",
+            "name": "bob",
+            "provider_name": "registry.terraform.io/hashicorp/azuread",
+            "schema_version": 0,
+            "values": {
+              "id": "11111111-2222-4333-8444-555555555555/member/00000002-aaaa-4bbb-8ccc-000000000002",
+              "group_object_id": "11111111-2222-4333-8444-555555555555",
+              "member_object_id": "00000002-aaaa-4bbb-8ccc-000000000002"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_group.release_managers",
+            "mode": "managed",
+            "type": "azuredevops_group",
+            "name": "release_managers",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "vssgp.Uy0xLTktMTU1MTM3NDI0NS0x",
+              "descriptor": "vssgp.Uy0xLTktMTU1MTM3NDI0NS0x",
+              "display_name": "Release Managers",
+              "members": [
+                "aad.MDAwMDAwMDItYWFhYS00YmJi"
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_team.platform",
+            "mode": "managed",
+            "type": "azuredevops_team",
+            "name": "platform",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "22222222-3333-4444-8555-666666666666",
+              "name": "platform",
+              "project_id": "project-1",
+              "members": [
+                "aad.MDAwMDAwMTEtYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEx",
+                "aad.MDAwMDAwMTItYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEy"
+              ],
+              "administrators": [
+                "aad.MDAwMDAwMTMtYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEz"
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_team_members.platform",
+            "mode": "managed",
+            "type": "azuredevops_team_members",
+            "name": "platform",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "22222222-3333-4444-8555-666666666666",
+              "team_id": "22222222-3333-4444-8555-666666666666",
+              "project_id": "project-1",
+              "mode": "add",
+              "members": [
+                "aad.MDAwMDAwMTEtYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEx",
+                "aad.MDAwMDAwMTItYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEy"
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_team_administrators.platform",
+            "mode": "managed",
+            "type": "azuredevops_team_administrators",
+            "name": "platform",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "22222222-3333-4444-8555-666666666666",
+              "team_id": "22222222-3333-4444-8555-666666666666",
+              "project_id": "project-1",
+              "mode": "add",
+              "administrators": [
+                "aad.MDAwMDAwMTMtYWFhYS00YmJiLThjY2MtMDAwMDAwMDAwMDEz"
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_storage_container.data",
+            "mode": "managed",
+            "type": "azurerm_storage_container",
+            "name": "data",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "https://stdata.blob.core.windows.net/data",
+              "name": "data",
+              "storage_account_name": "stdata",
+              "container_access_type": "private",
+              "url": "https://stdata.blob.core.windows.net/data",
+              "metadata": {}
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_storage_container.logs",
+            "mode": "managed",
+            "type": "azurerm_storage_container",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "https://stdata.blob.core.windows.net/logs",
+              "name": "logs",
+              "storage_account_name": "stdata",
+              "container_access_type": "private",
+              "url": "https://stdata.blob.core.windows.net/logs",
+              "metadata": {}
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_storage_container.backup",
+            "mode": "managed",
+            "type": "azurerm_storage_container",
+            "name": "backup",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "https://stdata.blob.core.windows.net/backup",
+              "name": "backup",
+              "storage_account_name": "stdata",
+              "container_access_type": "private",
+              "url": "https://stdata.blob.core.windows.net/backup",
+              "metadata": {
+                "env": "prod"
+              }
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_key_vault_secret.api",
+            "mode": "managed",
+            "type": "azurerm_key_vault_secret",
+            "name": "api",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "https://kv-app.vault.azure.net/secrets/api-key/1",
+              "name": "api-key",
+              "key_vault_id": "/subscriptions/x/vaults/kv-app",
+              "value": "s3cr3t-value"
+            },
+            "sensitive_values": {
+              "value": true
+            }
+          },
+          {
+            "address": "azuredevops_git_repository.api",
+            "mode": "managed",
+            "type": "azuredevops_git_repository",
+            "name": "api",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "repo-api",
+              "name": "api",
+              "project_id": "project-1",
+              "size": 2048,
+              "default_branch": "refs/heads/main"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_git_repository.infra",
+            "mode": "managed",
+            "type": "azuredevops_git_repository",
+            "name": "infra",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "repo-infra",
+              "name": "infra",
+              "project_id": "project-1",
+              "size": 640,
+              "default_branch": "refs/heads/main"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_git_repository.web",
+            "mode": "managed",
+            "type": "azuredevops_git_repository",
+            "name": "web",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "repo-web",
+              "name": "web",
+              "project_id": "project-1",
+              "size": 4100,
+              "default_branch": "refs/heads/main"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_build_definition.ci",
+            "mode": "managed",
+            "type": "azuredevops_build_definition",
+            "name": "ci",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "12",
+              "name": "ci",
+              "project_id": "project-1",
+              "path": "\\",
+              "repository": [
+                {
+                  "repo_type": "TfsGit",
+                  "repo_id": "repo-api",
+                  "branch_name": "main",
+                  "yml_path": "azure-pipelines.yml"
+                }
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_storage_account.main",
+            "mode": "managed",
+            "type": "azurerm_storage_account",
+            "name": "main",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/x/storageAccounts/stdata",
+              "name": "stdata",
+              "resource_group_name": "rg-data",
+              "etag": "0x8DC2",
+              "tags": {
+                "cost_center": "cc-200"
+              }
+            },
+            "sensitive_values": {}
+          }
+        ],
+        "child_modules": [
+          {
+            "address": "module.network",
+            "resources": [
+              {
+                "address": "module.network.azurerm_route.route_b",
+                "mode": "managed",
+                "type": "azurerm_route",
+                "name": "route_b",
+                "provider_name": "registry.terraform.io/hashicorp/azurerm",
+                "schema_version": 0,
+                "values": {
+                  "name": "route-b",
+                  "address_prefix": "10.250.0.0/24",
+                  "next_hop_type": "VirtualAppliance",
+                  "next_hop_in_ip_address": "10.0.0.4",
+                  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/routeTables/rt-hub/routes/route-b",
+                  "route_table_name": "rt-hub",
+                  "resource_group_name": "rg-network"
+                },
+                "sensitive_values": {}
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "timestamp": "2026-12-06T10:00:00Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

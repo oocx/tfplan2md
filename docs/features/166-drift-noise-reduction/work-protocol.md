@@ -71,3 +71,10 @@
 - **Artifacts Produced:** docs/features/166-drift-noise-reduction/release-notes.md
 - **Problems Encountered:** None
 - **Cost:** 73k tokens, 10 min
+
+### Retrospective
+
+- **Date:** 2026-12-06
+- **Summary:** Reviewed 166 cycle (1 rework loop, v1.53.0 released); six findings: incomplete round-1 evidence, test-first drift, design UAT row inconsistency, flaky c1 commit-hash test, NBSP escape hazard, stale uat-report
+- **Artifacts Produced:** docs/features/166-drift-noise-reduction/retrospective.md
+- **Problems Encountered:** None

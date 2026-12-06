@@ -4,7 +4,7 @@
   "stage": "architect",
   "status": "running",
   "gates": {
-    "spec": "pending",
+    "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
@@ -75,6 +75,46 @@
       "raised_by": "architect",
       "raised_at": "2026-12-06",
       "visible": true
+    },
+    {
+      "q": "The spec's illustrative ⚠️ for elements that need review is already the unknown-action icon and the 'already imported' warning, which spec §4 rules out. Use 🚩 instead? See design.md §7.",
+      "assumed": "Yes: 🚩 marks attention entries; 🔁, 📖 and 🔕 stay as in the spec.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "How strict is 'same value' when comparing an inline element with its managed child? See design.md §5 Value comparison.",
+      "assumed": "null, empty string, [] and {} count as equal (and as 'not present' for added elements); arrays of primitives compare order-insensitively; numbers by value; everything else exactly.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "The 🔕 summary in the spec example says 'ignored by --drift-ignore', but rules can come from --drift-ignore-file and the note must not show sources. Reword?",
+      "assumed": "Summary reads '🔕 N resources with ignored drift'; rule lines unchanged.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "Should azurerm children match their parent by name only (as today's planned-change grouping does) or by name within the same resource group (as spec §1 states)?",
+      "assumed": "Name within the same resource_group_name, for drift classification only; planned-change grouping is unchanged.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06"
+    },
+    {
+      "q": "What happens to an order-only change row of a classified collection (Feature 158 '🔀 order changed')?",
+      "assumed": "Consumed when at least one element of that collection on that parent is classified; otherwise it renders as today.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06"
+    },
+    {
+      "q": "What does a removed object element list in a 🚩 entry?",
+      "assumed": "Its drifted attributes with their before values ('attr: before'), mirroring added elements ('attr: after').",
+      "raised_by": "architect",
+      "raised_at": "2026-12-06"
     }
-  ]
+  ],
+  "arch_contested": false
 }

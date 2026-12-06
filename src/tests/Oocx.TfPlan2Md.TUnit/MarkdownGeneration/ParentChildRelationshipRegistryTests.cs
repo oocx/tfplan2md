@@ -1,8 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Providers.AzureAD;
+using Oocx.TfPlan2Md.Providers.AzureDevOps;
+using Oocx.TfPlan2Md.Providers.AzureRM;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
@@ -13,6 +17,37 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 /// </summary>
 public class ParentChildRelationshipRegistryTests
 {
+    /// <summary>
+    /// Ensures the seven classified relationships carry drift matching descriptors and DNS relationships none
+    /// (docs/features/166-drift-noise-reduction/design.md, section 3).
+    /// </summary>
+    [Test]
+    public void ProviderModules_DriftMatching_SetOnSevenRelationshipsOnly()
+    {
+        var registry = new ParentChildRelationshipRegistry();
+        new AzureRMModule(LargeValueFormat.SimpleDiff).RegisterParentChildRelationships(registry);
+        new AzureADModule().RegisterParentChildRelationships(registry);
+        new AzureDevOpsModule().RegisterParentChildRelationships(registry);
+
+        string[] parents = ["azurerm_virtual_network", "azurerm_route_table", "azurerm_network_security_group", "azuread_group", "azuredevops_group", "azuredevops_team", "azurerm_dns_zone", "azurerm_private_dns_zone"];
+        var descriptors = parents
+            .SelectMany(registry.GetRelationshipsForParent)
+            .Where(relationship => relationship.DriftMatching is not null)
+            .Select(relationship => (relationship.ParentResourceType, relationship.ChildResourceType, relationship.DriftMatching!.Kind, relationship.DriftMatching.ChildMemberAttribute, relationship.DriftMatching.SharedScopeAttribute))
+            .ToList();
+
+        descriptors.Should().BeEquivalentTo(new[]
+        {
+            ("azurerm_virtual_network", "azurerm_subnet", DriftCollectionKind.Objects, (string?)null, (string?)"resource_group_name"),
+            ("azurerm_route_table", "azurerm_route", DriftCollectionKind.Objects, null, "resource_group_name"),
+            ("azurerm_network_security_group", "azurerm_network_security_rule", DriftCollectionKind.Objects, null, "resource_group_name"),
+            ("azuread_group", "azuread_group_member", DriftCollectionKind.Members, "member_object_id", null),
+            ("azuredevops_group", "azuredevops_group_membership", DriftCollectionKind.Members, "members", null),
+            ("azuredevops_team", "azuredevops_team_members", DriftCollectionKind.Members, "members", null),
+            ("azuredevops_team", "azuredevops_team_administrators", DriftCollectionKind.Members, "administrators", null),
+        });
+    }
+
     /// <summary>
     /// Ensures multiple relationships can be registered for a single parent resource.
     /// </summary>

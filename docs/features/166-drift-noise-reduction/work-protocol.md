@@ -70,3 +70,4 @@
 - **Summary:** Wrote release notes, retired UAT PRs, workflow-gate all passed, created PR #710; PR Validation run 47670090330 succeeded with no re-runs or flakes. Merge held pending Maintainer approval per coordinator.
 - **Artifacts Produced:** docs/features/166-drift-noise-reduction/release-notes.md
 - **Problems Encountered:** None
+- **Cost:** 73k tokens, 10 min

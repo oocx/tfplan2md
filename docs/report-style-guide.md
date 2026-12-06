@@ -378,6 +378,10 @@ This rule applies to all icon+label combinations throughout the generated markdo
 | 📥 | Import Operation | `📥 Import` | See Refactoring Operations | Resource import operation indicator |
 | 🔀 | Move Operation | `🔀 Move` | See Refactoring Operations | Resource move operation indicator |
 | 🔀 | Order Changed | `🔀 order changed` | See Collection Diffs | Reorder of a primitive collection; not a move. Used only inside collection rows and collection drift lines |
+| 🚩 | Drift Needs Attention | `🚩 <type> <code><address></code> — …` | See Drift Detected | Drift section only: a parent collection element that no managed child accounts for |
+| 🔁 | Drift Matches Managed Child | `🔁 <n> <type> resource(s) — …` | See Drift Detected | Drift section only: parent-collection drift that managed child resources account for |
+| 📖 | Likely Read-Back | `📖 <n> <type> resource(s) — …` | See Drift Detected | Drift section only: attributes that went from `null` to a value |
+| 🔕 | Ignored Drift | `🔕 <n> resource(s) with ignored drift` | See Drift Detected | Drift section only: the note listing drift removed by ignore rules |
 
 ### Icon Placement Rules
 
@@ -530,6 +534,27 @@ Detailed findings are displayed in a collapsible section within the resource det
 
 </details>
 ```
+
+## Drift Detected
+
+The `## 🌀 Drift Detected` section contains only collapsed `<details>` entries; no headings are added inside it, because H3 is reserved for module grouping. The icon at the start of each summary tells the entry kinds apart, and every icon is followed by a non-breaking space. Entries appear in this order:
+
+| Order | Icon | Entry | Summary pattern |
+|-------|------|-------|-----------------|
+| 1 | 🚩 | Parent collection elements that need attention | `🚩 <type> <code><address></code> — <n> <code><collection></code> <verdict>: <names>` |
+| 2 | 🌀 | Scalar groups and collection entries (Features 145 and 148) | `🌀 <n> <type> resources — <code><path></code>: <before> → <after>` |
+| 3 | 🔁 | Elements that managed child resources account for | `🔁 <n> <type> resource(s) — <code><collection></code> drift matches managed <code><child type></code> resources` |
+| 4 | 📖 | Likely provider read-back | `📖 <n> <type> resource(s) — <code><path></code>: no value → set, likely provider read-back` |
+| 5 | 🔕 | Drift removed by ignore rules | `🔕 <n> resource(s) with ignored drift` |
+
+**Wording.**
+
+- 🚩 verdicts: `not managed by any <code><child type></code> in this state` when no child manages the elements, `differs from its managed <code><child type></code>` (plural `differ from their managed … resources`) when a child holds other values, and `need review` when the entry mixes both.
+- Element lines use the change markers ➕ added, 🔄 changed and ❌ removed, followed by the element path. They add a suffix where the verdict alone is not enough, for example `— differs from managed <code><child address></code>`, `— removed, but still managed by <code><child address></code>` or `— removed; not managed by any <code><child type></code> in this state`.
+- A differing attribute ends with `(managed resource has <code><value></code>)`, or `(managed resource has no <code><attribute></code>)` when the child lacks it.
+- Never use words that assert intent or a cause, such as "manual", "ClickOps" or "out-of-band". The child may live in another root module.
+- 🔁 lines name the managing child in parentheses; a removed element says `(no <code><child type></code> manages it any more)`.
+- The 🔕 note lists each matching rule with its resource count and addresses. It never shows a rule's `reason` or source.
 
 ## Refactoring Operations
 

@@ -529,7 +529,7 @@ Bitbucket is covered by snapshot tests, not by UAT.
   `drift-noise-reduction-plan.json` / `.md`, `drift-ignore-plan.json` + rules file / `.md`;
   lint coverage per O5; regenerate with `scripts/update-test-snapshots.sh` and
   commit with `SNAPSHOT_UPDATE_OK`. Confirm the four existing drift snapshots are byte-identical.
-- [ ] **Task 13: Documentation** (P2, deps: 10, 3; I16, O6)
+- [x] **Task 13: Documentation** (P2, deps: 10, 3; I16, O6)
   `docs/features.md`, `docs/report-style-guide.md`, `README.md` as listed in Architecture §8.
 - [ ] **Task 14: UAT artifacts** (P2, deps: 12; O5)
   `uat-plan.json`, `uat-drift-ignore.json`, rendered `uat-plan.md` per the UAT Plan. Do not run

@@ -2,7 +2,7 @@
   "type": "feature",
   "slug": "163-complete-attribute-rendering",
   "stage": "retrospective",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "approved",
     "arch": "n/a",

@@ -64,6 +64,8 @@ should open (previews, screenshots to check) go in `.tmp/<NNN>/` in the repo, ne
    - If `spec` or `uat` is `approved` in `state.json`: create the PR unattended.
    - If no prior human gate ran: post the exact PR title and body for Maintainer approval
      and wait before creating the PR.
+   - List every `state.json` → `accepted_findings` entry under `Verification` with its
+     follow-up item, so a known gap is visible in the PR, not only in state.
 6. Wait for PR Validation to pass in a script, not by re-reading status:
    `scripts/check-workflow-status.sh watch <run-id> --quiet` blocks and prints one line
    (`WORKFLOW: SUCCESS|FAILURE|CANCELLED`). Use the same for the release workflow in

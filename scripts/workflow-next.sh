@@ -66,7 +66,10 @@ if [ "$STATUS" = "blocked" ]; then
     state_get '.attempts | to_entries[] | select(.value >= 3) | "  \(.key) has failed \(.value) times."'
     echo
     echo "Repeated failure at one stage is usually a specification problem. Decide what"
-    echo "changes before continuing, then clear the block:"
+    echo "changes before continuing. If the Maintainer accepts an open review finding"
+    echo "instead of another attempt, file a follow-up item for it first, then record it:"
+    echo "  scripts/wp-append.sh --accept-finding \"<finding>\" --follow-up \"<issue>\""
+    echo "Then clear the block:"
     echo "  jq '.status = \"running\"' <state.json> | sponge <state.json>"
     exit 2
 fi
@@ -82,10 +85,20 @@ for gate in spec arch uat; do
         echo
         echo "$prompt"
         echo
-        open_q="$(state_get '.open_questions | length')"
-        if [ "$open_q" -gt 0 ]; then
-            echo "Questions accumulated since the last gate ($open_q):"
-            state_get '.open_questions[] | "  - \(.q)\n    assumed: \(.assumed)"'
+        # Questions whose answer changes the visible output come first and are
+        # put to the Maintainer one by one. On feature 163 such an assumption sat
+        # in the list unanswered, was the opposite of what the Maintainer wanted,
+        # and came back as a specification change at UAT.
+        visible_q="$(state_get '[.open_questions[]? | select(.visible == true)] | length')"
+        if [ "$visible_q" -gt 0 ]; then
+            echo "Answer each of these explicitly — the answer changes what users see ($visible_q):"
+            state_get '.open_questions[] | select(.visible == true) | "  - \(.q)\n    assumed: \(.assumed)"'
+            echo
+        fi
+        other_q="$(state_get '[.open_questions[]? | select(.visible != true)] | length')"
+        if [ "$other_q" -gt 0 ]; then
+            echo "Other questions accumulated since the last gate ($other_q):"
+            state_get '.open_questions[] | select(.visible != true) | "  - \(.q)\n    assumed: \(.assumed)"'
             echo
         fi
         echo "Record the decision with:"

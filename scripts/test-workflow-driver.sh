@@ -434,6 +434,48 @@ assert_eq "--tokens/--duration are written into the entry" "1" \
 assert_eq "the driver can attach a cost to the latest entry" "1" \
     "$(grep -c '^- \*\*Cost:\*\* 80k tokens, 24 min$' "$WP15")"
 
+# Feature 163: five entries had no cost, so the retrospective could not total it.
+R20="$(new_repo workflow 920-costgate release-manager)"
+WP20="$(find "$R20/docs" -name work-protocol.md | head -1)"
+printf '**Created:** 2026-12-06\n\n### Workflow Engineer\n\n- **Summary:** s\n' >> "$WP20"
+assert_exit "an entry without a Cost line fails the pre-release check" 1 \
+    env -C "$R20" scripts/workflow-gate.sh work-protocol
+(cd "$R20" && scripts/wp-append.sh --cost-unavailable "harness reported no usage") >/dev/null 2>&1
+assert_eq "--cost-unavailable records the reason" "1" \
+    "$(grep -c '^- \*\*Cost:\*\* unavailable (harness reported no usage)$' "$WP20")"
+assert_exit "an entry with an unavailable cost passes" 0 \
+    env -C "$R20" scripts/workflow-gate.sh work-protocol
+R21="$(new_repo workflow 921-costold release-manager)"
+WP21="$(find "$R21/docs" -name work-protocol.md | head -1)"
+printf '**Created:** 2026-12-05\n\n### Workflow Engineer\n\n- **Summary:** s\n' >> "$WP21"
+assert_exit "an item created before the cost rule is not blocked by it" 0 \
+    env -C "$R21" scripts/workflow-gate.sh work-protocol
+
+# --- accepted findings need a follow-up ------------------------------------
+# Feature 163: three untested rules were accepted at the attempt cap and shipped
+# with no item to fix them.
+R22="$(new_repo feature 922-accept developer)"
+assert_exit "accepting a finding without a follow-up is refused" 1 \
+    env -C "$R22" scripts/wp-append.sh --accept-finding "F2a rules untested"
+(cd "$R22" && scripts/wp-append.sh --accept-finding "F2a rules untested" --follow-up "#999") >/dev/null 2>&1
+assert_eq "an accepted finding is stored with its follow-up" "#999" \
+    "$(jq -r '.accepted_findings[0].follow_up' "$(find "$R22/docs" -name state.json | head -1)")"
+assert_eq "gate status lists accepted findings" "1" \
+    "$( (cd "$R22" && scripts/workflow-gate.sh status) | grep -c 'follow-up: #999')"
+
+# --- user-visible questions come first at the gate ---------------------------
+# Feature 163: an assumption about what users see went unanswered at the spec
+# gate and came back as a specification change at UAT.
+R23="$(new_repo feature 923-visible requirements-engineer)"
+(cd "$R23" && scripts/wp-append.sh --question "plain?" --assumed "a" \
+    && scripts/wp-append.sh --question "inline or Large values?" --assumed "inline" --visible) >/dev/null 2>&1
+set_gate "$R23" spec pending
+OUT23="$( (cd "$R23" && scripts/workflow-next.sh --harness claude) 2>&1)"
+assert_eq "a visible question is listed under the explicit-answer heading" "inline or Large values?" \
+    "$(printf '%s\n' "$OUT23" | sed -n '/the answer changes what users see/{n;p;}' | sed 's/^  - //')"
+assert_eq "a plain question is listed separately" "1" \
+    "$(printf '%s\n' "$OUT23" | grep -c '^Other questions accumulated')"
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

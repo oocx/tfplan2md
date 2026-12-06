@@ -53,6 +53,12 @@ it as a problem in your work-protocol entry and leave it for the Maintainer to l
      During tasks, run only the tests for the area you changed (`--treenode-filter`);
      run the full suite once here, and once more after each rework round. Each full
      run costs minutes, and repeating it between tasks verifies nothing new.
+   - Run `scripts/run-docker-tests.sh` as well, and copy the line it prints
+     (`Docker tests: ran, N passed` or `Docker tests: NOT RUN LOCALLY (<reason>)`) into
+     your work-protocol entry. The Docker-category tests (markdownlint, containers)
+     return early and count as passed without Docker, so the suite total does not
+     show they ran. A Docker-category failure or timeout is yours to fix, not
+     "environment, unrelated": on feature 163 three CI-only failures got through that way.
    - Whenever rendering/output code (`uat_trigger_paths` or `src/Oocx.TfPlan2Md/`)
      changed, regenerate demo artifacts in round 1 (`generate-demo-artifacts` skill) and
      update `examples/comprehensive-demo/plan.json` if needed.

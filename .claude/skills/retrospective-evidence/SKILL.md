@@ -30,9 +30,13 @@ jq '{attempts, open_questions, gates}' docs/<type>/NNN-<slug>/state.json
 first-hand incident report, and a problem that was logged and then ignored is a worse
 finding than the problem itself.
 
-Entries carry a **Cost** line (`<tokens> tokens, <duration>`) recorded by the driver or
-by `code-review.sh`. Use those figures for cost analysis; where one is missing, say so
-rather than estimating it.
+Entries carry a **Cost** line (`<tokens> tokens, <duration>`, or `unavailable (<why>)`)
+recorded by the driver or by `code-review.sh`; `workflow-gate.sh work-protocol` requires
+one on every entry of items created from 2026-12-06. Use those figures for cost analysis;
+where one is missing or unavailable, say so rather than estimating it.
+
+`state.json` → `accepted_findings` lists review findings the Maintainer accepted at the
+attempt cap, each with its follow-up item. Check that the follow-up exists.
 
 ## Git history
 

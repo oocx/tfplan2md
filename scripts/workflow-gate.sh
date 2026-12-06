@@ -26,6 +26,10 @@ WP="$DIR/work-protocol.md"
 
 fail=0
 
+# Work items created on or after this date must have a Cost line on every
+# work-protocol entry (see check_work_protocol).
+COST_REQUIRED_SINCE="2026-12-06"
+
 check_work_protocol() {
     echo "Work protocol: $REL_DIR/work-protocol.md"
     if [ ! -f "$WP" ]; then
@@ -56,6 +60,31 @@ check_work_protocol() {
         echo "  FAIL: ${#missing[@]} required role(s) have no work-protocol entry."
         echo "  A release cannot proceed until every required role has logged its work."
         fail=1
+    fi
+
+    # Every entry carries a cost line, measured or "unavailable (reason)". On
+    # feature 163 five roles had none, so the retrospective could not state the
+    # total. Enforced for work items created on or after COST_REQUIRED_SINCE, so
+    # items already in flight when this check landed are not blocked.
+    local created
+    created="$(sed -n 's/^\*\*Created:\*\*[[:space:]]*\([0-9-]*\).*/\1/p' "$WP" | head -1)"
+    if [ -n "$created" ] && [[ ! "$created" < "$COST_REQUIRED_SINCE" ]]; then
+        local uncosted
+        uncosted="$(awk '
+            /^### / { if (name != "" && !cost) print name; name = substr($0, 5); cost = 0; next }
+            /^- \*\*Cost:\*\*/ { cost = 1 }
+            END { if (name != "" && !cost) print name }' "$WP")"
+        if [ -n "$uncosted" ]; then
+            echo
+            echo "  FAIL: work-protocol entries without a Cost line:"
+            printf '    %s\n' "$uncosted"
+            echo "  The driver records it right after each stage returns:"
+            echo "    scripts/wp-append.sh --tokens <n> --duration <d>"
+            echo "    scripts/wp-append.sh --cost-unavailable \"<why>\""
+            fail=1
+        else
+            printf '  ok    every entry has a Cost line\n'
+        fi
     fi
 
     # A same-family review is allowed, but never silently: feature 159 ran both
@@ -134,9 +163,14 @@ check_status() {
     n="$(state_get '.open_questions | length')"
     if [ "$n" -gt 0 ]; then
         echo "  open questions ($n):"
-        state_get '.open_questions[] | "    - \(.q)\n      assumed: \(.assumed)"'
+        state_get '.open_questions[] | "    - \(if .visible == true then "[visible] " else "" end)\(.q)\n      assumed: \(.assumed)"'
     else
         echo "  open questions: none"
+    fi
+    n="$(state_get '.accepted_findings // [] | length')"
+    if [ "$n" -gt 0 ]; then
+        echo "  accepted review findings ($n):"
+        state_get '.accepted_findings[] | "    - \(.finding)\n      follow-up: \(.follow_up)"'
     fi
     local a
     a="$(state_get '.attempts | length')"

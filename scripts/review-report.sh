@@ -185,7 +185,7 @@ echo "$SEVERITIES"
 echo "VERDICT: $VERDICT"
 
 # Cost as the reviewer CLI reported it (agy: usage.total_tokens, duration_seconds;
-# claude: usage.*_tokens, duration_ms). Absent fields leave the cost unrecorded.
+# claude: usage.*_tokens, duration_ms). Absent fields are recorded as unavailable.
 COST_ARGS=()
 if [ -n "$RAW" ]; then
     REVIEW_TOKENS="$(jq -r '
@@ -201,6 +201,9 @@ if [ -n "$RAW" ]; then
     [ -n "$REVIEW_DURATION" ] && COST_ARGS+=(--duration "$REVIEW_DURATION")
     echo "Cost: ${REVIEW_TOKENS:-unknown} tokens, ${REVIEW_DURATION:-unknown duration}"
 fi
+# Every entry needs a Cost line (workflow-gate.sh work-protocol), so say when
+# the reviewer CLI reported none rather than leaving it out.
+[ ${#COST_ARGS[@]} -gt 0 ] || COST_ARGS=(--cost-unavailable "reviewer CLI reported no usage")
 
 # The reviewer is a subprocess and cannot append its own work-protocol entry,
 # but completion still has exactly one owner, so this does it on the role's

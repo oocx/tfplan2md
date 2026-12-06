@@ -60,9 +60,12 @@ entry the role just appended:
 
 ```bash
 scripts/wp-append.sh --tokens 150k --duration "9 min"
+scripts/wp-append.sh --cost-unavailable "<why>"   # when the harness reported no usage
 ```
 
-`code-review.sh` records its own cost from the reviewer CLI's output.
+This is not optional: `workflow-gate.sh work-protocol` fails the release when any entry
+has no Cost line. `code-review.sh` records its own cost from the reviewer CLI's output,
+or `unavailable` when the CLI reports none.
 
 **Before the first `developer` attempt**, check that the cross-family reviewer works, so
 a broken reviewer is fixed before the review is due rather than discovered by it:
@@ -112,7 +115,10 @@ questions, because that is its job and not yours.
 ## Gates
 
 When `workflow-next.sh` exits 2, stop and put the question to the Maintainer, along with
-any `open_questions` accumulated since the last gate. Then record the answer:
+any `open_questions` accumulated since the last gate. It prints questions marked
+`--visible` (the answer changes what users see) first: put each of those to the
+Maintainer on its own and record the answer, rather than folding them into "approve the
+spec". Then record the decision:
 
 ```bash
 scripts/wp-append.sh --gate spec --decision approved
@@ -169,6 +175,18 @@ Both route back to the Developer and increment `attempts`, which escalates the m
 one tier. Escalating forever is not a strategy: **after three attempts at the same
 stage, stop and involve the Maintainer.** Repeated failure at one stage is usually a
 specification problem wearing an implementation costume.
+
+If the Maintainer then accepts an open review finding instead of granting another
+attempt, the gap still needs an owner. File a follow-up item for it (a GitHub issue with
+the finding, the review round and the work item), then record both:
+
+```bash
+scripts/wp-append.sh --accept-finding "Round 3 Major: no tests for X" --follow-up "#123"
+```
+
+`--accept-finding` refuses to run without `--follow-up`. The Release Manager lists the
+accepted findings in the PR. On feature 163 three untested rules were accepted this way
+with only an open question to show for it, and shipped with no item to fix them.
 
 ## Before release
 

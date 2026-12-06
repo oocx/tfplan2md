@@ -12,8 +12,16 @@
 #     scripts/wp-append.sh --tokens 150k --duration "9 min"
 #   A retrospective then reads cost from work-protocol.md instead of estimating it.
 #
-#   Record a question without blocking (away from a gate):
-#     scripts/wp-append.sh --question "..." --assumed "..."
+#   Record a question without blocking (away from a gate). Add --visible when the
+#   answer changes what users see in the output, so the next gate asks it first:
+#     scripts/wp-append.sh --question "..." --assumed "..." [--visible]
+#
+#   Record that the Maintainer accepted an open review finding instead of another
+#   attempt (the run is at the attempt cap). The follow-up item is required:
+#     scripts/wp-append.sh --accept-finding "..." --follow-up "#123"
+#
+#   Record that the harness reported no usage for the stage just finished:
+#     scripts/wp-append.sh --cost-unavailable "reason"
 #
 #   Record a gate decision and unblock the run:
 #     scripts/wp-append.sh --gate spec --decision approved
@@ -31,7 +39,8 @@ MAX_ATTEMPTS=3
 
 INIT_TYPE="" INIT_SLUG=""
 ROLE="" SUMMARY="" ARTIFACTS="" PROBLEMS="None" TOKENS="" DURATION=""
-QUESTION="" ASSUMED=""
+QUESTION="" ASSUMED="" VISIBLE=false
+ACCEPT_FINDING="" FOLLOW_UP="" COST_UNAVAILABLE=""
 GATE="" DECISION=""
 REWORK="" REASON=""
 WORK_ITEM_OVERRIDE="${WORK_ITEM_OVERRIDE:-}"
@@ -47,6 +56,10 @@ while [ $# -gt 0 ]; do
         --duration)  DURATION="$2"; shift 2 ;;
         --question)  QUESTION="$2"; shift 2 ;;
         --assumed)   ASSUMED="$2"; shift 2 ;;
+        --visible)   VISIBLE=true; shift ;;
+        --accept-finding) ACCEPT_FINDING="$2"; shift 2 ;;
+        --follow-up) FOLLOW_UP="$2"; shift 2 ;;
+        --cost-unavailable) COST_UNAVAILABLE="$2"; shift 2 ;;
         --gate)      GATE="$2"; shift 2 ;;
         --decision)  DECISION="$2"; shift 2 ;;
         --rework)    REWORK="$2"; shift 2 ;;
@@ -55,7 +68,7 @@ while [ $# -gt 0 ]; do
             [ $# -ge 2 ] || die "--work-item needs a path"
             WORK_ITEM_OVERRIDE="$2"
             shift 2 ;;
-        -h|--help)   sed -n '2,22p' "$0"; exit 0 ;;
+        -h|--help)   sed -n '2,30p' "$0"; exit 0 ;;
         *) die "unknown argument: $1" ;;
     esac
 done
@@ -101,11 +114,31 @@ if [ -n "$QUESTION" ]; then
     STAGE="$(state_get '.stage')"
     tmp="$(mktemp)"
     jq --arg q "$QUESTION" --arg a "$ASSUMED" --arg s "$STAGE" --arg d "$TODAY" \
-       '.open_questions += [{q:$q, assumed:$a, raised_by:$s, raised_at:$d}]' \
+       --argjson v "$VISIBLE" \
+       '.open_questions += [{q:$q, assumed:$a, raised_by:$s, raised_at:$d}
+                            + (if $v then {visible:true} else {} end)]' \
        "$(state_file)" > "$tmp"
     mv "$tmp" "$(state_file)"
     echo "Recorded question (run continues): $QUESTION"
     echo "  assumption: $ASSUMED"
+    [ "$VISIBLE" = true ] && echo "  visible: the next gate asks this one first"
+    exit 0
+fi
+
+# --- record a review finding the Maintainer accepted -----------------------
+# At the attempt cap the Maintainer may accept an open finding instead of
+# granting another attempt. On feature 163 that left three untested rules with
+# only an open question to show for it, and no work item to fix them. A finding
+# is only accepted together with the follow-up item that will fix it.
+if [ -n "$ACCEPT_FINDING" ]; then
+    [ -n "$FOLLOW_UP" ] || die "--accept-finding requires --follow-up: file the follow-up item (a GitHub issue) first and pass its reference"
+    tmp="$(mktemp)"
+    jq --arg f "$ACCEPT_FINDING" --arg u "$FOLLOW_UP" --arg d "$TODAY" \
+       '.accepted_findings = ((.accepted_findings // []) + [{finding:$f, follow_up:$u, accepted_at:$d}])' \
+       "$(state_file)" > "$tmp"
+    mv "$tmp" "$(state_file)"
+    echo "Recorded accepted finding: $ACCEPT_FINDING"
+    echo "  follow-up: $FOLLOW_UP"
     exit 0
 fi
 
@@ -218,16 +251,20 @@ fi
 # --- record the cost of the entry just appended -----------------------------
 # work-protocol.md is append-only, so the line lands under the latest entry —
 # call this immediately after the role's subagent returns.
-if [ -z "$ROLE" ] && { [ -n "$TOKENS" ] || [ -n "$DURATION" ]; }; then
+if [ -z "$ROLE" ] && { [ -n "$TOKENS" ] || [ -n "$DURATION" ] || [ -n "$COST_UNAVAILABLE" ]; }; then
     [ -f "$WP" ] || die "no work-protocol.md in $DIR"
     grep -qE '^### ' "$WP" || die "work-protocol.md has no entry to attach a cost to"
-    printf -- '- **Cost:** %s tokens, %s\n' "${TOKENS:-unknown}" "${DURATION:-unknown duration}" >> "$WP"
+    if [ -n "$COST_UNAVAILABLE" ]; then
+        printf -- '- **Cost:** unavailable (%s)\n' "$COST_UNAVAILABLE" >> "$WP"
+    else
+        printf -- '- **Cost:** %s tokens, %s\n' "${TOKENS:-unknown}" "${DURATION:-unknown duration}" >> "$WP"
+    fi
     echo "Recorded cost under \"$(grep -E '^### ' "$WP" | tail -1 | sed 's/^### //')\""
     exit 0
 fi
 
 # --- complete a stage -------------------------------------------------------
-[ -n "$ROLE" ] || die "nothing to do — pass --role, --question, --gate or --rework (see --help)"
+[ -n "$ROLE" ] || die "nothing to do — pass --role, --question, --accept-finding, --gate or --rework (see --help)"
 [ -n "$SUMMARY" ] || die "--role requires --summary"
 [ -f "$WP" ] || die "no work-protocol.md in $DIR — the first role in a workflow creates it"
 
@@ -262,6 +299,8 @@ fi
     printf -- '- **Problems Encountered:** %s\n' "$PROBLEMS"
     if [ -n "$TOKENS" ] || [ -n "$DURATION" ]; then
         printf -- '- **Cost:** %s tokens, %s\n' "${TOKENS:-unknown}" "${DURATION:-unknown duration}"
+    elif [ -n "$COST_UNAVAILABLE" ]; then
+        printf -- '- **Cost:** unavailable (%s)\n' "$COST_UNAVAILABLE"
     fi
 } >> "$WP"
 

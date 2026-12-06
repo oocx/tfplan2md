@@ -1,14 +1,16 @@
 {
   "type": "feature",
   "slug": "166-drift-noise-reduction",
-  "stage": "code-reviewer",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "Read-back grouping vs Feature 145's decision that different value transitions are not grouped: should null -> value drift of one resource type and attribute path be grouped into one entry even when after values differ (Option A), or stay one entry per distinct value with only a read-back marker (Option B)? Examples in docs/features/166-drift-noise-reduction/specification.md, Open Questions 1.",

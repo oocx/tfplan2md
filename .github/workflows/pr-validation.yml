@@ -506,3 +506,35 @@ jobs:
             < src/tests/Oocx.TfPlan2Md.TUnit/TestData/azurerm-azuredevops-plan.json
           test -s "$smoke_dir/plan.md"
           grep -Fq "# Terraform Plan Report" "$smoke_dir/plan.md"
+
+  # Branch protection requires a status named "Validate PR". Before workflow 161
+  # that was the single validation job; this gate keeps the name after the split
+  # into parallel jobs. Skipped jobs (no code or website changes) count as passing;
+  # a failed or cancelled job fails the gate.
+  validate:
+    name: Validate PR
+    if: always()
+    needs:
+      - changes
+      - website
+      - checks
+      - format
+      - test-image
+      - container-smoke
+      - docker-tests
+      - build-test
+      - validate-arm64-native
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check required jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::A required PR Validation job ended with '$result'"; exit 1 ;;
+            esac
+          done

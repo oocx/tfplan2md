@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "166-drift-noise-reduction",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -136,6 +136,13 @@
       "assumed": "Yes; the spec keeps the drift heading and the 🔕 note when all drift is ignored, and the header should agree with the section",
       "raised_by": "developer",
       "raised_at": "2026-12-06"
+    },
+    {
+      "q": "Code review found that skipping empty values on added elements lets an NSG rule that swaps source_address_prefixes [\"10.0.0.0/24\"] for source_address_prefix \"*\" count as matching its managed child. Should added elements compare every property both sides have (null, \"\", [] and {} still equal each other), instead of treating an empty value as not present (design.md §5)?",
+      "assumed": "Yes: compare every property present on both sides; properties only the element has (subnet security_group) are still ignored. This replaces the earlier assumption that empty values count as not present for added elements.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-06",
+      "visible": true
     }
   ],
   "arch_contested": false

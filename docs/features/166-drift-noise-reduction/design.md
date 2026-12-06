@@ -525,7 +525,7 @@ Bitbucket is covered by snapshot tests, not by UAT.
   `DriftSectionRenderer`. Tests: `DriftSectionRenderingTests`.
 - [x] **Task 11: `--drift relevant` and end-to-end checks** (P2, deps: 10; O1, I7)
   Tests for relevant mode and unchanged planned changes.
-- [ ] **Task 12: Snapshots and lint** (P2, deps: 10, 3; C10, I15, O2–O5)
+- [x] **Task 12: Snapshots and lint** (P2, deps: 10, 3; C10, I15, O2–O5)
   `drift-noise-reduction-plan.json` / `.md`, `drift-ignore-plan.json` + rules file / `.md`;
   lint coverage per O5; regenerate with `scripts/update-test-snapshots.sh` and
   commit with `SNAPSHOT_UPDATE_OK`. Confirm the four existing drift snapshots are byte-identical.

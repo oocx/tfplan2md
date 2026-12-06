@@ -367,6 +367,51 @@ public class MarkdownLintIntegrationTests
     }
 
     /// <summary>
+    /// Verifies the drift ignore snapshot output, rendered with rules from a file and from the option, lints cleanly.
+    /// Related feature: docs/features/166-drift-noise-reduction/design.md (O5).
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public Task Lint_DriftIgnoreSnapshot_PassesAllRules(CancellationToken cancellationToken)
+        => AssertLintsAsync("drift-ignore", DriftNoiseReductionSnapshotTests.RenderDriftIgnore, cancellationToken);
+
+    /// <summary>
+    /// Verifies the drift noise reduction snapshot output, rendered with every provider so parent collections are
+    /// classified, lints cleanly. <see cref="Lint_AllTestPlans_PassAllRules"/> renders the same plan without providers.
+    /// Related feature: docs/features/166-drift-noise-reduction/design.md (O5).
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public Task Lint_DriftNoiseReductionSnapshot_PassesAllRules(CancellationToken cancellationToken)
+        => AssertLintsAsync("drift-noise-reduction", DriftNoiseReductionSnapshotTests.RenderDriftNoiseReduction, cancellationToken);
+
+    /// <summary>
+    /// Lints the Markdown one render function produces.
+    /// </summary>
+    /// <param name="name">The name reported on failure.</param>
+    /// <param name="render">Renders the Markdown.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous check.</returns>
+    private static async Task AssertLintsAsync(string name, Func<string> render, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!Fixture.IsDockerAvailable || !Fixture.ImageReady)
+        {
+            return;
+        }
+
+        var result = await Fixture.LintAsync(render());
+        if (!result.IsValid)
+        {
+            throw new Exception($"The {name} snapshot output produced invalid markdown: {result.DescribeFailure()}");
+        }
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    /// <summary>
     /// Lints the role assignment conditions plan, rendered with its principal mapping, for one target.
     /// </summary>
     /// <param name="target">The render target.</param>

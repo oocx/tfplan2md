@@ -95,3 +95,10 @@
 - **Summary:** Round 4: reviewed CI-fix rework f31cd328..a64be20e only (test-only: Bitbucket MD047 stdout newline in Feature 163 lint test, long-principal-mapping fixture split into modules for MD024 + snapshot, NonBacktracking regex in DocumentationAlignmentTests). gh pr checks 705 all green. No blockers/majors; suggestion to track Large values heading MD024 scoping separately. Verdict APPROVED.
 - **Artifacts Produced:** docs/features/163-complete-attribute-rendering/code-review.md
 - **Problems Encountered:** reviewer: same-family-fallback
+
+### Release Manager
+
+- **Date:** 2026-12-06
+- **Summary:** Maintainer merged PR #705 (rebase, merge 42aa13fe); release v1.52.0 published (1179eb7d). Verified: PR Validation green on head 6431c158; main CI/CodeQL/Coverage/Scorecard green on 42aa13fe; Release workflow 47571970909 all 16 jobs success (binaries for 7 platforms, SLSA provenance, checksums, Homebrew formula, Docker amd64/arm64 + multi-arch manifest; oocx/tfplan2md:1.52.0 manifest present). GitHub release v1.52.0 has all assets; body combines release notes of 162 and 163. UAT PRs retired; issues #695/#667/#666/#679 closed by Maintainer. Docs not reverted. Round-4 CI fix was test-only so UAT was not re-run.
+- **Artifacts Produced:** docs/features/163-complete-attribute-rendering/work-protocol.md
+- **Problems Encountered:** None. Earlier PR Validation run 9d5b76e0 was cancelled (superseded by the rework push); final run 6431c158 passed. No post-merge CI or release failures.

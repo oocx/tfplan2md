@@ -111,11 +111,19 @@ grouping already knows:
 
   | Class | Element change | Condition |
   |---|---|---|
-  | **Matches managed child** | added or changed | A child with the same name belongs to this parent, and for every attribute the drift changed on the element, the child has an attribute of the same name with the same value as the element's after value. |
+  | **Matches managed child** | added | A child with the same name belongs to this parent, and every attribute that both the element and the child have holds the same value on both. Attributes that only the element has are ignored. |
+  | **Matches managed child** | changed | A child with the same name belongs to this parent, and for every attribute the drift changed on the element, the child has an attribute of the same name with the same value as the element's after value. |
   | **Matches managed child** | removed | No child with that name belongs to this parent. |
   | **Not managed in this state** | added or changed | No child with that name belongs to this parent. |
-  | **Differs from managed child** | added or changed | A child with the same name belongs to this parent, but at least one changed attribute is missing on the child or has a different value there. |
+  | **Differs from managed child** | added | A child with the same name belongs to this parent, but an attribute that both have holds a different value. |
+  | **Differs from managed child** | changed | A child with the same name belongs to this parent, but at least one changed attribute is missing on the child or has a different value there. |
   | **Differs from managed child** | removed | A child with that name still belongs to this parent. |
+
+  Why added and changed elements differ: some inline attributes exist only on the
+  parent's copy, such as a subnet's `security_group`, which a separate association
+  resource manages. An added subnet always carries that attribute, and its existence is
+  fully accounted for by its `azurerm_subnet`. A *change* to such an attribute on an
+  existing element is something the child cannot account for, so it needs review.
 
 - **Rendering.**
   - **Elements that need attention** are elements that are *not managed in this state* or
@@ -201,8 +209,7 @@ action, drift and import icons and are recorded in `docs/report-style-guide.md`.
   specific resource types or attribute paths.
 - **Ordinary computed churn** that is not `null` → value, such as `size` on
   `azuredevops_git_repository` in #669's example. It keeps Feature 145's grouping.
-- **New command-line options**, including one that hides classified drift (see the open
-  questions).
+- **New command-line options**, including one that hides classified drift (Maintainer decision Q2).
 - **Other parent-child relationships**: Azure AD group members, Azure DevOps group and team
   members or administrators, and DNS zones. DNS zones have no inline collection. The member
   relationships are lists of IDs, not named objects.
@@ -270,8 +277,11 @@ child's address, for example:
 
 ```markdown
 - 🔄 <code>route["route-c"]</code> — differs from managed <code>azurerm_route.route_c</code>
-  - <code>next_hop_in_ip_address</code>: <code>10.0.0.4</code> → <code>10.0.0.5</code>
+  - <code>next_hop_in_ip_address</code>: <code>10.0.0.4</code> → <code>10.0.0.5</code> (managed resource has <code>10.0.0.4</code>)
 ```
+
+Where a changed attribute differs, the line shows the managed resource's value. Where the
+child lacks the attribute, it says so.
 
 The ⚠️ summary then counts both kinds, for example
 `— 2 <code>route</code> elements need review: <code>route-c</code>, <code>route-x</code>`.
@@ -286,9 +296,13 @@ content is never an error. Affected parents fall back to today's drift output.
 Classification (#683):
 
 - [ ] For each of the three relationships in In Scope §1, a drifted parent whose added
-      element matches a managed child in `prior_state` (same name, same parent, matching
-      changed values) produces no per-attribute drift entries for that element. Instead
-      the element appears in a 🔁 group with the child's address.
+      element matches a managed child in `prior_state` (same name, same parent, equal
+      values on every attribute both have) produces no per-attribute drift entries for that
+      element. Instead the element appears in a 🔁 group with the child's address.
+- [ ] An added `subnet` element whose `security_group` attribute has no counterpart on its
+      managed `azurerm_subnet`, but whose shared attributes match, is grouped as matching.
+      A changed `security_group` on an existing subnet element is listed in the ⚠️ entry as
+      differing.
 - [ ] A changed element whose changed values match its managed child is grouped the same
       way.
 - [ ] A removed element with no child of that name left for the parent is grouped the same
@@ -348,62 +362,45 @@ Options, compatibility and documentation:
 - [ ] `docs/features.md` and `docs/report-style-guide.md` describe the classification,
       the read-back grouping, the drift section order and the icons used.
 
+## Maintainer Decisions
+
+Answered at the specification gate. Each answer confirms the assumption the spec was
+written against.
+
+- **Q1, read-back grouping:** one 📖 entry per resource type and attribute path, even when
+  after values differ. This overrides Feature 145's rule that different value transitions
+  are not grouped, for the read-back class only.
+- **Q2, matched drift:** it stays visible as collapsed 🔁 groups at the end of the drift
+  section. No new flag hides it.
+- **Q3, removed element with no child left:** it counts as matching and is shown in the 🔁
+  group as `❌ route-old (no azurerm_route left in this state)`.
+- **Q4, grouping across parents:** one 🔁 entry per parent type and collection, with a line
+  per parent. This is an accepted exception to Feature 148's rule that collection drift is
+  never combined across resources.
+
 ## Open Questions and Assumptions
 
-These are recorded in `state.json` → `open_questions`. The spec is written against the
-stated assumptions. Questions marked *visible* change what users see.
+These are recorded in `state.json` → `open_questions`, and the spec is written against the
+stated assumptions. The Maintainer asked to see their implications rendered. See
+[drift-preview.html](drift-preview.html), sections 3a–3c. Each one shows the current
+output, the output under this spec, and what the other answer would change.
 
-1. **(visible) Read-back grouping versus Feature 145's decision.** Feature 145's
-   Maintainer decision was that drift with different value transitions is not grouped.
-   Read-back groups combine `null` → value entries whose after values differ.
+5. **Scope reconciliation for #669 (preview 3c).** *Assumed:* proposals 1 and 2 are done
+   (Feature 145). This item delivers proposal 3 and closes #669. User-defined ignore rules
+   and ordinary computed churn, such as `azuredevops_git_repository.size`, are out of
+   scope and render as today.
+6. **When classification applies (preview 3a).** *Assumed:* only when the parent has at
+   least one child of the relationship in `prior_state`. A parent configured only with
+   inline blocks keeps today's 🌀 output. An added rule stays visible, but it is neither
+   flagged nor moved to the top. Classifying it would flag every drifted inline element as
+   *not managed by any `<child type>`*. That is useful for an added rule, but misleading
+   for a rule the parent's own inline block manages.
+7. **Relationships covered (preview 3b).** *Assumed:* only the three azurerm network
+   relationships. Azure AD and Azure DevOps member drift keeps today's Feature 148
+   collection entry, even when a managed membership resource accounts for it.
 
-   *Option A, assumed:* one entry per type and path, with after values in the list.
+## Preview
 
-   ```markdown
-   <details><summary>📖 35 azurerm_storage_container resources — <code>url</code>: no value → set, likely provider read-back</summary>
-
-   - <code>azurerm_storage_container.data</code>: <code>https://st.blob.core.windows.net/data</code>
-   - …
-   </details>
-   ```
-
-   *Option B:* keep one 🌀 entry per distinct value and only add a read-back marker. This
-   gives 35 entries, so the noise stays.
-
-   ```markdown
-   <details><summary>📖 1 azurerm_storage_container resources — <code>url</code>:  → <code>https://st.blob.core.windows.net/data</code> (likely provider read-back)</summary>
-   ```
-
-2. **(visible) Show or hide drift that matches managed children by default.** #683
-   suggests optionally hiding it, with a flag to show it.
-
-   *Assumed:* it stays visible as collapsed 🔁 groups at the end of the section, and there
-   is no new flag.
-
-   *Alternative:* omit it by default and add an option such as `--drift-explained show`.
-
-3. **(visible) A removed element with no child left.** A Terraform-destroyed child and a
-   never-managed rule that someone deleted look the same in the plan.
-
-   *Assumed (as #683 proposes):* the element is grouped as matching, with the line
-   `❌ route-old (no azurerm_route left in this state)`.
-
-   *Alternative:* list it in the ⚠️ entry as
-   `❌ <code>route["route-old"]</code> — removed; no managed azurerm_route in this state`.
-
-4. **(visible) Grouping matched elements across parents.** Feature 148 never combines
-   collection drift across resources. The 🔁 groups combine parents, but they list each
-   parent's elements on their own line.
-
-   *Assumed:* this is acceptable.
-
-   *Alternative:* one 🔁 entry per parent.
-
-5. **Scope reconciliation for #669.** *Assumed:* proposals 1 and 2 are done (Feature 145).
-   This item delivers proposal 3 and closes #669. User-defined ignore rules and ordinary
-   computed churn are out of scope.
-6. **When classification applies.** *Assumed:* only when the parent has at least one child
-   of the relationship in `prior_state`. Otherwise a parent configured with inline blocks
-   would have every element flagged as not managed.
-7. **Relationships covered.** *Assumed:* only the three azurerm network relationships. The
-   Azure AD and Azure DevOps member relationships are excluded.
+[drift-preview.html](drift-preview.html) shows before and after drift sections for
+simulated plans, made at the Maintainer's request. *Before* is the actual tfplan2md 1.52.0
+output, and *after* is hand-written from this spec.

@@ -1056,6 +1056,8 @@ Simple single-command interface with flags:
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only output for Bitbucket comments) |
 | `--principal-mapping <file>` | Map Azure principal IDs to names using a JSON file |
 | `--drift <all\|relevant\|none>` | Control drift display: `all` (default), `relevant` (planned-change resources only), or `none` |
+| `--drift-ignore <rule>` | Ignore drift matching `<resource type>.<attribute path>`, for example `azuredevops_git_repository.size`; `*` matches every type and `[*]` any index or key (repeatable) |
+| `--drift-ignore-file <file>` | Read drift ignore rules from a JSON rules file (repeatable) |
 | `--show-unchanged-values` | Include unchanged attribute values, named elements and table items (hidden by default) |
 | `--show-sensitive` | Show sensitive values unmasked |
 | `--hide-metadata` | Suppress tfplan2md version and generation timestamp from report header |
@@ -3264,6 +3266,113 @@ For two resources with the same `repository[0].branch_name` transition, the grou
 ```
 
 Entries with different value transitions remain in separate groups. See the [Configurable, Aggregated Drift Rendering specification](features/145-drift-rendering/specification.md) for the complete behaviour and acceptance criteria.
+
+#### Drift Noise Reduction (Feature 166)
+
+Three refinements keep the drift section focused on the drift that needs a reviewer. Plans without drift on a listed parent collection, without read-back drift and without ignore rules render exactly as described above.
+
+**Drift section order.** Within `## 🌀 Drift Detected`, entries appear in this order, and no headings are added inside the section:
+
+1. 🚩 parent entries with collection elements that need attention
+2. 🌀 scalar groups and collection entries, as described above
+3. 🔁 groups of parent-collection elements that managed child resources account for
+4. 📖 likely provider read-back groups
+5. 🔕 the note listing drift removed by ignore rules
+
+**Parent collections checked against managed children.** Some providers keep a collection inline on a parent resource and also offer a separate child resource for each element, for example `azurerm_route_table.route` and `azurerm_route`. When a child resource creates an element, the next refresh shows that element as drift on the parent. tfplan2md checks drift on these collections against the child resources in the plan's refreshed `prior_state`, including children in child modules:
+
+| Parent collection | Child resource | Matched by |
+|---|---|---|
+| `azurerm_network_security_group.security_rule` | `azurerm_network_security_rule` | element name |
+| `azurerm_route_table.route` | `azurerm_route` | element name |
+| `azurerm_virtual_network.subnet` | `azurerm_subnet` | element name |
+| `azuread_group.members` | `azuread_group_member` | `member_object_id` |
+| `azuredevops_group.members` | `azuredevops_group_membership` | `members` |
+| `azuredevops_team.members` | `azuredevops_team_members` | `members` |
+| `azuredevops_team.administrators` | `azuredevops_team_administrators` | `administrators` |
+
+Each added, removed or changed element gets one of three classes:
+
+- **Matches a managed child (🔁).** A child of this parent manages the element. For an added object element, every attribute that both have holds the same value; attributes that only the parent's copy has, such as a subnet's `security_group`, are ignored. For a changed element, every changed attribute has the element's new value on the child. A removed element matches when the parent has child resources of this kind and none of them manages it any more, which is what a destroyed child leaves behind. Matched elements are grouped across parents by parent type and collection, one collapsed entry per group, and each line names the managing child.
+- **Not managed in this state (🚩).** No child of this parent manages an added or changed element, or a removed element belongs to a parent without any child resources of this kind. The wording says only that no child in this state manages the element, because the child may live in another root module; it never asserts a cause.
+- **Differs from the managed child (🚩).** A child with the same name exists but holds a different value, lacks a changed attribute, or still manages a removed element. The line names the child's address and shows the managed value, or says that the managed resource has no such attribute.
+
+```markdown
+<details><summary>🚩 azurerm_route_table <code>azurerm_route_table.shared</code> — 3 <code>route</code> elements need review: <code>route-c</code>, <code>route-x</code>, <code>route-y</code></summary>
+
+- 🔄 <code>route["route-c"]</code> — differs from managed <code>azurerm_route.route_c</code>
+  - <code>next_hop_in_ip_address</code>: <code>10.0.0.4</code> → <code>10.0.0.5</code> (managed resource has <code>10.0.0.4</code>)
+- ❌ <code>route["route-x"]</code> — removed, but still managed by <code>azurerm_route.route_x</code>
+- ➕ <code>route["route-y"]</code> — not managed by any <code>azurerm_route</code> in this state
+
+</details>
+<details><summary>🔁 2 azurerm_route_table resources — <code>route</code> drift matches managed <code>azurerm_route</code> resources</summary>
+
+- <code>azurerm_route_table.hub</code>: ➕ <code>route-b</code> (<code>module.network.azurerm_route.route_b</code>)
+- <code>azurerm_route_table.spoke</code>: ❌ <code>route-old</code> (no <code>azurerm_route</code> manages it any more)
+
+</details>
+```
+
+Classified elements replace the parent's scalar groups and collection entry for that collection. Drift on the parent's other attributes, such as `tags`, and the child resources' own drift and planned changes render as before. An object collection whose elements cannot be matched by name, for example because names are missing or duplicated, and a member collection that is masked or contains values known only after apply, are not classified and render as before. Without `prior_state`, no child resources are known, so changed elements are reported as not managed in this state.
+
+**Likely provider read-back (📖).** A scalar attribute whose before value is `null` and whose after value is a known string, number or boolean is usually a value the provider read back after creating the resource, such as a storage container's `url`. These entries are grouped by resource type and attribute path, whatever their values, and each line shows the resource address with its value. Sensitive values stay masked. A new map key, an attribute of an added collection element, and a whole collection going from `null` to a value are never treated as read-back.
+
+```markdown
+<details><summary>📖 3 azurerm_storage_container resources — <code>url</code>: no value → set, likely provider read-back</summary>
+
+- <code>azurerm_storage_container.backup</code>: <code>https://stdata.blob.core.windows.net/backup</code>
+- <code>azurerm_storage_container.data</code>: <code>https://stdata.blob.core.windows.net/data</code>
+- <code>azurerm_storage_container.logs</code>: <code>https://stdata.blob.core.windows.net/logs</code>
+
+</details>
+```
+
+**Ignore rules (🔕).** Drift a team has accepted can be removed with `--drift-ignore <rule>` and `--drift-ignore-file <file>`. Both can be given any number of times.
+
+- A rule has the form `<resource type>.<attribute path>`. The resource type is an exact Terraform type or `*` for every type. The path is written the way drift entries show it, for example `size`, `repository[0].branch_name`, `route["route-b"].address_prefix` or `tags.owner`.
+- `[*]` matches any index or element key at that position, for example `repository[*].branch_name`.
+- A rule matches its path and everything below it: `azurerm_storage_account.tags` ignores every tag key. Matching is case-sensitive and selects by resource type, never by address.
+- Ignored drift is removed before classification and read-back grouping. A resource whose drift is all ignored gets no entry, and a rule on a classified collection, such as `azuread_group.members`, removes that collection's classification. Planned changes are never filtered.
+- When at least one rule matched, the section ends with a collapsed 🔕 note: one line per matching rule with the number of resources and their addresses. When all drift is ignored, the section shows only its heading and this note. Rules that match nothing produce no output.
+
+```text
+tfplan2md --drift-ignore azuredevops_git_repository.size plan.json
+tfplan2md --drift-ignore 'azuredevops_build_definition.repository[*].branch_name' --drift-ignore '*.etag' plan.json
+tfplan2md --drift-ignore-file drift-ignore.json --drift-ignore '*.etag' plan.json
+```
+
+A rules file is a JSON object with one property, `rules`. Each entry has a required `rule` and an optional `reason` that records why the drift is accepted. The reason and the rule's source are never rendered. An empty `rules` array is valid, and the file may start with a UTF-8 byte-order mark.
+
+```json
+{
+  "rules": [
+    {
+      "rule": "azuredevops_git_repository.size",
+      "reason": "Repository size changes on every refresh."
+    },
+    {
+      "rule": "azuredevops_build_definition.repository[*].branch_name",
+      "reason": "azuredevops provider 1.16 trims the refs/heads/ prefix."
+    },
+    { "rule": "*.etag" }
+  ]
+}
+```
+
+The rules in effect are the command-line rules in the order given, then each file's rules in file order; a repeated rule counts once, at its first position. The 🔕 note lists rules in this order. An invalid rule, a missing or unreadable file, invalid JSON (reported with line and position), a wrong shape or an unknown property, such as a mistyped `"rul"`, stops tfplan2md with a non-zero exit code and an error that names the file and the first invalid entry; no report is written.
+
+```markdown
+<details><summary>🔕 5 resources with ignored drift</summary>
+
+- <code>*.etag</code> — 1 resource: <code>azurerm_storage_account.main</code>
+- <code>azuredevops_git_repository.size</code> — 3 resources: <code>azuredevops_git_repository.api</code>, <code>azuredevops_git_repository.infra</code>, <code>azuredevops_git_repository.web</code>
+- <code>azuredevops_build_definition.repository[*].branch_name</code> — 1 resource: <code>azuredevops_build_definition.ci</code>
+
+</details>
+```
+
+See the [Drift Noise Reduction specification](features/166-drift-noise-reduction/specification.md) for the complete behaviour and acceptance criteria.
 
 #### Relevant Attributes Annotations
 

@@ -50,6 +50,7 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 .issue { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 2px 10px; }
 .issue.pending { color: var(--accent); background: var(--pending-bg); border-color: transparent; }
 .facts { padding-left: 20px; }
+pre.cmd { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
 .decision { margin: 12px 0 16px; padding: 10px 14px; border-radius: 8px; font-size: 14px; }
 .decision.answered { background: var(--ok-bg); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
@@ -94,7 +95,7 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
     <ul>
       <li><strong>Before</strong> is the real output of tfplan2md 1.52.0 for a simulated plan JSON.</li>
       <li><strong>After</strong> is hand-written from the specification. Icons and wording are illustrative, and the Architect may adjust them.</li>
-      <li>The <strong>If answered the other way</strong> panels show what an open scope question would change.</li>
+      <li>The <strong>If answered the other way</strong> panels show what an open question would change.</li>
       <li>Every entry is a collapsed <code>&lt;details&gt;</code> block in the real report, as in GitHub and Azure DevOps. Here, <em>After</em> panels that differ from <em>Before</em>, and the alternative panels, start expanded so you can read them. Use <em>Expand all</em> or <em>Collapse all</em> to switch a panel.</li>
     </ul>
   </div>
@@ -104,16 +105,18 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
       <li><span class="ic">⚠️</span>Parent element not managed in this state, or differs from its managed child. Shown first.</li>
       <li><span class="ic">🌀</span>All other drift, rendered exactly as today.</li>
       <li><span class="ic">🔁</span>Parent-collection drift that matches managed child resources.</li>
-      <li><span class="ic">📖</span>Likely provider read-back: <code>null</code> → value. Shown last.</li>
+      <li><span class="ic">📖</span>Likely provider read-back: <code>null</code> → value.</li>
+      <li><span class="ic">🔕</span>Drift hidden by <code>--drift-ignore</code> rules, with counts and addresses. Shown last.</li>
     </ul>
   </div>
   <div class="card" style="grid-column: 1 / -1">
     <h3>Questions</h3>
     <table class="q">
-      <tr><td><span class="st ok">answered</span></td><td>Q1–Q4: read-back grouping, visible 🔁 groups with no flag, removed element without a child counts as matching, one 🔁 entry per parent type and collection. See <a href="#readback">1</a> and <a href="#classify">2</a>.</td></tr>
-      <tr><td><span class="st open">open</span></td><td><a href="#q5">Q5</a>: this item covers only #669's third proposal. User-defined ignore rules and computed churn such as <code>size</code> are out of scope.</td></tr>
-      <tr><td><span class="st open">open</span></td><td><a href="#q6">Q6</a>: a parent is classified only when at least one of its child resources is in state.</td></tr>
-      <tr><td><span class="st open">open</span></td><td><a href="#q7">Q7</a>: only the NSG, route table and virtual network relationships are classified, not group members.</td></tr>
+      <tr><td><span class="st ok">decided</span></td><td>Q1–Q4: read-back grouping, visible 🔁 groups with no flag, a removed element without a child counts as matching, one 🔁 entry per parent type and collection. See <a href="#readback">1</a> and <a href="#classify">2</a>.</td></tr>
+      <tr><td><span class="st ok">decided</span></td><td>Q5: ignore rules are in scope (<a href="#q5">3c</a>). Q6: parents without child resources are classified (<a href="#q6">3a</a>). Q7: member relationships are classified (<a href="#q7">3b</a>).</td></tr>
+      <tr><td><span class="st open">open</span></td><td><a href="#q5">Q8</a>: ignored drift is listed in one collapsed 🔕 note at the end of the section, not dropped silently.</td></tr>
+      <tr><td><span class="st open">open</span></td><td><a href="#q5">Q9</a>: rules are given with a repeatable <code>--drift-ignore &lt;type&gt;.&lt;path&gt;</code> option, with <code>*</code> and <code>[*]</code> wildcards and no configuration file.</td></tr>
+      <tr><td><span class="st open">open</span></td><td><a href="#q6">Q10</a>: on a parent that never had child resources, a removed element is flagged ⚠️ instead of grouped as matching.</td></tr>
     </table>
   </div>
 </div>
@@ -658,15 +661,16 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 </section>
 
 <section id="q6">
-  <h2><span class="num">3a</span> A parent configured with inline blocks only, with no child in state <span class="issue pending">Q6 · open</span></h2>
-  <p>Simulated plan: <code>nsg-legacy</code> defines its rules as inline <code>security_rule</code> blocks, so <code>prior_state</code> holds no <code>azurerm_network_security_rule</code> for it. Someone adds <code>allow-rdp</code> in the portal.</p>
-  <p><strong>Assumed:</strong> a parent is classified only when at least one of its child resources is in state. This parent is not classified, so its drift renders exactly as today: one 🌀 entry per attribute, in the normal position. The new rule is still visible, but it is not flagged and not moved to the top.</p>
+  <h2><span class="num">3a</span> Parents with inline blocks only are classified too <span class="issue">Decided Q6</span> <span class="issue pending">Q10 · open</span></h2>
+  <div class="decision answered">Decided (Q6): classify anyway. Drifted elements of a parent with no child resources in state are flagged ⚠️ <em>not managed</em>.</div>
+  <p>Simulated plan: <code>nsg-legacy</code> defines its rules as inline <code>security_rule</code> blocks, so <code>prior_state</code> holds no <code>azurerm_network_security_rule</code> for it. Someone adds <code>allow-rdp</code> in the portal and deletes the inline-managed <code>deny-rdp</code>.</p>
+  <p><strong>Open Q10 (assumed):</strong> Q3 lets a removal count as matching because a Terraform-destroyed child explains it. This parent never had children, so nothing explains the deleted <code>deny-rdp</code>, and it is flagged ⚠️ together with the added rule.</p>
   <div class="pair">
 
 <figure class="panel before">
   <figcaption>
     <span class="tag">Before · tfplan2md 1.52.0, actual output</span>
-    <span class="count">10 drift entries</span>
+    <span class="count">20 drift entries</span>
     <button type="button" class="expand" aria-pressed="false">Expand all</button>
   </figcaption>
   
@@ -720,6 +724,56 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 <ul><li>
 <code>azurerm_network_security_group.legacy</code>
 </li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].access</code>: <code>Deny</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].description</code>:  → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].destination_address_prefix</code>: <code>*</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].destination_port_range</code>: <code>3389</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].direction</code>: <code>Inbound</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].name</code>: <code>deny-rdp</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].priority</code>: <code>300</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].protocol</code>: <code>*</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].source_address_prefix</code>: <code>*</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["deny-rdp"].source_port_range</code>: <code>*</code> → </summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>
+</li></ul>
 </details></div>
   <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
 
@@ -769,6 +823,56 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 
 &lt;/details&gt;
 &lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].source_port_range&lt;/code&gt;:  → &lt;code&gt;*&lt;/code&gt;&lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].access&lt;/code&gt;: &lt;code&gt;Deny&lt;/code&gt; → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].description&lt;/code&gt;:  → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].destination_address_prefix&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt; → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].destination_port_range&lt;/code&gt;: &lt;code&gt;3389&lt;/code&gt; → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].direction&lt;/code&gt;: &lt;code&gt;Inbound&lt;/code&gt; → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].name&lt;/code&gt;: &lt;code&gt;deny-rdp&lt;/code&gt; → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].priority&lt;/code&gt;: &lt;code&gt;300&lt;/code&gt; → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].protocol&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt; → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].source_address_prefix&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt; → &lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;deny-rdp&quot;].source_port_range&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt; → &lt;/summary&gt;
 
 - &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
 
@@ -778,111 +882,80 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 <figure class="panel after">
   <figcaption>
     <span class="tag">After · this spec, simulated</span>
-    <span class="count">10 drift entries</span>
-    <button type="button" class="expand" aria-pressed="false">Expand all</button>
+    <span class="count">1 drift entry</span>
+    <button type="button" class="expand" aria-pressed="true">Collapse all</button>
   </figcaption>
-  <p class="panel-note">Identical to the current output.</p>
-  <div class="report"><h2>🌀 Drift Detected</h2>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].access</code>:  → <code>Allow</code></summary>
+  
+  <div class="report"><h2>🌀 Drift Detected</h2>
+<details open><summary>⚠️ azurerm_network_security_group <code>azurerm_network_security_group.legacy</code> — 2 <code>security_rule</code> elements not managed by any <code>azurerm_network_security_rule</code> in this state: <code>allow-rdp</code>, <code>deny-rdp</code></summary>
 <ul><li>
-<code>azurerm_network_security_group.legacy</code>
+➕ <code>security_rule["allow-rdp"]</code>
+<ul><li>
+<code>access</code>: <code>Allow</code>
+</li><li>
+<code>description</code>: 
+</li><li>
+<code>destination_address_prefix</code>: <code>*</code>
+</li><li>
+<code>destination_port_range</code>: <code>3389</code>
+</li><li>
+<code>direction</code>: <code>Inbound</code>
+</li><li>
+<code>priority</code>: <code>200</code>
+</li><li>
+<code>protocol</code>: <code>*</code>
+</li><li>
+<code>source_address_prefix</code>: <code>*</code>
+</li><li>
+<code>source_port_range</code>: <code>*</code>
 </li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].description</code>:  → </summary>
+</li><li>
+❌ <code>security_rule["deny-rdp"]</code> — removed
 <ul><li>
-<code>azurerm_network_security_group.legacy</code>
+<code>access</code>: <code>Deny</code>
+</li><li>
+<code>description</code>: 
+</li><li>
+<code>destination_address_prefix</code>: <code>*</code>
+</li><li>
+<code>destination_port_range</code>: <code>3389</code>
+</li><li>
+<code>direction</code>: <code>Inbound</code>
+</li><li>
+<code>priority</code>: <code>300</code>
+</li><li>
+<code>protocol</code>: <code>*</code>
+</li><li>
+<code>source_address_prefix</code>: <code>*</code>
+</li><li>
+<code>source_port_range</code>: <code>*</code>
 </li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].destination_address_prefix</code>:  → <code>*</code></summary>
-<ul><li>
-<code>azurerm_network_security_group.legacy</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].destination_port_range</code>:  → <code>3389</code></summary>
-<ul><li>
-<code>azurerm_network_security_group.legacy</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].direction</code>:  → <code>Inbound</code></summary>
-<ul><li>
-<code>azurerm_network_security_group.legacy</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].name</code>:  → <code>allow-rdp</code></summary>
-<ul><li>
-<code>azurerm_network_security_group.legacy</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].priority</code>:  → <code>200</code></summary>
-<ul><li>
-<code>azurerm_network_security_group.legacy</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].protocol</code>:  → <code>*</code></summary>
-<ul><li>
-<code>azurerm_network_security_group.legacy</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].source_address_prefix</code>:  → <code>*</code></summary>
-<ul><li>
-<code>azurerm_network_security_group.legacy</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azurerm_network_security_group resources — <code>security_rule["allow-rdp"].source_port_range</code>:  → <code>*</code></summary>
-<ul><li>
-<code>azurerm_network_security_group.legacy</code>
 </li></ul>
 </details></div>
-  <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
+  <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
 
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].access&lt;/code&gt;:  → &lt;code&gt;Allow&lt;/code&gt;&lt;/summary&gt;
+&lt;details&gt;&lt;summary&gt;⚠️ azurerm_network_security_group &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt; — 2 &lt;code&gt;security_rule&lt;/code&gt; elements not managed by any &lt;code&gt;azurerm_network_security_rule&lt;/code&gt; in this state: &lt;code&gt;allow-rdp&lt;/code&gt;, &lt;code&gt;deny-rdp&lt;/code&gt;&lt;/summary&gt;
 
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].description&lt;/code&gt;:  → &lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].destination_address_prefix&lt;/code&gt;:  → &lt;code&gt;*&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].destination_port_range&lt;/code&gt;:  → &lt;code&gt;3389&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].direction&lt;/code&gt;:  → &lt;code&gt;Inbound&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].name&lt;/code&gt;:  → &lt;code&gt;allow-rdp&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].priority&lt;/code&gt;:  → &lt;code&gt;200&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].protocol&lt;/code&gt;:  → &lt;code&gt;*&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].source_address_prefix&lt;/code&gt;:  → &lt;code&gt;*&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azurerm_network_security_group resources — &lt;code&gt;security_rule[&quot;allow-rdp&quot;].source_port_range&lt;/code&gt;:  → &lt;code&gt;*&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;
+- ➕ &lt;code&gt;security_rule[&quot;allow-rdp&quot;]&lt;/code&gt;
+  - &lt;code&gt;access&lt;/code&gt;: &lt;code&gt;Allow&lt;/code&gt;
+  - &lt;code&gt;description&lt;/code&gt;: 
+  - &lt;code&gt;destination_address_prefix&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
+  - &lt;code&gt;destination_port_range&lt;/code&gt;: &lt;code&gt;3389&lt;/code&gt;
+  - &lt;code&gt;direction&lt;/code&gt;: &lt;code&gt;Inbound&lt;/code&gt;
+  - &lt;code&gt;priority&lt;/code&gt;: &lt;code&gt;200&lt;/code&gt;
+  - &lt;code&gt;protocol&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
+  - &lt;code&gt;source_address_prefix&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
+  - &lt;code&gt;source_port_range&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
+- ❌ &lt;code&gt;security_rule[&quot;deny-rdp&quot;]&lt;/code&gt; — removed
+  - &lt;code&gt;access&lt;/code&gt;: &lt;code&gt;Deny&lt;/code&gt;
+  - &lt;code&gt;description&lt;/code&gt;: 
+  - &lt;code&gt;destination_address_prefix&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
+  - &lt;code&gt;destination_port_range&lt;/code&gt;: &lt;code&gt;3389&lt;/code&gt;
+  - &lt;code&gt;direction&lt;/code&gt;: &lt;code&gt;Inbound&lt;/code&gt;
+  - &lt;code&gt;priority&lt;/code&gt;: &lt;code&gt;300&lt;/code&gt;
+  - &lt;code&gt;protocol&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
+  - &lt;code&gt;source_address_prefix&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
+  - &lt;code&gt;source_port_range&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
 
 &lt;/details&gt;</pre></details>
 </figure>
@@ -890,11 +963,11 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
   <div class="alt-wrap">
 <figure class="panel alt">
   <figcaption>
-    <span class="tag">If Q6 were answered the other way · classify every parent</span>
-    <span class="count">1 drift entry</span>
+    <span class="tag">If Q10 were answered the other way · apply Q3 literally</span>
+    <span class="count">2 drift entries</span>
     <button type="button" class="expand" aria-pressed="true">Collapse all</button>
   </figcaption>
-  <p class="panel-note">Every drifted element of an inline-only parent would be flagged ⚠️ and moved to the top. For an added rule like this one, that is useful. For an inline rule that Terraform does manage, through the parent's own <code>security_rule</code> block, the label <em>not managed by any azurerm_network_security_rule</em> would be misleading. That is the trade-off.</p>
+  <p class="panel-note">The deleted deny rule would be grouped 🔁 as matching, next to harmless drift, although no child resource ever explained it.</p>
   <div class="report"><h2>🌀 Drift Detected</h2>
 <details open><summary>⚠️ azurerm_network_security_group <code>azurerm_network_security_group.legacy</code> — 1 <code>security_rule</code> not managed by any <code>azurerm_network_security_rule</code> in this state: <code>allow-rdp</code></summary>
 <ul><li>
@@ -919,6 +992,11 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 <code>source_port_range</code>: <code>*</code>
 </li></ul>
 </li></ul>
+</details>
+<details open><summary>🔁 1 azurerm_network_security_group resource — <code>security_rule</code> drift matches managed <code>azurerm_network_security_rule</code> resources</summary>
+<ul><li>
+<code>azurerm_network_security_group.legacy</code>: ❌ <code>deny-rdp</code> (no <code>azurerm_network_security_rule</code> manages it any more)
+</li></ul>
 </details></div>
   <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
 
@@ -935,20 +1013,31 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
   - &lt;code&gt;source_address_prefix&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
   - &lt;code&gt;source_port_range&lt;/code&gt;: &lt;code&gt;*&lt;/code&gt;
 
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🔁 1 azurerm_network_security_group resource — &lt;code&gt;security_rule&lt;/code&gt; drift matches managed &lt;code&gt;azurerm_network_security_rule&lt;/code&gt; resources&lt;/summary&gt;
+
+- &lt;code&gt;azurerm_network_security_group.legacy&lt;/code&gt;: ❌ &lt;code&gt;deny-rdp&lt;/code&gt; (no &lt;code&gt;azurerm_network_security_rule&lt;/code&gt; manages it any more)
+
 &lt;/details&gt;</pre></details>
 </figure></div>
 </section>
 
 <section id="q7">
-  <h2><span class="num">3b</span> Member relationships stay unclassified (Azure AD, Azure DevOps) <span class="issue pending">Q7 · open</span></h2>
-  <p>Simulated plan: <code>azuread_group.admins</code> and <code>azuredevops_group.release_managers</code> each report a new member in drift. The member is managed by <code>azuread_group_member.bob</code> or <code>azuredevops_group_membership.release_managers</code> in the same state, which is the same lag pattern as #683.</p>
-  <p><strong>Assumed:</strong> only the three azurerm network relationships are classified. Member drift keeps today's Feature&nbsp;148 collection entry and is not marked as matched, even when a managed membership resource accounts for it.</p>
+  <h2><span class="num">3b</span> Member relationships are classified too (Azure AD, Azure DevOps) <span class="issue">Decided Q7</span></h2>
+  <div class="decision answered">Decided (Q7): include members. <code>azuread_group</code> members and <code>azuredevops_group</code> and <code>azuredevops_team</code> members and administrators are classified.</div>
+  <p>Simulated plan: three new members appear in drift.</p>
+  <ul class="facts">
+    <li><code>azuread_group.admins</code>: the new member is managed by <code>azuread_group_member.bob</code>.</li>
+    <li><code>azuredevops_group.release_managers</code>: the new member is listed by <code>azuredevops_group_membership.release_managers</code>. One membership resource can list several members.</li>
+    <li><code>azuredevops_team.platform</code>: a new administrator is <strong>not</strong> listed by its <code>azuredevops_team_administrators.platform</code>, so it needs review.</li>
+  </ul>
+  <p>Members have no attributes, so they are only ever added or removed, never changed or differing.</p>
   <div class="pair">
 
 <figure class="panel before">
   <figcaption>
     <span class="tag">Before · tfplan2md 1.52.0, actual output</span>
-    <span class="count">2 drift entries</span>
+    <span class="count">3 drift entries</span>
     <button type="button" class="expand" aria-pressed="false">Expand all</button>
   </figcaption>
   
@@ -968,6 +1057,14 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 ➕ <code>aad.MDAwMDAwMDItYWFhYS00YmJi</code>
 </li></ul>
 </li></ul>
+</details>
+<details><summary>🌀 azuredevops_team <code>azuredevops_team.platform</code> — 1 changed collection: <code>administrators</code></summary>
+<ul><li>
+<code>administrators</code>
+<ul><li>
+➕ <code>aad.MDAwMDAwMDktYWFhYS00YmJi</code>
+</li></ul>
+</li></ul>
 </details></div>
   <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
 
@@ -981,6 +1078,12 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 
 - &lt;code&gt;members&lt;/code&gt;
   - ➕ &lt;code&gt;aad.MDAwMDAwMDItYWFhYS00YmJi&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 azuredevops_team &lt;code&gt;azuredevops_team.platform&lt;/code&gt; — 1 changed collection: &lt;code&gt;administrators&lt;/code&gt;&lt;/summary&gt;
+
+- &lt;code&gt;administrators&lt;/code&gt;
+  - ➕ &lt;code&gt;aad.MDAwMDAwMDktYWFhYS00YmJi&lt;/code&gt;
 
 &lt;/details&gt;</pre></details>
 </figure>
@@ -988,52 +1091,16 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 <figure class="panel after">
   <figcaption>
     <span class="tag">After · this spec, simulated</span>
-    <span class="count">2 drift entries</span>
-    <button type="button" class="expand" aria-pressed="false">Expand all</button>
-  </figcaption>
-  <p class="panel-note">Identical to the current output.</p>
-  <div class="report"><h2>🌀 Drift Detected</h2>
-<details><summary>🌀 azuread_group <code>azuread_group.admins</code> — 1 changed collection: <code>members</code></summary>
-<ul><li>
-<code>members</code>
-<ul><li>
-➕ <code>00000002-aaaa-4bbb-8ccc-000000000002</code>
-</li></ul>
-</li></ul>
-</details>
-<details><summary>🌀 azuredevops_group <code>azuredevops_group.release_managers</code> — 1 changed collection: <code>members</code></summary>
-<ul><li>
-<code>members</code>
-<ul><li>
-➕ <code>aad.MDAwMDAwMDItYWFhYS00YmJi</code>
-</li></ul>
-</li></ul>
-</details></div>
-  <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
-
-&lt;details&gt;&lt;summary&gt;🌀 azuread_group &lt;code&gt;azuread_group.admins&lt;/code&gt; — 1 changed collection: &lt;code&gt;members&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;members&lt;/code&gt;
-  - ➕ &lt;code&gt;00000002-aaaa-4bbb-8ccc-000000000002&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 azuredevops_group &lt;code&gt;azuredevops_group.release_managers&lt;/code&gt; — 1 changed collection: &lt;code&gt;members&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;members&lt;/code&gt;
-  - ➕ &lt;code&gt;aad.MDAwMDAwMDItYWFhYS00YmJi&lt;/code&gt;
-
-&lt;/details&gt;</pre></details>
-</figure>
-</div>
-  <div class="alt-wrap">
-<figure class="panel alt">
-  <figcaption>
-    <span class="tag">If Q7 were answered the other way · classify member relationships too</span>
-    <span class="count">2 drift entries</span>
+    <span class="count">3 drift entries</span>
     <button type="button" class="expand" aria-pressed="true">Collapse all</button>
   </figcaption>
-  <p class="panel-note">Members are IDs or descriptors, not named objects. They would be matched by member ID against <code>member_object_id</code> or the membership's <code>members</code>, which widens the scope beyond what #683 asks for.</p>
+  
   <div class="report"><h2>🌀 Drift Detected</h2>
+<details open><summary>⚠️ azuredevops_team <code>azuredevops_team.platform</code> — 1 <code>administrators</code> entry not managed by any <code>azuredevops_team_administrators</code> in this state: <code>aad.MDAwMDAwMDktYWFhYS00YmJi</code></summary>
+<ul><li>
+➕ <code>aad.MDAwMDAwMDktYWFhYS00YmJi</code>
+</li></ul>
+</details>
 <details open><summary>🔁 1 azuread_group resource — <code>members</code> drift matches managed <code>azuread_group_member</code> resources</summary>
 <ul><li>
 <code>azuread_group.admins</code>: ➕ <code>00000002-aaaa-4bbb-8ccc-000000000002</code> (<code>azuread_group_member.bob</code>)
@@ -1046,6 +1113,11 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 </details></div>
   <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
 
+&lt;details&gt;&lt;summary&gt;⚠️ azuredevops_team &lt;code&gt;azuredevops_team.platform&lt;/code&gt; — 1 &lt;code&gt;administrators&lt;/code&gt; entry not managed by any &lt;code&gt;azuredevops_team_administrators&lt;/code&gt; in this state: &lt;code&gt;aad.MDAwMDAwMDktYWFhYS00YmJi&lt;/code&gt;&lt;/summary&gt;
+
+- ➕ &lt;code&gt;aad.MDAwMDAwMDktYWFhYS00YmJi&lt;/code&gt;
+
+&lt;/details&gt;
 &lt;details&gt;&lt;summary&gt;🔁 1 azuread_group resource — &lt;code&gt;members&lt;/code&gt; drift matches managed &lt;code&gt;azuread_group_member&lt;/code&gt; resources&lt;/summary&gt;
 
 - &lt;code&gt;azuread_group.admins&lt;/code&gt;: ➕ &lt;code&gt;00000002-aaaa-4bbb-8ccc-000000000002&lt;/code&gt; (&lt;code&gt;azuread_group_member.bob&lt;/code&gt;)
@@ -1056,23 +1128,42 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 - &lt;code&gt;azuredevops_group.release_managers&lt;/code&gt;: ➕ &lt;code&gt;aad.MDAwMDAwMDItYWFhYS00YmJi&lt;/code&gt; (&lt;code&gt;azuredevops_group_membership.release_managers&lt;/code&gt;)
 
 &lt;/details&gt;</pre></details>
-</figure></div>
+</figure>
+</div>
+  
 </section>
 
 <section id="q5">
-  <h2><span class="num">3c</span> Ordinary computed churn stays as it is today <span class="issue pending">Q5 · open</span></h2>
-  <p>Simulated plan: three <code>azuredevops_git_repository</code> resources report a new <code>size</code> on every refresh. In #669's example there were about 25 of them. This is a value-to-value change, not <code>null</code> → value, so it is not read-back.</p>
-  <p><strong>Assumed:</strong> this item covers only #669's third proposal. Proposals 1 (grouping) and 2 (<code>--drift</code>) shipped in Feature&nbsp;145. User-defined ignore rules are out of scope, so this churn renders exactly as today, with one entry per distinct value, and #669 is closed by this item.</p>
+  <h2><span class="num">3c</span> User-defined drift ignore rules <span class="issue">Decided Q5</span> <span class="issue pending">Q8, Q9 · open</span></h2>
+  <div class="decision answered">Decided (Q5): include ignore rules. #669 closes with this item. Computed churn stays in the report unless the user ignores it.</div>
+  <p>Simulated plan: three <code>azuredevops_git_repository</code> resources report a new <code>size</code>, which is ordinary churn. Three build definitions report <code>repository[0].branch_name</code> going <code>refs/heads/main → main</code> after the azuredevops 1.16 upgrade. One repository also really changed its <code>default_branch</code>.</p>
+  <p><strong>Open Q9 (assumed):</strong> a repeatable <code>--drift-ignore &lt;resource type&gt;.&lt;attribute path&gt;</code> option, with <code>*</code> for any type, <code>[*]</code> for any index or key, and a rule that also covers everything below its path. There is no configuration file. The <em>After</em> panel uses:</p>
+  <pre class="cmd">tfplan2md --drift-ignore azuredevops_git_repository.size --drift-ignore &#x27;azuredevops_build_definition.repository[*].branch_name&#x27; plan.json</pre>
+  <p><strong>Open Q8 (assumed):</strong> ignored drift leaves the report, and one collapsed 🔕 note at the end lists each rule that matched, with its resource count and addresses.</p>
   <div class="pair">
 
 <figure class="panel before">
   <figcaption>
     <span class="tag">Before · tfplan2md 1.52.0, actual output</span>
-    <span class="count">3 drift entries</span>
+    <span class="count">5 drift entries</span>
     <button type="button" class="expand" aria-pressed="false">Expand all</button>
   </figcaption>
   
   <div class="report"><h2>🌀 Drift Detected</h2>
+<details><summary>🌀 3 azuredevops_build_definition resources — <code>repository[0].branch_name</code>: <code>refs/heads/main</code> → <code>main</code></summary>
+<ul><li>
+<code>azuredevops_build_definition.api_ci</code>
+</li><li>
+<code>azuredevops_build_definition.infra_ci</code>
+</li><li>
+<code>azuredevops_build_definition.web_ci</code>
+</li></ul>
+</details>
+<details><summary>🌀 1 azuredevops_git_repository resources — <code>default_branch</code>: <code>refs/heads/main</code> → <code>refs/heads/trunk</code></summary>
+<ul><li>
+<code>azuredevops_git_repository.web</code>
+</li></ul>
+</details>
 <details><summary>🌀 1 azuredevops_git_repository resources — <code>size</code>: <code>1203344</code> → <code>1210590</code></summary>
 <ul><li>
 <code>azuredevops_git_repository.infra</code>
@@ -1090,6 +1181,18 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 </details></div>
   <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
 
+&lt;details&gt;&lt;summary&gt;🌀 3 azuredevops_build_definition resources — &lt;code&gt;repository[0].branch_name&lt;/code&gt;: &lt;code&gt;refs/heads/main&lt;/code&gt; → &lt;code&gt;main&lt;/code&gt;&lt;/summary&gt;
+
+- &lt;code&gt;azuredevops_build_definition.api_ci&lt;/code&gt;
+- &lt;code&gt;azuredevops_build_definition.infra_ci&lt;/code&gt;
+- &lt;code&gt;azuredevops_build_definition.web_ci&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azuredevops_git_repository resources — &lt;code&gt;default_branch&lt;/code&gt;: &lt;code&gt;refs/heads/main&lt;/code&gt; → &lt;code&gt;refs/heads/trunk&lt;/code&gt;&lt;/summary&gt;
+
+- &lt;code&gt;azuredevops_git_repository.web&lt;/code&gt;
+
+&lt;/details&gt;
 &lt;details&gt;&lt;summary&gt;🌀 1 azuredevops_git_repository resources — &lt;code&gt;size&lt;/code&gt;: &lt;code&gt;1203344&lt;/code&gt; → &lt;code&gt;1210590&lt;/code&gt;&lt;/summary&gt;
 
 - &lt;code&gt;azuredevops_git_repository.infra&lt;/code&gt;
@@ -1110,47 +1213,60 @@ section > h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; f
 <figure class="panel after">
   <figcaption>
     <span class="tag">After · this spec, simulated</span>
-    <span class="count">3 drift entries</span>
-    <button type="button" class="expand" aria-pressed="false">Expand all</button>
+    <span class="count">2 drift entries</span>
+    <button type="button" class="expand" aria-pressed="true">Collapse all</button>
   </figcaption>
-  <p class="panel-note">Identical to the current output.</p>
-  <div class="report"><h2>🌀 Drift Detected</h2>
-<details><summary>🌀 1 azuredevops_git_repository resources — <code>size</code>: <code>1203344</code> → <code>1210590</code></summary>
-<ul><li>
-<code>azuredevops_git_repository.infra</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azuredevops_git_repository resources — <code>size</code>: <code>482113</code> → <code>482977</code></summary>
-<ul><li>
-<code>azuredevops_git_repository.api</code>
-</li></ul>
-</details>
-<details><summary>🌀 1 azuredevops_git_repository resources — <code>size</code>: <code>90211</code> → <code>94307</code></summary>
+  
+  <div class="report"><h2>🌀 Drift Detected</h2>
+<details open><summary>🌀 1 azuredevops_git_repository resources — <code>default_branch</code>: <code>refs/heads/main</code> → <code>refs/heads/trunk</code></summary>
 <ul><li>
 <code>azuredevops_git_repository.web</code>
 </li></ul>
+</details>
+<details open><summary>🔕 6 resources with drift ignored by <code>--drift-ignore</code></summary>
+<ul><li>
+<code>azuredevops_git_repository.size</code> — 3 resources: <code>azuredevops_git_repository.api</code>, <code>azuredevops_git_repository.infra</code>, <code>azuredevops_git_repository.web</code>
+</li><li>
+<code>azuredevops_build_definition.repository[*].branch_name</code> — 3 resources: <code>azuredevops_build_definition.api_ci</code>, <code>azuredevops_build_definition.infra_ci</code>, <code>azuredevops_build_definition.web_ci</code>
+</li></ul>
 </details></div>
-  <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
+  <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
 
-&lt;details&gt;&lt;summary&gt;🌀 1 azuredevops_git_repository resources — &lt;code&gt;size&lt;/code&gt;: &lt;code&gt;1203344&lt;/code&gt; → &lt;code&gt;1210590&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azuredevops_git_repository.infra&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azuredevops_git_repository resources — &lt;code&gt;size&lt;/code&gt;: &lt;code&gt;482113&lt;/code&gt; → &lt;code&gt;482977&lt;/code&gt;&lt;/summary&gt;
-
-- &lt;code&gt;azuredevops_git_repository.api&lt;/code&gt;
-
-&lt;/details&gt;
-&lt;details&gt;&lt;summary&gt;🌀 1 azuredevops_git_repository resources — &lt;code&gt;size&lt;/code&gt;: &lt;code&gt;90211&lt;/code&gt; → &lt;code&gt;94307&lt;/code&gt;&lt;/summary&gt;
+&lt;details&gt;&lt;summary&gt;🌀 1 azuredevops_git_repository resources — &lt;code&gt;default_branch&lt;/code&gt;: &lt;code&gt;refs/heads/main&lt;/code&gt; → &lt;code&gt;refs/heads/trunk&lt;/code&gt;&lt;/summary&gt;
 
 - &lt;code&gt;azuredevops_git_repository.web&lt;/code&gt;
+
+&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;🔕 6 resources with drift ignored by &lt;code&gt;--drift-ignore&lt;/code&gt;&lt;/summary&gt;
+
+- &lt;code&gt;azuredevops_git_repository.size&lt;/code&gt; — 3 resources: &lt;code&gt;azuredevops_git_repository.api&lt;/code&gt;, &lt;code&gt;azuredevops_git_repository.infra&lt;/code&gt;, &lt;code&gt;azuredevops_git_repository.web&lt;/code&gt;
+- &lt;code&gt;azuredevops_build_definition.repository[*].branch_name&lt;/code&gt; — 3 resources: &lt;code&gt;azuredevops_build_definition.api_ci&lt;/code&gt;, &lt;code&gt;azuredevops_build_definition.infra_ci&lt;/code&gt;, &lt;code&gt;azuredevops_build_definition.web_ci&lt;/code&gt;
 
 &lt;/details&gt;</pre></details>
 </figure>
 </div>
-  <div class="alt-wrap"><div class="panel alt textonly"><div class="tag">If Q5 were answered the other way · user-defined ignore rules in scope</div>
-<p>A new option or config file, for example something like <code>--drift-ignore azuredevops_git_repository.size</code> (illustrative, not specified), would let you drop these entries. That adds a command-line option and configuration surface that neither Feature&nbsp;145 nor this spec has, and it would need its own specification work.</p></div></div>
+  <div class="alt-wrap">
+<figure class="panel alt">
+  <figcaption>
+    <span class="tag">If Q8 were answered the other way · drop ignored drift silently</span>
+    <span class="count">1 drift entry</span>
+    <button type="button" class="expand" aria-pressed="true">Collapse all</button>
+  </figcaption>
+  <p class="panel-note">Without the note, nothing in the report shows that six resources' drift was hidden.</p>
+  <div class="report"><h2>🌀 Drift Detected</h2>
+<details open><summary>🌀 1 azuredevops_git_repository resources — <code>default_branch</code>: <code>refs/heads/main</code> → <code>refs/heads/trunk</code></summary>
+<ul><li>
+<code>azuredevops_git_repository.web</code>
+</li></ul>
+</details></div>
+  <details class="source"><summary>Markdown source</summary><pre>## 🌀 Drift Detected
+
+&lt;details&gt;&lt;summary&gt;🌀 1 azuredevops_git_repository resources — &lt;code&gt;default_branch&lt;/code&gt;: &lt;code&gt;refs/heads/main&lt;/code&gt; → &lt;code&gt;refs/heads/trunk&lt;/code&gt;&lt;/summary&gt;
+
+- &lt;code&gt;azuredevops_git_repository.web&lt;/code&gt;
+
+&lt;/details&gt;</pre></details>
+</figure></div>
 </section>
 
 </main>

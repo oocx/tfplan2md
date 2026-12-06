@@ -113,6 +113,51 @@ public class ResourceChangeStageTests
         attributes.Should().ContainSingle(attribute => attribute.Name == "members" && attribute.IsLarge && attribute.HasCompactDisplay);
     }
 
+    [Test]
+    public void BuildScalarAttribute_ExplicitNullBeforeAndValueAfter_SetsIsNullToValue()
+    {
+        var rows = BuildRows("{\"url\":null,\"name\":\"a\"}", "{\"url\":\"https://x\",\"name\":\"b\"}");
+
+        rows.Single(row => row.Name == "url").IsNullToValue.Should().BeTrue();
+        rows.Single(row => row.Name == "name").IsNullToValue.Should().BeFalse();
+    }
+
+    [Test]
+    public void BuildScalarAttribute_AbsentBeforeAndValueAfter_DoesNotSetIsNullToValue()
+    {
+        var rows = BuildRows("{}", "{\"url\":\"https://x\"}");
+
+        rows.Single(row => row.Name == "url").IsNullToValue.Should().BeFalse();
+    }
+
+    [Test]
+    public void BuildScalarAttribute_NullToUnknown_DoesNotSetIsNullToValue()
+    {
+        var rows = BuildRows("{\"url\":null}", "{\"url\":null}", afterUnknown: "{\"url\":true}");
+
+        rows.Should().OnlyContain(row => !row.IsNullToValue);
+    }
+
+    [Test]
+    public void BuildScalarAttribute_NullToValueInsideNamedElement_KeepsFlag()
+    {
+        var rows = BuildRows(
+            "{\"route\":[{\"name\":\"r1\",\"next_hop_in_ip_address\":null}]}",
+            "{\"route\":[{\"name\":\"r1\",\"next_hop_in_ip_address\":\"10.0.0.4\"}]}");
+
+        var row = rows.Single(row => row.Name == "route[\"r1\"].next_hop_in_ip_address");
+        row.ElementPath.Should().Be("route[\"r1\"]");
+        row.IsNullToValue.Should().BeTrue();
+    }
+
+    private static IReadOnlyList<AttributeChangeModel> BuildRows(string before, string after, string? afterUnknown = null)
+    {
+        var unknown = afterUnknown is null ? string.Empty : $",\"after_unknown\":{afterUnknown}";
+        var json = "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"example_resource.main\",\"mode\":\"managed\",\"type\":\"example_resource\",\"name\":\"main\"," +
+            "\"provider_name\":\"registry.terraform.io/example/example\",\"change\":{\"actions\":[\"update\"],\"before\":" + before + ",\"after\":" + after + unknown + "}}]}";
+        return CreateStage().Build(new TerraformPlanParser().Parse(json)).Single().AttributeChanges;
+    }
+
     /// <summary>
     /// Creates a stage instance with default test dependencies.
     /// </summary>

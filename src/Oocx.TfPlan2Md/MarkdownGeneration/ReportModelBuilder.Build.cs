@@ -92,6 +92,7 @@ internal partial class ReportModelBuilder
                 Drift = driftModels.Groups,
                 CollectionDrift = driftModels.Collections,
                 IgnoredDrift = driftModels.Ignored,
+                ReadBackDrift = driftModels.ReadBack,
                 RelevantAttributes = uncorrelatedRelevantAttributes,
                 OtherActions = otherActions
             });

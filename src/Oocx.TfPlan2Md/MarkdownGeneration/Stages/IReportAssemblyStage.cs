@@ -68,6 +68,12 @@ internal sealed record ReportAssemblyInput(
     public IgnoredDriftModel? IgnoredDrift { get; init; }
 
     /// <summary>
+    /// Gets the likely provider read-back drift groups.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §2).
+    /// </summary>
+    public IReadOnlyList<ReadBackDriftGroupModel>? ReadBackDrift { get; init; }
+
+    /// <summary>
     /// Gets the relevant attributes that influenced downstream resource computation.
     /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
     /// </summary>

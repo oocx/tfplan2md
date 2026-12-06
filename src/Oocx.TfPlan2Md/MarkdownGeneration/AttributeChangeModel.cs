@@ -85,4 +85,13 @@ public class AttributeChangeModel
     /// Gets a value indicating whether the row is unchanged and kept only because unchanged values are shown.
     /// </summary>
     public bool IsUnchanged { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the attribute existed with <c>null</c> before and holds a known, non-null
+    /// scalar after. Only such drift rows can be likely provider read-back. The flattener writes a key only for a
+    /// present leaf, so an attribute of an added element, a new map key or a whole block going from <c>null</c> to a
+    /// value never sets this flag.
+    /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 6).
+    /// </summary>
+    internal bool IsNullToValue { get; init; }
 }

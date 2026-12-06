@@ -375,6 +375,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         var beforeDisplay = isSensitive && !_showSensitive ? SensitiveMask : beforeValue;
         var afterDisplay = isSensitive && !_showSensitive ? SensitiveMask : afterValue;
         var valuesEqual = string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
+        var isNullToValue = hasBefore && beforeValue is null && hasAfter && afterValue is not null
+            && !AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, afterPath!);
 
         ApplyComputedKnownAfterApplyOverride(
             change,
@@ -407,7 +409,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             IsSensitive = isSensitive,
             IsLarge = largeness.IsLarge,
             HasCompactDisplay = largeness.HasCompactDisplay,
-            IsUnchanged = valuesEqual
+            IsUnchanged = valuesEqual,
+            IsNullToValue = isNullToValue
         }, sourcePath);
     }
 

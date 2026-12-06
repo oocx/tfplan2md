@@ -158,10 +158,16 @@ internal class ReportModel
     internal IgnoredDriftModel? IgnoredDrift { get; init; }
 
     /// <summary>
+    /// Gets the likely provider read-back drift groups, one per resource type and attribute path.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §2).
+    /// </summary>
+    internal IReadOnlyList<ReadBackDriftGroupModel> ReadBackDrift { get; init; } = [];
+
+    /// <summary>
     /// Gets a value indicating whether the report has a drift section: any drift entry, or the ignored-drift note.
     /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 7).
     /// </summary>
-    internal bool HasDrift => Drift.Count > 0 || CollectionDrift.Count > 0 || IgnoredDrift is not null;
+    internal bool HasDrift => Drift.Count > 0 || CollectionDrift.Count > 0 || ReadBackDrift.Count > 0 || IgnoredDrift is not null;
 
     /// <summary>
     /// Gets the relevant attributes that influenced downstream resource computation.

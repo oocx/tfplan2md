@@ -216,8 +216,11 @@ descriptor.
 
 #### 3. User-defined drift ignore rules (#669, Maintainer decision Q5)
 
-- **Option.** `--drift-ignore <rule>` can be given any number of times. Each occurrence
-  adds one rule. There is no configuration file.
+- **Options.** Rules come from two sources (Maintainer decision Q9):
+  - `--drift-ignore <rule>` can be given any number of times. Each occurrence adds one
+    rule.
+  - `--drift-ignore-file <file>` reads rules from a JSON file. It can be given any number
+    of times, so a pipeline can combine a shared file with a repository-specific one.
 - **Rule form.** `<resource type>.<attribute path>`:
   - The resource type is an exact Terraform resource type, such as
     `azuredevops_git_repository`, or `*` for every type.
@@ -235,7 +238,39 @@ descriptor.
   tfplan2md --drift-ignore 'azuredevops_build_definition.repository[*].branch_name' \
             --drift-ignore azuredevops_git_repository.size plan.json
   tfplan2md --drift-ignore '*.etag' plan.json
+  tfplan2md --drift-ignore-file drift-ignore.json plan.json
+  tfplan2md --drift-ignore-file drift-ignore.json --drift-ignore '*.etag' plan.json
   ```
+
+- **Rules file.** A JSON object with one property, `rules`: an array of objects. Each
+  object has a required `rule`, a string in the rule form above, and an optional `reason`,
+  a free-text string. JSON has no comments, so `reason` records why the team accepted the
+  drift. The reason is not rendered in the report.
+
+  ```json
+  {
+    "rules": [
+      {
+        "rule": "azuredevops_git_repository.size",
+        "reason": "Repository size changes on every refresh."
+      },
+      {
+        "rule": "azuredevops_build_definition.repository[*].branch_name",
+        "reason": "azuredevops provider 1.16 trims the refs/heads/ prefix."
+      },
+      { "rule": "*.etag" }
+    ]
+  }
+  ```
+
+  An empty `rules` array is valid and adds no rules. The file is read as UTF-8, with or
+  without a byte-order mark.
+- **Combining sources.** The rules in effect are the union of every `--drift-ignore`
+  rule and every rule from every `--drift-ignore-file`. A rule that appears more than once,
+  with identical text, counts once. A drift change is ignored when any rule matches it.
+  The order for the transparency note is: command-line rules in the order given, then
+  each file's rules in file order, with the files in the order given. A repeated rule keeps
+  its first position.
 
 - **Effect.**
   - Ignored attribute changes are removed from drift before classification, read-back
@@ -251,15 +286,31 @@ descriptor.
   - Rules apply to the drift that `--drift all` or `--drift relevant` selects.
     `--drift none` omits the section as today.
 - **Transparency note.** When at least one rule matched, the drift section ends with one
-  collapsed note. Its summary gives the number of resources with ignored drift. The
-  expanded list has one line per matching rule, in the order given, with the number of
+  collapsed note (Maintainer decision Q8). Its summary gives the number of resources with
+  ignored drift. The expanded list has one line per matching rule, in the order defined
+  under *Combining sources*. The note does not show which source a rule came from. Each
+  line gives the number of
   resources it matched and their addresses. When every drift entry is ignored, the section
   keeps its heading and shows only this note. Rules that match nothing produce no output
   and no warning.
-- **Errors.** A rule without a `.` separator, with an empty resource type or attribute
-  path, or with unbalanced brackets or quotes is rejected. The error names the rule and
-  shows the expected form, and tfplan2md exits with a non-zero code without writing a
-  report.
+- **Errors.** Every error below makes tfplan2md exit with a non-zero code, write the
+  message to stderr and write no report. Each message names the problem, and for the
+  file, the file path and the first invalid entry.
+  - **Invalid rule**, from either source: a rule without a `.` separator, with an empty
+    resource type or attribute path, or with unbalanced brackets or quotes. The message
+    names the rule and shows the expected form.
+  - **File not found or unreadable**, for example
+    `Drift ignore file 'drift-ignore.json' was not found.`
+  - **Invalid JSON**, with the parser's line and position, for example
+    `Drift ignore file 'drift-ignore.json' is not valid JSON: line 4, position 7: ...`
+  - **Wrong shape:** the top level is not an object; `rules` is missing or not an array;
+    an entry is not an object; `rule` is missing, empty or not a string; `reason` is not a
+    string; or an unknown property appears, at the top level or in an entry. Unknown
+    properties are rejected so that a typo such as `"rul"` cannot silently ignore nothing.
+    For example
+    `Drift ignore file 'drift-ignore.json': rules[2] is missing the required property "rule".`
+  - **Invalid rule in the file**, for example
+    `Drift ignore file 'drift-ignore.json': rules[1]: invalid rule 'azuredevops_git_repository': expected <resource type>.<attribute path>, for example azuredevops_git_repository.size`
 
 #### 4. Order of the drift section
 
@@ -281,9 +332,10 @@ action, drift and import icons and are recorded in `docs/report-style-guide.md`.
 - `--drift all`, `--drift relevant` and `--drift none` select drift exactly as today.
   Classification, read-back grouping and ignore rules apply only to the drift that the mode
   selects.
-- `--drift-ignore` is the only new command-line option. It appears in `--help`, the CLI
-  table in `docs/features.md` and `README.md`.
-- Without `--drift-ignore`, plans without `resource_drift`, and plans without any drift on
+- `--drift-ignore` and `--drift-ignore-file` are the only new command-line options. Both
+  appear in `--help`, the CLI table in `docs/features.md` and `README.md`. The rules file
+  format is documented in `docs/features.md` with an example.
+- Without `--drift-ignore` or `--drift-ignore-file`, plans without `resource_drift`, and plans without any drift on
   a listed parent collection or any read-back entry render as before.
 - `docs/features.md` (Drift Detected section and CLI table), `docs/report-style-guide.md`
   (icons and drift order) and `README.md` (option list, and drift output if it describes
@@ -296,8 +348,9 @@ action, drift and import icons and are recorded in `docs/report-style-guide.md`.
 - **Parts of #669 already shipped in Feature 145.** Grouping identical drift and the
   `--drift` option are not changed. Their behaviour for entries that are not classified,
   read-back or ignored here stays as it is.
-- **A configuration file for ignore rules**, ignore rules by resource address, regular
-  expressions, and wildcards other than `*` for the type and `[*]` in the path.
+- **Ignore rules beyond the specified form:** rules by resource address, regular
+  expressions, wildcards other than `*` for the type and `[*]` in the path, a JSON
+  schema file for the rules file, and showing a rule's `reason` in the report.
 - **Built-in ignore rules.** tfplan2md ships no default rules. Ordinary computed churn,
   such as `azuredevops_git_repository.size`, renders as today unless the user ignores it.
 - **A flag that hides classified drift** (Maintainer decision Q2).
@@ -408,6 +461,8 @@ A member that is not managed, on a group without any membership resource:
 
 - An invalid `--drift-ignore` rule fails the run with a message such as
   `Invalid --drift-ignore rule 'azuredevops_git_repository': expected <resource type>.<attribute path>, for example azuredevops_git_repository.size`.
+- A missing, unreadable, malformed or wrongly shaped `--drift-ignore-file` fails the run
+  with a message that names the file and the first problem (see In Scope §3, *Errors*).
 - Plan JSON with missing, partial or unexpected `prior_state` content is never an error.
   Parents are then classified as having no child resources.
 
@@ -491,7 +546,19 @@ Ignore rules (#669):
 - [ ] An invalid rule (no `.`, empty type or path, unbalanced brackets or quotes) exits
       non-zero with a message that names the rule and the expected form, and no report is
       written.
-- [ ] `--help` lists `--drift-ignore` with its rule form and an example.
+- [ ] `--drift-ignore-file` with the example file from In Scope §3 ignores the same drift
+      as the same three rules given with `--drift-ignore`.
+- [ ] Rules from `--drift-ignore` and from one or more `--drift-ignore-file` options
+      combine as a union. A rule present in several sources appears once in the 🔕 note.
+      The note lists command-line rules first, then file rules in file order.
+- [ ] A file with `"rules": []` is accepted and ignores nothing.
+- [ ] A missing file, invalid JSON, each wrong-shape case listed in In Scope §3 (including
+      an unknown property), and an invalid rule inside the file each exit non-zero
+      without writing a report. The message names the file path and, where it applies,
+      the JSON line and position or the index of the offending entry.
+- [ ] A rule's `reason` never appears in the report.
+- [ ] `--help` lists `--drift-ignore` and `--drift-ignore-file`, with the rule form and an
+      example. `docs/features.md` documents the file format.
 
 Options, compatibility and documentation:
 
@@ -506,8 +573,8 @@ Options, compatibility and documentation:
       `azuredevops_group` or `azuredevops_team` with membership resources, at least one
       element of each class and change marker, and read-back drift on at least two
       resources of one type with differing after values.
-- [ ] A snapshot covers `--drift-ignore` with at least two rules, one of them using `[*]`,
-      and shows the 🔕 note.
+- [ ] A snapshot covers ignore rules from both `--drift-ignore` and `--drift-ignore-file`,
+      with at least one rule using `[*]`, and shows the 🔕 note.
 - [ ] The generated report passes markdownlint and renders correctly in GitHub and Azure
       DevOps pull requests (UAT).
 - [ ] `docs/features.md`, `docs/report-style-guide.md` and `README.md` describe the
@@ -524,7 +591,7 @@ Answered at the specification gate.
 - **Q2, matched drift:** it stays visible as collapsed 🔁 groups at the end of the drift
   section. No new flag hides it.
 - **Q3, removed element with no child left:** it counts as matching and is shown in the 🔁
-  group. See Q10 for parents that never had children.
+  group. On parents that never had children, Q10 applies.
 - **Q4, grouping across parents:** one 🔁 entry per parent type and collection, with a line
   per parent. This is an accepted exception to Feature 148's rule that collection drift is
   never combined across resources.
@@ -538,49 +605,24 @@ Answered at the specification gate.
 - **Q7, member relationships:** "Include members too." The `azuread_group` members and the
   `azuredevops_group` and `azuredevops_team` members and administrators relationships are
   classified as well.
+- **Q8, ignored drift:** one collapsed 🔕 note at the end of the drift section lists each
+  matching rule with its resource count and addresses. When every entry is ignored, the
+  section keeps its heading and shows only the note.
+- **Q9, rule sources:** both a repeatable `--drift-ignore` option and a JSON rules file
+  (`--drift-ignore-file`), combined as a union. The Maintainer chose this over the assumed
+  option-only form.
+- **Q10, removals on parents without children:** on a parent with no child of the
+  relationship in `prior_state`, a removed element is flagged ⚠️ as
+  *removed; not managed by any `<child type>` in this state*. Q3's grouping applies only
+  when the parent has at least one such child.
 - **Added-element rule:** an added object element matches when the attributes it shares
   with its child are equal, and attributes only the element has are ignored. The
   Maintainer did not object to this rule, which came up while the preview was being built.
 
 ## Open Questions and Assumptions
 
-These are recorded in `state.json` → `open_questions`, and the spec is written against the
-stated assumptions. Questions marked *visible* change what users see. Q1–Q7 were
-answered (see above).
-
-- **Q8 (visible): how ignored drift is shown.** *Assumed:* one collapsed 🔕 note at the end of
-   the drift section, with one line per matching rule, its resource count and addresses.
-   When everything is ignored, only the heading and the note remain.
-
-   ```markdown
-   <details><summary>🔕 3 resources with drift ignored by <code>--drift-ignore</code></summary>
-
-   - <code>azuredevops_git_repository.size</code> — 3 resources: <code>azuredevops_git_repository.api</code>, <code>azuredevops_git_repository.infra</code>, <code>azuredevops_git_repository.web</code>
-
-   </details>
-   ```
-
-   *Alternative:* drop ignored drift silently, with no note, and omit the section when
-   nothing is left.
-- **Q9: how rules are configured.** *Assumed:* a repeatable `--drift-ignore <rule>` option
-   with the rule form `<resource type>.<attribute path>`, `*` for any type, `[*]` for any
-   index or key, and prefix matching. Rules select by type, not by address, and there is
-   no configuration file.
-
-   *Alternative:* a JSON file passed with an option, like `--principal-mapping`. It suits
-   long rule lists, but adds a file format.
-- **Q10 (visible): a removed element on a parent that has no child resources.** Decision Q3
-    explains removals with Terraform-destroyed children. Decision Q6 classifies parents
-    that have none. *Assumed:* on such a parent, a removal cannot be explained, so it is
-    listed in the ⚠️ entry:
-
-    ```markdown
-    - ❌ <code>security_rule["deny-rdp"]</code> — removed; not managed by any <code>azurerm_network_security_rule</code> in this state
-    ```
-
-    *Alternative:* apply Q3 literally and group it as matching:
-    `❌ deny-rdp (no azurerm_network_security_rule manages it any more)`. A deleted inline
-    deny rule would then be grouped with harmless drift.
+None open. Q1–Q10 are recorded in `state.json` → `open_questions` and answered in
+Maintainer Decisions above.
 
 ## Preview
 

@@ -95,7 +95,7 @@ pre.cmd { background: var(--surface); border: 1px solid var(--border); border-ra
     <ul>
       <li><strong>Before</strong> is the real output of tfplan2md 1.52.0 for a simulated plan JSON.</li>
       <li><strong>After</strong> is hand-written from the specification. Icons and wording are illustrative, and the Architect may adjust them.</li>
-      <li>The <strong>If answered the other way</strong> panels show what an open question would change.</li>
+      <li>The <strong>Not chosen</strong> panels show what the rejected answer to a question would have produced.</li>
       <li>Every entry is a collapsed <code>&lt;details&gt;</code> block in the real report, as in GitHub and Azure DevOps. Here, <em>After</em> panels that differ from <em>Before</em>, and the alternative panels, start expanded so you can read them. Use <em>Expand all</em> or <em>Collapse all</em> to switch a panel.</li>
     </ul>
   </div>
@@ -114,9 +114,7 @@ pre.cmd { background: var(--surface); border: 1px solid var(--border); border-ra
     <table class="q">
       <tr><td><span class="st ok">decided</span></td><td>Q1–Q4: read-back grouping, visible 🔁 groups with no flag, a removed element without a child counts as matching, one 🔁 entry per parent type and collection. See <a href="#readback">1</a> and <a href="#classify">2</a>.</td></tr>
       <tr><td><span class="st ok">decided</span></td><td>Q5: ignore rules are in scope (<a href="#q5">3c</a>). Q6: parents without child resources are classified (<a href="#q6">3a</a>). Q7: member relationships are classified (<a href="#q7">3b</a>).</td></tr>
-      <tr><td><span class="st open">open</span></td><td><a href="#q5">Q8</a>: ignored drift is listed in one collapsed 🔕 note at the end of the section, not dropped silently.</td></tr>
-      <tr><td><span class="st open">open</span></td><td><a href="#q5">Q9</a>: rules are given with a repeatable <code>--drift-ignore &lt;type&gt;.&lt;path&gt;</code> option, with <code>*</code> and <code>[*]</code> wildcards and no configuration file.</td></tr>
-      <tr><td><span class="st open">open</span></td><td><a href="#q6">Q10</a>: on a parent that never had child resources, a removed element is flagged ⚠️ instead of grouped as matching.</td></tr>
+      <tr><td><span class="st ok">decided</span></td><td><a href="#q5">Q8</a>: ignored drift is listed in one collapsed 🔕 note at the end of the section. <a href="#q5">Q9</a>: rules come from a repeatable <code>--drift-ignore &lt;type&gt;.&lt;path&gt;</code> option and a JSON rules file (<code>--drift-ignore-file</code>), combined as a union. <a href="#q6">Q10</a>: on a parent that never had child resources, a removed element is flagged ⚠️.</td></tr>
     </table>
   </div>
 </div>
@@ -661,10 +659,10 @@ pre.cmd { background: var(--surface); border: 1px solid var(--border); border-ra
 </section>
 
 <section id="q6">
-  <h2><span class="num">3a</span> Parents with inline blocks only are classified too <span class="issue">Decided Q6</span> <span class="issue pending">Q10 · open</span></h2>
+  <h2><span class="num">3a</span> Parents with inline blocks only are classified too <span class="issue">Decided Q6, Q10</span></h2>
   <div class="decision answered">Decided (Q6): classify anyway. Drifted elements of a parent with no child resources in state are flagged ⚠️ <em>not managed</em>.</div>
   <p>Simulated plan: <code>nsg-legacy</code> defines its rules as inline <code>security_rule</code> blocks, so <code>prior_state</code> holds no <code>azurerm_network_security_rule</code> for it. Someone adds <code>allow-rdp</code> in the portal and deletes the inline-managed <code>deny-rdp</code>.</p>
-  <p><strong>Open Q10 (assumed):</strong> Q3 lets a removal count as matching because a Terraform-destroyed child explains it. This parent never had children, so nothing explains the deleted <code>deny-rdp</code>, and it is flagged ⚠️ together with the added rule.</p>
+  <p><strong>Decided (Q10):</strong> Q3 lets a removal count as matching because a Terraform-destroyed child explains it. This parent never had children, so nothing explains the deleted <code>deny-rdp</code>, and it is flagged ⚠️ together with the added rule.</p>
   <div class="pair">
 
 <figure class="panel before">
@@ -963,7 +961,7 @@ pre.cmd { background: var(--surface); border: 1px solid var(--border); border-ra
   <div class="alt-wrap">
 <figure class="panel alt">
   <figcaption>
-    <span class="tag">If Q10 were answered the other way · apply Q3 literally</span>
+    <span class="tag">Not chosen for Q10 · apply Q3 literally</span>
     <span class="count">2 drift entries</span>
     <button type="button" class="expand" aria-pressed="true">Collapse all</button>
   </figcaption>
@@ -1134,12 +1132,21 @@ pre.cmd { background: var(--surface); border: 1px solid var(--border); border-ra
 </section>
 
 <section id="q5">
-  <h2><span class="num">3c</span> User-defined drift ignore rules <span class="issue">Decided Q5</span> <span class="issue pending">Q8, Q9 · open</span></h2>
+  <h2><span class="num">3c</span> User-defined drift ignore rules <span class="issue">Decided Q5, Q8, Q9</span></h2>
   <div class="decision answered">Decided (Q5): include ignore rules. #669 closes with this item. Computed churn stays in the report unless the user ignores it.</div>
   <p>Simulated plan: three <code>azuredevops_git_repository</code> resources report a new <code>size</code>, which is ordinary churn. Three build definitions report <code>repository[0].branch_name</code> going <code>refs/heads/main → main</code> after the azuredevops 1.16 upgrade. One repository also really changed its <code>default_branch</code>.</p>
-  <p><strong>Open Q9 (assumed):</strong> a repeatable <code>--drift-ignore &lt;resource type&gt;.&lt;attribute path&gt;</code> option, with <code>*</code> for any type, <code>[*]</code> for any index or key, and a rule that also covers everything below its path. There is no configuration file. The <em>After</em> panel uses:</p>
+  <p><strong>Decided (Q9):</strong> rules are given with a repeatable <code>--drift-ignore &lt;resource type&gt;.&lt;attribute path&gt;</code> option and with a JSON rules file passed to <code>--drift-ignore-file</code>. The two sources combine as a union. <code>*</code> stands for any type and <code>[*]</code> for any index or key, and a rule also covers everything below its path. The <em>After</em> panel uses the command-line form. The same two rules in a file give the same output:</p>
   <pre class="cmd">tfplan2md --drift-ignore azuredevops_git_repository.size --drift-ignore &#x27;azuredevops_build_definition.repository[*].branch_name&#x27; plan.json</pre>
-  <p><strong>Open Q8 (assumed):</strong> ignored drift leaves the report, and one collapsed 🔕 note at the end lists each rule that matched, with its resource count and addresses.</p>
+  <pre class="cmd">tfplan2md --drift-ignore-file drift-ignore.json plan.json
+
+drift-ignore.json:
+{
+  &quot;rules&quot;: [
+    { &quot;rule&quot;: &quot;azuredevops_git_repository.size&quot;, &quot;reason&quot;: &quot;Repository size changes on every refresh.&quot; },
+    { &quot;rule&quot;: &quot;azuredevops_build_definition.repository[*].branch_name&quot;, &quot;reason&quot;: &quot;azuredevops provider 1.16 trims refs/heads/.&quot; }
+  ]
+}</pre>
+  <p><strong>Decided (Q8):</strong> ignored drift leaves the report, and one collapsed 🔕 note at the end lists each rule that matched, with its resource count and addresses.</p>
   <div class="pair">
 
 <figure class="panel before">
@@ -1248,7 +1255,7 @@ pre.cmd { background: var(--surface); border: 1px solid var(--border); border-ra
   <div class="alt-wrap">
 <figure class="panel alt">
   <figcaption>
-    <span class="tag">If Q8 were answered the other way · drop ignored drift silently</span>
+    <span class="tag">Not chosen for Q8 · drop ignored drift silently</span>
     <span class="count">1 drift entry</span>
     <button type="button" class="expand" aria-pressed="true">Collapse all</button>
   </figcaption>

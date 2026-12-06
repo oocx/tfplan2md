@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "rule": "azuredevops_git_repository.size",
+      "reason": "Repository size changes on every refresh."
+    },
+    {
+      "rule": "azuredevops_build_definition.repository[*].branch_name",
+      "reason": "azuredevops provider 1.16 trims the refs/heads/ prefix."
+    }
+  ]
+}

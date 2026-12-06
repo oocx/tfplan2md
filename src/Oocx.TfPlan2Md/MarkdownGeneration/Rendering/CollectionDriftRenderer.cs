@@ -22,15 +22,15 @@ internal static class CollectionDriftRenderer
     {
         var count = entry.Paths.Count;
         var noun = count == 1 ? "collection" : "collections";
-        var paths = string.Join(", ", entry.Paths.Select(path => ReportRenderer.FormatDriftCode(path.Path)));
-        var summary = $"🌀 {ReportRenderer.EncodeDriftText(entry.ResourceType)} {ReportRenderer.FormatDriftCode(entry.Address)} — " +
+        var paths = string.Join(", ", entry.Paths.Select(path => DriftSectionRenderer.FormatDriftCode(path.Path)));
+        var summary = $"🌀 {DriftSectionRenderer.EncodeDriftText(entry.ResourceType)} {DriftSectionRenderer.FormatDriftCode(entry.Address)} — " +
             $"{count} changed {noun}: {paths}";
 
         writer.DetailsOpen(summary);
         writer.BlankLine();
         foreach (var path in entry.Paths)
         {
-            writer.Paragraph($"- {ReportRenderer.FormatDriftCode(path.Path)}");
+            writer.Paragraph($"- {DriftSectionRenderer.FormatDriftCode(path.Path)}");
             foreach (var line in BuildLines(path.Collection))
             {
                 writer.Paragraph($"  - {line}");
@@ -48,7 +48,7 @@ internal static class CollectionDriftRenderer
     {
         if (collection.BeforeState == CollectionState.Masked || collection.AfterState == CollectionState.Masked)
         {
-            return [ReportRenderer.FormatDriftCode("(sensitive)")];
+            return [DriftSectionRenderer.FormatDriftCode("(sensitive)")];
         }
 
         if (collection.IsUnresolved || collection.AfterState == CollectionState.Unknown)
@@ -59,7 +59,7 @@ internal static class CollectionDriftRenderer
         var quoteAmbiguous = collection.HasMixedKinds;
         // A masked entry is written as the placeholder; its value is not in the model and never reaches FormatDriftCode.
         string FormatElement(CollectionElementModel element)
-            => ReportRenderer.FormatDriftCode(element.IsMasked
+            => DriftSectionRenderer.FormatDriftCode(element.IsMasked
                 ? CollectionValues.SensitivePlaceholder
                 : CollectionValues.ElementDisplayText(element, quoteAmbiguous));
 

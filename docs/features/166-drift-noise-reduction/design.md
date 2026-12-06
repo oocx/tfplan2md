@@ -485,7 +485,7 @@ Bitbucket is covered by snapshot tests, not by UAT.
 
 ## Ordered Tasks
 
-- [ ] **Task 1: Move drift code out of oversized files** (P1, deps: none; O2)
+- [x] **Task 1: Move drift code out of oversized files** (P1, deps: none; O2)
   Move drift methods from `ReportModelBuilder.PlanContext.cs` to `ReportModelBuilder.Drift.cs`
   and drift rendering from `ReportRenderer.cs` to `DriftSectionRenderer.cs` (update
   `CollectionDriftRenderer` references). Introduce `DriftResource` and switch `GroupDrift` /

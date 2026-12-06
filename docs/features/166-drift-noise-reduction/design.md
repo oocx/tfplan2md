@@ -506,7 +506,7 @@ Bitbucket is covered by snapshot tests, not by UAT.
   `AttributeChangeModel.IsNullToValue`, set in `BuildScalarAttribute` and carried by row copies;
   `ReadBackDriftGrouper`, `ReadBackDriftGroupModel`, `ReportModel.ReadBackDrift`, 📖 rendering.
   Tests: `ReadBackDriftTests`, `ResourceChangeStageTests` additions.
-- [ ] **Task 6: `prior_state` index** (P1, deps: none; C16, edge cases)
+- [x] **Task 6: `prior_state` index** (P1, deps: none; C16, edge cases)
   `TerraformPlan.PriorState` (`JsonElement?`), `PriorStateIndex` (defensive, lazy).
   Tests: `PriorStateIndexTests`, parser test that a malformed `prior_state` parses.
 - [ ] **Task 7: Relationship descriptors in provider modules** (P1, deps: none; C1, C8)

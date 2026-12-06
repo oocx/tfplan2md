@@ -20,7 +20,8 @@ public record TerraformPlan(
     [property: JsonPropertyName("applyable")] bool? Applyable = null,
     [property: JsonPropertyName("complete")] bool? Complete = null,
     [property: JsonPropertyName("errored")] bool? Errored = null,
-    [property: JsonPropertyName("variables")] IReadOnlyDictionary<string, JsonElement>? Variables = null
+    [property: JsonPropertyName("variables")] IReadOnlyDictionary<string, JsonElement>? Variables = null,
+    [property: JsonPropertyName("prior_state")] JsonElement? PriorState = null
 );
 
 /// <summary>

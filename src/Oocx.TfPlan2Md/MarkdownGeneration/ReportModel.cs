@@ -152,6 +152,18 @@ internal class ReportModel
     public IReadOnlyList<CollectionDriftModel> CollectionDrift { get; init; } = [];
 
     /// <summary>
+    /// Gets the note for drift removed by user-defined ignore rules, or <c>null</c> when no rule matched.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §3).
+    /// </summary>
+    internal IgnoredDriftModel? IgnoredDrift { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the report has a drift section: any drift entry, or the ignored-drift note.
+    /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 7).
+    /// </summary>
+    internal bool HasDrift => Drift.Count > 0 || CollectionDrift.Count > 0 || IgnoredDrift is not null;
+
+    /// <summary>
     /// Gets the relevant attributes that influenced downstream resource computation.
     /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
     /// </summary>

@@ -45,6 +45,49 @@ public class CliParserTests
         missing.Should().Throw<CliParseException>().Which.Message.Should().ContainAll("all", "relevant", "none");
     }
     [Test]
+    public void Parse_DriftIgnoreRepeated_CollectsAllRules()
+    {
+        var options = CliParser.Parse([
+            "--drift-ignore", "azuredevops_git_repository.size",
+            "--drift-ignore", "*.etag",
+            "--drift-ignore-file", "a.json",
+            "--drift-ignore-file", "b.json",
+            PlanJson]);
+
+        options.DriftIgnoreRules.Should().Equal("azuredevops_git_repository.size", "*.etag");
+        options.DriftIgnoreFiles.Should().Equal("a.json", "b.json");
+        options.InputFile.Should().Be(PlanJson);
+    }
+
+    [Test]
+    public void Parse_InvalidDriftIgnoreRule_ThrowsWithRuleAndExpectedForm()
+    {
+        var parse = () => CliParser.Parse(["--drift-ignore", "azuredevops_git_repository", PlanJson]);
+
+        parse.Should().Throw<CliParseException>().Which.Message.Should().Be(
+            "Invalid --drift-ignore rule 'azuredevops_git_repository': expected <resource type>.<attribute path>, for example azuredevops_git_repository.size");
+    }
+
+    [Test]
+    public void Parse_DriftIgnoreOptionsWithoutValue_Throw()
+    {
+        var rule = () => CliParser.Parse(["--drift-ignore"]);
+        var file = () => CliParser.Parse(["--drift-ignore-file"]);
+
+        rule.Should().Throw<CliParseException>().WithMessage("--drift-ignore requires a rule argument.");
+        file.Should().Throw<CliParseException>().WithMessage("--drift-ignore-file requires a file path argument.");
+    }
+
+    [Test]
+    public void Parse_NoDriftIgnoreOptions_HasNoRulesOrFiles()
+    {
+        var options = CliParser.Parse([PlanJson]);
+
+        options.DriftIgnoreRules.Should().BeEmpty();
+        options.DriftIgnoreFiles.Should().BeEmpty();
+    }
+
+    [Test]
     public void Parse_NoArgs_ReturnsDefaultOptions()
     {
         // Act

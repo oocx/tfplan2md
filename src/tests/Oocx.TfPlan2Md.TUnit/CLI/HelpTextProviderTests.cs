@@ -36,6 +36,18 @@ public class HelpTextProviderTests
     }
 
     [Test]
+    public void GetHelpText_ListsDriftIgnoreOptions()
+    {
+        var help = HelpTextProvider.GetHelpText();
+
+        help.Should().Contain("--drift-ignore <rule>")
+            .And.Contain("<resource type>.<attribute path>")
+            .And.Contain("azuredevops_git_repository.size")
+            .And.Contain("--drift-ignore-file <file>")
+            .And.Contain("Read drift ignore rules from a JSON file");
+    }
+
+    [Test]
     public void GetHelpText_AlignsOptionDescriptions()
     {
         var help = HelpTextProvider.GetHelpText();

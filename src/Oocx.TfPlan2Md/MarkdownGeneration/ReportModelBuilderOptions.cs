@@ -19,6 +19,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration;
 /// <param name="DriftDisplayMode">Which displayable resource drift entries should appear in the report.</param>
 /// <param name="SummaryNameAttributes">Ordered generic resource identity paths; empty keeps the built-in candidate order.</param>
 /// <param name="HideUnchangedOutputs">Whether outputs with a no-op action should be omitted.</param>
+/// <param name="DriftIgnoreRules">User-defined drift ignore rules; <c>null</c> means no rules (docs/features/166-drift-noise-reduction/design.md).</param>
 /// <remarks>
 /// Related features: docs/features/020-custom-report-title/specification.md,
 /// docs/features/014-unchanged-values-cli-option/specification.md, and
@@ -35,7 +36,8 @@ internal sealed record ReportModelBuilderOptions(
     bool IgnoreAzureIdCaseChanges = true,
     RenderTargets.DriftDisplayMode DriftDisplayMode = RenderTargets.DriftDisplayMode.All,
     ImmutableArray<string> SummaryNameAttributes = default,
-    bool HideUnchangedOutputs = false);
+    bool HideUnchangedOutputs = false,
+    Drift.DriftIgnoreRuleSet? DriftIgnoreRules = null);
 
 /// <summary>
 /// Groups the injected service dependencies for <see cref="ReportModelBuilder"/>.

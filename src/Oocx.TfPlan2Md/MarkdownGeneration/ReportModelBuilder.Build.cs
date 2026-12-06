@@ -91,6 +91,7 @@ internal partial class ReportModelBuilder
                 PlanStatus = planStatus,
                 Drift = driftModels.Groups,
                 CollectionDrift = driftModels.Collections,
+                IgnoredDrift = driftModels.Ignored,
                 RelevantAttributes = uncorrelatedRelevantAttributes,
                 OtherActions = otherActions
             });

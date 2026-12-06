@@ -493,12 +493,12 @@ Bitbucket is covered by snapshot tests, not by UAT.
 - [x] **Task 2: Ignore rule model** (P1, deps: none; I3, I10)
   `DriftPathTokenizer`, `DriftIgnoreRule` (`TryParse`, `Matches`, expected-form constant),
   `DriftIgnoreRuleSet` (dedupe, order). Tests: `DriftIgnoreRuleTests`, `DriftIgnoreRuleSetTests`.
-- [ ] **Task 3: CLI options and rules file** (P1, deps: 2; I2, I10–I14, I16)
+- [x] **Task 3: CLI options and rules file** (P1, deps: 2; I2, I10–I14, I16)
   `CliParser` (`--drift-ignore`, `--drift-ignore-file`, `CliOptions` fields),
   `DriftIgnoreFileReader`, `DriftIgnoreFileException`, `ProgramEntry` catch, `CompositionRoot`
   wiring into `ReportModelBuilderOptions.DriftIgnoreRules`, `HelpTextProvider`. Tests:
   `CliParserTests`, `DriftIgnoreFileReaderTests`, `ProgramMainTests`, `HelpTextProviderTests`.
-- [ ] **Task 4: Apply ignore rules and render the 🔕 note** (P1, deps: 1, 2, 3; I1, I4, I5 (Feature 148 part), I7–I9)
+- [x] **Task 4: Apply ignore rules and render the 🔕 note** (P1, deps: 1, 2, 3; I1, I4, I5 (Feature 148 part), I7–I9)
   `DriftIgnoreFilter`, `IgnoredDriftModel`, `ReportModel.IgnoredDrift`, assembly pass-through,
   note rendering and heading rule in `DriftSectionRenderer`. Tests: `DriftIgnoreFilterTests`,
   rendering tests for I8/I9.

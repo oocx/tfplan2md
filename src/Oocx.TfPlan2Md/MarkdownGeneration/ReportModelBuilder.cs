@@ -58,6 +58,7 @@ internal partial class ReportModelBuilder
         _hideMetadata = opts.HideMetadata;
         _detailsDisplayMode = opts.DetailsDisplayMode;
         _driftDisplayMode = opts.DriftDisplayMode;
+        _driftIgnoreRules = opts.DriftIgnoreRules ?? Drift.DriftIgnoreRuleSet.Empty;
         _renderTarget = opts.RenderTarget;
         _largeValueFormat = ConvertRenderTargetToLargeValueFormat(opts.RenderTarget);
 
@@ -115,6 +116,12 @@ internal partial class ReportModelBuilder
     /// Specifies which displayable drift entries should be included in the report.
     /// </summary>
     private readonly DriftDisplayMode _driftDisplayMode;
+
+    /// <summary>
+    /// User-defined drift ignore rules; they apply only to drift, never to planned changes.
+    /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 4).
+    /// </summary>
+    private readonly Drift.DriftIgnoreRuleSet _driftIgnoreRules;
 
     /// <summary>
     /// Registry of attribute change filters consulted when <see cref="_ignoreAzureIdCaseChanges"/> is active.

@@ -1,0 +1,60 @@
+{
+  "type": "feature",
+  "slug": "166-drift-noise-reduction",
+  "stage": "architect",
+  "status": "running",
+  "gates": {
+    "spec": "pending",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "Read-back grouping vs Feature 145's decision that different value transitions are not grouped: should null -> value drift of one resource type and attribute path be grouped into one entry even when after values differ (Option A), or stay one entry per distinct value with only a read-back marker (Option B)? Examples in docs/features/166-drift-noise-reduction/specification.md, Open Questions 1.",
+      "assumed": "Option A: one 📖 entry per resource type and attribute path labelled 'likely provider read-back', each address listed with its after value; overrides Feature 145's rule only for this read-back class.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "Should drift that matches managed child resources (NSG rules, routes, subnets) be hidden by default with a new flag to show it, or stay visible as collapsed groups? Examples in docs/features/166-drift-noise-reduction/specification.md, Open Questions 2.",
+      "assumed": "Stay visible as collapsed 🔁 groups at the end of the drift section; no new command-line option.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "A removed inline element (e.g. route-old) with no child of that name left in prior_state is indistinguishable from a never-managed rule someone deleted. Group it as matching managed children (as #683 proposes) or flag it in the ⚠️ entry? Examples in docs/features/166-drift-noise-reduction/specification.md, Open Questions 3.",
+      "assumed": "Group it as matching, shown as '❌ route-old (no azurerm_route left in this state)' inside the 🔁 group.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "Feature 148 never combines collection drift across resources. Is it acceptable that a 🔁 group combines several parents of one type and collection (each parent and its matched elements on its own line), or should there be one 🔁 entry per parent? Examples in docs/features/166-drift-noise-reduction/specification.md, Open Questions 4.",
+      "assumed": "Combine across parents by parent type and collection, listing each parent's elements on its own line.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-06",
+      "visible": true
+    },
+    {
+      "q": "#669 proposals 1 (grouping) and 2 (--drift all|relevant|none) already shipped in Feature 145. Does this item cover only proposal 3 (flag/group likely provider read-back), leaving user-defined drift ignore rules and ordinary computed churn (e.g. azuredevops_git_repository.size) out of scope, and close #669?",
+      "assumed": "Yes: only proposal 3 plus the null -> value grouping gap; ignore rules and other computed churn are out of scope; #669 closes with this item.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-06"
+    },
+    {
+      "q": "When should parent-collection classification apply? A parent configured with inline blocks has no child resources, so every drifted element would be flagged 'not managed'.",
+      "assumed": "Only when prior_state contains at least one child of that relationship belonging to the parent; otherwise the parent's drift renders exactly as today.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-06"
+    },
+    {
+      "q": "Should classification also cover the other registered parent-child relationships (azuread_group members, azuredevops_group/team members and administrators)?",
+      "assumed": "No: only azurerm_network_security_group/security_rule, azurerm_route_table/route and azurerm_virtual_network/subnet; the member relationships are ID lists, not named objects.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-06"
+    }
+  ]
+}

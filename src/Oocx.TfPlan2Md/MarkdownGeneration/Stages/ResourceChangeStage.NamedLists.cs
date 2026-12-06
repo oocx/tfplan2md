@@ -32,6 +32,7 @@ internal sealed partial class ResourceChangeStage
             HasCompactDisplay = row.HasCompactDisplay,
             Collection = row.Collection,
             IsUnchanged = row.IsUnchanged,
+            IsNullToValue = row.IsNullToValue,
             SourcePath = sourcePath,
             ElementPath = element?.Path,
             RelativeName = element is null ? row.Name : row.Name[(element.Path.Length + 1)..]

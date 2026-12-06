@@ -502,7 +502,7 @@ Bitbucket is covered by snapshot tests, not by UAT.
   `DriftIgnoreFilter`, `IgnoredDriftModel`, `ReportModel.IgnoredDrift`, assembly pass-through,
   note rendering and heading rule in `DriftSectionRenderer`. Tests: `DriftIgnoreFilterTests`,
   rendering tests for I8/I9.
-- [ ] **Task 5: Read-back flag and grouping** (P1, deps: 1; R1–R6, I6 read-back part)
+- [x] **Task 5: Read-back flag and grouping** (P1, deps: 1; R1–R6, I6 read-back part)
   `AttributeChangeModel.IsNullToValue`, set in `BuildScalarAttribute` and carried by row copies;
   `ReadBackDriftGrouper`, `ReadBackDriftGroupModel`, `ReportModel.ReadBackDrift`, 📖 rendering.
   Tests: `ReadBackDriftTests`, `ResourceChangeStageTests` additions.

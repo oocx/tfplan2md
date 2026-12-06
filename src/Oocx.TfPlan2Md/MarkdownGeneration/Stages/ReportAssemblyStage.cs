@@ -78,6 +78,7 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
             Drift = drift,
             CollectionDrift = collectionDrift,
             IgnoredDrift = input.IgnoredDrift,
+            ReadBackDrift = input.ReadBackDrift ?? [],
             RelevantAttributes = relevantAttributes,
             OtherActions = input.OtherActions
         };

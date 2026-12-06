@@ -54,8 +54,9 @@ internal partial class ReportModelBuilder
             : displayableDrift;
 
         var selected = selectedDrift.Select(change => new DriftResource(change, change.AttributeChanges)).ToList();
-        var (resources, ignored) = DriftIgnoreFilter.Apply(selected, _driftIgnoreRules);
-        return new DriftModels(GroupDrift(resources), GroupCollectionDrift(resources), ignored);
+        var (unignored, ignored) = DriftIgnoreFilter.Apply(selected, _driftIgnoreRules);
+        var (resources, readBack) = ReadBackDriftGrouper.Group(unignored);
+        return new DriftModels(GroupDrift(resources), GroupCollectionDrift(resources), ignored) { ReadBack = readBack };
     }
 
     /// <summary>
@@ -70,6 +71,11 @@ internal partial class ReportModelBuilder
         /// Gets an instance without any drift.
         /// </summary>
         internal static DriftModels Empty { get; } = new([], [], null);
+
+        /// <summary>
+        /// Gets the likely provider read-back groups.
+        /// </summary>
+        internal IReadOnlyList<ReadBackDriftGroupModel> ReadBack { get; init; } = [];
     }
 
     /// <summary>

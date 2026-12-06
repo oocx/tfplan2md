@@ -46,6 +46,11 @@ internal static class DriftSectionRenderer
             }
         }
 
+        foreach (var group in model.ReadBackDrift)
+        {
+            RenderReadBackGroup(writer, group);
+        }
+
         if (model.IgnoredDrift is not null)
         {
             RenderIgnoredNote(writer, model.IgnoredDrift);
@@ -67,6 +72,25 @@ internal static class DriftSectionRenderer
     /// <param name="values">The raw values.</param>
     /// <returns>The joined inline code markup.</returns>
     internal static string FormatDriftCodeList(IEnumerable<string> values) => string.Join(", ", values.Select(FormatDriftCode));
+
+    /// <summary>
+    /// Renders one likely provider read-back group: every address with the value its attribute gained.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §2).
+    /// </summary>
+    private static void RenderReadBackGroup(MarkdownWriter writer, ReadBackDriftGroupModel group)
+    {
+        var count = group.Entries.Count;
+        writer.DetailsOpen($"📖\u00A0{count} {EncodeDriftText(group.ResourceType)} {Plural(count, "resource", "resources")} — " +
+            $"{FormatDriftCode(group.AttributePath)}: no value → set, likely provider read-back");
+        writer.BlankLine();
+        foreach (var entry in group.Entries)
+        {
+            writer.Paragraph($"- {FormatDriftCode(entry.Address)}: {FormatDriftCode(entry.After)}");
+        }
+
+        writer.BlankLine();
+        writer.DetailsClose();
+    }
 
     /// <summary>
     /// Renders the collapsed note that keeps drift removed by ignore rules visible: one line per matching rule with

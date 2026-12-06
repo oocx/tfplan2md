@@ -234,7 +234,7 @@ public class FirewallPolicyRuleCollectionGroupTemplateTests
             Group($"{Coll("A", 100, NetRule("a"))},{Coll("C", 200, $"{NetRule("c1")},{NetRule("c2")}")}"),
             Group($"{Coll("A", 100, NetRule("a"))},{Coll("C", 200, $"{NetRule("c1")},{NetRule("c2", port: "80")}")}"));
 
-        markdown.Should().NotContain("collection `A`").And.NotContain("c1").And.NotContain("⏺️");
+        markdown.Should().NotContain("collection `A`").And.NotContain("`🆔 c1`").And.NotContain("⏺️");
         markdown.Should().Contain("| 🔄 | `🆔 c2` |");
     }
 

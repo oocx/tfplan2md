@@ -62,6 +62,12 @@ internal sealed record ReportAssemblyInput(
     public IReadOnlyList<CollectionDriftModel>? CollectionDrift { get; init; }
 
     /// <summary>
+    /// Gets the note for drift removed by user-defined ignore rules, or <c>null</c> when no rule matched.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §3).
+    /// </summary>
+    public IgnoredDriftModel? IgnoredDrift { get; init; }
+
+    /// <summary>
     /// Gets the relevant attributes that influenced downstream resource computation.
     /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
     /// </summary>

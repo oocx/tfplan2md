@@ -433,7 +433,7 @@ public class ProgramMainTests
     /// </summary>
     /// <param name="args">Command-line arguments.</param>
     /// <returns>Captured exit code and console output.</returns>
-    private static async Task<(int ExitCode, string StdOut, string StdErr)> RunMainAsync(string[] args)
+    internal static async Task<(int ExitCode, string StdOut, string StdErr)> RunMainAsync(string[] args)
     {
         var originalOut = Console.Out;
         var originalErr = Console.Error;
@@ -506,7 +506,7 @@ public class ProgramMainTests
     /// </summary>
     /// <param name="fileName">Test data file name.</param>
     /// <returns>Absolute path to the test data file.</returns>
-    private static string GetTestDataPath(string fileName)
+    internal static string GetTestDataPath(string fileName)
     {
         var path = Path.Combine(GetRepoRoot(), "src", "tests", "Oocx.TfPlan2Md.TUnit", "TestData", fileName);
         File.Exists(path).Should().BeTrue($"Test data file {fileName} should exist");
@@ -518,7 +518,7 @@ public class ProgramMainTests
     /// </summary>
     /// <param name="fileName">File name to create.</param>
     /// <returns>Absolute path to the temp file.</returns>
-    private static string GetTempPath(string fileName)
+    internal static string GetTempPath(string fileName)
     {
         var tempRoot = Path.Combine(GetRepoRoot(), ".tmp");
         Directory.CreateDirectory(tempRoot);

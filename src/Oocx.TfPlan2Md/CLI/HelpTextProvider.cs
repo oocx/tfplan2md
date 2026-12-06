@@ -27,6 +27,8 @@ public static class HelpTextProvider
             ("--render-target <github|azuredevops|bitbucket>", "Target platform for rendering (default: azuredevops). Use bitbucket for markdown-only output in Bitbucket comments. When azuredevops and --output is used, emits ##vso[task.setvariable variable=tfplan2md_haschanges]true/false."),
             ("--details <auto|open|closed>", "Control resource details display (default: auto)."),
             ("--drift <all|relevant|none>", "Control drift display (default: all)."),
+            ("--drift-ignore <rule>", "Ignore drift matching <resource type>.<attribute path>; repeatable, e.g. azuredevops_git_repository.size."),
+            ("--drift-ignore-file <file>", "Read drift ignore rules from a JSON file; repeatable."),
             ("--code-analysis-results <pattern>", "SARIF file pattern for static analysis findings (repeatable)."),
             ("--code-analysis-minimum-level <level>", "Minimum severity to display (critical, high, medium, low, informational)."),
             ("--fail-on-static-code-analysis-errors <level>", "Exit with code 10 when findings at or above this level exist."),

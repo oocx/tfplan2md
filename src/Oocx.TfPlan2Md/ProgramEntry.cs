@@ -73,6 +73,11 @@ internal static class ProgramEntry
             Console.Error.WriteLine($"Error: {ex.Message}");
             return 1;
         }
+        catch (DriftIgnoreFileException ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
+            return 1;
+        }
         catch (Exception ex)
         {
             Console.Error.WriteLine($"Unexpected error: {ex.Message}");

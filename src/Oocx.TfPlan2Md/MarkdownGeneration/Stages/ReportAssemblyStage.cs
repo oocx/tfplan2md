@@ -77,6 +77,7 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
             PlanStatus = planStatus,
             Drift = drift,
             CollectionDrift = collectionDrift,
+            IgnoredDrift = input.IgnoredDrift,
             RelevantAttributes = relevantAttributes,
             OtherActions = input.OtherActions
         };

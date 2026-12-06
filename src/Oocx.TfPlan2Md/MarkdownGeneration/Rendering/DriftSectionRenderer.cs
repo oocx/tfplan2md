@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 
@@ -18,7 +19,7 @@ internal static class DriftSectionRenderer
     /// <param name="model">Report model.</param>
     internal static void Render(MarkdownWriter writer, ReportModel model)
     {
-        if (model.Drift.Count == 0 && model.CollectionDrift.Count == 0)
+        if (!model.HasDrift)
         {
             return;
         }
@@ -44,6 +45,46 @@ internal static class DriftSectionRenderer
                 CollectionDriftRenderer.Render(writer, entry);
             }
         }
+
+        if (model.IgnoredDrift is not null)
+        {
+            RenderIgnoredNote(writer, model.IgnoredDrift);
+        }
+    }
+
+    /// <summary>
+    /// Returns the noun in singular or plural form.
+    /// </summary>
+    /// <param name="count">The count the noun describes.</param>
+    /// <param name="singular">The singular form.</param>
+    /// <param name="plural">The plural form.</param>
+    /// <returns>The form that fits <paramref name="count"/>.</returns>
+    internal static string Plural(int count, string singular, string plural) => count == 1 ? singular : plural;
+
+    /// <summary>
+    /// Formats several values as comma-separated inline code.
+    /// </summary>
+    /// <param name="values">The raw values.</param>
+    /// <returns>The joined inline code markup.</returns>
+    internal static string FormatDriftCodeList(IEnumerable<string> values) => string.Join(", ", values.Select(FormatDriftCode));
+
+    /// <summary>
+    /// Renders the collapsed note that keeps drift removed by ignore rules visible: one line per matching rule with
+    /// its resource count and addresses. Rule sources and reasons are never shown.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §3, Transparency note).
+    /// </summary>
+    private static void RenderIgnoredNote(MarkdownWriter writer, IgnoredDriftModel ignored)
+    {
+        writer.DetailsOpen($"🔕\u00A0{ignored.ResourceCount} {Plural(ignored.ResourceCount, "resource", "resources")} with ignored drift");
+        writer.BlankLine();
+        foreach (var rule in ignored.Rules)
+        {
+            var count = rule.Addresses.Count;
+            writer.Paragraph($"- {FormatDriftCode(rule.Rule)} — {count} {Plural(count, "resource", "resources")}: {FormatDriftCodeList(rule.Addresses)}");
+        }
+
+        writer.BlankLine();
+        writer.DetailsClose();
     }
 
     /// <summary>

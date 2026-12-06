@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.CLI;
 using Oocx.TfPlan2Md.CodeAnalysis;
 using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Parsing;
@@ -252,7 +253,8 @@ internal sealed class CompositionRoot(CliOptions options)
                 IgnoreAzureIdCaseChanges: options.IgnoreAzureIdCaseChanges,
                 DriftDisplayMode: options.DriftDisplayMode,
                 SummaryNameAttributes: options.SummaryNameAttributes,
-                HideUnchangedOutputs: options.HideUnchangedOutputs),
+                HideUnchangedOutputs: options.HideUnchangedOutputs,
+                DriftIgnoreRules: CreateDriftIgnoreRules()),
             services: new ReportModelBuilderServices(
                 SummaryBuilder: new ResourceSummaryBuilder(valueFormatterRegistry),
                 PrincipalMapper: principalMapper,
@@ -261,6 +263,27 @@ internal sealed class CompositionRoot(CliOptions options)
                 CodeAnalysisInput: codeAnalysisInput,
                 IconProviderRegistry: iconProviderRegistry,
                 AttributeChangeFilterRegistry: providerContributionSet.CreateAttributeChangeFilterRegistry()));
+    }
+
+    /// <summary>
+    /// Builds the drift ignore rules in note order: command-line rules in the order given, then each file's rules in
+    /// file order, with the files in the order given. A repeated rule keeps its first position.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §3, Combining sources).
+    /// </summary>
+    /// <returns>The rule set; empty when no rule source was given.</returns>
+    /// <exception cref="DriftIgnoreFileException">Thrown when a rules file is missing, unreadable or invalid.</exception>
+    internal DriftIgnoreRuleSet CreateDriftIgnoreRules()
+    {
+        if (options.DriftIgnoreRules.Count == 0 && options.DriftIgnoreFiles.Count == 0)
+        {
+            return DriftIgnoreRuleSet.Empty;
+        }
+
+        // Command-line rules were validated by CliParser, so parsing cannot fail here.
+        var commandLineRules = options.DriftIgnoreRules
+            .Select(text => DriftIgnoreRule.TryParse(text, out var rule) ? rule : throw new InvalidOperationException($"Unvalidated drift ignore rule '{text}'."));
+        var fileRules = options.DriftIgnoreFiles.SelectMany(DriftIgnoreFileReader.Read);
+        return DriftIgnoreRuleSet.Create(commandLineRules.Concat(fileRules));
     }
 
     /// <summary>

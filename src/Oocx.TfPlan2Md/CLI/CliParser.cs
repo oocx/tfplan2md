@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 using Oocx.TfPlan2Md.RenderTargets;
 
 namespace Oocx.TfPlan2Md.CLI;
@@ -133,6 +134,20 @@ internal record CliOptions
     /// Related feature: docs/features/145-drift-rendering/specification.md.
     /// </summary>
     public DriftDisplayMode DriftDisplayMode { get; init; }
+
+    /// <summary>
+    /// Gets the drift ignore rules given with <c>--drift-ignore</c>, in command-line order. Each rule was validated
+    /// while parsing.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §3).
+    /// </summary>
+    public IReadOnlyList<string> DriftIgnoreRules { get; init; } = Array.Empty<string>();
+
+    /// <summary>
+    /// Gets the drift ignore rule files given with <c>--drift-ignore-file</c>, in command-line order. The files are
+    /// read during composition, so parsing stays free of file I/O.
+    /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §3).
+    /// </summary>
+    public IReadOnlyList<string> DriftIgnoreFiles { get; init; } = Array.Empty<string>();
 }
 
 /// <summary>
@@ -166,6 +181,8 @@ internal static class CliParser
         var driftDisplayMode = DriftDisplayMode.All;
 
         var codeAnalysisResultsPatterns = new List<string>();
+        var driftIgnoreRules = new List<string>();
+        var driftIgnoreFiles = new List<string>();
         var summaryNameAttributes = ImmutableArray<string>.Empty;
         string? codeAnalysisMinimumLevel = null;
         string? failOnStaticCodeAnalysisErrorsLevel = null;
@@ -331,6 +348,26 @@ internal static class CliParser
                         throw new CliParseException("--drift requires a value (all, relevant, or none).");
                     }
                     break;
+                case "--drift-ignore":
+                    if (i + 1 < args.Length)
+                    {
+                        driftIgnoreRules.Add(ParseDriftIgnoreRule(args[++i]));
+                    }
+                    else
+                    {
+                        throw new CliParseException("--drift-ignore requires a rule argument.");
+                    }
+                    break;
+                case "--drift-ignore-file":
+                    if (i + 1 < args.Length)
+                    {
+                        driftIgnoreFiles.Add(args[++i]);
+                    }
+                    else
+                    {
+                        throw new CliParseException("--drift-ignore-file requires a file path argument.");
+                    }
+                    break;
                 default:
                     if (arg.StartsWith('-'))
                     {
@@ -365,6 +402,8 @@ internal static class CliParser
             Debug = debug,
             DetailsDisplayMode = detailsDisplayMode,
             DriftDisplayMode = driftDisplayMode,
+            DriftIgnoreRules = driftIgnoreRules,
+            DriftIgnoreFiles = driftIgnoreFiles,
             CodeAnalysisResultsPatterns = codeAnalysisResultsPatterns,
             CodeAnalysisMinimumLevel = codeAnalysisMinimumLevel,
             FailOnStaticCodeAnalysisErrorsLevel = failOnStaticCodeAnalysisErrorsLevel
@@ -424,6 +463,19 @@ internal static class CliParser
             "none" => DriftDisplayMode.None,
             _ => throw new CliParseException("--drift must be 'all', 'relevant', or 'none'.")
         };
+    }
+
+    /// <summary>
+    /// Validates one <c>--drift-ignore</c> rule, so an invalid rule fails the run before any input is read.
+    /// </summary>
+    /// <param name="value">The rule text.</param>
+    /// <returns>The rule text unchanged.</returns>
+    /// <exception cref="CliParseException">Thrown when the rule is not of the expected form.</exception>
+    private static string ParseDriftIgnoreRule(string value)
+    {
+        return DriftIgnoreRule.TryParse(value, out _)
+            ? value
+            : throw new CliParseException($"Invalid --drift-ignore rule '{value}': {DriftIgnoreRule.ExpectedForm}");
     }
 }
 

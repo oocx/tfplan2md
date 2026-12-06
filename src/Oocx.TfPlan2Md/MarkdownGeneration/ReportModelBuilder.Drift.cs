@@ -53,8 +53,9 @@ internal partial class ReportModelBuilder
             ? SelectRelevantDrift(displayableDrift, displayChanges)
             : displayableDrift;
 
-        var resources = selectedDrift.Select(change => new DriftResource(change, change.AttributeChanges)).ToList();
-        return new DriftModels(GroupDrift(resources), GroupCollectionDrift(resources));
+        var selected = selectedDrift.Select(change => new DriftResource(change, change.AttributeChanges)).ToList();
+        var (resources, ignored) = DriftIgnoreFilter.Apply(selected, _driftIgnoreRules);
+        return new DriftModels(GroupDrift(resources), GroupCollectionDrift(resources), ignored);
     }
 
     /// <summary>
@@ -62,12 +63,13 @@ internal partial class ReportModelBuilder
     /// </summary>
     /// <param name="Groups">Scalar attribute transitions grouped across resources.</param>
     /// <param name="Collections">Collection drift entries, one per resource.</param>
-    private sealed record DriftModels(List<DriftGroupModel> Groups, List<CollectionDriftModel> Collections)
+    /// <param name="Ignored">The note for drift removed by ignore rules, or <c>null</c> when no rule matched.</param>
+    private sealed record DriftModels(List<DriftGroupModel> Groups, List<CollectionDriftModel> Collections, IgnoredDriftModel? Ignored)
     {
         /// <summary>
         /// Gets an instance without any drift.
         /// </summary>
-        internal static DriftModels Empty { get; } = new([], []);
+        internal static DriftModels Empty { get; } = new([], [], null);
     }
 
     /// <summary>

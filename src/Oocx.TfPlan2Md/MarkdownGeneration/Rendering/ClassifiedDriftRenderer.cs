@@ -42,7 +42,8 @@ internal static class ClassifiedDriftRenderer
             writer.Paragraph($"- {Marker(element.Change)}\u00A0{FormatDriftCode(element.Path)}{AttentionSuffix(element, child, mixed)}");
             foreach (var attribute in element.Attributes)
             {
-                writer.Paragraph($"  - {FormatDriftCode(attribute.RelativeName)}: {AttributeValues(element.Change, attribute)}{ManagedAnnotation(attribute)}");
+                // An empty value would otherwise leave a trailing space (markdownlint MD009).
+                writer.Paragraph($"  - {FormatDriftCode(attribute.RelativeName)}: {AttributeValues(element.Change, attribute)}{ManagedAnnotation(attribute)}".TrimEnd());
             }
         }
 

@@ -56,6 +56,16 @@ public class DriftSectionRenderingTests
     }
 
     [Test]
+    public void Render_AttentionAttributeWithEmptyValue_HasNoTrailingSpace()
+    {
+        var rule = "{\"name\":\"allow-rdp\",\"priority\":100,\"access\":\"Allow\",\"description\":\"\"}";
+        var markdown = Build(Plan([Nsg("azurerm_network_security_group.legacy", [], [rule])])).Markdown;
+
+        markdown.Should().Contain("  - <code>description</code>:\n");
+        markdown.Should().NotContain("<code>description</code>: \n");
+    }
+
+    [Test]
     public void Render_Differs_ShowsChildAddressAndManagedValue()
     {
         var markdown = Build(Plan(

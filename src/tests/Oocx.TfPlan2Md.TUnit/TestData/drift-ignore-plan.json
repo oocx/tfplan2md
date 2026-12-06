@@ -1,0 +1,279 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [],
+  "resource_drift": [
+    {
+      "address": "azuredevops_git_repository.api",
+      "mode": "managed",
+      "type": "azuredevops_git_repository",
+      "name": "api",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "repo-api",
+          "name": "api",
+          "project_id": "project-1",
+          "size": 1024,
+          "default_branch": "refs/heads/main"
+        },
+        "after": {
+          "id": "repo-api",
+          "name": "api",
+          "project_id": "project-1",
+          "size": 2048,
+          "default_branch": "refs/heads/main"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_git_repository.infra",
+      "mode": "managed",
+      "type": "azuredevops_git_repository",
+      "name": "infra",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "repo-infra",
+          "name": "infra",
+          "project_id": "project-1",
+          "size": 512,
+          "default_branch": "refs/heads/main"
+        },
+        "after": {
+          "id": "repo-infra",
+          "name": "infra",
+          "project_id": "project-1",
+          "size": 640,
+          "default_branch": "refs/heads/main"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_git_repository.web",
+      "mode": "managed",
+      "type": "azuredevops_git_repository",
+      "name": "web",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "repo-web",
+          "name": "web",
+          "project_id": "project-1",
+          "size": 4096,
+          "default_branch": "refs/heads/main"
+        },
+        "after": {
+          "id": "repo-web",
+          "name": "web",
+          "project_id": "project-1",
+          "size": 4100,
+          "default_branch": "refs/heads/main"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.ci",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "ci",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "12",
+          "name": "ci",
+          "project_id": "project-1",
+          "path": "\\",
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "repo-api",
+              "branch_name": "refs/heads/main",
+              "yml_path": "azure-pipelines.yml"
+            }
+          ]
+        },
+        "after": {
+          "id": "12",
+          "name": "ci",
+          "project_id": "project-1",
+          "path": "\\",
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "repo-api",
+              "branch_name": "main",
+              "yml_path": "azure-pipelines.yml"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_account.main",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "main",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/x/storageAccounts/stdata",
+          "name": "stdata",
+          "resource_group_name": "rg-data",
+          "etag": "0x8DC1",
+          "tags": {
+            "cost_center": "cc-100"
+          }
+        },
+        "after": {
+          "id": "/subscriptions/x/storageAccounts/stdata",
+          "name": "stdata",
+          "resource_group_name": "rg-data",
+          "etag": "0x8DC2",
+          "tags": {
+            "cost_center": "cc-200"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.14.0",
+    "values": {
+      "root_module": {
+        "resources": [
+          {
+            "address": "azuredevops_git_repository.api",
+            "mode": "managed",
+            "type": "azuredevops_git_repository",
+            "name": "api",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "repo-api",
+              "name": "api",
+              "project_id": "project-1",
+              "size": 2048,
+              "default_branch": "refs/heads/main"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_git_repository.infra",
+            "mode": "managed",
+            "type": "azuredevops_git_repository",
+            "name": "infra",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "repo-infra",
+              "name": "infra",
+              "project_id": "project-1",
+              "size": 640,
+              "default_branch": "refs/heads/main"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_git_repository.web",
+            "mode": "managed",
+            "type": "azuredevops_git_repository",
+            "name": "web",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "repo-web",
+              "name": "web",
+              "project_id": "project-1",
+              "size": 4100,
+              "default_branch": "refs/heads/main"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azuredevops_build_definition.ci",
+            "mode": "managed",
+            "type": "azuredevops_build_definition",
+            "name": "ci",
+            "provider_name": "registry.terraform.io/microsoft/azuredevops",
+            "schema_version": 0,
+            "values": {
+              "id": "12",
+              "name": "ci",
+              "project_id": "project-1",
+              "path": "\\",
+              "repository": [
+                {
+                  "repo_type": "TfsGit",
+                  "repo_id": "repo-api",
+                  "branch_name": "main",
+                  "yml_path": "azure-pipelines.yml"
+                }
+              ]
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "azurerm_storage_account.main",
+            "mode": "managed",
+            "type": "azurerm_storage_account",
+            "name": "main",
+            "provider_name": "registry.terraform.io/hashicorp/azurerm",
+            "schema_version": 0,
+            "values": {
+              "id": "/subscriptions/x/storageAccounts/stdata",
+              "name": "stdata",
+              "resource_group_name": "rg-data",
+              "etag": "0x8DC2",
+              "tags": {
+                "cost_center": "cc-200"
+              }
+            },
+            "sensitive_values": {}
+          }
+        ],
+        "child_modules": [
+          {
+            "address": "module.network",
+            "resources": []
+          }
+        ]
+      }
+    }
+  },
+  "timestamp": "2026-12-06T10:00:00Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

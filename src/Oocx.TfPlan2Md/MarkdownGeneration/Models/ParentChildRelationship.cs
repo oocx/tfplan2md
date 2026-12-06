@@ -71,4 +71,11 @@ internal sealed record ParentChildRelationship
     /// </summary>
     /// <value>The row extraction strategy for child rows.</value>
     public required IChildRowExtractor RowExtractor { get; init; }
+
+    /// <summary>
+    /// Gets how drift on the parent's inline collection is matched against managed child resources.
+    /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 3).
+    /// </summary>
+    /// <value>The matching descriptor, or <c>null</c> when the relationship's drift is not classified.</value>
+    public DriftCollectionMatching? DriftMatching { get; init; }
 }

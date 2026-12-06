@@ -133,7 +133,8 @@ internal sealed class AzureADModule : IProvider, IValueFormatterProvider, IIconR
             SingularItemLabel = "member",
             PluralItemLabel = "members",
             TableColumns = [new ChildTableColumn("Member", "member")],
-            RowExtractor = new AzureAdGroupMemberRowExtractor()
+            RowExtractor = new AzureAdGroupMemberRowExtractor(),
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Members, ChildMemberAttribute: "member_object_id")
         });
     }
 

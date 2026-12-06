@@ -509,7 +509,7 @@ Bitbucket is covered by snapshot tests, not by UAT.
 - [x] **Task 6: `prior_state` index** (P1, deps: none; C16, edge cases)
   `TerraformPlan.PriorState` (`JsonElement?`), `PriorStateIndex` (defensive, lazy).
   Tests: `PriorStateIndexTests`, parser test that a malformed `prior_state` parses.
-- [ ] **Task 7: Relationship descriptors in provider modules** (P1, deps: none; C1, C8)
+- [x] **Task 7: Relationship descriptors in provider modules** (P1, deps: none; C1, C8)
   `DriftCollectionMatching`, `DriftCollectionKind`, `ParentChildRelationship.DriftMatching`;
   set on the seven registrations in `AzureRMModule`, `AzureADModule`, `AzureDevOpsModule`.
   Test: `ParentChildRelationshipRegistryTests` asserts the seven descriptors and that DNS

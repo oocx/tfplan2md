@@ -138,7 +138,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Delegation", "delegation"),
                 new ChildTableColumn("Other", "other") { HideWhenEmpty = true }
             ],
-            RowExtractor = new AzureRmSubnetRowExtractor()
+            RowExtractor = new AzureRmSubnetRowExtractor(),
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
         });
 
         // Route Table → Routes
@@ -159,7 +160,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Next Hop Type", "next_hop_type"),
                 new ChildTableColumn("Next Hop Address", "next_hop_in_ip_address")
             ],
-            RowExtractor = new AzureRmRouteRowExtractor()
+            RowExtractor = new AzureRmRouteRowExtractor(),
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
         });
 
         // Network Security Group → Security Rules
@@ -186,7 +188,8 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Destination Ports", "destination_ports"),
                 new ChildTableColumn("Description", "description")
             ],
-            RowExtractor = new AzureRmNetworkSecurityRuleRowExtractor()
+            RowExtractor = new AzureRmNetworkSecurityRuleRowExtractor(),
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
         });
 
         // DNS Zone → DNS Records (public zone types)

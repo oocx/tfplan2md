@@ -191,7 +191,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
                 columnKey: "member",
                 attributeName: "member",
                 propertyNames: ["members", "member", "descriptor"],
-                excludedReferenceAttributes: ["group"])
+                excludedReferenceAttributes: ["group"]),
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Members, ChildMemberAttribute: "members")
         });
 
         registry.Register(new ParentChildRelationship
@@ -208,7 +209,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
                 columnKey: "member",
                 attributeName: "member",
                 propertyNames: ["members", "member", "descriptor"],
-                excludedReferenceAttributes: ["team_id"])
+                excludedReferenceAttributes: ["team_id"]),
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Members, ChildMemberAttribute: "members")
         });
 
         registry.Register(new ParentChildRelationship
@@ -225,7 +227,8 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
                 columnKey: "administrator",
                 attributeName: "administrator",
                 propertyNames: ["administrators", "administrator", "descriptor"],
-                excludedReferenceAttributes: ["team_id"])
+                excludedReferenceAttributes: ["team_id"]),
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Members, ChildMemberAttribute: "administrators")
         });
     }
 

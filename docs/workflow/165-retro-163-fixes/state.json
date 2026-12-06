@@ -2,7 +2,7 @@
   "type": "workflow",
   "slug": "165-retro-163-fixes",
   "stage": "release-manager",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

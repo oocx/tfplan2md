@@ -15,3 +15,11 @@
 - **Artifacts Produced:** scripts/run-docker-tests.sh, scripts/wp-append.sh, scripts/workflow-gate.sh, scripts/workflow-next.sh, scripts/review-report.sh, scripts/test-workflow-driver.sh, scripts/test-review-tooling.sh, .agents/roles/{developer,code-reviewer,requirements-engineer,release-manager}.md, .agents/skills/{pre-pr-checklist,run-dotnet-tests,run-workflow,retrospective-evidence}/SKILL.md, .claude/ (regenerated), docs/workflow.md, docs/workflow/165-retro-163-fixes/tasks.md, GitHub issues #706 #707 #708
 - **Problems Encountered:** Worktree commit failed until .husky/_/husky.sh was copied from the main checkout (untracked helper, not committed). Retro improvement 4 named developer.md as the change location; the acceptance is recorded by the driver, so the change went into wp-append.sh, run-workflow and the Release Manager instead. This item is the first under the mandatory Cost rule: the driver must record this entry's cost (--tokens/--duration or --cost-unavailable) before workflow-gate.sh all will pass.
 - **Cost:** 150k tokens, 12 min
+
+### Release Manager
+
+- **Date:** 2026-12-06
+- **Summary:** Wrote release-notes.md, ran workflow-gate.sh all (pass) and validate-release-notes.sh (pass). Maintainer approved the PR title/body; created PR #709 (workflow: act on 163 retrospective findings). PR Validation run 47643201435 succeeded; UAT artifact validation passed; CodeQL analyses were still pending at last check. Not merged: the Maintainer has not approved merging.
+- **Artifacts Produced:** docs/workflow/165-retro-163-fixes/release-notes.md, PR #709
+- **Problems Encountered:** None. Untracked .husky/_/ helper left uncommitted as instructed.
+- **Cost:** unavailable (role cannot see its own usage; driver to record)

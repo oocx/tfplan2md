@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "167-rendering-fixes",
-  "stage": "release-manager",
+  "stage": "retrospective",
   "status": "running",
   "gates": {
     "spec": "n/a",

@@ -347,8 +347,9 @@ public class ProviderSensitivityTests
     }
 
     /// <summary>
-    /// Verifies that sensitive booleans and numbers in build definition block tables (CI trigger, pull request trigger,
-    /// schedule, repository, job) show <c>(sensitive)</c>, not <c>-</c>, which reads as "no value" (Maintainer decision 5).
+    /// Verifies that sensitive booleans and numbers in build definition block tables (CI trigger, pull request trigger and
+    /// its <c>forks.enabled</c>, schedule, repository, job) show <c>(sensitive)</c>, not <c>-</c>, which reads as "no value"
+    /// (Maintainer decision 5).
     /// </summary>
     [Test]
     public void Render_BuildDefinitionSensitiveTypedBlockValues_ShowSensitive()
@@ -356,14 +357,14 @@ public class ProviderSensitivityTests
         const string after = """
             {"name": "pipeline", "path": "\\", "project_id": "p", "agent_pool_name": "Azure Pipelines",
              "ci_trigger": [{"use_yaml": true, "override": []}],
-             "pull_request_trigger": [{"use_yaml": false, "override": [], "forks": [], "comment_required": "All"}],
+             "pull_request_trigger": [{"use_yaml": false, "override": [], "forks": {"enabled": true, "share_secrets": false}, "comment_required": "All"}],
              "schedules": [{"branch_filter": [], "days_to_build": ["Mon"], "schedule_only_with_changes": true, "start_hours": 7, "start_minutes": 30, "time_zone": "(UTC) UTC"}],
              "repository": [{"repo_id": "repo", "repo_type": "TfsGit", "yml_path": "a.yml", "branch_name": "main", "report_build_status": true}],
              "jobs": [{"name": "build", "condition": "succeeded()", "timeout_in_minutes": 60}],
              "variable": []}
             """;
         const string marks = """
-            {"ci_trigger": [{"use_yaml": true}], "pull_request_trigger": [{"use_yaml": true}],
+            {"ci_trigger": [{"use_yaml": true}], "pull_request_trigger": [{"use_yaml": true, "forks": {"enabled": true}}],
              "schedules": [{"schedule_only_with_changes": true, "start_hours": true}],
              "repository": [{"report_build_status": true}], "jobs": [{"timeout_in_minutes": true}]}
             """;
@@ -376,6 +377,7 @@ public class ProviderSensitivityTests
         block.Should().NotContain("❌", "every boolean in the block tables is sensitive");
         var rows = block.Split('\n').Where(line => line.StartsWith("| ", StringComparison.Ordinal)).ToList();
         rows.Should().Contain(row => row.StartsWith("| `(sensitive)` | - |", StringComparison.Ordinal), "the CI trigger's use_yaml is masked in place");
+        rows.Should().Contain(row => row.StartsWith("| `(sensitive)` | - | `(sensitive)` |", StringComparison.Ordinal), "the pull request trigger's use_yaml and forks.enabled are masked in place");
         rows.Should().Contain(row => row.Contains("| `Mon` | `(sensitive)` | `(sensitive)` |", StringComparison.Ordinal), "schedule flag and start time are masked in place");
         rows.Should().Contain(row => row.Contains("| `(sensitive)` |", StringComparison.Ordinal) && row.Contains("a.yml", StringComparison.Ordinal), "the repository's report_build_status is masked in place");
         rows.Should().Contain(row => row.Contains("succeeded()", StringComparison.Ordinal) && row.Contains("(sensitive)", StringComparison.Ordinal), "the job timeout is masked in place");

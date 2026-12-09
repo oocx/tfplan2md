@@ -121,7 +121,9 @@ internal static partial class AzApiBodyRenderer
 
     private static void WriteHeading(MarkdownWriter writer, string heading)
     {
-        writer.Raw($"\n#### {heading}\n\n");
+        writer.BlankLine();
+        writer.ResourceHeading(heading, 4);
+        writer.BlankLine();
     }
 
     private static void WriteCreateDeleteTable(
@@ -159,7 +161,7 @@ internal static partial class AzApiBodyRenderer
         IRenderContext context)
     {
         var groupPath = group.Prefix;
-        writer.Heading($"`{MarkdownHelpers.EscapeMarkdown(groupPath)}`", 6);
+        writer.ResourceHeading($"`{MarkdownHelpers.EscapeMarkdown(groupPath)}`", 6);
         writer.BlankLine();
         writer.Raw("| Property | Value |\n");
         writer.Raw("|----------|-------|\n");
@@ -185,7 +187,7 @@ internal static partial class AzApiBodyRenderer
         IRenderContext context)
     {
         var arrayPath = group.ArrayPath;
-        writer.Heading($"`{MarkdownHelpers.EscapeMarkdown(arrayPath)}` Array", 6);
+        writer.ResourceHeading($"`{MarkdownHelpers.EscapeMarkdown(arrayPath)}` Array", 6);
         writer.BlankLine();
 
         var items = group.Items;

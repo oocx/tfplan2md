@@ -487,7 +487,7 @@ flowchart LR
 | `ResourceRendererRegistry` | Dispatch resource types to provider-registered `IResourceRenderer` implementations |
 | `DefaultResourceRenderer` | Fallback renderer for unmapped resource types; renders inline `🎬 Actions` block when resource has action invocations |
 | `ActionInvocationSectionRenderer` | Generic renderer for a single action invocation (address, type, provider, trigger event / invoke indicator, masked config values); provider-agnostic |
-| `MarkdownWriter` | Stream-based markdown output builder used by all renderers |
+| `MarkdownWriter` | Stream-based markdown output builder used by all renderers. `BeginResource` scopes the resource being rendered, and `ResourceHeading` writes headings inside a resource with its module-relative address, so they stay unique within the module (MD024, [#706](https://github.com/oocx/tfplan2md/issues/706)) |
 | `RenderContext` | Carries global rendering state (options, icons, formatters) through the rendering tree |
 | `RenderTarget` (enum) | Target platform for rendering (GitHub, AzureDevOps); controls diff formatting and markdown features |
 | `IResourceSummaryBuilder` / `ResourceSummaryBuilder` | Generate one-line summaries for resources |
@@ -1033,7 +1033,7 @@ flowchart LR
 
 | Class | Responsibility |
 |-------|---------------|
-| `Program` | Minimal entry point; delegates to `ProgramEntry.RunAsync` |
+| `Program` | Minimal entry point; delegates to `ProgramEntry.RunOnWorkerThread`, which runs the synchronous `ProgramEntry.Run` on a dedicated 16 MB thread. musl NativeAOT builds (the Docker image) report a wrong main-thread stack size, which made runtime stack guards fail ([#715](https://github.com/oocx/tfplan2md/issues/715)) |
 | `ProgramEntry` | Main workflow orchestration: parse CLI → compose services → read input → parse plan → build model → render markdown |
 | `CompositionRoot` | Pure DI composition root; creates and wires all services without a DI container |
 | `ApplicationServices` (record) | Holds fully-composed services: `Parser`, `ModelBuilder`, `Renderer`, `DiagnosticContext`, `CodeAnalysisInput` |
@@ -1047,7 +1047,7 @@ flowchart TD
     classDef compNode fill:#3b82f6,stroke:#60a5fa,stroke-width:3px,color:#ffffff
     classDef serviceNode fill:#10b981,stroke:#34d399,stroke-width:2px,color:#ffffff
     
-    Entry[Program.cs<br/>Entry Point] --> PEntry[ProgramEntry<br/>RunAsync]
+    Entry[Program.cs<br/>Entry Point] --> PEntry[ProgramEntry<br/>RunOnWorkerThread]
     PEntry --> CliParse[Parse CLI args]
     CliParse --> Compose[CompositionRoot<br/>Compose Services]
     

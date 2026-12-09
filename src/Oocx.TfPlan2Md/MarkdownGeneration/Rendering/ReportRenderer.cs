@@ -199,6 +199,7 @@ internal sealed class ReportRenderer
             foreach (var change in module.Changes)
             {
                 var renderer = _resourceRendererRegistry.GetRenderer(change.Type) ?? _defaultResourceRenderer;
+                using var resourceScope = writer.BeginResource(change.ModuleRelativeAddress);
                 renderer.Render(writer, change, context);
             }
 

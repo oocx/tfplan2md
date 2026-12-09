@@ -546,7 +546,7 @@ AND
 | name | `🆔 pim-rbac-admin` |
 | parent_id | `rg-delegation` |
 
-#### Body
+#### Body — `azapi_resource.pim_rbac_admin`
 
 | Property | Value |
 |----------|-------|

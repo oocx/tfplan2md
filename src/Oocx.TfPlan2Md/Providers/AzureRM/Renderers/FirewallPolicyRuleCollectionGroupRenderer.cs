@@ -55,7 +55,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupRenderer : AzureRmDelegat
 
         foreach (var section in viewModel.Sections)
         {
-            writer.Heading(section.Heading, 4);
+            writer.ResourceHeading(section.Heading, 4);
             writer.BlankLine();
             if (section.NoRuleChanges)
             {

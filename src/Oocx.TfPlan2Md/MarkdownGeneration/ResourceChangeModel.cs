@@ -35,6 +35,15 @@ public class ResourceChangeModel
     internal string NameWithInstanceSuffix => TerraformResourceAddressFormatter.AppendInstanceSuffix(Name, Address);
 
     /// <summary>
+    /// Gets the resource address without its module prefix (for example <c>azuredevops_group.engineering</c>),
+    /// which is unique within the module and scopes per-resource headings (issue #706).
+    /// </summary>
+    internal string ModuleRelativeAddress
+        => !string.IsNullOrEmpty(ModuleAddress) && Address.StartsWith(ModuleAddress + ".", System.StringComparison.Ordinal)
+            ? Address[(ModuleAddress.Length + 1)..]
+            : Address;
+
+    /// <summary>
     /// Gets the exact instance suffix from the final resource address segment.
     /// </summary>
     internal string ResourceInstanceSuffix => TerraformResourceAddressFormatter.GetFinalResourceInstanceSuffix(Address);

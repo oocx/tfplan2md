@@ -302,7 +302,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// </summary>
     private static void RenderVariablesTable(MarkdownWriter writer, IReadOnlyList<BuildDefinitionVariableRowViewModel> variables, string heading)
     {
-        writer.Heading(heading, 4);
+        writer.ResourceHeading(heading, 4);
         writer.BlankLine();
         writer.Raw("| Name | Value | Secret | Allow Override |\n");
         writer.Raw("| ---- | ----- | ------ | -------------- |\n");
@@ -319,7 +319,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// </summary>
     private static void RenderVariableChangesTable(MarkdownWriter writer, IReadOnlyList<BuildDefinitionVariableChangeRowViewModel> changes)
     {
-        writer.Heading("Variables", 4);
+        writer.ResourceHeading("Variables", 4);
         writer.BlankLine();
         writer.Raw("| Change | Name | Value | Secret | Allow Override |\n");
         writer.Raw("| ------ | ---- | ----- | ------ | -------------- |\n");
@@ -336,7 +336,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// </summary>
     private static void RenderCiTriggersTable(MarkdownWriter writer, IReadOnlyList<CiTriggerRowViewModel> triggers, string heading)
     {
-        writer.Heading(heading, 4);
+        writer.ResourceHeading(heading, 4);
         writer.BlankLine();
         writer.Raw("| Use YAML | Override Branch Filters |\n");
         writer.Raw("| -------- | ----------------------- |\n");
@@ -353,7 +353,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// </summary>
     private static void RenderPullRequestTriggersTable(MarkdownWriter writer, IReadOnlyList<PullRequestTriggerRowViewModel> triggers, string heading)
     {
-        writer.Heading(heading, 4);
+        writer.ResourceHeading(heading, 4);
         writer.BlankLine();
         writer.Raw("| Use YAML | Override Branch Filters | Forks Enabled | Forks Comment Requirement |\n");
         writer.Raw("| -------- | ----------------------- | ------------- | ------------------------- |\n");
@@ -370,7 +370,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// </summary>
     private static void RenderSchedulesTable(MarkdownWriter writer, IReadOnlyList<ScheduleRowViewModel> schedules, string heading)
     {
-        writer.Heading(heading, 4);
+        writer.ResourceHeading(heading, 4);
         writer.BlankLine();
         writer.Raw("| Branch Filters | Days | Only With Changes | Start Time | Time Zone |\n");
         writer.Raw("| -------------- | ---- | ----------------- | ---------- | --------- |\n");
@@ -388,7 +388,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     private static void RenderRepositoriesTable(MarkdownWriter writer, IReadOnlyList<RepositoryRowViewModel> repositories, string heading)
     {
         var includeEnterpriseUrl = repositories.Any(r => !string.IsNullOrEmpty(r.GithubEnterpriseUrl) && !string.Equals(r.GithubEnterpriseUrl, "-", StringComparison.Ordinal));
-        writer.Heading(heading, 4);
+        writer.ResourceHeading(heading, 4);
         writer.BlankLine();
 
         if (includeEnterpriseUrl)
@@ -418,7 +418,7 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// </summary>
     private static void RenderJobsTable(MarkdownWriter writer, IReadOnlyList<JobRowViewModel> jobs, string heading)
     {
-        writer.Heading(heading, 4);
+        writer.ResourceHeading(heading, 4);
         writer.BlankLine();
         writer.Raw("| Name | Condition | Timeout (min) |\n");
         writer.Raw("| ---- | --------- | ------------- |\n");

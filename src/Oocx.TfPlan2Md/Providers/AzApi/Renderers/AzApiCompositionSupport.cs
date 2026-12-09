@@ -277,7 +277,7 @@ internal static class AzApiCompositionSupport
         if (renderedMetadataTable)
         {
             writer.BlankLine();
-            writer.Heading("Additional Attributes", 4);
+            writer.ResourceHeading("Additional Attributes", 4);
             writer.BlankLine();
             return;
         }

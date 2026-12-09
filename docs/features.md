@@ -970,7 +970,7 @@ Use this target when the report will be pasted into Bitbucket pull request comme
 Resource changes in the report are now grouped by Terraform module. Each module with at least one change is rendered as its own section (module sections for modules without changes are omitted to keep reports concise).
 
 - **Module header**: Each module is shown as an H3 heading ("### 📦 Module: <module_address>"), where `module_address` is the full module path from the Terraform plan (e.g., `module.network.module.subnet`). The root module is shown as `root`. The 📦 icon is followed by a non-breaking space (U+00A0) to prevent wrapping.
-- **Resource headings**: Resources within a module are shown as H4 headings ("#### <action_symbol> <address>") to preserve a proper document hierarchy.
+- **Resources**: Resources within a module are collapsible `<details>` sections, not headings. Headings inside a resource (H4 sections such as `Members` or `Body`, H5 `Large values` attribute names, H6 AzApi body groups) end with the resource's module-relative address, for example ``#### Members — `azuredevops_group.engineering` ``, so they are unique within the module and pass markdownlint MD024 ([#706](https://github.com/oocx/tfplan2md/issues/706)). See the [Report Style Guide](report-style-guide.md#resource-section-headings).
 - **Ordering**: Modules are listed so that the root module appears first, followed by other modules in lexicographic order. Nested modules are presented in a flat list but the sort order ensures child modules follow their parent modules.
 - **Module grouping**: The C# `ReportRenderer` groups resource changes by module and emits a `📦 Module: \`module_address\`` heading for each non-root module. Each item has:
   - `module_address` (string, empty for root)
@@ -1589,7 +1589,7 @@ Azure AD resources now use specialized templates with semantic icons and informa
 | description | `Core platform engineering team` |
 | display_name | `Platform Team` |
 
-#### Members
+#### Members — `azuread_group.platform`
 
 | Change | Member |
 | -------- | -------- |
@@ -1728,7 +1728,7 @@ All sections are optional—include only what you need. `azdoUsers` accepts the 
 
 **Before** (without mapping):
 ```markdown
-#### Members
+#### Members — `azuredevops_group.release_managers`
 
 | Change | Member | Terraform Resource |
 | -------- | -------- | -------------------- |
@@ -1738,7 +1738,7 @@ All sections are optional—include only what you need. `azdoUsers` accepts the 
 
 **After** (with mapping):
 ```markdown
-#### Members
+#### Members — `azuredevops_group.release_managers`
 
 | Change | Member | Terraform Resource |
 | -------- | -------- | -------------------- |
@@ -1898,7 +1898,7 @@ tfplan2md detects these configured parent-child relationships and renders the ch
 | resource_group_name | `📁 rg-network` |
 | address_space | `🌐 10.0.0.0/16` |
 
-#### Subnets
+#### Subnets — `azurerm_virtual_network.hub_vnet`
 
 | Change | Name | Address Prefixes | NSG | Delegation | Terraform Resource |
 | -------- | ------ | ------------------ | ----- | ------------ | -------------------- |
@@ -1923,7 +1923,7 @@ When a subnet defines extra uncolumned attributes (such as `service_endpoints` o
 | location | `🌍 eastus` |
 | resource_group_name | `📁 rg-network` |
 
-#### Security Rules
+#### Security Rules — `azurerm_network_security_group.app_nsg`
 
 | Change | Name | Priority | Direction | Access | Protocol | Source | Destination | Ports | Terraform Resource |
 | -------- | ------ | ---------- | ----------- | -------- | ---------- | -------- | ------------- | ------- | -------------------- |
@@ -2231,7 +2231,7 @@ The `azapi_resource` resource type from the AzAPI Terraform provider manages Azu
 **Tags:**
  `environment: production` `cost-center: engineering`
 
-#### Body
+#### Body — `azapi_resource.automation`
 
 | Property | Value |
 |----------|-------|
@@ -2253,7 +2253,7 @@ The `azapi_resource` resource type from the AzAPI Terraform provider manages Azu
 | parent_id | Resource Group `rg-update-azapi` |
 | location | 🌍 `westeurope` |
 
-#### Body Changes
+#### Body Changes — `azapi_resource.automation`
 
 | Property | Before | After |
 |----------|--------|-------|
@@ -2312,7 +2312,7 @@ For `azapi_resource` and `azapi_update_resource`, the `output` attribute (the Az
 |----------|--------|-------|
 | state | `Ok` | `Updating` |
 
-###### `sku`
+###### `sku` — `azapi_resource.automation`
 
 | Property | Before | After |
 |----------|--------|-------|
@@ -2344,14 +2344,14 @@ The `azapi_update_resource` resource type from the AzAPI Terraform provider mana
 |-----------|-------|
 | resource_id | `/subscriptions/.../Microsoft.Web/sites/myapp` |
 
-###### Body Changes - `siteConfig`
+###### Body Changes - `siteConfig` — `azapi_update_resource.web_app`
 
 | Property | Before | After |
 |----------|--------|-------|
 | netFrameworkVersion | `v4.8` | `v6.0` |
 | alwaysOn | ❌ `false` | ✅ `true` |
 
-###### `connectionStrings` Array (new)
+###### `connectionStrings` Array (new) — `azapi_update_resource.web_app`
 
 **Item [0]**
 
@@ -2440,6 +2440,7 @@ For `azuredevops_build_definition`, pipeline configuration is displayed as struc
 - **Variables table**: Shows all pipeline variables with Name, Value, Secret, and Allow Override columns
 - **Secret protection**: Secret variables (`is_secret: true`) display as `(sensitive / hidden)` while showing all metadata (name, secret flag, allow override)
 - **Semantic diffing**: Variables matched by name across before/after states, showing Added (➕), Modified (🔄), Removed (❌), or Unchanged (⏺️)
+- **Summary by variable name**: On update, the `<summary>` line names changed variables the same way (``❌ variable <code>foo</code>``), also when Terraform marks the whole `variable` list sensitive, which turns off the generic name matching. Before [#716](https://github.com/oocx/tfplan2md/issues/716), removing a variable from the middle of the list showed index-shifted `variable[n]` paths. Variable groups do the same, with `secret_variable` entries for secret variables
 - **Trigger tables**: CI triggers, pull request triggers, and schedules displayed as separate tables when present
 - **Repository table**: Source repository configuration showing type, repo ID, branch, YAML path, and build status reporting
 - **Jobs table**: Job definitions displayed when present (name, condition, timeout)
@@ -2461,7 +2462,7 @@ For `azuredevops_build_definition`, pipeline configuration is displayed as struc
 
 **Agent Pool:** `Default`
 
-#### Variables
+#### Variables — `azuredevops_build_definition.example`
 
 | Name | Value | Secret | Allow Override |
 | ---- | ----- | ------ | -------------- |
@@ -2476,7 +2477,7 @@ For `azuredevops_build_definition`, pipeline configuration is displayed as struc
 
 **Path:** `\\Pipelines`
 
-#### Variables
+#### Variables — `azuredevops_build_definition.example`
 
 | Change | Name | Value | Secret | Allow Override |
 | ------ | ---- | ----- | ------ | -------------- |
@@ -2484,7 +2485,7 @@ For `azuredevops_build_definition`, pipeline configuration is displayed as struc
 | 🔄 | `🆔 BUILD_CONFIG` | `- debug`<br>`+ release` | `❌ false` | `- true`<br>`+ false` |
 | ❌ | `🆔 OLD_VAR` | `old-value` | `❌ false` | `❌ false` |
 
-#### CI Triggers
+#### CI Triggers — `azuredevops_build_definition.example`
 
 | Use YAML | Override Branch Filters |
 | -------- | ----------------------- |
@@ -2527,7 +2528,7 @@ For `azuredevops_variable_group`, variables from both the `variable` and `secret
 
 **Description:** `Variable group for example pipeline`
 
-#### Variables
+#### Variables — `azuredevops_variable_group.example`
 
 | Change | Name | Value | Enabled | Content Type | Expires |
 | ------ | ---- | ----- | ------- | ------------ | ------- |
@@ -3211,7 +3212,7 @@ Provider-shipped Actions (e.g., `aws_lambda_invoke`, `aws_cloudfront_create_inva
 #### Inline Actions Block Example
 
 ```markdown
-#### 🎬 Actions
+#### 🎬 Actions — `aws_lambda_function.example`
 
 | Action | Type | Provider | Trigger |
 |--------|------|----------|---------|

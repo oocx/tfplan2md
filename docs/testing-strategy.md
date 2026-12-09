@@ -589,6 +589,10 @@ Property-based tests that verify markdown invariants that must ALWAYS hold, rega
 | `Invariant_HasTerraformPlanHeading_AllPlans` | Verifies every plan has a Terraform Plan heading |
 | `Invariant_HasSummarySection_NonEmptyPlans` | Verifies non-empty plans have a Summary section |
 
+### Sibling Heading Invariant Tests (`MarkdownGeneration/SiblingHeadingInvariantTests.cs`)
+
+`Invariant_NoDuplicateSiblingHeadings_AllPlans` renders every `TestData/*.json` plan through the CLI pipeline (all providers, known principal mappings) and applies markdownlint MD024 with `siblings_only`: no two headings of the same level under one parent may have the same text. It runs without Docker, unlike `MarkdownLintIntegrationTests`, which is how per-resource heading collisions slipped through before [#706](https://github.com/oocx/tfplan2md/issues/706). `TestData/sibling-resource-headings-plan.json` keeps sibling NSGs, AzApi `for_each` instances and two resource types that share a name in one module.
+
 ### Attribute Completeness Invariant Tests (`MarkdownGeneration/AttributeCompletenessInvariantTests.cs`)
 
 Property-based completeness tests that render all valid `TestData/*.json` fixtures across default CLI options, `--show-unchanged-values`, and `--render-target github`, and assert that every known non-null, non-sensitive leaf value in each resource's active state appears inside that resource's own `<details>` block (or merged parent block) unless explicitly matched by the documented 9-rule `SuppressionRule` allowlist (`UnchangedOnUpdateOrReplace`, `UnchangedNoOpParentOrChild`, `NullOrEmpty`, `SensitiveMasked`, `ImplicitProviderSecretField`, `UnknownAfterApplyOverride`, `AzureIdCaseOnlyDiff`, `ParentChildForeignKeyLink`, `ClassicFirewallAppFqdnTruncation`). Companion negative tests (`SuppressionAllowlist_UnexpectedMissingLeaf_FailsInvariant` and `SuppressionAllowlist_DroppedValuePresentInAnotherResource_FailsInvariant`) guarantee no unapproved silent attribute drops pass unnoticed or hide behind values in sibling resources.

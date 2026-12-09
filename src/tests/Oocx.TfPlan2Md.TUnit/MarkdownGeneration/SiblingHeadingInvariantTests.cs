@@ -55,6 +55,26 @@ public class SiblingHeadingInvariantTests
         markdown.Should().Contain("#### Members — `azuredevops_team.platform`");
         markdown.Should().Contain("#### Body — `azapi_resource.complex_app[\"blue\"]`");
         markdown.Should().Contain("#### Body — `azapi_resource.complex_app[\"green\"]`");
+        markdown.Should().Contain("##### **corsRules:** — `azapi_resource.storage_account[\"a\"]`");
+        markdown.Should().Contain("##### **corsRules:** — `azapi_resource.storage_account[\"b\"]`");
+        markdown.Should().Contain("###### `siteConfig.appSettings` Array — `azapi_resource.complex_app[\"blue\"]`");
+        markdown.Should().Contain("###### `siteConfig.appSettings` Array — `azapi_resource.complex_app[\"green\"]`");
+    }
+
+    /// <summary>
+    /// Headings of resources in a module carry the module-relative address: the module prefix is
+    /// already in the module's H3 heading, so it is stripped from the per-resource headings below it.
+    /// </summary>
+    [Test]
+    public void Render_SiblingResourcesInModule_HeadingsStripModulePrefix()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText("TestData/sibling-resource-headings-plan.json"));
+        var (_, markdown, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(plan, mappingPath: null);
+
+        var moduleSection = markdown[markdown.IndexOf("Module: `module.network`", StringComparison.Ordinal)..];
+        moduleSection.Should().Contain("#### Security Rules — `azurerm_network_security_group.app_nsg[0]`");
+        moduleSection.Should().Contain("#### Security Rules — `azurerm_network_security_group.app_nsg[1]`");
+        moduleSection.Should().NotContain("— `module.network.");
     }
 
     /// <summary>

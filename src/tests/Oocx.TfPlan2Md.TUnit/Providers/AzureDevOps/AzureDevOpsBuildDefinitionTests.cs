@@ -207,6 +207,21 @@ public class AzureDevOpsBuildDefinitionTests
     }
 
     /// <summary>
+    /// Regression test for #716: a name-matched <c>jobs</c> list must not turn off the variable summary
+    /// for a list-level sensitive <c>variable</c> set; the job keeps its name-matched entry.
+    /// </summary>
+    [Test]
+    public void Render_BuildDefinitionJobsAndVariablesChangedWithListLevelSensitivity_SummaryNamesJobAndVariables()
+    {
+        var markdown = RenderPlan(File.ReadAllText("TestData/azuredevops-build-definition-jobs-and-variables-plan.json"), RenderTarget.GitHub);
+
+        var summary = SummaryLine(markdown);
+        summary.Should().Contain("jobs <code>Build</code>");
+        summary.Should().Contain("🔄\u00A0variable <code>alpha</code>");
+        summary.Should().NotContain("variable[");
+    }
+
+    /// <summary>
     /// Returns the resource's <c>&lt;summary&gt;</c> line, so assertions cover the summary and not the variables table.
     /// </summary>
     private static string SummaryLine(string markdown)

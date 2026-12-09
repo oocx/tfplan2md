@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "167-rendering-fixes",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "n/a",
@@ -28,6 +28,13 @@
       "q": "#706 heading text: the bare resource name is not unique within a module (count/for_each keys, the same name on two resource types). Which resource text goes into per-resource headings?",
       "assumed": "The module-relative address (type.name[key]) in code format, e.g. '#### Members — `azuredevops_group.engineering`'.",
       "raised_by": "issue-analyst",
+      "raised_at": "2026-12-09",
+      "visible": true
+    },
+    {
+      "q": "#716: should the AzDO variable summary replace the generic summary always, or only when list-level sensitivity turned generic name matching off?",
+      "assumed": "Only when generic matching is off. Plans with per-element sensitivity keep their existing, already name-matched summary (no snapshot change); the AzDO summary lists added, changed, removed variables in table order and labels variable-group secrets secret_variable.",
+      "raised_by": "developer",
       "raised_at": "2026-12-09",
       "visible": true
     }

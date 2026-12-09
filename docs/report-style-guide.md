@@ -474,12 +474,12 @@ Custom templates (e.g., Firewall, NSG, Role Assignments) must adhere to these gu
 
 **Rule collection sections** (`azurerm_firewall_policy_rule_collection_group`):
 
-- Each collection is an H4 heading with the marker, the type (NAT, Network or Application), the code-formatted collection name, priority and action, for example ``#### 🔄 Network rule collection `C-to-D` — priority `160`, `✅ Allow` ``. A changed priority or action shows both values, for example ``priority `170` → `175` ``. Create and delete headings have no marker.
+- Each collection is an H4 heading with the marker, the type (NAT, Network or Application), the code-formatted collection name, priority and action, for example ``#### 🔄 Network rule collection `C-to-D` — priority `160`, `✅ Allow` — `azurerm_firewall_policy_rule_collection_group.app` ``, ending with the resource address like every resource section heading. A changed priority or action shows both values, for example ``priority `170` → `175` ``. Create and delete headings have no marker.
 - A collection that changed only at collection level shows the paragraph `No rule changes.` instead of a table.
 - Merged cells list one code-formatted item per `<br>` line with a kind marker: `🌐` address, `🆔` IP group (resource name), plain FQDN, `📄` URL, `🏷️` FQDN tag, `📚` web category.
 - Changed cells prefix every before item with `-` and every after item with `+` (coloured lines on Azure DevOps). Changed attributes without a column are appended to the Description cell as `- attribute: value` / `+ attribute: value` lines.
 
-**Unchanged items**: on update and replace, resource-specific item tables (firewall rules, NSG rules, Azure DevOps variables, parent-child child tables) list ⏺️ rows only with `--show-unchanged-values`. An emptied standalone rule or variable table is omitted with its heading, while an emptied parent-child child group keeps its heading (`#### <Label>`) and renders `_{count} <singular|plural> unchanged._` (for example `_1 route unchanged._` or `_5 routes unchanged._`).
+**Unchanged items**: on update and replace, resource-specific item tables (firewall rules, NSG rules, Azure DevOps variables, parent-child child tables) list ⏺️ rows only with `--show-unchanged-values`. An emptied standalone rule or variable table is omitted with its heading, while an emptied parent-child child group keeps its heading (``#### <Label> — `<address>` ``) and renders `_{count} <singular|plural> unchanged._` (for example `_1 route unchanged._` or `_5 routes unchanged._`).
 
 **Example (Role Assignment summary with icons and local name):**
 ```html

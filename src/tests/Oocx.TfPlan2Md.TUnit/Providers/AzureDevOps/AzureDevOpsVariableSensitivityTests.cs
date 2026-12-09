@@ -142,6 +142,128 @@ public class AzureDevOpsVariableSensitivityTests
     }
 
     /// <summary>
+    /// Verifies that a name marked sensitive only in <c>before_sensitive</c> stays masked in the summary and the table
+    /// when the variable keeps its name and changes its value (code review round 3, blocker 1).
+    /// </summary>
+    [Test]
+    public void Build_VariableNameMarkedBeforeOnly_SummaryDoesNotContainName()
+    {
+        const string beforeMarks = """{"variable": [{}, {"name": true}]}""";
+        var bdBefore = BuildDefinition(BuildVariable("ENV", "prod"), BuildVariable("LEAKNAME_KEPT", "x"));
+        var bdAfter = BuildDefinition(BuildVariable("ENV", "prod"), BuildVariable("LEAKNAME_KEPT", "y"));
+        var vgBefore = VariableGroup(Variable("alpha", "a"), Variable("LEAKNAME_KEPT", "x"));
+        var vgAfter = VariableGroup(Variable("alpha", "a"), Variable("LEAKNAME_KEPT", "y"));
+
+        var buildDefinition = ResourceBlock(
+            Render(Plan("azuredevops_build_definition", AzdoProvider, ["update"], bdBefore, bdAfter, beforeMarks, "{}")),
+            "ex");
+        var variableGroup = ResourceBlock(
+            Render(Plan("azuredevops_variable_group", AzdoProvider, ["update"], vgBefore, vgAfter, beforeMarks, "{}")),
+            "ex");
+
+        foreach (var block in new[] { buildDefinition, variableGroup })
+        {
+            block.Should().NotContain("LEAKNAME");
+            block.Should().Contain("(sensitive)");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a whole-resource sensitivity mark (<c>true</c>) masks every variable name and value of an updated
+    /// build definition and variable group, in the summary and the tables (code review round 3, blocker 1).
+    /// </summary>
+    [Test]
+    public void Build_WholeResourceSensitive_MasksVariableNamesAndValues()
+    {
+        var bdBefore = BuildDefinition(BuildVariable("LEAKNAME_A", "LEAKVALUE_OLD"));
+        var bdAfter = BuildDefinition(BuildVariable("LEAKNAME_A", "LEAKVALUE_NEW"), BuildVariable("LEAKNAME_B", "LEAKVALUE_B"));
+        var vgBefore = VariableGroup(Variable("LEAKNAME_A", "LEAKVALUE_OLD"));
+        var vgAfter = VariableGroup(Variable("LEAKNAME_A", "LEAKVALUE_NEW"), Variable("LEAKNAME_B", "LEAKVALUE_B"));
+
+        var buildDefinition = ResourceBlock(
+            Render(Plan("azuredevops_build_definition", AzdoProvider, ["update"], bdBefore, bdAfter, "true", "true")),
+            "ex");
+        var variableGroup = ResourceBlock(
+            Render(Plan("azuredevops_variable_group", AzdoProvider, ["update"], vgBefore, vgAfter, "true", "true")),
+            "ex");
+
+        foreach (var block in new[] { buildDefinition, variableGroup })
+        {
+            block.Should().NotContain("LEAK");
+            block.Should().Contain("#### Variables", "the variables table stays");
+            block.Should().Contain("(sensitive)");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an unchanged variable whose value and name are marked only in <c>before_sensitive</c> stays masked
+    /// under <c>--show-unchanged-values</c> (code review round 3, blocker 2).
+    /// </summary>
+    [Test]
+    public void Build_UnchangedVariableMarkedBeforeOnly_ShowUnchangedValuesMasksValue()
+    {
+        const string beforeMarks = """{"variable": [{}, {"name": true, "value": true}]}""";
+        var bdBefore = BuildDefinition(BuildVariable("ENV", "prod"), BuildVariable("LEAKNAME_SAME", "LEAKVALUE_SAME"));
+        var bdAfter = BuildDefinition(BuildVariable("ENV", "prod-new"), BuildVariable("LEAKNAME_SAME", "LEAKVALUE_SAME"));
+        var vgBefore = VariableGroup(Variable("alpha", "a"), Variable("LEAKNAME_SAME", "LEAKVALUE_SAME"));
+        var vgAfter = VariableGroup(Variable("alpha", "b"), Variable("LEAKNAME_SAME", "LEAKVALUE_SAME"));
+
+        var buildDefinition = ResourceBlock(
+            Render(Plan("azuredevops_build_definition", AzdoProvider, ["update"], bdBefore, bdAfter, beforeMarks, "{}"), "--show-unchanged-values"),
+            "ex");
+        var variableGroup = ResourceBlock(
+            Render(Plan("azuredevops_variable_group", AzdoProvider, ["update"], vgBefore, vgAfter, beforeMarks, "{}"), "--show-unchanged-values"),
+            "ex");
+
+        foreach (var block in new[] { buildDefinition, variableGroup })
+        {
+            block.Should().NotContain("LEAK");
+            block.Should().Contain($"| {Sensitive} | {Sensitive} |", "the unchanged variable row is shown with masked name and value");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an uncolumned variable attribute marked on one side only is masked on both sides and does not turn
+    /// an unchanged variable into a modified one (code review round 3, major 1).
+    /// </summary>
+    [Test]
+    public void Build_ExtraAttributeMarkedOneSide_MasksBothSidesAndKeepsUnchanged()
+    {
+        const string beforeMarks = """{"variable": [{}, {"note": true}]}""";
+        var before = VariableGroup(Variable("alpha", "a"), VariableWithNote("beta", "b", "LEAKNOTE"));
+        var after = VariableGroup(Variable("alpha", "changed"), VariableWithNote("beta", "b", "LEAKNOTE"));
+
+        var markdown = Render(Plan("azuredevops_variable_group", AzdoProvider, ["update"], before, after, beforeMarks, "{}"), "--show-unchanged-values");
+        var block = ResourceBlock(markdown, "ex");
+
+        block.Should().NotContain("LEAKNOTE");
+        block.Split('\n').Should().Contain(line => line.Contains("`beta`", StringComparison.Ordinal) && line.StartsWith("| ⏺️", StringComparison.Ordinal), "the variable is unchanged");
+    }
+
+    /// <summary>
+    /// Verifies that a change of an uncolumned variable attribute marked on both sides still shows the variable as
+    /// modified, with the attribute masked (code review round 3, major 1).
+    /// </summary>
+    [Test]
+    public void Build_ExtraAttributeMarkedBothSidesChanged_ShowsModifiedRow()
+    {
+        const string marks = """{"variable": [{}, {"note": true}]}""";
+        var before = VariableGroup(Variable("alpha", "a"), VariableWithNote("beta", "b", "LEAKNOTE_OLD"));
+        var after = VariableGroup(Variable("alpha", "a"), VariableWithNote("beta", "b", "LEAKNOTE_NEW"));
+
+        var block = ResourceBlock(Render(Plan("azuredevops_variable_group", AzdoProvider, ["update"], before, after, marks, marks)), "ex");
+
+        block.Should().NotContain("LEAKNOTE");
+        block.Split('\n').Should().Contain(line => line.Contains("`beta`", StringComparison.Ordinal) && line.StartsWith("| 🔄", StringComparison.Ordinal), "the variable changed");
+    }
+
+    /// <summary>
+    /// Builds a variable-group variable JSON object with an uncolumned <c>note</c> attribute.
+    /// </summary>
+    private static string VariableWithNote(string name, string value, string note)
+        => $$"""{"name": "{{name}}", "value": "{{value}}", "secret_value": "", "is_secret": false, "content_type": "", "enabled": false, "expires": "", "note": "{{note}}"}""";
+
+    /// <summary>
     /// Builds a variable-group variable JSON object.
     /// </summary>
     private static string Variable(string name, string value)

@@ -1480,6 +1480,719 @@
         "after_sensitive": {}
       },
       "index": 1
+    },
+    {
+      "address": "azuredevops_variable_group.d1_secret_value_created",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "d1_secret_value_created",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "vg-created",
+          "project_id": "11111111-1111-1111-1111-111111111111",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "plain-alpha",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "token",
+              "value": "",
+              "secret_value": "LEAK_CREATE_SECRET",
+              "is_secret": true,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.d1_secret_value_updated",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "d1_secret_value_updated",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "vg-updated",
+          "project_id": "11111111-1111-1111-1111-111111111111",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "plain-alpha",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "token",
+              "value": "",
+              "secret_value": "LEAK_OLD_SECRET",
+              "is_secret": true,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after": {
+          "name": "vg-updated",
+          "project_id": "11111111-1111-1111-1111-111111111111",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "plain-alpha",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "api_key",
+              "value": "",
+              "secret_value": "LEAK_ADDED_SECRET",
+              "is_secret": true,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "token",
+              "value": "",
+              "secret_value": "LEAK_NEW_SECRET",
+              "is_secret": true,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.d1_secret_value_deleted",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "d1_secret_value_deleted",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "name": "vg-deleted",
+          "project_id": "11111111-1111-1111-1111-111111111111",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "plain-alpha",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "token",
+              "value": "",
+              "secret_value": "LEAK_DELETE_SECRET",
+              "is_secret": true,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": false
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.d2_vg_value_marked",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "d2_vg_value_marked",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "vg",
+          "project_id": "p",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "dbpass",
+              "value": "LEAK2A",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after": {
+          "name": "vg",
+          "project_id": "p",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "dbpass",
+              "value": "LEAK2C_NEW",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": [
+            {},
+            {
+              "value": true
+            }
+          ]
+        },
+        "after_sensitive": {
+          "variable": [
+            {},
+            {
+              "value": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.d2_bd_value_marked",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "d2_bd_value_marked",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "bd",
+          "path": "\\",
+          "project_id": "p",
+          "agent_pool_name": "Azure Pipelines",
+          "ci_trigger": [],
+          "repository": [
+            {
+              "repo_id": "r",
+              "repo_type": "TfsGit",
+              "yml_path": "a.yml",
+              "branch_name": "main"
+            }
+          ],
+          "variable": [
+            {
+              "name": "ENV",
+              "value": "prod",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "DBPASS",
+              "value": "LEAK3A",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            }
+          ]
+        },
+        "after": {
+          "name": "bd",
+          "path": "\\",
+          "project_id": "p",
+          "agent_pool_name": "Azure Pipelines",
+          "ci_trigger": [],
+          "repository": [
+            {
+              "repo_id": "r",
+              "repo_type": "TfsGit",
+              "yml_path": "a.yml",
+              "branch_name": "main"
+            }
+          ],
+          "variable": [
+            {
+              "name": "ENV",
+              "value": "prod",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "DBPASS",
+              "value": "LEAK3C_NEW",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": [
+            {},
+            {
+              "value": true
+            }
+          ]
+        },
+        "after_sensitive": {
+          "variable": [
+            {},
+            {
+              "value": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.d3_bd_name_marked",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "d3_bd_name_marked",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "bd",
+          "path": "\\",
+          "project_id": "p",
+          "agent_pool_name": "Azure Pipelines",
+          "ci_trigger": [],
+          "repository": [
+            {
+              "repo_id": "r",
+              "repo_type": "TfsGit",
+              "yml_path": "a.yml",
+              "branch_name": "main"
+            }
+          ],
+          "variable": [
+            {
+              "name": "ENV",
+              "value": "prod",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "LEAKNAME_OLD",
+              "value": "x",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            }
+          ]
+        },
+        "after": {
+          "name": "bd",
+          "path": "\\",
+          "project_id": "p",
+          "agent_pool_name": "Azure Pipelines",
+          "ci_trigger": [],
+          "repository": [
+            {
+              "repo_id": "r",
+              "repo_type": "TfsGit",
+              "yml_path": "a.yml",
+              "branch_name": "main"
+            }
+          ],
+          "variable": [
+            {
+              "name": "ENV",
+              "value": "prod",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "LEAKNAME_NEW",
+              "value": "visible-value",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": [
+            {},
+            {
+              "name": true
+            }
+          ]
+        },
+        "after_sensitive": {
+          "variable": [
+            {},
+            {
+              "name": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.d5_body_sensitive",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "d5_body_sensitive",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.Automation/automationAccounts@2021-06-22",
+          "name": "myAccount",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/example-resources",
+          "location": "westeurope",
+          "body": {
+            "properties": {
+              "sku": {
+                "name": "Basic"
+              }
+            }
+          },
+          "output": {
+            "state": "Ok",
+            "sku": {
+              "name": "Basic",
+              "tier": "Free",
+              "capacity": 0
+            }
+          }
+        },
+        "after": {
+          "type": "Microsoft.Automation/automationAccounts@2021-06-22",
+          "name": "myAccount",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/example-resources",
+          "location": "westeurope",
+          "body": {
+            "properties": {
+              "sku": {
+                "name": "Standard"
+              }
+            }
+          },
+          "output": {
+            "state": "Updating",
+            "sku": {
+              "name": "Standard",
+              "tier": "Free",
+              "capacity": 0
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "body": true
+        },
+        "after_sensitive": {
+          "body": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_api_management_named_value.d6_secret_to_plain",
+      "mode": "managed",
+      "type": "azurerm_api_management_named_value",
+      "name": "d6_secret_to_plain",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "nv",
+          "api_management_name": "apim",
+          "resource_group_name": "rg",
+          "display_name": "nv",
+          "secret": true,
+          "value": "LEAK5_OLDSECRET",
+          "tags": []
+        },
+        "after": {
+          "name": "nv",
+          "api_management_name": "apim",
+          "resource_group_name": "rg",
+          "display_name": "nv",
+          "secret": false,
+          "value": "public-value",
+          "tags": []
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "value": true,
+          "tags": []
+        },
+        "after_sensitive": {
+          "value": true,
+          "tags": []
+        }
+      }
+    },
+    {
+      "address": "azurerm_linux_web_app.d4_tags_sensitive",
+      "mode": "managed",
+      "type": "azurerm_linux_web_app",
+      "name": "d4_tags_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "name": "x",
+          "location": "westeurope",
+          "resource_group_name": "rg",
+          "conn": "visible-conn",
+          "big": "visible-big\nline\nline\nline\nline\nline\n",
+          "tags": {
+            "t": "LEAK6_TAG"
+          },
+          "settings": [
+            {
+              "k": "a",
+              "v": "visible-list"
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {
+          "tags": true
+        },
+        "after_sensitive": false
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.d7_rules_sensitive",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "d7_rules_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "nsg-app-tier",
+          "location": "eastus",
+          "resource_group_name": "rg-network",
+          "security_rule": [
+            {
+              "name": "allow-https-inbound",
+              "priority": "100",
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "TCP",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "443"
+            },
+            {
+              "name": "allow-http-inbound",
+              "priority": "110",
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "TCP",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "80"
+            },
+            {
+              "name": "deny-all-inbound",
+              "priority": "4096",
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "*"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "security_rule": true
+        }
+      }
     }
-  ]
+  ],
+  "output_changes": {
+    "o1": {
+      "actions": [
+        "update"
+      ],
+      "before": "LEAK7_OLD",
+      "after": "new",
+      "after_unknown": false,
+      "before_sensitive": true,
+      "after_sensitive": false
+    },
+    "o2": {
+      "actions": [
+        "update"
+      ],
+      "before": "old",
+      "after": "LEAK7_NEW",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": true
+    },
+    "o3": {
+      "actions": [
+        "update"
+      ],
+      "before": {
+        "a": "LEAK7_NESTED",
+        "b": "x"
+      },
+      "after": {
+        "a": "LEAK7_NESTED2",
+        "b": "y"
+      },
+      "after_unknown": false,
+      "before_sensitive": {
+        "a": true
+      },
+      "after_sensitive": {
+        "a": true
+      }
+    },
+    "o4": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": [
+        "LEAK7_LISTA"
+      ],
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": true
+    },
+    "o5": {
+      "actions": [
+        "delete"
+      ],
+      "before": "LEAK7_DEL",
+      "after": null,
+      "after_unknown": false,
+      "before_sensitive": true,
+      "after_sensitive": false
+    },
+    "o6": {
+      "actions": [
+        "update"
+      ],
+      "before": [
+        "LEAK7_ELEM",
+        "x"
+      ],
+      "after": [
+        "LEAK7_ELEM2",
+        "y"
+      ],
+      "after_unknown": false,
+      "before_sensitive": [
+        true,
+        false
+      ],
+      "after_sensitive": [
+        true,
+        false
+      ]
+    }
+  }
 }

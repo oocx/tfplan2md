@@ -337,10 +337,15 @@ jobs:
         if: "!startsWith(matrix.platform, 'linux-musl-')"
         shell: bash
         run: |
-          expected="$(jq -r .sdk.version src/global.json)"
-          actual="$(cd src && dotnet --version)"
-          echo "SDK: $actual (pinned: $expected)"
-          test "$actual" = "$expected"
+          # restore/build/publish run from the repo root, where src/global.json does not
+          # apply: check there too, so a second SDK leaking past DOTNET_INSTALL_DIR fails.
+          # tr strips the CR that dotnet.exe and jq.exe can emit on Windows.
+          expected="$(jq -r .sdk.version src/global.json | tr -d '\r')"
+          at_root="$(dotnet --version | tr -d '\r')"
+          in_src="$(cd src && dotnet --version | tr -d '\r')"
+          echo "SDK at repo root: $at_root, in src/: $in_src (pinned: $expected)"
+          test "$at_root" = "$expected"
+          test "$in_src" = "$expected"
 
       - name: Install NativeAOT linker prerequisite (Linux)
         if: matrix.needs_clang

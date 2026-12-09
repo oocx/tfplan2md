@@ -1,0 +1,115 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.16.1",
+  "resource_changes": [
+    {
+      "address": "azuredevops_variable_group.example",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "example",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "vg",
+          "project_id": "p",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "foo",
+              "value": "bar",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "gamma",
+              "value": "c",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after": {
+          "name": "vg",
+          "project_id": "p",
+          "description": "changed",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "gamma",
+              "value": "c",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "delta",
+              "value": "d",
+              "secret_value": "",
+              "is_secret": false,
+              "enabled": true,
+              "content_type": "",
+              "expires": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    }
+  ]
+}

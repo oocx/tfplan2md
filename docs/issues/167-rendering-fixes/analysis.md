@@ -295,3 +295,150 @@ assumptions; the answers below take precedence.
    text, not a bold paragraph.
 3. **#706 heading text:** the module-relative address (`type.name[key]`) in code format, for
    example ``#### Members — `azuredevops_group.engineering` ``.
+
+## Added scope D: secret leaks (Maintainer request before merge)
+
+During Developer round 2 a secret leak in `azuredevops_variable_group` tables was found. The
+Maintainer stopped the release (PR #717 open, not merged) and asked to fix it in this release and
+to audit the renderer for similar leaks. An Issue Analyst subagent ran the audit out of band (the
+stage was already `developer` after `--rework release-manager`; cost 174k tokens, 8 min). The
+driver merged its findings here.
+
+Reproductions are in `.tmp/167/sec/` (not committed). `sweep.py` builds one plan per resource
+type and action from all TUnit fixtures with every top-level attribute marked sensitive on both
+sides and greps the report for raw values; `sweepall.py` does the same for drift/prior state.
+Leak counts are identical on `main` (`f77db757`) and the branch, except D3.
+
+**Background for every AzDO fix:** a sensitive attribute inside a Terraform *set* marks the whole
+set (`"variable": true`). For `azuredevops_variable_group` and `azuredevops_build_definition`, a
+real plan only ever carries "the whole `variable` set is sensitive"; per-element marks do not
+occur for these sets.
+
+### Maintainer decisions (2026-12-09)
+
+1. **Scope:** fix all of D1–D8 in this release.
+2. **Whole-set sensitivity on AzDO variables (D2 policy):** keep showing names and values of
+   non-secret variables; mask only real secrets (`is_secret` on either side, the
+   `secret_variable` list). Honour per-element marks whenever they appear.
+3. **#716 summary behaviour:** keep the current behaviour (the AzDO variable summary replaces the
+   generic summary only when list-level sensitivity disabled generic name matching).
+
+### D1. Variable group prints `secret_value` in clear text (reported leak; on main since v1.52.0)
+
+- Repro: `.tmp/167/sec/vg-*.json` (create, delete, update add/modify/remove, `variable: true`),
+  e.g. `| ➕ | \`token\` | - | \`false\` | - | \`is_secret: true\`<br>\`secret_value: LEAK1A\` |`;
+  modify shows old and new secret in an inline diff.
+- Root cause: `Providers/AzureDevOps/Models/VariableGroupExtractors.cs:22-29`
+  `VariableColumnKeys` lacks `secret_value`/`is_secret`, so they become extras (`:166`) printed in
+  the Expires cell (`VariableGroupFormatters.cs:44,116,165`). `IsSecret` comes only from the list
+  name (`:88-89`, `:168`); `is_secret = true` on a `variable` element is ignored by masking
+  (`VariableGroupFormatters.cs:138-146,186`) and by `CollectSecretVariableNames`
+  (`VariableGroupExclusionFilter.cs:106-127`). Introduced in `d0ae4588`. The build definition does
+  it right (`BuildDefinitionExtractors.cs:21-24` excludes `secret_value`, `:83` reads `is_secret`).
+- Fix: add `secret_value`/`is_secret` to the column keys; `IsSecret = listIsSecret || is_secret`
+  on either side; mask the Value cell when either side is secret; never output `secret_value`.
+- Failing test first: `Build_VariableWithIsSecretAndSecretValue_DoesNotRenderSecretValue`
+  (create, update add/modify, delete; `{"variable": true}`), new fixture
+  `azuredevops-variable-group-secret-value-plan.json`; assert no `LEAK` token and
+  `(sensitive / hidden)` present.
+
+### D2. AzDO tables ignore per-element sensitivity marks (on main)
+
+- Repro: `vg-value-sens-*.json`, `bd-value-sens-*.json` print per-element sensitive values.
+- Root cause: `VariableGroupExtractors` and `BuildDefinitionExtractors` build rows from raw
+  `before`/`after`; masking depends only on `is_secret`/list name, never on the sensitivity maps.
+- Fix (per decision 2): whole-set `true` keeps showing non-secret variables; per-element marks
+  mask the marked cells. Pin both behaviours with tests
+  (`Build_VariableValueMarkedSensitivePerElement_MasksValue`, plus a whole-set test).
+- Minor, no leak: a sensitive large value renders `(see Large values)` with nothing under Large
+  values (`vg-value-sens-large.json`); fix together.
+
+### D3. Branch only: the #716 variable summary prints names marked sensitive
+
+- Repro: `bd-namesens-update.json` (only `name` marked per element) prints
+  `➕ variable <code>LEAKNAME_NEW</code>` on the branch; main prints index paths.
+- Root cause: `AzureDevOpsVariableSummary.Build` (`:54`, `UnmatchedLists`) reads names from raw
+  state even when `variable[i].name` is marked sensitive.
+- Fix: per decision 2, whole-set `true` keeps showing names (consistent with the table);
+  an element-level sensitive name renders a placeholder in summary and table alike.
+- Test: `Build_VariableNameMarkedSensitive_SummaryDoesNotContainName`.
+
+### D4. Summary line context and tag badges ignore sensitivity (on main)
+
+- Repro: `unmapped-create.json` prints `📁 LEAKA_RG`, `🌍 LEAKA_LOC`, `🔑 LEAKA_SUB` and tag badge
+  `t: LEAKA_TAG`; `generic-delete-tags.json` prints the tag badge; mapped types print a sensitive
+  `name` (storage account, key vault secret, subnet, vnet, `azapi_resource`, azuread user,
+  private DNS records).
+- Root cause: `MarkdownGeneration/Helpers/ResourceSummaryHtmlBuilder.cs:33-40` reads `name`,
+  `resource_group_name`, `location`, `address_space[0]`, `subscription`, `subscription_id` raw;
+  only generic types use the sensitivity-aware `SummaryDisplayIdentity` (`:47`), name only.
+  `AppendRemainingMappedAttributes` (`:296`) and `BuildTagsBadges` (`:241-268`) are raw. Same
+  pattern in `ResourceSummaryBuilder` and the provider summary builders (APIM
+  `BuildSubresourceSummaryHtml`, role assignment, azuread, private DNS, firewall, NSG).
+- Fix: pass flattened before/after sensitivity into summary and badge builders and use
+  `SensitivityHelper.IsSensitiveAttribute` per side; omit or show `(sensitive)` unless
+  `ShowSensitive`.
+- Tests: `BuildSummaryHtml_LocationAndResourceGroupSensitive_DoesNotRenderValues`,
+  `BuildTagsBadges_TagsSensitive_DoesNotRenderTagValues`.
+
+### D5. AzApi update ignores ancestor sensitivity; metadata table is raw (on main)
+
+- Repro: `azapi-body-true.json` (`body: true`) renders `| sku.name | \`Basic\` | \`Standard\` |`;
+  `azapi-output-true.json` renders outputs in clear. Leaf marks and create/delete are masked.
+- Root cause: `Providers/AzApi/Helpers/AzApiBodyRenderPlanner.Helpers.cs:134` (`Compare`) uses an
+  exact `Contains(path)` instead of `AzApiSensitivityHelper.IsPathSensitive` (no parents, no root
+  `""`). Create/delete (`AzApiBodyRenderPlanner.cs:250-252`) is correct. The `**Type:**` line and
+  the name/parent_id/location table read raw state.
+- Fix: `IsPathSensitive(path, before) || IsPathSensitive(path, after)` in `Compare`; gate the
+  metadata fields on sensitivity.
+- Tests: `BuildUpdatePlan_WholeBodySensitive_MasksAllProperties`, plus an `output: true` variant.
+
+### D6. APIM named value shows the old secret when `secret` goes true → false (on main)
+
+- Repro: `apim-secret-to-plain.json` renders `| value | \`LEAK5_OLDSECRET\` | \`public-value\` |`.
+- Root cause: `Providers/AzureRM/Models/AzureRMApimNamedValueFactory.cs:98-103` resolves `secret`
+  from the after state; `OverrideSensitiveValueWhenNotSecret` then unmasks both sides.
+- Fix: unmask only when both sides have `secret == false` (the either-side rule used for AzDO).
+- Test: `ApplyViewModel_SecretTrueToFalse_KeepsBeforeValueMasked`.
+
+### D7. Provider table renderers rebuild rows from raw JSON (on main)
+
+- Repro (sweep, `.tmp/167/sec/sweep-branch/`): NSG security rules; firewall network rule
+  collection (rules table, `**Collection:**` header, summary names); route table routes; vnet
+  subnets; azuread group members; azuredevops team/group/membership descriptors;
+  build-definition trigger, repository and job blocks; `azurerm_role_assignment`
+  `principal_id`/`description` (`RoleAssignmentViewModelFactory.cs:662` hard-codes
+  `IsSensitive = false`). Firewall application rule collection: same pattern by code reading.
+- Root cause: the `*RowExtractor`/`*ViewModelFactory` classes call `UncolumnedAttributeHelper.Extract`
+  and read raw `before`/`after` without the sensitivity maps. Only
+  `FirewallPolicyOtherAttributeChanges.cs:101-143` (`maskedExtras`) and the firewall policy RCG
+  path do it right (0 leaks).
+- Fix: one shared helper (row path → masked cell, honouring `ShowSensitive`) for columns and
+  extras in every row extractor, modelled on `FirewallPolicyOtherAttributeChanges.AppendSingleState`.
+- Tests: a parameterized invariant over every registered resource type that marks all attributes
+  sensitive and asserts no raw state value appears (the `sweep.py` check as a test), plus
+  targeted per-renderer tests where useful.
+
+### D8. Outputs ignore sensitivity inside arrays (on main, low severity)
+
+- Repro: output `o6` with `after_sensitive: [true, false]` renders `"LEAK7_ELEM2"`.
+- Root cause: `MarkdownGeneration/ReportModelBuilder.Outputs.cs` `IsSensitiveValue` (`:246-247`)
+  maps arrays to `false`; `CheckNestedSensitivity` (`:276-288`) does not descend into arrays.
+- Fix: treat arrays like objects, recursively.
+- Test: `BuildOutputs_ArrayElementSensitive_MasksOutput`.
+
+### Checked and found safe
+
+Default/generic attribute table (update, create, delete, replace; parent and list-level `true`;
+before-only/after-only marks); generic `ChangedAttributesSummary` (paths only); named-element
+summaries (`NamedListQualifier` refuses sensitive names); generic summary identity name; drift
+and prior-state read-back; output changes (`true`, mismatches, nested objects); action
+`config_values`; MsGraph `body`; firewall policy rule collection group; build-definition
+`secret_value`; VG `secret_variable` list; Large-value routing in the AzDO renderers.
+
+### Not in scope: name heuristics
+
+Attributes such as `password`, `client_secret` or `*_key` without a sensitivity mark are not
+masked anywhere, which matches Terraform's contract (providers mark them when their schema says
+so). No name heuristic is added; provider secret flags (`is_secret`, `secret`) are handled
+consistently with the either-side rule.

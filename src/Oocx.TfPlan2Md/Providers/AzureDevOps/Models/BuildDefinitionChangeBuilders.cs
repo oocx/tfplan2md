@@ -113,7 +113,7 @@ internal static class BuildDefinitionChangeBuilders
     /// <param name="before">Before variable.</param>
     /// <param name="after">After variable.</param>
     /// <returns>True if equal; otherwise false.</returns>
-    private static bool VariablesEqual(BuildDefinitionVariableValues before, BuildDefinitionVariableValues after)
+    internal static bool VariablesEqual(BuildDefinitionVariableValues before, BuildDefinitionVariableValues after)
     {
         return before.Value == after.Value
             && before.IsSecret == after.IsSecret

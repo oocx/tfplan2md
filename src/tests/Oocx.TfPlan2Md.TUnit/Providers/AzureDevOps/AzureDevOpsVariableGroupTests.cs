@@ -128,9 +128,6 @@ public class AzureDevOpsVariableGroupTests
     }
 
     /// <summary>
-    /// Parses, builds, and renders an Azure DevOps plan JSON with full provider services.
-    /// </summary>
-    /// <summary>
     /// Regression test for #716: Terraform marks the whole <c>variable</c> set sensitive, so generic
     /// name matching is off. Removing a variable from the middle of the set must be summarised by
     /// variable name, like the variables table, not by shifted <c>variable[n]</c> paths.
@@ -160,11 +157,46 @@ public class AzureDevOpsVariableGroupTests
     }
 
     /// <summary>
+    /// Regression test for #716: a name-matched <c>key_vault</c> list must not turn off the variable summary
+    /// for a list-level sensitive <c>variable</c> set; the key vault keeps its name-matched entry.
+    /// </summary>
+    [Test]
+    public void Render_VariableGroupKeyVaultAndVariablesChangedWithListLevelSensitivity_SummaryNamesKeyVaultAndVariables()
+    {
+        var markdown = RenderPlan(File.ReadAllText("TestData/azuredevops-variable-group-key-vault-and-variables-plan.json"), RenderTarget.GitHub);
+
+        var summary = SummaryLine(markdown);
+        summary.Should().Contain("key_vault <code>kv-app</code>");
+        summary.Should().Contain("➕\u00A0variable <code>delta</code>");
+        summary.Should().Contain("❌\u00A0variable <code>foo</code>");
+        summary.Should().NotContain("variable[");
+    }
+
+    /// <summary>
+    /// Regression test for #716: a list-level sensitive <c>secret_variable</c> set is summarised by name,
+    /// while the name-matched plain <c>variable</c> set keeps its generic entry.
+    /// </summary>
+    [Test]
+    public void Render_VariableGroupSecretVariableRemovedWithListLevelSensitivity_SummaryNamesSecretVariable()
+    {
+        var markdown = RenderPlan(File.ReadAllText("TestData/azuredevops-variable-group-secret-variable-removal-plan.json"), RenderTarget.GitHub);
+
+        var summary = SummaryLine(markdown);
+        summary.Should().Contain("🔄\u00A0variable <code>alpha</code>");
+        summary.Should().Contain("❌\u00A0secret_variable <code>s2</code>");
+        summary.Should().NotContain("variable[");
+        markdown.Should().NotContain("s-s2");
+    }
+
+    /// <summary>
     /// Returns the resource's <c>&lt;summary&gt;</c> line, so assertions cover the summary and not the variables table.
     /// </summary>
     private static string SummaryLine(string markdown)
         => markdown.Split('\n').Single(line => line.StartsWith("<summary>", StringComparison.Ordinal) && line.Contains("🔧", StringComparison.Ordinal));
 
+    /// <summary>
+    /// Parses, builds, and renders an Azure DevOps plan JSON with full provider services.
+    /// </summary>
     private string RenderPlan(string planJson, RenderTarget target)
     {
         var plan = _parser.Parse(planJson);

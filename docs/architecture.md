@@ -51,7 +51,7 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 
 | Constraint | Background |
 |------------|------------|
-| **.NET 11** | Current .NET release (STS), pinned by `src/global.json`, with modern C# features |
+| **.NET 11** | Current .NET release (STS), SDK pinned exactly by `src/global.json` (see [testing-strategy.md](testing-strategy.md)), with modern C# features |
 | **C# 15** | Modern language features (records, pattern matching, file-scoped namespaces) |
 | **Docker Distribution** | Primary distribution mechanism; architecture-specific runtime packaging |
 | **NativeAOT** | Ahead-of-time compiled self-contained binary (~5MB); no .NET runtime required |

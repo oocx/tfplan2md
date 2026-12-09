@@ -34,8 +34,10 @@ jobs:
 
       - name: Verify .NET SDK selection
         run: |
-          dotnet --version
-          dotnet --version | grep -Eq '^11\.'
+          expected="$(jq -r .sdk.version src/global.json)"
+          actual="$(cd src && dotnet --version)"
+          echo "SDK: $actual (pinned: $expected)"
+          test "$actual" = "$expected"
 
       - name: Restore dependencies
         run: dotnet restore src/tfplan2md.slnx --locked-mode

@@ -171,7 +171,7 @@ Line numbers refer to `f77db757`.
    | `Providers/AzureRM/Renderers/NsgRenderer.cs:90,99` | H4 | `Security Rules` |
    | `Providers/AzureRM/Renderers/FirewallRuleTableWriter.cs:29,48,76,94` | H4 | `Network Rules`, `Application Rules`, `Rule Changes` |
    | `Providers/AzureRM/Renderers/FirewallPolicyRuleCollectionGroupRenderer.cs:58` | H4 | collection heading |
-   | `Providers/AzApi/Helpers/AzApiBodyRenderer.cs:124` (raw `#### `, via `WriteHeading` at `:34`, `:99`) | H4 | `Body` and variants |
+   | `Providers/AzApi/Helpers/AzApiBodyRenderer.cs:124` (raw `####` prefix, via `WriteHeading` at `:34`, `:99`) | H4 | `Body` and variants |
    | `Providers/AzApi/Helpers/AzApiBodyRenderer.cs:162,188` and `AzApiBodyRenderer.Helpers.cs:18,45` | H6 | `` `{path}` ``, `` `{path}` Array `` |
    | `Providers/AzApi/Helpers/AzApiBodyRenderer.Helpers.cs:92,134` | H5 | `**{property}:**` (large body properties) |
    | `Providers/AzApi/Renderers/AzApiCompositionSupport.cs:280` | H4 | `Additional Attributes` |
@@ -231,7 +231,7 @@ User-visible change, covered by UAT.
    unique inside one module: `count`/`for_each` instances share it (`this[0]`, `this["a"]`), and
    two resource types can share a name (`azuredevops_group.x` and `azuredevops_team.x` both emit
    `#### Members`). The module-relative address is unique by construction.
-3. **AzApi raw heading.** `AzApiBodyRenderer.cs:124` writes `#### ` with `writer.Raw`. Move it to
+3. **AzApi raw heading.** `AzApiBodyRenderer.cs:124` writes a raw `####` prefix with `writer.Raw`. Move it to
    the shared helper so it cannot be missed.
 4. **Docs.** Update `docs/report-style-guide.md`: "Large Value Headings" format, the "Headings"
    list (it still says H4 is not used), and the examples. Update `docs/features.md` where it

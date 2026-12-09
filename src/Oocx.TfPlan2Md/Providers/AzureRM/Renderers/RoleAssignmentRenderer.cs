@@ -57,7 +57,8 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        if (change.ResourceChange is null)
+        // The condition section masks a sensitive condition itself.
+        if (UsesDefaultRendering(change, "condition"))
         {
             base.Render(writer, change, context);
             return;
@@ -70,7 +71,7 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
             : null;
 
         var viewModel = RoleAssignmentViewModelFactory.Build(
-            change.ResourceChange,
+            change.ResourceChange!,
             change.Action,
             change.AttributeChanges,
             _principalMapper,

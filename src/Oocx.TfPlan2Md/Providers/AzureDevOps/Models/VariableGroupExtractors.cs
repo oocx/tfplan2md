@@ -25,7 +25,9 @@ internal static class VariableGroupExtractors
         "value",
         "enabled",
         "content_type",
-        "expires"
+        "expires",
+        "is_secret",
+        "secret_value"
     };
 
     /// <summary>
@@ -76,8 +78,9 @@ internal static class VariableGroupExtractors
     /// Extracts and merges variables from both variable and secret_variable arrays.
     /// </summary>
     /// <param name="state">Terraform state object containing variable arrays.</param>
+    /// <param name="sensitivity">The same side's sensitivity structure, or <c>null</c> when sensitive values are shown.</param>
     /// <returns>Collection of extracted variable values.</returns>
-    public static IReadOnlyList<VariableValues> ExtractVariables(object? state)
+    public static IReadOnlyList<VariableValues> ExtractVariables(object? state, object? sensitivity = null)
     {
         if (state is not JsonElement element || element.ValueKind != JsonValueKind.Object)
         {
@@ -85,8 +88,8 @@ internal static class VariableGroupExtractors
         }
 
         var variables = new List<VariableValues>();
-        ExtractVariablesFromArray(element, "variable", isSecret: false, variables);
-        ExtractVariablesFromArray(element, "secret_variable", isSecret: true, variables);
+        ExtractVariablesFromArray(element, "variable", isSecret: false, sensitivity, variables);
+        ExtractVariablesFromArray(element, "secret_variable", isSecret: true, sensitivity, variables);
 
         return variables;
     }
@@ -139,11 +142,13 @@ internal static class VariableGroupExtractors
     /// <param name="root">Variable group JSON object.</param>
     /// <param name="propertyName">Either <c>variable</c> or <c>secret_variable</c>.</param>
     /// <param name="isSecret">Whether items in this array are secret variables.</param>
+    /// <param name="sensitivity">The same side's sensitivity structure, or <c>null</c> when sensitive values are shown.</param>
     /// <param name="target">Output list receiving extracted variables.</param>
     private static void ExtractVariablesFromArray(
         JsonElement root,
         string propertyName,
         bool isSecret,
+        object? sensitivity,
         List<VariableValues> target)
     {
         if (!root.TryGetProperty(propertyName, out var varsElement) || varsElement.ValueKind != JsonValueKind.Array)
@@ -151,21 +156,31 @@ internal static class VariableGroupExtractors
             return;
         }
 
+        var index = -1;
         foreach (var varElement in varsElement.EnumerateArray())
         {
+            index++;
             if (varElement.ValueKind != JsonValueKind.Object)
             {
                 continue;
             }
 
+            var marks = VariableSensitivity.ElementMarks(sensitivity, propertyName, index);
             var name = GetString(varElement, "name");
             var value = GetString(varElement, "value");
             var enabled = GetNullableBool(varElement, "enabled");
             var contentType = GetString(varElement, "content_type");
             var expires = GetString(varElement, "expires");
-            var extras = UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys);
+            var extras = VariableSensitivity.MaskExtras(UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys), marks);
 
-            target.Add(new VariableValues(name, value, enabled, contentType, expires, isSecret, extras));
+            // is_secret on a "variable" element masks the value like the secret_variable list; secret_value is never
+            // displayed, only compared (docs/issues/167-rendering-fixes/analysis.md, D1).
+            target.Add(new VariableValues(name, value, enabled, contentType, expires, isSecret || GetNullableBool(varElement, "is_secret") == true, extras)
+            {
+                ListName = propertyName,
+                SecretValue = GetString(varElement, "secret_value"),
+                MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys)
+            });
         }
     }
 

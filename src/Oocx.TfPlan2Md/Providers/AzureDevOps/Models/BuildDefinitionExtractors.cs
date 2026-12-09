@@ -59,8 +59,9 @@ internal static class BuildDefinitionExtractors
     /// Extracts variables from the provided state JSON.
     /// </summary>
     /// <param name="state">Terraform state object containing variable array.</param>
+    /// <param name="sensitivity">The same side's sensitivity structure, or <c>null</c> when sensitive values are shown.</param>
     /// <returns>Collection of extracted variable values.</returns>
-    public static IReadOnlyList<BuildDefinitionVariableValues> ExtractVariables(object? state)
+    public static IReadOnlyList<BuildDefinitionVariableValues> ExtractVariables(object? state, object? sensitivity = null)
     {
         if (state is not JsonElement element || element.ValueKind != JsonValueKind.Object)
         {
@@ -70,19 +71,25 @@ internal static class BuildDefinitionExtractors
         var variables = new List<BuildDefinitionVariableValues>();
         if (element.TryGetProperty("variable", out var varsElement) && varsElement.ValueKind == JsonValueKind.Array)
         {
+            var index = -1;
             foreach (var varElement in varsElement.EnumerateArray())
             {
+                index++;
                 if (varElement.ValueKind != JsonValueKind.Object)
                 {
                     continue;
                 }
 
+                var marks = VariableSensitivity.ElementMarks(sensitivity, "variable", index);
                 variables.Add(new BuildDefinitionVariableValues(
                     GetString(varElement, "name"),
                     GetString(varElement, "value"),
                     GetNullableBool(varElement, "is_secret") ?? false,
                     GetNullableBool(varElement, "allow_override"),
-                    UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys)));
+                    VariableSensitivity.MaskExtras(UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys), marks))
+                {
+                    MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys)
+                });
             }
         }
 
@@ -208,4 +215,21 @@ internal record BuildDefinitionVariableValues(
     string? Value,
     bool IsSecret,
     bool? AllowOverride,
-    IReadOnlyDictionary<string, string>? ExtraAttributes = null);
+    IReadOnlyDictionary<string, string>? ExtraAttributes = null)
+{
+    /// <summary>
+    /// Gets the column fields covered by a per-element sensitivity mark; their cells show <c>(sensitive)</c>
+    /// (docs/issues/167-rendering-fixes/analysis.md, D2/D3).
+    /// </summary>
+    public IReadOnlySet<string> MaskedFields { get; init; } = new HashSet<string>();
+
+    /// <summary>
+    /// Gets a value indicating whether a per-element sensitivity mark covers the name.
+    /// </summary>
+    public bool IsNameMasked => MaskedFields.Contains("name");
+
+    /// <summary>
+    /// Gets a value indicating whether a per-element sensitivity mark covers the value.
+    /// </summary>
+    public bool IsValueMasked => MaskedFields.Contains("value");
+}

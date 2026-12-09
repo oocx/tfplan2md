@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Text.Json;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 
@@ -29,37 +31,15 @@ internal static class AzApiSensitivityHelper
     }
 
     /// <summary>
-    /// Checks whether a flattened path should be treated as sensitive.
+    /// Checks whether a flattened path should be treated as sensitive: the path itself, any dotted or indexed ancestor, or
+    /// the root carries a mark (docs/issues/167-rendering-fixes/analysis.md, D5).
     /// </summary>
     /// <param name="path">Flattened property path.</param>
     /// <param name="sensitivePaths">Sensitive path markers.</param>
     /// <returns><c>true</c> when the value must be masked.</returns>
     internal static bool IsPathSensitive(string path, HashSet<string> sensitivePaths)
-    {
-        if (sensitivePaths.Count == 0)
-        {
-            return false;
-        }
-
-        if (sensitivePaths.Contains(path) || sensitivePaths.Contains(string.Empty))
-        {
-            return true;
-        }
-
-        var dotIndex = path.LastIndexOf('.', StringComparison.Ordinal);
-        while (dotIndex > 0)
-        {
-            var parentPath = path[..dotIndex];
-            if (sensitivePaths.Contains(parentPath))
-            {
-                return true;
-            }
-
-            dotIndex = parentPath.LastIndexOf('.', StringComparison.Ordinal);
-        }
-
-        return false;
-    }
+        => sensitivePaths.Count > 0
+           && (sensitivePaths.Contains(string.Empty) || SensitivityHelper.GetHierarchicalPaths(path).Any(sensitivePaths.Contains));
 
     [SuppressMessage("Maintainability", "CA1502:Avoid excessive complexity", Justification = "Traversal branches are required to handle all supported sensitivity node types.")]
     private static void Traverse(object value, string prefix, HashSet<string> sensitivePaths)

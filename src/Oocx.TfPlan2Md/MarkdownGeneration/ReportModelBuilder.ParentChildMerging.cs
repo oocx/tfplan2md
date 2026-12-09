@@ -327,6 +327,14 @@ internal partial class ReportModelBuilder
         }
 
         var attributeName = relationship.InlineAttributeName!;
+
+        // Row extractors read raw state, so an inline list with masked values stays in the sensitivity-aware attribute
+        // table (docs/issues/167-rendering-fixes/analysis.md, D7).
+        if (parent.HasMaskedValuesUnder(attributeName))
+        {
+            return [];
+        }
+
         var rows = new List<ChildResourceRow>();
         var afterEntries = ExtractInlineEntries(parent.AfterJson, attributeName);
         var beforeEntries = ExtractInlineEntries(parent.BeforeJson, attributeName);
@@ -874,7 +882,7 @@ internal partial class ReportModelBuilder
     }
 
     /// <summary>
-    /// Attempts to build a separate child row while guarding against extractor failures.
+    /// Attempts to build a separate child row while guarding against extractor failures and masked values.
     /// </summary>
     /// <param name="child">The child resource change model.</param>
     /// <param name="relationship">The relationship definition.</param>
@@ -887,6 +895,14 @@ internal partial class ReportModelBuilder
         object? childState,
         out ChildResourceRow row)
     {
+        // Row extractors read raw state, so a child with masked values stays a separate resource rendered by the
+        // sensitivity-aware default renderer (docs/issues/167-rendering-fixes/analysis.md, D7).
+        if (child.HasMaskedValues())
+        {
+            row = null!;
+            return false;
+        }
+
         try
         {
             row = BuildSeparateRow(child, relationship, childState);

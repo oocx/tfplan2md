@@ -22,7 +22,8 @@ internal static class VariableGroupCompositionOptionsBuilder
             change.ResourceChange!,
             change.ProviderName,
             largeValueFormat,
-            context.ValueFormatterRegistry);
+            context.ValueFormatterRegistry,
+            context.ShowSensitive);
 
         var prepared = VariableGroupExclusionFilter.Prepare(change, viewModel, context.ShowUnchangedValues);
 

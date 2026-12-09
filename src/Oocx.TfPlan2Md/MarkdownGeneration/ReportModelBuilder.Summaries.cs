@@ -32,10 +32,8 @@ internal partial class ReportModelBuilder
     /// Builds inline tag badges for create/delete operations, keeping templates free from tag formatting logic.
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
-    /// <param name="after">After-state JSON for the resource.</param>
-    /// <param name="before">Before-state JSON for the resource.</param>
-    /// <param name="action">Terraform action derived from the plan.</param>
+    /// <param name="model">The resource change, whose visible state hides sensitive tags.</param>
     /// <returns>Formatted tags badge string or null when no tags or not applicable.</returns>
-    private static string? BuildTagsBadges(object? after, object? before, string action) =>
-        ResourceSummaryHtmlBuilder.BuildTagsBadges(after, before, action);
+    private static string? BuildTagsBadges(ResourceChangeModel model) =>
+        ResourceSummaryHtmlBuilder.BuildTagsBadges(model);
 }

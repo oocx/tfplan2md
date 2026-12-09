@@ -17,6 +17,11 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 internal static class VariableGroupFormatters
 {
     /// <summary>
+    /// Cell for a name or value masked by a per-element sensitivity mark (docs/issues/167-rendering-fixes/analysis.md, D2).
+    /// </summary>
+    private const string MaskedCell = VariableSensitivity.MaskedCell;
+
+    /// <summary>
     /// Formats variable values for create/delete tables.
     /// </summary>
     /// <param name="variables">Raw variable values.</param>
@@ -37,11 +42,11 @@ internal static class VariableGroupFormatters
             var isLarge = IsLargeValue(variable, providerName, valueFormatterRegistry);
             rows.Add(new VariableRowViewModel
             {
-                Name = $"`{EscapeMarkdown(variable.Name)}`",
+                Name = FormatName(variable),
                 Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
-                Enabled = FormatEnabled(variable.Enabled),
-                ContentType = FormatOptionalString(variable.ContentType),
-                Expires = AppendExtrasSingle(FormatOptionalString(variable.Expires), variable.ExtraAttributes),
+                Enabled = VariableSensitivity.Cell(variable.MaskedFields, "enabled", FormatEnabled(variable.Enabled)),
+                ContentType = VariableSensitivity.Cell(variable.MaskedFields, "content_type", FormatOptionalString(variable.ContentType)),
+                Expires = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "expires", FormatOptionalString(variable.Expires)), variable.ExtraAttributes),
                 IsLargeValue = isLarge
             });
         }
@@ -109,11 +114,11 @@ internal static class VariableGroupFormatters
         {
             Change = change,
             ChangeIcon = changeIcon,
-            Name = $"`{EscapeMarkdown(variable.Name)}`",
+            Name = FormatName(variable),
             Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
-            Enabled = FormatEnabled(variable.Enabled),
-            ContentType = FormatOptionalString(variable.ContentType),
-            Expires = AppendExtrasSingle(FormatOptionalString(variable.Expires), variable.ExtraAttributes),
+            Enabled = VariableSensitivity.Cell(variable.MaskedFields, "enabled", FormatEnabled(variable.Enabled)),
+            ContentType = VariableSensitivity.Cell(variable.MaskedFields, "content_type", FormatOptionalString(variable.ContentType)),
+            Expires = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "expires", FormatOptionalString(variable.Expires)), variable.ExtraAttributes),
             IsLargeValue = isLarge
         };
     }
@@ -135,15 +140,19 @@ internal static class VariableGroupFormatters
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var format = largeValueFormat.ToString();
-        var isLarge = !(before.IsSecret || after.IsSecret)
+        var isLarge = !(HidesValue(before) || HidesValue(after))
             && (IsLargeValue(before, providerName, valueFormatterRegistry)
                 || IsLargeValue(after, providerName, valueFormatterRegistry));
 
-        // Mask when either side is secret to prevent leaking values during is_secret transitions.
+        // Mask when either side is secret or marked sensitive to prevent leaking values during transitions.
         string valueDisplay;
         if (before.IsSecret || after.IsSecret)
         {
             valueDisplay = "`(sensitive / hidden)`";
+        }
+        else if (before.IsValueMasked || after.IsValueMasked)
+        {
+            valueDisplay = MaskedCell;
         }
         else if (isLarge)
         {
@@ -158,18 +167,33 @@ internal static class VariableGroupFormatters
         {
             Change = ModifiedChange,
             ChangeIcon = ActionIcons.Update,
-            Name = $"`{EscapeMarkdown(after.Name)}`",
+            Name = before.IsNameMasked ? FormatName(before) : FormatName(after),
             Value = valueDisplay,
-            Enabled = FormatEnabledDiff(before.Enabled, after.Enabled, format),
-            ContentType = FormatOptionalDiff(before.ContentType, after.ContentType, format),
+            Enabled = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "enabled", () => FormatEnabledDiff(before.Enabled, after.Enabled, format)),
+            ContentType = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "content_type", () => FormatOptionalDiff(before.ContentType, after.ContentType, format)),
             Expires = AppendExtrasDiff(
-                FormatOptionalDiff(before.Expires, after.Expires, format),
+                VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "expires", () => FormatOptionalDiff(before.Expires, after.Expires, format)),
                 before.ExtraAttributes,
                 after.ExtraAttributes,
                 largeValueFormat),
             IsLargeValue = isLarge
         };
     }
+
+    /// <summary>
+    /// Formats the name cell; a name with a per-element sensitivity mark is masked (docs/issues/167-rendering-fixes/analysis.md, D3).
+    /// </summary>
+    /// <param name="variable">The variable.</param>
+    /// <returns>The name cell.</returns>
+    private static string FormatName(VariableValues variable)
+        => variable.IsNameMasked ? MaskedCell : $"`{EscapeMarkdown(variable.Name)}`";
+
+    /// <summary>
+    /// Checks whether the value cell is masked, because the variable is secret or its value is marked sensitive.
+    /// </summary>
+    /// <param name="variable">The variable.</param>
+    /// <returns><c>true</c> when the value must not be shown.</returns>
+    private static bool HidesValue(VariableValues variable) => variable.IsSecret || variable.IsValueMasked;
 
     /// <summary>
     /// Formats a variable value, showing "(sensitive / hidden)" for secrets.
@@ -186,6 +210,11 @@ internal static class VariableGroupFormatters
         if (variable.IsSecret)
         {
             return "`(sensitive / hidden)`";
+        }
+
+        if (variable.IsValueMasked)
+        {
+            return MaskedCell;
         }
 
         if (string.IsNullOrEmpty(variable.Value))
@@ -312,7 +341,7 @@ internal static class VariableGroupFormatters
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry)
     {
-        if (variable.IsSecret)
+        if (HidesValue(variable))
         {
             return false;
         }

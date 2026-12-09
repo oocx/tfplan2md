@@ -49,6 +49,8 @@ public class RoleManagementPolicyFactoryTests
         var model = new ResourceChangeModel
         {
             Address = resourceChange.Address,
+            BeforeJson = resourceChange.Change.Before,
+            AfterJson = resourceChange.Change.After,
             ModuleAddress = resourceChange.ModuleAddress,
             Type = resourceChange.Type,
             Name = resourceChange.Name,

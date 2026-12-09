@@ -59,7 +59,7 @@ internal sealed class RoleManagementPolicyFactory : IResourceViewModelFactory
             return;
         }
 
-        var state = ResourceChangeHelpers.ResolveActiveState(context.ResourceChange, context.Action);
+        var state = ResourceChangeHelpers.ResolveVisibleState(context.Model, context.Action);
         var flatState = JsonFlattener.ConvertToFlatDictionary(state);
 
         var roleInfo = _roleDefinitionResolver.GetRoleDefinition(

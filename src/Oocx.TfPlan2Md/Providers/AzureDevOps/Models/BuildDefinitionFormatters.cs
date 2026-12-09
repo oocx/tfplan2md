@@ -20,6 +20,11 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 internal static class BuildDefinitionFormatters
 {
     /// <summary>
+    /// Cell for a name or value masked by a per-element sensitivity mark (docs/issues/167-rendering-fixes/analysis.md, D2).
+    /// </summary>
+    private const string MaskedCell = VariableSensitivity.MaskedCell;
+
+    /// <summary>
     /// Formats variable values for create/delete tables.
     /// </summary>
     /// <param name="variables">Raw variable values.</param>
@@ -38,10 +43,10 @@ internal static class BuildDefinitionFormatters
                 var isLarge = IsLargeValue(variable, providerName, valueFormatterRegistry);
                 return new BuildDefinitionVariableRowViewModel
                 {
-                    Name = FormatAttributeValueTable("name", variable.Name, providerName),
+                    Name = FormatName(variable, providerName),
                     Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
-                    IsSecret = FormatBoolean(variable.IsSecret),
-                    AllowOverride = AppendExtrasSingle(FormatBoolean(variable.AllowOverride), variable.ExtraAttributes),
+                    IsSecret = VariableSensitivity.Cell(variable.MaskedFields, "is_secret", FormatBoolean(variable.IsSecret)),
+                    AllowOverride = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "allow_override", FormatBoolean(variable.AllowOverride)), variable.ExtraAttributes),
                     IsLargeValue = isLarge
                 };
             })
@@ -102,10 +107,10 @@ internal static class BuildDefinitionFormatters
         {
             Change = change,
             ChangeIcon = changeIcon,
-            Name = FormatAttributeValueTable("name", variable.Name, providerName),
+            Name = FormatName(variable, providerName),
             Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
-            IsSecret = FormatBoolean(variable.IsSecret),
-            AllowOverride = AppendExtrasSingle(FormatBoolean(variable.AllowOverride), variable.ExtraAttributes),
+            IsSecret = VariableSensitivity.Cell(variable.MaskedFields, "is_secret", FormatBoolean(variable.IsSecret)),
+            AllowOverride = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "allow_override", FormatBoolean(variable.AllowOverride)), variable.ExtraAttributes),
             IsLargeValue = isLarge
         };
     }
@@ -127,15 +132,19 @@ internal static class BuildDefinitionFormatters
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
         var format = largeValueFormat.ToString();
-        var isLarge = !(before.IsSecret || after.IsSecret)
+        var isLarge = !(HidesValue(before) || HidesValue(after))
             && (IsLargeValue(before, providerName, valueFormatterRegistry)
                 || IsLargeValue(after, providerName, valueFormatterRegistry));
 
-        // SECURITY: Always mask secret variables on either side of an update transition.
+        // SECURITY: Always mask secret or sensitive-marked variables on either side of an update transition.
         string valueDisplay;
         if (before.IsSecret || after.IsSecret)
         {
             valueDisplay = "`(sensitive / hidden)`";
+        }
+        else if (before.IsValueMasked || after.IsValueMasked)
+        {
+            valueDisplay = MaskedCell;
         }
         else if (isLarge)
         {
@@ -150,11 +159,11 @@ internal static class BuildDefinitionFormatters
         {
             Change = ModifiedChange,
             ChangeIcon = ActionIcons.Update,
-            Name = FormatAttributeValueTable("name", after.Name, providerName),
+            Name = FormatName(before.IsNameMasked ? before : after, providerName),
             Value = valueDisplay,
-            IsSecret = FormatBooleanDiff(before.IsSecret, after.IsSecret, format),
+            IsSecret = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "is_secret", () => FormatBooleanDiff(before.IsSecret, after.IsSecret, format)),
             AllowOverride = AppendExtrasDiff(
-                FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format),
+                VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "allow_override", () => FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format)),
                 before.ExtraAttributes,
                 after.ExtraAttributes,
                 largeValueFormat),
@@ -179,6 +188,11 @@ internal static class BuildDefinitionFormatters
         if (variable.IsSecret)
         {
             return "`(sensitive / hidden)`";
+        }
+
+        if (variable.IsValueMasked)
+        {
+            return MaskedCell;
         }
 
         if (string.IsNullOrEmpty(variable.Value))
@@ -307,6 +321,22 @@ internal static class BuildDefinitionFormatters
     }
 
     /// <summary>
+    /// Formats the name cell; a name with a per-element sensitivity mark is masked (docs/issues/167-rendering-fixes/analysis.md, D3).
+    /// </summary>
+    /// <param name="variable">The variable.</param>
+    /// <param name="providerName">The provider name for semantic formatting.</param>
+    /// <returns>The name cell.</returns>
+    private static string FormatName(BuildDefinitionVariableValues variable, string? providerName)
+        => variable.IsNameMasked ? MaskedCell : FormatAttributeValueTable("name", variable.Name, providerName);
+
+    /// <summary>
+    /// Checks whether the value cell is masked, because the variable is secret or its value is marked sensitive.
+    /// </summary>
+    /// <param name="variable">The variable.</param>
+    /// <returns><c>true</c> when the value must not be shown.</returns>
+    private static bool HidesValue(BuildDefinitionVariableValues variable) => variable.IsSecret || variable.IsValueMasked;
+
+    /// <summary>
     /// Determines if a variable value should be treated as large.
     /// Secret variables are never large (value is masked). Single-line values exceeding 100 characters
     /// remain inline when a registered value formatter resolves them.
@@ -320,8 +350,8 @@ internal static class BuildDefinitionFormatters
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry)
     {
-        // SECURITY: Secret variables are never large (value is masked)
-        if (variable.IsSecret)
+        // SECURITY: Secret or sensitive-marked variables are never large (value is masked)
+        if (HidesValue(variable))
         {
             return false;
         }

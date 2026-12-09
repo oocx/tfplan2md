@@ -229,6 +229,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             AttributeChanges = attributeChanges,
             BeforeJson = resourceChange.Change.Before,
             AfterJson = resourceChange.Change.After,
+            ShowSensitive = _showSensitive,
             BeforeSensitive = resourceChange.Change.BeforeSensitive,
             AfterSensitive = resourceChange.Change.AfterSensitive,
             AfterUnknown = resourceChange.Change.AfterUnknown,
@@ -276,7 +277,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             model.ChangedAttributesSummary = ResourceSummaryHtmlBuilder.BuildChangedAttributesSummary(model);
         }
 
-        model.TagsBadges = ResourceSummaryHtmlBuilder.BuildTagsBadges(model.AfterJson, model.BeforeJson, model.Action);
+        model.TagsBadges = ResourceSummaryHtmlBuilder.BuildTagsBadges(model);
 
         if (string.IsNullOrWhiteSpace(model.SummaryHtml))
         {

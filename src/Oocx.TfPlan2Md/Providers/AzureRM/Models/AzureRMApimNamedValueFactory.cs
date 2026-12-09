@@ -30,14 +30,14 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var state = ResourceChangeHelpers.ResolveActiveState(context.ResourceChange, context.Action);
+        var state = ResourceChangeHelpers.ResolveVisibleState(context.Model, context.Action);
         context.Model.SummaryHtml = AzureRMApimSummaryBuilder.BuildSubresourceSummaryHtml(context.Model, state);
 
         OverrideSensitiveValueWhenNotSecret(context.ResourceChange, context.AttributeChanges, context.ValueFormatterRegistry);
     }
 
     /// <summary>
-    /// Overrides the masked named value when the resource's secret flag is false.
+    /// Overrides the masked named value when the resource's secret flag is false on both sides.
     /// </summary>
     /// <param name="resourceChange">The resource change data.</param>
     /// <param name="attributeChanges">The attribute changes computed by the core builder.</param>
@@ -47,7 +47,7 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
         IReadOnlyList<AttributeChangeModel> attributeChanges,
         ValueFormatterRegistry? valueFormatterRegistry)
     {
-        if (!TryGetNamedValueSecret(resourceChange, out var isSecret) || isSecret)
+        if (IsSecretOnEitherSide(resourceChange))
         {
             return;
         }
@@ -85,28 +85,17 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
     }
 
     /// <summary>
-    /// Gets the effective secret flag for an API Management named value.
+    /// Checks whether the named value is secret on either side. The value may only be unmasked when every side that has
+    /// a <c>secret</c> flag says <c>false</c>: going from <c>secret = true</c> to <c>false</c> would otherwise show the
+    /// former secret in the before column (docs/issues/167-rendering-fixes/analysis.md, D6).
     /// </summary>
     /// <param name="resourceChange">The resource change.</param>
-    /// <param name="isSecret">The resolved secret flag value.</param>
-    /// <returns>True when a secret value could be resolved; otherwise false.</returns>
-    private static bool TryGetNamedValueSecret(ResourceChange resourceChange, out bool isSecret)
+    /// <returns><c>true</c> when either side is secret or neither side has a <c>secret</c> flag.</returns>
+    private static bool IsSecretOnEitherSide(ResourceChange resourceChange)
     {
-        var beforeValues = JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.Before);
-        var afterValues = JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.After);
-
-        if (TryGetBooleanValue(afterValues, SecretAttributeName, out isSecret))
-        {
-            return true;
-        }
-
-        if (TryGetBooleanValue(beforeValues, SecretAttributeName, out isSecret))
-        {
-            return true;
-        }
-
-        isSecret = false;
-        return false;
+        var hasBefore = TryGetBooleanValue(JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.Before), SecretAttributeName, out var beforeSecret);
+        var hasAfter = TryGetBooleanValue(JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.After), SecretAttributeName, out var afterSecret);
+        return (!hasBefore && !hasAfter) || beforeSecret || afterSecret;
     }
 
     /// <summary>

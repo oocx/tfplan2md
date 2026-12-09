@@ -33,7 +33,6 @@ internal sealed class AzureAdSummaryFactory : IResourceViewModelFactory
 
         context.Model.SummaryHtml = AzureAdSummaryBuilder.BuildSummaryHtml(
             context.Model,
-            context.ResourceChange,
             context.Action,
             context.PrincipalMapper,
             context.IconProviderRegistry,

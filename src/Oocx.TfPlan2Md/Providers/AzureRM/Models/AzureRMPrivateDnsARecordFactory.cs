@@ -65,7 +65,7 @@ internal sealed class AzureRMPrivateDnsARecordFactory : IResourceViewModelFactor
             return;
         }
 
-        var state = ResourceChangeHelpers.ResolveActiveState(context.ResourceChange, context.Action);
+        var state = ResourceChangeHelpers.ResolveVisibleState(context.Model, context.Action);
         if (!TryBuildSummaryData(state, out var recordName, out var fqdn, out var recordValues))
         {
             return;

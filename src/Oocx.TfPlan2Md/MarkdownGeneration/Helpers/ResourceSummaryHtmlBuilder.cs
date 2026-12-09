@@ -29,7 +29,8 @@ internal static class ResourceSummaryHtmlBuilder
         Justification = "Feature formatting logic for docs/features/051-display-enhancements/specification.md.")]
     public static string BuildSummaryHtml(ResourceChangeModel model)
     {
-        var state = model.AfterJson ?? model.BeforeJson;
+        // Sensitive context values (name, resource group, location, ...) are removed, not formatted (docs/issues/167-rendering-fixes/analysis.md, D4).
+        var state = model.VisibleAfterJson ?? model.VisibleBeforeJson;
         var flatState = JsonFlattener.ConvertToFlatDictionary(state);
 
         flatState.TryGetValue("name", out var nameValue);
@@ -234,12 +235,11 @@ internal static class ResourceSummaryHtmlBuilder
     /// Builds inline tag badges for create/delete/forget operations, keeping templates free from tag formatting logic.
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
-    /// <param name="afterJson">The after state JSON.</param>
-    /// <param name="beforeJson">The before state JSON.</param>
-    /// <param name="action">The resource action (create, update, delete, forget, etc.).</param>
+    /// <param name="model">The resource change. Its visible state leaves out sensitive tags (docs/issues/167-rendering-fixes/analysis.md, D4).</param>
     /// <returns>Tags badge string, or null if no tags or on updates.</returns>
-    public static string? BuildTagsBadges(object? afterJson, object? beforeJson, string action)
+    public static string? BuildTagsBadges(ResourceChangeModel model)
     {
+        var action = model.Action;
         var isDeleteOrForget = string.Equals(action, "delete", StringComparison.OrdinalIgnoreCase)
             || string.Equals(action, "forget", StringComparison.OrdinalIgnoreCase);
         if (!string.Equals(action, "create", StringComparison.OrdinalIgnoreCase)
@@ -248,7 +248,7 @@ internal static class ResourceSummaryHtmlBuilder
             return null;
         }
 
-        var state = isDeleteOrForget ? beforeJson : afterJson;
+        var state = isDeleteOrForget ? model.VisibleBeforeJson : model.VisibleAfterJson;
         var flat = JsonFlattener.ConvertToFlatDictionary(state);
 
         var tags = flat.Where(kvp => kvp.Key.StartsWith("tags.", StringComparison.OrdinalIgnoreCase))

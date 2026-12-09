@@ -433,17 +433,9 @@ public class AzureAdAppRoleAssignmentTests
             ProviderName = "azuread",
             Action = action,
             ActionSymbol = action == "delete" ? "❌" : "➕",
-            AttributeChanges = new List<AttributeChangeModel>()
+            AttributeChanges = new List<AttributeChangeModel>(),
+            AfterJson = afterState
         };
-
-        var resourceChange = new ResourceChange(
-            model.Address,
-            null,
-            "managed",
-            resourceType,
-            name,
-            "azuread",
-            new Change([action], null, afterState, null, null, null));
 
         var providerRegistry = new ProviderRegistry();
         providerRegistry.RegisterProvider(new AzureADModule(
@@ -453,7 +445,6 @@ public class AzureAdAppRoleAssignmentTests
 
         return AzureAdSummaryBuilder.BuildSummaryHtml(
             model,
-            resourceChange,
             action,
             principalMapper,
             iconProviderRegistry,

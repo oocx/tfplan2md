@@ -63,8 +63,9 @@ internal sealed class AzApiResourceRenderer : AzApiRendererBase
             Location = delegatedMetadata.Contains("location") ? null : metadata.Location
         };
 
-        var renderCustomTags = !AzApiCompositionSupport.IsTwoSidedAction(change.Action)
-            || !AzApiCompositionSupport.HasChangedOrLargeUnderPrefix(change, "tags", requireDiffForSmall: true);
+        var renderCustomTags = !change.HasMaskedValuesUnder("tags")
+            && (!AzApiCompositionSupport.IsTwoSidedAction(change.Action)
+                || !AzApiCompositionSupport.HasChangedOrLargeUnderPrefix(change, "tags", requireDiffForSmall: true));
 
         bool BaseExcludePath(string path)
             => AzApiCompositionSupport.ShouldExcludeResourcePath(change, path, MetadataAttributes, delegatedMetadata, renderCustomTags);

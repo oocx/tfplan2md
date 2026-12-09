@@ -203,8 +203,8 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         AzApiMetadataExtractor.TryGetProperty(change.AfterJson, "body", out var afterBody);
         AzApiMetadataExtractor.TryGetProperty(change.BeforeJson, "body", out var beforeBody);
 
-        AzApiMetadataExtractor.TryGetProperty(change.AfterSensitive, "body", out var afterSensitiveBody);
-        AzApiMetadataExtractor.TryGetProperty(change.BeforeSensitive, "body", out var beforeSensitiveBody);
+        var afterSensitiveBody = AzApiMetadataExtractor.AttributeSensitivity(change.AfterSensitive, "body");
+        var beforeSensitiveBody = AzApiMetadataExtractor.AttributeSensitivity(change.BeforeSensitive, "body");
 
         if (change.Action == ReplaceAction && beforeBody is not null && afterBody is not null)
         {
@@ -273,8 +273,8 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         AzApiMetadataExtractor.TryGetProperty(change.BeforeJson, OutputPropertyName, out var beforeOutput);
         AzApiMetadataExtractor.TryGetProperty(change.AfterJson, OutputPropertyName, out var afterOutput);
 
-        AzApiMetadataExtractor.TryGetProperty(change.BeforeSensitive, OutputPropertyName, out var beforeSensitiveOutput);
-        AzApiMetadataExtractor.TryGetProperty(change.AfterSensitive, OutputPropertyName, out var afterSensitiveOutput);
+        var beforeSensitiveOutput = AzApiMetadataExtractor.AttributeSensitivity(change.BeforeSensitive, OutputPropertyName);
+        var afterSensitiveOutput = AzApiMetadataExtractor.AttributeSensitivity(change.AfterSensitive, OutputPropertyName);
 
         AzApiMetadataExtractor.TryGetProperty(change.AfterUnknown, OutputPropertyName, out var outputUnknown);
 

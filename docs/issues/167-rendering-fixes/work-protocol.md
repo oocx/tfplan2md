@@ -79,3 +79,11 @@
 - **Artifacts Produced:** src/ (fix 92130fba), src/tests/ (test 941f5c77), artifacts/*.md, examples/**, docs/issues/167-rendering-fixes/uat-plan.{json,md}, docs/features.md, docs/report-style-guide.md, docs/architecture.md, docs/testing-strategy.md, docs/issues/167-rendering-fixes/state.json
 - **Problems Encountered:** 1) Sensitive booleans in provider tables render as '-' (typed reads of a token); recorded as visible open question, documented. 2) Pre-existing on main, not changed: RCG with sensitive collection names uses the attribute table and a sensitive generic name is omitted from the summary (feature 158 name matching); recorded as visible open question and exempted in the view invariant. 3) wp-append.sh cannot edit an existing open question, so the D7 entry and the map-keys assumption were updated with jq on open_questions only (Maintainer asked for the update; stage/status/gates untouched). 4) My first test commit accidentally included the renamed SensitiveStateMasker.cs from a git mv; amended (with --no-verify, hooks had passed on the original) to keep the test commit test-only. 5) release-notes.md still lacks scope D (Release Manager owns it). 6) Several pre-existing files over 300 lines touched (ParentChildMerging, BD/VG formatters); not split.
 - **Cost:** 355k tokens, 34 min
+
+### Code Reviewer (round 4)
+
+- **Date:** 2026-12-09
+- **Summary:** Reviewed against origin/main in gemini via agy (gemini-4-neon). Verdict: REWORK. Findings: 1 Blocker, 1 Major, 2 Minor
+- **Artifacts Produced:** docs/issues/167-rendering-fixes/code-review.md
+- **Problems Encountered:** None
+- **Cost:** 302659 tokens, 354s

@@ -452,3 +452,8 @@ consistently with the either-side rule.
    Mask the affected cells, extras and summary parts in place, with the either-side rule. Only
    fix the leaks; do not remove features. The Maintainer granted a fourth Developer attempt for
    this and for the round 3 findings.
+
+### Maintainer decision during code review round 4 (2026-12-09)
+
+5. **Sensitive booleans:** a boolean marked sensitive renders as `(sensitive)` in provider tables,
+   like every other masked cell, not as `-` (which reads as "no value").

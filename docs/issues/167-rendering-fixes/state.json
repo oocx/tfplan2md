@@ -1,15 +1,15 @@
 {
   "type": "fix",
   "slug": "167-rendering-fixes",
-  "stage": "code-reviewer",
-  "status": "running",
+  "stage": "developer",
+  "status": "blocked",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
     "uat": "approved"
   },
   "attempts": {
-    "developer": 3
+    "developer": 4
   },
   "open_questions": [
     {

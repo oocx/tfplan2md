@@ -17,6 +17,15 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Sensitivity;
 public partial class SensitiveValueInvariantTests
 {
     /// <summary>
+    /// Forms an unresolved internal sensitive-value token can take in a report: raw private-use delimiters, HTML entities,
+    /// and the JSON escapes a compact JSON value writes (code review round 4, blocker). None may reach the output.
+    /// </summary>
+    internal static readonly string[] TokenMarkers =
+    [
+        "\uE000", "\uE001", "uE000", "uE001", "ue000", "ue001", "&#xE000;", "&#xE001;", "&#57344;", "&#57345;"
+    ];
+
+    /// <summary>
     /// Structure lines a sensitive value removes by design: a sensitive role assignment condition shows only its
     /// <c>(sensitive)</c> verdict, without the analysis tables (docs/features/159-abac-condition-display/specification.md, P7).
     /// </summary>
@@ -154,6 +163,9 @@ public partial class SensitiveValueInvariantTests
 
         var body = ResourceChanges(Render(plan.ToJsonString()));
         var neutral = ResourceChanges(Render(Neutralize(plan).ToJsonString()));
+        var unresolvedTokens = TokenMarkers
+            .Where(marker => body.Contains(marker, StringComparison.Ordinal))
+            .Select(marker => $"unresolved token marker '{marker}'");
 
         return values
             .Where(value => value.Length >= 4
@@ -162,6 +174,7 @@ public partial class SensitiveValueInvariantTests
                 && value.ToLowerInvariant() is not ("true" or "false" or "null" or "none")
                 && Occurrences(body, value) > Occurrences(neutral, value))
             .Order(StringComparer.Ordinal)
+            .Concat(unresolvedTokens)
             .ToList();
     }
 

@@ -83,7 +83,12 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
     /// <param name="registry">The factory registry to register with.</param>
     public void RegisterFactories(IResourceViewModelFactoryRegistry registry)
     {
-        // No AzureDevOps factories are needed — rendering is handled by dedicated renderer classes.
+        ArgumentNullException.ThrowIfNull(registry);
+
+        // Rendering is handled by dedicated renderer classes; these factories only set the summary line
+        // from name-matched variables (issue #716).
+        registry.RegisterFactory("azuredevops_build_definition", new BuildDefinitionSummaryFactory());
+        registry.RegisterFactory("azuredevops_variable_group", new VariableGroupSummaryFactory());
     }
 
     /// <summary>

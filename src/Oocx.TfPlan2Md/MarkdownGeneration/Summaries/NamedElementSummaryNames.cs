@@ -52,7 +52,18 @@ internal static class NamedElementSummaryNames
             return string.Empty;
         }
 
-        var names = ForHtml(model);
+        return FormatSummary(ForHtml(model));
+    }
+
+    /// <summary>
+    /// Formats summary entry names as <c>N 🔧 a, b, c, +M more</c>, shared by providers that build their own entries
+    /// so every changed-attributes summary keeps the same shape and three-entry cap.
+    /// </summary>
+    /// <param name="names">The entry names in display order.</param>
+    /// <returns>The summary, or empty when there are no names.</returns>
+    internal static string FormatSummary(IReadOnlyList<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
         if (names.Count == 0)
         {
             return string.Empty;

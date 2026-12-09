@@ -113,7 +113,7 @@ internal static class VariableGroupChangeBuilders
     /// <param name="before">Before variable.</param>
     /// <param name="after">After variable.</param>
     /// <returns>True if equal; otherwise false.</returns>
-    private static bool VariablesEqual(VariableValues before, VariableValues after)
+    internal static bool VariablesEqual(VariableValues before, VariableValues after)
     {
         return before.Value == after.Value
             && before.Enabled == after.Enabled

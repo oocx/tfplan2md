@@ -142,3 +142,12 @@
 - **Summary:** Rework attempt 7 (PR Validation run 48423656776 on PR #717): restore failed with NU1004 (Microsoft.DotNet.ILCompiler [11.0.0,) -> [11.0.1,)) because src/global.json used rollForward latestFeature, which actions/setup-dotnet v5.2.0 maps to channel 11.0 and so installed SDK 11.0.101 (confirmed in the run log and in setup-dotnet's getVersionFromGlobalJson: only latestFeature widens the version). The repo already had src/global.json (11.0.100); changed rollForward to disable so local, CI and the Docker SDK image (verified: dotnet --version in the pinned sdk:11.0-alpine digest = 11.0.100) all use 11.0.100. Switched the release.yml non-musl binary builds from dotnet-version 11.x to global-json-file src/global.json (they would otherwise publish with 11.0.1xx ILCompiler). Verify-SDK steps in the dotnet-restore composite action, coverage-data.yml and release.yml now fail unless dotnet --version in src/ equals the pinned version from global.json. ci.yml already used global-json-file (versionize only). Docs: testing-strategy.md (pin, reason, how to raise it), architecture.md (tech-stack row). README/features/style-guide skipped: no user-facing change. Verification: locked-mode restore OK with 11.0.100; full suite 2373 passed, 0 failed, 0 skipped; Docker tests: ran, 18 passed. No demo/UAT regeneration: no rendering change. Commit type build: (toolchain only, no version bump).
 - **Artifacts Produced:** src/global.json, .github/actions/dotnet-restore/action.yml, .github/workflows/coverage-data.yml, .github/workflows/release.yml, docs/testing-strategy.md, docs/architecture.md
 - **Problems Encountered:** PR Validation failed after merge-ready state because the CI SDK floated to 11.0.101 under rollForward latestFeature; the lock files encode the ILCompiler version implied by the SDK patch. Release-workflow change is only verifiable at the next release run.
+- **Cost:** 68k tokens, 5 min
+
+### Code Reviewer (round 7)
+
+- **Date:** 2026-12-10
+- **Summary:** Reviewed against origin/main in gemini via agy (gemini-4-neon). Verdict: APPROVED. Findings: 2 Major, 3 Minor
+- **Artifacts Produced:** docs/issues/167-rendering-fixes/code-review.md
+- **Problems Encountered:** None
+- **Cost:** 196116 tokens, 230s

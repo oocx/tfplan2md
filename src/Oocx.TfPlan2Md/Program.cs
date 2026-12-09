@@ -1,5 +1,5 @@
 // Top-level statements entry point for tfplan2md command-line application.
-// Delegates to ProgramEntry.Run for all application logic.
+// Delegates to ProgramEntry.RunOnWorkerThread for all application logic.
 // Related documentation: docs/architecture.md - Building Block View (Program.cs).
 //
 // Note: Top-level statements don't support XML documentation comments.
@@ -12,6 +12,6 @@
 
 using Oocx.TfPlan2Md;
 
-return ProgramEntry.Run(args);
+return ProgramEntry.RunOnWorkerThread(args);
 
 #pragma warning restore CA1506

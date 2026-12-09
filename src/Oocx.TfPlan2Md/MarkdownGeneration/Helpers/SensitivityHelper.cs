@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -119,6 +120,50 @@ internal static class SensitivityHelper
 
         return false;
     }
+
+    /// <summary>
+    /// Returns the flattened paths that either sensitivity structure marks with <c>true</c>; the empty path means the
+    /// whole resource. Related issue: docs/issues/167-rendering-fixes/analysis.md (scope D).
+    /// </summary>
+    /// <param name="beforeSensitive">The <c>before_sensitive</c> structure.</param>
+    /// <param name="afterSensitive">The <c>after_sensitive</c> structure.</param>
+    /// <returns>The distinct sensitive paths.</returns>
+    internal static IReadOnlyList<string> GetSensitivePaths(object? beforeSensitive, object? afterSensitive)
+        => JsonFlattener.ConvertToFlatDictionary(beforeSensitive)
+            .Concat(JsonFlattener.ConvertToFlatDictionary(afterSensitive))
+            .Where(entry => entry.Value == "true")
+            .Select(entry => entry.Key)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+    /// <summary>
+    /// Checks whether any sensitive path lies outside the given top-level attributes; the whole-resource path always does.
+    /// </summary>
+    /// <param name="sensitivePaths">Paths from <see cref="GetSensitivePaths"/>.</param>
+    /// <param name="exceptAttributes">Top-level attributes to ignore.</param>
+    /// <returns><c>true</c> when a sensitive path is not at or below one of <paramref name="exceptAttributes"/>.</returns>
+    internal static bool HasSensitivePathOutside(IReadOnlyList<string> sensitivePaths, IReadOnlyList<string> exceptAttributes)
+        => sensitivePaths.Any(path => !exceptAttributes.Any(attribute => IsAtOrBelow(path, attribute)));
+
+    /// <summary>
+    /// Checks whether a top-level attribute, one of its descendants or the whole resource is sensitive.
+    /// </summary>
+    /// <param name="sensitivePaths">Paths from <see cref="GetSensitivePaths"/>.</param>
+    /// <param name="attribute">The top-level attribute name.</param>
+    /// <returns><c>true</c> when a sensitive path covers <paramref name="attribute"/>.</returns>
+    internal static bool HasSensitivePathUnder(IReadOnlyList<string> sensitivePaths, string attribute)
+        => sensitivePaths.Any(path => path.Length == 0 || IsAtOrBelow(path, attribute));
+
+    /// <summary>
+    /// Checks whether a flattened path is the top-level attribute itself or lies beneath it.
+    /// </summary>
+    /// <param name="path">The flattened path.</param>
+    /// <param name="attribute">The top-level attribute name.</param>
+    /// <returns><c>true</c> when <paramref name="path"/> is <paramref name="attribute"/> or one of its descendants.</returns>
+    private static bool IsAtOrBelow(string path, string attribute)
+        => path.Equals(attribute, StringComparison.Ordinal)
+           || path.StartsWith(attribute + ".", StringComparison.Ordinal)
+           || path.StartsWith(attribute + "[", StringComparison.Ordinal);
 
     /// <summary>
     /// Generates all hierarchical paths for a given attribute key to support parent-level sensitivity checking.

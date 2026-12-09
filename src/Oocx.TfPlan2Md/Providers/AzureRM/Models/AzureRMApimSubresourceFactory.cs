@@ -32,7 +32,7 @@ internal sealed class AzureRMApimSubresourceFactory : IResourceViewModelFactory
             return;
         }
 
-        var state = ResourceChangeHelpers.ResolveActiveState(context.ResourceChange, context.Action);
+        var state = ResourceChangeHelpers.ResolveVisibleState(context.Model, context.Action);
         context.Model.SummaryHtml = AzureRMApimSummaryBuilder.BuildSubresourceSummaryHtml(context.Model, state);
     }
 }

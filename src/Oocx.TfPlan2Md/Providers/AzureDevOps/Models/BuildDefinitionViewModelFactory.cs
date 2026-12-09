@@ -23,13 +23,15 @@ internal static class BuildDefinitionViewModelFactory
     /// <param name="largeValueFormat">Preferred large value format for diff rendering.</param>
     /// <param name="repositoryMapper">Optional mapper for resolving repository display names.</param>
     /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
+    /// <param name="showSensitive">Whether per-element sensitivity marks are ignored (<c>--show-sensitive</c>).</param>
     /// <returns>Populated <see cref="BuildDefinitionViewModel"/>.</returns>
     public static BuildDefinitionViewModel Build(
         ResourceChange change,
         string providerName,
         LargeValueFormat largeValueFormat,
         AzdoRepositoryMapper? repositoryMapper = null,
-        ValueFormatterRegistry? valueFormatterRegistry = null)
+        ValueFormatterRegistry? valueFormatterRegistry = null,
+        bool showSensitive = false)
     {
         // Extract metadata
         var name = BuildDefinitionExtractors.ExtractName(change.Change.After)
@@ -42,8 +44,8 @@ internal static class BuildDefinitionViewModelFactory
             ?? BuildDefinitionExtractors.ExtractQueueStatus(change.Change.Before);
 
         // Extract variables
-        var beforeVariables = BuildDefinitionExtractors.ExtractVariables(change.Change.Before);
-        var afterVariables = BuildDefinitionExtractors.ExtractVariables(change.Change.After);
+        var beforeVariables = BuildDefinitionExtractors.ExtractVariables(change.Change.Before, showSensitive ? null : change.Change.BeforeSensitive);
+        var afterVariables = BuildDefinitionExtractors.ExtractVariables(change.Change.After, showSensitive ? null : change.Change.AfterSensitive);
 
         // Extract other blocks
         var beforeCiTriggers = BuildDefinitionBlockExtractors.ExtractCiTriggers(change.Change.Before);

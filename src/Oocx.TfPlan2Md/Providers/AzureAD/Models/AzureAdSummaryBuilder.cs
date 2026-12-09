@@ -73,7 +73,6 @@ internal static partial class AzureAdSummaryBuilder
     /// Builds the summary HTML string for the supplied Azure AD resource change.
     /// </summary>
     /// <param name="model">The resource change model being rendered.</param>
-    /// <param name="resourceChange">The source Terraform resource change.</param>
     /// <param name="action">The normalized Terraform action.</param>
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
@@ -81,13 +80,12 @@ internal static partial class AzureAdSummaryBuilder
     /// <returns>Summary HTML string matching the Azure AD templates.</returns>
     internal static string BuildSummaryHtml(
         ResourceChangeModel model,
-        ResourceChange resourceChange,
         string action,
         IPrincipalMapper principalMapper,
         IconProviderRegistry? iconProviderRegistry,
         IAppRoleResolver? appRoleResolver = null)
     {
-        var state = ResourceChangeHelpers.ResolveActiveState(resourceChange, action);
+        var state = ResourceChangeHelpers.ResolveVisibleState(model, action);
         if (string.Equals(model.Type, UserResourceType, StringComparison.OrdinalIgnoreCase))
         {
             return BuildUserSummaryHtml(model, state, iconProviderRegistry);

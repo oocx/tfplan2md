@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
@@ -11,7 +12,9 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 internal static class AzApiMetadataExtractor
 {
     /// <summary>
-    /// Extracts metadata for a resource change.
+    /// Extracts metadata for a resource change. Sensitive metadata values (type, name, parent_id, location, tags,
+    /// resource_id) are left out, because the metadata table and the type line print them unmasked
+    /// (docs/issues/167-rendering-fixes/analysis.md, D5).
     /// </summary>
     /// <param name="change">Resource change model.</param>
     /// <returns>Extracted metadata.</returns>
@@ -36,6 +39,24 @@ internal static class AzApiMetadataExtractor
     }
 
     /// <summary>
+    /// Gets the sensitivity structure of a top-level attribute. A whole-resource mark (<c>true</c>) applies to every
+    /// attribute, so it is returned as is (docs/issues/167-rendering-fixes/analysis.md, D5).
+    /// </summary>
+    /// <param name="sensitive">The resource's <c>before_sensitive</c> or <c>after_sensitive</c> structure.</param>
+    /// <param name="attribute">The top-level attribute name.</param>
+    /// <returns>The attribute's sensitivity structure, or <c>null</c> when it has none.</returns>
+    internal static object? AttributeSensitivity(object? sensitive, string attribute)
+    {
+        if (sensitive is JsonElement { ValueKind: JsonValueKind.True })
+        {
+            return sensitive;
+        }
+
+        TryGetProperty(sensitive, attribute, out var value);
+        return value;
+    }
+
+    /// <summary>
     /// Tries reading a top-level property from a state object.
     /// </summary>
     /// <param name="state">State object.</param>
@@ -52,10 +73,10 @@ internal static class AzApiMetadataExtractor
     {
         if (change.Action is TerraformActions.Delete or TerraformActions.Forget)
         {
-            return change.BeforeJson;
+            return change.VisibleBeforeJson;
         }
 
-        return change.AfterJson ?? change.BeforeJson;
+        return change.VisibleAfterJson ?? change.VisibleBeforeJson;
     }
 
     private static string? ReadString(IReadOnlyDictionary<string, object?> dictionary, string propertyName)

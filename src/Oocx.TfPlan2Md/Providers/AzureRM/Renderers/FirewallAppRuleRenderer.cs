@@ -22,14 +22,14 @@ internal sealed class FirewallAppRuleRenderer : AzureRmDelegatingRenderer
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        if (change.ResourceChange is null)
+        if (UsesDefaultRendering(change))
         {
             base.Render(writer, change, context);
             return;
         }
 
         var format = FirewallCollectionRendererSupport.ResolveLargeValueFormat(context);
-        var viewModel = FirewallApplicationRuleCollectionViewModelFactory.Build(change.ResourceChange, change.ProviderName, format);
+        var viewModel = FirewallApplicationRuleCollectionViewModelFactory.Build(change.ResourceChange!, change.ProviderName, format);
 
         // Fall back to default renderer when no rule data is available (e.g. all values are computed).
         if (viewModel.RuleChanges.Count == 0 && viewModel.AfterRules.Count == 0 && viewModel.BeforeRules.Count == 0)

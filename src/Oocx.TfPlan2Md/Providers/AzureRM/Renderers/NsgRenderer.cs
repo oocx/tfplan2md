@@ -32,7 +32,7 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        if (change.ResourceChange is null)
+        if (UsesDefaultRendering(change))
         {
             base.Render(writer, change, context);
             return;
@@ -44,7 +44,7 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
             return;
         }
 
-        var viewModel = NetworkSecurityGroupViewModelFactory.Build(change.ResourceChange, change.ProviderName);
+        var viewModel = NetworkSecurityGroupViewModelFactory.Build(change.ResourceChange!, change.ProviderName);
 
         // Fall back to default renderer when no rule data is available (e.g. all values are computed).
         if (viewModel.RuleChanges.Count == 0 && viewModel.AfterRules.Count == 0 && viewModel.BeforeRules.Count == 0)

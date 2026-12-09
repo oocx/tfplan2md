@@ -18,9 +18,10 @@ internal sealed class BuildDefinitionSummaryFactory : IResourceViewModelFactory
         var summary = AzureDevOpsVariableSummary.Build(
             context,
             ["variable"],
-            BuildDefinitionExtractors.ExtractVariables(change.Before),
-            BuildDefinitionExtractors.ExtractVariables(change.After),
+            BuildDefinitionExtractors.ExtractVariables(change.Before, context.ShowSensitive ? null : change.BeforeSensitive),
+            BuildDefinitionExtractors.ExtractVariables(change.After, context.ShowSensitive ? null : change.AfterSensitive),
             variable => variable.Name,
+            variable => variable.IsNameMasked ? VariableSensitivity.MaskedText : variable.Name,
             _ => "variable",
             BuildDefinitionChangeBuilders.VariablesEqual);
         if (!string.IsNullOrEmpty(summary))
@@ -45,10 +46,11 @@ internal sealed class VariableGroupSummaryFactory : IResourceViewModelFactory
         var summary = AzureDevOpsVariableSummary.Build(
             context,
             ["variable", "secret_variable"],
-            VariableGroupExtractors.ExtractVariables(change.Before),
-            VariableGroupExtractors.ExtractVariables(change.After),
+            VariableGroupExtractors.ExtractVariables(change.Before, context.ShowSensitive ? null : change.BeforeSensitive),
+            VariableGroupExtractors.ExtractVariables(change.After, context.ShowSensitive ? null : change.AfterSensitive),
             variable => variable.Name,
-            variable => variable.IsSecret ? "secret_variable" : "variable",
+            variable => variable.IsNameMasked ? VariableSensitivity.MaskedText : variable.Name,
+            variable => variable.ListName,
             VariableGroupChangeBuilders.VariablesEqual);
         if (!string.IsNullOrEmpty(summary))
         {

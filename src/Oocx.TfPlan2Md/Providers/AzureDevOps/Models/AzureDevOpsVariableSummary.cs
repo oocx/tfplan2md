@@ -29,7 +29,9 @@ internal static class AzureDevOpsVariableSummary
     /// <param name="listNames">The attribute names that hold variables (for example <c>variable</c>).</param>
     /// <param name="before">The variables before the change.</param>
     /// <param name="after">The variables after the change.</param>
-    /// <param name="nameOf">Returns a variable's name.</param>
+    /// <param name="nameOf">Returns a variable's name, used to match the variable across both sides.</param>
+    /// <param name="displayNameOf">Returns the name shown in the entry, masked when the name is marked sensitive
+    /// (docs/issues/167-rendering-fixes/analysis.md, D3).</param>
     /// <param name="listNameOf">Returns the attribute name of the list that holds a variable, shown in its entry.</param>
     /// <param name="equal">Returns whether two variables with the same name are unchanged.</param>
     /// <returns>
@@ -43,6 +45,7 @@ internal static class AzureDevOpsVariableSummary
         IReadOnlyList<TVariable> before,
         IReadOnlyList<TVariable> after,
         Func<TVariable, string> nameOf,
+        Func<TVariable, string> displayNameOf,
         Func<TVariable, string> listNameOf,
         Func<TVariable, TVariable, bool> equal)
     {
@@ -61,6 +64,7 @@ internal static class AzureDevOpsVariableSummary
             before.Where(v => unmatchedLists.Contains(listNameOf(v))).ToList(),
             after.Where(v => unmatchedLists.Contains(listNameOf(v))).ToList(),
             nameOf,
+            displayNameOf,
             listNameOf,
             equal);
         if (variableEntries.Count == 0)
@@ -109,6 +113,7 @@ internal static class AzureDevOpsVariableSummary
         IReadOnlyList<TVariable> before,
         IReadOnlyList<TVariable> after,
         Func<TVariable, string> nameOf,
+        Func<TVariable, string> displayNameOf,
         Func<TVariable, string> listNameOf,
         Func<TVariable, TVariable, bool> equal)
     {
@@ -121,9 +126,9 @@ internal static class AzureDevOpsVariableSummary
 
         return
         [
-            .. Entries(ActionIcons.Add, added, nameOf, listNameOf),
-            .. Entries(ActionIcons.Update, changed, nameOf, listNameOf),
-            .. Entries(ActionIcons.Delete, removed, nameOf, listNameOf),
+            .. Entries(ActionIcons.Add, added, nameOf, displayNameOf, listNameOf),
+            .. Entries(ActionIcons.Update, changed, nameOf, displayNameOf, listNameOf),
+            .. Entries(ActionIcons.Delete, removed, nameOf, displayNameOf, listNameOf),
         ];
     }
 
@@ -134,10 +139,11 @@ internal static class AzureDevOpsVariableSummary
         string marker,
         IEnumerable<TVariable> variables,
         Func<TVariable, string> nameOf,
+        Func<TVariable, string> displayNameOf,
         Func<TVariable, string> listNameOf)
         => variables
             .OrderBy(nameOf, StringComparer.Ordinal)
-            .Select(v => $"{marker}{MarkdownHelpers.NonBreakingSpace}{listNameOf(v)} {MarkdownHelpers.FormatCodeSummary(nameOf(v))}");
+            .Select(v => $"{marker}{MarkdownHelpers.NonBreakingSpace}{listNameOf(v)} {MarkdownHelpers.FormatCodeSummary(displayNameOf(v))}");
 
     /// <summary>
     /// Returns whether a generic summary entry is an attribute change path of one of the given variable lists.

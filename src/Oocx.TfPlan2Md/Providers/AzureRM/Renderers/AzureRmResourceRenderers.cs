@@ -28,6 +28,17 @@ internal abstract class AzureRmDelegatingRenderer(string resourceType) : IResour
     }
 
     /// <summary>
+    /// Checks whether a resource is rendered by the default renderer instead of the provider view: without raw plan data,
+    /// or when a value is masked, because the provider views read raw state while the default attribute table masks
+    /// sensitive values (docs/issues/167-rendering-fixes/analysis.md, D7).
+    /// </summary>
+    /// <param name="change">The resource change model.</param>
+    /// <param name="sensitivityAwareAttributes">Top-level attributes the provider view masks itself.</param>
+    /// <returns><c>true</c> when the default renderer must render the resource.</returns>
+    protected static bool UsesDefaultRendering(ResourceChangeModel change, params string[] sensitivityAwareAttributes)
+        => change.ResourceChange is null || change.HasMaskedValues(sensitivityAwareAttributes);
+
+    /// <summary>
     /// Renders a resource composed onto <see cref="DefaultResourceRenderer"/> with provider-neutral customization hooks.
     /// </summary>
     /// <param name="writer">Markdown writer.</param>

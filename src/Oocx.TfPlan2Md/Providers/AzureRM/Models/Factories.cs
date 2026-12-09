@@ -52,6 +52,13 @@ internal sealed class FirewallNetworkRuleCollectionFactory : IResourceViewModelF
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        // Rule names come from raw state; with masked values the renderer falls back to the default table, so the
+        // generic summary applies too (docs/issues/167-rendering-fixes/analysis.md, D7).
+        if (context.Model.HasMaskedValues())
+        {
+            return;
+        }
+
         // Create view model and populate ChangedAttributesSummary
         var (_, changedAttributesSummary) = CreateViewModel(context.ResourceChange, context.Action);
         if (!string.IsNullOrWhiteSpace(changedAttributesSummary))
@@ -103,6 +110,13 @@ internal sealed class FirewallApplicationRuleCollectionFactory : IResourceViewMo
     public void ApplyViewModel(ApplyViewModelContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+
+        // Rule names come from raw state; with masked values the renderer falls back to the default table, so the
+        // generic summary applies too (docs/issues/167-rendering-fixes/analysis.md, D7).
+        if (context.Model.HasMaskedValues())
+        {
+            return;
+        }
 
         // Create view model and populate ChangedAttributesSummary
         var (_, changedAttributesSummary) = CreateViewModel(context.ResourceChange, context.Action);

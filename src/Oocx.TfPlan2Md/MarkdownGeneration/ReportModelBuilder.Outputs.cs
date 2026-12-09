@@ -243,7 +243,7 @@ internal partial class ReportModelBuilder
             {
                 JsonValueKind.True => true,
                 JsonValueKind.False => false,
-                JsonValueKind.Object => CheckNestedSensitivity(element),
+                JsonValueKind.Object or JsonValueKind.Array => CheckNestedSensitivity(element),
                 _ => false
             };
         }
@@ -258,38 +258,20 @@ internal partial class ReportModelBuilder
     }
 
     /// <summary>
-    /// Recursively checks for sensitivity markers in nested objects.
+    /// Recursively checks for sensitivity markers in nested objects and arrays. Terraform marks a sensitive list element
+    /// inside an array (for example <c>[true, false]</c>), so arrays are walked like objects
+    /// (docs/issues/167-rendering-fixes/analysis.md, D8).
     /// Related feature: docs/features/097-terraform-outputs/specification.md.
     /// </summary>
     /// <param name="element">The JSON element to check.</param>
     /// <returns>True if any nested value is sensitive, false otherwise.</returns>
-    private static bool CheckNestedSensitivity(JsonElement element)
+    private static bool CheckNestedSensitivity(JsonElement element) => element.ValueKind switch
     {
-        if (element.ValueKind != JsonValueKind.Object)
-        {
-            return element.ValueKind == JsonValueKind.True;
-        }
-
-        // SonarAnalyzer S3267: Cannot simplify with LINQ - this loop uses early return for efficiency
-        // Justification: Early return pattern avoids checking all properties when sensitivity is found
-#pragma warning disable S3267
-        foreach (var property in element.EnumerateObject())
-        {
-            if (property.Value.ValueKind == JsonValueKind.True)
-            {
-                return true;
-            }
-
-            if (property.Value.ValueKind == JsonValueKind.Object &&
-                CheckNestedSensitivity(property.Value))
-            {
-                return true;
-            }
-        }
-#pragma warning restore S3267
-
-        return false;
-    }
+        JsonValueKind.True => true,
+        JsonValueKind.Object => element.EnumerateObject().Any(property => CheckNestedSensitivity(property.Value)),
+        JsonValueKind.Array => element.EnumerateArray().Any(CheckNestedSensitivity),
+        _ => false
+    };
 
     /// <summary>
     /// Resolves the provider name for an output by finding the referenced resource in the plan.

@@ -15,8 +15,8 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
 internal static class AzApiCompositionSupport
 {
     /// <summary>
-    /// Identifies top-level attributes in <paramref name="managedAttributes"/> that changed on two-sided actions
-    /// or are large, so they flow to <see cref="DefaultResourceRenderer"/> instead of single-sided metadata tables.
+    /// Identifies top-level attributes in <paramref name="managedAttributes"/> that changed on two-sided actions,
+    /// are large or are masked as sensitive, so they flow to <see cref="DefaultResourceRenderer"/> instead of single-sided metadata tables.
     /// </summary>
     /// <param name="change">The resource change model.</param>
     /// <param name="managedAttributes">Attribute names rendered by custom header/metadata sections.</param>
@@ -41,6 +41,9 @@ internal static class AzApiCompositionSupport
             }
         }
 
+        // The custom metadata block prints raw values, so masked attributes go to the attribute table, which masks them
+        // (docs/issues/167-rendering-fixes/analysis.md, D5).
+        delegated.UnionWith(managedAttributes.Where(change.HasMaskedValuesUnder));
         return delegated;
     }
 

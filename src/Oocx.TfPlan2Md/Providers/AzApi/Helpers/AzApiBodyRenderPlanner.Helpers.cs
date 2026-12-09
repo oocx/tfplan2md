@@ -131,7 +131,10 @@ internal static partial class AzApiBodyRenderPlanner
             beforeFlattened.TryGetValue(path, out var before);
             afterFlattened.TryGetValue(path, out var after);
 
-            var isSensitive = beforeSensitivePaths.Contains(path) || afterSensitivePaths.Contains(path);
+            // A mark on an ancestor (for example "body": true) masks every property beneath it, as on create/delete
+            // (docs/issues/167-rendering-fixes/analysis.md, D5).
+            var isSensitive = AzApiSensitivityHelper.IsPathSensitive(path, beforeSensitivePaths)
+                || AzApiSensitivityHelper.IsPathSensitive(path, afterSensitivePaths);
             var isChanged = !AreEqual(before, after, ignoreAzureIdCaseChanges);
             if (!isChanged && isSensitive && !showSensitive && before is not null && after is not null)
             {

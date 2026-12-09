@@ -20,18 +20,20 @@ internal static class VariableGroupViewModelFactory
     /// <param name="providerName">The provider name for semantic formatting.</param>
     /// <param name="largeValueFormat">Preferred large value format for diff rendering.</param>
     /// <param name="valueFormatterRegistry">Optional value formatter registry for length-threshold checks.</param>
+    /// <param name="showSensitive">Whether per-element sensitivity marks are ignored (<c>--show-sensitive</c>).</param>
     /// <returns>Populated <see cref="VariableGroupViewModel"/>.</returns>
     public static VariableGroupViewModel Build(
         ResourceChange change,
         string providerName,
         LargeValueFormat largeValueFormat,
-        ValueFormatterRegistry? valueFormatterRegistry = null)
+        ValueFormatterRegistry? valueFormatterRegistry = null,
+        bool showSensitive = false)
     {
         var name = VariableGroupExtractors.ExtractName(change.Change.After) ?? VariableGroupExtractors.ExtractName(change.Change.Before);
         var description = VariableGroupExtractors.ExtractDescription(change.Change.After) ?? VariableGroupExtractors.ExtractDescription(change.Change.Before);
 
-        var beforeVariables = VariableGroupExtractors.ExtractVariables(change.Change.Before);
-        var afterVariables = VariableGroupExtractors.ExtractVariables(change.Change.After);
+        var beforeVariables = VariableGroupExtractors.ExtractVariables(change.Change.Before, showSensitive ? null : change.Change.BeforeSensitive);
+        var afterVariables = VariableGroupExtractors.ExtractVariables(change.Change.After, showSensitive ? null : change.Change.AfterSensitive);
 
         var actions = change.Change.Actions ?? Array.Empty<string>();
         var isCreate = actions.Contains("create") && !actions.Contains("delete") && !actions.Contains(TerraformActions.Forget);
@@ -93,8 +95,8 @@ internal static class VariableGroupViewModelFactory
 /// <param name="Enabled">Whether the variable is enabled.</param>
 /// <param name="ContentType">The content type.</param>
 /// <param name="Expires">The expiration value.</param>
-/// <param name="IsSecret">Whether this is a secret variable.</param>
-/// <param name="ExtraAttributes">Uncolumned non-empty attributes on the variable element.</param>
+/// <param name="IsSecret">Whether the value is secret: the element is in <c>secret_variable</c> or has <c>is_secret = true</c>.</param>
+/// <param name="ExtraAttributes">Uncolumned non-empty attributes on the variable element, with marked values masked.</param>
 internal record VariableValues(
     string Name,
     string? Value,
@@ -102,4 +104,31 @@ internal record VariableValues(
     string? ContentType,
     string? Expires,
     bool IsSecret,
-    IReadOnlyDictionary<string, string>? ExtraAttributes = null);
+    IReadOnlyDictionary<string, string>? ExtraAttributes = null)
+{
+    /// <summary>
+    /// Gets the list the variable belongs to (<c>variable</c> or <c>secret_variable</c>), used to label summary entries.
+    /// </summary>
+    public string ListName { get; init; } = "variable";
+
+    /// <summary>
+    /// Gets the raw <c>secret_value</c>. It is only compared, so a rotated secret shows as a modified, masked row.
+    /// </summary>
+    public string? SecretValue { get; init; }
+
+    /// <summary>
+    /// Gets the column fields covered by a per-element sensitivity mark; their cells show <c>(sensitive)</c>
+    /// (docs/issues/167-rendering-fixes/analysis.md, D2/D3).
+    /// </summary>
+    public IReadOnlySet<string> MaskedFields { get; init; } = new HashSet<string>();
+
+    /// <summary>
+    /// Gets a value indicating whether a per-element sensitivity mark covers the name.
+    /// </summary>
+    public bool IsNameMasked => MaskedFields.Contains("name");
+
+    /// <summary>
+    /// Gets a value indicating whether a per-element sensitivity mark covers the value.
+    /// </summary>
+    public bool IsValueMasked => MaskedFields.Contains("value");
+}

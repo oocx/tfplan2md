@@ -120,6 +120,7 @@ internal static class VariableGroupChangeBuilders
             && before.ContentType == after.ContentType
             && before.Expires == after.Expires
             && before.IsSecret == after.IsSecret
+            && before.SecretValue == after.SecretValue
             && AzureDevOpsFormatterHelpers.ExtrasEqual(before.ExtraAttributes, after.ExtraAttributes);
     }
 }

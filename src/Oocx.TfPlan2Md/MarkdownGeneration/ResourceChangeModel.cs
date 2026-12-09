@@ -7,7 +7,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration;
 /// <summary>
 /// Represents a single resource change for template rendering.
 /// </summary>
-public class ResourceChangeModel
+public partial class ResourceChangeModel
 {
     /// <summary>
     /// Gets the full Terraform address of the resource.

@@ -49,15 +49,17 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        // Fall back to default renderer when raw parsing data is unavailable.
-        if (change.ResourceChange is null)
+        // Fall back to default renderer when raw parsing data is unavailable, or when a value outside the variables is
+        // masked: the header and block tables read raw state, only the variables table honours sensitivity marks
+        // (docs/issues/167-rendering-fixes/analysis.md, D7).
+        if (change.ResourceChange is null || change.HasMaskedValues("variable"))
         {
             base.Render(writer, change, context);
             return;
         }
 
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget);
-        var viewModel = BuildDefinitionViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat, _repositoryMapper, context.ValueFormatterRegistry);
+        var viewModel = BuildDefinitionViewModelFactory.Build(change.ResourceChange, change.ProviderName, largeValueFormat, _repositoryMapper, context.ValueFormatterRegistry, context.ShowSensitive);
 
         var delegatedHeaders = AzureDevOpsCompositionSupport.GetDelegatedHeaderAttributes(change, HeaderAttributeNames);
         var secretNames = CollectSecretVariableNames(change.ResourceChange.Change.Before, change.ResourceChange.Change.After);

@@ -162,10 +162,12 @@ internal static class BuildDefinitionFormatters
             Name = FormatName(before.IsNameMasked ? before : after, providerName),
             Value = valueDisplay,
             IsSecret = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "is_secret", () => FormatBooleanDiff(before.IsSecret, after.IsSecret, format)),
-            AllowOverride = AppendExtrasDiff(
+            AllowOverride = AppendMaskedExtrasDiff(
                 VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "allow_override", () => FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format)),
-                before.DisplayExtras,
-                after.DisplayExtras,
+                before.ExtraAttributes,
+                after.ExtraAttributes,
+                before.MaskedFields,
+                after.MaskedFields,
                 largeValueFormat),
             IsLargeValue = isLarge
         };

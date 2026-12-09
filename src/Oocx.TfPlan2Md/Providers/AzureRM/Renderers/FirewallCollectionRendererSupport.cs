@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
@@ -44,7 +45,9 @@ internal static class FirewallCollectionRendererSupport
     }
 
     /// <summary>
-    /// Identifies top-level collection header attributes whose before/after values differ on two-sided changes.
+    /// Identifies top-level collection header attributes whose before/after values differ on two-sided changes. A changed
+    /// sensitive header shows <c>(sensitive)</c> on both sides, so the raw values decide and it moves to the attribute
+    /// table as a masked change row (docs/issues/167-rendering-fixes/analysis.md, scope D, code review round 5).
     /// </summary>
     /// <param name="change">The resource change model.</param>
     /// <returns>Set of changed header attribute names that belong in the Before/After attribute table.</returns>
@@ -59,7 +62,7 @@ internal static class FirewallCollectionRendererSupport
         foreach (var attribute in change.AttributeChanges)
         {
             if (HeaderAttributeNames.Contains(attribute.Name)
-                && !string.Equals(attribute.Before, attribute.After, StringComparison.Ordinal))
+                && AttributeChangeDetection.IsChanged(change, attribute))
             {
                 changed.Add(attribute.Name);
             }

@@ -1,0 +1,35 @@
+{
+  "type": "fix",
+  "slug": "167-rendering-fixes",
+  "stage": "developer",
+  "status": "running",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "#706 scope: fix only the Large values H5 headings (as the issue asks), or every per-resource heading that collides the same way (provider H4 sections such as Members/Variables/Security Rules, AzApi H6)? artifacts/*.md currently has 49 MD024 errors of all these kinds.",
+      "assumed": "Large values headings only (DefaultResourceRenderer.Helpers.cs:235 and AzApiBodyRenderer.Helpers.cs:92); the H4/H6 duplicates go to a follow-up issue.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-09",
+      "visible": true
+    },
+    {
+      "q": "#706 form: render each Large values attribute label as a bold paragraph (**group:**) instead of an H5 heading, or keep H5 and add the resource name to the heading text?",
+      "assumed": "Bold paragraph instead of H5 heading; update docs/report-style-guide.md accordingly.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-09",
+      "visible": true
+    },
+    {
+      "q": "#706 heading text: the bare resource name is not unique within a module (count/for_each keys, the same name on two resource types). Which resource text goes into per-resource headings?",
+      "assumed": "The module-relative address (type.name[key]) in code format, e.g. '#### Members — `azuredevops_group.engineering`'.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-09",
+      "visible": true
+    }
+  ]
+}

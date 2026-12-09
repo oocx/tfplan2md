@@ -5,6 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.53.1"></a>
+## [1.53.1](https://github.com/oocx/tfplan2md/compare/v1.53.0...v1.53.1) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* detect changed sensitive firewall headers, policy headings and AzDO extras on raw values (167 rework 6) ([84827f5](https://github.com/oocx/tfplan2md/commit/84827f550314c590b2348d28436e81822d87e419))
+* keep name-matched AzDO summaries when generic matching works ([#716](https://github.com/oocx/tfplan2md/issues/716)) ([d47d10f](https://github.com/oocx/tfplan2md/commit/d47d10f37574421dd220d02399354d9e03d44eac))
+* mask sensitive values in place and keep every customized view (167 rework 4) ([a872502](https://github.com/oocx/tfplan2md/commit/a87250229b0c34c77189c1bf2ab787a6eb0505fc))
+* mask sensitive values in summaries, provider views and AzDO variables (D1-D8) ([5f796e5](https://github.com/oocx/tfplan2md/commit/5f796e5865ff7be6b91425120e3836e861818021))
+* resolve JSON-escaped tokens, delegate changed sensitive headers and tags, mask typed cells (167 rework 5) ([1140de9](https://github.com/oocx/tfplan2md/commit/1140de909fafd2948c142fe866cfc1ad98a17901))
+* run the CLI on a worker thread with an explicit stack ([#715](https://github.com/oocx/tfplan2md/issues/715)) ([5e2bcbb](https://github.com/oocx/tfplan2md/commit/5e2bcbba27c494349aef51eaffd7aaba04ec5bae))
+* scope per-resource headings with the module-relative address ([#706](https://github.com/oocx/tfplan2md/issues/706)) ([fd929ef](https://github.com/oocx/tfplan2md/commit/fd929efdd76a4063fb4e618ce75c33c275fe00aa))
+* scope the AzDO variable summary to unmatched variable lists ([#716](https://github.com/oocx/tfplan2md/issues/716)) ([8b6818f](https://github.com/oocx/tfplan2md/commit/8b6818fe8ad0b4fc812368ac90309ca7fbc4d095))
+* summarise AzDO variable changes by variable name ([#716](https://github.com/oocx/tfplan2md/issues/716)) ([0247931](https://github.com/oocx/tfplan2md/commit/0247931d2a59068c30e13309b386c28457e505d2))
+
+### ♻️ Refactoring
+
+* make the worker-thread runner testable in-process ([#715](https://github.com/oocx/tfplan2md/issues/715)) ([7adce2a](https://github.com/oocx/tfplan2md/commit/7adce2a1a6fb107b8b279e0bd0d139c4183eb46d))
+
+### 📚 Documentation
+
+* add code review round 1 for 167-rendering-fixes ([31a2c3c](https://github.com/oocx/tfplan2md/commit/31a2c3ce551f70a23a1459139b2f46bc80a68b88))
+* add code review round 2 for 167-rendering-fixes ([98c744b](https://github.com/oocx/tfplan2md/commit/98c744b51cf39ee77bc867e24444d7289ae389e2))
+* add code review round 3 for 167-rendering-fixes ([edac20d](https://github.com/oocx/tfplan2md/commit/edac20d7e0e6350d5c41bd30342e89b7aab8c6e8))
+* add code review round 4 for 167-rendering-fixes ([c18b4d3](https://github.com/oocx/tfplan2md/commit/c18b4d36e8022d8742e71fb5206ab09abe290eaa))
+* add code review round 5 for 167-rendering-fixes ([ee6d113](https://github.com/oocx/tfplan2md/commit/ee6d11328a64831101a7c2e8d958c2e39bdc864d))
+* add code review round 6 for 167-rendering-fixes ([7331097](https://github.com/oocx/tfplan2md/commit/7331097183707adbf55aeadff54e148c985f95c4))
+* add code review round 7 for 167-rendering-fixes ([6fc94da](https://github.com/oocx/tfplan2md/commit/6fc94da0bcce16905b93565b8d99a6a681192146))
+* add issue analysis for 167-rendering-fixes ([2b7f7a0](https://github.com/oocx/tfplan2md/commit/2b7f7a0bc65e4a2af4310828446fb86ea0a46f34))
+* add release notes for 167-rendering-fixes ([47c3c48](https://github.com/oocx/tfplan2md/commit/47c3c484be8aa474f5ae33dd12786333364a3ea5))
+* add retrospective for 166-drift-noise-reduction [skip ci] ([3a00906](https://github.com/oocx/tfplan2md/commit/3a009065343edb941332db77d2afc4c236b9b675))
+* add secret-leak audit (scope D) to 167 analysis ([a327559](https://github.com/oocx/tfplan2md/commit/a3275593718ecc796756e467895c0242a68c6d6e))
+* add UAT report for 167-rendering-fixes ([1ee683c](https://github.com/oocx/tfplan2md/commit/1ee683cf3d07c3c72ec0ffcf3819c96a63756cf9))
+* fix markdownlint errors in 167 analysis ([5732412](https://github.com/oocx/tfplan2md/commit/5732412d22cc40de7f22f3bda9d351c2e080cd18))
+* record developer attempt 3 cost for 167-rendering-fixes ([2d41f86](https://github.com/oocx/tfplan2md/commit/2d41f8623a6a15ad932f86b3cf9f5d0acb573be5))
+* record developer attempt 4 cost for 167-rendering-fixes ([c0240f7](https://github.com/oocx/tfplan2md/commit/c0240f71fd397fb04e93c0fa24a378e53edd73df))
+* record developer attempt 5 cost for 167-rendering-fixes ([fdd2e9c](https://github.com/oocx/tfplan2md/commit/fdd2e9c27e279ccb1b1263e2f68db39270efc0ae))
+* record developer attempt 6 cost for 167-rendering-fixes ([6aae969](https://github.com/oocx/tfplan2md/commit/6aae9691f91c8f22f798ccb3719537e2a1f607ae))
+* record developer cost for 167-rendering-fixes ([2b64db4](https://github.com/oocx/tfplan2md/commit/2b64db4622ff13786587c1a5d870a4d9008a9a89))
+* record no-feature-loss decision for 167 secret-leak fixes ([602cf27](https://github.com/oocx/tfplan2md/commit/602cf27c2da5d42ed787ab5e57a8fa9ef4272217))
+* regenerate demo artifacts and add UAT plan for 167 ([3f80909](https://github.com/oocx/tfplan2md/commit/3f809099e647cca697d4a729c2a1275f150eef19))
+* regenerate demo artifacts and UAT plan after [#716](https://github.com/oocx/tfplan2md/issues/716) rework for 167 ([941f651](https://github.com/oocx/tfplan2md/commit/941f651524d4ba6800c9e150e5693cc0ed9722ca))
+* release manager work protocol for 167 ([9ff5551](https://github.com/oocx/tfplan2md/commit/9ff5551fe6b3b50512156b240359c55924d86198))
+* UAT cycle 2 report for 167-rendering-fixes ([2100385](https://github.com/oocx/tfplan2md/commit/2100385c4a737424035bad41162bfe94260d2d3e))
+* update docs, UAT plan and demo artifacts for masking in place (167 rework 4) ([905f362](https://github.com/oocx/tfplan2md/commit/905f362866be233909833eebf1d0e9a68f1a16ca))
+* update docs, UAT plan and demo artifacts for rework 5 (167) ([4fc0fef](https://github.com/oocx/tfplan2md/commit/4fc0fef406735b0e823d250a53fb6cd94c096dff))
+* update docs, UAT plan and demo artifacts for rework 6 (167) ([79f704e](https://github.com/oocx/tfplan2md/commit/79f704e50aa0c12f199b782a9942e15daf68c5be))
+* update docs, UAT plan and demo artifacts for secret-leak fixes (D1-D8) ([67791a8](https://github.com/oocx/tfplan2md/commit/67791a89d479cd4363225e62a6ad2cc9091c26c7))
+* update release notes for scope D secret-leak fixes (167) ([3832c51](https://github.com/oocx/tfplan2md/commit/3832c51a2e7ff248c0e1752822323b24601667d4))
+
 <a name="1.53.0"></a>
 ## [1.53.0](https://github.com/oocx/tfplan2md/compare/v1.52.0...v1.53.0) (2026-12-06)
 

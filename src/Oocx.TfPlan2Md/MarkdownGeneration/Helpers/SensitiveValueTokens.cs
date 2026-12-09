@@ -23,15 +23,18 @@ internal static class SensitiveValueTokens
     /// <summary>The placeholder a token renders as, the same text the attribute tables use.</summary>
     internal const string Placeholder = "(sensitive)";
 
-    /// <summary>First character of a token (Unicode private use area, never escaped by markdown or HTML helpers).</summary>
+    /// <summary>First character of a token (Unicode private use area: markdown helpers keep it; HTML encoders and compact JSON writers escape it, which <see cref="TokenRegex"/> matches).</summary>
     private const char TokenStart = '';
 
     /// <summary>Last character of a token.</summary>
     private const char TokenEnd = '';
 
-    /// <summary>Matches a token, raw or HTML-encoded by an encoder that escapes non-ASCII characters.</summary>
+    /// <summary>
+    /// Matches a token: raw, HTML-encoded by an encoder that escapes non-ASCII characters, or JSON-escaped by a compact
+    /// JSON writer (<c>\uE000</c>), with the backslash possibly doubled by markdown escaping (code review round 4).
+    /// </summary>
     private static readonly Regex TokenRegex = new(
-        @"(?:|&#xE000;|&#57344;)[0-9]+(?:|&#xE001;|&#57345;)",
+        @"(?:\uE000|&#xE000;|&#57344;|\\{1,2}uE000)[0-9]+(?:\uE001|&#xE001;|&#57345;|\\{1,2}uE001)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(2));
 
@@ -45,12 +48,24 @@ internal static class SensitiveValueTokens
     internal static string Create() => $"{TokenStart}{Interlocked.Increment(ref _lastId)}{TokenEnd}";
 
     /// <summary>
+    /// Checks whether a state string is a token, so a view that reads a typed value (a boolean or a number) can show the
+    /// masked placeholder instead of "no value" (Maintainer decision 5).
+    /// </summary>
+    /// <param name="value">A string value read from a masked state.</param>
+    /// <returns><c>true</c> when <paramref name="value"/> is a token.</returns>
+    internal static bool IsToken(string? value)
+        => value is { Length: > 2 } && value[0] == TokenStart && value[^1] == TokenEnd;
+
+    /// <summary>
     /// Replaces every token in <paramref name="text"/> with <see cref="Placeholder"/>.
     /// </summary>
     /// <param name="text">Text that may contain tokens.</param>
     /// <returns>The text with tokens resolved; <c>null</c> stays <c>null</c>.</returns>
     internal static string? Resolve(string? text)
-        => text is null || (text.IndexOf(TokenStart) < 0 && text.IndexOf("&#", StringComparison.Ordinal) < 0)
+        => text is null
+            || (text.IndexOf(TokenStart) < 0
+                && text.IndexOf("&#", StringComparison.Ordinal) < 0
+                && text.IndexOf("uE000", StringComparison.OrdinalIgnoreCase) < 0)
             ? text
             : TokenRegex.Replace(text, Placeholder);
 }

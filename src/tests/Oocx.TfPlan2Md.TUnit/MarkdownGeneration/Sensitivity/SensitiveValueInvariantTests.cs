@@ -196,16 +196,18 @@ public partial class SensitiveValueInvariantTests
 
     /// <summary>
     /// Returns a copy of a plan whose state strings and numbers are replaced by neutral values that occur nowhere else.
+    /// Equal values get the same neutral value, so the neutral plan changes exactly the attributes the plan changes and
+    /// views that move changed attributes (header lines, tag badges) render the same layout.
     /// </summary>
     private static JsonObject Neutralize(JsonObject plan)
     {
         var copy = (JsonObject)plan.DeepClone();
-        var counter = 0;
+        var neutral = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var resource in ((JsonArray)copy["resource_changes"]!).OfType<JsonObject>())
         {
             var change = resource["change"]!.AsObject();
-            NeutralizeChildren(change, "before", ref counter);
-            NeutralizeChildren(change, "after", ref counter);
+            NeutralizeChildren(change, "before", neutral);
+            NeutralizeChildren(change, "after", neutral);
         }
 
         return copy;
@@ -214,14 +216,14 @@ public partial class SensitiveValueInvariantTests
     /// <summary>
     /// Replaces every string and number leaf beneath <c>parent[key]</c> with a neutral value, in place.
     /// </summary>
-    private static void NeutralizeChildren(JsonObject parent, string key, ref int counter)
+    private static void NeutralizeChildren(JsonObject parent, string key, Dictionary<string, string> neutral)
     {
         switch (parent[key])
         {
             case JsonObject obj:
                 foreach (var name in obj.Select(property => property.Key).ToList())
                 {
-                    NeutralizeChildren(obj, name, ref counter);
+                    NeutralizeChildren(obj, name, neutral);
                 }
 
                 break;
@@ -231,20 +233,35 @@ public partial class SensitiveValueInvariantTests
                     if (array[i] is JsonObject or JsonArray)
                     {
                         var holder = new JsonObject { ["item"] = array[i]!.DeepClone() };
-                        NeutralizeChildren(holder, "item", ref counter);
+                        NeutralizeChildren(holder, "item", neutral);
                         array[i] = holder["item"]!.DeepClone();
                     }
                     else if (array[i] is JsonValue { } item && item.GetValueKind() is JsonValueKind.String or JsonValueKind.Number)
                     {
-                        array[i] = JsonValue.Create($"zq{counter++}x");
+                        array[i] = JsonValue.Create(NeutralValue(item, neutral));
                     }
                 }
 
                 break;
             case JsonValue value when value.GetValueKind() is JsonValueKind.String or JsonValueKind.Number:
-                parent[key] = JsonValue.Create($"zq{counter++}x");
+                parent[key] = JsonValue.Create(NeutralValue(value, neutral));
                 break;
         }
+    }
+
+    /// <summary>
+    /// Returns the neutral value for a state leaf, the same one for equal leaves.
+    /// </summary>
+    private static string NeutralValue(JsonValue value, Dictionary<string, string> neutral)
+    {
+        var raw = value.ToJsonString();
+        if (!neutral.TryGetValue(raw, out var replacement))
+        {
+            replacement = $"zq{neutral.Count}x";
+            neutral[raw] = replacement;
+        }
+
+        return replacement;
     }
 
     /// <summary>

@@ -93,7 +93,7 @@ internal sealed partial class DefaultResourceRenderer
     {
         foreach (var group in childResourceGroups)
         {
-            writer.Heading(group.Label, 4);
+            writer.ResourceHeading(group.Label, 4);
             writer.BlankLine();
 
             if (group.HasMixedSources)
@@ -232,7 +232,7 @@ internal sealed partial class DefaultResourceRenderer
 
         foreach (var attribute in largeAttributes)
         {
-            writer.Heading($"**{MarkdownHelpers.EscapeAttributePath(attribute.Name)}:**", 5);
+            writer.ResourceHeading($"**{MarkdownHelpers.EscapeAttributePath(attribute.Name)}:**", 5);
             writer.BlankLine();
             writer.Raw(attribute.Collection is not null
                 ? FormatLargeCollection(attribute, twoSided, change.ProviderName, resourceType, context)

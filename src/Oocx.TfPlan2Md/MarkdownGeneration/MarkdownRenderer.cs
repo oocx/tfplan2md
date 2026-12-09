@@ -171,7 +171,11 @@ internal sealed class MarkdownRenderer
             valueFormatterRegistry: _valueFormatterRegistry,
             iconProviderRegistry: _iconProviderRegistry);
 
-        renderer.Render(writer, change, context);
+        using (writer.BeginResource(change.ModuleRelativeAddress))
+        {
+            renderer.Render(writer, change, context);
+        }
+
         return writer.Build();
     }
 

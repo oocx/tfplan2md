@@ -76,14 +76,14 @@ AND
 <details>
 <summary>Large values: custom_audit_note (2 lines, 2 changes), description (1 line, 1 change)</summary>
 
-##### **custom_audit_note:**
+##### **custom_audit_note:** — `azurerm_role_assignment.constrained_rbac_admin_with_large_attrs`
 
 ```
 Approved by security board
 Expires at Q4 review
 ```
 
-##### **description:**
+##### **description:** — `azurerm_role_assignment.constrained_rbac_admin_with_large_attrs`
 
 ```
 RBAC admin constrained to storage blob data roles for service principals across all production subscriptions in West Europe

@@ -72,7 +72,7 @@ internal static class VariableGroupTableWriter
             _ => "Key Vault Integration"
         };
 
-        writer.Heading(heading, 4);
+        writer.ResourceHeading(heading, 4);
         writer.BlankLine();
         writer.TableHeader("Name", "Service Endpoint ID", "Search Depth");
         foreach (var kv in blocks)
@@ -98,7 +98,7 @@ internal static class VariableGroupTableWriter
     {
         if (visibleChanges.Count > 0)
         {
-            writer.Heading("Variables", 4);
+            writer.ResourceHeading("Variables", 4);
             writer.BlankLine();
             writer.Raw("| Change | Name | Value | Enabled | Content Type | Expires |\n");
             writer.Raw("| ------ | ---- | ----- | ------- | ------------ | ------- |\n");
@@ -137,7 +137,7 @@ internal static class VariableGroupTableWriter
             heading = "Variables (being deleted)";
         }
 
-        writer.Heading(heading, 4);
+        writer.ResourceHeading(heading, 4);
         writer.BlankLine();
         writer.Raw("| Name | Value | Enabled | Content Type | Expires |\n");
         writer.Raw("| ---- | ----- | ------- | ------------ | ------- |\n");

@@ -26,7 +26,7 @@ internal static class FirewallRuleTableWriter
         if (FirewallCollectionRendererSupport.TryResolveSingleSideHeading(change.Action, "Network Rules", out var singleSideHeading, out var useBefore))
         {
             var rows = useBefore ? viewModel.BeforeRules : viewModel.AfterRules;
-            writer.Heading(singleSideHeading, 4);
+            writer.ResourceHeading(singleSideHeading, 4);
             writer.BlankLine();
             writer.Raw("| Rule Name | Protocols | Source Addresses | Destination Addresses | Destination Ports | Description |\n");
             writer.Raw("| ----------- | ----------- | ------------------ | ---------------------- | ------------------- | ------------- |\n");
@@ -45,7 +45,7 @@ internal static class FirewallRuleTableWriter
             return;
         }
 
-        writer.Heading("Rule Changes", 4);
+        writer.ResourceHeading("Rule Changes", 4);
         writer.BlankLine();
         writer.Raw("| Change | Rule Name | Protocols | Source Addresses | Destination Addresses | Destination Ports | Description |\n");
         writer.Raw("| -------- | ----------- | ----------- | ------------------ | ---------------------- | ------------------- | ------------- |\n");
@@ -73,7 +73,7 @@ internal static class FirewallRuleTableWriter
         if (FirewallCollectionRendererSupport.TryResolveSingleSideHeading(change.Action, "Application Rules", out var singleSideHeading, out var useBefore))
         {
             var rows = useBefore ? viewModel.BeforeRules : viewModel.AfterRules;
-            writer.Heading(singleSideHeading, 4);
+            writer.ResourceHeading(singleSideHeading, 4);
             writer.BlankLine();
             writer.TableHeader("Rule Name", "Protocols", "Source Addresses", "Source IP Groups", "Target FQDNs", "FQDN Tags", "Description");
             foreach (var rule in rows)
@@ -91,7 +91,7 @@ internal static class FirewallRuleTableWriter
             return;
         }
 
-        writer.Heading("Rule Changes", 4);
+        writer.ResourceHeading("Rule Changes", 4);
         writer.BlankLine();
         writer.TableHeader("Change", "Rule Name", "Protocols", "Source Addresses", "Source IP Groups", "Target FQDNs", "FQDN Tags", "Description");
         foreach (var rule in visibleRuleChanges)

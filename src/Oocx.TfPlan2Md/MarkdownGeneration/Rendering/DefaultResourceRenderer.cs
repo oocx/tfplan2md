@@ -163,7 +163,7 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
             return;
         }
 
-        writer.Heading("🎬\u00A0Actions", 4);
+        writer.ResourceHeading("🎬\u00A0Actions", 4);
         writer.BlankLine();
         foreach (var action in change.Actions)
         {

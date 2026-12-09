@@ -15,7 +15,7 @@ internal static partial class AzApiBodyRenderer
     private static void WriteUpdatePrefixGroup(MarkdownWriter writer, AzApiUpdatePrefixGroupPlan group, IRenderContext context)
     {
         var groupPath = group.Prefix;
-        writer.Heading($"`{MarkdownHelpers.EscapeMarkdown(groupPath)}`", 6);
+        writer.ResourceHeading($"`{MarkdownHelpers.EscapeMarkdown(groupPath)}`", 6);
         writer.BlankLine();
         writer.Raw("| Property | Before | After |\n");
         writer.Raw("|----------|--------|-------|\n");
@@ -42,7 +42,7 @@ internal static partial class AzApiBodyRenderer
         IRenderContext context)
     {
         var arrayPath = group.ArrayPath;
-        writer.Heading($"`{MarkdownHelpers.EscapeMarkdown(arrayPath)}` Array", 6);
+        writer.ResourceHeading($"`{MarkdownHelpers.EscapeMarkdown(arrayPath)}` Array", 6);
         writer.BlankLine();
 
         foreach (var item in group.Items)
@@ -89,7 +89,7 @@ internal static partial class AzApiBodyRenderer
 
         foreach (var property in properties)
         {
-            writer.Heading($"**{MarkdownHelpers.EscapeMarkdown(property.DisplayPath)}:**", 5);
+            writer.ResourceHeading($"**{MarkdownHelpers.EscapeMarkdown(property.DisplayPath)}:**", 5);
             writer.BlankLine();
 
             if (property.IsSensitive)
@@ -131,7 +131,7 @@ internal static partial class AzApiBodyRenderer
 
         foreach (var property in properties)
         {
-            writer.Heading($"**{MarkdownHelpers.EscapeMarkdown(property.DisplayPath)}:**", 5);
+            writer.ResourceHeading($"**{MarkdownHelpers.EscapeMarkdown(property.DisplayPath)}:**", 5);
             writer.BlankLine();
 
             if (property.IsSensitive && !context.ShowSensitive)

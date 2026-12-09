@@ -44,7 +44,6 @@ public class MarkdownLintIntegrationTests
     {
         ["azapi-special-chars-plan.json"] = ["MD059"],
         ["known-after-apply-all-scenarios-plan.json"] = ["MD036"],
-        ["role-assignment-conditions-plan.json"] = ["MD024"],
     };
 
     private static MarkdownLintFixture Fixture => s_tunitFixture.Value;

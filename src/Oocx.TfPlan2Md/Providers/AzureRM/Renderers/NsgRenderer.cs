@@ -87,7 +87,7 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
             {
                 var hiddenCount = viewModel.RuleChanges.Count;
                 var noun = hiddenCount == 1 ? "security rule" : "security rules";
-                writer.Heading("Security Rules", 4);
+                writer.ResourceHeading("Security Rules", 4);
                 writer.BlankLine();
                 writer.Paragraph($"_{hiddenCount} {noun} unchanged._");
                 writer.BlankLine();
@@ -96,7 +96,7 @@ internal sealed class NsgRenderer : AzureRmDelegatingRenderer
             return;
         }
 
-        writer.Heading("Security Rules", 4);
+        writer.ResourceHeading("Security Rules", 4);
         writer.BlankLine();
         writer.TableHeader("Change", "Name", "Priority", "Direction", "Access", "Protocol", "Source Addresses", "Source Ports", "Destination Addresses", "Destination Ports", "Description");
         WriteRuleRows(writer, viewModel, visibleRuleChanges, isCreate, isDelete, isForget);

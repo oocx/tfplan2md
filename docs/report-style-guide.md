@@ -122,13 +122,13 @@ For large values moved to collapsible sections:
 
 - **Level**: H5 (`#####`)
 - **Style**: Bold label, plain text.
-- **Suffix**: Colon (`:`).
+- **Suffix**: Colon (`:`), then the resource address (see [Resource Section Headings](#resource-section-headings)).
 
-**Format:** `##### **<attribute_name>:**`
+**Format:** ``##### **<attribute_name>:** — `<module_relative_address>` ``
 
 **Example:**
 ```markdown
-##### **custom_data:**
+##### **custom_data:** — `azurerm_linux_virtual_machine.web[0]`
 ```
 
 ## Structure & Hierarchy
@@ -138,8 +138,20 @@ For large values moved to collapsible sections:
 - **H1 (`#`)**: Report Title (e.g., "Terraform Plan Report").
 - **H2 (`##`)**: Major Sections (e.g., "Summary", "Resource Changes").
 - **H3 (`###`)**: Module Grouping (e.g., "📦 Module: root", "📦 Module: `module.network`").
-- **H4 (`####`)**: Not used (resources are in collapsible `<details>` sections).
+- **H4 (`####`)**: Sections inside a resource (e.g., "Members", "Security Rules", "Body", "🎬 Actions").
 - **H5 (`#####`)**: Large Value Attribute Names within collapsible sections.
+- **H6 (`######`)**: AzApi body property groups and arrays.
+
+Resources themselves are not headings; they are collapsible `<details>` sections.
+
+### Resource Section Headings
+
+Every heading a resource writes (H4 to H6) ends with ``— `<module_relative_address>` ``, the resource address without its module prefix, for example ``#### Members — `azuredevops_group.engineering` `` or ``###### `siteConfig.appSettings` Array — `azapi_resource.app["blue"]` ``.
+
+- **Why**: resources are `<details>` blocks, so their headings are siblings of the same headings in every other resource of the module. markdownlint MD024 (`siblings_only`) reports two `#### Members` in one module as duplicates. The address makes each heading unique within its module.
+- **Address form**: `type.name` with the exact instance key (`[0]`, `["a"]`). The bare name is not unique: `count` and `for_each` instances share it, and two resource types can share a name.
+- **Exception**: ``#### 🔒 Security & Quality Findings for `<address>` `` already names the resource with its full address and has no suffix.
+- **Shared helper**: renderers write these headings with `MarkdownWriter.ResourceHeading`, never by appending the suffix themselves.
 
 ### Resource Display Structure
 
@@ -162,7 +174,7 @@ Resources are displayed in collapsible `<details>` sections rather than traditio
 This structure:
 - Provides collapsible content for cleaner reports
 - Allows quick scanning via summary lines
-- Maintains proper heading hierarchy (H3 for modules, no H4 for resources)
+- Maintains proper heading hierarchy (H3 for modules, no heading for the resource itself)
 
 ### Module Grouping
 
@@ -266,7 +278,7 @@ Elements of lists matched by `name` (see [Name-Matched Object Lists](features.md
 - **Attribute rows** follow their header, indented one level further, with names relative to the element (`protocol`, not `http_listener["x"].protocol`). The `name` row is not repeated.
 - **Indentation** is `&emsp;&emsp;` per nesting level; the Bitbucket target converts it to the em-space character.
 - **Order**: rows and groups of one level are interleaved by attribute path; groups of one list are ordered by element name.
-- **Paths outside the table** (large-value headings, summaries, drift) use Terraform key form, for example `##### **http_listener["app-http"].host_name:**`. Markdown characters inside a key are escaped.
+- **Paths outside the table** (large-value headings, summaries, drift) use Terraform key form, for example ``##### **http_listener["app-http"].host_name:** — `azurerm_application_gateway.main` ``. Markdown characters inside a key are escaped.
 - **Summary entries** name elements as `{marker} {list} <code>{name}</code>`.
 
 **Example:**
@@ -306,7 +318,7 @@ Resources with Terraform's `forget` action (`removed` blocks with `lifecycle { d
   ```
 
 - **Prior-State Tables & Tags**: Default tables show two columns (`Attribute` | `Value`) from `before` state without `-` target columns, and tags render as inline badges from `before` state.
-- **Sub-Section Headings**: Provider renderers that suffix prior-state headings with `(being deleted)` for `delete` actions use `(removed from state)` for `forget` actions instead:
+- **Sub-Section Headings**: Provider renderers that suffix prior-state headings with `(being deleted)` for `delete` actions use `(removed from state)` for `forget` actions instead (each heading then ends with the resource address, see [Resource Section Headings](#resource-section-headings)):
   - AzApi (`azapi_resource`, `azapi_update_resource`): `#### Body (removed from state)`
   - AzureRM Firewall rule collections: `#### Rules (removed from state)`
   - Azure DevOps variable groups & build definitions: `#### Variables (removed from state)`, `#### CI Triggers (removed from state)`, `#### Pull Request Triggers (removed from state)`, `#### Schedules (removed from state)`, `#### Repository (removed from state)`, and `#### Jobs (removed from state)`
@@ -665,7 +677,7 @@ Child resources are displayed in inline tables with appropriate columns for the 
 #### Subnets Table
 
 ```markdown
-#### Subnets
+#### Subnets — `azurerm_virtual_network.spoke`
 
 | Change | Name | Address Prefixes | NSG | Delegation | Terraform Resource |
 |--------|------|------------------|-----|------------|-------------------|
@@ -678,7 +690,7 @@ When any visible subnet row contains uncolumned attributes (such as `service_end
 #### Members Table (Azure AD Groups)
 
 ```markdown
-#### Members
+#### Members — `azuread_group.platform_team`
 
 | Change | Member | Terraform Resource |
 |--------|--------|-------------------|
@@ -689,7 +701,7 @@ When any visible subnet row contains uncolumned attributes (such as `service_end
 #### Routes Table
 
 ```markdown
-#### Routes
+#### Routes — `azurerm_route_table.hub`
 
 | Change | Name | Address Prefix | Next Hop Type | Next Hop Address | Terraform Resource |
 |--------|------|----------------|---------------|------------------|-------------------|
@@ -699,7 +711,7 @@ When any visible subnet row contains uncolumned attributes (such as `service_end
 #### Security Rules Table
 
 ```markdown
-#### Security Rules
+#### Security Rules — `azurerm_network_security_group.app`
 
 | Change | Name | Priority | Direction | Access | Protocol | Source Address | Source Port | Destination Address | Destination Port | Description | Terraform Resource |
 |--------|------|----------|-----------|--------|----------|----------------|-------------|---------------------|------------------|-------------|-------------------|
@@ -872,8 +884,10 @@ Variable groups display with a custom format showing the group name, description
 
 **Summary:**
 ```html
-<summary>🔄 azuredevops_variable_group <b><code>pipeline_vars</code></b> — <code>🆔 deploy-pipeline-vars</code> | 5🔧 secret_variable[0].value, variable[0].value, variable[1].value, +2 more</summary>
+<summary>🔄 azuredevops_variable_group <b><code>pipeline_vars</code></b> — <code>🆔 deploy-pipeline-vars</code> | 5 🔧 🔄 secret_variable <code>DEPLOY_TOKEN</code>, 🔄 variable <code>APP_VERSION</code>, ❌ variable <code>DEPRECATED_VAR</code>, +2 more</summary>
 ```
+
+Variable entries in the summary are matched by name, like the table rows, also when Terraform marks the whole `variable` list sensitive (it cannot mark single set elements). Build definitions summarise their variables the same way.
 
 **Content structure:**
 ```markdown
@@ -881,7 +895,7 @@ Variable groups display with a custom format showing the group name, description
 
 **Description:** <code>Pipeline variables for deployment</code>
 
-#### Variables
+#### Variables — `azuredevops_variable_group.pipeline_vars`
 
 | Change | Name | Value | Enabled | Content Type | Expires |
 |--------|------|-------|---------|--------------|---------|
@@ -912,7 +926,7 @@ Policy content (XML, JSON) is displayed in collapsible sections with appropriate
 <details>
 <summary>Large values: policy_xml (2 lines, 2 changes)</summary>
 
-##### **policy_xml:**
+##### **policy_xml:** — `azurerm_api_management_api_operation_policy.get_profile`
 
 \`\`\`xml
 <policies>

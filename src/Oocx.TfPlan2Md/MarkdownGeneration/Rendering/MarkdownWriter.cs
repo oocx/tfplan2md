@@ -51,6 +51,41 @@ internal sealed class MarkdownWriter
     private readonly StringBuilder _builder = new();
 
     /// <summary>
+    /// Module-relative address of the resource being rendered, or <c>null</c> outside a resource.
+    /// Kept on the writer so deeply nested section renderers need no extra parameter to scope their headings.
+    /// </summary>
+    private string? _resourceAddress;
+
+    /// <summary>
+    /// Scopes <see cref="ResourceHeading"/> to one resource until the returned scope is disposed.
+    /// </summary>
+    /// <param name="moduleRelativeAddress">The resource address without its module prefix, unique within its module.</param>
+    /// <returns>A scope that restores the previous resource on dispose.</returns>
+    public IDisposable BeginResource(string moduleRelativeAddress)
+    {
+        var scope = new ResourceScope(this, _resourceAddress);
+        _resourceAddress = moduleRelativeAddress;
+        return scope;
+    }
+
+    /// <summary>
+    /// Appends a heading inside a resource, followed by the resource's module-relative address.
+    /// </summary>
+    /// <remarks>
+    /// Resources are <c>&lt;details&gt;</c> blocks, not headings, so every resource heading is a sibling of the
+    /// same-level headings of all other resources in the module. The address makes it unique there (MD024).
+    /// Outside a <see cref="BeginResource"/> scope, only the label is written.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/706.
+    /// </remarks>
+    /// <param name="label">Heading label, already escaped.</param>
+    /// <param name="level">Heading level from 1 to 6.</param>
+    /// <returns>The current writer for chaining.</returns>
+    public MarkdownWriter ResourceHeading(string label, int level)
+        => Heading(
+            _resourceAddress is null ? label : $"{label} — {MarkdownHelpers.FormatCodeTable(_resourceAddress)}",
+            level);
+
+    /// <summary>
     /// Appends a markdown heading.
     /// </summary>
     /// <param name="text">Heading text.</param>
@@ -280,5 +315,16 @@ internal sealed class MarkdownWriter
 
         markdown = markdown.TrimEnd();
         return $"{markdown}\n";
+    }
+
+    /// <summary>
+    /// Restores the previous resource address of a <see cref="MarkdownWriter"/> when disposed.
+    /// </summary>
+    /// <param name="writer">The writer whose scope ends.</param>
+    /// <param name="previousAddress">The address to restore.</param>
+    private sealed class ResourceScope(MarkdownWriter writer, string? previousAddress) : IDisposable
+    {
+        /// <inheritdoc/>
+        public void Dispose() => writer._resourceAddress = previousAddress;
     }
 }

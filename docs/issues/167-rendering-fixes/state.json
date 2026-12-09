@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "167-rendering-fixes",
-  "stage": "release-manager",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "n/a",
@@ -9,7 +9,7 @@
     "uat": "approved"
   },
   "attempts": {
-    "developer": 1
+    "developer": 2
   },
   "open_questions": [
     {
@@ -39,6 +39,12 @@
       "raised_by": "developer",
       "raised_at": "2026-12-09",
       "visible": true
+    },
+    {
+      "q": "Should attributes named like secrets (password, client_secret, *_key) without a Terraform sensitivity mark be masked by a name heuristic?",
+      "assumed": "No: Terraform marks them per provider schema; only provider secret flags (is_secret, secret) are honoured, either-side.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-09"
     }
   ]
 }

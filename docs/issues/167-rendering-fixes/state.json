@@ -2,7 +2,7 @@
   "type": "fix",
   "slug": "167-rendering-fixes",
   "stage": "developer",
-  "status": "blocked",
+  "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

@@ -827,7 +827,10 @@ Masking is applied comprehensively across all rendering paths:
 - **Attribute tables** — individual attributes marked sensitive by Terraform are shown as `(sensitive)`
 - **Primitive collections** — a collection marked sensitive as a whole is shown as `(sensitive)`; otherwise only its marked entries are shown as `(sensitive)`, each with its change marker (see [Compact Collection Diffs](#compact-collection-diffs-feature-148))
 - **AzApi body tables** — flattened JSON body properties (create, update, delete, replace) are masked when the corresponding `before_sensitive` / `after_sensitive` metadata marks them as sensitive
-- **Azure DevOps Variable Group diffs** — a variable cell is masked as `(sensitive / hidden)` when either the before or after state has `is_secret: true` (including transitions where a variable gains or loses secret status)
+- **Azure DevOps variables** — a variable value is masked as `(sensitive / hidden)` when the variable is in `secret_variable` or either side has `is_secret: true` (including transitions where a variable gains or loses secret status); `secret_value` is never shown, and a changed `secret_value` shows the variable as modified with a masked value. A per-element mark (for example `{"variable": [{}, {"value": true}]}`) masks the marked cells as `(sensitive)`, including a marked name in the summary line. A mark on the whole `variable` set, which Terraform writes for every plan with a secret, is ignored, so non-secret variables stay readable
+- **Summaries, tag badges and metadata** — the `<summary>` line, tag badges and AzApi metadata read the state with every value marked sensitive on either side removed, so a masked value never appears there
+- **Provider views** — views that read raw state (network security group rules, firewall rule collections, role assignments, and the header and block tables of build definitions and variable groups) fall back to the default attribute table when the resource has a masked value. A child resource with a masked value is not merged into its parent's table, and an inline list with a masked value stays in the parent's attribute table
+- **Outputs** — an output is masked when it or any of its nested values or list elements is marked sensitive
 
 **Hierarchical sensitivity detection** handles all Terraform sensitivity encodings:
 
@@ -2438,7 +2441,7 @@ For `azuredevops_build_definition`, pipeline configuration is displayed as struc
 
 **Features:**
 - **Variables table**: Shows all pipeline variables with Name, Value, Secret, and Allow Override columns
-- **Secret protection**: Secret variables (`is_secret: true`) display as `(sensitive / hidden)` while showing all metadata (name, secret flag, allow override)
+- **Secret protection**: Secret variables (`is_secret: true`) display as `(sensitive / hidden)` while showing all metadata (name, secret flag, allow override). Cells marked sensitive per element show `(sensitive)` (see [Sensitive Values](#sensitive-values))
 - **Semantic diffing**: Variables matched by name across before/after states, showing Added (➕), Modified (🔄), Removed (❌), or Unchanged (⏺️)
 - **Summary by variable name**: On update, the `<summary>` line names changed variables the same way (``❌ variable <code>foo</code>``), also when Terraform marks the whole `variable` list sensitive, which turns off the generic name matching. Before [#716](https://github.com/oocx/tfplan2md/issues/716), removing a variable from the middle of the list showed index-shifted `variable[n]` paths. Variable groups do the same, with `secret_variable` entries for secret variables. Each variable list is handled on its own: entries of other name-matched lists on the same resource (`jobs`, `key_vault`) and of a variable list that is not sensitive keep their generic form
 - **Trigger tables**: CI triggers, pull request triggers, and schedules displayed as separate tables when present
@@ -2508,7 +2511,7 @@ For `azuredevops_variable_group`, variables from both the `variable` and `secret
 
 **Features:**
 - **Unified display**: Shows all variables (regular and secret) in a single table
-- **Secret protection**: Secret variable values display as `(sensitive / hidden)` while showing all metadata (name, enabled, content_type, expires)
+- **Secret protection**: Values of secret variables (`secret_variable`, or `is_secret: true`) display as `(sensitive / hidden)` while showing all metadata (name, enabled, content_type, expires); `secret_value` is never shown. Cells marked sensitive per element show `(sensitive)` (see [Sensitive Values](#sensitive-values))
 - **Semantic diffing**: Variables matched by name across before/after states, showing Added (➕), Modified (🔄), Removed (❌), or Unchanged (⏺️)
 - **Large value handling**: Connection strings and multi-line values moved to collapsible section
 - **Key Vault integration**: Displays Key Vault connection metadata in separate table when present

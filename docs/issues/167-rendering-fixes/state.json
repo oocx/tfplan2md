@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "167-rendering-fixes",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "n/a",
@@ -43,6 +43,26 @@
     {
       "q": "Should attributes named like secrets (password, client_secret, *_key) without a Terraform sensitivity mark be masked by a name heuristic?",
       "assumed": "No: Terraform marks them per provider schema; only provider secret flags (is_secret, secret) are honoured, either-side.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-09"
+    },
+    {
+      "q": "D7: should provider views that read raw state (NSG, firewall rule collections, role assignment, BD/VG header tables) mask sensitive cells in place, as the analysis' per-cell helper suggests, instead of falling back to the default attribute table when any value is masked?",
+      "assumed": "Fall back to the sensitivity-aware default table (role assignment keeps its view for a sensitive condition, BD/VG keep their variables table). One guard per view closes every raw-state path and the new invariant test covers all of them; per-cell masking in each view can follow as a separate item if the generic table is too plain for sensitive NSG/firewall resources.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-09",
+      "visible": true
+    },
+    {
+      "q": "D2/D3: should per-element marks on AzDO variable fields other than name/value (is_secret, allow_override, enabled, content_type, expires) also mask their cells, as the existing azuredevops-build-definitions test plan marks them?",
+      "assumed": "Yes: every marked column cell shows (sensitive), following decision 2 (per-element marks honoured whenever they appear). The build-definition snapshot changes accordingly.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-09",
+      "visible": true
+    },
+    {
+      "q": "Sensitive map keys: with tags: true the generic attribute table still shows tag keys in row labels (tags.<key>), only the values are masked. Should keys be hidden too?",
+      "assumed": "Out of scope D: this is pre-existing generic-table behaviour; summaries and tag badges no longer show keys or values of sensitive tags. The tags test asserts values, not keys.",
       "raised_by": "developer",
       "raised_at": "2026-12-09"
     }

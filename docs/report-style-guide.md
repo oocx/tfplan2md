@@ -887,7 +887,9 @@ Variable groups display with a custom format showing the group name, description
 <summary>🔄 azuredevops_variable_group <b><code>pipeline_vars</code></b> — <code>🆔 deploy-pipeline-vars</code> | 5 🔧 🔄 secret_variable <code>DEPLOY_TOKEN</code>, 🔄 variable <code>APP_VERSION</code>, ❌ variable <code>DEPRECATED_VAR</code>, +2 more</summary>
 ```
 
-Variable entries in the summary are matched by name, like the table rows, also when Terraform marks the whole `variable` list sensitive (it cannot mark single set elements). Build definitions summarise their variables the same way.
+Variable entries in the summary are matched by name, like the table rows, also when Terraform marks the whole `variable` list sensitive. Build definitions summarise their variables the same way.
+
+Masked variable cells use two placeholders. `(sensitive / hidden)` is the value of a secret variable (`secret_variable`, or `is_secret: true` on either side). `(sensitive)` is any cell marked sensitive per element, including the name; a masked name also shows as ``variable <code>(sensitive)</code>`` in the summary. A mark on the whole `variable` set masks nothing by itself, so non-secret variables stay readable.
 
 **Content structure:**
 ```markdown

@@ -19,8 +19,10 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 internal static class AzureDevOpsVariableSummary
 {
     /// <summary>
-    /// Builds the summary: changed non-variable attributes by path, and one entry per added, changed or removed
-    /// variable, in the variables table's order, placed where the first variable attribute change would be.
+    /// Builds the summary from the generic entries, with the index-based paths of each variable list that generic
+    /// name matching skipped replaced by one entry per added, changed or removed variable of that list, in the
+    /// variables table's order, placed where the first replaced path would be. Entries of other name-matched lists
+    /// (for example <c>jobs</c> or <c>key_vault</c>) and of variable lists that were matched keep their generic form.
     /// </summary>
     /// <typeparam name="TVariable">The provider's extracted variable type.</typeparam>
     /// <param name="context">The view model context with the action and the attribute changes.</param>
@@ -31,8 +33,9 @@ internal static class AzureDevOpsVariableSummary
     /// <param name="listNameOf">Returns the attribute name of the list that holds a variable, shown in its entry.</param>
     /// <param name="equal">Returns whether two variables with the same name are unchanged.</param>
     /// <returns>
-    /// The summary, or empty so the generic summary applies: when the resource is not updated, when no variable
-    /// changed, or when generic name matching already worked (no list-level sensitivity).
+    /// The summary, or empty so the generic summary applies: when the resource is not updated, when generic name
+    /// matching already worked for every variable list (no list-level sensitivity), or when no variable of an
+    /// unmatched list changed.
     /// </returns>
     internal static string Build<TVariable>(
         ApplyViewModelContext context,
@@ -43,12 +46,23 @@ internal static class AzureDevOpsVariableSummary
         Func<TVariable, string> listNameOf,
         Func<TVariable, TVariable, bool> equal)
     {
-        if (!string.Equals(context.Action, "update", StringComparison.OrdinalIgnoreCase) || context.Model.NamedElements.Count > 0)
+        if (!string.Equals(context.Action, "update", StringComparison.OrdinalIgnoreCase))
         {
             return string.Empty;
         }
 
-        var variableEntries = VariableEntries(before, after, nameOf, listNameOf, equal);
+        var unmatchedLists = UnmatchedLists(context.Model, listNames);
+        if (unmatchedLists.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var variableEntries = VariableEntries(
+            before.Where(v => unmatchedLists.Contains(listNameOf(v))).ToList(),
+            after.Where(v => unmatchedLists.Contains(listNameOf(v))).ToList(),
+            nameOf,
+            listNameOf,
+            equal);
         if (variableEntries.Count == 0)
         {
             return string.Empty;
@@ -56,11 +70,11 @@ internal static class AzureDevOpsVariableSummary
 
         var names = new List<string>();
         var variablesPlaced = false;
-        foreach (var path in context.AttributeChanges.Select(attribute => attribute.Name))
+        foreach (var entry in NamedElementSummaryNames.ForHtml(context.Model))
         {
-            if (!IsVariableAttribute(path, listNames))
+            if (!IsVariableAttribute(entry, unmatchedLists))
             {
-                names.Add(path);
+                names.Add(entry);
             }
             else if (!variablesPlaced)
             {
@@ -75,6 +89,17 @@ internal static class AzureDevOpsVariableSummary
         }
 
         return NamedElementSummaryNames.FormatSummary(names);
+    }
+
+    /// <summary>
+    /// Returns the variable lists that generic name matching skipped: those without a root-level named element.
+    /// </summary>
+    private static List<string> UnmatchedLists(ResourceChangeModel model, IReadOnlyList<string> listNames)
+    {
+        var matchedLists = new HashSet<string>(
+            model.NamedElements.Where(element => element.ParentPath is null).Select(element => element.ListPath),
+            StringComparer.Ordinal);
+        return listNames.Where(list => !matchedLists.Contains(list)).ToList();
     }
 
     /// <summary>
@@ -115,7 +140,8 @@ internal static class AzureDevOpsVariableSummary
             .Select(v => $"{marker}{MarkdownHelpers.NonBreakingSpace}{listNameOf(v)} {MarkdownHelpers.FormatCodeSummary(nameOf(v))}");
 
     /// <summary>
-    /// Returns whether an attribute change path belongs to one of the variable lists.
+    /// Returns whether a generic summary entry is an attribute change path of one of the given variable lists.
+    /// Entries of name-matched elements start with their marker, so they never match.
     /// </summary>
     private static bool IsVariableAttribute(string path, IReadOnlyList<string> listNames)
         => listNames.Any(list =>

@@ -464,6 +464,8 @@ Custom templates (e.g., Firewall, NSG, Role Assignments) must adhere to these gu
 
 5. **Local Resource Names**: For resources in modules, display only the local name in summaries (e.g., `rg_reader` not `module.security.azurerm_role_assignment.rg_reader`).
 
+6. **Sensitive values**: A custom template never falls back to the default attribute table because a value is sensitive. Each sensitive value shows `(sensitive)` in its own cell, header line or summary part, keeping the cell's semantic icon and code formatting (for example `` `🆔 (sensitive)` `` in a rule name cell, `**Build Definition:** <code>(sensitive)</code>`). Rows are still matched and compared on their real values, so a changed rule keeps its 🔄 or ➕/❌ marker and an unchanged one stays hidden. A sensitive boolean cell shows `-`, the same as an absent value.
+
 **Example (Firewall Rule with icons):**
 ```markdown
 | Change | Rule Name | Protocols | Source Addresses | Destination Addresses | Destination Ports | Description |

@@ -2107,6 +2107,381 @@
           "security_rule": true
         }
       }
+    },
+    {
+      "address": "azurerm_network_security_group.d7_nsg_rule_changed",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "d7_nsg_rule_changed",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "nsg-db",
+          "location": "westeurope",
+          "resource_group_name": "rg-db",
+          "security_rule": [
+            {
+              "name": "allow-sql",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_address_prefix": "10.9.9.0/24",
+              "source_port_range": "*",
+              "destination_address_prefix": "10.1.0.4",
+              "destination_port_range": "1433",
+              "description": "old"
+            },
+            {
+              "name": "allow-mon",
+              "priority": 200,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_address_prefix": "10.9.9.0/24",
+              "source_port_range": "*",
+              "destination_address_prefix": "10.1.0.5",
+              "destination_port_range": "1433",
+              "description": "monitoring"
+            }
+          ]
+        },
+        "after": {
+          "name": "nsg-db",
+          "location": "westeurope",
+          "resource_group_name": "rg-db",
+          "security_rule": [
+            {
+              "name": "allow-sql",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_address_prefix": "10.9.9.0/24",
+              "source_port_range": "*",
+              "destination_address_prefix": "10.1.0.6",
+              "destination_port_range": "1433",
+              "description": "new"
+            },
+            {
+              "name": "allow-mon",
+              "priority": 200,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_address_prefix": "10.9.9.0/24",
+              "source_port_range": "*",
+              "destination_address_prefix": "10.1.0.5",
+              "destination_port_range": "1433",
+              "description": "monitoring"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "security_rule": true
+        },
+        "after_sensitive": {
+          "security_rule": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_firewall_network_rule_collection.d7_fw_rules_sensitive",
+      "mode": "managed",
+      "type": "azurerm_firewall_network_rule_collection",
+      "name": "d7_fw_rules_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "net-rules",
+          "azure_firewall_name": "fw-hub",
+          "resource_group_name": "rg-fw",
+          "priority": 100,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "allow-https",
+              "protocols": [
+                "TCP"
+              ],
+              "source_addresses": [
+                "10.1.0.0/16"
+              ],
+              "destination_addresses": [
+                "10.2.0.0/16"
+              ],
+              "destination_ports": [
+                "443"
+              ],
+              "description": "web"
+            }
+          ]
+        },
+        "after": {
+          "name": "net-rules",
+          "azure_firewall_name": "fw-hub",
+          "resource_group_name": "rg-fw",
+          "priority": 100,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "allow-https",
+              "protocols": [
+                "TCP"
+              ],
+              "source_addresses": [
+                "10.1.0.0/16"
+              ],
+              "destination_addresses": [
+                "10.3.0.0/16"
+              ],
+              "destination_ports": [
+                "443"
+              ],
+              "description": "web"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "rule": true
+        },
+        "after_sensitive": {
+          "rule": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.d7_role_principal_sensitive",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "d7_role_principal_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-app",
+          "role_definition_name": "Reader",
+          "principal_id": "99999999-8888-7777-6666-555555555555",
+          "principal_type": "User",
+          "description": "break-glass reader"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "principal_id": true,
+          "description": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_route_table.d7_route_sensitive",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "d7_route_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "rt-hub",
+          "location": "westeurope",
+          "resource_group_name": "rg-net",
+          "route": [
+            {
+              "name": "to-fw",
+              "address_prefix": "0.0.0.0/0",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "10.0.1.4"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "route": [
+            {
+              "next_hop_in_ip_address": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_virtual_network.d7_vnet",
+      "mode": "managed",
+      "type": "azurerm_virtual_network",
+      "name": "d7_vnet",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "vnet-d7",
+          "location": "westeurope",
+          "resource_group_name": "rg-net",
+          "address_space": [
+            "10.70.0.0/16"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_subnet.d7_subnet_sensitive",
+      "mode": "managed",
+      "type": "azurerm_subnet",
+      "name": "d7_subnet_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "snet-app",
+          "resource_group_name": "rg-net",
+          "virtual_network_name": "vnet-d7",
+          "address_prefixes": [
+            "10.70.1.0/24"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "address_prefixes": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.d7_bd_header_sensitive",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "d7_bd_header_sensitive",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "pipeline-secret-name",
+          "path": "\\",
+          "project_id": "p",
+          "agent_pool_name": "Azure Pipelines",
+          "ci_trigger": [],
+          "repository": [
+            {
+              "repo_id": "repo-1",
+              "repo_type": "TfsGit",
+              "yml_path": "azure-pipelines.yml",
+              "branch_name": "main"
+            }
+          ],
+          "variable": [
+            {
+              "name": "ENV",
+              "value": "prod",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "name": true,
+          "repository": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.d7_vg_header_sensitive",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "d7_vg_header_sensitive",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "vg-d7",
+          "project_id": "p",
+          "description": "secret description",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "plain-alpha",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "description": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.d5_metadata_tags_sensitive",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "d5_metadata_tags_sensitive",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.Automation/automationAccounts@2021-06-22",
+          "name": "aa-d5",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-app",
+          "location": "westeurope",
+          "tags": {
+            "owner": "secret-owner"
+          },
+          "body": {
+            "properties": {
+              "sku": {
+                "name": "Basic"
+              }
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "location": true,
+          "tags": true
+        }
+      }
     }
   ],
   "output_changes": {

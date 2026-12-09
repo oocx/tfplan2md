@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "167-rendering-fixes",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "n/a",
@@ -47,11 +47,12 @@
       "raised_at": "2026-12-09"
     },
     {
-      "q": "D7: should provider views that read raw state (NSG, firewall rule collections, role assignment, BD/VG header tables) mask sensitive cells in place, as the analysis' per-cell helper suggests, instead of falling back to the default attribute table when any value is masked?",
-      "assumed": "Fall back to the sensitivity-aware default table (role assignment keeps its view for a sensitive condition, BD/VG keep their variables table). One guard per view closes every raw-state path and the new invariant test covers all of them; per-cell masking in each view can follow as a separate item if the generic table is too plain for sensitive NSG/firewall resources.",
+      "q": "D7: should provider views that read raw state (NSG, firewall rule collections, role assignment, BD/VG header tables, AzApi metadata/tags, parent-child rows) mask sensitive cells in place instead of falling back to the default attribute table?",
+      "assumed": "Answered by Maintainer decision 4 (analysis.md, scope D): mask in place, never fall back. Every view reads a masked state (SensitiveStateMasker) whose sensitive values are opaque tokens rendered as (sensitive); rows are still matched and compared on raw values. The attempt-3 fallbacks (HasMaskedValues guards, firewall summary skip, parent-child guards, AzApi delegation) are removed.",
       "raised_by": "developer",
       "raised_at": "2026-12-09",
-      "visible": true
+      "visible": true,
+      "answered_by": "maintainer (decision 4)"
     },
     {
       "q": "D2/D3: should per-element marks on AzDO variable fields other than name/value (is_secret, allow_override, enabled, content_type, expires) also mask their cells, as the existing azuredevops-build-definitions test plan marks them?",
@@ -62,9 +63,23 @@
     },
     {
       "q": "Sensitive map keys: with tags: true the generic attribute table still shows tag keys in row labels (tags.<key>), only the values are masked. Should keys be hidden too?",
-      "assumed": "Out of scope D: this is pre-existing generic-table behaviour; summaries and tag badges no longer show keys or values of sensitive tags. The tags test asserts values, not keys.",
+      "assumed": "Out of scope D: keys of a sensitive map stay visible, consistently in the generic table row labels, tag badges and AzApi custom tags (masking keeps the shape of the state so views keep working); only the values show (sensitive). Hiding keys would need schema knowledge to tell maps from blocks.",
       "raised_by": "developer",
       "raised_at": "2026-12-09"
+    },
+    {
+      "q": "Sensitive booleans in provider tables (for example a build-definition repository's report_build_status or a CI trigger's use_yaml) render as '-' (no value) instead of '(sensitive)', because the views read booleans as typed values and a masked boolean is a token string. Should each view show '(sensitive)' there?",
+      "assumed": "Accepted for this release: no value leaks and the view stays; '-' is documented in report-style-guide.md (Resource-Specific Templates, rule 6). Per-view tri-state formatting can follow as a separate item.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-09",
+      "visible": true
+    },
+    {
+      "q": "azurerm_firewall_policy_rule_collection_group with sensitive collection names renders in the attribute table, and a generic resource with a sensitive name omits the name from its summary line. Both behaviours exist on main (name matching refuses sensitive names, feature 158) and were not introduced by issue 167. Should they mask in place too?",
+      "assumed": "Out of scope: no fallback was added by this issue; the invariant test KeepsCustomizedView exempts the rule collection group with this reason. A follow-up can extend name matching to masked names.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-09",
+      "visible": true
     }
   ]
 }

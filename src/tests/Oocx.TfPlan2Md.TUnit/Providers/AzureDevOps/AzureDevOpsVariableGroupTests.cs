@@ -166,9 +166,7 @@ public class AzureDevOpsVariableGroupTests
         var markdown = RenderPlan(File.ReadAllText("TestData/azuredevops-variable-group-key-vault-and-variables-plan.json"), RenderTarget.GitHub);
 
         var summary = SummaryLine(markdown);
-        summary.Should().Contain("key_vault <code>kv-app</code>");
-        summary.Should().Contain("➕\u00A0variable <code>delta</code>");
-        summary.Should().Contain("❌\u00A0variable <code>foo</code>");
+        summary.Should().Contain("4\u00A0🔧\u00A0description, 🔄\u00A0key_vault <code>kv-app</code>, ➕\u00A0variable <code>delta</code>, +1 more");
         summary.Should().NotContain("variable[");
     }
 
@@ -182,8 +180,7 @@ public class AzureDevOpsVariableGroupTests
         var markdown = RenderPlan(File.ReadAllText("TestData/azuredevops-variable-group-secret-variable-removal-plan.json"), RenderTarget.GitHub);
 
         var summary = SummaryLine(markdown);
-        summary.Should().Contain("🔄\u00A0variable <code>alpha</code>");
-        summary.Should().Contain("❌\u00A0secret_variable <code>s2</code>");
+        summary.Should().Contain("2\u00A0🔧\u00A0❌\u00A0secret_variable <code>s2</code>, 🔄\u00A0variable <code>alpha</code>");
         summary.Should().NotContain("variable[");
         markdown.Should().NotContain("s-s2");
     }

@@ -216,8 +216,7 @@ public class AzureDevOpsBuildDefinitionTests
         var markdown = RenderPlan(File.ReadAllText("TestData/azuredevops-build-definition-jobs-and-variables-plan.json"), RenderTarget.GitHub);
 
         var summary = SummaryLine(markdown);
-        summary.Should().Contain("jobs <code>Build</code>");
-        summary.Should().Contain("🔄\u00A0variable <code>alpha</code>");
+        summary.Should().Contain("5\u00A0🔧\u00A0🔄\u00A0jobs <code>Build</code>, path, 🔄\u00A0variable <code>alpha</code>, +2 more");
         summary.Should().NotContain("variable[");
     }
 

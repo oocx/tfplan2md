@@ -2724,6 +2724,316 @@
           ]
         }
       }
+    },
+    {
+      "address": "azurerm_firewall_network_rule_collection.r6_header_changed_sensitive",
+      "mode": "managed",
+      "type": "azurerm_firewall_network_rule_collection",
+      "name": "r6_header_changed_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "net-r6",
+          "azure_firewall_name": "fw-r6",
+          "resource_group_name": "rg-r6",
+          "priority": 100,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "allow-https",
+              "protocols": [
+                "TCP"
+              ],
+              "source_addresses": [
+                "10.1.0.0/16"
+              ],
+              "destination_addresses": [
+                "10.2.0.0/16"
+              ],
+              "destination_ports": [
+                "443"
+              ],
+              "source_ip_groups": [],
+              "destination_ip_groups": [],
+              "destination_fqdns": [],
+              "description": ""
+            }
+          ]
+        },
+        "after": {
+          "name": "net-r6",
+          "azure_firewall_name": "fw-r6",
+          "resource_group_name": "rg-r6",
+          "priority": 200,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "allow-https",
+              "protocols": [
+                "TCP"
+              ],
+              "source_addresses": [
+                "10.1.0.0/16"
+              ],
+              "destination_addresses": [
+                "10.2.0.0/16"
+              ],
+              "destination_ports": [
+                "443"
+              ],
+              "source_ip_groups": [],
+              "destination_ip_groups": [],
+              "destination_fqdns": [],
+              "description": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "priority": true
+        },
+        "after_sensitive": {
+          "priority": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_firewall_application_rule_collection.r6_header_changed_sensitive",
+      "mode": "managed",
+      "type": "azurerm_firewall_application_rule_collection",
+      "name": "r6_header_changed_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "app-r6",
+          "azure_firewall_name": "fw-r6",
+          "resource_group_name": "rg-r6",
+          "priority": 300,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "allow-example",
+              "description": "",
+              "source_addresses": [
+                "10.1.0.0/16"
+              ],
+              "source_ip_groups": [],
+              "target_fqdns": [
+                "example.com"
+              ],
+              "fqdn_tags": [],
+              "protocol": [
+                {
+                  "port": 443,
+                  "type": "Https"
+                }
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "app-r6",
+          "azure_firewall_name": "fw-r6",
+          "resource_group_name": "rg-r6",
+          "priority": 300,
+          "action": "Deny",
+          "rule": [
+            {
+              "name": "allow-example",
+              "description": "",
+              "source_addresses": [
+                "10.1.0.0/16"
+              ],
+              "source_ip_groups": [],
+              "target_fqdns": [
+                "example.com"
+              ],
+              "fqdn_tags": [],
+              "protocol": [
+                {
+                  "port": 443,
+                  "type": "Https"
+                }
+              ]
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "action": true
+        },
+        "after_sensitive": {
+          "action": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_firewall_policy_rule_collection_group.r6_priority_changed_sensitive",
+      "mode": "managed",
+      "type": "azurerm_firewall_policy_rule_collection_group",
+      "name": "r6_priority_changed_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "rcg-r6",
+          "priority": 500,
+          "firewall_policy_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-r6/providers/Microsoft.Network/firewallPolicies/fp-r6",
+          "nat_rule_collection": [],
+          "network_rule_collection": [
+            {
+              "name": "C",
+              "priority": 170,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "a",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "10.1.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.0.0.4"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "description": null
+                }
+              ]
+            }
+          ],
+          "application_rule_collection": []
+        },
+        "after": {
+          "name": "rcg-r6",
+          "priority": 500,
+          "firewall_policy_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-r6/providers/Microsoft.Network/firewallPolicies/fp-r6",
+          "nat_rule_collection": [],
+          "network_rule_collection": [
+            {
+              "name": "C",
+              "priority": 175,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "a",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "10.1.0.0/16"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.0.0.4"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "description": null
+                }
+              ]
+            }
+          ],
+          "application_rule_collection": []
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "network_rule_collection": [
+            {
+              "priority": true
+            }
+          ]
+        },
+        "after_sensitive": {
+          "network_rule_collection": [
+            {
+              "priority": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.r6_extra_changed_sensitive",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "r6_extra_changed_sensitive",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "vg-r6",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": "",
+              "note": "old-note"
+            }
+          ]
+        },
+        "after": {
+          "name": "vg-r6",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": "",
+              "note": "new-note"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": [
+            {
+              "note": true
+            }
+          ]
+        },
+        "after_sensitive": {
+          "variable": [
+            {
+              "note": true
+            }
+          ]
+        }
+      }
     }
   ],
   "output_changes": {

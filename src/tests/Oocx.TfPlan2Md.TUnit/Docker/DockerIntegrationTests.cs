@@ -131,4 +131,30 @@ public class DockerIntegrationTests
         await Assert.That(stdout).Contains("azuredevops_git_repository <b><code>main</code></b>");
     }
 
+    /// <summary>
+    /// Regression test for #715: the musl NativeAOT binary computed its stack guard from
+    /// the main thread's mapped stack, so <c>JsonElement.DeepEquals</c> failed on about 80%
+    /// of runs of a tiny build definition update. Repeating the run makes a false pass
+    /// very unlikely (about 1e-7 at that failure rate).
+    /// </summary>
+    [Test]
+    public async Task Docker_BuildDefinitionUpdate_RendersOnEveryRun(CancellationToken cancellationToken)
+    {
+        if (await SkipIfDockerNotAvailableAsync())
+        {
+            // Skip if Docker not available
+            return;
+        }
+
+        for (var run = 0; run < 10; run++)
+        {
+            var (exitCode, stdout, stderr) = await _fixture.RunContainerAsync(
+                "TestData/azuredevops-build-definition-update-plan.json",
+                cancellationToken: cancellationToken);
+
+            await Assert.That(stderr).DoesNotContain("InsufficientExecutionStack");
+            await Assert.That(exitCode).IsEqualTo(0);
+            await Assert.That(stdout).Contains("azuredevops_build_definition <b><code>example</code></b>");
+        }
+    }
 }

@@ -1,0 +1,45 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.15.5",
+  "resource_changes": [
+    {
+      "address": "azuredevops_build_definition.example",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "example",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "name": "example-drift",
+          "path": "\\",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "agent_pool_name": "pool",
+          "queue_status": "enabled",
+          "ci_trigger": [{"use_yaml": true, "override": []}],
+          "pull_request_trigger": [],
+          "schedules": [{"branch_filter": [{"include": ["main"], "exclude": []}], "days_to_build": ["Mon","Tue","Wed","Thu","Fri"], "schedule_only_with_changes": false, "start_hours": 3, "start_minutes": 0, "time_zone": "(UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna"}],
+          "repository": [{"repo_type": "TfsGit", "repo_id": "00000000-0000-0000-0000-000000000002", "branch_name": "refs/heads/main", "yml_path": "pipelines/drift.yaml", "report_build_status": true, "service_connection_id": "", "github_enterprise_url": "", "url": ""}],
+          "jobs": [],
+          "variable": [{"name": "example", "value": "old", "secret_value": "", "is_secret": false, "allow_override": true}]
+        },
+        "after": {
+          "name": "example-drift",
+          "path": "\\",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "agent_pool_name": "pool",
+          "queue_status": "enabled",
+          "ci_trigger": [{"use_yaml": true, "override": []}],
+          "pull_request_trigger": [],
+          "schedules": [{"branch_filter": [{"include": ["main"], "exclude": []}], "days_to_build": ["Mon","Tue","Wed","Thu","Fri"], "schedule_only_with_changes": false, "start_hours": 3, "start_minutes": 0, "time_zone": "(UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna"}],
+          "repository": [{"repo_type": "TfsGit", "repo_id": "00000000-0000-0000-0000-000000000002", "branch_name": "refs/heads/main", "yml_path": "pipelines/drift.yaml", "report_build_status": true, "service_connection_id": "", "github_enterprise_url": "", "url": ""}],
+          "jobs": [],
+          "variable": [{"name": "example", "value": "new", "secret_value": "", "is_secret": false, "allow_override": true}]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

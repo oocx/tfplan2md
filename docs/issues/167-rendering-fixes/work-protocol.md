@@ -126,3 +126,4 @@
 - **Summary:** UAT cycle 2 (rendering fixes plus scope D). Old PRs GitHub #135 and AzDO 120 were already closed/abandoned. Created GitHub https://github.com/oocx/tfplan2md-uat/pull/136 and AzDO https://dev.azure.com/oocx/test/_git/test/pullrequest/121, left open; precondition check passed (artifacts fresh at f13bc69). Awaiting Maintainer decision.
 - **Artifacts Produced:** docs/issues/167-rendering-fixes/uat-report.md
 - **Problems Encountered:** None
+- **Cost:** 60k tokens, 1 min

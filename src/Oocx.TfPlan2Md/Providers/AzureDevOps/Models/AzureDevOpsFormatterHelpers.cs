@@ -88,6 +88,29 @@ internal static class AzureDevOpsFormatterHelpers
             format);
 
     /// <summary>
+    /// Appends the uncolumned attribute diffs of a modified variable onto its diff cell, masking marked attributes so a
+    /// change of a masked attribute still shows as a masked before line and a masked after line.
+    /// </summary>
+    /// <param name="baseDiffCell">Existing diff cell value.</param>
+    /// <param name="beforeExtras">Raw before-state extra attributes.</param>
+    /// <param name="afterExtras">Raw after-state extra attributes.</param>
+    /// <param name="beforeMasked">The before variable's masked fields.</param>
+    /// <param name="afterMasked">The after variable's masked fields.</param>
+    /// <param name="format">Diff format for item list diffs.</param>
+    /// <returns>Formatted diff cell including extra attribute diffs.</returns>
+    internal static string AppendMaskedExtrasDiff(
+        string baseDiffCell,
+        IReadOnlyDictionary<string, string>? beforeExtras,
+        IReadOnlyDictionary<string, string>? afterExtras,
+        IReadOnlySet<string> beforeMasked,
+        IReadOnlySet<string> afterMasked,
+        LargeValueFormat format)
+    {
+        var (before, after) = VariableExtrasMasking.MaskExtrasDiff(beforeExtras, afterExtras, beforeMasked, afterMasked);
+        return AppendExtrasDiff(baseDiffCell, before, after, format);
+    }
+
+    /// <summary>
     /// Compares two optional extra-attribute dictionaries for exact ordinal equality.
     /// </summary>
     /// <param name="before">Before extra attributes.</param>

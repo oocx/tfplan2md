@@ -171,10 +171,12 @@ internal static class VariableGroupFormatters
             Value = valueDisplay,
             Enabled = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "enabled", () => FormatEnabledDiff(before.Enabled, after.Enabled, format)),
             ContentType = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "content_type", () => FormatOptionalDiff(before.ContentType, after.ContentType, format)),
-            Expires = AppendExtrasDiff(
+            Expires = AppendMaskedExtrasDiff(
                 VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "expires", () => FormatOptionalDiff(before.Expires, after.Expires, format)),
-                before.DisplayExtras,
-                after.DisplayExtras,
+                before.ExtraAttributes,
+                after.ExtraAttributes,
+                before.MaskedFields,
+                after.MaskedFields,
                 largeValueFormat),
             IsLargeValue = isLarge
         };

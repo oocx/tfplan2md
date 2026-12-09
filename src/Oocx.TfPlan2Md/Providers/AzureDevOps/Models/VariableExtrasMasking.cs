@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+
+namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
+
+/// <summary>
+/// Masks the uncolumned attributes of a modified Azure DevOps variable for its diff cell.
+/// Related issue: docs/issues/167-rendering-fixes/analysis.md (scope D).
+/// </summary>
+internal static class VariableExtrasMasking
+{
+    /// <summary>
+    /// Replaces the values of masked extra attributes of a modified variable for display, keeping a change of a masked
+    /// extra visible: equal raw values show <c>(sensitive)</c>, and different raw values get two different
+    /// <see cref="SensitiveValueTokens"/>, so the diff shows a masked before line and a masked after line instead of one
+    /// unchanged line (docs/issues/167-rendering-fixes/analysis.md, scope D, round 6).
+    /// </summary>
+    /// <param name="before">The raw uncolumned attributes of the before variable.</param>
+    /// <param name="after">The raw uncolumned attributes of the after variable.</param>
+    /// <param name="beforeMasked">The before variable's masked fields.</param>
+    /// <param name="afterMasked">The after variable's masked fields.</param>
+    /// <returns>The extras to display on each side.</returns>
+    internal static (IReadOnlyDictionary<string, string>? Before, IReadOnlyDictionary<string, string>? After) MaskExtrasDiff(
+        IReadOnlyDictionary<string, string>? before,
+        IReadOnlyDictionary<string, string>? after,
+        IReadOnlySet<string> beforeMasked,
+        IReadOnlySet<string> afterMasked)
+    {
+        if (beforeMasked.Count == 0 && afterMasked.Count == 0)
+        {
+            return (before, after);
+        }
+
+        var displayBefore = before?.ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal);
+        var displayAfter = after?.ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal);
+        foreach (var key in beforeMasked.Union(afterMasked))
+        {
+            string? beforeValue = null;
+            string? afterValue = null;
+            var inBefore = displayBefore?.TryGetValue(key, out beforeValue) == true;
+            var inAfter = displayAfter?.TryGetValue(key, out afterValue) == true;
+            var changed = inBefore && inAfter && !string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
+            if (inBefore)
+            {
+                displayBefore![key] = changed ? SensitiveValueTokens.Create() : VariableSensitivity.MaskedText;
+            }
+
+            if (inAfter)
+            {
+                displayAfter![key] = changed ? SensitiveValueTokens.Create() : VariableSensitivity.MaskedText;
+            }
+        }
+
+        return (displayBefore, displayAfter);
+    }
+}

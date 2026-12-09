@@ -67,13 +67,44 @@ internal static class FirewallPolicyRuleCollectionGroupHeading
             showSensitive,
             format);
 
-        if (twoSided && beforeFormatted is not null && afterFormatted is not null && !string.Equals(beforeFormatted, afterFormatted, StringComparison.Ordinal))
+        if (twoSided && beforeFormatted is not null && afterFormatted is not null
+            && (!string.Equals(beforeFormatted, afterFormatted, StringComparison.Ordinal) || IsMaskedChange(before, after, property, beforeFormatted, afterFormatted)))
         {
             return $"{beforeFormatted} → {afterFormatted}";
         }
 
         return afterFormatted ?? beforeFormatted ?? string.Empty;
     }
+
+    /// <summary>
+    /// Checks whether a heading field masked on both sides changed. Both sides show <c>(sensitive)</c>, so the raw values
+    /// decide, and a changed sensitive field shows <c>before → after</c> like a changed non-sensitive one
+    /// (docs/issues/167-rendering-fixes/analysis.md, scope D, round 6).
+    /// </summary>
+    /// <param name="before">The raw before collection JSON.</param>
+    /// <param name="after">The raw after collection JSON.</param>
+    /// <param name="property">The heading property name.</param>
+    /// <param name="beforeFormatted">The formatted before value.</param>
+    /// <param name="afterFormatted">The formatted after value.</param>
+    /// <returns><c>true</c> when both sides are masked and the raw values differ.</returns>
+    private static bool IsMaskedChange(JsonElement? before, JsonElement? after, string property, string beforeFormatted, string afterFormatted)
+    {
+        var masked = MarkdownHelpers.FormatCodeTable(FirewallPolicyRuleRowBuilder.SensitivePlaceholder);
+        return string.Equals(beforeFormatted, masked, StringComparison.Ordinal)
+            && string.Equals(afterFormatted, masked, StringComparison.Ordinal)
+            && !string.Equals(RawText(before, property), RawText(after, property), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Returns the raw JSON text of a collection property, for comparison only.
+    /// </summary>
+    /// <param name="collection">The raw collection JSON, or <c>null</c>.</param>
+    /// <param name="property">The property name.</param>
+    /// <returns>The raw text, or <c>null</c> when absent.</returns>
+    private static string? RawText(JsonElement? collection, string property)
+        => collection is { ValueKind: JsonValueKind.Object } element && element.TryGetProperty(property, out var value)
+            ? value.GetRawText()
+            : null;
 
     /// <summary>
     /// Formats one side of a collection heading field with sensitivity masking and known-after-apply resolution.

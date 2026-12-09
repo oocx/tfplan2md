@@ -17,6 +17,9 @@ public class ProviderSensitivityTests
     /// <summary>Provider name of the AzApi provider.</summary>
     private const string AzApi = "registry.terraform.io/azure/azapi";
 
+    /// <summary>Provider name of the Azure DevOps provider.</summary>
+    private const string AzureDevOps = "registry.terraform.io/microsoft/azuredevops";
+
     /// <summary>AzApi before state.</summary>
     private const string AzApiBefore = """
         {"type": "Microsoft.Automation/automationAccounts@2021-06-22", "name": "myAccount", "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/example-resources", "location": "westeurope",
@@ -271,6 +274,111 @@ public class ProviderSensitivityTests
         var block = ResourceBlock(Render(Plan("azurerm_route_table", AzureRm, ["create"], null, after, "false", marks), "--show-sensitive"), "ex");
 
         block.Should().Contain("shown-route");
+    }
+
+    /// <summary>
+    /// Verifies that a sensitive uncolumned array attribute of a merged child (a subnet's <c>service_endpoints</c>, written
+    /// as compact JSON into its extras cell) shows <c>(sensitive)</c> and no JSON-escaped internal token (code review
+    /// round 4, blocker).
+    /// </summary>
+    [Test]
+    public void Render_SeparateChildUncolumnedArraySensitive_ResolvesTokens()
+    {
+        var markdown = Render(TwoResourcePlan(
+            """{"address": "azurerm_virtual_network.vnet", "mode": "managed", "type": "azurerm_virtual_network", "name": "vnet", "provider_name": "registry.terraform.io/hashicorp/azurerm", "change": {"actions": ["create"], "before": null, "after": {"name": "vnet-hub", "location": "westeurope", "resource_group_name": "rg", "address_space": ["10.0.0.0/16"]}, "after_unknown": {"id": true}, "before_sensitive": false, "after_sensitive": {}}}""",
+            """{"address": "azurerm_subnet.app", "mode": "managed", "type": "azurerm_subnet", "name": "app", "provider_name": "registry.terraform.io/hashicorp/azurerm", "change": {"actions": ["create"], "before": null, "after": {"name": "snet-app", "resource_group_name": "rg", "virtual_network_name": "vnet-hub", "address_prefixes": ["10.0.42.0/24"], "service_endpoints": ["LEAK_ENDPOINT"]}, "after_unknown": {"id": true}, "before_sensitive": false, "after_sensitive": {"service_endpoints": true}}}"""));
+
+        markdown.Should().NotContain("LEAK");
+        markdown.Should().NotContainAny(SensitiveValueInvariantTests.TokenMarkers);
+        var vnet = ResourceBlock(markdown, "vnet");
+        vnet.Should().Contain("service_endpoints");
+        vnet.Should().Contain("(sensitive)");
+    }
+
+    /// <summary>
+    /// Verifies that a changed sensitive AzApi tag on update moves the tags to the two-sided attribute table, like a changed
+    /// non-sensitive tag, instead of hiding the change in the single-sided tags block (code review round 4, major).
+    /// </summary>
+    [Test]
+    public void Render_AzApiChangedSensitiveTag_MovesTagsToAttributeTable()
+    {
+        const string before = """{"type": "Microsoft.Automation/automationAccounts@2021-06-22", "name": "acct", "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg", "location": "westeurope", "tags": {"owner": "LEAK_OWNER_OLD"}, "body": {"properties": {"x": "visible-body"}}}""";
+        const string after = """{"type": "Microsoft.Automation/automationAccounts@2021-06-22", "name": "acct", "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg", "location": "westeurope", "tags": {"owner": "LEAK_OWNER_NEW"}, "body": {"properties": {"x": "visible-body"}}}""";
+        const string marks = """{"tags": true}""";
+
+        var block = ResourceBlock(Render(Plan("azapi_resource", AzApi, ["update"], before, after, marks, marks)), "ex");
+
+        block.Should().NotContain("LEAK");
+        block.Should().Contain("| tags.owner", "the changed sensitive tag moves to the attribute table");
+    }
+
+    /// <summary>
+    /// Verifies that a changed sensitive build definition header attribute on update moves to the two-sided attribute
+    /// table instead of the single-sided header (code review round 4, major).
+    /// </summary>
+    [Test]
+    public void Render_BuildDefinitionChangedSensitiveHeader_MovesToAttributeTable()
+    {
+        const string before = """{"name": "pipeline", "path": "\\", "project_id": "p", "agent_pool_name": "LEAK_POOL_OLD", "ci_trigger": [], "repository": [], "variable": []}""";
+        const string after = """{"name": "pipeline", "path": "\\", "project_id": "p", "agent_pool_name": "LEAK_POOL_NEW", "ci_trigger": [], "repository": [], "variable": []}""";
+        const string marks = """{"agent_pool_name": true}""";
+
+        var block = ResourceBlock(Render(Plan("azuredevops_build_definition", AzureDevOps, ["update"], before, after, marks, marks)), "ex");
+
+        block.Should().NotContain("LEAK");
+        block.Should().Contain("| agent_pool_name", "the changed sensitive header moves to the attribute table");
+    }
+
+    /// <summary>
+    /// Verifies that a changed sensitive variable group description on update moves to the two-sided attribute table
+    /// instead of the single-sided header (code review round 4, major).
+    /// </summary>
+    [Test]
+    public void Render_VariableGroupChangedSensitiveHeader_MovesToAttributeTable()
+    {
+        const string before = """{"name": "vg", "project_id": "p", "description": "LEAK_DESC_OLD", "allow_access": false, "variable": []}""";
+        const string after = """{"name": "vg", "project_id": "p", "description": "LEAK_DESC_NEW", "allow_access": false, "variable": []}""";
+        const string marks = """{"description": true}""";
+
+        var block = ResourceBlock(Render(Plan("azuredevops_variable_group", AzureDevOps, ["update"], before, after, marks, marks)), "ex");
+
+        block.Should().NotContain("LEAK");
+        block.Should().Contain("| description", "the changed sensitive header moves to the attribute table");
+    }
+
+    /// <summary>
+    /// Verifies that sensitive booleans and numbers in build definition block tables (CI trigger, pull request trigger,
+    /// schedule, repository, job) show <c>(sensitive)</c>, not <c>-</c>, which reads as "no value" (Maintainer decision 5).
+    /// </summary>
+    [Test]
+    public void Render_BuildDefinitionSensitiveTypedBlockValues_ShowSensitive()
+    {
+        const string after = """
+            {"name": "pipeline", "path": "\\", "project_id": "p", "agent_pool_name": "Azure Pipelines",
+             "ci_trigger": [{"use_yaml": true, "override": []}],
+             "pull_request_trigger": [{"use_yaml": false, "override": [], "forks": [], "comment_required": "All"}],
+             "schedules": [{"branch_filter": [], "days_to_build": ["Mon"], "schedule_only_with_changes": true, "start_hours": 7, "start_minutes": 30, "time_zone": "(UTC) UTC"}],
+             "repository": [{"repo_id": "repo", "repo_type": "TfsGit", "yml_path": "a.yml", "branch_name": "main", "report_build_status": true}],
+             "jobs": [{"name": "build", "condition": "succeeded()", "timeout_in_minutes": 60}],
+             "variable": []}
+            """;
+        const string marks = """
+            {"ci_trigger": [{"use_yaml": true}], "pull_request_trigger": [{"use_yaml": true}],
+             "schedules": [{"schedule_only_with_changes": true, "start_hours": true}],
+             "repository": [{"report_build_status": true}], "jobs": [{"timeout_in_minutes": true}]}
+            """;
+
+        var block = ResourceBlock(Render(Plan("azuredevops_build_definition", AzureDevOps, ["create"], null, after, "false", marks)), "ex");
+
+        block.Should().NotContain("07:30");
+        block.Should().NotContain("`60`");
+        block.Should().NotContain("✅", "every boolean in the block tables is sensitive");
+        block.Should().NotContain("❌", "every boolean in the block tables is sensitive");
+        var rows = block.Split('\n').Where(line => line.StartsWith("| ", StringComparison.Ordinal)).ToList();
+        rows.Should().Contain(row => row.StartsWith("| `(sensitive)` | - |", StringComparison.Ordinal), "the CI trigger's use_yaml is masked in place");
+        rows.Should().Contain(row => row.Contains("| `Mon` | `(sensitive)` | `(sensitive)` |", StringComparison.Ordinal), "schedule flag and start time are masked in place");
+        rows.Should().Contain(row => row.Contains("| `(sensitive)` |", StringComparison.Ordinal) && row.Contains("a.yml", StringComparison.Ordinal), "the repository's report_build_status is masked in place");
+        rows.Should().Contain(row => row.Contains("succeeded()", StringComparison.Ordinal) && row.Contains("(sensitive)", StringComparison.Ordinal), "the job timeout is masked in place");
     }
 
     /// <summary>

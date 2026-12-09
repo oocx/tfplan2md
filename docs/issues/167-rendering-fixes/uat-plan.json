@@ -615,6 +615,400 @@
       }
     },
     {
+      "address": "azuredevops_build_definition.jobs_and_variables_changed",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "jobs_and_variables_changed",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example-ci",
+          "path": "\\",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "agent_pool_name": "pool",
+          "queue_status": "enabled",
+          "ci_trigger": [
+            {
+              "use_yaml": true,
+              "override": []
+            }
+          ],
+          "pull_request_trigger": [],
+          "schedules": [],
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "00000000-0000-0000-0000-000000000002",
+              "branch_name": "refs/heads/main",
+              "yml_path": "pipelines/ci.yaml",
+              "report_build_status": true,
+              "service_connection_id": "",
+              "github_enterprise_url": "",
+              "url": ""
+            }
+          ],
+          "jobs": [
+            {
+              "name": "Build",
+              "ref_name": "build",
+              "condition": "succeeded()",
+              "job_timeout_in_minutes": 60
+            },
+            {
+              "name": "Test",
+              "ref_name": "test",
+              "condition": "succeeded()",
+              "job_timeout_in_minutes": 30
+            }
+          ],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "foo",
+              "value": "bar",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "gamma",
+              "value": "c",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "my_secret",
+              "value": "",
+              "secret_value": "",
+              "is_secret": true,
+              "allow_override": true
+            }
+          ]
+        },
+        "after": {
+          "name": "example-ci",
+          "path": "\\Platform",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "agent_pool_name": "pool",
+          "queue_status": "enabled",
+          "ci_trigger": [
+            {
+              "use_yaml": true,
+              "override": []
+            }
+          ],
+          "pull_request_trigger": [],
+          "schedules": [],
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "00000000-0000-0000-0000-000000000002",
+              "branch_name": "refs/heads/main",
+              "yml_path": "pipelines/ci.yaml",
+              "report_build_status": true,
+              "service_connection_id": "",
+              "github_enterprise_url": "",
+              "url": ""
+            }
+          ],
+          "jobs": [
+            {
+              "name": "Build",
+              "ref_name": "build",
+              "condition": "always()",
+              "job_timeout_in_minutes": 60
+            },
+            {
+              "name": "Test",
+              "ref_name": "test",
+              "condition": "succeeded()",
+              "job_timeout_in_minutes": 30
+            }
+          ],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a2",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "gamma",
+              "value": "c",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.key_vault_and_variables_changed",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "key_vault_and_variables_changed",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "vg",
+          "project_id": "p",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [
+            {
+              "name": "kv-app",
+              "service_endpoint_id": "00000000-0000-0000-0000-000000000003",
+              "search_depth": 20
+            }
+          ],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "foo",
+              "value": "bar",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "gamma",
+              "value": "c",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after": {
+          "name": "vg",
+          "project_id": "p",
+          "description": "changed",
+          "allow_access": false,
+          "key_vault": [
+            {
+              "name": "kv-app",
+              "service_endpoint_id": "00000000-0000-0000-0000-000000000003",
+              "search_depth": 30
+            }
+          ],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "gamma",
+              "value": "c",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "delta",
+              "value": "d",
+              "secret_value": "",
+              "is_secret": false,
+              "enabled": true,
+              "content_type": "",
+              "expires": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.secret_variable_removed",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "secret_variable_removed",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "vg",
+          "project_id": "p",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ],
+          "secret_variable": [
+            {
+              "name": "s1",
+              "value": "s-s1",
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "s2",
+              "value": "s-s2",
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "s3",
+              "value": "s-s3",
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after": {
+          "name": "vg",
+          "project_id": "p",
+          "description": "",
+          "allow_access": false,
+          "key_vault": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a2",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ],
+          "secret_variable": [
+            {
+              "name": "s1",
+              "value": "s-s1",
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            },
+            {
+              "name": "s3",
+              "value": "s-s3",
+              "content_type": "",
+              "enabled": false,
+              "expires": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "secret_variable": true
+        },
+        "after_sensitive": {
+          "secret_variable": true
+        }
+      }
+    },
+    {
       "address": "azuredevops_group_membership.readers",
       "module_address": null,
       "mode": "managed",

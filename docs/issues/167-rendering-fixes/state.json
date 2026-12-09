@@ -1,8 +1,8 @@
 {
   "type": "fix",
   "slug": "167-rendering-fixes",
-  "stage": "developer",
-  "status": "blocked",
+  "stage": "code-reviewer",
+  "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
@@ -69,10 +69,11 @@
     },
     {
       "q": "Sensitive booleans in provider tables (for example a build-definition repository's report_build_status or a CI trigger's use_yaml) render as '-' (no value) instead of '(sensitive)', because the views read booleans as typed values and a masked boolean is a token string. Should each view show '(sensitive)' there?",
-      "assumed": "Accepted for this release: no value leaks and the view stays; '-' is documented in report-style-guide.md (Resource-Specific Templates, rule 6). Per-view tri-state formatting can follow as a separate item.",
+      "assumed": "Answered by Maintainer decision 5 (analysis.md): a sensitive boolean renders as (sensitive) in provider tables like every other masked cell, not as - . Implemented for the Azure DevOps build definition block tables (CI/PR trigger use_yaml and forks enabled, schedule flag and start time, repository report_build_status, job timeout), the only views that read typed values from masked state; report-style-guide.md rule 6 updated.",
       "raised_by": "developer",
       "raised_at": "2026-12-09",
-      "visible": true
+      "visible": true,
+      "answered_by": "maintainer (decision 5)"
     },
     {
       "q": "azurerm_firewall_policy_rule_collection_group with sensitive collection names renders in the attribute table, and a generic resource with a sensitive name omits the name from its summary line. Both behaviours exist on main (name matching refuses sensitive names, feature 158) and were not introduced by issue 167. Should they mask in place too?",

@@ -2360,12 +2360,17 @@
           "virtual_network_name": "vnet-d7",
           "address_prefixes": [
             "10.70.1.0/24"
+          ],
+          "service_endpoints": [
+            "Microsoft.Storage",
+            "Microsoft.KeyVault"
           ]
         },
         "after_unknown": {},
         "before_sensitive": false,
         "after_sensitive": {
-          "address_prefixes": true
+          "address_prefixes": true,
+          "service_endpoints": true
         }
       }
     },
@@ -2480,6 +2485,243 @@
         "after_sensitive": {
           "location": true,
           "tags": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.r5_tag_changed_sensitive",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "r5_tag_changed_sensitive",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.Automation/automationAccounts@2021-06-22",
+          "name": "aa-r5",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-r5",
+          "location": "westeurope",
+          "tags": {
+            "owner": "team-old",
+            "env": "prod"
+          },
+          "body": {
+            "properties": {
+              "publicNetworkAccess": "Enabled"
+            }
+          }
+        },
+        "after": {
+          "type": "Microsoft.Automation/automationAccounts@2021-06-22",
+          "name": "aa-r5",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-r5",
+          "location": "westeurope",
+          "tags": {
+            "owner": "team-new",
+            "env": "prod"
+          },
+          "body": {
+            "properties": {
+              "publicNetworkAccess": "Disabled"
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "tags": {
+            "owner": true
+          }
+        },
+        "after_sensitive": {
+          "tags": {
+            "owner": true
+          }
+        }
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.r5_header_changed_sensitive",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "r5_header_changed_sensitive",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "pipeline-r5",
+          "path": "\\",
+          "project_id": "p",
+          "agent_pool_name": "pool-old",
+          "queue_status": "enabled",
+          "ci_trigger": [],
+          "repository": [],
+          "variable": []
+        },
+        "after": {
+          "name": "pipeline-r5",
+          "path": "\\",
+          "project_id": "p",
+          "agent_pool_name": "pool-new",
+          "queue_status": "enabled",
+          "ci_trigger": [],
+          "repository": [],
+          "variable": []
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "agent_pool_name": true
+        },
+        "after_sensitive": {
+          "agent_pool_name": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.r5_header_changed_sensitive",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "r5_header_changed_sensitive",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "vg-r5",
+          "project_id": "p",
+          "description": "old secret description",
+          "allow_access": false,
+          "variable": [
+            {
+              "name": "plain",
+              "value": "visible",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": true,
+              "expires": ""
+            }
+          ]
+        },
+        "after": {
+          "name": "vg-r5",
+          "project_id": "p",
+          "description": "new secret description",
+          "allow_access": false,
+          "variable": [
+            {
+              "name": "plain",
+              "value": "visible",
+              "secret_value": "",
+              "is_secret": false,
+              "content_type": "",
+              "enabled": true,
+              "expires": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "description": true
+        },
+        "after_sensitive": {
+          "description": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.r5_typed_values_sensitive",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "r5_typed_values_sensitive",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "pipeline-r5-typed",
+          "path": "\\",
+          "project_id": "p",
+          "agent_pool_name": "Azure Pipelines",
+          "ci_trigger": [
+            {
+              "use_yaml": true,
+              "override": []
+            }
+          ],
+          "pull_request_trigger": [
+            {
+              "use_yaml": false,
+              "override": [],
+              "forks": [],
+              "comment_required": "All"
+            }
+          ],
+          "schedules": [
+            {
+              "branch_filter": [],
+              "days_to_build": [
+                "Mon"
+              ],
+              "schedule_only_with_changes": true,
+              "start_hours": 7,
+              "start_minutes": 30,
+              "time_zone": "(UTC) UTC"
+            }
+          ],
+          "repository": [
+            {
+              "repo_id": "repo",
+              "repo_type": "TfsGit",
+              "yml_path": "azure-pipelines.yml",
+              "branch_name": "main",
+              "report_build_status": true
+            }
+          ],
+          "jobs": [
+            {
+              "name": "build",
+              "condition": "succeeded()",
+              "timeout_in_minutes": 60
+            }
+          ],
+          "variable": []
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "ci_trigger": [
+            {
+              "use_yaml": true
+            }
+          ],
+          "pull_request_trigger": [
+            {
+              "use_yaml": true
+            }
+          ],
+          "schedules": [
+            {
+              "schedule_only_with_changes": true,
+              "start_hours": true
+            }
+          ],
+          "repository": [
+            {
+              "report_build_status": true
+            }
+          ],
+          "jobs": [
+            {
+              "timeout_in_minutes": true
+            }
+          ]
         }
       }
     }

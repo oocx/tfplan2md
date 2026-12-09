@@ -13,10 +13,50 @@ namespace Oocx.TfPlan2Md;
 /// <summary>
 /// Executes the tfplan2md CLI workflow using explicit entry point helpers.
 /// Kept synchronous so NativeAOT can trim unused Task, ThreadPool, and async state-machine infrastructure.
+/// The workflow runs on one dedicated <see cref="Thread"/>, which needs neither (see <see cref="RunOnWorkerThread"/>).
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Entry point orchestrates CLI, parsing, markdown generation, and rendering — coupling is intentional.")]
 internal static class ProgramEntry
 {
+    /// <summary>
+    /// Size of the worker thread's stack. Generous, so deep but valid plans never hit the runtime's stack guards.
+    /// </summary>
+    private const int WorkerStackSize = 16 * 1024 * 1024;
+
+    /// <summary>
+    /// Runs <see cref="Run"/> on a dedicated thread with an explicit stack size and returns its exit code.
+    /// </summary>
+    /// <remarks>
+    /// The Docker image is a static musl NativeAOT build. musl reports the main thread's stack as only the part
+    /// mapped so far (about 128 KB), and the runtime's stack guards (for example in <c>JsonElement.DeepEquals</c>)
+    /// then fail at shallow depth on most runs. A thread created with an explicit size has exact bounds.
+    /// Exceptions are caught on the worker, because an unhandled exception on a thread ends the process.
+    /// Related issue: https://github.com/oocx/tfplan2md/issues/715.
+    /// </remarks>
+    /// <param name="args">The command-line arguments.</param>
+    /// <returns>The exit code for the process.</returns>
+    internal static int RunOnWorkerThread(string[] args)
+    {
+        var exitCode = 1;
+        var worker = new Thread(
+            () =>
+            {
+                try
+                {
+                    exitCode = Run(args);
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine($"Unexpected error: {ex.Message}");
+                    exitCode = 1;
+                }
+            },
+            WorkerStackSize);
+        worker.Start();
+        worker.Join();
+        return exitCode;
+    }
+
     /// <summary>
     /// Executes the CLI entry point and returns the exit code.
     /// </summary>

@@ -80,7 +80,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
 
     private string? BuildCreateSummary(ResourceChangeModel change)
     {
-        var state = GetStateDictionary(change.VisibleAfterJson);
+        var state = GetStateDictionary(change.MaskedAfterJson);
         var keys = ResolveKeys(change.Type);
         var values = ExtractValues(keys, state);
 
@@ -210,7 +210,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
 
     private string? BuildUpdateSummary(ResourceChangeModel change)
     {
-        var state = GetStateDictionary(change.VisibleAfterJson) ?? GetStateDictionary(change.VisibleBeforeJson);
+        var state = GetStateDictionary(change.MaskedAfterJson) ?? GetStateDictionary(change.MaskedBeforeJson);
         var displayName = change.UsesGenericDisplayIdentityPolicy
             ? change.SummaryDisplayIdentity ?? change.Address
             : GetDisplayName(state, change, preferAfter: true);
@@ -232,7 +232,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
 
     private string? BuildReplaceSummary(ResourceChangeModel change)
     {
-        var state = GetStateDictionary(change.VisibleAfterJson) ?? GetStateDictionary(change.VisibleBeforeJson);
+        var state = GetStateDictionary(change.MaskedAfterJson) ?? GetStateDictionary(change.MaskedBeforeJson);
         var displayName = change.UsesGenericDisplayIdentityPolicy
             ? change.SummaryDisplayIdentity ?? change.Address
             : GetDisplayName(state, change, preferAfter: true);
@@ -261,7 +261,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
 
     private string? BuildDeleteSummary(ResourceChangeModel change)
     {
-        var state = GetStateDictionary(change.VisibleBeforeJson);
+        var state = GetStateDictionary(change.MaskedBeforeJson);
         var displayName = change.UsesGenericDisplayIdentityPolicy
             ? change.SummaryDisplayIdentity ?? change.Address
             : GetDisplayName(state, change, preferAfter: false);
@@ -271,7 +271,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
 
     private static string? GetDisplayName(Dictionary<string, string?>? values, ResourceChangeModel change, bool preferAfter)
     {
-        return GetDisplayName(values, GetStateDictionary(preferAfter ? change.VisibleAfterJson : change.VisibleBeforeJson), change);
+        return GetDisplayName(values, GetStateDictionary(preferAfter ? change.MaskedAfterJson : change.MaskedBeforeJson), change);
     }
 
     private static string? GetDisplayName(Dictionary<string, string?>? values, Dictionary<string, string?>? fallbackState, ResourceChangeModel change)

@@ -20,8 +20,8 @@ internal static class ResourceChangeHelpers
     internal static object? ResolveVisibleState(ResourceChangeModel model, string action)
     {
         var state = action is TerraformActions.Delete or TerraformActions.Forget
-            ? model.VisibleBeforeJson
-            : model.VisibleAfterJson;
-        return state ?? model.VisibleAfterJson ?? model.VisibleBeforeJson;
+            ? model.MaskedBeforeJson
+            : model.MaskedAfterJson;
+        return state ?? model.MaskedAfterJson ?? model.MaskedBeforeJson;
     }
 }

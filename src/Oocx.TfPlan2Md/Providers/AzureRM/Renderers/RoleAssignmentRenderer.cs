@@ -57,8 +57,7 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        // The condition section masks a sensitive condition itself.
-        if (UsesDefaultRendering(change, "condition"))
+        if (change.ResourceChange is null)
         {
             base.Render(writer, change, context);
             return;
@@ -70,8 +69,10 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
             ? ConditionSectionBuilder.Build(conditionInput, context, _roleDefinitionResolver, _principalMapper)
             : null;
 
+        // The view reads the masked state, so sensitive values show as (sensitive) in place; the condition section reads
+        // the raw condition and masks a sensitive one itself (docs/issues/167-rendering-fixes/analysis.md, scope D).
         var viewModel = RoleAssignmentViewModelFactory.Build(
-            change.ResourceChange!,
+            change.MaskedResourceChange()!,
             change.Action,
             change.AttributeChanges,
             _principalMapper,

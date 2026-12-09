@@ -1,4 +1,5 @@
 using System;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.RenderTargets;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
@@ -24,8 +25,9 @@ internal sealed class AzureDevOpsDiffFormatter : IDiffFormatter
     /// <inheritdoc />
     public string FormatDiff(string? before, string? after)
     {
-        var beforeValue = before ?? string.Empty;
-        var afterValue = after ?? string.Empty;
+        // Resolve sensitive-value tokens first so a character diff cannot split one (docs/issues/167-rendering-fixes/analysis.md, scope D).
+        var beforeValue = SensitiveValueTokens.Resolve(before) ?? string.Empty;
+        var afterValue = SensitiveValueTokens.Resolve(after) ?? string.Empty;
 
         // Return empty when both values are null or empty
         if (string.IsNullOrEmpty(beforeValue) && string.IsNullOrEmpty(afterValue))

@@ -4,16 +4,36 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
 /// <summary>
-/// Sensitivity helpers of a resource change. Provider renderers, row extractors and summary builders that read raw state
-/// use them either to read a state without the sensitive values or to fall back to the sensitivity-aware default
-/// rendering. Related issue: docs/issues/167-rendering-fixes/analysis.md (scope D).
+/// Masked states of a resource change. Summary builders, tag badges, provider views and row extractors that read state
+/// read these instead of the raw state, so every sensitive value shows as <c>(sensitive)</c> in place and the resource
+/// keeps its customized view (Maintainer decision 4 in docs/issues/167-rendering-fixes/analysis.md, scope D).
 /// </summary>
 public partial class ResourceChangeModel
 {
     /// <summary>
-    /// Caches the flattened paths that either sensitivity structure marks with <c>true</c>.
+    /// The masking of this resource's states, created on first use.
     /// </summary>
-    private IReadOnlyList<string>? _sensitivePaths;
+    private MaskedStates? _maskedStates;
+
+    /// <summary>
+    /// The masked before state, once computed.
+    /// </summary>
+    private object? _maskedBefore;
+
+    /// <summary>
+    /// The masked after state, once computed.
+    /// </summary>
+    private object? _maskedAfter;
+
+    /// <summary>
+    /// Whether <see cref="_maskedBefore"/> and <see cref="_maskedAfter"/> are computed.
+    /// </summary>
+    private bool _hasMaskedJson;
+
+    /// <summary>
+    /// The masked resource change without raw attributes, once computed.
+    /// </summary>
+    private Parsing.ResourceChange? _maskedResourceChange;
 
     /// <summary>
     /// Gets a value indicating whether the report shows sensitive values (<c>--show-sensitive</c>). The default
@@ -22,45 +42,99 @@ public partial class ResourceChangeModel
     internal bool ShowSensitive { get; init; }
 
     /// <summary>
-    /// Gets the before state without the values marked sensitive on either side, for code that only displays context.
-    /// Equals <see cref="BeforeJson"/> when sensitive values are shown.
+    /// Gets the before state with every value marked sensitive on either side masked. Equals <see cref="BeforeJson"/>
+    /// when sensitive values are shown or nothing is marked.
     /// </summary>
-    internal object? VisibleBeforeJson => Visible(BeforeJson);
+    internal object? MaskedBeforeJson
+    {
+        get
+        {
+            EnsureMaskedJson();
+            return _maskedBefore;
+        }
+    }
 
     /// <summary>
-    /// Gets the after state without the values marked sensitive on either side, for code that only displays context.
-    /// Equals <see cref="AfterJson"/> when sensitive values are shown.
+    /// Gets the after state with every value marked sensitive on either side masked. Equals <see cref="AfterJson"/>
+    /// when sensitive values are shown or nothing is marked.
     /// </summary>
-    internal object? VisibleAfterJson => Visible(AfterJson);
+    internal object? MaskedAfterJson
+    {
+        get
+        {
+            EnsureMaskedJson();
+            return _maskedAfter;
+        }
+    }
 
     /// <summary>
-    /// Checks whether the report masks any value of this resource.
+    /// Returns the parsed resource change with masked before and after states, for provider view model factories that
+    /// read <see cref="ResourceChange"/>.
     /// </summary>
-    /// <param name="exceptAttributes">Top-level attributes whose marks the caller handles itself and therefore ignores.</param>
-    /// <returns><c>true</c> when a value outside <paramref name="exceptAttributes"/> is masked.</returns>
-    internal bool HasMaskedValues(params string[] exceptAttributes)
-        => !ShowSensitive && SensitivityHelper.HasSensitivePathOutside(SensitivePaths(), exceptAttributes);
+    /// <param name="keepRaw">Top-level attributes the caller masks itself, copied unmasked.</param>
+    /// <returns>The masked resource change, or <c>null</c> when no parsed change is available.</returns>
+    internal Parsing.ResourceChange? MaskedResourceChange(params string[] keepRaw)
+    {
+        if (ResourceChange is null)
+        {
+            return null;
+        }
+
+        if (keepRaw.Length > 0)
+        {
+            return Mask(ResourceChange, keepRaw);
+        }
+
+        if (_maskedResourceChange is null)
+        {
+            _maskedResourceChange = Mask(ResourceChange, []);
+        }
+
+        return _maskedResourceChange;
+    }
 
     /// <summary>
-    /// Checks whether the report masks the top-level attribute <paramref name="attribute"/> or anything beneath it.
+    /// Returns <paramref name="change"/> with its before and after states masked by this resource's sensitivity.
     /// </summary>
-    /// <param name="attribute">The top-level attribute name.</param>
-    /// <returns><c>true</c> when the attribute, one of its descendants or the whole resource is masked.</returns>
-    internal bool HasMaskedValuesUnder(string attribute)
-        => !ShowSensitive && SensitivityHelper.HasSensitivePathUnder(SensitivePaths(), attribute);
+    /// <param name="change">The parsed change of this resource.</param>
+    /// <param name="keepRaw">Top-level attributes the caller masks itself, copied unmasked.</param>
+    /// <returns>The masked resource change.</returns>
+    internal Parsing.ResourceChange Mask(Parsing.ResourceChange change, IReadOnlyCollection<string> keepRaw)
+        => change with
+        {
+            Change = change.Change with
+            {
+                Before = Masking().Mask(change.Change.Before, keepRaw),
+                After = Masking().Mask(change.Change.After, keepRaw)
+            }
+        };
 
     /// <summary>
-    /// Removes sensitive values from a state unless sensitive values are shown.
+    /// Computes the masked before and after states on first use.
     /// </summary>
-    /// <param name="state">The before or after state.</param>
-    /// <returns>The state to display.</returns>
-    private object? Visible(object? state)
-        => ShowSensitive ? state : SensitiveStateFilter.RemoveSensitive(state, BeforeSensitive, AfterSensitive);
+    private void EnsureMaskedJson()
+    {
+        if (_hasMaskedJson)
+        {
+            return;
+        }
+
+        _maskedBefore = Masking().Mask(BeforeJson, []);
+        _maskedAfter = Masking().Mask(AfterJson, []);
+        _hasMaskedJson = true;
+    }
 
     /// <summary>
-    /// Returns the flattened paths marked <c>true</c> in either sensitivity structure; the empty path means the whole resource.
+    /// Returns the masking of this resource, so every masked state shares its tokens.
     /// </summary>
-    /// <returns>The sensitive paths.</returns>
-    private IReadOnlyList<string> SensitivePaths()
-        => _sensitivePaths ??= SensitivityHelper.GetSensitivePaths(BeforeSensitive, AfterSensitive);
+    /// <returns>The masking.</returns>
+    private MaskedStates Masking()
+    {
+        if (_maskedStates is null)
+        {
+            _maskedStates = new MaskedStates(BeforeSensitive, AfterSensitive, ShowSensitive);
+        }
+
+        return _maskedStates;
+    }
 }

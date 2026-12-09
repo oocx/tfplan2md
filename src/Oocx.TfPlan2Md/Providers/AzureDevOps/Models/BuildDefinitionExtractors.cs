@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
@@ -81,14 +82,15 @@ internal static class BuildDefinitionExtractors
                 }
 
                 var marks = VariableSensitivity.ElementMarks(sensitivity, "variable", index);
+                var extras = UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys);
                 variables.Add(new BuildDefinitionVariableValues(
                     GetString(varElement, "name"),
                     GetString(varElement, "value"),
                     GetNullableBool(varElement, "is_secret") ?? false,
                     GetNullableBool(varElement, "allow_override"),
-                    VariableSensitivity.MaskExtras(UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys), marks))
+                    extras)
                 {
-                    MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys)
+                    MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys.Concat(extras.Keys))
                 });
             }
         }
@@ -218,7 +220,7 @@ internal record BuildDefinitionVariableValues(
     IReadOnlyDictionary<string, string>? ExtraAttributes = null)
 {
     /// <summary>
-    /// Gets the column fields covered by a per-element sensitivity mark; their cells show <c>(sensitive)</c>
+    /// Gets the column and extra fields covered by a sensitivity mark on either side; their cells show <c>(sensitive)</c>
     /// (docs/issues/167-rendering-fixes/analysis.md, D2/D3).
     /// </summary>
     public IReadOnlySet<string> MaskedFields { get; init; } = new HashSet<string>();
@@ -232,4 +234,10 @@ internal record BuildDefinitionVariableValues(
     /// Gets a value indicating whether a per-element sensitivity mark covers the value.
     /// </summary>
     public bool IsValueMasked => MaskedFields.Contains("value");
+
+    /// <summary>
+    /// Gets the uncolumned attributes to display, with masked ones replaced by <c>(sensitive)</c>. Comparisons use the
+    /// raw <c>ExtraAttributes</c> (code review round 3, major 1).
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? DisplayExtras => VariableSensitivity.MaskExtras(ExtraAttributes, MaskedFields);
 }

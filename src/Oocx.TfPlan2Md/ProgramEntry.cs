@@ -3,6 +3,7 @@ using Oocx.TfPlan2Md.CLI;
 using Oocx.TfPlan2Md.CodeAnalysis;
 using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.RenderTargets;
 using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
@@ -184,7 +185,9 @@ internal static class ProgramEntry
         // Append debug section if diagnostic context exists
         if (services.DiagnosticContext is not null)
         {
-            markdown += "\n\n" + DiagnosticMarkdownFormatter.Format(services.DiagnosticContext.CreateSnapshot());
+            // Failed resolutions can name a masked principal or role ID; it shows as "(sensitive)"
+            // (docs/issues/167-rendering-fixes/analysis.md, scope D).
+            markdown += "\n\n" + SensitiveValueTokens.Resolve(DiagnosticMarkdownFormatter.Format(services.DiagnosticContext.CreateSnapshot()));
         }
 
         if (options.RenderTarget == RenderTarget.Bitbucket)

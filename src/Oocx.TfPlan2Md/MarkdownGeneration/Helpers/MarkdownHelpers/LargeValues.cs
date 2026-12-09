@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
@@ -21,6 +22,9 @@ internal static partial class MarkdownHelpers
     /// <returns>Formatted markdown string representing the value change.</returns>
     public static string FormatLargeValue(string? before, string? after, string format)
     {
+        // Resolve sensitive-value tokens first so a character diff cannot split one (docs/issues/167-rendering-fixes/analysis.md, scope D).
+        before = SensitiveValueTokens.Resolve(before);
+        after = SensitiveValueTokens.Resolve(after);
         var normalizedBefore = string.IsNullOrWhiteSpace(before) ? null : before;
         var normalizedAfter = string.IsNullOrWhiteSpace(after) ? null : after;
         var parsedFormat = ParseLargeValueFormat(format);

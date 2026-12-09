@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -287,7 +288,9 @@ internal sealed class MarkdownWriter
         markdown = IndentedTableRowRegex.Replace(markdown, "\n$1");
         markdown = NormalizeHeadingSpacing(markdown);
 
-        return markdown;
+        // Masked states carry sensitive values as tokens; every token renders as "(sensitive)"
+        // (docs/issues/167-rendering-fixes/analysis.md, scope D).
+        return SensitiveValueTokens.Resolve(markdown)!;
     }
 
     /// <summary>

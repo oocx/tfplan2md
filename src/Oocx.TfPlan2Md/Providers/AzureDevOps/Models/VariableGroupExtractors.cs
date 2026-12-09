@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
@@ -171,7 +172,7 @@ internal static class VariableGroupExtractors
             var enabled = GetNullableBool(varElement, "enabled");
             var contentType = GetString(varElement, "content_type");
             var expires = GetString(varElement, "expires");
-            var extras = VariableSensitivity.MaskExtras(UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys), marks);
+            var extras = UncolumnedAttributeHelper.Extract(varElement, VariableColumnKeys);
 
             // is_secret on a "variable" element masks the value like the secret_variable list; secret_value is never
             // displayed, only compared (docs/issues/167-rendering-fixes/analysis.md, D1).
@@ -179,7 +180,7 @@ internal static class VariableGroupExtractors
             {
                 ListName = propertyName,
                 SecretValue = GetString(varElement, "secret_value"),
-                MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys)
+                MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys.Concat(extras.Keys))
             });
         }
     }

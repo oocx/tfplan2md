@@ -32,8 +32,7 @@ internal static class VariableGroupViewModelFactory
         var name = VariableGroupExtractors.ExtractName(change.Change.After) ?? VariableGroupExtractors.ExtractName(change.Change.Before);
         var description = VariableGroupExtractors.ExtractDescription(change.Change.After) ?? VariableGroupExtractors.ExtractDescription(change.Change.Before);
 
-        var beforeVariables = VariableGroupExtractors.ExtractVariables(change.Change.Before, showSensitive ? null : change.Change.BeforeSensitive);
-        var afterVariables = VariableGroupExtractors.ExtractVariables(change.Change.After, showSensitive ? null : change.Change.AfterSensitive);
+        var (beforeVariables, afterVariables) = AzureDevOpsVariablePairs.VariableGroup(change.Change, showSensitive);
 
         var actions = change.Change.Actions ?? Array.Empty<string>();
         var isCreate = actions.Contains("create") && !actions.Contains("delete") && !actions.Contains(TerraformActions.Forget);
@@ -117,7 +116,7 @@ internal record VariableValues(
     public string? SecretValue { get; init; }
 
     /// <summary>
-    /// Gets the column fields covered by a per-element sensitivity mark; their cells show <c>(sensitive)</c>
+    /// Gets the column and extra fields covered by a sensitivity mark on either side; their cells show <c>(sensitive)</c>
     /// (docs/issues/167-rendering-fixes/analysis.md, D2/D3).
     /// </summary>
     public IReadOnlySet<string> MaskedFields { get; init; } = new HashSet<string>();
@@ -131,4 +130,10 @@ internal record VariableValues(
     /// Gets a value indicating whether a per-element sensitivity mark covers the value.
     /// </summary>
     public bool IsValueMasked => MaskedFields.Contains("value");
+
+    /// <summary>
+    /// Gets the uncolumned attributes to display, with masked ones replaced by <c>(sensitive)</c>. Comparisons use the
+    /// raw <c>ExtraAttributes</c> (code review round 3, major 1).
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? DisplayExtras => VariableSensitivity.MaskExtras(ExtraAttributes, MaskedFields);
 }

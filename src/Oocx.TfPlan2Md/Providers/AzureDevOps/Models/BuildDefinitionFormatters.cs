@@ -46,7 +46,7 @@ internal static class BuildDefinitionFormatters
                     Name = FormatName(variable, providerName),
                     Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
                     IsSecret = VariableSensitivity.Cell(variable.MaskedFields, "is_secret", FormatBoolean(variable.IsSecret)),
-                    AllowOverride = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "allow_override", FormatBoolean(variable.AllowOverride)), variable.ExtraAttributes),
+                    AllowOverride = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "allow_override", FormatBoolean(variable.AllowOverride)), variable.DisplayExtras),
                     IsLargeValue = isLarge
                 };
             })
@@ -110,7 +110,7 @@ internal static class BuildDefinitionFormatters
             Name = FormatName(variable, providerName),
             Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
             IsSecret = VariableSensitivity.Cell(variable.MaskedFields, "is_secret", FormatBoolean(variable.IsSecret)),
-            AllowOverride = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "allow_override", FormatBoolean(variable.AllowOverride)), variable.ExtraAttributes),
+            AllowOverride = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "allow_override", FormatBoolean(variable.AllowOverride)), variable.DisplayExtras),
             IsLargeValue = isLarge
         };
     }
@@ -164,8 +164,8 @@ internal static class BuildDefinitionFormatters
             IsSecret = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "is_secret", () => FormatBooleanDiff(before.IsSecret, after.IsSecret, format)),
             AllowOverride = AppendExtrasDiff(
                 VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "allow_override", () => FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format)),
-                before.ExtraAttributes,
-                after.ExtraAttributes,
+                before.DisplayExtras,
+                after.DisplayExtras,
                 largeValueFormat),
             IsLargeValue = isLarge
         };

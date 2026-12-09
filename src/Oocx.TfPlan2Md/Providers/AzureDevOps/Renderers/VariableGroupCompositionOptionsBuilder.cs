@@ -18,8 +18,10 @@ internal static class VariableGroupCompositionOptionsBuilder
     internal static DefaultResourceRendererOptions BuildOptions(ResourceChangeModel change, IRenderContext context)
     {
         var largeValueFormat = ReportModelBuilder.ConvertRenderTargetToLargeValueFormat(context.RenderTarget);
+        // The header and key vault table read the masked state; the variables table masks by is_secret, the
+        // secret_variable list and per-element marks itself (docs/issues/167-rendering-fixes/analysis.md, scope D).
         var viewModel = VariableGroupViewModelFactory.Build(
-            change.ResourceChange!,
+            change.MaskedResourceChange("variable", "secret_variable")!,
             change.ProviderName,
             largeValueFormat,
             context.ValueFormatterRegistry,

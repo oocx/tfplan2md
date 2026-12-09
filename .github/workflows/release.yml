@@ -331,14 +331,16 @@ jobs:
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
-          dotnet-version: '11.x'
+          global-json-file: src/global.json
 
       - name: Verify .NET SDK selection
         if: "!startsWith(matrix.platform, 'linux-musl-')"
         shell: bash
         run: |
-          dotnet --version
-          dotnet --version | grep -Eq '^11\.'
+          expected="$(jq -r .sdk.version src/global.json)"
+          actual="$(cd src && dotnet --version)"
+          echo "SDK: $actual (pinned: $expected)"
+          test "$actual" = "$expected"
 
       - name: Install NativeAOT linker prerequisite (Linux)
         if: matrix.needs_clang

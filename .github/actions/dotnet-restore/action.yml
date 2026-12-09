@@ -19,9 +19,13 @@ runs:
 
     - name: Verify .NET SDK selection
       shell: bash
+      # src/global.json pins the exact SDK (rollForward: disable): a newer patch
+      # SDK raises the implicit ILCompiler version and breaks locked-mode restore.
       run: |
-        dotnet --version
-        dotnet --version | grep -Eq '^11\.'
+        expected="$(jq -r .sdk.version src/global.json)"
+        actual="$(cd src && dotnet --version)"
+        echo "SDK: $actual (pinned: $expected)"
+        test "$actual" = "$expected"
 
     - name: Restore dependencies
       shell: bash

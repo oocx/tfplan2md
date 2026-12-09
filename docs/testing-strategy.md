@@ -12,11 +12,16 @@ The tfplan2md project uses a comprehensive testing strategy with **TUnit v1.9.26
 - **Test Location**: `src/tests/Oocx.TfPlan2Md.TUnit/`
 - **Test Execution**: `dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/` or use `scripts/test-with-timeout.sh`
 
-PR Validation and the post-merge Coverage Data workflow restore the SDK declared by
-`src/global.json` and verify that the selected SDK is .NET 11 before restoring,
-building, and testing the solution. The release jobs use the same explicit .NET 11
-selection for the non-musl binary builds; this avoids hosted-runner SDK updates
-changing analyzer behavior or build results.
+`src/global.json` pins the exact .NET SDK (`rollForward: disable`). PR Validation,
+the post-merge Coverage Data workflow and the non-musl release binary builds install
+that SDK with `actions/setup-dotnet` (`global-json-file`) and fail unless
+`dotnet --version` in `src/` equals the pinned version. The Docker build and the musl
+release builds use the SDK image pinned by digest in `src/Dockerfile`, which ships the
+same SDK version. The pin matters because the SDK patch selects the implicit
+`Microsoft.DotNet.ILCompiler` version: a newer SDK changes it, and
+`dotnet restore --locked-mode` then fails with `NU1004` against the committed
+`packages.lock.json` files. Raise the SDK by updating `src/global.json`, the Dockerfile
+image digest and the lock files together.
 
 ### TUnit CLI Syntax
 

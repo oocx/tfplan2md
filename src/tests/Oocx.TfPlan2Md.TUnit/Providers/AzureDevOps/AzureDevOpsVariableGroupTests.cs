@@ -130,6 +130,41 @@ public class AzureDevOpsVariableGroupTests
     /// <summary>
     /// Parses, builds, and renders an Azure DevOps plan JSON with full provider services.
     /// </summary>
+    /// <summary>
+    /// Regression test for #716: Terraform marks the whole <c>variable</c> set sensitive, so generic
+    /// name matching is off. Removing a variable from the middle of the set must be summarised by
+    /// variable name, like the variables table, not by shifted <c>variable[n]</c> paths.
+    /// </summary>
+    [Test]
+    public void Render_VariableGroupVariableRemovedWithListLevelSensitivity_SummaryNamesRemovedVariable()
+    {
+        var markdown = RenderPlan(File.ReadAllText("TestData/azuredevops-variable-group-variable-removal-plan.json"), RenderTarget.GitHub);
+
+        var summary = SummaryLine(markdown);
+        summary.Should().Contain("1\u00A0🔧\u00A0❌\u00A0variable <code>foo</code>");
+        summary.Should().NotContain("variable[");
+    }
+
+    /// <summary>
+    /// Regression test for #716: a changed non-variable attribute stays in the summary next to the
+    /// name-matched variable entries.
+    /// </summary>
+    [Test]
+    public void Render_VariableGroupDescriptionAndVariablesChangedWithListLevelSensitivity_SummaryKeepsAttributeAndNamesVariables()
+    {
+        var markdown = RenderPlan(File.ReadAllText("TestData/azuredevops-variable-group-variable-mixed-plan.json"), RenderTarget.GitHub);
+
+        var summary = SummaryLine(markdown);
+        summary.Should().Contain("3\u00A0🔧\u00A0description, ➕\u00A0variable <code>delta</code>, ❌\u00A0variable <code>foo</code>");
+        summary.Should().NotContain("variable[");
+    }
+
+    /// <summary>
+    /// Returns the resource's <c>&lt;summary&gt;</c> line, so assertions cover the summary and not the variables table.
+    /// </summary>
+    private static string SummaryLine(string markdown)
+        => markdown.Split('\n').Single(line => line.StartsWith("<summary>", StringComparison.Ordinal) && line.Contains("🔧", StringComparison.Ordinal));
+
     private string RenderPlan(string planJson, RenderTarget target)
     {
         var plan = _parser.Parse(planJson);

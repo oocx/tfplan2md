@@ -1,0 +1,141 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.16.1",
+  "resource_changes": [
+    {
+      "address": "azuredevops_build_definition.example",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "example",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example-ci",
+          "path": "\\",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "agent_pool_name": "pool",
+          "queue_status": "enabled",
+          "ci_trigger": [
+            {
+              "use_yaml": true,
+              "override": []
+            }
+          ],
+          "pull_request_trigger": [],
+          "schedules": [],
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "00000000-0000-0000-0000-000000000002",
+              "branch_name": "refs/heads/main",
+              "yml_path": "pipelines/ci.yaml",
+              "report_build_status": true,
+              "service_connection_id": "",
+              "github_enterprise_url": "",
+              "url": ""
+            }
+          ],
+          "jobs": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "foo",
+              "value": "bar",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "gamma",
+              "value": "c",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "my_secret",
+              "value": "",
+              "secret_value": "",
+              "is_secret": true,
+              "allow_override": true
+            }
+          ]
+        },
+        "after": {
+          "name": "example-ci",
+          "path": "\\Platform",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "agent_pool_name": "pool",
+          "queue_status": "enabled",
+          "ci_trigger": [
+            {
+              "use_yaml": true,
+              "override": []
+            }
+          ],
+          "pull_request_trigger": [],
+          "schedules": [],
+          "repository": [
+            {
+              "repo_type": "TfsGit",
+              "repo_id": "00000000-0000-0000-0000-000000000002",
+              "branch_name": "refs/heads/main",
+              "yml_path": "pipelines/ci.yaml",
+              "report_build_status": true,
+              "service_connection_id": "",
+              "github_enterprise_url": "",
+              "url": ""
+            }
+          ],
+          "jobs": [],
+          "variable": [
+            {
+              "name": "alpha",
+              "value": "a2",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "beta",
+              "value": "b",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            },
+            {
+              "name": "gamma",
+              "value": "c",
+              "secret_value": "",
+              "is_secret": false,
+              "allow_override": true
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    }
+  ]
+}

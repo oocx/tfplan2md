@@ -23,3 +23,11 @@
 - **Artifacts Produced:** src/Oocx.TfPlan2Md/ProgramEntry.cs; Program.cs; Providers/AzureDevOps/Models/AzureDevOpsVariableSummary.cs, VariableSummaryFactories.cs; MarkdownGeneration/Rendering/MarkdownWriter.cs; 10 renderers; tests (DockerIntegrationTests, AzureDevOps*Tests, SiblingHeadingInvariantTests) and 6 TestData fixtures; 68 snapshots; artifacts/*.md; examples/*; docs listed in summary; docs/issues/167-rendering-fixes/uat-plan.{json,md}
 - **Problems Encountered:** 1) Initial #716 factory overrode already name-matched summaries and changed one snapshot (pipeline_vars order and secret_variable label); fixed in a follow-up fix commit to apply only when generic matching is off (recorded as visible open question). 2) Six artifacts not produced by generate-demo-artifacts.sh (azapi-mapped/mixed/unmapped-resources-demo, feature-122-uat, test-dns, test-nsg) are stale since #661 and still show MD024 (plus MD036/MD012); out of scope, needs a follow-up to regenerate or delete them. details-display-mode-uat.md keeps its 2 expected whole-report MD024. 3) Docs lint baseline: the touched global docs carry ~280 pre-existing markdownlint errors (unchanged count, none added). 4) state.json gates.uat is n/a, but workflow-gate.sh uat reports UAT REQUIRED and analysis.md plans UAT; driver should set the gate.
 - **Cost:** 240k tokens, 32 min
+
+### Code Reviewer
+
+- **Date:** 2026-12-09
+- **Summary:** Reviewed against origin/main in gemini via agy (gemini-4-neon). Verdict: REWORK. Findings: 2 Blocker, 1 Major, 2 Minor, 1 Suggestion
+- **Artifacts Produced:** docs/issues/167-rendering-fixes/code-review.md
+- **Problems Encountered:** None
+- **Cost:** 344827 tokens, 341s

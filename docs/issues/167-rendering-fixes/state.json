@@ -1,14 +1,16 @@
 {
   "type": "fix",
   "slug": "167-rendering-fixes",
-  "stage": "code-reviewer",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "#706 scope: fix only the Large values H5 headings (as the issue asks), or every per-resource heading that collides the same way (provider H4 sections such as Members/Variables/Security Rules, AzApi H6)? artifacts/*.md currently has 49 MD024 errors of all these kinds.",

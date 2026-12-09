@@ -21,6 +21,7 @@ internal sealed class BuildDefinitionSummaryFactory : IResourceViewModelFactory
             BuildDefinitionExtractors.ExtractVariables(change.Before),
             BuildDefinitionExtractors.ExtractVariables(change.After),
             variable => variable.Name,
+            _ => "variable",
             BuildDefinitionChangeBuilders.VariablesEqual);
         if (!string.IsNullOrEmpty(summary))
         {
@@ -47,6 +48,7 @@ internal sealed class VariableGroupSummaryFactory : IResourceViewModelFactory
             VariableGroupExtractors.ExtractVariables(change.Before),
             VariableGroupExtractors.ExtractVariables(change.After),
             variable => variable.Name,
+            variable => variable.IsSecret ? "secret_variable" : "variable",
             VariableGroupChangeBuilders.VariablesEqual);
         if (!string.IsNullOrEmpty(summary))
         {

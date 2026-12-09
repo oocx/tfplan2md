@@ -44,8 +44,7 @@ internal static class BuildDefinitionViewModelFactory
             ?? BuildDefinitionExtractors.ExtractQueueStatus(change.Change.Before);
 
         // Extract variables
-        var beforeVariables = BuildDefinitionExtractors.ExtractVariables(change.Change.Before, showSensitive ? null : change.Change.BeforeSensitive);
-        var afterVariables = BuildDefinitionExtractors.ExtractVariables(change.Change.After, showSensitive ? null : change.Change.AfterSensitive);
+        var (beforeVariables, afterVariables) = AzureDevOpsVariablePairs.BuildDefinition(change.Change, showSensitive);
 
         // Extract other blocks
         var beforeCiTriggers = BuildDefinitionBlockExtractors.ExtractCiTriggers(change.Change.Before);

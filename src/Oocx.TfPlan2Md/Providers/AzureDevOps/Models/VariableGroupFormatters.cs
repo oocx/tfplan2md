@@ -46,7 +46,7 @@ internal static class VariableGroupFormatters
                 Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
                 Enabled = VariableSensitivity.Cell(variable.MaskedFields, "enabled", FormatEnabled(variable.Enabled)),
                 ContentType = VariableSensitivity.Cell(variable.MaskedFields, "content_type", FormatOptionalString(variable.ContentType)),
-                Expires = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "expires", FormatOptionalString(variable.Expires)), variable.ExtraAttributes),
+                Expires = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "expires", FormatOptionalString(variable.Expires)), variable.DisplayExtras),
                 IsLargeValue = isLarge
             });
         }
@@ -118,7 +118,7 @@ internal static class VariableGroupFormatters
             Value = isLarge ? "`(see Large values)`" : FormatVariableValue(variable, providerName, valueFormatterRegistry),
             Enabled = VariableSensitivity.Cell(variable.MaskedFields, "enabled", FormatEnabled(variable.Enabled)),
             ContentType = VariableSensitivity.Cell(variable.MaskedFields, "content_type", FormatOptionalString(variable.ContentType)),
-            Expires = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "expires", FormatOptionalString(variable.Expires)), variable.ExtraAttributes),
+            Expires = AppendExtrasSingle(VariableSensitivity.Cell(variable.MaskedFields, "expires", FormatOptionalString(variable.Expires)), variable.DisplayExtras),
             IsLargeValue = isLarge
         };
     }
@@ -173,8 +173,8 @@ internal static class VariableGroupFormatters
             ContentType = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "content_type", () => FormatOptionalDiff(before.ContentType, after.ContentType, format)),
             Expires = AppendExtrasDiff(
                 VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "expires", () => FormatOptionalDiff(before.Expires, after.Expires, format)),
-                before.ExtraAttributes,
-                after.ExtraAttributes,
+                before.DisplayExtras,
+                after.DisplayExtras,
                 largeValueFormat),
             IsLargeValue = isLarge
         };

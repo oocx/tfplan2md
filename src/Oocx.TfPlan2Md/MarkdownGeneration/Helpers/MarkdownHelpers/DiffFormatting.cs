@@ -1,3 +1,5 @@
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
 /// <summary>
@@ -15,8 +17,9 @@ internal static partial class MarkdownHelpers
     /// <returns>Code-formatted output containing plain markdown with +/- markers. Returns empty when both values are null or empty.</returns>
     public static string FormatDiff(string? before, string? after, string format)
     {
-        var beforeValue = before ?? string.Empty;
-        var afterValue = after ?? string.Empty;
+        // Resolve sensitive-value tokens first so a character diff cannot split one (docs/issues/167-rendering-fixes/analysis.md, scope D).
+        var beforeValue = SensitiveValueTokens.Resolve(before) ?? string.Empty;
+        var afterValue = SensitiveValueTokens.Resolve(after) ?? string.Empty;
 
         var parsedFormat = ParseLargeValueFormat(format);
 

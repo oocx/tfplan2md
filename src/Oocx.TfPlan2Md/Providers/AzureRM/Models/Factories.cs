@@ -52,15 +52,9 @@ internal sealed class FirewallNetworkRuleCollectionFactory : IResourceViewModelF
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        // Rule names come from raw state; with masked values the renderer falls back to the default table, so the
-        // generic summary applies too (docs/issues/167-rendering-fixes/analysis.md, D7).
-        if (context.Model.HasMaskedValues())
-        {
-            return;
-        }
-
-        // Create view model and populate ChangedAttributesSummary
-        var (_, changedAttributesSummary) = CreateViewModel(context.ResourceChange, context.Action);
+        // Create view model and populate ChangedAttributesSummary; the masked state shows sensitive rule names as
+        // (sensitive) (docs/issues/167-rendering-fixes/analysis.md, scope D).
+        var (_, changedAttributesSummary) = CreateViewModel(context.MaskedResourceChange, context.Action);
         if (!string.IsNullOrWhiteSpace(changedAttributesSummary))
         {
             context.Model.ChangedAttributesSummary = changedAttributesSummary;
@@ -111,15 +105,9 @@ internal sealed class FirewallApplicationRuleCollectionFactory : IResourceViewMo
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        // Rule names come from raw state; with masked values the renderer falls back to the default table, so the
-        // generic summary applies too (docs/issues/167-rendering-fixes/analysis.md, D7).
-        if (context.Model.HasMaskedValues())
-        {
-            return;
-        }
-
-        // Create view model and populate ChangedAttributesSummary
-        var (_, changedAttributesSummary) = CreateViewModel(context.ResourceChange, context.Action);
+        // Create view model and populate ChangedAttributesSummary; the masked state shows sensitive rule names as
+        // (sensitive) (docs/issues/167-rendering-fixes/analysis.md, scope D).
+        var (_, changedAttributesSummary) = CreateViewModel(context.MaskedResourceChange, context.Action);
         if (!string.IsNullOrWhiteSpace(changedAttributesSummary))
         {
             context.Model.ChangedAttributesSummary = changedAttributesSummary;

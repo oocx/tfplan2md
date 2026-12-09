@@ -12,8 +12,8 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 internal static class AzApiMetadataExtractor
 {
     /// <summary>
-    /// Extracts metadata for a resource change. Sensitive metadata values (type, name, parent_id, location, tags,
-    /// resource_id) are left out, because the metadata table and the type line print them unmasked
+    /// Extracts metadata for a resource change from the masked state, so sensitive metadata values (type, name,
+    /// parent_id, location, tags, resource_id) show as <c>(sensitive)</c> in the metadata table and the type line
     /// (docs/issues/167-rendering-fixes/analysis.md, D5).
     /// </summary>
     /// <param name="change">Resource change model.</param>
@@ -73,10 +73,10 @@ internal static class AzApiMetadataExtractor
     {
         if (change.Action is TerraformActions.Delete or TerraformActions.Forget)
         {
-            return change.VisibleBeforeJson;
+            return change.MaskedBeforeJson;
         }
 
-        return change.VisibleAfterJson ?? change.VisibleBeforeJson;
+        return change.MaskedAfterJson ?? change.MaskedBeforeJson;
     }
 
     private static string? ReadString(IReadOnlyDictionary<string, object?> dictionary, string propertyName)

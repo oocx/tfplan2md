@@ -33,9 +33,18 @@ internal static class VariableSensitivity
     /// <param name="sensitivity">The side's <c>before_sensitive</c>/<c>after_sensitive</c> structure, or <c>null</c> when values are shown.</param>
     /// <param name="listName">The variable list attribute.</param>
     /// <param name="index">The element index in the state array.</param>
-    /// <returns>The element's marks (<c>true</c> or an object of field marks), or <c>null</c> when the element has none.</returns>
+    /// <returns>
+    /// The element's marks (<c>true</c> or an object of field marks), <c>true</c> when the whole resource is sensitive, or
+    /// <c>null</c> when the element has none.
+    /// </returns>
     internal static JsonElement? ElementMarks(object? sensitivity, string listName, int index)
     {
+        // A whole-resource mark covers every field of every element (code review round 3, blocker 1).
+        if (sensitivity is JsonElement { ValueKind: JsonValueKind.True } wholeResource)
+        {
+            return wholeResource;
+        }
+
         if (sensitivity is not JsonElement { ValueKind: JsonValueKind.Object } root
             || !root.TryGetProperty(listName, out var list)
             || list.ValueKind != JsonValueKind.Array
@@ -45,7 +54,7 @@ internal static class VariableSensitivity
         }
 
         var element = list[index];
-        return SensitiveStateFilter.HasTrueMark(element) ? element : null;
+        return SensitiveStateMasker.HasTrueMark(element) ? element : null;
     }
 
     /// <summary>
@@ -59,7 +68,7 @@ internal static class VariableSensitivity
            && (element.ValueKind == JsonValueKind.True
                || (element.ValueKind == JsonValueKind.Object
                    && element.TryGetProperty(field, out var fieldMarks)
-                   && SensitiveStateFilter.HasTrueMark(fieldMarks)));
+                   && SensitiveStateMasker.HasTrueMark(fieldMarks)));
 
     /// <summary>
     /// Returns the column fields of an element that a sensitivity mark covers.
@@ -94,13 +103,49 @@ internal static class VariableSensitivity
         => before.Contains(field) || after.Contains(field) ? MaskedCell : diffCell();
 
     /// <summary>
-    /// Replaces the values of marked extra attributes with the masked placeholder.
+    /// Replaces the values of masked extra attributes with the masked placeholder, for display only; comparisons use
+    /// the raw extras so a change of a masked extra still shows as a modified row.
     /// </summary>
     /// <param name="extras">The uncolumned attributes of an element.</param>
-    /// <param name="marks">The element's marks from <see cref="ElementMarks"/>.</param>
+    /// <param name="maskedFields">The element's masked fields, shared with its counterpart on the other side.</param>
     /// <returns>The extras to display.</returns>
-    internal static IReadOnlyDictionary<string, string> MaskExtras(IReadOnlyDictionary<string, string> extras, JsonElement? marks)
-        => marks is null
+    internal static IReadOnlyDictionary<string, string>? MaskExtras(IReadOnlyDictionary<string, string>? extras, IReadOnlySet<string> maskedFields)
+        => extras is null || maskedFields.Count == 0
             ? extras
-            : extras.ToDictionary(entry => entry.Key, entry => IsMarked(marks, entry.Key) ? MaskedText : entry.Value);
+            : extras.ToDictionary(entry => entry.Key, entry => maskedFields.Contains(entry.Key) ? MaskedText : entry.Value, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Applies the either-side rule to variables that exist on both sides: a field masked on one side is masked on both,
+    /// so unchanged rows, diff rows and summaries never show a value or name that the other side marks sensitive
+    /// (code review round 3, blockers 1 and 2).
+    /// </summary>
+    /// <typeparam name="T">The variable record type.</typeparam>
+    /// <param name="before">The before variables.</param>
+    /// <param name="after">The after variables.</param>
+    /// <param name="nameOf">Returns the raw name that pairs a before and an after variable.</param>
+    /// <param name="masksOf">Returns the masked fields of a variable.</param>
+    /// <param name="withMasks">Returns a copy of a variable with other masked fields.</param>
+    /// <returns>Both lists with the masked fields of paired variables united.</returns>
+    internal static (IReadOnlyList<T> Before, IReadOnlyList<T> After) ShareMasks<T>(
+        IReadOnlyList<T> before,
+        IReadOnlyList<T> after,
+        Func<T, string> nameOf,
+        Func<T, IReadOnlySet<string>> masksOf,
+        Func<T, IReadOnlySet<string>, T> withMasks)
+    {
+        var shared = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var variable in before.Concat(after))
+        {
+            if (!shared.TryGetValue(nameOf(variable), out var masks))
+            {
+                masks = new HashSet<string>(StringComparer.Ordinal);
+                shared[nameOf(variable)] = masks;
+            }
+
+            masks.UnionWith(masksOf(variable));
+        }
+
+        T Share(T variable) => shared[nameOf(variable)].Count == masksOf(variable).Count ? variable : withMasks(variable, shared[nameOf(variable)]);
+        return (before.Select(Share).ToList(), after.Select(Share).ToList());
+    }
 }

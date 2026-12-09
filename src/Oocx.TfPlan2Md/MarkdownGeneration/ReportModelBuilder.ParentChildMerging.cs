@@ -327,17 +327,12 @@ internal partial class ReportModelBuilder
         }
 
         var attributeName = relationship.InlineAttributeName!;
-
-        // Row extractors read raw state, so an inline list with masked values stays in the sensitivity-aware attribute
-        // table (docs/issues/167-rendering-fixes/analysis.md, D7).
-        if (parent.HasMaskedValuesUnder(attributeName))
-        {
-            return [];
-        }
-
         var rows = new List<ChildResourceRow>();
-        var afterEntries = ExtractInlineEntries(parent.AfterJson, attributeName);
-        var beforeEntries = ExtractInlineEntries(parent.BeforeJson, attributeName);
+
+        // Row extractors read the masked states, so sensitive values show as (sensitive) in the child rows; tokens keep
+        // matching and change detection intact (docs/issues/167-rendering-fixes/analysis.md, scope D).
+        var afterEntries = ExtractInlineEntries(parent.MaskedAfterJson, attributeName);
+        var beforeEntries = ExtractInlineEntries(parent.MaskedBeforeJson, attributeName);
 
         if (parent.Action == CreateAction)
         {
@@ -461,7 +456,7 @@ internal partial class ReportModelBuilder
                 continue;
             }
 
-            if (!TryBuildSeparateRow(child, relationship, childState, out var row))
+            if (!TryBuildSeparateRow(child, relationship, out var row))
             {
                 continue;
             }
@@ -520,8 +515,7 @@ internal partial class ReportModelBuilder
                 continue;
             }
 
-            var childState = ResolveStateForAction(child);
-            if (!TryBuildSeparateRow(child, relationship, childState, out var row))
+            if (!TryBuildSeparateRow(child, relationship, out var row))
             {
                 continue;
             }
@@ -836,19 +830,21 @@ internal partial class ReportModelBuilder
     /// </summary>
     /// <param name="child">The child resource change model.</param>
     /// <param name="relationship">The relationship definition.</param>
-    /// <param name="childState">The resolved child state.</param>
     /// <returns>The constructed child row.</returns>
+    /// <remarks>
+    /// Row extractors read the child's masked states, so sensitive values show as (sensitive) in the parent's child table
+    /// (docs/issues/167-rendering-fixes/analysis.md, scope D).
+    /// </remarks>
     private ChildResourceRow BuildSeparateRow(
         ResourceChangeModel child,
-        ParentChildRelationship relationship,
-        object? childState)
+        ParentChildRelationship relationship)
     {
         // For UPDATE actions, use diff extractor with both before and after states
         if (child.Action == UpdateAction)
         {
             // Inject metadata for both states
-            var enrichedBefore = InjectResourceTypeMetadata(child.BeforeJson, child.Type);
-            var enrichedAfter = InjectResourceTypeMetadata(child.AfterJson, child.Type);
+            var enrichedBefore = InjectResourceTypeMetadata(child.MaskedBeforeJson, child.Type);
+            var enrichedAfter = InjectResourceTypeMetadata(child.MaskedAfterJson, child.Type);
 
             var values = relationship.RowExtractor.ExtractDiffRow(
                 enrichedBefore,
@@ -869,7 +865,8 @@ internal partial class ReportModelBuilder
 
         // For CREATE/DELETE actions, use single state extractor
         // Inject resource type metadata for row extractors that need it (e.g., DNS)
-        var enrichedState = InjectResourceTypeMetadata(childState, child.Type);
+        var maskedState = child.Action is DeleteAction or ForgetAction ? child.MaskedBeforeJson : child.MaskedAfterJson ?? child.MaskedBeforeJson;
+        var enrichedState = InjectResourceTypeMetadata(maskedState, child.Type);
         var singleStateValues = relationship.RowExtractor.ExtractRow(enrichedState, child.ProviderName, _valueFormatterRegistry, _iconProviderRegistry);
 
         return new ChildResourceRow
@@ -882,30 +879,20 @@ internal partial class ReportModelBuilder
     }
 
     /// <summary>
-    /// Attempts to build a separate child row while guarding against extractor failures and masked values.
+    /// Attempts to build a separate child row while guarding against extractor failures.
     /// </summary>
     /// <param name="child">The child resource change model.</param>
     /// <param name="relationship">The relationship definition.</param>
-    /// <param name="childState">The resolved child state.</param>
     /// <param name="row">The constructed row when successful.</param>
     /// <returns><c>true</c> when the row was created; otherwise <c>false</c>.</returns>
     private bool TryBuildSeparateRow(
         ResourceChangeModel child,
         ParentChildRelationship relationship,
-        object? childState,
         out ChildResourceRow row)
     {
-        // Row extractors read raw state, so a child with masked values stays a separate resource rendered by the
-        // sensitivity-aware default renderer (docs/issues/167-rendering-fixes/analysis.md, D7).
-        if (child.HasMaskedValues())
-        {
-            row = null!;
-            return false;
-        }
-
         try
         {
-            row = BuildSeparateRow(child, relationship, childState);
+            row = BuildSeparateRow(child, relationship);
             return true;
         }
         catch (Exception)

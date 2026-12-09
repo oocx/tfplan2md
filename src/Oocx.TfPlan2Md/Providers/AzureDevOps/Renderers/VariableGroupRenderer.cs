@@ -24,10 +24,8 @@ internal sealed class VariableGroupRenderer : AzureDevOpsDelegatingRenderer
     /// <inheritdoc />
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
-        // Fall back to default renderer when raw parsing data is unavailable, or when a value outside the variables is
-        // masked: the header and key vault table read raw state, only the variables table honours sensitivity marks
-        // (docs/issues/167-rendering-fixes/analysis.md, D7).
-        if (change.ResourceChange is null || change.HasMaskedValues("variable", "secret_variable"))
+        // Fall back to default renderer when raw parsing data is unavailable.
+        if (change.ResourceChange is null)
         {
             base.Render(writer, change, context);
             return;

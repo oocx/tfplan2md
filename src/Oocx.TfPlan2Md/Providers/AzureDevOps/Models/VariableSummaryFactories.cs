@@ -14,12 +14,12 @@ internal sealed class BuildDefinitionSummaryFactory : IResourceViewModelFactory
     public void ApplyViewModel(ApplyViewModelContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var change = context.ResourceChange.Change;
+        var variables = AzureDevOpsVariablePairs.BuildDefinition(context.ResourceChange.Change, context.ShowSensitive);
         var summary = AzureDevOpsVariableSummary.Build(
             context,
             ["variable"],
-            BuildDefinitionExtractors.ExtractVariables(change.Before, context.ShowSensitive ? null : change.BeforeSensitive),
-            BuildDefinitionExtractors.ExtractVariables(change.After, context.ShowSensitive ? null : change.AfterSensitive),
+            variables.Before,
+            variables.After,
             variable => variable.Name,
             variable => variable.IsNameMasked ? VariableSensitivity.MaskedText : variable.Name,
             _ => "variable",
@@ -42,12 +42,12 @@ internal sealed class VariableGroupSummaryFactory : IResourceViewModelFactory
     public void ApplyViewModel(ApplyViewModelContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var change = context.ResourceChange.Change;
+        var variables = AzureDevOpsVariablePairs.VariableGroup(context.ResourceChange.Change, context.ShowSensitive);
         var summary = AzureDevOpsVariableSummary.Build(
             context,
             ["variable", "secret_variable"],
-            VariableGroupExtractors.ExtractVariables(change.Before, context.ShowSensitive ? null : change.BeforeSensitive),
-            VariableGroupExtractors.ExtractVariables(change.After, context.ShowSensitive ? null : change.AfterSensitive),
+            variables.Before,
+            variables.After,
             variable => variable.Name,
             variable => variable.IsNameMasked ? VariableSensitivity.MaskedText : variable.Name,
             variable => variable.ListName,

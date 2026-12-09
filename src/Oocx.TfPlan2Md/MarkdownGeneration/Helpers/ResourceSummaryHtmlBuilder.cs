@@ -30,7 +30,7 @@ internal static class ResourceSummaryHtmlBuilder
     public static string BuildSummaryHtml(ResourceChangeModel model)
     {
         // Sensitive context values (name, resource group, location, ...) are removed, not formatted (docs/issues/167-rendering-fixes/analysis.md, D4).
-        var state = model.VisibleAfterJson ?? model.VisibleBeforeJson;
+        var state = model.MaskedAfterJson ?? model.MaskedBeforeJson;
         var flatState = JsonFlattener.ConvertToFlatDictionary(state);
 
         flatState.TryGetValue("name", out var nameValue);
@@ -248,7 +248,7 @@ internal static class ResourceSummaryHtmlBuilder
             return null;
         }
 
-        var state = isDeleteOrForget ? model.VisibleBeforeJson : model.VisibleAfterJson;
+        var state = isDeleteOrForget ? model.MaskedBeforeJson : model.MaskedAfterJson;
         var flat = JsonFlattener.ConvertToFlatDictionary(state);
 
         var tags = flat.Where(kvp => kvp.Key.StartsWith("tags.", StringComparison.OrdinalIgnoreCase))

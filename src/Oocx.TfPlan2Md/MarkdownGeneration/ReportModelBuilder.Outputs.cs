@@ -243,7 +243,9 @@ internal partial class ReportModelBuilder
             {
                 JsonValueKind.True => true,
                 JsonValueKind.False => false,
-                JsonValueKind.Object or JsonValueKind.Array => CheckNestedSensitivity(element),
+                // Terraform marks a sensitive list element inside an array (for example [true, false]), so arrays are walked
+                // like objects (docs/issues/167-rendering-fixes/analysis.md, D8).
+                JsonValueKind.Object or JsonValueKind.Array => SensitiveStateMasker.HasTrueMark(element),
                 _ => false
             };
         }
@@ -256,22 +258,6 @@ internal partial class ReportModelBuilder
 
         return false;
     }
-
-    /// <summary>
-    /// Recursively checks for sensitivity markers in nested objects and arrays. Terraform marks a sensitive list element
-    /// inside an array (for example <c>[true, false]</c>), so arrays are walked like objects
-    /// (docs/issues/167-rendering-fixes/analysis.md, D8).
-    /// Related feature: docs/features/097-terraform-outputs/specification.md.
-    /// </summary>
-    /// <param name="element">The JSON element to check.</param>
-    /// <returns>True if any nested value is sensitive, false otherwise.</returns>
-    private static bool CheckNestedSensitivity(JsonElement element) => element.ValueKind switch
-    {
-        JsonValueKind.True => true,
-        JsonValueKind.Object => element.EnumerateObject().Any(property => CheckNestedSensitivity(property.Value)),
-        JsonValueKind.Array => element.EnumerateArray().Any(CheckNestedSensitivity),
-        _ => false
-    };
 
     /// <summary>
     /// Resolves the provider name for an output by finding the referenced resource in the plan.

@@ -1,0 +1,370 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_network_security_group.app_nsg[0]",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "app_nsg",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "nsg-app-tier",
+          "location": "eastus",
+          "resource_group_name": "rg-network",
+          "security_rule": [
+            {
+              "name": "allow-https-inbound",
+              "priority": "100",
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "TCP",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "443"
+            },
+            {
+              "name": "allow-http-inbound",
+              "priority": "110",
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "TCP",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "80"
+            },
+            {
+              "name": "deny-all-inbound",
+              "priority": "4096",
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "*"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "index": 0
+    },
+    {
+      "address": "azurerm_network_security_group.app_nsg[1]",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "app_nsg",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "nsg-app-tier",
+          "location": "eastus",
+          "resource_group_name": "rg-network",
+          "security_rule": [
+            {
+              "name": "allow-https-inbound",
+              "priority": "100",
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "TCP",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "443"
+            },
+            {
+              "name": "allow-http-inbound",
+              "priority": "110",
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "TCP",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "80"
+            },
+            {
+              "name": "deny-all-inbound",
+              "priority": "4096",
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_address_prefix": "*",
+              "destination_address_prefix": "*",
+              "destination_port_range": "*"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      },
+      "index": 1
+    },
+    {
+      "address": "azapi_resource.complex_app[\"blue\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "complex_app",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.Web/sites@2022-03-01",
+          "name": "complexApp",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/example-resources",
+          "location": "westeurope",
+          "body": {
+            "properties": {
+              "enabled": true,
+              "siteConfig": {
+                "appSettings": [
+                  {
+                    "name": "APP_ENV",
+                    "value": "production"
+                  },
+                  {
+                    "name": "DB_HOST",
+                    "value": "mydb.database.windows.net"
+                  }
+                ],
+                "connectionStrings": [
+                  {
+                    "name": "DefaultConnection",
+                    "connectionString": "Server=tcp:myserver.database.windows.net",
+                    "type": "SQLAzure"
+                  }
+                ],
+                "cors": {
+                  "allowedOrigins": [
+                    "https://example.com",
+                    "https://api.example.com",
+                    "https://app.example.com"
+                  ],
+                  "supportCredentials": true
+                }
+              },
+              "httpsOnly": true,
+              "clientAffinityEnabled": false
+            }
+          }
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": {}
+        }
+      },
+      "index": "blue",
+      "module_address": null
+    },
+    {
+      "address": "azapi_resource.complex_app[\"green\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "complex_app",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.Web/sites@2022-03-01",
+          "name": "complexApp",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/example-resources",
+          "location": "westeurope",
+          "body": {
+            "properties": {
+              "enabled": true,
+              "siteConfig": {
+                "appSettings": [
+                  {
+                    "name": "APP_ENV",
+                    "value": "production"
+                  },
+                  {
+                    "name": "DB_HOST",
+                    "value": "mydb.database.windows.net"
+                  }
+                ],
+                "connectionStrings": [
+                  {
+                    "name": "DefaultConnection",
+                    "connectionString": "Server=tcp:myserver.database.windows.net",
+                    "type": "SQLAzure"
+                  }
+                ],
+                "cors": {
+                  "allowedOrigins": [
+                    "https://example.com",
+                    "https://api.example.com",
+                    "https://app.example.com"
+                  ],
+                  "supportCredentials": true
+                }
+              },
+              "httpsOnly": true,
+              "clientAffinityEnabled": false
+            }
+          }
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": {}
+        }
+      },
+      "index": "green",
+      "module_address": null
+    },
+    {
+      "address": "azapi_resource.storage_account[\"a\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "storage_account",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.Storage/storageAccounts@2023-01-01",
+          "name": "mystorageaccount",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/example-resources",
+          "location": "westeurope",
+          "body": {
+            "properties": {
+              "networkAcls": {
+                "ipRules": "10.0.0.0/24,10.0.1.0/24,10.0.2.0/24,10.0.3.0/24,10.0.4.0/24,10.0.5.0/24,10.0.6.0/24,10.0.7.0/24,10.0.8.0/24,10.0.9.0/24,10.0.10.0/24,10.0.11.0/24,10.0.12.0/24,10.0.13.0/24,10.0.14.0/24,10.0.15.0/24,10.0.16.0/24,10.0.17.0/24,10.0.18.0/24,10.0.19.0/24"
+              },
+              "corsRules": "rule1=https://example.com,https://api.example.com,https://web.example.com,https://admin.example.com,https://portal.example.com,https://dashboard.example.com,https://app.example.com,https://staging.example.com,https://dev.example.com,https://test.example.com"
+            }
+          }
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": {}
+        }
+      },
+      "index": "a",
+      "module_address": null
+    },
+    {
+      "address": "azapi_resource.storage_account[\"b\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "storage_account",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.Storage/storageAccounts@2023-01-01",
+          "name": "mystorageaccount",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/example-resources",
+          "location": "westeurope",
+          "body": {
+            "properties": {
+              "networkAcls": {
+                "ipRules": "10.0.0.0/24,10.0.1.0/24,10.0.2.0/24,10.0.3.0/24,10.0.4.0/24,10.0.5.0/24,10.0.6.0/24,10.0.7.0/24,10.0.8.0/24,10.0.9.0/24,10.0.10.0/24,10.0.11.0/24,10.0.12.0/24,10.0.13.0/24,10.0.14.0/24,10.0.15.0/24,10.0.16.0/24,10.0.17.0/24,10.0.18.0/24,10.0.19.0/24"
+              },
+              "corsRules": "rule1=https://example.com,https://api.example.com,https://web.example.com,https://admin.example.com,https://portal.example.com,https://dashboard.example.com,https://app.example.com,https://staging.example.com,https://dev.example.com,https://test.example.com"
+            }
+          }
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": {}
+        }
+      },
+      "index": "b",
+      "module_address": null
+    },
+    {
+      "address": "azuredevops_group.platform",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azuredevops_group",
+      "name": "platform",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "descriptor": "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC05OTk5OTk5OTk5",
+          "display_name": "Engineering Leads",
+          "description": "Engineering leads with nested group and service principal memberships",
+          "members": [
+            "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3",
+            "svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw",
+            "aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_team.platform",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azuredevops_team",
+      "name": "platform",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "id": "team-long-descriptors",
+          "name": "Platform Team",
+          "project_id": "00000000-0000-0000-0000-000000000001",
+          "description": "Team with long mapped descriptors",
+          "administrators": [
+            "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC05OTk5OTk5OTk5",
+            "aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw"
+          ],
+          "members": [
+            "svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw",
+            "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

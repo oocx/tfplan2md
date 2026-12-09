@@ -26,8 +26,8 @@
       }
     },
     {
-      "address": "module.mixed_access.azuredevops_group_membership.mixed_readers",
-      "module_address": "module.mixed_access",
+      "address": "azuredevops_group_membership.mixed_readers",
+      "module_address": null,
       "mode": "managed",
       "type": "azuredevops_group_membership",
       "name": "mixed_readers",
@@ -50,8 +50,8 @@
       }
     },
     {
-      "address": "module.engineering.azuredevops_group.engineering",
-      "module_address": "module.engineering",
+      "address": "azuredevops_group.engineering",
+      "module_address": null,
       "mode": "managed",
       "type": "azuredevops_group",
       "name": "engineering",
@@ -75,8 +75,8 @@
       }
     },
     {
-      "address": "module.team.azuredevops_team.platform_team",
-      "module_address": "module.team",
+      "address": "azuredevops_team.platform_team",
+      "module_address": null,
       "mode": "managed",
       "type": "azuredevops_team",
       "name": "platform_team",

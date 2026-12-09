@@ -127,3 +127,10 @@
 - **Artifacts Produced:** docs/issues/167-rendering-fixes/uat-report.md
 - **Problems Encountered:** None
 - **Cost:** 60k tokens, 1 min
+
+### Release Manager
+
+- **Date:** 2026-12-09
+- **Summary:** Retired UAT PRs (#136, AzDO 121), rewrote release-notes.md for scope D and decisions 1-5, committed pending UAT gate/cost, updated PR #717 title and body (3 open Minors listed). Gate and release-notes validation pass.
+- **Artifacts Produced:** docs/issues/167-rendering-fixes/release-notes.md, PR #717
+- **Problems Encountered:** None

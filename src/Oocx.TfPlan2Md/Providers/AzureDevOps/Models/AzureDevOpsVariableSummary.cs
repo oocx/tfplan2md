@@ -28,22 +28,27 @@ internal static class AzureDevOpsVariableSummary
     /// <param name="before">The variables before the change.</param>
     /// <param name="after">The variables after the change.</param>
     /// <param name="nameOf">Returns a variable's name.</param>
+    /// <param name="listNameOf">Returns the attribute name of the list that holds a variable, shown in its entry.</param>
     /// <param name="equal">Returns whether two variables with the same name are unchanged.</param>
-    /// <returns>The summary, or empty when the resource is not updated or no variable changed, so the generic summary applies.</returns>
+    /// <returns>
+    /// The summary, or empty so the generic summary applies: when the resource is not updated, when no variable
+    /// changed, or when generic name matching already worked (no list-level sensitivity).
+    /// </returns>
     internal static string Build<TVariable>(
         ApplyViewModelContext context,
         IReadOnlyList<string> listNames,
         IReadOnlyList<TVariable> before,
         IReadOnlyList<TVariable> after,
         Func<TVariable, string> nameOf,
+        Func<TVariable, string> listNameOf,
         Func<TVariable, TVariable, bool> equal)
     {
-        if (!string.Equals(context.Action, "update", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(context.Action, "update", StringComparison.OrdinalIgnoreCase) || context.Model.NamedElements.Count > 0)
         {
             return string.Empty;
         }
 
-        var variableEntries = VariableEntries(before, after, nameOf, equal);
+        var variableEntries = VariableEntries(before, after, nameOf, listNameOf, equal);
         if (variableEntries.Count == 0)
         {
             return string.Empty;
@@ -79,32 +84,35 @@ internal static class AzureDevOpsVariableSummary
         IReadOnlyList<TVariable> before,
         IReadOnlyList<TVariable> after,
         Func<TVariable, string> nameOf,
+        Func<TVariable, string> listNameOf,
         Func<TVariable, TVariable, bool> equal)
     {
         var beforeByName = before.ToDictionary(nameOf, StringComparer.OrdinalIgnoreCase);
         var afterNames = new HashSet<string>(after.Select(nameOf), StringComparer.OrdinalIgnoreCase);
 
-        var added = after.Where(v => !beforeByName.ContainsKey(nameOf(v))).Select(nameOf);
-        var changed = after
-            .Where(v => beforeByName.TryGetValue(nameOf(v), out var old) && !equal(old, v))
-            .Select(nameOf);
-        var removed = before.Where(v => !afterNames.Contains(nameOf(v))).Select(nameOf);
+        var added = after.Where(v => !beforeByName.ContainsKey(nameOf(v)));
+        var changed = after.Where(v => beforeByName.TryGetValue(nameOf(v), out var old) && !equal(old, v));
+        var removed = before.Where(v => !afterNames.Contains(nameOf(v)));
 
         return
         [
-            .. Entries(ActionIcons.Add, added),
-            .. Entries(ActionIcons.Update, changed),
-            .. Entries(ActionIcons.Delete, removed),
+            .. Entries(ActionIcons.Add, added, nameOf, listNameOf),
+            .. Entries(ActionIcons.Update, changed, nameOf, listNameOf),
+            .. Entries(ActionIcons.Delete, removed, nameOf, listNameOf),
         ];
     }
 
     /// <summary>
     /// Formats entries in the named-element summary format (<c>❌ variable &lt;code&gt;foo&lt;/code&gt;</c>), sorted like the table rows.
     /// </summary>
-    private static IEnumerable<string> Entries(string marker, IEnumerable<string> names)
-        => names
-            .OrderBy(name => name, StringComparer.Ordinal)
-            .Select(name => $"{marker}{MarkdownHelpers.NonBreakingSpace}variable {MarkdownHelpers.FormatCodeSummary(name)}");
+    private static IEnumerable<string> Entries<TVariable>(
+        string marker,
+        IEnumerable<TVariable> variables,
+        Func<TVariable, string> nameOf,
+        Func<TVariable, string> listNameOf)
+        => variables
+            .OrderBy(nameOf, StringComparer.Ordinal)
+            .Select(v => $"{marker}{MarkdownHelpers.NonBreakingSpace}{listNameOf(v)} {MarkdownHelpers.FormatCodeSummary(nameOf(v))}");
 
     /// <summary>
     /// Returns whether an attribute change path belongs to one of the variable lists.

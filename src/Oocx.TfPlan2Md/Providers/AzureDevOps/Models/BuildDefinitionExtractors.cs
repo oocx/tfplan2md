@@ -164,6 +164,31 @@ internal static class BuildDefinitionExtractors
     }
 
     /// <summary>
+    /// Returns the typed (boolean or number) fields of a masked block element whose value is a sensitive-value token. Typed
+    /// readers return <c>null</c> for a token, so the formatters use this set to show the masked placeholder instead of
+    /// <c>-</c> (docs/issues/167-rendering-fixes/analysis.md, Maintainer decision 5).
+    /// </summary>
+    /// <param name="element">A block element read from a masked state.</param>
+    /// <param name="prefix">Prefix for the returned field names, such as <c>forks.</c>; empty for direct fields.</param>
+    /// <param name="fields">The typed fields to check.</param>
+    /// <returns>The masked field names, with <paramref name="prefix"/>.</returns>
+    internal static IReadOnlySet<string> MaskedTypedFields(JsonElement element, string prefix, params string[] fields)
+    {
+        var masked = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in fields)
+        {
+            if (element.TryGetProperty(field, out var property)
+                && property.ValueKind == JsonValueKind.String
+                && SensitiveValueTokens.IsToken(property.GetString()))
+            {
+                masked.Add(prefix + field);
+            }
+        }
+
+        return masked;
+    }
+
+    /// <summary>
     /// Gets a nullable integer property from a JSON element.
     /// </summary>
     /// <param name="element">JSON object to read from.</param>

@@ -373,7 +373,7 @@ internal static class BuildDefinitionFormatters
     {
         return new CiTriggerRowViewModel
         {
-            UseYaml = FormatBoolean(trigger.UseYaml),
+            UseYaml = VariableSensitivity.Cell(trigger.MaskedFields, "use_yaml", FormatBoolean(trigger.UseYaml)),
             Override = AppendExtrasSingle(FormatStringList(trigger.Override), trigger.ExtraAttributes)
         };
     }
@@ -387,9 +387,9 @@ internal static class BuildDefinitionFormatters
     {
         return new PullRequestTriggerRowViewModel
         {
-            UseYaml = FormatBoolean(trigger.UseYaml),
+            UseYaml = VariableSensitivity.Cell(trigger.MaskedFields, "use_yaml", FormatBoolean(trigger.UseYaml)),
             Override = FormatStringList(trigger.Override),
-            ForksEnabled = FormatBoolean(trigger.ForksEnabled),
+            ForksEnabled = VariableSensitivity.Cell(trigger.MaskedFields, "forks.enabled", FormatBoolean(trigger.ForksEnabled)),
             ForksCommentRequirement = AppendExtrasSingle(
                 FormatOptionalString(trigger.ForksCommentRequirement),
                 trigger.ExtraAttributes)
@@ -407,8 +407,13 @@ internal static class BuildDefinitionFormatters
         {
             BranchFilters = FormatStringList(schedule.BranchFilters),
             DaysToBuild = FormatStringList(schedule.DaysToBuild),
-            ScheduleOnlyWithChanges = FormatBoolean(schedule.ScheduleOnlyWithChanges),
-            StartTime = FormatTime(schedule.StartHours, schedule.StartMinutes),
+            ScheduleOnlyWithChanges = VariableSensitivity.Cell(
+                schedule.MaskedFields,
+                "schedule_only_with_changes",
+                FormatBoolean(schedule.ScheduleOnlyWithChanges)),
+            StartTime = schedule.MaskedFields.Contains("start_hours") || schedule.MaskedFields.Contains("start_minutes")
+                ? MaskedCell
+                : FormatTime(schedule.StartHours, schedule.StartMinutes),
             TimeZone = AppendExtrasSingle(FormatOptionalString(schedule.TimeZone), schedule.ExtraAttributes)
         };
     }
@@ -443,7 +448,10 @@ internal static class BuildDefinitionFormatters
                 ? "-"
                 : FormatIconValueTable($"⎇\u00A0{repository.BranchName}"),
             YmlPath = FormatOptionalString(repository.YmlPath),
-            ReportBuildStatus = FormatBoolean(repository.ReportBuildStatus),
+            ReportBuildStatus = VariableSensitivity.Cell(
+                repository.MaskedFields,
+                "report_build_status",
+                FormatBoolean(repository.ReportBuildStatus)),
             ServiceConnectionId = AppendExtrasSingle(
                 FormatOptionalString(repository.ServiceConnectionId),
                 repository.ExtraAttributes),
@@ -464,7 +472,10 @@ internal static class BuildDefinitionFormatters
             Name = string.IsNullOrEmpty(job.Name) ? "-" : FormatAttributeValueTable("name", job.Name, providerName),
             Condition = FormatOptionalString(job.Condition),
             TimeoutInMinutes = AppendExtrasSingle(
-                job.TimeoutInMinutes.HasValue ? $"`{job.TimeoutInMinutes.Value}`" : "-",
+                VariableSensitivity.Cell(
+                    job.MaskedFields,
+                    "timeout_in_minutes",
+                    job.TimeoutInMinutes.HasValue ? $"`{job.TimeoutInMinutes.Value}`" : "-"),
                 job.ExtraAttributes)
         };
     }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
 
@@ -14,7 +15,8 @@ internal static class AzureDevOpsCompositionSupport
 {
     /// <summary>
     /// Collects header attribute names that changed on update/replace or contain large values, so they
-    /// render via the default attribute/large-value sections instead of a single-sided header paragraph.
+    /// render via the default attribute/large-value sections instead of a single-sided header paragraph. A sensitive
+    /// header is compared on its raw values (docs/issues/167-rendering-fixes/analysis.md, scope D).
     /// </summary>
     /// <param name="change">The resource change model.</param>
     /// <param name="headerNames">Header field names managed by the custom renderer.</param>
@@ -31,7 +33,7 @@ internal static class AzureDevOpsCompositionSupport
                 continue;
             }
 
-            if (attribute.IsLarge || (isTwoSided && !string.Equals(attribute.Before, attribute.After, StringComparison.Ordinal)))
+            if (attribute.IsLarge || (isTwoSided && AttributeChangeDetection.IsChanged(change, attribute)))
             {
                 delegated.Add(attribute.Name);
             }

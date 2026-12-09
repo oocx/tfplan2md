@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
@@ -36,7 +37,7 @@ internal static class AzApiCompositionSupport
                 continue;
             }
 
-            if (attribute.IsLarge || (isTwoSided && IsChanged(change, attribute)))
+            if (attribute.IsLarge || (isTwoSided && AttributeChangeDetection.IsChanged(change, attribute)))
             {
                 delegated.Add(attribute.Name);
             }
@@ -44,35 +45,6 @@ internal static class AzApiCompositionSupport
 
         return delegated;
     }
-
-    /// <summary>
-    /// Checks whether a top-level attribute changed. A masked attribute shows <c>(sensitive)</c> on both sides, so its raw
-    /// values decide, and a changed sensitive attribute still moves to the attribute table as a masked change row
-    /// (docs/issues/167-rendering-fixes/analysis.md, scope D).
-    /// </summary>
-    /// <param name="change">The resource change model.</param>
-    /// <param name="attribute">The top-level attribute change.</param>
-    /// <returns><c>true</c> when the attribute differs between the before and after state.</returns>
-    private static bool IsChanged(ResourceChangeModel change, AttributeChangeModel attribute)
-    {
-        if (!attribute.IsSensitive)
-        {
-            return !string.Equals(attribute.Before, attribute.After, StringComparison.Ordinal);
-        }
-
-        return !string.Equals(RawText(change.BeforeJson, attribute.Name), RawText(change.AfterJson, attribute.Name), StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Returns the raw JSON text of a top-level attribute, for comparison only.
-    /// </summary>
-    /// <param name="state">The before or after state.</param>
-    /// <param name="name">The top-level attribute name.</param>
-    /// <returns>The raw text, or <c>null</c> when absent.</returns>
-    private static string? RawText(object? state, string name)
-        => state is JsonElement { ValueKind: JsonValueKind.Object } element && element.TryGetProperty(name, out var value)
-            ? value.GetRawText()
-            : null;
 
     /// <summary>
     /// Determines whether an attribute path equals <paramref name="root"/> or descends from it.
@@ -109,7 +81,7 @@ internal static class AzApiCompositionSupport
                 continue;
             }
 
-            if (attribute.IsLarge || (requireDiffForSmall && !string.Equals(attribute.Before, attribute.After, StringComparison.Ordinal)))
+            if (attribute.IsLarge || (requireDiffForSmall && AttributeChangeDetection.IsChanged(change, attribute)))
             {
                 return true;
             }

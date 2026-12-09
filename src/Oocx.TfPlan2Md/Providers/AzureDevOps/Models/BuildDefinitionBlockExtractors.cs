@@ -66,7 +66,10 @@ internal static class BuildDefinitionBlockExtractors
             triggers.Add(new CiTriggerValues(
                 GetNullableBool(triggerElement, "use_yaml"),
                 GetStringArray(triggerElement, "override"),
-                UncolumnedAttributeHelper.Extract(triggerElement, CiTriggerColumnKeys)));
+                UncolumnedAttributeHelper.Extract(triggerElement, CiTriggerColumnKeys))
+            {
+                MaskedFields = MaskedTypedFields(triggerElement, string.Empty, "use_yaml")
+            });
         }
 
         return triggers;
@@ -94,9 +97,11 @@ internal static class BuildDefinitionBlockExtractors
 
             var triggerExtras = UncolumnedAttributeHelper.Extract(triggerElement, PullRequestTriggerColumnKeys);
             bool? forksEnabled = null;
+            var masked = new HashSet<string>(MaskedTypedFields(triggerElement, string.Empty, "use_yaml"), StringComparer.Ordinal);
             if (triggerElement.TryGetProperty("forks", out var forksElement) && forksElement.ValueKind == JsonValueKind.Object)
             {
                 forksEnabled = GetNullableBool(forksElement, "enabled");
+                masked.UnionWith(MaskedTypedFields(forksElement, "forks.", "enabled"));
                 triggerExtras = UncolumnedAttributeHelper.Merge(
                     triggerExtras,
                     UncolumnedAttributeHelper.Extract(forksElement, ForksColumnKeys));
@@ -107,7 +112,10 @@ internal static class BuildDefinitionBlockExtractors
                 GetStringArray(triggerElement, "override"),
                 forksEnabled,
                 GetString(triggerElement, "comment_required"),
-                triggerExtras));
+                triggerExtras)
+            {
+                MaskedFields = masked
+            });
         }
 
         return triggers;
@@ -140,7 +148,10 @@ internal static class BuildDefinitionBlockExtractors
                 GetNullableInt(scheduleElement, "start_hours"),
                 GetNullableInt(scheduleElement, "start_minutes"),
                 GetString(scheduleElement, "time_zone"),
-                UncolumnedAttributeHelper.Extract(scheduleElement, ScheduleColumnKeys)));
+                UncolumnedAttributeHelper.Extract(scheduleElement, ScheduleColumnKeys))
+            {
+                MaskedFields = MaskedTypedFields(scheduleElement, string.Empty, "schedule_only_with_changes", "start_hours", "start_minutes")
+            });
         }
 
         return schedules;
@@ -174,7 +185,10 @@ internal static class BuildDefinitionBlockExtractors
                 GetNullableBool(repositoryElement, "report_build_status"),
                 GetString(repositoryElement, "service_connection_id"),
                 GetString(repositoryElement, "github_enterprise_url"),
-                UncolumnedAttributeHelper.Extract(repositoryElement, RepositoryColumnKeys)));
+                UncolumnedAttributeHelper.Extract(repositoryElement, RepositoryColumnKeys))
+            {
+                MaskedFields = MaskedTypedFields(repositoryElement, string.Empty, "report_build_status")
+            });
         }
 
         return repositories;
@@ -204,7 +218,10 @@ internal static class BuildDefinitionBlockExtractors
                 GetString(jobElement, "name"),
                 GetString(jobElement, "condition"),
                 GetNullableInt(jobElement, "timeout_in_minutes"),
-                UncolumnedAttributeHelper.Extract(jobElement, JobColumnKeys)));
+                UncolumnedAttributeHelper.Extract(jobElement, JobColumnKeys))
+            {
+                MaskedFields = MaskedTypedFields(jobElement, string.Empty, "timeout_in_minutes")
+            });
         }
 
         return jobs;
@@ -279,7 +296,11 @@ internal static class BuildDefinitionBlockExtractors
 internal record CiTriggerValues(
     bool? UseYaml,
     IReadOnlyList<string> Override,
-    IReadOnlyDictionary<string, string>? ExtraAttributes = null);
+    IReadOnlyDictionary<string, string>? ExtraAttributes = null)
+{
+    /// <summary>Gets the typed fields whose value is sensitive and shows as <c>(sensitive)</c> (Maintainer decision 5).</summary>
+    public IReadOnlySet<string> MaskedFields { get; init; } = NoTypedFieldsMasked.Set;
+}
 
 /// <summary>
 /// Internal record holding extracted pull request trigger values from Terraform state.
@@ -289,7 +310,11 @@ internal record PullRequestTriggerValues(
     IReadOnlyList<string> Override,
     bool? ForksEnabled,
     string? ForksCommentRequirement,
-    IReadOnlyDictionary<string, string>? ExtraAttributes = null);
+    IReadOnlyDictionary<string, string>? ExtraAttributes = null)
+{
+    /// <summary>Gets the typed fields whose value is sensitive and shows as <c>(sensitive)</c> (Maintainer decision 5).</summary>
+    public IReadOnlySet<string> MaskedFields { get; init; } = NoTypedFieldsMasked.Set;
+}
 
 /// <summary>
 /// Internal record holding extracted schedule values from Terraform state.
@@ -301,7 +326,11 @@ internal record ScheduleValues(
     int? StartHours,
     int? StartMinutes,
     string? TimeZone,
-    IReadOnlyDictionary<string, string>? ExtraAttributes = null);
+    IReadOnlyDictionary<string, string>? ExtraAttributes = null)
+{
+    /// <summary>Gets the typed fields whose value is sensitive and shows as <c>(sensitive)</c> (Maintainer decision 5).</summary>
+    public IReadOnlySet<string> MaskedFields { get; init; } = NoTypedFieldsMasked.Set;
+}
 
 /// <summary>
 /// Internal record holding extracted repository values from Terraform state.
@@ -314,7 +343,11 @@ internal record RepositoryValues(
     bool? ReportBuildStatus,
     string? ServiceConnectionId,
     string? GithubEnterpriseUrl,
-    IReadOnlyDictionary<string, string>? ExtraAttributes = null);
+    IReadOnlyDictionary<string, string>? ExtraAttributes = null)
+{
+    /// <summary>Gets the typed fields whose value is sensitive and shows as <c>(sensitive)</c> (Maintainer decision 5).</summary>
+    public IReadOnlySet<string> MaskedFields { get; init; } = NoTypedFieldsMasked.Set;
+}
 
 /// <summary>
 /// Internal record holding extracted job values from Terraform state.
@@ -323,4 +356,17 @@ internal record JobValues(
     string? Name,
     string? Condition,
     int? TimeoutInMinutes,
-    IReadOnlyDictionary<string, string>? ExtraAttributes = null);
+    IReadOnlyDictionary<string, string>? ExtraAttributes = null)
+{
+    /// <summary>Gets the typed fields whose value is sensitive and shows as <c>(sensitive)</c> (Maintainer decision 5).</summary>
+    public IReadOnlySet<string> MaskedFields { get; init; } = NoTypedFieldsMasked.Set;
+}
+
+/// <summary>
+/// The shared empty set of masked typed fields for block values without sensitive typed fields.
+/// </summary>
+internal static class NoTypedFieldsMasked
+{
+    /// <summary>Gets the empty set.</summary>
+    internal static IReadOnlySet<string> Set { get; } = new HashSet<string>(StringComparer.Ordinal);
+}

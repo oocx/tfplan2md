@@ -442,3 +442,13 @@ Attributes such as `password`, `client_secret` or `*_key` without a sensitivity 
 masked anywhere, which matches Terraform's contract (providers mark them when their schema says
 so). No name heuristic is added; provider secret flags (`is_secret`, `secret`) are handled
 consistently with the either-side rule.
+
+### Maintainer decision after code review round 3 (2026-12-09)
+
+4. **No feature loss for sensitivity (overrides the Developer's D7 assumption):** a resource with
+   sensitive values must keep its customized view. Do not fall back from provider-specific tables
+   (NSG, firewall, role assignment, AzDO header tables, ...) to the default attribute table, do
+   not skip provider summaries, and do not keep sensitive children out of parent-child merging.
+   Mask the affected cells, extras and summary parts in place, with the either-side rule. Only
+   fix the leaks; do not remove features. The Maintainer granted a fourth Developer attempt for
+   this and for the round 3 findings.

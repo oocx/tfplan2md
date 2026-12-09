@@ -13,7 +13,7 @@ namespace Oocx.TfPlan2Md;
 /// <summary>
 /// Executes the tfplan2md CLI workflow using explicit entry point helpers.
 /// Kept synchronous so NativeAOT can trim unused Task, ThreadPool, and async state-machine infrastructure.
-/// The workflow runs on one dedicated <see cref="Thread"/>, which needs neither (see <see cref="RunOnWorkerThread"/>).
+/// The workflow runs on one dedicated <see cref="Thread"/>, which needs neither (see <see cref="RunOnWorkerThread(string[])"/>).
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Entry point orchestrates CLI, parsing, markdown generation, and rendering — coupling is intentional.")]
 internal static class ProgramEntry
@@ -36,6 +36,15 @@ internal static class ProgramEntry
     /// <param name="args">The command-line arguments.</param>
     /// <returns>The exit code for the process.</returns>
     internal static int RunOnWorkerThread(string[] args)
+        => RunOnWorkerThread(() => Run(args));
+
+    /// <summary>
+    /// Runs <paramref name="body"/> on a dedicated thread with the worker stack size and returns its exit code,
+    /// or 1 after writing the message of an exception it throws to standard error.
+    /// </summary>
+    /// <param name="body">The work to run; returns the exit code.</param>
+    /// <returns>The exit code for the process.</returns>
+    internal static int RunOnWorkerThread(Func<int> body)
     {
         var exitCode = 1;
         var worker = new Thread(
@@ -43,7 +52,7 @@ internal static class ProgramEntry
             {
                 try
                 {
-                    exitCode = Run(args);
+                    exitCode = body();
                 }
                 catch (Exception ex)
                 {

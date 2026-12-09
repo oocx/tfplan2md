@@ -57,7 +57,8 @@ public class ProviderSensitivityTests
     }
 
     /// <summary>
-    /// Verifies that sensitive AzApi metadata (type, name, parent_id, location) is not printed raw.
+    /// Verifies that sensitive AzApi metadata (type, name, parent_id, location) shows as <c>(sensitive)</c> in the metadata
+    /// block instead of moving to the attribute table.
     /// </summary>
     [Test]
     public void Render_AzApiMetadataSensitive_DoesNotRenderValues()
@@ -70,6 +71,7 @@ public class ProviderSensitivityTests
         block.Should().NotContain("LEAK");
         block.Should().NotContain("Microsoft.Leak");
         block.Should().Contain("visible-body");
+        block.Should().Contain("**Type:** `(sensitive)`");
     }
 
     /// <summary>
@@ -105,29 +107,35 @@ public class ProviderSensitivityTests
     }
 
     /// <summary>
-    /// Verifies that NSG security rules with a sensitive attribute are not printed raw in the security rules table, and
-    /// that the change stays visible as a masked attribute row.
+    /// Verifies that an NSG whose security rules are sensitive keeps its security rules table, shows the rule values as
+    /// <c>(sensitive)</c> in place, and still shows the modified rule as removed and added (Maintainer decision 4).
     /// </summary>
     [Test]
-    public void Render_NsgSecurityRuleSensitive_DoesNotRenderRuleValues()
+    public void Render_NsgSecurityRuleSensitive_KeepsRulesTableAndMasksValues()
     {
-        const string before = """{"name": "nsg", "location": "westeurope", "resource_group_name": "rg", "security_rule": [{"name": "allow-db", "priority": 100, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "source_address_prefix": "10.9.9.1/32", "source_port_range": "*", "destination_address_prefix": "*", "destination_port_range": "1433", "description": "LEAK_DESC_OLD"}]}""";
-        const string after = """{"name": "nsg", "location": "westeurope", "resource_group_name": "rg", "security_rule": [{"name": "allow-db", "priority": 100, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "source_address_prefix": "10.9.9.2/32", "source_port_range": "*", "destination_address_prefix": "*", "destination_port_range": "1433", "description": "LEAK_DESC_NEW"}]}""";
+        const string before = """{"name": "nsg", "location": "westeurope", "resource_group_name": "rg", "security_rule": [{"name": "allow-db", "priority": 100, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "source_address_prefix": "10.9.9.1/32", "source_port_range": "*", "destination_address_prefix": "*", "destination_port_range": "1433", "description": "LEAK_DESC_OLD"}, {"name": "allow-web", "priority": 200, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "source_address_prefix": "*", "source_port_range": "*", "destination_address_prefix": "*", "destination_port_range": "443", "description": "web"}]}""";
+        const string after = """{"name": "nsg", "location": "westeurope", "resource_group_name": "rg", "security_rule": [{"name": "allow-db", "priority": 100, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "source_address_prefix": "10.9.9.2/32", "source_port_range": "*", "destination_address_prefix": "*", "destination_port_range": "1433", "description": "LEAK_DESC_NEW"}, {"name": "allow-web", "priority": 200, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "source_address_prefix": "*", "source_port_range": "*", "destination_address_prefix": "*", "destination_port_range": "443", "description": "web"}]}""";
         const string marks = """{"security_rule": true}""";
 
         var block = ResourceBlock(Render(Plan("azurerm_network_security_group", AzureRm, ["update"], before, after, marks, marks)), "ex");
 
         block.Should().NotContain("LEAK");
         block.Should().NotContain("10.9.9");
-        block.Should().Contain("security_rule");
-        block.Should().Contain("(sensitive)");
+        block.Should().NotContain("allow-db");
+        block.Should().Contain("#### Security Rules");
+        block.Should().Contain("| Change | Name | Priority |");
+        var rows = block.Split('\n').Where(line => line.StartsWith("| ", StringComparison.Ordinal) && line.Contains("(sensitive)", StringComparison.Ordinal)).ToList();
+        rows.Should().ContainSingle(line => line.StartsWith("| ➕ |", StringComparison.Ordinal), "the changed rule shows its new version");
+        rows.Should().ContainSingle(line => line.StartsWith("| ❌ |", StringComparison.Ordinal), "the changed rule shows its old version");
+        rows.Should().HaveCount(2, "the unchanged rule matches by its raw name and stays hidden");
     }
 
     /// <summary>
-    /// Verifies that a route-table route with a sensitive next hop is not printed in the parent's routes table.
+    /// Verifies that a route-table route with sensitive values keeps its row in the parent's routes table and shows the
+    /// values as <c>(sensitive)</c>.
     /// </summary>
     [Test]
-    public void Render_RouteTableInlineRouteSensitive_DoesNotRenderRouteValues()
+    public void Render_RouteTableInlineRouteSensitive_KeepsRoutesTableAndMasksValues()
     {
         const string after = """{"name": "rt", "location": "westeurope", "resource_group_name": "rg", "route": [{"name": "LEAK_ROUTE", "address_prefix": "10.77.0.0/16", "next_hop_type": "VirtualAppliance", "next_hop_in_ip_address": "10.77.1.4"}]}""";
         const string marks = """{"route": [{"name": true, "address_prefix": true, "next_hop_in_ip_address": true}]}""";
@@ -136,13 +144,35 @@ public class ProviderSensitivityTests
 
         block.Should().NotContain("LEAK");
         block.Should().NotContain("10.77");
+        block.Should().Contain("VirtualAppliance", "unmarked route values stay visible");
+        block.Should().Contain("(sensitive)");
+        block.Should().NotContain("| route[0].", "the route stays in the routes table, not in the attribute table");
     }
 
     /// <summary>
-    /// Verifies that a role assignment with a sensitive principal and description does not print them.
+    /// Verifies that a sensitive subnet still merges into its virtual network's subnet table (separate parent-child
+    /// merging) and shows its values as <c>(sensitive)</c> (code review round 3, major 3).
     /// </summary>
     [Test]
-    public void Render_RoleAssignmentPrincipalSensitive_DoesNotRenderValues()
+    public void Render_SeparateChildSensitive_MergesIntoParentAndMasksValues()
+    {
+        var markdown = Render(TwoResourcePlan(
+            """{"address": "azurerm_virtual_network.vnet", "mode": "managed", "type": "azurerm_virtual_network", "name": "vnet", "provider_name": "registry.terraform.io/hashicorp/azurerm", "change": {"actions": ["create"], "before": null, "after": {"name": "vnet-hub", "location": "westeurope", "resource_group_name": "rg", "address_space": ["10.0.0.0/16"]}, "after_unknown": {"id": true}, "before_sensitive": false, "after_sensitive": {}}}""",
+            """{"address": "azurerm_subnet.app", "mode": "managed", "type": "azurerm_subnet", "name": "app", "provider_name": "registry.terraform.io/hashicorp/azurerm", "change": {"actions": ["create"], "before": null, "after": {"name": "LEAK_SUBNET", "resource_group_name": "rg", "virtual_network_name": "vnet-hub", "address_prefixes": ["10.0.42.0/24"]}, "after_unknown": {"id": true}, "before_sensitive": false, "after_sensitive": {"name": true, "address_prefixes": true}}}"""));
+
+        markdown.Should().NotContain("LEAK");
+        markdown.Should().NotContain("10.0.42");
+        markdown.Should().NotContain("<b><code>app</code></b>", "the subnet merges into its virtual network");
+        var vnet = ResourceBlock(markdown, "vnet");
+        vnet.Should().Contain("(sensitive)");
+    }
+
+    /// <summary>
+    /// Verifies that a role assignment with a sensitive principal and description keeps its role assignment view and
+    /// shows the values as <c>(sensitive)</c>.
+    /// </summary>
+    [Test]
+    public void Render_RoleAssignmentPrincipalSensitive_KeepsViewAndMasksValues()
     {
         const string after = """{"scope": "/subscriptions/12345678-1234-1234-1234-123456789012", "role_definition_name": "Reader", "principal_id": "99999999-8888-7777-6666-555555555555", "principal_type": "User", "description": "LEAK_DESCRIPTION"}""";
         const string marks = """{"principal_id": true, "description": true}""";
@@ -151,6 +181,82 @@ public class ProviderSensitivityTests
 
         block.Should().NotContain("LEAK");
         block.Should().NotContain("99999999-8888");
+        SummaryLine(block).Should().Contain("Reader", "the role assignment summary stays");
+        SummaryLine(block).Should().Contain("(sensitive)", "the principal is masked in place");
+    }
+
+    /// <summary>
+    /// Verifies that a firewall network rule collection with a sensitive rule list keeps its rules table and its rule
+    /// summary, and shows the rule values as <c>(sensitive)</c>.
+    /// </summary>
+    [Test]
+    public void Render_FirewallNetworkRuleCollectionSensitive_KeepsRulesTableAndSummary()
+    {
+        const string before = """{"name": "net-rules", "azure_firewall_name": "fw", "resource_group_name": "rg", "priority": 100, "action": "Allow", "rule": [{"name": "LEAK_RULE_A", "protocols": ["TCP"], "source_addresses": ["10.1.0.0/16"], "destination_addresses": ["10.2.0.0/16"], "destination_ports": ["443"], "source_ip_groups": [], "destination_ip_groups": [], "destination_fqdns": [], "description": ""}]}""";
+        const string after = """{"name": "net-rules", "azure_firewall_name": "fw", "resource_group_name": "rg", "priority": 100, "action": "Allow", "rule": [{"name": "LEAK_RULE_A", "protocols": ["TCP"], "source_addresses": ["10.1.0.0/16"], "destination_addresses": ["10.3.0.0/16"], "destination_ports": ["443"], "source_ip_groups": [], "destination_ip_groups": [], "destination_fqdns": [], "description": ""}]}""";
+        const string marks = """{"rule": true}""";
+
+        var block = ResourceBlock(Render(Plan("azurerm_firewall_network_rule_collection", AzureRm, ["update"], before, after, marks, marks)), "ex");
+
+        block.Should().NotContain("LEAK");
+        block.Should().NotContain("10.2.0.0");
+        block.Should().NotContain("10.3.0.0");
+        block.Should().Contain("| Change | Rule Name |", "the rules table stays");
+        block.Should().Contain("(sensitive)");
+        SummaryLine(block).Should().NotContain("rule[0]", "the provider summary replaces the generic attribute-path summary");
+    }
+
+    /// <summary>
+    /// Verifies that an Azure DevOps build definition with sensitive header values keeps its header and repository
+    /// tables and shows the values as <c>(sensitive)</c>.
+    /// </summary>
+    [Test]
+    public void Render_BuildDefinitionHeaderSensitive_KeepsHeaderAndMasksValues()
+    {
+        const string after = """{"name": "LEAK_PIPELINE", "path": "\\", "project_id": "p", "agent_pool_name": "Azure Pipelines", "ci_trigger": [], "repository": [{"repo_id": "LEAK_REPO", "repo_type": "TfsGit", "yml_path": "a.yml", "branch_name": "main"}], "variable": [{"name": "ENV", "value": "prod-visible", "secret_value": "", "is_secret": false, "allow_override": true}]}""";
+        const string marks = """{"name": true, "repository": true}""";
+
+        var block = ResourceBlock(Render(Plan("azuredevops_build_definition", "registry.terraform.io/microsoft/azuredevops", ["create"], null, after, "false", marks)), "ex");
+
+        block.Should().NotContain("LEAK");
+        block.Should().Contain("**Build Definition:** <code>(sensitive)</code>");
+        block.Should().Contain("**Agent Pool:** <code>Azure Pipelines</code>");
+        block.Should().Contain("#### Repository");
+        block.Should().Contain("prod-visible", "the variables table stays");
+    }
+
+    /// <summary>
+    /// Verifies that an Azure DevOps variable group with a sensitive description and key vault keeps its header and key
+    /// vault table and shows the values as <c>(sensitive)</c>.
+    /// </summary>
+    [Test]
+    public void Render_VariableGroupHeaderSensitive_KeepsHeaderAndMasksValues()
+    {
+        const string after = """{"name": "vg", "project_id": "p", "description": "LEAK_DESCRIPTION", "allow_access": false, "key_vault": [{"name": "LEAK_VAULT", "service_endpoint_id": "se", "search_depth": 20}], "variable": [{"name": "alpha", "value": "plain-alpha", "secret_value": "", "is_secret": false, "content_type": "", "enabled": false, "expires": ""}]}""";
+        const string marks = """{"description": true, "key_vault": true}""";
+
+        var block = ResourceBlock(Render(Plan("azuredevops_variable_group", "registry.terraform.io/microsoft/azuredevops", ["create"], null, after, "false", marks)), "ex");
+
+        block.Should().NotContain("LEAK");
+        block.Should().Contain("(sensitive)");
+        block.Should().Contain("Key Vault");
+        block.Should().Contain("plain-alpha", "the variables table stays");
+    }
+
+    /// <summary>
+    /// Verifies that AzApi tags marked sensitive stay in the custom tags block with masked values.
+    /// </summary>
+    [Test]
+    public void Render_AzApiTagsSensitive_KeepsCustomTagsAndMasksValues()
+    {
+        const string after = """{"type": "Microsoft.Automation/automationAccounts@2021-06-22", "name": "acct", "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg", "location": "westeurope", "tags": {"owner": "LEAK_OWNER"}, "body": {"properties": {"x": "visible-body"}}}""";
+        const string marks = """{"tags": true}""";
+
+        var block = ResourceBlock(Render(Plan("azapi_resource", AzApi, ["create"], null, after, "false", marks)), "ex");
+
+        block.Should().NotContain("LEAK");
+        block.Should().Contain("(sensitive)");
+        block.Should().NotContain("| tags.owner", "tags stay in the custom tags block");
     }
 
     /// <summary>
@@ -166,4 +272,16 @@ public class ProviderSensitivityTests
 
         block.Should().Contain("shown-route");
     }
+
+    /// <summary>
+    /// Builds a plan with two resource changes.
+    /// </summary>
+    private static string TwoResourcePlan(string first, string second)
+        => $$"""
+        {
+          "format_version": "1.2",
+          "terraform_version": "1.14.0",
+          "resource_changes": [{{first}}, {{second}}]
+        }
+        """;
 }

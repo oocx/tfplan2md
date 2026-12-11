@@ -31,11 +31,18 @@
   </PropertyGroup>
 
   <Target Name="SetSourceRevisionId" BeforeTargets="GenerateAssemblyInfo" Condition="'$(SourceRevisionId)'==''">
-    <Exec Command="git rev-parse --short HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true">
+    <!-- ConsoleOutput also captures stderr, so use it only when git succeeded and printed a hex hash.
+         Otherwise (e.g. a Docker build context without .git) the commit stays empty and becomes "unknown".
+         Related issue: docs/issues/168-issue-674-review-fixes/analysis.md (defect 3). -->
+    <Exec Command="git rev-parse --short HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardErrorImportance="low" EchoOff="true">
       <Output TaskParameter="ConsoleOutput" PropertyName="SourceRevisionIdFromGit" />
+      <Output TaskParameter="ExitCode" PropertyName="SourceRevisionIdGitExitCode" />
     </Exec>
     <PropertyGroup>
-      <SourceRevisionId Condition="'$(SourceRevisionId)'=='' and '$(SourceRevisionIdFromGit)'!=''">$([System.String]::Copy('$(SourceRevisionIdFromGit)').Trim())</SourceRevisionId>
+      <SourceRevisionIdFromGit Condition="'$(SourceRevisionIdGitExitCode)'!='0'"></SourceRevisionIdFromGit>
+      <SourceRevisionIdFromGit Condition="'$(SourceRevisionIdFromGit)'!=''">$([System.String]::Copy('$(SourceRevisionIdFromGit)').Trim())</SourceRevisionIdFromGit>
+      <SourceRevisionIdFromGit Condition="'$(SourceRevisionIdFromGit)'!='' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(SourceRevisionIdFromGit)', '^[0-9a-fA-F]{4,40}$'))"></SourceRevisionIdFromGit>
+      <SourceRevisionId Condition="'$(SourceRevisionId)'=='' and '$(SourceRevisionIdFromGit)'!=''">$(SourceRevisionIdFromGit)</SourceRevisionId>
     </PropertyGroup>
   </Target>
 

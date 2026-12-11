@@ -375,7 +375,7 @@ By default (with `--ignore-azure-id-case-changes`), only the `display_name` row 
 #### Principal Mapping File Format
 
 The `--principal-mapping` file can include Azure AD principals, Azure metadata (subscriptions, management groups, tenants, roles), and Azure DevOps entities (users, groups, projects).
-The new sections use an array-of-objects format; existing principal-only files remain supported.
+`users`, `groups` and `servicePrincipals` accept either shape: an array of `{ "id", "displayName" }` objects (as shown below and as the Azure CLI export commands produce) or an object map (`{ "guid": "name" }`). The Azure metadata sections (`subscriptions`, `managementGroups`, `tenants`, `roles`) use the array shape, and the Azure DevOps sections use the object-map shape. Existing principal-only files remain supported.
 
 ```json
 {

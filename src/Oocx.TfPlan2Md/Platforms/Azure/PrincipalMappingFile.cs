@@ -8,7 +8,8 @@ namespace Oocx.TfPlan2Md.Platforms.Azure;
 /// </summary>
 /// <remarks>
 /// This format organizes principals by type, making it easier to maintain and understand the mappings.
-/// Each section maps principal IDs (GUIDs) to human-readable display names.
+/// Each section maps principal IDs (GUIDs) to human-readable display names, written either as an object map
+/// or as an array of { "id", "displayName" } objects (docs/issues/168-issue-674-review-fixes/analysis.md, defect 5).
 /// All sections are optional - if a section is omitted, it will be null.
 /// Related issue: fix/principal-mapping-format.
 /// </remarks>
@@ -21,6 +22,7 @@ internal sealed class PrincipalMappingFile
     /// "12345678-1234-1234-1234-123456789012": "jane.doe@contoso.com".
     /// </example>
     [JsonPropertyName("users")]
+    [JsonConverter(typeof(MappingSectionJsonConverter))]
     public Dictionary<string, string>? Users { get; set; }
 
     /// <summary>
@@ -30,6 +32,7 @@ internal sealed class PrincipalMappingFile
     /// "abcdef12-3456-7890-abcd-ef1234567890": "Platform Team".
     /// </example>
     [JsonPropertyName("groups")]
+    [JsonConverter(typeof(MappingSectionJsonConverter))]
     public Dictionary<string, string>? Groups { get; set; }
 
     /// <summary>
@@ -39,6 +42,7 @@ internal sealed class PrincipalMappingFile
     /// "11111111-2222-3333-4444-555555555555": "terraform-spn".
     /// </example>
     [JsonPropertyName("servicePrincipals")]
+    [JsonConverter(typeof(MappingSectionJsonConverter))]
     public Dictionary<string, string>? ServicePrincipals { get; set; }
 
     /// <summary>

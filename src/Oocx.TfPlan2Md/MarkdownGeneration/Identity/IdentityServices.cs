@@ -48,6 +48,24 @@ internal sealed class IdentityServices
     internal bool IsActive => Enabled && _suspended == 0;
 
     /// <summary>
+    /// Gets the type of the resource being rendered, so a resource's own <c>id</c>, <c>object_id</c> and
+    /// <c>client_id</c> stay raw even where formatters are not told the resource type.
+    /// </summary>
+    internal string? CurrentResourceType { get; private set; }
+
+    /// <summary>
+    /// Sets <see cref="CurrentResourceType"/> until the returned scope is disposed.
+    /// </summary>
+    /// <param name="resourceType">The resource type.</param>
+    /// <returns>The scope.</returns>
+    internal System.IDisposable BeginResource(string? resourceType)
+    {
+        var previous = CurrentResourceType;
+        CurrentResourceType = resourceType;
+        return new ResourceTypeScope(this, previous);
+    }
+
+    /// <summary>
     /// Suspends name-only presentation until the returned scope is disposed, so sections outside the feature's scope
     /// (the Outputs table, plain-text summaries) keep their formats.
     /// </summary>
@@ -164,6 +182,17 @@ internal sealed class IdentityServices
         IReadOnlyList<IIdentitySource> builtInSources,
         IIdentityPathHintProvider pathHints)
         => new(enabled, new GenericIdentityResolver(mappingSources, builtInSources, pathHints));
+
+    /// <summary>
+    /// Restores the previous resource type.
+    /// </summary>
+    /// <param name="owner">The services.</param>
+    /// <param name="previous">The previous resource type.</param>
+    private sealed class ResourceTypeScope(IdentityServices owner, string? previous) : System.IDisposable
+    {
+        /// <inheritdoc/>
+        public void Dispose() => owner.CurrentResourceType = previous;
+    }
 
     /// <summary>
     /// Ends a <see cref="Suspend"/> scope.

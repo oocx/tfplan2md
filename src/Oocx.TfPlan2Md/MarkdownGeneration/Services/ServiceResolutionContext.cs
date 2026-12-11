@@ -32,5 +32,5 @@ internal sealed record ServiceResolutionContext(
     /// <summary>
     /// Gets the resource type identity resolution uses.
     /// </summary>
-    internal string? IdentityResourceType => OwnerResourceType ?? ResourceType;
+    internal string? IdentityResourceType => OwnerResourceType ?? ResourceType ?? Identity?.CurrentResourceType;
 }

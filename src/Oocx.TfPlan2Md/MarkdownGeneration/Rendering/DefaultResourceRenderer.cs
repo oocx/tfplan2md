@@ -22,6 +22,9 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
     private readonly Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? _renderPreTableSection;
     private readonly Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? _renderAdditionalSection;
 
+    /// <summary>Optional section rendered after the identifier legend (feature 147).</summary>
+    private readonly Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? _renderTrailingSection;
+
     /// <summary>Optional context-aware predicate excluding rows and named elements rendered by custom sections.</summary>
     private readonly Func<ResourceChangeModel, IRenderContext, string, bool>? _excludePath;
 
@@ -77,6 +80,7 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         _shouldOpenDetails = options.ShouldOpenDetails;
         _renderPreTableSection = options.RenderPreTableSection;
         _renderAdditionalSection = options.RenderAdditionalSection;
+        _renderTrailingSection = options.RenderTrailingSection;
         _excludePath = options.ExcludePath;
         _suppressNoChangesMessage = options.SuppressNoChangesMessage;
         _shouldRenderChildGroup = options.ShouldRenderChildGroup;
@@ -134,6 +138,10 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
             || (!_suppressTagsBadges && !string.IsNullOrWhiteSpace(change.TagsBadges))
             || suppressNoChanges;
         RenderLargeAttributes(writer, change, largeAttributes, hasSmallOrCustomContent, IsTwoSided(change), context, _useResourceTypeForAttributeIcons);
+
+        // The resource's 🆔 Identifiers legend goes here (feature 147); nothing is written when resolution is off.
+        writer.IdentityLegendAnchor();
+        _renderTrailingSection?.Invoke(writer, change, context);
 
         RenderInlineActions(writer, change, context);
 

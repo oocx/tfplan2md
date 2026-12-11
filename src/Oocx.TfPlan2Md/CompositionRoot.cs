@@ -7,10 +7,12 @@ using Oocx.TfPlan2Md.CodeAnalysis;
 using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.Providers.AzApi;
 using Oocx.TfPlan2Md.Providers.AzureAD;
@@ -215,6 +217,19 @@ internal sealed class CompositionRoot(CliOptions options)
     }
 
     /// <summary>
+    /// Creates the run-scoped identity resolution services: mapping file sections first, then plan resources, then the
+    /// built-in Microsoft Entra catalogs. With <c>--no-resolve-guids</c> the services resolve (for
+    /// <c>--unresolved-guids</c>) but the report keeps the formats from before feature 147.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md.
+    /// </summary>
+    /// <param name="mappingResult">The Azure mapping data loaded from file.</param>
+    /// <returns>The identity services.</returns>
+    internal IdentityServices CreateIdentityServices(AzureMappingFileResult mappingResult)
+    {
+        return AzureIdentityServicesFactory.Create(mappingResult, enabled: !options.NoResolveGuids);
+    }
+
+    /// <summary>
     /// Creates the centralized provider contribution set used by composition code.
     /// </summary>
     /// <param name="providerRegistry">The provider registry containing registered providers.</param>
@@ -381,6 +396,7 @@ internal sealed class CompositionRoot(CliOptions options)
             azdoProjectMapper,
             azdoRepositoryMapper,
             appRoleResolver);
+        providerRegistry.Identity = CreateIdentityServices(mappingResult);
         var providerContributionSet = CreateProviderContributionSet(providerRegistry);
         var valueFormatterRegistry = providerContributionSet.CreateValueFormatterRegistry();
         var iconProviderRegistry = providerContributionSet.CreateIconProviderRegistry();

@@ -84,6 +84,10 @@ internal static partial class MarkdownHelpers
             {
                 return formatted;
             }
+
+            // An ambiguous identity stays raw; its marker lists the candidates in the legend (feature 147).
+            return FormatAttributeValue(attributeName, value, providerName, ValueFormatContext.Table, iconProviderRegistry)
+                + valueFormatterRegistry.TryGetIdentityMarker(context);
         }
 
         return FormatAttributeValue(attributeName, value, providerName, ValueFormatContext.Table, iconProviderRegistry);
@@ -120,6 +124,15 @@ internal static partial class MarkdownHelpers
             {
                 return formatted;
             }
+
+            // An ambiguous identity stays raw; its marker lists the candidates in the legend (feature 147).
+            return FormatAttributeValueWithResource(
+                attributeName,
+                value,
+                providerName,
+                resourceType,
+                ValueFormatContext.Table,
+                iconProviderRegistry) + valueFormatterRegistry.TryGetIdentityMarker(context);
         }
 
         return FormatAttributeValueWithResource(

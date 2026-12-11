@@ -63,16 +63,30 @@ internal sealed class ReportRenderer
             isOutputsFocusedReport,
             false);
 
-        _headerRenderer.Render(writer, model);
-        SummaryRenderer.Render(writer, model.Summary, boldTotal: true);
-        CodeAnalysisSectionRenderer.RenderSummary(writer, model.CodeAnalysis);
+        // Identity resolution (feature 147): resource scopes are finalized with their legend; sections outside the
+        // feature's scope keep their formats.
+        var identity = context.ValueFormatterRegistry?.Identity;
+        writer.IdentityMarkerTable = identity is { Enabled: true } ? identity.Markers : null;
+
+        using (identity?.Suspend())
+        {
+            _headerRenderer.Render(writer, model);
+            SummaryRenderer.Render(writer, model.Summary, boldTotal: true);
+            CodeAnalysisSectionRenderer.RenderSummary(writer, model.CodeAnalysis);
+        }
+
         RenderResourceChanges(writer, model, effectiveContext);
-        CodeAnalysisSectionRenderer.RenderOtherFindings(writer, model.CodeAnalysis);
-        RenderOtherActions(writer, model, effectiveContext);
-        DriftSectionRenderer.Render(writer, model);
-        RenderRelevantAttributes(writer, model.RelevantAttributes);
-        RenderRefactoring(writer, model.RefactoringOperations);
-        RenderOutputs(writer, model.GlobalOutputs, effectiveContext);
+
+        using (identity?.Suspend())
+        {
+            CodeAnalysisSectionRenderer.RenderOtherFindings(writer, model.CodeAnalysis);
+            RenderOtherActions(writer, model, effectiveContext);
+            DriftSectionRenderer.Render(writer, model);
+            RenderRelevantAttributes(writer, model.RelevantAttributes);
+            RenderRefactoring(writer, model.RefactoringOperations);
+            RenderOutputs(writer, model.GlobalOutputs, effectiveContext);
+        }
+
         RenderFilteredResourceInfo(writer, model);
 
         return writer.Build();
@@ -200,10 +214,14 @@ internal sealed class ReportRenderer
             {
                 var renderer = _resourceRendererRegistry.GetRenderer(change.Type) ?? _defaultResourceRenderer;
                 using var resourceScope = writer.BeginResource(change.ModuleRelativeAddress);
+                using var identityScope = context.ValueFormatterRegistry?.Identity?.BeginResource(change.Type);
                 renderer.Render(writer, change, context);
             }
 
-            RenderModuleOutputs(writer, module.Outputs, context);
+            using (context.ValueFormatterRegistry?.Identity?.Suspend())
+            {
+                RenderModuleOutputs(writer, module.Outputs, context);
+            }
         }
     }
 

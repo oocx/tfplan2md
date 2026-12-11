@@ -38,6 +38,12 @@ internal static partial class MarkdownHelpers
             return WrapInlineCode(EscapeMarkdown(afterValue));
         }
 
+        // A value with an identity marker is diffed as one unit, so a marker is never split (feature 147).
+        if (Identity.IdentityMarkers.ContainsAny(beforeValue) || Identity.IdentityMarkers.ContainsAny(afterValue))
+        {
+            return BuildSimpleDiffTable(EscapeMarkdown(beforeValue), EscapeMarkdown(afterValue));
+        }
+
         return parsedFormat switch
         {
             LargeValueFormat.SimpleDiff => BuildSimpleDiffTable(EscapeMarkdown(beforeValue), EscapeMarkdown(afterValue)),

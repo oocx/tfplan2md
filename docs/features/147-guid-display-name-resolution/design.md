@@ -478,7 +478,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   `known-after-apply-all-scenarios.md`) to `TestData/Snapshots/no-resolve-guids/`; add
   `NoResolveGuidsBaselineTests` (initially rendering with default options, which equals `main`).
   Acceptance: test passes; criterion "`--no-resolve-guids` equals `main`" has its guard.
-- [ ] **Task 2: CLI options and identity services shell** (P0, deps: 1). `--no-resolve-guids`,
+- [x] **Task 2: CLI options and identity services shell** (P0, deps: 1). `--no-resolve-guids`,
   `--unresolved-guids <file>` in `CliParser`, `CliOptions`, `HelpTextProvider`; `IdentityServices`
   with `Enabled`; `CompositionRoot` creates it and passes the shared `ValueFormatterRegistry` to
   `ReportModelBuilderServices`; `IRenderContext.Identity`, `ValueFormatterRegistry.Identity`.
@@ -498,7 +498,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   `IIdentityKindProvider` capability and aggregation, `AzureAdIdentityKindProvider`,
   `MsGraphObjectKinds` and `MsGraphIdentityKindProvider`; `ReportModelBuilder.Build` loads the index
   first. Tests: `PlanIdentityIndexTests`, `MsGraphObjectKindsTests`, self-exclusion and Q12 cases.
-- [ ] **Task 7: Markers, presenter, finalizer** (P0, deps: 2). `IdentityMarkers`,
+- [x] **Task 7: Markers, presenter, finalizer** (P0, deps: 2). `IdentityMarkers`,
   `IdentityMarkerTable`, `IdentityPresenter`, `IdentityLegendFinalizer`, `IdentityLegendRenderer`,
   `MarkdownWriter.BeginResource` finalization, `BeginIdentityScope`, `Build` safety strip, marker
   rules in `DiffComputation` and length checks. Tests: `IdentityMarkersTests`,

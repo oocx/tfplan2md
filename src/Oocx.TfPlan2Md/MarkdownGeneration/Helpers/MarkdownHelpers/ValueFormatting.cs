@@ -17,6 +17,8 @@ internal static partial class MarkdownHelpers
     /// <returns>True when the value contains newlines or exceeds 100 characters (unless exempt); otherwise false.</returns>
     public static bool IsLargeValue(string? input, string? providerName = null)
     {
+        // Identity markers are not visible text (feature 147).
+        input = Identity.IdentityMarkers.Strip(input);
         if (string.IsNullOrEmpty(input))
         {
             return false;

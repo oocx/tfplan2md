@@ -171,7 +171,10 @@ internal sealed class MarkdownRenderer
             valueFormatterRegistry: _valueFormatterRegistry,
             iconProviderRegistry: _iconProviderRegistry);
 
+        var identity = _valueFormatterRegistry?.Identity;
+        writer.IdentityMarkerTable = identity is { Enabled: true } ? identity.Markers : null;
         using (writer.BeginResource(change.ModuleRelativeAddress))
+        using (identity?.BeginResource(change.Type))
         {
             renderer.Render(writer, change, context);
         }

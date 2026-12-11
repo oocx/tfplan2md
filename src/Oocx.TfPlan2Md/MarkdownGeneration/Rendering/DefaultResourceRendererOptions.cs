@@ -67,6 +67,16 @@ internal sealed record DefaultResourceRendererOptions
     public Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? RenderAdditionalSection { get; init; }
 
     /// <summary>
+    /// Gets an optional delegate invoked after the large values and the <c>🆔 Identifiers</c> legend, before inline
+    /// actions.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (open question 17).
+    /// </summary>
+    /// <value>
+    /// An action rendering trailing sections, or <c>null</c>.
+    /// </value>
+    public Action<MarkdownWriter, ResourceChangeModel, IRenderContext>? RenderTrailingSection { get; init; }
+
+    /// <summary>
     /// Gets an optional context-aware predicate excluding attribute or element paths already rendered or intentionally suppressed.
     /// </summary>
     /// <value>

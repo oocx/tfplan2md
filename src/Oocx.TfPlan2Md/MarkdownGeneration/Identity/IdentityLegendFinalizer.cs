@@ -90,7 +90,7 @@ internal static class IdentityLegendFinalizer
             separator = "\n";
         }
 
-        return prefix + separator + legend + "\n" + text[close..];
+        return prefix + separator + legend + text[close..];
     }
 }
 

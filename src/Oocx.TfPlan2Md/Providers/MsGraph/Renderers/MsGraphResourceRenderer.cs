@@ -10,9 +10,26 @@ namespace Oocx.TfPlan2Md.Providers.MsGraph.Renderers;
 internal sealed class MsGraphResourceRenderer : IResourceRenderer
 {
     /// <summary>
-    /// Default renderer configured with the provider's additional settings section.
+    /// The default renderer. With identity resolution, Provider settings follow the identifier legend
+    /// (feature 147, open question 17); with <c>--no-resolve-guids</c> they keep their place after the attribute table.
     /// </summary>
-    private readonly DefaultResourceRenderer _defaultRenderer = new(renderAdditionalSection: RenderProviderSettings);
+    private readonly DefaultResourceRenderer _defaultRenderer = new(new DefaultResourceRendererOptions
+    {
+        RenderAdditionalSection = (writer, change, context) =>
+        {
+            if (context.ValueFormatterRegistry?.Identity is not { Enabled: true })
+            {
+                RenderProviderSettings(writer, change, context);
+            }
+        },
+        RenderTrailingSection = (writer, change, context) =>
+        {
+            if (context.ValueFormatterRegistry?.Identity is { Enabled: true })
+            {
+                RenderProviderSettings(writer, change, context);
+            }
+        },
+    });
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MsGraphResourceRenderer"/> class.

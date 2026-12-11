@@ -48,8 +48,9 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
 
         if (_valueFormatterRegistry is not null)
         {
+            // Summary lines keep their formats (feature 147: name-only presentation is for tables).
             var context = new ServiceResolutionContext(providerName, null, null, value);
-            var formatted = _valueFormatterRegistry.TryFormat(context);
+            var formatted = _valueFormatterRegistry.TryFormatWithoutIdentity(context);
             if (!string.IsNullOrEmpty(formatted))
             {
                 return formatted;

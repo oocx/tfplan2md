@@ -423,7 +423,8 @@ internal sealed class CompositionRoot(CliOptions options)
             ModelBuilder: modelBuilder,
             Renderer: renderer,
             DiagnosticContext: diagnosticContext,
-            CodeAnalysisInput: codeAnalysisInput);
+            CodeAnalysisInput: codeAnalysisInput,
+            Identity: providerRegistry.Identity);
     }
 }
 
@@ -436,6 +437,7 @@ internal sealed record ApplicationServices(
     ReportModelBuilder ModelBuilder,
     MarkdownRenderer Renderer,
     DiagnosticContext? DiagnosticContext,
-    CodeAnalysisInput? CodeAnalysisInput);
+    CodeAnalysisInput? CodeAnalysisInput,
+    MarkdownGeneration.Identity.IdentityServices? Identity = null);
 
 #pragma warning restore CA1506

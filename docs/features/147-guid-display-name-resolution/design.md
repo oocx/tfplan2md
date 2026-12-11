@@ -535,7 +535,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
 - [x] **Task 16: ABAC other GUIDs** (P1, deps: 5, 6). `ConditionReferenceResolver` uses the
   resolver; comment in `ConditionReferences.cs`. Tests: `ConditionReferenceResolverTests`,
   condition snapshot.
-- [ ] **Task 17: Unresolved GUIDs file** (P1, deps: 5, 6). `UnresolvedGuidCollector`,
+- [x] **Task 17: Unresolved GUIDs file** (P1, deps: 5, 6). `UnresolvedGuidCollector`,
   `UnresolvedGuidReport`, JSON context, `ProgramEntry` writing and error handling. Tests:
   collector, report, `ProgramEntryTests`.
 - [ ] **Task 18: Lookup script** (P2, deps: 17). `scripts/lookup-unresolved-guids.py` and

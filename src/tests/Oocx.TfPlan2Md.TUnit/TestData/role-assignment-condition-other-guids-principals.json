@@ -1,0 +1,14 @@
+{
+  "users": {
+    "9b2c4d6e-8f01-4a23-b456-7890abcdef12": "Jane Doe"
+  },
+  "groups": {
+    "5c5c5c5c-5c5c-4c5c-8c5c-5c5c5c5c5c5c": "Platform Team"
+  },
+  "subscriptions": [
+    {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "displayName": "Production"
+    }
+  ]
+}

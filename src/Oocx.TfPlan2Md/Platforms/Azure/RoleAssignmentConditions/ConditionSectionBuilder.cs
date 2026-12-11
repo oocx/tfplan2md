@@ -58,7 +58,8 @@ internal static class ConditionSectionBuilder
             after.HasText ? after.Text : null,
             roleResolver,
             principalMapper,
-            input.ResourceAddress);
+            input.ResourceAddress,
+            context.ValueFormatterRegistry?.Identity);
         var beforeCondition = Recognize(before);
         var afterCondition = Recognize(after);
 

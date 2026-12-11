@@ -64,6 +64,17 @@ public class RoleAssignmentConditionSnapshotTests
         => AssertSnapshot(RenderConditionsPlan(RenderTarget.Bitbucket), "role-assignment-conditions-bitbucket.md", RenderTarget.Bitbucket);
 
     /// <summary>
+    /// Verifies that a mapped random GUID compared with no known attribute resolves by default, while an unmapped one
+    /// stays "not resolved" (feature 147, ABAC conditions).
+    /// </summary>
+    [Test]
+    public void Snapshot_OtherGuidsResolved_MatchesBaseline()
+        => AssertSnapshot(
+            Render("TestData/role-assignment-condition-other-guids-plan.json", "TestData/role-assignment-condition-other-guids-principals.json", RenderTarget.AzureDevOps),
+            "role-assignment-condition-other-guids.md",
+            RenderTarget.AzureDevOps);
+
+    /// <summary>
     /// Renders the conditions plan with its principal mapping, as the CLI does for one target.
     /// </summary>
     /// <param name="target">The render target.</param>

@@ -1,0 +1,37 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_role_assignment.tagged_owner_only",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "tagged_owner_only",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/7c9e6679-7425-40de-944b-e07fc1f90ae7/resourceGroups/rg-data",
+          "principal_id": "9b2c4d6e-8f01-4a23-b456-7890abcdef12",
+          "principal_type": "User",
+          "description": "Blob read only for blobs whose owner tag names the platform team",
+          "condition": "(\n (\n  !(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'})\n )\n OR\n (\n  @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs/tags:owner<$key_case_sensitive$>] StringEquals '5c5c5c5c-5c5c-4c5c-8c5c-5c5c5c5c5c5c'\n  OR\n  @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs/tags:steward<$key_case_sensitive$>] StringEquals '6d6d6d6d-6d6d-4d6d-8d6d-6d6d6d6d6d6d'\n )\n)\n",
+          "condition_version": "2.0",
+          "skip_service_principal_aad_check": false,
+          "delegated_managed_identity_resource_id": null,
+          "role_definition_name": "Storage Blob Data Reader"
+        },
+        "after_unknown": {
+          "id": true,
+          "name": true,
+          "role_definition_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -11,10 +12,12 @@ namespace Oocx.TfPlan2Md.Platforms.Azure;
 /// as produced by <c>az ad user|group|sp list --query "[].{id:id, displayName:displayName}"</c>.
 /// </summary>
 /// <remarks>
-/// Array entries without a string <c>id</c> or <c>displayName</c> are skipped; other properties are ignored.
+/// Array entries without a string <c>id</c> or <c>displayName</c> (matched case-insensitively) and object-map entries
+/// with a <c>null</c> name are skipped; other properties are ignored.
 /// Any other JSON shape is rejected with a <see cref="JsonException"/>.
 /// Related issue: docs/issues/168-issue-674-review-fixes/analysis.md (defect 5).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Reads two JSON shapes with the low-level reader by design.")]
 internal sealed class MappingSectionJsonConverter : JsonConverter<Dictionary<string, string>>
 {
     private const string IdProperty = "id";
@@ -59,6 +62,12 @@ internal sealed class MappingSectionJsonConverter : JsonConverter<Dictionary<str
         {
             var id = reader.GetString()!;
             reader.Read();
+            if (reader.TokenType == JsonTokenType.Null)
+            {
+                // A null display name is skipped like an incomplete array entry, instead of dropping the whole file.
+                continue;
+            }
+
             if (reader.TokenType != JsonTokenType.String)
             {
                 throw new JsonException($"The display name of mapping entry '{id}' must be a string.");
@@ -105,8 +114,10 @@ internal sealed class MappingSectionJsonConverter : JsonConverter<Dictionary<str
     /// <returns>The string value, or null when the property is missing or not a string.</returns>
     private static string? GetString(JsonElement entry, string propertyName)
     {
-        return entry.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
+        // Matches the property name case-insensitively, like the rest of the mapping file (PascalCase "Id" and
+        // "DisplayName" from PowerShell exports are accepted).
+        var match = entry.EnumerateObject()
+            .FirstOrDefault(property => string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase));
+        return match.Value.ValueKind == JsonValueKind.String ? match.Value.GetString() : null;
     }
 }

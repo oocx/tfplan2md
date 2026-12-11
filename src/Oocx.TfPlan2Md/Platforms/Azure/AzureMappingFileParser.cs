@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.Parsing;
@@ -13,6 +14,7 @@ namespace Oocx.TfPlan2Md.Platforms.Azure;
 /// <remarks>
 /// Related feature: docs/features/063-azure-display-enhancements/specification.md.
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Parses both mapping file formats and all their sections in one place.")]
 internal static class AzureMappingFileParser
 {
     /// <summary>
@@ -78,7 +80,10 @@ internal static class AzureMappingFileParser
                 azdoUsers.ToFrozenDictionary(StringComparer.Ordinal),
                 azdoGroups.ToFrozenDictionary(StringComparer.Ordinal),
                 azdoProjects.ToFrozenDictionary(StringComparer.Ordinal),
-                azdoRepositories.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase));
+                azdoRepositories.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase))
+            {
+                Sections = MappingSectionBuilder.Build(nestedMapping),
+            };
         }
         catch (JsonException)
         {
@@ -116,8 +121,12 @@ internal static class AzureMappingFileParser
             FrozenDictionary<string, string>.Empty,
             FrozenDictionary<string, string>.Empty,
             FrozenDictionary<string, string>.Empty,
-            FrozenDictionary<string, string>.Empty);
+            FrozenDictionary<string, string>.Empty)
+        {
+            Sections = MappingSectionBuilder.BuildFlat(parsed),
+        };
     }
+
 
     /// <summary>
     /// Determines whether the nested mapping file contains any supported sections.
@@ -136,7 +145,10 @@ internal static class AzureMappingFileParser
                nestedMapping.AzdoUsers != null ||
                nestedMapping.AzdoGroups != null ||
                nestedMapping.AzdoProjects != null ||
-               nestedMapping.AzdoRepositories != null;
+               nestedMapping.AzdoRepositories != null ||
+               nestedMapping.DirectoryRoles != null ||
+               nestedMapping.Applications != null ||
+               nestedMapping.NamedLocations != null;
     }
 
     /// <summary>
@@ -183,6 +195,9 @@ internal static class AzureMappingFileParser
         AddPrincipalTypeCount(diagnosticContext, "users", nestedMapping.Users?.Count);
         AddPrincipalTypeCount(diagnosticContext, "groups", nestedMapping.Groups?.Count);
         AddPrincipalTypeCount(diagnosticContext, "servicePrincipals", nestedMapping.ServicePrincipals?.Count);
+        AddPrincipalTypeCount(diagnosticContext, "directoryRoles", nestedMapping.DirectoryRoles?.Count);
+        AddPrincipalTypeCount(diagnosticContext, "applications", nestedMapping.Applications?.Count);
+        AddPrincipalTypeCount(diagnosticContext, "namedLocations", nestedMapping.NamedLocations?.Count);
 
         diagnosticContext.RecordPrincipalEntityCounts(
             nestedMapping.Subscriptions?.Count ?? 0,

@@ -12,12 +12,39 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Services;
 /// coordinate each capability-specific registry.
 /// Related feature: docs/features/110-refactoring-opportunities/specification.md.
 /// </remarks>
-internal sealed class ProviderContributionSet(IReadOnlyList<IProvider> providers)
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Aggregates every provider capability by design.")]
+internal sealed class ProviderContributionSet(IReadOnlyList<IProvider> providers, Identity.IdentityServices? identity = null)
+    : Identity.IIdentityKindProvider
 {
     /// <summary>
     /// Gets the registered providers contributing to this set.
     /// </summary>
     public IReadOnlyList<IProvider> Providers { get; } = providers;
+
+    /// <summary>
+    /// Gets the run's identity services, or <c>null</c> when identity resolution is not composed (legacy output).
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md.
+    /// </summary>
+    internal Identity.IdentityServices? Identity { get; } = identity;
+
+    /// <summary>
+    /// Returns the identity kind of a resource from the first provider that knows its type.
+    /// </summary>
+    /// <param name="resourceType">The Terraform resource type.</param>
+    /// <param name="state">The resource state.</param>
+    /// <returns>The kind, or <c>null</c>.</returns>
+    public Identity.IdentityKind? GetKind(string resourceType, System.Text.Json.JsonElement? state)
+    {
+        foreach (var provider in Providers)
+        {
+            if (provider is Identity.IIdentityKindProvider kinds && kinds.GetKind(resourceType, state) is { } kind)
+            {
+                return kind;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Registers all provider-specific resource view model factories.
@@ -37,7 +64,7 @@ internal sealed class ProviderContributionSet(IReadOnlyList<IProvider> providers
     /// <returns>The populated value formatter registry.</returns>
     public ValueFormatterRegistry CreateValueFormatterRegistry()
     {
-        var registry = new ValueFormatterRegistry();
+        var registry = new ValueFormatterRegistry { Identity = Identity };
 
         foreach (var provider in Providers)
         {
@@ -45,6 +72,12 @@ internal sealed class ProviderContributionSet(IReadOnlyList<IProvider> providers
             {
                 valueFormatterProvider.RegisterValueFormatters(registry);
             }
+        }
+
+        if (Identity is not null)
+        {
+            // Lowest specificity: attribute-specific formatters keep priority (feature 147, Decision 2).
+            registry.Register(new MatchPattern(null, null, null, null), new Identity.GenericIdentityValueFormatter());
         }
 
         return registry;

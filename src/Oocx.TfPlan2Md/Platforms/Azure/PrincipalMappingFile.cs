@@ -141,4 +141,29 @@ internal sealed class PrincipalMappingFile
     /// </example>
     [JsonPropertyName("azdoRepositories")]
     public Dictionary<string, string>? AzdoRepositories { get; set; }
+
+    /// <summary>
+    /// Gets or sets custom Microsoft Entra directory roles keyed by role definition ID. Kept apart from
+    /// <see cref="Roles"/>, which holds Azure RBAC role definitions.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (New mapping sections).
+    /// </summary>
+    [JsonPropertyName("directoryRoles")]
+    [JsonConverter(typeof(MappingSectionJsonConverter))]
+    public Dictionary<string, string>? DirectoryRoles { get; set; }
+
+    /// <summary>
+    /// Gets or sets applications keyed by application (client) ID, as Conditional Access lists them.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (New mapping sections).
+    /// </summary>
+    [JsonPropertyName("applications")]
+    [JsonConverter(typeof(MappingSectionJsonConverter))]
+    public Dictionary<string, string>? Applications { get; set; }
+
+    /// <summary>
+    /// Gets or sets Conditional Access named locations keyed by ID.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (New mapping sections).
+    /// </summary>
+    [JsonPropertyName("namedLocations")]
+    [JsonConverter(typeof(MappingSectionJsonConverter))]
+    public Dictionary<string, string>? NamedLocations { get; set; }
 }

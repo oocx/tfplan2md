@@ -160,6 +160,40 @@ public class CliParserTests
             assertionOptions => assertionOptions.WithStrictOrdering());
     }
 
+    /// <summary>
+    /// Verifies that <c>--no-resolve-guids</c> turns identity resolution off and that resolution is on by default.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md.
+    /// </summary>
+    [Test]
+    public void Parse_NoResolveGuids_SetsOption()
+    {
+        CliParser.Parse([PlanJson]).NoResolveGuids.Should().BeFalse();
+        CliParser.Parse(["--no-resolve-guids", PlanJson]).NoResolveGuids.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// Verifies that <c>--unresolved-guids</c> takes the output file path.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md.
+    /// </summary>
+    [Test]
+    public void Parse_UnresolvedGuidsWithFile_SetsPath()
+    {
+        CliParser.Parse([PlanJson]).UnresolvedGuidsFile.Should().BeNull();
+        CliParser.Parse(["--unresolved-guids", "unresolved.json", PlanJson]).UnresolvedGuidsFile.Should().Be("unresolved.json");
+    }
+
+    /// <summary>
+    /// Verifies that <c>--unresolved-guids</c> without a value is rejected.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md.
+    /// </summary>
+    [Test]
+    public void Parse_UnresolvedGuidsWithoutValue_Throws()
+    {
+        var parse = () => CliParser.Parse(["--unresolved-guids"]);
+
+        parse.Should().Throw<CliParseException>().Which.Message.Should().Contain("--unresolved-guids");
+    }
+
     [Test]
     public void Parse_HideUnchangedOutputsFlag_SetsOption()
     {

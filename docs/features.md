@@ -1093,12 +1093,14 @@ Any attribute value matching the Azure resource ID pattern is automatically dete
 
 **Example:**
 ```markdown
-| key_vault_id | Key Vault `kv-demo` in resource group `rg-demo` of subscription `Production (d1828a48-fced-4ea2-b2ec-4b9623f327fd)` |
+| key_vault_id | Key Vault `kv-demo` in resource group `rg-demo` of subscription `🔑 Production` |
 ```
+
+The subscription ID moves to the resource's `🆔 Identifiers` legend (see [Identity Resolution](#identity-resolution)).
 
 ### Subscription Display Names
 
-When a mapping file is provided with the `--principal-mapping` flag, subscription IDs are automatically formatted as `DisplayName (ID)` everywhere they appear:
+When a mapping file is provided with the `--principal-mapping` flag, subscription IDs are shown by name everywhere they appear; the ID is listed in the resource's `🆔 Identifiers` legend:
 
 - Within readable resource names
 - In standalone subscription ID attributes
@@ -1111,7 +1113,7 @@ When a mapping file is provided with the `--principal-mapping` flag, subscriptio
 
 **After (with mapping):**
 ```markdown
-| subscription_id | `Production (d1828a48-fced-4ea2-b2ec-4b9623f327fd)` |
+| subscription_id | `🔑 Production` |
 ```
 
 ### Management Group Display Names
@@ -1130,7 +1132,7 @@ Management group IDs are resolved to display names when mappings are provided, d
 
 ### Tenant Display Names
 
-Tenant IDs are resolved to display names when mappings are provided, displayed with the 🏢 icon in the format `DisplayName (ID)`:
+Tenant IDs are resolved to display names when mappings are provided, displayed with the 🏢 icon; the ID is listed in the resource's `🆔 Identifiers` legend:
 
 **Before:**
 ```markdown
@@ -1139,7 +1141,7 @@ Tenant IDs are resolved to display names when mappings are provided, displayed w
 
 **After (with mapping):**
 ```markdown
-| tenant_id | `🏢 Contoso Corp (12345678-1234-1234-1234-123456789012)` |
+| tenant_id | `🏢 Contoso Corp` |
 ```
 
 ### Role Definition Names
@@ -1155,8 +1157,10 @@ Role definitions are displayed across all Azure resources wherever they appear (
 
 **After (with built-in role recognition):**
 ```markdown
-| role_definition_id | `🛡️ Owner (8e3af657-a8ff-443c-a75c-2fe8c4bcb635)` |
+| role_definition_id | `🛡️ Owner` |
 ```
+
+The role GUID is listed in the resource's `🆔 Identifiers` legend with the source `built-in` (or `mapping: roles` for a custom role).
 
 ### Role Assignment Conditions (ABAC)
 
@@ -1195,7 +1199,7 @@ The condition and its version never appear as table rows. A `condition_version` 
 
 Cells show `any` when the clause does not constrain that dimension, `all except …` for an exclusion, and values in the order of the condition. An action without a clause shows `not restricted by this condition`.
 
-**ID resolution.** Role GUIDs resolve to built-in role names, or to custom roles from the mapping file. Principal GUIDs resolve through the principal mapping file, with the principal type icon. A GUID that cannot be resolved is shown unchanged as a code span and is listed in the `--debug` failed-resolution list with the resource address. Other GUIDs in a condition (not compared with a role or principal attribute) are not resolved; resolving them is left to the planned `--resolve-all-guids` option (feature 147).
+**ID resolution.** Role GUIDs resolve to built-in role names, or to custom roles from the mapping file. Principal GUIDs resolve through the principal mapping file, with the principal type icon. A GUID that cannot be resolved is shown unchanged as a code span and is listed in the `--debug` failed-resolution list with the resource address. Other GUIDs in a condition (not compared with a role or principal attribute) resolve through [identity resolution](#identity-resolution) when they are random GUIDs found in the mapping file, the plan or a built-in catalog; with `--no-resolve-guids` they stay `not resolved`. Condition GUIDs are not repeated in the resource's identifier legend.
 
 **Warnings.** For create, and for update and replace when the condition text changed, the section lists warnings between the heading and the table:
 
@@ -1265,9 +1269,11 @@ Azure entities are displayed with distinctive icons for quick identification:
 
 | Icon | Entity Type | Format Example |
 |------|-------------|----------------|
-| 🏢 | Tenant | `🏢 Contoso Corp (tenant-guid)` |
-| 🗂️ | Management Group | `🗂️ Production Workloads` |
-| 🛡️ | Role Definition | `🛡️ Owner (role-guid` |
+| 🏢 | Tenant | `🏢 Contoso Corp` |
+| 🗂️ | Management Group | `🗂️ Production Workloads` |
+| 🛡️ | Role Definition | `🛡️ Owner` |
+
+The identifier behind each name is listed in the resource's `🆔 Identifiers` legend.
 
 ### Extended Mapping File Format
 
@@ -1416,23 +1422,33 @@ The `azurerm_role_assignment` resource uses a table-based format with human-read
 **Example output:**
 ```markdown
 <details>
-<summary>➕ azurerm_role_assignment <b><code>rg_reader</code></b> — <code>👤 Jane Doe (User)</code> → <code>🛡️ Reader</code> on <code>rg-demo</code></summary>
+<summary>➕ azurerm_role_assignment <b><code>rg_reader</code></b> — <code>👤 Jane Doe</code> → <code>🛡️ Reader</code> on <code>📁 rg-tfplan2md-demo</code></summary>
 <br>
 
 | Attribute | Value |
 | ----------- | ------- |
-| scope | `rg-demo` in subscription `12345678-1234-1234-1234-123456789012` |
-| role_definition_id | `Reader` (`acdd72a7-3385-48ef-bd42-f606fba81ae7`) |
-| principal_id | `Jane Doe (User)` (User) [`00000000-0000-0000-0000-000000000001`] |
-| principal_type | `👤 User` |
-| role_definition_name | `🛡️ Reader` |
+| scope | `📁 rg-tfplan2md-demo` in subscription `🔑 Production` |
+| role_definition_id | `🛡️ Reader` |
+| principal_id | `👤 Jane Doe` |
+| principal_type | `👤 User` |
+| role_definition_name | `🛡️ Reader` |
+
+<details><summary>🆔 Identifiers (3)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
+| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
+| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
+
+</details>
 
 </details>
 ```
 
 Note how the summary shows:
 - Local resource name `rg_reader` instead of full module path
-- Principal with icon: `👤 Jane Doe (User)`
+- Principal with icon: `👤 Jane Doe`
 - Role with icon: `🛡️ Reader`
 
 **Usage:**
@@ -1527,7 +1543,7 @@ The extended mapping JSON format:
 }
 ```
 
-The type (User, Group, ServicePrincipal) is automatically read from the Terraform plan's `principal_type` attribute and displayed as: `Display Name (Type) [guid]`.
+The type (User, Group, ServicePrincipal) is automatically read from the Terraform plan's `principal_type` attribute and shown as the icon: `👤 Jane Doe`. The principal ID is listed in the resource's `🆔 Identifiers` legend.
 
 ## Enhanced Azure AD Resource Display
 

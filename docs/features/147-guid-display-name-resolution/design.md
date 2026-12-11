@@ -532,7 +532,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   `KnownAfterApplyIdentityLabelsTests`, regenerated `KnownAfterApplySnapshotTests`.
 - [x] **Task 15: Drift** (P1, deps: 7, 8). Drift values, display identity, per-entry scope and
   legend. Tests: `DriftIdentityRenderingTests`, drift snapshots regenerated.
-- [ ] **Task 16: ABAC other GUIDs** (P1, deps: 5, 6). `ConditionReferenceResolver` uses the
+- [x] **Task 16: ABAC other GUIDs** (P1, deps: 5, 6). `ConditionReferenceResolver` uses the
   resolver; comment in `ConditionReferences.cs`. Tests: `ConditionReferenceResolverTests`,
   condition snapshot.
 - [ ] **Task 17: Unresolved GUIDs file** (P1, deps: 5, 6). `UnresolvedGuidCollector`,

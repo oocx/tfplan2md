@@ -19,6 +19,9 @@ public class ConditionReferenceResolverTests
     /// <summary>A custom role GUID present only in the mapping.</summary>
     private const string CustomRole = "dddddddd-0000-0000-0000-000000000001";
 
+    /// <summary>A mapped user GUID that a condition compares with no known attribute.</summary>
+    private const string OtherUser = "5c5c5c5c-5c5c-4c5c-8c5c-5c5c5c5c5c5c";
+
     /// <summary>
     /// Verifies a built-in role GUID resolves without a mapping file.
     /// </summary>
@@ -159,6 +162,51 @@ public class ConditionReferenceResolverTests
         var references = Resolve(WriteClause($"{Principals("Request", Owner)} AND {Roles("Request", Owner)}"));
 
         references.Find(Owner)!.Kind.Should().Be(ConditionReferenceKind.Role);
+    }
+
+    /// <summary>
+    /// Verifies a GUID without role or principal context resolves through the generic identity resolver by default
+    /// (feature 147).
+    /// </summary>
+    [Test]
+    public void Resolve_OtherGuidMappedUser_Resolved()
+    {
+        var references = ResolveWithIdentity(enabled: true);
+
+        var reference = references.Find(OtherUser)!;
+        reference.Kind.Should().Be(ConditionReferenceKind.Other);
+        reference.DisplayName.Should().Be("👤\u00A0Dara Okafor");
+    }
+
+    /// <summary>
+    /// Verifies <c>--no-resolve-guids</c> leaves other GUIDs unresolved (feature 147).
+    /// </summary>
+    [Test]
+    public void Resolve_OtherGuidWithResolutionDisabled_NotResolved()
+    {
+        var references = ResolveWithIdentity(enabled: false);
+
+        references.Find(OtherUser)!.DisplayName.Should().BeNull();
+    }
+
+    private static ConditionReferences ResolveWithIdentity(bool enabled)
+    {
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"tfplan2md-147-{System.Guid.NewGuid():N}.json");
+        System.IO.File.WriteAllText(path, $$"""{"users":{"{{OtherUser}}":"Dara Okafor"} }""");
+        try
+        {
+            var identity = Oocx.TfPlan2Md.Platforms.Azure.Identity.AzureIdentityServicesFactory.Create(
+                AzureMappingFileLoader.Load(path, diagnosticContext: null),
+                enabled);
+            var roleResolver = new AzureRoleDefinitionResolver([], null);
+            var principalMapper = new PrincipalMapper(new Dictionary<string, string>(), new Dictionary<string, string>(), null);
+            return ConditionReferenceResolver.Resolve(
+                $"@Resource[Microsoft.Storage/x:owner] GuidEquals {OtherUser}", null, roleResolver, principalMapper, Address, identity);
+        }
+        finally
+        {
+            System.IO.File.Delete(path);
+        }
     }
 
     /// <summary>

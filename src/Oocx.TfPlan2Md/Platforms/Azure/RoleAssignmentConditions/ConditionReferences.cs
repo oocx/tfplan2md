@@ -5,7 +5,10 @@ namespace Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
 /// </summary>
 internal enum ConditionReferenceKind
 {
-    /// <summary>Compared with no known attribute; not resolved without <c>--resolve-all-guids</c> (R4).</summary>
+    /// <summary>
+    /// Compared with no known attribute (R4); resolved through the generic identity resolver unless
+    /// <c>--no-resolve-guids</c> is set (docs/features/147-guid-display-name-resolution/specification.md).
+    /// </summary>
     Other,
 
     /// <summary>Compared with the role definition ID (R1).</summary>

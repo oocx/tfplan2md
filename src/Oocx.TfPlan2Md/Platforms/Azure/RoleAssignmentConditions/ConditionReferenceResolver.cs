@@ -31,13 +31,15 @@ internal static partial class ConditionReferenceResolver
     /// <param name="roleResolver">Role resolver (built-in catalog plus mapping-file custom roles).</param>
     /// <param name="principalMapper">Principal mapper from the mapping file.</param>
     /// <param name="resourceAddress">The referencing resource address for diagnostics.</param>
+    /// <param name="identity">Identity services that resolve other GUIDs (feature 147), or <c>null</c>.</param>
     /// <returns>The references in order of first appearance.</returns>
     internal static ConditionReferences Resolve(
         string? before,
         string? after,
         IRoleDefinitionResolver roleResolver,
         IPrincipalMapper principalMapper,
-        string resourceAddress)
+        string resourceAddress,
+        MarkdownGeneration.Identity.IdentityServices? identity = null)
     {
         var kinds = ConditionReferenceKinds.Collect(before, after);
 
@@ -53,12 +55,33 @@ internal static partial class ConditionReferenceResolver
             {
                 ConditionReferenceKind.Role => ResolveRole(id, roleResolver, resourceAddress),
                 ConditionReferenceKind.Principal => ResolvePrincipal(id, principalMapper, resourceAddress),
-                _ => null,
+                _ => ResolveOther(id, identity),
             };
             return new ConditionReference(id, kind, name);
         }).ToList();
 
         return new ConditionReferences(references);
+    }
+
+    /// <summary>
+    /// Resolves a GUID that the condition compares with no known attribute through the generic identity resolver
+    /// (no path, so only random GUIDs resolve), unless identity resolution is disabled.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (ABAC conditions).
+    /// </summary>
+    /// <param name="id">The GUID.</param>
+    /// <param name="identity">The identity services, or <c>null</c>.</param>
+    /// <returns>The icon and name, or <c>null</c>.</returns>
+    private static string? ResolveOther(string id, MarkdownGeneration.Identity.IdentityServices? identity)
+    {
+        if (identity is not { Enabled: true })
+        {
+            return null;
+        }
+
+        var resolution = identity.Resolver.Resolve(new MarkdownGeneration.Identity.IdentityQuery(id, null, null));
+        return resolution is { Status: MarkdownGeneration.Identity.IdentityResolutionStatus.Resolved, Identity: { } resolved }
+            ? MarkdownGeneration.Identity.IdentityServices.Label(resolved.Icon, resolved.Name)
+            : null;
     }
 
     /// <summary>

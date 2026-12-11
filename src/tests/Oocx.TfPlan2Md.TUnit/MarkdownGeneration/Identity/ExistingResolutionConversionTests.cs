@@ -18,6 +18,7 @@ public class ExistingResolutionConversionTests
     private const string UserId = "9b2c4d6e-8f01-4a23-b456-7890abcdef12";
     private const string ProjectId = "16fd2706-8baf-433b-82eb-8c7fada847da";
     private const string ReaderRoleId = "acdd72a7-3385-48ef-bd42-f606fba81ae7";
+    private const string RepositoryId = "2c8e4a1f-6b3d-4e5f-9a7c-0d1e2f3a4b5c";
 
     private const string Mapping = $$"""
         {
@@ -26,7 +27,8 @@ public class ExistingResolutionConversionTests
           "subscriptions": [ { "id": "{{SubscriptionId}}", "displayName": "Production" } ],
           "managementGroups": [ { "id": "mg-platform", "displayName": "Platform" } ],
           "roles": [ { "id": "11112222-3333-4444-8555-666677778888", "displayName": "Custom Deployer" } ],
-          "azdoProjects": { "{{ProjectId}}": "Infrastructure" }
+          "azdoProjects": { "{{ProjectId}}": "Infrastructure" },
+          "azdoRepositories": { "{{RepositoryId}}": "Infrastructure-Platform" }
         }
         """;
 
@@ -83,6 +85,32 @@ public class ExistingResolutionConversionTests
         markdown.Should().Contain("Infrastructure`");
         markdown.Should().NotContain($"Infrastructure ({ProjectId})");
         markdown.Should().Contain($"| Infrastructure | `{ProjectId}` | mapping: azdoProjects |");
+    }
+
+    [Test]
+    public void Render_BuildDefinitionRepositoryTable_NameOnlyWithMappingLegendRow()
+    {
+        var markdown = Render(
+            "azuredevops_build_definition",
+            $$"""{"name":"ci","project_id":"{{ProjectId}}","repository":[{"repo_type":"TfsGit","repo_id":"{{RepositoryId}}","branch_name":"refs/heads/main","yml_path":"azure-pipelines.yml"}]}""",
+            "registry.terraform.io/microsoft/azuredevops");
+
+        markdown.Should().Contain("| `TfsGit` | `🗃️\u00A0Infrastructure-Platform` |");
+        markdown.Should().NotContain($"Infrastructure-Platform ({RepositoryId})");
+        markdown.Should().Contain($"| Infrastructure-Platform | `{RepositoryId}` | mapping: azdoRepositories |");
+    }
+
+    [Test]
+    public void Render_NoResolveGuids_BuildDefinitionRepositoryKeepsLegacyText()
+    {
+        var markdown = Render(
+            "azuredevops_build_definition",
+            $$"""{"name":"ci","repository":[{"repo_type":"TfsGit","repo_id":"{{RepositoryId}}","branch_name":"refs/heads/main","yml_path":"azure-pipelines.yml"}]}""",
+            "registry.terraform.io/microsoft/azuredevops",
+            "--no-resolve-guids");
+
+        markdown.Should().Contain($"Infrastructure-Platform ({RepositoryId})");
+        markdown.Should().NotContain("🆔 Identifiers");
     }
 
     [Test]

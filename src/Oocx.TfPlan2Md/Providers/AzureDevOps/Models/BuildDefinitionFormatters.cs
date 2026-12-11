@@ -425,13 +425,20 @@ internal static class BuildDefinitionFormatters
     /// </summary>
     /// <param name="repository">Repository values.</param>
     /// <param name="repositoryMapper">Optional mapper for resolving repository display names.</param>
+    /// <param name="identity">Identity services; when active a mapped repository shows its name only with a legend row (feature 147, R3).</param>
     /// <returns>Formatted repository row.</returns>
-    public static RepositoryRowViewModel CreateRepositoryRow(RepositoryValues repository, AzdoRepositoryMapper? repositoryMapper = null)
+    public static RepositoryRowViewModel CreateRepositoryRow(RepositoryValues repository, AzdoRepositoryMapper? repositoryMapper = null, MarkdownGeneration.Identity.IdentityServices? identity = null)
     {
         string formattedRepoId;
         if (string.IsNullOrEmpty(repository.RepoId))
         {
             formattedRepoId = "-";
+        }
+        else if (repositoryMapper != null
+            && AzdoFormatterHelper.TryFormat(repository.RepoId, repositoryMapper.GetName, "🗃️", identity, "azdoRepositories") is { } resolved
+            && identity?.IsActive == true)
+        {
+            formattedRepoId = resolved;
         }
         else if (repositoryMapper != null)
         {

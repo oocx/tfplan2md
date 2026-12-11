@@ -79,7 +79,7 @@ internal static class BuildDefinitionViewModelFactory
                 AfterCiTriggers = FormatCiTriggerRows(afterCiTriggers),
                 AfterPullRequestTriggers = FormatPullRequestTriggerRows(afterPullRequestTriggers),
                 AfterSchedules = FormatScheduleRows(afterSchedules),
-                AfterRepositories = FormatRepositoryRows(afterRepositories, repositoryMapper),
+                AfterRepositories = FormatRepositoryRows(afterRepositories, repositoryMapper, valueFormatterRegistry),
                 AfterJobs = FormatJobRows(afterJobs, providerName)
             };
         }
@@ -95,7 +95,7 @@ internal static class BuildDefinitionViewModelFactory
                 BeforeCiTriggers = FormatCiTriggerRows(beforeCiTriggers),
                 BeforePullRequestTriggers = FormatPullRequestTriggerRows(beforePullRequestTriggers),
                 BeforeSchedules = FormatScheduleRows(beforeSchedules),
-                BeforeRepositories = FormatRepositoryRows(beforeRepositories, repositoryMapper),
+                BeforeRepositories = FormatRepositoryRows(beforeRepositories, repositoryMapper, valueFormatterRegistry),
                 BeforeJobs = FormatJobRows(beforeJobs, providerName)
             };
         }
@@ -126,8 +126,8 @@ internal static class BuildDefinitionViewModelFactory
                 BeforePullRequestTriggers = FormatPullRequestTriggerRows(beforePullRequestTriggers),
                 AfterSchedules = FormatScheduleRows(afterSchedules),
                 BeforeSchedules = FormatScheduleRows(beforeSchedules),
-                AfterRepositories = FormatRepositoryRows(afterRepositories, repositoryMapper),
-                BeforeRepositories = FormatRepositoryRows(beforeRepositories, repositoryMapper),
+                AfterRepositories = FormatRepositoryRows(afterRepositories, repositoryMapper, valueFormatterRegistry),
+                BeforeRepositories = FormatRepositoryRows(beforeRepositories, repositoryMapper, valueFormatterRegistry),
                 AfterJobs = FormatJobRows(afterJobs, providerName),
                 BeforeJobs = FormatJobRows(beforeJobs, providerName)
             };
@@ -169,10 +169,11 @@ internal static class BuildDefinitionViewModelFactory
     /// </summary>
     /// <param name="repositories">Extracted repository values.</param>
     /// <param name="repositoryMapper">Optional mapper for resolving repository display names.</param>
+    /// <param name="valueFormatterRegistry">Registry whose identity services give name-only cells with legend rows.</param>
     /// <returns>Formatted repository rows.</returns>
-    private static List<RepositoryRowViewModel> FormatRepositoryRows(IReadOnlyList<RepositoryValues> repositories, AzdoRepositoryMapper? repositoryMapper)
+    private static List<RepositoryRowViewModel> FormatRepositoryRows(IReadOnlyList<RepositoryValues> repositories, AzdoRepositoryMapper? repositoryMapper, ValueFormatterRegistry? valueFormatterRegistry)
     {
-        return repositories.Select(r => BuildDefinitionFormatters.CreateRepositoryRow(r, repositoryMapper)).ToList();
+        return repositories.Select(r => BuildDefinitionFormatters.CreateRepositoryRow(r, repositoryMapper, valueFormatterRegistry?.Identity)).ToList();
     }
 
     /// <summary>

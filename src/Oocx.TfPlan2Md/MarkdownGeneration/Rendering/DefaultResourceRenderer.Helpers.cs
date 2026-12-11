@@ -317,7 +317,7 @@ internal sealed partial class DefaultResourceRenderer
             var changingPhrase = ann.IsChangingInThisPlan ? ", which is **changing in this plan**." : ".";
             writer.Paragraph(
                 $"> \u26a0\ufe0f\u00A0**Forced replacement** \u2014 `{ann.LocalAttribute}` reads " +
-                $"`{ann.UpstreamResource}.{ann.UpstreamAttributePath}`{changingPhrase}");
+                $"`{PlanInputReferenceFormatter.Format(ann.UpstreamResource, ann.UpstreamAttributePath)}`{changingPhrase}");
         }
 
         if (dependsOn.Count > 0)
@@ -342,7 +342,7 @@ internal sealed partial class DefaultResourceRenderer
                 sb.Append(", ");
             }
 
-            sb.Append($"`{ann.UpstreamResource}.{ann.UpstreamAttributePath}`");
+            sb.Append($"`{PlanInputReferenceFormatter.Format(ann.UpstreamResource, ann.UpstreamAttributePath)}`");
             if (ann.IsChangingInThisPlan)
             {
                 sb.Append(" \u26a0\ufe0f");

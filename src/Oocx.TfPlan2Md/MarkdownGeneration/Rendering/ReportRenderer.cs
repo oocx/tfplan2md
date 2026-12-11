@@ -109,7 +109,7 @@ internal sealed class ReportRenderer
 
         foreach (var attr in attributes)
         {
-            writer.Paragraph($"- `{attr.Resource}.{attr.AttributePath}`");
+            writer.Paragraph($"- `{PlanInputReferenceFormatter.Format(attr.Resource, attr.AttributePath)}`");
         }
 
         writer.BlankLine();

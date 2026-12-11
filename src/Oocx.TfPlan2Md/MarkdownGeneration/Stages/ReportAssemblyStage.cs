@@ -61,7 +61,7 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
             GeneratedAtUtc = input.Metadata.GeneratedAtUtc,
             HideMetadata = input.HideMetadata,
             Timestamp = input.Plan.Timestamp,
-            ReportTitle = input.EscapedReportTitle,
+            ReportTitle = input.ReportTitle,
             Changes = input.DisplayChanges,
             ModuleChanges = moduleGroups,
             Summary = input.Summary,

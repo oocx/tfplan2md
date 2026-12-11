@@ -1,7 +1,6 @@
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 using Oocx.TfPlan2Md.Parsing;
-using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -68,7 +67,6 @@ internal partial class ReportModelBuilder
         var uncorrelatedRelevantAttributes = BuildInlineRelevantAttributeAnnotations(allChanges, relevantAttributes);
         var otherActions = BuildActionInvocations(plan, allChanges);
 
-        var escapedReportTitle = _reportTitle is null ? null : EscapeMarkdownHeading(_reportTitle);
         var metadata = _metadataProvider.GetMetadata();
         return (_reportAssemblyStage ?? CreateReportAssemblyStage()).Build(
             new ReportAssemblyInput(
@@ -79,7 +77,7 @@ internal partial class ReportModelBuilder
                 Summary: summary,
                 CodeAnalysisReport: codeAnalysisReport,
                 FilteredResourceCount: filteredResourceCount,
-                EscapedReportTitle: escapedReportTitle,
+                ReportTitle: _reportTitle,
                 Metadata: metadata,
                 HideMetadata: _hideMetadata,
                 ShowUnchangedValues: _showUnchangedValues,

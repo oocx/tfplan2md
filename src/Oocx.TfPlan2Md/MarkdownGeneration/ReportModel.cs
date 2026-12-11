@@ -56,7 +56,7 @@ internal class ReportModel
     /// Related feature: docs/features/020-custom-report-title/specification.md.
     /// </summary>
     /// <value>
-    /// The escaped title text used by templates; null when no custom title is provided so templates can apply defaults.
+    /// The raw title text; <see cref="Rendering.HeaderRenderer"/> escapes it once at render time. Null when no custom title is provided so the renderer applies its default.
     /// </value>
     public string? ReportTitle { get; init; }
 

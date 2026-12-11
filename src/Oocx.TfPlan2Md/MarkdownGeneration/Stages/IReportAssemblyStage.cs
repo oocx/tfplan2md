@@ -34,7 +34,7 @@ internal sealed record ReportAssemblyInput(
     SummaryModel Summary,
     CodeAnalysisReportModel? CodeAnalysisReport,
     int FilteredResourceCount,
-    string? EscapedReportTitle,
+    string? ReportTitle,
     ReportMetadata Metadata,
     bool HideMetadata,
     bool ShowUnchangedValues,

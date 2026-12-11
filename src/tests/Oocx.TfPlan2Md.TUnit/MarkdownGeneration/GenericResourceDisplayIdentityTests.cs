@@ -214,6 +214,42 @@ public class GenericResourceDisplayIdentityTests
         azureRm.SummaryDisplayIdentity.Should().Be("resource group");
     }
 
+    [Test]
+    public void BuildSummaryHtml_MsGraphResourceWithDisplayName_ShowsDisplayNameOnSummaryLine()
+    {
+        var msgraphResource = BuildResource(
+            "{\"url\":\"identity/conditionalAccess/policies\",\"body\":{\"displayName\":\"Block legacy authentication\"}}",
+            resourceType: "msgraph_resource");
+        var msgraphUpdate = BuildResource(
+            "{\"url\":\"policies/authenticationMethodsPolicy\",\"body\":{\"displayName\":\"Authentication policy\"}}",
+            resourceType: "msgraph_update_resource");
+
+        msgraphResource.SummaryHtml.Should().Contain("— <code>Block legacy authentication</code>");
+        msgraphUpdate.SummaryHtml.Should().Contain("— <code>Authentication policy</code>");
+    }
+
+    [Test]
+    public void BuildSummaryHtml_MsGraphResourceWithoutDisplayName_DoesNotShowUrlAsName()
+    {
+        var model = BuildResource(
+            "{\"url\":\"policies/crossTenantAccessPolicy/partners\",\"body\":{\"tenantId\":\"partner\"}}",
+            resourceType: "msgraph_resource");
+
+        model.SummaryHtml.Should().NotContain("policies/crossTenantAccessPolicy/partners");
+        model.SummaryHtml.Should().NotContain("—");
+    }
+
+    [Test]
+    public void BuildSummaryHtml_MsGraphResourceWithSensitiveDisplayName_DoesNotShowDisplayName()
+    {
+        var model = BuildResource(
+            "{\"url\":\"groups\",\"body\":{\"displayName\":\"secret group\"}}",
+            afterSensitiveJson: "{\"body\":{\"displayName\":true}}",
+            resourceType: "msgraph_resource");
+
+        model.SummaryHtml.Should().NotContain("secret group");
+    }
+
     private static ResourceChangeModel BuildResource(
         string? afterJson,
         ReportModelBuilderOptions? options = null,

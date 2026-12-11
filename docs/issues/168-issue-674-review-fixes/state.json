@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "168-issue-674-review-fixes",
-  "stage": "code-reviewer",
+  "stage": "uat-tester",
   "status": "running",
   "gates": {
     "spec": "n/a",

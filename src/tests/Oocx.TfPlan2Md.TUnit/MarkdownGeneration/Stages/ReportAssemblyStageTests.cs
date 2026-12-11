@@ -117,7 +117,7 @@ public class ReportAssemblyStageTests
             },
             CodeAnalysisReport: null,
             FilteredResourceCount: 0,
-            EscapedReportTitle: "Report",
+            ReportTitle: "Report",
             Metadata: new ReportMetadata("1.2.3", "abcdef0", GeneratedAtUtc),
             HideMetadata: false,
             ShowUnchangedValues: false,

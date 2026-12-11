@@ -275,7 +275,7 @@ public class ReportModelBuilderStageDelegationTests
                 GeneratedAtUtc = GeneratedAtUtc,
                 HideMetadata = false,
                 Timestamp = input.Plan.Timestamp,
-                ReportTitle = input.EscapedReportTitle,
+                ReportTitle = input.ReportTitle,
                 Changes = input.DisplayChanges,
                 ModuleChanges = [],
                 Summary = input.Summary,

@@ -136,6 +136,36 @@ internal static class ProgramEntry
     }
 
     /// <summary>
+    /// Writes the identifiers resolution considered but could not name to <paramref name="path"/>, when set.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (decision U3).
+    /// </summary>
+    /// <param name="path">The output file path, or <c>null</c> when the option is not set.</param>
+    /// <param name="services">The composed services.</param>
+    /// <param name="model">The built report model.</param>
+    /// <returns><see langword="false"/> when the file could not be written.</returns>
+    private static bool WriteUnresolvedGuids(string? path, ApplicationServices services, MarkdownGeneration.ReportModel model)
+    {
+        if (path is null)
+        {
+            return true;
+        }
+
+        var report = services.Identity is { } identity
+            ? new MarkdownGeneration.Identity.UnresolvedGuidCollector(identity.Resolver).Collect(model)
+            : new MarkdownGeneration.Identity.UnresolvedGuidReport([]);
+        try
+        {
+            File.WriteAllText(path, report.Serialize());
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException or NotSupportedException)
+        {
+            Console.Error.WriteLine($"Error: Cannot write unresolved GUIDs file '{path}': {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Runs the main report generation workflow.
     /// </summary>
     /// <param name="options">The parsed CLI options.</param>
@@ -170,6 +200,12 @@ internal static class ProgramEntry
 
         // Build the report model
         var model = services.ModelBuilder.Build(plan);
+
+        // Write the unresolved GUIDs file (feature 147); the report itself is unchanged by this option.
+        if (!WriteUnresolvedGuids(options.UnresolvedGuidsFile, services, model))
+        {
+            return 1;
+        }
 
         // Render to Markdown
         string markdown;

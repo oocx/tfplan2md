@@ -116,6 +116,12 @@ internal sealed class PlanIdentityIndex
             builder.Add(change.Address, change.Type, action, change.Change.Before, change.Change.After, change.Change.AfterUnknown, change.Change.BeforeSensitive, change.Change.AfterSensitive);
         }
 
+        // Drift-only resources (feature 147, drift entries show their display identity).
+        foreach (var drift in plan.ResourceDrift ?? [])
+        {
+            builder.Add(drift.Address, drift.Type, "update", drift.Change.Before, drift.Change.After, drift.Change.AfterUnknown, drift.Change.BeforeSensitive, drift.Change.AfterSensitive);
+        }
+
         if (plan.PriorState is { ValueKind: JsonValueKind.Object } priorState
             && priorState.TryGetProperty("values", out var values)
             && values.ValueKind == JsonValueKind.Object

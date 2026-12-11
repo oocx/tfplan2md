@@ -18,12 +18,14 @@ internal static class CollectionDriftRenderer
     /// </summary>
     /// <param name="writer">Markdown writer target.</param>
     /// <param name="entry">The collection drift entry.</param>
-    internal static void Render(MarkdownWriter writer, CollectionDriftModel entry)
+    /// <param name="ids">The drift identity formatter (feature 147).</param>
+    internal static void Render(MarkdownWriter writer, CollectionDriftModel entry, DriftIdentityFormatter ids)
     {
+        using var scope = writer.BeginIdentityScope();
         var count = entry.Paths.Count;
         var noun = count == 1 ? "collection" : "collections";
         var paths = string.Join(", ", entry.Paths.Select(path => DriftSectionRenderer.FormatDriftCode(path.Path)));
-        var summary = $"🌀 {DriftSectionRenderer.EncodeDriftText(entry.ResourceType)} {DriftSectionRenderer.FormatDriftCode(entry.Address)} — " +
+        var summary = $"🌀 {DriftSectionRenderer.EncodeDriftText(entry.ResourceType)} {DriftSectionRenderer.FormatDriftCode(entry.Address)}{ids.DisplayIdentity(entry.Address)} — " +
             $"{count} changed {noun}: {paths}";
 
         writer.DetailsOpen(summary);
@@ -31,20 +33,19 @@ internal static class CollectionDriftRenderer
         foreach (var path in entry.Paths)
         {
             writer.Paragraph($"- {DriftSectionRenderer.FormatDriftCode(path.Path)}");
-            foreach (var line in BuildLines(path.Collection))
+            foreach (var line in BuildLines(path.Collection, value => ids.Value(value, path.Path, entry.ResourceType)))
             {
                 writer.Paragraph($"  - {line}");
             }
         }
 
-        writer.BlankLine();
-        writer.DetailsClose();
+        DriftSectionRenderer.CloseEntry(writer);
     }
 
     /// <summary>
     /// Builds the delta lines of one collection.
     /// </summary>
-    private static List<string> BuildLines(CollectionChangeModel collection)
+    private static List<string> BuildLines(CollectionChangeModel collection, Func<string?, string> formatValue)
     {
         if (collection.BeforeState == CollectionState.Masked || collection.AfterState == CollectionState.Masked)
         {
@@ -59,9 +60,9 @@ internal static class CollectionDriftRenderer
         var quoteAmbiguous = collection.HasMixedKinds;
         // A masked entry is written as the placeholder; its value is not in the model and never reaches FormatDriftCode.
         string FormatElement(CollectionElementModel element)
-            => DriftSectionRenderer.FormatDriftCode(element.IsMasked
-                ? CollectionValues.SensitivePlaceholder
-                : CollectionValues.ElementDisplayText(element, quoteAmbiguous));
+            => element.IsMasked
+                ? DriftSectionRenderer.FormatDriftCode(CollectionValues.SensitivePlaceholder)
+                : formatValue(CollectionValues.ElementDisplayText(element, quoteAmbiguous));
 
         var lines = new List<string>();
         lines.AddRange(collection.Before

@@ -23,32 +23,36 @@ internal static class ClassifiedDriftRenderer
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
     /// <param name="entry">The attention entry.</param>
-    internal static void RenderAttention(MarkdownWriter writer, CollectionAttentionDriftModel entry)
+    /// <param name="ids">The drift identity formatter (feature 147).</param>
+    internal static void RenderAttention(MarkdownWriter writer, CollectionAttentionDriftModel entry, DriftIdentityFormatter ids)
     {
+        using var scope = writer.BeginIdentityScope();
         var count = entry.Elements.Count;
         var noun = entry.Kind == DriftCollectionKind.Members
             ? " " + Plural(count, "entry", "entries")
             : Plural(count, string.Empty, " elements");
         var child = FormatDriftCode(entry.ChildType);
         var verdict = Verdict(entry, child);
-        var summary = $"🚩\u00A0{EncodeDriftText(entry.ParentType)} {FormatDriftCode(entry.ParentAddress)} — " +
-            $"{count} {FormatDriftCode(entry.Collection)}{noun} {verdict}: {FormatDriftCodeList(entry.Elements.Select(element => element.Name))}";
+        string Value(string? value, string? path) => ids.Value(value, path, entry.ParentType);
+        var names = string.Join(", ", entry.Elements.Select(element => Value(element.Name, entry.Collection)));
+        var summary = $"🚩\u00A0{EncodeDriftText(entry.ParentType)} {FormatDriftCode(entry.ParentAddress)}{ids.DisplayIdentity(entry.ParentAddress)} — " +
+            $"{count} {FormatDriftCode(entry.Collection)}{noun} {verdict}: {names}";
 
         var mixed = string.Equals(verdict, NeedReview, StringComparison.Ordinal);
         writer.DetailsOpen(summary);
         writer.BlankLine();
         foreach (var element in entry.Elements)
         {
-            writer.Paragraph($"- {Marker(element.Change)}\u00A0{FormatDriftCode(element.Path)}{AttentionSuffix(element, child, mixed)}");
+            writer.Paragraph($"- {Marker(element.Change)}\u00A0{Value(element.Path, entry.Collection)}{AttentionSuffix(element, child, mixed)}");
             foreach (var attribute in element.Attributes)
             {
                 // An empty value would otherwise leave a trailing space (markdownlint MD009).
-                writer.Paragraph($"  - {FormatDriftCode(attribute.RelativeName)}: {AttributeValues(element.Change, attribute)}{ManagedAnnotation(attribute)}".TrimEnd());
+                var path = $"{entry.Collection}.{attribute.RelativeName}";
+                writer.Paragraph($"  - {FormatDriftCode(attribute.RelativeName)}: {AttributeValues(element.Change, attribute, value => Value(value, path))}{ManagedAnnotation(attribute)}".TrimEnd());
             }
         }
 
-        writer.BlankLine();
-        writer.DetailsClose();
+        CloseEntry(writer);
     }
 
     /// <summary>
@@ -56,8 +60,10 @@ internal static class ClassifiedDriftRenderer
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
     /// <param name="group">The matched group.</param>
-    internal static void RenderMatched(MarkdownWriter writer, MatchedCollectionDriftModel group)
+    /// <param name="ids">The drift identity formatter (feature 147).</param>
+    internal static void RenderMatched(MarkdownWriter writer, MatchedCollectionDriftModel group, DriftIdentityFormatter ids)
     {
+        using var scope = writer.BeginIdentityScope();
         var count = group.Parents.Count;
         var child = FormatDriftCode(group.ChildType);
         writer.DetailsOpen($"🔁\u00A0{count} {EncodeDriftText(group.ParentType)} {Plural(count, "resource", "resources")} — " +
@@ -66,13 +72,12 @@ internal static class ClassifiedDriftRenderer
         foreach (var parent in group.Parents)
         {
             var elements = parent.Elements.Select(element => element.ChildAddress is null
-                ? $"{Marker(element.Change)}\u00A0{FormatDriftCode(element.Name)} (no {child} manages it any more)"
-                : $"{Marker(element.Change)}\u00A0{FormatDriftCode(element.Name)} ({FormatDriftCode(element.ChildAddress)})");
+                ? $"{Marker(element.Change)}\u00A0{ids.Value(element.Name, group.Collection, group.ParentType)} (no {child} manages it any more)"
+                : $"{Marker(element.Change)}\u00A0{ids.Value(element.Name, group.Collection, group.ParentType)} ({FormatDriftCode(element.ChildAddress)})");
             writer.Paragraph($"- {FormatDriftCode(parent.Address)}: {string.Join(", ", elements)}");
         }
 
-        writer.BlankLine();
-        writer.DetailsClose();
+        CloseEntry(writer);
     }
 
     /// <summary>
@@ -116,11 +121,11 @@ internal static class ClassifiedDriftRenderer
     /// Formats an attribute's values: the after value of an added element, the before value of a removed element, and
     /// Before → After of a changed element.
     /// </summary>
-    private static string AttributeValues(DriftElementChange change, DriftAttributeLine attribute) => change switch
+    private static string AttributeValues(DriftElementChange change, DriftAttributeLine attribute, System.Func<string?, string> format) => change switch
     {
-        DriftElementChange.Added => FormatDriftCode(attribute.After),
-        DriftElementChange.Removed => FormatDriftCode(attribute.Before),
-        _ => $"{FormatDriftCode(attribute.Before)} → {FormatDriftCode(attribute.After)}"
+        DriftElementChange.Added => format(attribute.After),
+        DriftElementChange.Removed => format(attribute.Before),
+        _ => $"{format(attribute.Before)} → {format(attribute.After)}"
     };
 
     /// <summary>

@@ -27,17 +27,17 @@ _2 routes unchanged._
 
 ## 🌀 Drift Detected
 
-<details><summary>🚩 azuread_group <code>azuread_group.admins</code> — 1 <code>members</code> entry not managed by any <code>azuread_group_member</code> in this state: <code>00000005-aaaa-4bbb-8ccc-000000000005</code></summary>
+<details><summary>🚩 azuread_group <code>azuread_group.admins</code> — <code>👥 Platform Admins</code> — 1 <code>members</code> entry not managed by any <code>azuread_group_member</code> in this state: <code>00000005-aaaa-4bbb-8ccc-000000000005</code></summary>
 
 - ➕ <code>00000005-aaaa-4bbb-8ccc-000000000005</code>
 
 </details>
-<details><summary>🚩 azuredevops_group <code>azuredevops_group.release_managers</code> — 1 <code>members</code> entry not managed by any <code>azuredevops_group_membership</code> in this state: <code>aad.MDAwMDAwMDItYWFhYS00YmJi</code></summary>
+<details><summary>🚩 azuredevops_group <code>azuredevops_group.release_managers</code> — <code>Release Managers</code> — 1 <code>members</code> entry not managed by any <code>azuredevops_group_membership</code> in this state: <code>aad.MDAwMDAwMDItYWFhYS00YmJi</code></summary>
 
 - ➕ <code>aad.MDAwMDAwMDItYWFhYS00YmJi</code>
 
 </details>
-<details><summary>🚩 azurerm_network_security_group <code>azurerm_network_security_group.hub</code> — 1 <code>security_rule</code> not managed by any <code>azurerm_network_security_rule</code> in this state: <code>allow-any-inbound&#124;v2</code></summary>
+<details><summary>🚩 azurerm_network_security_group <code>azurerm_network_security_group.hub</code> — <code>nsg-hub</code> — 1 <code>security_rule</code> not managed by any <code>azurerm_network_security_rule</code> in this state: <code>allow-any-inbound&#124;v2</code></summary>
 
 - ➕ <code>security_rule["allow-any-inbound&#124;v2"]</code>
   - <code>access</code>: <code>Allow</code>
@@ -51,7 +51,7 @@ _2 routes unchanged._
   - <code>source_port_range</code>: <code>*</code>
 
 </details>
-<details><summary>🚩 azurerm_network_security_group <code>azurerm_network_security_group.legacy</code> — 2 <code>security_rule</code> elements not managed by any <code>azurerm_network_security_rule</code> in this state: <code>allow-old</code>, <code>allow-rdp</code></summary>
+<details><summary>🚩 azurerm_network_security_group <code>azurerm_network_security_group.legacy</code> — <code>nsg-legacy</code> — 2 <code>security_rule</code> elements not managed by any <code>azurerm_network_security_rule</code> in this state: <code>allow-old</code>, <code>allow-rdp</code></summary>
 
 - ❌ <code>security_rule["allow-old"]</code> — removed; not managed by any <code>azurerm_network_security_rule</code> in this state
   - <code>access</code>: <code>Allow</code>
@@ -75,7 +75,7 @@ _2 routes unchanged._
   - <code>source_port_range</code>: <code>*</code>
 
 </details>
-<details><summary>🚩 azurerm_route_table <code>azurerm_route_table.shared</code> — 3 <code>route</code> elements need review: <code>route-c</code>, <code>route-x</code>, <code>route-y</code></summary>
+<details><summary>🚩 azurerm_route_table <code>azurerm_route_table.shared</code> — <code>rt-shared</code> — 3 <code>route</code> elements need review: <code>route-c</code>, <code>route-x</code>, <code>route-y</code></summary>
 
 - 🔄 <code>route["route-c"]</code> — differs from managed <code>azurerm_route.route_c</code>
   - <code>next_hop_in_ip_address</code>: <code>10.0.0.4</code> → <code>10.0.0.5</code> (managed resource has <code>10.0.0.4</code>)
@@ -89,7 +89,7 @@ _2 routes unchanged._
   - <code>next_hop_type</code>: <code>VirtualAppliance</code>
 
 </details>
-<details><summary>🚩 azurerm_virtual_network <code>azurerm_virtual_network.core</code> — 1 <code>subnet</code> differs from its managed <code>azurerm_subnet</code>: <code>data</code></summary>
+<details><summary>🚩 azurerm_virtual_network <code>azurerm_virtual_network.core</code> — <code>vnet-core</code> — 1 <code>subnet</code> differs from its managed <code>azurerm_subnet</code>: <code>data</code></summary>
 
 - 🔄 <code>subnet["data"]</code> — differs from managed <code>azurerm_subnet.data</code>
   - <code>security_group</code>:  → <code>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkSecurityGroups/nsg-data</code> (managed resource has no <code>security_group</code>)

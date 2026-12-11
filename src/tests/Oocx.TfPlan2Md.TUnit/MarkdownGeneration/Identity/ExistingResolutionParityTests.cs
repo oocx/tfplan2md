@@ -77,6 +77,9 @@ public partial class ExistingResolutionParityTests
                 continue;
             }
 
+            // Drift entries resolve by design (feature 147, Drift); only resource summary lines must stay unchanged.
+            resolved = BeforeDrift(resolved);
+            legacy = BeforeDrift(legacy);
             var resolvedSummaries = SummaryRegex().Matches(resolved).Select(m => m.Value).Where(v => !v.StartsWith("<summary>🆔", StringComparison.Ordinal)).ToList();
             var legacySummaries = SummaryRegex().Matches(legacy).Select(m => m.Value).ToList();
             var differing = resolvedSummaries.Except(legacySummaries, StringComparer.Ordinal).ToList();
@@ -87,6 +90,12 @@ public partial class ExistingResolutionParityTests
         }
 
         failures.Should().BeEmpty("summary lines of existing resource types keep their format");
+    }
+
+    private static string BeforeDrift(string markdown)
+    {
+        var drift = markdown.IndexOf("Drift Detected", StringComparison.Ordinal);
+        return drift < 0 ? markdown : markdown[..drift];
     }
 
     [GeneratedRegex(@"^\| (?<name>[^|\n]+) \| `(?<id>[^`\n]+)` \| (mapping|built-in|plan)[^\n]*\|$", RegexOptions.Multiline, 1000)]

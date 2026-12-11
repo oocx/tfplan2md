@@ -81,7 +81,13 @@ internal sealed class ReportRenderer
         {
             CodeAnalysisSectionRenderer.RenderOtherFindings(writer, model.CodeAnalysis);
             RenderOtherActions(writer, model, effectiveContext);
-            DriftSectionRenderer.Render(writer, model);
+        }
+
+        // Drift values resolve like planned values, with one legend per drift entry (feature 147).
+        DriftSectionRenderer.Render(writer, model, identity);
+
+        using (identity?.Suspend())
+        {
             RenderRelevantAttributes(writer, model.RelevantAttributes);
             RenderRefactoring(writer, model.RefactoringOperations);
             RenderOutputs(writer, model.GlobalOutputs, effectiveContext);

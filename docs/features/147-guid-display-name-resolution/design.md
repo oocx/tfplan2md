@@ -540,7 +540,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   collector, report, `ProgramEntryTests`.
 - [x] **Task 18: Lookup script** (P2, deps: 17). `scripts/lookup-unresolved-guids.py` and
   `LookupUnresolvedGuidsScriptTests` with a stub `az`.
-- [ ] **Task 19: Safety and architecture tests** (P1, deps: 8 to 15). Special-character names,
+- [x] **Task 19: Safety and architecture tests** (P1, deps: 8 to 15). Special-character names,
   masked values, `MarkdownInvariantTests` extension, `ArchitectureBoundaryTests` network rule,
   markdown lint over new snapshots.
 - [ ] **Task 20: Documentation** (P1, deps: 13 to 18). README and `docs/features.md` (options,

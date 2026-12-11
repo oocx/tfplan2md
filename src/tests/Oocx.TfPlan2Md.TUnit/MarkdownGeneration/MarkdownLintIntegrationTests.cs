@@ -303,6 +303,69 @@ public class MarkdownLintIntegrationTests
         => AssertConditionsPlanLintsAsync(RenderTarget.Bitbucket, cancellationToken);
 
     /// <summary>
+    /// Verifies identity resolution output (legends in resource and drift entries, name-only cells, msgraph summary
+    /// additions) lints cleanly on Azure DevOps, GitHub, and Bitbucket targets.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Task 19).
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public async Task Lint_IdentityResolutionSnapshots_GitHubAzureDevOpsBitbucket_Pass(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!Fixture.IsDockerAvailable || !Fixture.ImageReady)
+        {
+            return;
+        }
+
+        // The comprehensive demo is not linted for Bitbucket: its "_No attribute changes._" lines fail MD049 on that
+        // target with or without identity resolution (an existing defect outside this feature).
+        (string PlanFile, string MappingFile, bool Bitbucket)[] fixtures =
+        [
+            ("TestData/identity-resolution-plan.json", "TestData/identity-resolution-principals.json", true),
+            (DemoPaths.DemoPlanPath, DemoPaths.DemoPrincipalsPath, false),
+            ("TestData/azuredevops-long-principal-mapping-plan.json", "TestData/azdo-long-principal-mapping.json", true)
+        ];
+
+        var failures = new List<string>();
+
+        foreach (var (planFile, mappingFile, bitbucket) in fixtures)
+        {
+            var plan = _parser.Parse(await File.ReadAllTextAsync(planFile, cancellationToken));
+            RenderTarget[] targets = bitbucket
+                ? [RenderTarget.AzureDevOps, RenderTarget.GitHub, RenderTarget.Bitbucket]
+                : [RenderTarget.AzureDevOps, RenderTarget.GitHub];
+            foreach (var target in targets)
+            {
+                var (_, markdown, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(
+                    plan,
+                    Path.GetFullPath(mappingFile),
+                    "--render-target",
+                    target.ToString().ToLowerInvariant());
+                if (target == RenderTarget.Bitbucket)
+                {
+                    // As in the feature 163 test: lint the report as the CLI prints it to stdout.
+                    markdown = BitbucketMarkdownPostProcessor.Process(markdown) + "\n";
+                }
+
+                var result = await Fixture.LintAsync(markdown);
+                if (!result.IsValid)
+                {
+                    failures.Add($"{Path.GetFileName(planFile)} ({target}):\n" +
+                        string.Join("\n", result.Violations.Select(v => $"  Line {v.Line}: {v.RuleId} - {v.Message}")));
+                }
+            }
+        }
+
+        if (failures.Count > 0)
+        {
+            throw new Exception("Identity resolution lint failures:\n" + string.Join("\n", failures));
+        }
+
+        await Assert.That(failures).IsEmpty();
+    }
+
+    /// <summary>
     /// Verifies the Feature 163 snapshot fixtures lint cleanly on Azure DevOps, GitHub, and Bitbucket targets.
     /// Related feature: docs/features/163-complete-attribute-rendering/design.md.
     /// </summary>

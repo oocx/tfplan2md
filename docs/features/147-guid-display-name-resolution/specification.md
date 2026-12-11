@@ -15,7 +15,10 @@ attribute table cells, collection elements, `Large values` blocks, drift entries
 resource summary lines and known-after-apply hints. It asks three sources in order,
 the user's mapping file, the plan's own resources and built-in offline catalogs, and it
 is on by default for exact matches. Resolved values read like the Entra admin center,
-while a collapsed per-resource legend keeps every full ID verifiable. For
+while a collapsed per-resource legend keeps every full ID verifiable. Identities that
+tfplan2md already resolves today, such as `tenant_id`, `principal_id`, subscriptions and
+role definitions, adopt the same presentation, so every resolved identity in an
+attribute table looks alike: icon and name in the cell, full ID in the legend. For
 `msgraph_resource` and `msgraph_update_resource`, summary lines also say what kind of
 object a resource is and, for Conditional Access policies, whether the policy is on.
 A new `--unresolved-guids <file>` option and a lookup script help users fill the gaps
@@ -35,7 +38,9 @@ used for the mock-ups are [design-sample-plan.json](design-sample-plan.json) and
 
 This specification replaces the earlier draft of feature 147 (commit `5d964a83`), which
 specified an opt-in `--resolve-all-guids` option and never passed the specification
-gate.
+gate. At the specification gate on 2026-12-11 the Maintainer answered open questions 1
+to 8; answer 1 reversed the assumption that existing formats stay unchanged (see
+[Existing resolutions](#existing-resolutions-aligned-to-r3)).
 
 ## User Goals
 
@@ -48,6 +53,8 @@ gate.
 - Recognise objects created or managed in the same plan without a mapping file.
 - Still verify the exact ID behind every name, and see where each name came from, so an
   authoritative built-in name can be told apart from a user-supplied one.
+- See every resolved identity in an attribute table in the same form, whether
+  tfplan2md resolved it before this feature or not.
 - Tell collapsed msgraph resources apart by kind, name and, for Conditional Access
   policies, enforcement state, and notice when a policy starts being enforced.
 - Find out which GUIDs could not be named and add them to the mapping file with little
@@ -85,6 +92,13 @@ gate.
   | `tenantId` | tenants |
   | ends with `authenticationStrength.id` | authentication strengths |
 
+  Path hints match the camelCase names of Microsoft Graph bodies and, with underscores
+  ignored, the snake_case names of `azuread_conditional_access_policy` and similar
+  resources: `included_users`, `excluded_groups`, `included_roles`,
+  `included_applications`, `excluded_locations`, `tenant_id` and
+  `authentication_strength_policy_id` hint like their Graph counterparts (Maintainer
+  answer to question 5).
+
 - A path hint also narrows a random GUID to the hinted category when that GUID appears
   in more than one mapping section (for example a tenant ID that is also listed as the
   root management group).
@@ -102,6 +116,10 @@ Three sources are asked in this order; the first source with an unambiguous matc
 2. **The plan itself**: every resource in `prior_state` and `planned_values` that has
    an `id`, `object_id` or `client_id` attribute holding a GUID is indexed under that
    GUID with its display identity, the same identity its resource summary line shows.
+   A resource without a display identity is named by its address (for example
+   `random_uuid.role_id`). A resource's own `id`, `object_id` and `client_id`
+   attributes are not resolved against itself and stay raw (Maintainer answer to
+   question 7).
 3. **Built-in offline catalogs** shipped with tfplan2md.
 
 - A user mapping entry always wins over a plan resource and a built-in name for the same
@@ -149,12 +167,28 @@ Three sources are asked in this order; the first source with an unambiguous matc
   locations (`All` → Any location, `AllTrusted` → All trusted locations). The raw
   keyword stays visible in the legend. Values such as `clientAppTypes = all` are not
   keywords of a hinted category and stay unchanged.
+- The catalogs tfplan2md already ships, the 473 Azure RBAC built-in role definitions and
+  the Microsoft Graph application permissions, are built-in sources too.
+- Every built-in entry whose ID is a randomly generated GUID (Entra role templates,
+  first-party applications with random IDs, Azure RBAC built-in roles, Graph
+  application permissions) resolves in any attribute, like a mapping entry; only
+  non-random IDs need a path hint (Maintainer answer to question 6).
 
 #### Where resolution applies
 
 - Attribute table cells, before and after values, for create, update, replace, delete
   and import, in the generic attribute table, the `azapi_resource` body tables, and the
   fallback attribute table of every resource-specific template (ADR-013).
+- The value cells of resource-specific tables that show identities: the
+  `azurerm_role_assignment` table, parent-child member and administrator tables
+  (`azuread_group` members, `azuredevops_group`, `azuredevops_team`) and the
+  `azuredevops_build_definition` repository table (see
+  [Existing resolutions](#existing-resolutions-aligned-to-r3)).
+- Other GUIDs in ABAC role assignment conditions (feature 159, R4), the ones not
+  compared with a role or principal attribute, resolve by default under this feature's
+  sources and rules, in the condition section's existing presentation: names in the
+  summary table, name and GUID in the condition's `Referenced IDs` table. They stay
+  unresolved with `--no-resolve-guids` (Maintainer answer to question 4).
 - Each element of a compact primitive collection (feature 148) and each indexed row.
   Equality is still decided by the raw value: names never make two different GUIDs
   equal or merge two members.
@@ -168,25 +202,82 @@ Three sources are asked in this order; the first source with an unambiguous matc
 #### Rendering (decision R3)
 
 - In the tables listed above, a resolved value shows its icon and name only, for
-  example `` `👤 Break Glass Account` ``. Icons follow the object kind: 👤 user,
-  👥 group, 💻 application or service principal, 🛡️ role, 🔑 authentication strength,
-  📍 named location, 🏢 tenant, and the existing icons of other existing sections.
-  Conditional Access keywords have no icon.
+  example `` `👤 Break Glass Account` ``. This applies equally to values that this
+  feature resolves and to values that tfplan2md resolves today. Icons follow the object
+  kind: 👤 user, 👥 group, 💻 application or service principal, 🛡️ role, 🔑
+  authentication strength, 📍 named location, 🏢 tenant, 🔑 subscription, 🗂️ management
+  group, and the existing icons of the Azure DevOps sections. Conditional Access
+  keywords have no icon.
+- **Same name, different IDs** (Maintainer answer to question 2): when two or more
+  different IDs shown in one resource resolve to the same name, each of those values
+  shows its icon, name and full ID inline, for example
+  `` `👤 John Smith (aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)` ``, so distinct members never
+  look identical. This is the only case in which a resolved value shows its ID in the
+  cell; the values are still listed in the legend.
 - An unresolved GUID stays inline in full, unchanged from today.
 - Each resource with at least one resolved value gets a collapsed legend,
   `🆔 Identifiers (N)`, after its attribute table and `Large values` and before
   `Provider settings`. It lists every value resolved anywhere in that resource (summary
-  line, tables, `Large values`) with three columns: **Name**, **ID** (the full GUID or
-  keyword as written in the plan) and **Source**. N is the number of rows.
-- Source names where the name came from: `mapping: <section>`, `plan: <resource
-  address>`, `built-in`, `built-in (path hint)` for a non-random ID resolved through a
-  path hint, or `built-in keyword`. Ambiguous candidates are listed with
+  line, tables, `Large values`) with three columns: **Name**, **ID** and **Source**.
+  N is the number of rows.
+- ID is the full GUID or keyword as written in the plan. For an existing resolution,
+  it is the identifier today's format shows beside the name: the role definition GUID
+  (not the whole role definition resource ID), the subscription ID of a scope, the
+  Azure DevOps descriptor or GUID.
+- Source names where the name came from: `mapping: <section>` (`mapping: principals`
+  for the legacy flat principal format), `plan: <resource address>`, `built-in`,
+  `built-in (path hint)` for a non-random ID resolved through a path hint, or
+  `built-in keyword`. Ambiguous candidates are listed with
   `mapping: <section> (ambiguous)`.
 - Each identifier appears once per legend, in order of first appearance in the
   resource's output.
 - The legend stays collapsed regardless of `--details`, like `Provider settings`, and
   degrades for `--render-target bitbucket` the same way other collapsed sections do.
 - No legend is rendered for a resource with nothing resolved.
+
+#### Existing resolutions (aligned to R3)
+
+The Maintainer decided at the specification gate (answer to question 1) that values
+tfplan2md already resolves today adopt R3: icon and name only in the table cell, full ID
+in the resource's `🆔 Identifiers (N)` legend. The `name (GUID)`, `name (Type)`
+[`GUID`] and `name` (`GUID`) formats disappear from attribute tables and
+resource-specific tables.
+
+- The existing attribute-specific resolvers keep deciding *which* name a recognised
+  attribute gets: the same mapping sections, built-in roles, principal types,
+  management group and root management group rules, and Azure DevOps mappings as
+  today. Only the presentation changes.
+- Changes per attribute, in every table where the attribute is shown (generic attribute
+  table, `azapi_resource` body table, fallback tables, resource-specific tables, compact
+  collections, `Large values` and drift):
+
+  | Attribute (examples) | Today | With this feature |
+  | ---------------------- | ------- | ------------------- |
+  | `principal_id`, `user_principal_id`, `object_id` (azurerm); `principal_object_id`, `resource_object_id` (azuread) | `` `👤 Jane Doe (00000000-…)` `` | `` `👤 Jane Doe` `` |
+  | `principal_id` in the `azurerm_role_assignment` table | `` `👤 Jane Doe (User)` [`00000000-…`] `` | `` `👤 Jane Doe` `` |
+  | `role_definition_id`, `role_definition_resource_id` | `` `🛡️ Owner (8e3af657-…)` `` | `` `🛡️ Owner` `` |
+  | `role_definition_id` in the `azurerm_role_assignment` table | `` `🛡️ Reader` (`acdd72a7-…`) `` | `` `🛡️ Reader` `` |
+  | `app_role_id` (azuread) | `` `🛡️ User.Read.All (df021288-…)` `` | `` `🛡️ User.Read.All` `` |
+  | `tenant_id` | `` `🏢 Contoso Corp (12345678-…)` `` | `` `🏢 Contoso Corp` `` |
+  | `subscription_id` | `` `Production (d1828a48-…)` `` | `` `🔑 Production` `` |
+  | subscription in a readable scope (`scope`, `key_vault_id` and other Azure resource IDs) | `` … of subscription `🔑 Production (d1828a48-…)` `` | `` … of subscription `🔑 Production` `` (open question 13) |
+  | `management_group_id` | `` `🗂️ Production Workloads` `` | unchanged, plus a legend row |
+  | Azure DevOps users, groups, projects and repositories (`members`, `administrators`, `group`, `descriptor`, `project_id`, `repo_id` and similar, member and administrator tables, build definition repository table) | `` `👥 Platform Team (vssgp.…)` ``, `` `🗃️ Infrastructure-Platform (a1b2c3d4-…)` `` | `` `👥 Platform Team` ``, `` `🗃️ Infrastructure-Platform` `` (open question 14) |
+
+- In the `azurerm_role_assignment` table the type label `(User)` goes away with the GUID;
+  the `principal_type` row continues to show the type.
+- A resource whose only resolved values come from existing resolutions gets a legend
+  too, for example every `azurerm_role_assignment` with a resolved role or principal.
+- A value that an existing resolver cannot name keeps today's format.
+- Same-name values follow the same rule as new resolutions (Maintainer answer to
+  question 2): they show name and full ID inline.
+- **Unchanged:** resource summary lines keep their current formats, including the GUIDs
+  some of them show today (`azuread_group_member`, `azuread_app_role_assignment`,
+  `azurerm_subscription`, `azurerm_role_management_policy`; open question 15); the
+  values they resolve are listed in the legend like any other. The ABAC condition
+  section keeps its own presentation, with names in its summary table and IDs in its
+  `Referenced IDs` table, and its values are not repeated in the legend. The `--debug`
+  failed-resolution list is unchanged.
 
 #### Summary lines for msgraph resources (decision S3)
 
@@ -230,6 +321,9 @@ resource address:
 - When no such reference is known, or the resource has no display identity, the hint is
   unchanged.
 - Known-after-apply values have no ID yet, so they add no legend row.
+- Naming follows direct resource references only. A value driven by `each.value`,
+  `each.key`, `count.index` or a `local.*` expression stays `(known after apply)`, because
+  the plan does not carry the expressions of locals (Maintainer answer to question 8).
 
 #### Drift
 
@@ -238,6 +332,10 @@ resource address:
 - A per-resource drift entry (collection drift and the classified entries of feature
   166) shows the resource's display identity after its address, as the summary line of a
   planned change does.
+- The drift line and body show icon and name only. Each drift entry with at least one
+  resolved value ends with its own collapsed `🆔 Identifiers (N)` legend inside the
+  expanded entry, with the same columns and rules as a resource legend (Maintainer
+  answer to question 3).
 
 #### Unresolved GUIDs (decision U3)
 
@@ -252,13 +350,17 @@ resource address:
 #### Turning resolution off
 
 - `--no-resolve-guids` turns off every name this feature adds: resolution from all three
-  sources in tables, collections, `Large values`, drift, summary lines and
-  known-after-apply hints, and with it the identifier legends. Values render as they do
-  without this feature.
-- It does not affect resolution that exists today in recognised attributes (for example
-  `principal_id`, `tenant_id`, `subscription_id`, `role_definition_id`, Azure DevOps
-  descriptors, ABAC conditions as specified by feature 159) or the summary line's kind,
-  display name and state.
+  sources in tables, collections, `Large values`, drift, summary lines, known-after-apply
+  hints and the other GUIDs of ABAC conditions, and with it the identifier legends.
+  Values render as they do without this feature.
+- Resolution that exists today in recognised attributes (for example `principal_id`,
+  `tenant_id`, `subscription_id`, `role_definition_id`, `app_role_id`, Azure DevOps
+  entities, role and principal GUIDs of ABAC conditions) keeps working with
+  `--no-resolve-guids`, in today's formats with the ID inline (`name (GUID)`,
+  `name (Type)` [`GUID`] and so on), because without a legend name-only cells would hide
+  the ID (open question 16).
+- The summary line's kind, display name and state are not affected by
+  `--no-resolve-guids`.
 
 #### Sensitivity
 
@@ -275,6 +377,15 @@ resource address:
 - README and `docs/features.md`: the new options, the new mapping sections with export
   commands, the resolution rules, the legend, the summary line additions and the lookup
   script.
+- Every description and example of an existing resolution format in README and
+  `docs/features.md` is updated to the R3 presentation: Universal Azure Resource ID
+  Detection, Subscription, Tenant and Role Definition Display Names, the Visual Icons
+  table, Enhanced Azure Role Assignment Display (example table and the
+  `Display Name (Type) [guid]` sentence), Azure DevOps descriptor and repository
+  display, and `app_role_id` resolution. Summary-line examples stay as they are (open
+  question 15).
+- The interactive examples on the website (`website/src/examples`) show the old
+  formats; updating them belongs to the Web Designer and follows this feature.
 - Statements written against the earlier draft are updated: `docs/features.md` refers
   to the planned `--resolve-all-guids` option (ABAC conditions) and to names shown "as
   annotations beside raw values" (compact collections).
@@ -289,8 +400,11 @@ resource address:
   to a separate bug-fix work item.
 - Any network lookup during report generation.
 - A report footnote listing unresolved GUIDs (option U2).
-- Changing the existing formats of attributes that are resolved today, such as
-  `principal_id` with name, type and GUID (see open question 1).
+- Changing *which* name an existing attribute-specific resolver picks, or the formats
+  of resource summary lines that exist today (open question 15). Existing resolutions
+  change presentation only.
+- Changing the ABAC condition section's presentation (feature 159).
+- Updating the website's interactive examples (Web Designer, after this feature).
 - Resolving GUIDs inside larger strings, URLs, attribute names or map keys, and fuzzy or
   partial matching.
 - Resolving identities from object ID segments in the msgraph `url`.
@@ -314,7 +428,7 @@ tfplan2md --principal-mapping principals.json --unresolved-guids unresolved.json
 
 | Option | Description |
 | -------- | ------------- |
-| `--no-resolve-guids` | Turn off identity resolution for generic attributes, drift, summary identities and known-after-apply hints |
+| `--no-resolve-guids` | Turn off identity resolution for generic attributes, drift, summary identities and known-after-apply hints; existing attribute-specific resolutions show their IDs inline as before |
 | `--unresolved-guids <file>` | Write the GUIDs that could not be named, with their locations, as JSON |
 
 A missing or unreadable mapping file keeps today's error behaviour. A
@@ -411,6 +525,68 @@ An ambiguous GUID stays raw; the legend shows the candidates:
 | Jane Doe Automation | `44444444-4444-4444-8444-444444444444` | mapping: servicePrincipals (ambiguous) |
 ```
 
+Two different IDs that resolve to the same name show the ID inline (Maintainer answer
+to question 2):
+
+```markdown
+| body.conditions.users.excludeUsers | ➖ `👤 John Smith (aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)`<br>➕ `👤 John Smith (bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb)` |
+```
+
+### Existing resolutions
+
+An `azurerm_role_assignment` today (from `artifacts/comprehensive-demo.md`):
+
+```markdown
+<summary>➕ azurerm_role_assignment <b><code>rg_reader</code></b> — <code>👤 Jane Doe</code> → <code>🛡️ Reader</code> on <code>📁 rg-tfplan2md-demo</code></summary>
+
+| Attribute | Value |
+| ----------- | ------- |
+| scope | `📁 rg-tfplan2md-demo` in subscription `🔑 Production (12345678-1234-1234-1234-123456789012)` |
+| role_definition_id | `🛡️ Reader` (`acdd72a7-3385-48ef-bd42-f606fba81ae7`) |
+| principal_id | `👤 Jane Doe (User)` [`00000000-0000-0000-0000-000000000001`] |
+| principal_type | `👤 User` |
+| role_definition_name | `🛡️ Reader` |
+```
+
+With this feature (the summary line is unchanged):
+
+```markdown
+<summary>➕ azurerm_role_assignment <b><code>rg_reader</code></b> — <code>👤 Jane Doe</code> → <code>🛡️ Reader</code> on <code>📁 rg-tfplan2md-demo</code></summary>
+
+| Attribute | Value |
+| ----------- | ------- |
+| scope | `📁 rg-tfplan2md-demo` in subscription `🔑 Production` |
+| role_definition_id | `🛡️ Reader` |
+| principal_id | `👤 Jane Doe` |
+| principal_type | `👤 User` |
+| role_definition_name | `🛡️ Reader` |
+
+<details><summary>🆔 Identifiers (3)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
+| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
+| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
+
+</details>
+```
+
+Generic attributes resolved today:
+
+```markdown
+Today:              | tenant_id | `🏢 Contoso Corp (12345678-1234-1234-1234-123456789012)` |
+                    | subscription_id | `Production (d1828a48-fced-4ea2-b2ec-4b9623f327fd)` |
+                    | role_definition_id | `🛡️ Owner (8e3af657-a8ff-443c-a75c-2fe8c4bcb635)` |
+                    | app_role_id | `🛡️ User.Read.All (df021288-bdef-4463-88db-98f22de89214)` |
+With this feature:  | tenant_id | `🏢 Contoso Corp` |
+                    | subscription_id | `🔑 Production` |
+                    | role_definition_id | `🛡️ Owner` |
+                    | app_role_id | `🛡️ User.Read.All` |
+                    plus one legend row each
+With --no-resolve-guids: today's formats, no legend
+```
+
 ### Summary lines
 
 Today all five sample resources look alike once collapsed. With this feature (inner
@@ -456,10 +632,16 @@ With this feature:
 
 - ➕ <code>👤 Sam Patel</code>
 
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Sam Patel | `40404040-4040-4040-8040-404040404040` | mapping: users |
+
+</details>
+
 </details>
 ```
-
-Where the drift entry's full IDs are shown is open question 3.
 
 ### Unresolved GUIDs file
 
@@ -503,12 +685,40 @@ IDs it could not find.
   name and the legend holds the GUID. Equality by raw value, as feature 148 requires, is
   unchanged.
 - **Feature 159** (ABAC conditions) specifies that other GUIDs in a condition resolve
-  only with `--resolve-all-guids`. That option no longer exists; see open question 4.
+  only with `--resolve-all-guids`. That option no longer exists; by the Maintainer's
+  answer to question 4 they resolve by default and stay unresolved with
+  `--no-resolve-guids`. The `docs/features.md` paragraph "ID resolution" is updated.
 - **Feature 163** (F3) requires that large-value presentation never bypasses
-  resolution; this feature keeps that rule.
-- **Existing attribute-specific resolution** (`principal_id`, `tenant_id`,
-  `subscription_id`, role definitions, management groups, Azure DevOps entities, Graph
-  app roles) is unchanged; see open question 1.
+  resolution; this feature keeps that rule. **Feature 163 (F2)** shows a long Azure
+  DevOps descriptor's display value in the table and display value plus descriptor in
+  `Large values`; with the alignment the descriptor moves to the legend instead (open
+  question 14).
+- **Existing attribute-specific resolution changes presentation** (Maintainer answer to
+  question 1). This supersedes the table formats specified by:
+  - feature 005 and the Enhanced Azure Role Assignment Display section
+    (`name (Type)` [`GUID`], role `name` (`GUID`)),
+  - features 042 and 043 and the Azure Resource Display Enhancements section
+    (subscription, tenant and role definition `DisplayName (ID)`, the Visual Icons
+    table, subscriptions in readable scopes),
+  - features 086 and 098 and the Azure DevOps sections (`DisplayName (descriptor)` in
+    member and administrator tables, `🗃️ DisplayName [GUID]` repositories),
+  - feature 124 (`app_role_id` shown with its GUID).
+  Which names these attributes get, their icons and their summary lines do not change.
+  The `docs/features.md` sections and README paragraphs that describe these formats are
+  updated (see [Documentation](#documentation)).
+- **Snapshot, test and demo impact.** The alignment changes output for plans that
+  contain no generic resources at all. On `main`, the old formats appear in 10 snapshot
+  files under `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots`, in unit tests of the
+  role assignment, principal, entity and Azure DevOps formatters, in 17 generated files
+  under `artifacts/` (among them `comprehensive-demo.md`, `role.md`,
+  `azure-display-enhancements-demo.md`, `azuredevops-feature-096.md`,
+  `tenant-mapping-uat.md` and the six `uat-details-*.md` files) and in
+  `examples/comprehensive-demo/report.md` and `report-with-sensitive.md`. All are
+  regenerated; UAT covers existing resolutions (a role assignment, `tenant_id`, a scope
+  with a mapped subscription, an Azure DevOps member table) as well as generic
+  resources.
+- **Website.** `website/src/examples` (examples 5, 6 and 9) show the old formats. They
+  belong to the Web Designer and are updated after this feature ships.
 - The earlier draft's `release-notes.md` placeholder in this folder belongs to the
   Release Manager and is left unchanged.
 
@@ -550,6 +760,15 @@ Activation and sources:
 - [ ] Non-GUID strings, partial GUIDs, Azure resource IDs and GUIDs inside larger text
   are unchanged.
 - [ ] `--debug` reports the number of loaded entries per new section.
+- [ ] Path hints and keywords match snake_case paths: `included_users = All` in an
+  `azuread_conditional_access_policy` shows `All users`, and
+  `authentication_strength_policy_id = 00000000-0000-0000-0000-000000000004` shows
+  `🔑 Phishing-resistant MFA`.
+- [ ] Built-in entries with random GUIDs resolve without a path hint: Global
+  Administrator under `body.roleDefinitionId`, an Azure RBAC built-in role and a Graph
+  application permission in an arbitrary attribute.
+- [ ] A GUID that is the `id` of a plan resource without a display identity shows that
+  resource's address; a resource's own `id`, `object_id` and `client_id` stay raw.
 
 Rendering:
 
@@ -563,12 +782,34 @@ Rendering:
 - [ ] Source shows `mapping: <section>`, `plan: <address>`, `built-in`, `built-in (path
   hint)` or `built-in keyword` as applicable.
 - [ ] A resource with nothing resolved has no legend.
+- [ ] Two different IDs in one resource that resolve to the same name each show icon,
+  name and full ID inline, and both are listed in the legend.
 - [ ] A compact collection that removes one GUID and adds another still shows one ➖
   and one ➕ occurrence, whatever their names.
 - [ ] The legend stays collapsed with `--details open` and renders acceptably with
   `--render-target bitbucket`.
 - [ ] Reports with legends pass the repository's markdown lint and render correctly in
   GitHub and Azure DevOps pull request comments (UAT).
+
+Existing resolutions:
+
+- [ ] In every table where they appear, resolved values of `principal_id`,
+  `user_principal_id`, `object_id` (azurerm), `principal_object_id`,
+  `resource_object_id`, `role_definition_id`, `role_definition_resource_id`,
+  `app_role_id`, `tenant_id`, `subscription_id`, management groups, subscriptions in
+  readable scopes and Azure DevOps users, groups, projects and repositories show icon
+  and name only, and each has a row in the resource's legend with the identifier today's
+  format shows and the source.
+- [ ] The `azurerm_role_assignment` table shows `` `👤 Jane Doe` `` and `` `🛡️ Reader` ``
+  for the comprehensive demo's `rg_reader`, with no type label and no GUID in the cell,
+  and a legend with three rows (subscription, role, principal).
+- [ ] For the same plan and mapping, the name shown for each existing resolution is the
+  name part of `main`'s output (no resolver picks a different name).
+- [ ] Values that existing resolvers cannot name render as on `main`.
+- [ ] Resource summary lines of existing resource types are unchanged from `main`.
+- [ ] Other GUIDs in an ABAC condition resolve by default under this feature's sources
+  and appear in the condition's `Referenced IDs` table; with `--no-resolve-guids` they
+  stay `not resolved`.
 
 Summary lines:
 
@@ -588,6 +829,10 @@ Known-after-apply and drift:
 - [ ] Drift values resolve, including collection drift `members` (the sample's
   `40404040-4040-4040-8040-404040404040` shows `👤 Sam Patel`), and a per-resource drift
   entry shows the resource's display identity.
+- [ ] A drift entry with a resolved value contains one collapsed `🆔 Identifiers (N)`
+  legend inside the expanded entry; a drift entry with nothing resolved has none.
+- [ ] A known-after-apply value driven by `each.value` or a local stays
+  `(known after apply)`.
 
 Unresolved GUIDs and script:
 
@@ -603,11 +848,12 @@ Unresolved GUIDs and script:
 
 Opt-out and safety:
 
-- [ ] With `--no-resolve-guids`, attribute tables, collections, `Large values`, drift and
-  known-after-apply hints render exactly as without this feature, and no legend is
-  rendered; summary lines still show kind, display name and state.
-- [ ] Attribute-specific resolutions that exist today render unchanged with and without
-  `--no-resolve-guids`.
+- [ ] With `--no-resolve-guids`, attribute tables, collections, `Large values`, drift,
+  ABAC conditions and known-after-apply hints render exactly as before this feature,
+  including today's inline formats of existing resolutions, and no legend is rendered:
+  every snapshot that exists on `main` before this feature passes unchanged when
+  rendered with `--no-resolve-guids`, except msgraph summary lines, which still show
+  kind, display name and state.
 - [ ] A masked value whose underlying value is a mapped GUID shows only the existing
   sensitive placeholder, adds no legend row and is not written to the unresolved file;
   with `--show-sensitive` it resolves like any visible value.
@@ -627,105 +873,102 @@ Documentation:
   (XML comment).
 - [ ] The compact-collection statement in `docs/features.md` about names "as annotations
   beside raw values" is updated to the R3 rendering.
+- [ ] No description or example of an old inline format remains for a table cell in
+  README or `docs/features.md`:
+  ``git grep -niE '\(`?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z]+-guid|abc-123[^)]*|descriptor|vssgp\.[^)]*)`?\)?|\[`?([0-9a-f]{8}-[0-9a-f]{4}-|guid\])' -- README.md docs/features.md``
+  returns only summary-line examples, the same-name exception, the description of
+  `--no-resolve-guids` and README's description of the `azdoGroups` mapping keys. On
+  `main` it returns 16 hits: README.md lines 424 (`azdoGroups` keys, stays) and 428
+  (descriptor and `🗃️ DisplayName [GUID]` formats); `docs/features.md` lines 1097
+  (`key_vault_id` scope), 1115 (`subscription_id`), 1143 (`tenant_id`), 1159
+  (`role_definition_id`), 1260 (`azurerm_role_management_policy` summary line, stays),
+  1269 and 1271 (Visual Icons table), 1426 and 1427 (role assignment example table), 1531
+  (`Display Name (Type) [guid]`), 1696 and 1697 (Azure DevOps descriptors), 1801 and
+  1840 (Azure DevOps repositories).
 
 ## Open Questions
 
 Decisions A3, R3, S3, L0 and U3 and the related improvements were made by the
-Maintainer on 2026-12-11 and are not open. The following questions are new; each is
-recorded in `state.json` with the assumption this specification is written against.
-Questions 1 to 8 change visible output.
+Maintainer on 2026-12-11 before this specification was written.
 
-1. **Do attributes resolved today keep their current format?** Assumed: yes.
-   `tenant_id`, `principal_id`, `subscription_id`, role definitions and similar
-   attributes keep `name (GUID)`-style formats; R3 applies only to values that only this
-   feature names.
+### Resolved at the specification gate (2026-12-11)
 
-   ```markdown
-   Assumed (unchanged):       | tenant_id | `🏢 Fabrikam Ltd (33333333-3333-4333-8333-333333333333)` |
-   Alternative (aligned R3):  | tenant_id | `🏢 Fabrikam Ltd` |   plus a legend row
-   ```
+The Maintainer answered questions 1 to 8. The specification above is written against
+these answers; `state.json` records each decision.
 
-2. **What if two different GUIDs in one resource resolve to the same name?** Assumed:
-   those values show name and full GUID inline, so distinct members never look
-   identical.
+| # | Question | Decision |
+| --- | ---------- | ---------- |
+| 1 | Do attributes resolved today keep their `name (GUID)` formats? | **Reversed:** no. They align to R3: icon and name only in the table cell, full ID in the legend (see [Existing resolutions](#existing-resolutions-aligned-to-r3)). |
+| 2 | Two different GUIDs in one resource with the same name? | Confirmed: name and full GUID inline, the only exception to name-only cells. |
+| 3 | Where does a drift entry show the full IDs? | Confirmed: a collapsed `🆔 Identifiers (N)` legend inside the drift entry. |
+| 4 | Do other ABAC condition GUIDs (feature 159, R4) resolve by default? | Confirmed: yes, in the condition section's existing presentation; off with `--no-resolve-guids`. |
+| 5 | Do path hints and keywords cover `azuread_conditional_access_policy` snake_case paths? | Confirmed: yes. |
+| 6 | Do built-in catalogs with random GUIDs resolve in any attribute? | Confirmed: yes; only non-random IDs need a path hint. |
+| 7 | How is a plan resource without a display identity named; does a resource's own ID resolve to itself? | Confirmed: by its address; a resource's own `id`, `object_id` and `client_id` stay raw. |
+| 8 | Does known-after-apply naming follow `each.value` through locals? | Confirmed: no; direct resource references only. |
 
-   ```markdown
-   Assumed:      | excludeUsers | ➖ `👤 John Smith (aaaaaaaa-…)`<br>➕ `👤 John Smith (bbbbbbbb-…)` |
-   Alternative:  | excludeUsers | ➖ `👤 John Smith`<br>➕ `👤 John Smith` |   IDs only in the legend
-   ```
+### Open
 
-3. **Where does a drift entry show the full IDs?** Assumed: a collapsed
-   `🆔 Identifiers (N)` legend inside the expanded drift entry.
+Each question is recorded in `state.json` with the assumption this specification is
+written against. Questions 13 to 16 change visible output; they follow from the answer
+to question 1, which does not settle them.
 
-   ```markdown
-   Assumed:      - ➕ <code>👤 Sam Patel</code>
-                 <details><summary>🆔 Identifiers (1)</summary> | Sam Patel | `40404040-…` | mapping: users | </details>
-   Alternative:  - ➕ <code>👤 Sam Patel (40404040-4040-4040-8040-404040404040)</code>
-   ```
+- **Q9 — What counts as a randomly generated GUID?** Assumed: an RFC 4122 version 4 GUID
+  (version digit `4`, variant digit `8`, `9`, `a` or `b`); every other GUID is treated
+  as a well-known ID that needs a path hint.
+- **Q10 — Which GUIDs go into the `--unresolved-guids` file?** Assumed: random GUIDs anywhere
+  and non-random GUIDs under a path hint that found no name; ambiguous GUIDs are left
+  out because they are in the legend; the file is computed the same way whether or not
+  `--no-resolve-guids` is set.
+- **Q11 — What does the lookup script cover, and where does it ship?** Assumed: users, groups
+  and service principals through `getByIds`; remaining IDs are also tried as
+  application client IDs and added to `applications`. Custom directory roles and named
+  locations are not directory objects and use the documented export commands. The
+  script ships in the repository, location chosen by the Architect, and is not
+  required inside the Docker image.
+- **Q12 — What if several plan resources share an indexed ID** (for example an application
+  and its service principal share a client ID)? Assumed: the value resolves when they
+  agree on the name, and stays raw like an ambiguous mapping when they do not.
+- **Q13 — Does the alignment cover subscriptions inside readable scopes?** The scope
+  formatter turns Azure resource IDs in `scope`, `key_vault_id` and similar attributes
+  into readable text that names the subscription with its ID. Assumed: yes, the cell
+  names the subscription only and the legend holds its ID; an unresolved subscription
+  stays as today. Scopes in summary lines are unchanged (question 15).
 
-4. **Do other GUIDs in ABAC conditions (feature 159, R4) now resolve by default?**
-   Assumed: yes, under this feature's rules and sources, in the condition section's
-   existing presentation, and not with `--no-resolve-guids`.
+  ```markdown
+  Assumed:      | key_vault_id | Key Vault `🆔 kv-tfplan2md` in resource group `📁 rg-tfplan2md-demo` of subscription `🔑 Production` |   plus a legend row
+  Alternative:  | key_vault_id | Key Vault `🆔 kv-tfplan2md` in resource group `📁 rg-tfplan2md-demo` of subscription `🔑 Production (12345678-1234-1234-1234-123456789012)` |
+  ```
 
-   ```markdown
-   Assumed:      | … | `👤 Jane Doe` | (in the condition's Referenced IDs table: name and GUID)
-   Alternative:  | … | `44444444-4444-4444-8444-444444444444` | not resolved (today's behaviour)
-   ```
+- **Q14 — Does the alignment cover Azure DevOps entities?** Assumed: yes. Users, groups,
+  projects and repositories in attribute tables, member and administrator tables and
+  the build definition repository table show icon and name; the descriptor or GUID
+  moves to the legend. A long descriptor that resolves to a short name no longer gets a
+  `Large values` entry (feature 163, F2), because its identifier is in the legend.
 
-5. **Do path hints and keywords also cover `azuread_conditional_access_policy`?**
-   Assumed: yes; the snake_case names `included_users`, `excluded_groups`,
-   `included_applications`, `included_locations`, `authentication_strength_policy_id`
-   and similar match like their Graph counterparts.
+  ```markdown
+  Assumed:      | ➕ | `👥 Platform Readers` |        | `TfsGit` | `🗃️ Infrastructure-Platform` | …
+  Alternative:  | ➕ | `👥 Platform Readers (vssgp.Uy0xLTktMTU1MTM…)` |   | `TfsGit` | `🗃️ Infrastructure-Platform (a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d)` | …
+  ```
 
-   ```markdown
-   Assumed:      | conditions[0].users[0].included_users | `All users` |
-   Alternative:  | conditions[0].users[0].included_users | `All` |
-   ```
+- **Q15 — Do summary lines of existing resource types drop their IDs too?** Some summary
+  lines show IDs today. Assumed: no; the answer to question 1 covers table cells, so
+  summary lines keep their current formats, and their resolved values are listed in the
+  legend like any other.
 
-6. **Do existing and new built-in catalogs with random GUIDs resolve everywhere?**
-   Assumed: yes. Entra role templates, random first-party app IDs, the existing Azure
-   RBAC built-in roles and Microsoft Graph application permissions resolve in any
-   attribute, like mapping entries; only non-random IDs need a path hint.
+  ```markdown
+  Assumed:      ➕ azuread_group_member devops_jane — `👥 DevOps Team` (`5f1e…-full-guid`) → `👤 Jane Doe` (`0000…-full-guid`)
+  Alternative:  ➕ azuread_group_member devops_jane — `👥 DevOps Team` → `👤 Jane Doe`   IDs only in the legend
+  ```
 
-   ```markdown
-   Assumed:      | body.roleDefinitionId | `🛡️ Global Administrator` |
-   Alternative:  | body.roleDefinitionId | `62e90394-69f5-4237-9190-012177145e10` |   built-ins only under path hints
-   ```
+- **Q16 — How does `--no-resolve-guids` render existing resolutions?** Assumed: in today's
+  inline formats without legends, so the output with `--no-resolve-guids` equals the
+  output before this feature and no ID is hidden. Alternatives: keep R3 and the legend
+  for existing resolutions only, or switch existing resolution off as well (a feature
+  loss).
 
-7. **How is a plan resource without a display identity named, and does a resource's own
-   ID resolve to itself?** Assumed: such a resource is named by its address (for example
-   `random_uuid.role_id`), and a resource's own `id`, `object_id` and `client_id`
-   attributes are not resolved against itself.
-
-   ```markdown
-   Assumed:      | body.roleId | `random_uuid.role_id` |      | object_id | `5f1e…-full-guid` | (own ID stays raw)
-   Alternative:  | body.roleId | `9c7e…-full-guid` |          | object_id | `👥 CA Exclusion - Emergency` |
-   ```
-
-8. **Does known-after-apply naming follow `each.value` through `for_each` locals?**
-   Assumed: no; only references tfplan2md already identifies (static resource
-   references) are named, because the plan does not carry the expressions of locals.
-   The sample's `excludeLocations`, driven by `each.value`, stays
-   `(known after apply)`.
-
-   ```markdown
-   Assumed:      | body.conditions.locations.excludeLocations | `(known after apply)` |
-   Alternative:  | body.conditions.locations.excludeLocations | `📍 Corporate egress` (known after apply: id of `msgraph_resource.named_location[0]`) |
-   ```
-
-9. **What counts as a randomly generated GUID?** Assumed: an RFC 4122 version 4 GUID
-   (version digit `4`, variant digit `8`, `9`, `a` or `b`); every other GUID is treated
-   as a well-known ID that needs a path hint.
-10. **Which GUIDs go into the `--unresolved-guids` file?** Assumed: random GUIDs anywhere
-    and non-random GUIDs under a path hint that found no name; ambiguous GUIDs are left
-    out because they are in the legend; the file is computed the same way whether or not
-    `--no-resolve-guids` is set.
-11. **What does the lookup script cover, and where does it ship?** Assumed: users, groups
-    and service principals through `getByIds`; remaining IDs are also tried as
-    application client IDs and added to `applications`. Custom directory roles and named
-    locations are not directory objects and use the documented export commands. The
-    script ships in the repository, location chosen by the Architect, and is not
-    required inside the Docker image.
-12. **What if several plan resources share an indexed ID** (for example an application
-    and its service principal share a client ID)? Assumed: the value resolves when they
-    agree on the name, and stays raw like an ambiguous mapping when they do not.
+  ```markdown
+  Assumed:      | tenant_id | `🏢 Contoso Corp (12345678-1234-1234-1234-123456789012)` |   no legend
+  Alternative:  | tenant_id | `🏢 Contoso Corp` |   legend with the existing resolutions only
+  Alternative:  | tenant_id | `12345678-1234-1234-1234-123456789012` |
+  ```

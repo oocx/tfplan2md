@@ -1,0 +1,369 @@
+<title>Readable Entra plans</title>
+<meta name="claude:search" content="Feature design for tfplan2md that turns GUIDs in Microsoft Graph and generic Terraform resources into readable names, based on GitHub issue 674. It compares several options per design decision, each with a mocked rendering of the pull request comment. Reads like a design review document with before and after report mock-ups.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design review for the maintainer, dense and decision-led
+   IDEA a pull-request review: every option is shown as the PR comment it would produce
+   PICTURE before/after of one Conditional Access policy as rendered in a GitHub PR
+   COLOUR white, black ink, vermilion #ff4a1c for "open" and "recommended"; GitHub greys inside mocks
+   TYPE Sofia Sans Condensed 800 + Instrument Sans
+   LAYOUT title and status strip across the top, before/after mocks side by side beneath; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#110d0c);--ink:light-dark(#111111,#f2eeec);--mute:light-dark(#5b5552,#b3aaa6);--rule:light-dark(#e4dfdc,#2f2826);--acc:light-dark(#e63b10,#ff6a42);--accbg:light-dark(#fff0eb,#2a1510);--ok:light-dark(#111111,#f2eeec);--gh:light-dark(#ffffff,#0d1117);--ghink:light-dark(#1f2328,#e6edf3);--ghb:light-dark(#d1d9e0,#3d444d);--ghcode:light-dark(#eff1f3,#262c36);--ghrow:light-dark(#f6f8fa,#151b23);--ghm:light-dark(#59636e,#9198a1);--add:light-dark(#1a7f37,#3fb950);--del:light-dark(#d1242f,#f85149)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:12px}
+h3{font-size:24px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:18px;max-width:80ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+.rule{border-top:1px solid var(--rule)}
+a{color:var(--acc)}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:24px}
+.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{border:1.5px solid var(--ink);padding:8px 10px 10px;min-height:78px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;line-height:1.2}
+.cell b{font-family:"Sofia Sans Condensed",sans-serif;font-size:22px}
+.cell.done{background:var(--ink);color:var(--bg)}
+.cell.part{border-color:var(--acc);background:var(--accbg)}
+.cell.open{background:var(--acc);border-color:var(--acc);color:#fff}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--ink)}
+.key .k2{border-color:var(--acc);background:var(--accbg)}
+.key .k3{background:var(--acc);border-color:var(--acc)}
+.key .k1{background:var(--ink)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.cap{font-weight:700;margin-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--acc);color:#fff;white-space:nowrap}
+.pill.q{background:transparent;color:var(--mute);border:1px solid var(--rule)}
+.gh{background:var(--gh);color:var(--ghink);border:1px solid var(--ghb);border-radius:6px;padding:14px 16px;font:14px/1.5 -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;overflow-x:auto}
+.gh details{border:1px solid var(--ghb);padding:10px 12px;margin-bottom:10px}
+.gh details details{border:0;padding:0;margin:8px 0 0}
+.gh summary{cursor:pointer}
+.gh table{border-collapse:collapse;margin-top:10px;width:max-content;max-width:none}
+.gh th,.gh td{border:1px solid var(--ghb);padding:5px 10px;text-align:left;vertical-align:top}
+.gh th{font-weight:600}
+.gh tr:nth-child(2n) td{background:var(--ghrow)}
+.gh code{background:var(--ghcode);padding:.15em .35em;border-radius:5px;font-size:85%;white-space:nowrap}
+.gh .m{color:var(--ghm)}
+.gh .add{color:var(--add)}
+.gh .del{color:var(--del);text-decoration:line-through}
+.gh p{margin:6px 0;max-width:none}
+.gh .line{border:1px solid var(--ghb);padding:7px 12px;margin-bottom:6px;white-space:nowrap}
+.gh .line::before{content:"▸ ";color:var(--ghm)}
+.dec{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;padding-block:36px}
+.dec>div:first-child p{font-size:15px}
+.opts{display:grid;gap:22px}
+.opt{border-top:2px solid var(--ink);padding-top:12px}
+.opt.rec{border-top-color:var(--acc)}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;font-size:15px;margin-top:10px}
+.pc ul{margin:4px 0 0;padding-left:18px}
+.pc b{font-size:13px}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+.t th,.t td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;text-align:left;vertical-align:top}
+.t th{font-size:13px;color:var(--mute);font-weight:600}
+.t td.y{color:var(--ink);font-weight:600}
+.t td.n{color:var(--mute)}
+.t td.x{color:var(--acc);font-weight:700}
+.scroll{overflow-x:auto}
+pre{background:var(--ghrow);border:1px solid var(--rule);padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0 0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cols>div{border-top:2px solid var(--ink);padding-top:10px}
+.cols p{font-size:15px}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;padding-block:26px;border-top:1px solid var(--rule)}
+@media(max-width:900px){.top,.pair,.dec,.idea{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.pc{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:400}table.t{font-size:13px}.t th,.t td{padding:6px 6px 6px 0}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <p class="mute small" style="margin-bottom:10px">tfplan2md feature design, based on <a href="https://github.com/oocx/tfplan2md/issues/674">oocx/tfplan2md#674</a>. The maintainer accepted every recommended option on 11 Dec 2026.</p>
+      <h1>Readable Entra plans: resolve every identity, not just known attributes</h1>
+    </div>
+    <div>
+      <p class="lead" style="margin-bottom:8px">Seven of the ten ideas in #674 have shipped with features 146 and 148. What's left is the hardest part for reviewers: Conditional Access policies are still a wall of GUIDs. This design finishes the job. Its <strong>five decisions</strong> are settled: each recommended option was accepted.</p>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="key" style="margin-bottom:28px"><span><i class="k1"></i>Shipped</span><span><i class="k2"></i>Partly done or has a gap</span><span><i class="k3"></i>Open</span></div>
+
+  <div class="pair">
+    <div>
+      <div class="cap">Today, tfplan2md 1.53.0 <span class="pill q">real output</span></div>
+      <div class="gh" id="heroToday"></div>
+    </div>
+    <div>
+      <div class="cap">Proposed, with the recommended options <span class="pill">Recommended</span></div>
+      <div class="gh" id="heroNew"></div>
+    </div>
+  </div>
+  <p class="mute small" style="margin-top:10px">Sample data: a synthetic plan with three <code>msgraph_resource</code> Conditional Access policies, a named location and a cross-tenant partner, rendered by the current <code>main</code> build with a principal mapping for users, groups and tenants. The mapping already contains the break-glass user and the exclusion group, yet neither resolves today.</p>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>Where issue #674 stands</h2>
+  <p>Checked against <code>main</code> (1b5bd2cb) by rendering the sample plan. The gaps that remain are all about identity: which object a GUID, a resource or an unknown value refers to.</p>
+  <div class="scroll"><table class="t stack" id="status"></table></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>The feature: one identity resolver, three sources</h2>
+  <p>Replace the per-attribute principal lookup with one resolver that every value passes through: table cells, list elements, drift entries, summary lines and known-after-apply hints. It asks three sources in order and stops at the first unambiguous match.</p>
+  <div class="cols">
+    <div><h3>1. Your mapping file</h3><p>Existing sections (users, groups, service principals, tenants, subscriptions, roles) plus three new ones: <code>directoryRoles</code> for custom Entra roles, <code>applications</code> keyed by <strong>appId</strong> (Conditional Access lists client IDs, not the service principal object IDs the <code>servicePrincipals</code> section holds) and <code>namedLocations</code>.</p></div>
+    <div><h3>2. The plan itself</h3><p>New. Every resource in <code>prior_state</code> and <code>planned_values</code> that has an <code>id</code>, <code>object_id</code> or <code>client_id</code> is indexed with its display identity. A policy that excludes a named location or a group managed in the same plan resolves with no mapping file at all.</p></div>
+    <div><h3>3. Built-in catalogs</h3><p>Shipped offline: about 130 Entra role templates, the 3 built-in authentication strengths, around 25 first-party app IDs (Microsoft Graph, Azure Portal, Exchange Online…) and the Conditional Access keywords such as <code>GuestsOrExternalUsers</code>. A user mapping always wins over a built-in name.</p></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>Five decisions</h2>
+  <p>Each decision lists its options with the PR comment it would produce. The recommendation is marked; the hero above combines all recommended options.</p>
+
+  <div class="dec rule">
+    <div><h3>1. When does resolution apply?</h3><p class="mute">The issue asked for an opt-in flag, and the drafted feature 147 spec followed it. Before committing, it's worth asking whether the false positives the flag guards against can happen at all.</p></div>
+    <div class="opts">
+      <div class="opt"><div class="cap">A1. Opt-in flag <code>--resolve-all-guids</code></div><p>Default output is unchanged. With the flag, any standalone GUID in any attribute is looked up in every source.</p><div class="pc"><div><b>For</b><ul><li>Matches the issue and the 147 spec</li><li>No surprise changes in existing reports</li></ul></div><div><b>Against</b><ul><li>Most users never find the flag; the mapping file they already pass is ignored for CA bodies</li><li>Plan-internal names would also hide behind it</li></ul></div></div></div>
+      <div class="opt"><div class="cap">A2. Path-aware by default, flag for the rest</div><p>Known Graph and ARM property names select one mapping category: <code>*Users</code> → users, <code>*Groups</code> → groups, <code>*Roles</code> → directory roles, <code>*Applications</code> → applications, <code>tenantId</code> → tenants, <code>authenticationStrength.id</code> → authentication strengths, <code>*Locations</code> → named locations. Other paths still need the flag.</p><div class="pc"><div><b>For</b><ul><li>CA policies are readable out of the box</li><li>Category is known, so the icon is always right</li></ul></div><div><b>Against</b><ul><li>A hint table to maintain</li><li>Custom azapi bodies stay unresolved by default</li></ul></div></div></div>
+      <div class="opt rec"><div class="cap">A3. On by default for exact matches <span class="pill">Recommended</span></div><p>Any standalone, randomly generated GUID that exactly matches a mapping entry or a plan resource resolves everywhere. Random v4 GUIDs don't collide, and users, groups, service principals and roles share one directory-object ID space, so an exact hit is the right object. Only <strong>non-random</strong> well-known IDs (<code>00000000-…-000000000004</code>, <code>00000003-0000-0000-c000-000000000000</code>) need the A2 path hints, because placeholders like these can appear anywhere. <code>--no-resolve-guids</code> switches it off.</p><div class="pc"><div><b>For</b><ul><li>Uses the mapping the user already supplied</li><li>Works for msgraph, azapi and any future generic provider</li><li>GUID stays visible, so nothing is lost</li></ul></div><div><b>Against</b><ul><li>Changes existing reports, though only by adding names</li><li>Reverses the assumption in the 147 spec</li></ul></div></div></div>
+      <div class="scroll"><table class="t" id="actTable"></table></div>
+    </div>
+  </div>
+
+  <div class="dec rule">
+    <div><h3>2. How a resolved value looks</h3><p class="mute">The CA policy for admins lists 15 role IDs. The existing convention for <code>principal_id</code> is name, type and full GUID. Shown here with the first 5 roles.</p></div>
+    <div class="opts">
+      <div class="opt"><div class="cap">R1. Name and full GUID, as for <code>principal_id</code> today</div><div class="gh" id="r1"></div><div class="pc"><div><b>For</b><ul><li>Consistent with azurerm role assignments</li><li>Exact ID verifiable in place</li></ul></div><div><b>Against</b><ul><li>Cells stay very wide; 15 roles fill the screen</li></ul></div></div></div>
+      <div class="opt"><div class="cap">R2. Name and shortened GUID</div><div class="gh" id="r2"></div><div class="pc"><div><b>For</b><ul><li>Compact, still hints at the ID</li></ul></div><div><b>Against</b><ul><li>A shortened ID can't be verified or searched; it looks precise but isn't</li></ul></div></div></div>
+      <div class="opt rec"><div class="cap">R3. Name in the table, IDs in a per-resource legend <span class="pill">Recommended</span></div><div class="gh" id="r3"></div><div class="pc"><div><b>For</b><ul><li>The table reads like the Entra portal</li><li>The legend shows where each name came from, so a reviewer can tell an authoritative built-in name from a user-supplied one</li><li>Unresolved GUIDs stay inline in full</li></ul></div><div><b>Against</b><ul><li>Diverges from the <code>principal_id</code> style (could be aligned later)</li><li>Verifying the ID takes one click</li></ul></div></div></div>
+    </div>
+  </div>
+
+  <div class="dec rule">
+    <div><h3>3. The summary line for msgraph resources</h3><p class="mute">Feature 146's spec shows the policy's <code>displayName</code> here, but <code>msgraph_resource</code> has an explicit summary mapping, so the generic name lookup never runs for it. Today all five lines look alike once collapsed.</p></div>
+    <div class="opts">
+      <div class="opt"><div class="cap">S1. Display name only, as 146 specified</div><div class="gh" id="s1"></div><p class="small mute" style="margin-top:8px">A bug fix. The cross-tenant partner has no <code>displayName</code> and stays anonymous.</p></div>
+      <div class="opt"><div class="cap">S2. Add the object kind, taken from <code>url</code></div><div class="gh" id="s2"></div><p class="small mute" style="margin-top:8px">A small table maps Graph URLs to kinds: <code>identity/conditionalAccess/policies</code>, <code>…/namedLocations</code>, <code>policies/crossTenantAccessPolicy/partners</code>, <code>groups</code>, <code>applications</code>, <code>servicePrincipals</code>, <code>roleManagement/directory/roleAssignments</code>. A resolved <code>tenantId</code> names the partner.</p></div>
+      <div class="opt rec"><div class="cap">S3. S2 plus the policy state <span class="pill">Recommended</span></div><div class="gh" id="s3"></div><p class="small mute" style="margin-top:8px"><code>state</code> is the riskiest field of a CA policy. Moving from report-only to on is the moment it starts blocking people, so it earns a place in the collapsed line.</p></div>
+    </div>
+  </div>
+
+  <div class="dec rule">
+    <div><h3>4. A dedicated layout for Conditional Access?</h3><p class="mute">The generic table with resolved names (hero, right) is already a big step. A policy-shaped view would match how admins read policies in the portal. Shown for the update to <code>block_legacy_auth</code>, which adds a second exclusion group.</p></div>
+    <div class="opts">
+      <div class="opt rec"><div class="cap">L0. Generic table with resolution only <span class="pill">Recommended now</span></div><div class="gh" id="l0"></div><p class="small mute" style="margin-top:8px">Already improved by feature 148's list diff. No new template to keep complete under ADR-013.</p></div>
+      <div class="opt"><div class="cap">L1. Include / Exclude matrix <span class="pill q">Follow-up feature</span></div><div class="gh" id="l1"></div><p class="small mute" style="margin-top:8px">Built like the firewall rule templates. Every <code>body.*</code> attribute not covered by a matrix row must still be rendered (ADR-013), so it falls back to the generic table below the matrix.</p></div>
+      <div class="opt"><div class="cap">L2. Plain-language sentence above the generic table</div><div class="gh" id="l2"></div><p class="small mute" style="margin-top:8px">Easy to scan, but sentence generation for every condition type (risk, platforms, devices, session controls) grows quickly, and a wrong sentence is worse than none.</p></div>
+    </div>
+  </div>
+
+  <div class="dec rule">
+    <div><h3>5. Helping users build the mapping file</h3><p class="mute">Resolution is only as good as the mapping. tfplan2md stays offline, but it knows exactly which GUIDs it couldn't name.</p></div>
+    <div class="opts">
+      <div class="opt"><div class="cap">U1. Nothing new</div><p>Users keep writing their own Graph queries. Today's README script covers users, groups and service principals only.</p></div>
+      <div class="opt"><div class="cap">U2. A footnote in the report</div><div class="gh" id="u2"></div><p class="small mute" style="margin-top:8px">Visible to every PR reader, which is noise for people who can't fix the mapping.</p></div>
+      <div class="opt rec"><div class="cap">U3. <code>--unresolved-guids &lt;file&gt;</code> plus a lookup script <span class="pill">Recommended</span></div><p>tfplan2md writes the unresolved GUIDs and their attribute paths as JSON. A documented script sends them to Graph <code>directoryObjects/getByIds</code> in batches of 1,000 and merges the answer into the mapping file, so the next pipeline run resolves them. The report stays unchanged.</p>
+<pre>tfplan2md plan.json --principal-mapping principals.json --unresolved-guids unresolved.json
+./scripts/update-principal-mapping.sh unresolved.json principals.json   # az rest, POST getByIds</pre>
+<pre>{ "unresolved": [
+  { "id": "aaaaaaaa-0000-4000-8000-00000000c0de",
+    "paths": ["module.ca.msgraph_resource.conditional_access_policies[\"require_phish_resistant_admins\"]: body.conditions.users.includeRoles"] }
+] }</pre></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>Related improvements that fall out of the same resolver</h2>
+  <div class="idea" style="border-top:0">
+    <div><h3>Known-after-apply values say what they will be</h3><p>Feature 146 removed the meaningless <code>each.value</code> hint, and following the reference back was deferred. The plan index can now do it: when the value is the <code>id</code> of a resource being created in the same plan, name that resource and its display identity.</p></div>
+    <div class="gh" id="kaa"></div>
+  </div>
+  <div class="idea">
+    <div><h3>Drift names its members</h3><p>The drift section already turns the 7-entry index cascade from #674 into one "+1 member" line (features 148 and 166). The new member is still a bare GUID, even though the mapping file names it.</p></div>
+    <div class="gh" id="drift"></div>
+  </div>
+  <div class="idea">
+    <div><h3>Conditional Access keywords</h3><p>CA bodies mix GUIDs with keywords such as <code>All</code>, <code>None</code>, <code>GuestsOrExternalUsers</code>, <code>Office365</code> and <code>MicrosoftAdminPortals</code>. Showing them as the portal labels them ("All users", "All guest and external users", "Office 365") is cheap once the catalog exists. The raw value stays in the legend.</p></div>
+    <div class="gh" id="kw"></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>Leftover bugs from #674 item 9: a separate fix</h2>
+  <p>These don't depend on the design and can go straight into a fix work item.</p>
+  <div class="scroll"><table class="t stack" id="bugs"></table></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>Proposed scope and work split</h2>
+  <div class="cols">
+    <div><h3>Fix (next number)</h3><p>msgraph summary display name (S1), title double-escaping, commit fallback, trailing dot. Small, ships before the feature.</p></div>
+    <div><h3>Feature 147, revised</h3><p>Identity resolver with the three sources, A3 activation, R3 legend, S3 summary, known-after-apply naming, drift names, CA keywords, <code>--unresolved-guids</code> and the lookup script. Replaces the drafted 147 spec, which is still at the architect stage on its branch.</p></div>
+    <div><h3>Later, if wanted</h3><p>L1 Conditional Access matrix template. Worth deciding after the revised 147 ships and real reports show whether the generic table is enough.</p></div>
+  </div>
+  <h3 style="margin-top:28px">CLI and mapping surface</h3>
+<pre>--no-resolve-guids              # A3: opt out of name resolution in generic attributes
+--unresolved-guids &lt;file&gt;       # U3: write GUIDs that found no name
+--summary-name-attributes …     # exists since 146, unchanged
+
+principals.json, new optional sections:
+  "directoryRoles":  [ { "id": "aaaaaaaa-0000-4000-8000-00000000c0de", "displayName": "Tier-0 Helpdesk (custom)" } ]
+  "applications":    { "&lt;appId&gt;": "HR Portal" }
+  "namedLocations":  [ { "id": "&lt;guid&gt;", "displayName": "Corporate egress" } ]</pre>
+  <p class="small mute" style="margin-top:12px">Open question carried over from 147: if one GUID appears in two user mapping sections, the value stays raw and the legend lists both candidates rather than picking one.</p>
+</div></section>
+
+<script>
+{
+const c = s => `<code>${s}</code>`;
+const tbl = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const card = (summary, body, open = true) => `<details${open ? ' open' : ''}><summary>${summary}</summary>${body}</details>`;
+const sub = (label, body) => `<details><summary>${label}</summary>${body}</details>`;
+const addr = n => `➕&nbsp;msgraph_resource <b>${c(`conditional_access_policies["${n}"]`)}</b>`;
+const prov = sub('Provider settings', '');
+
+const roles = [
+  ['62e90394-69f5-4237-9190-012177145e10', 'Global Administrator', 'built-in'],
+  ['194ae4cb-b126-40b2-bd5b-6091b380977d', 'Security Administrator', 'built-in'],
+  ['e8611ab8-c189-46e8-94e1-60213ab1f814', 'Privileged Role Administrator', 'built-in'],
+  ['b1be1c3e-b65d-4f19-8427-f6fa0d97feb9', 'Conditional Access Administrator', 'built-in'],
+  ['29232cdf-9323-42fd-ade2-1d097af3e4de', 'Exchange Administrator', 'built-in'],
+  ['f28a1f50-f6e7-4571-818b-6a12f2af6b6c', 'SharePoint Administrator', 'built-in'],
+  ['fe930be7-5e62-47db-91af-98c3a49a38b1', 'User Administrator', 'built-in'],
+  ['9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3', 'Application Administrator', 'built-in'],
+  ['158c047a-c907-4556-b7ef-446551a6b5f7', 'Cloud Application Administrator', 'built-in'],
+  ['729827e3-9c14-49f7-bb1b-9608f156bbb8', 'Helpdesk Administrator', 'built-in'],
+  ['b0f54661-2d74-4c50-afa3-1ec803f12efe', 'Billing Administrator', 'built-in'],
+  ['c4e39bd9-1100-46d3-8c65-fb160da0071f', 'Authentication Administrator', 'built-in'],
+  ['7be44c8a-adaf-4e2a-84d6-ab2649e08a13', 'Privileged Authentication Administrator', 'built-in'],
+  ['3a2c62db-5318-420d-8d74-23affee5d9d5', 'Intune Administrator', 'built-in'],
+  ['aaaaaaaa-0000-4000-8000-00000000c0de', 'Tier-0 Helpdesk (custom)', 'mapping: directoryRoles']
+];
+const BG = ['11111111-1111-4111-8111-111111111111', 'Break Glass Account', 'mapping: users'];
+const GRP = ['22222222-2222-4222-8222-222222222222', 'CA Exclusion - Emergency', 'mapping: groups'];
+const GRP2 = ['23232323-2323-4323-8323-232323232323', 'CA Exclusion - Service Accounts', 'mapping: groups'];
+const AS = ['00000000-0000-0000-0000-000000000004', 'Phishing-resistant MFA', 'built-in (path hint)'];
+const short = g => g.slice(0, 4) + '…' + g.slice(-4);
+
+/* hero: today (real output) */
+const todayRows = [
+  ['body.conditions.applications.includeApplications', c('All')],
+  ['body.conditions.clientAppTypes', c('all')],
+  ['body.conditions.users.excludeGroups', c(GRP[0])],
+  ['body.conditions.users.excludeUsers', c(BG[0])],
+  ['body.conditions.users.includeRoles', roles.map(r => c(r[0])).join('<br>')],
+  ['body.displayName', c('Require phishing-resistant MFA for admins')],
+  ['body.grantControls.authenticationStrength.id', c(AS[0])],
+  ['body.grantControls.operator', c('OR')],
+  ['body.state', c('enabled')]
+];
+document.getElementById('heroToday').innerHTML = card(addr('require_phish_resistant_admins'), tbl(['Attribute', 'Value'], todayRows) + prov);
+
+const legend = list => sub(`🆔 Identifiers (${list.length})`, tbl(['Name', 'ID', 'Source'], list.map(r => [r[1], c(r[0]), `<span class="m">${r[2]}</span>`])));
+const newRows = [
+  ['body.conditions.applications.includeApplications', c('All cloud apps')],
+  ['body.conditions.clientAppTypes', c('all')],
+  ['body.conditions.users.excludeGroups', c('👥 ' + GRP[1])],
+  ['body.conditions.users.excludeUsers', c('👤 ' + BG[1])],
+  ['body.conditions.users.includeRoles', roles.map(r => c('🛡️ ' + r[1])).join('<br>')],
+  ['body.displayName', c('Require phishing-resistant MFA for admins')],
+  ['body.grantControls.authenticationStrength.id', c('🔑 ' + AS[1])],
+  ['body.grantControls.operator', c('OR')],
+  ['body.state', c('enabled')]
+];
+document.getElementById('heroNew').innerHTML = card(`${addr('require_phish_resistant_admins')} — ${c('🔐 CA policy')} ${c('Require phishing-resistant MFA for admins')} ${c('🟢 On')}`,
+  tbl(['Attribute', 'Value'], newRows) + legend([BG, GRP, ...roles, AS, ['All', 'All cloud apps', 'built-in keyword']]) + prov);
+
+/* status strip and table */
+const items = [
+  [1, 'part', 'Display name in summary', 'Shipped for generic types (146). Missing for msgraph_resource and msgraph_update_resource, the types the issue is about: their explicit summary mapping skips the generic lookup.', 'Fix, then S2/S3'],
+  [2, 'done', 'Instance key in summary', 'Shipped in 146: conditional_access_policies["block_legacy_auth"].', '—'],
+  [3, 'open', 'Resolve every GUID', 'Spec drafted as feature 147, architect stage, not implemented. CA bodies resolve nothing, even with a mapping.', 'This feature'],
+  [4, 'open', 'Well-known Microsoft IDs', 'Also feature 147 (roles, auth strengths). First-party apps were deferred there.', 'This feature'],
+  [5, 'done', 'Natural index sort', 'Shipped in 148.', '—'],
+  [6, 'done', 'Primitive lists in one row', 'Shipped in 148, with ➕/➖ set diffs.', '—'],
+  [7, 'part', 'each.value hints', 'Pseudo-references suppressed in 146. Following the reference to the real resource was deferred.', 'Known-after-apply naming'],
+  [8, 'part', 'Drift list diff', 'Shipped in 148 and 166. Drift members stay bare GUIDs.', 'Drift names'],
+  [9, 'part', 'Small rendering bugs', 'Stray "— |" fixed; refactoring labels fixed in 146. Title escaping still broken; two items unverified.', 'Separate fix'],
+  [10, 'done', 'Nice-to-haves', 'Shipped in 146: empty-import note, collapsed provider settings, --hide-unchanged-outputs.', '—']
+];
+const lab = {done: 'Shipped', part: 'Gap', open: 'Open'};
+document.getElementById('strip').innerHTML = items.map(i => `<div class="cell ${i[1]}" title="${i[2]}"><b>${i[0]}</b><span>${i[2]}</span></div>`).join('');
+document.getElementById('status').innerHTML = `<thead><tr><th>#</th><th>Idea</th><th>State</th><th>Finding</th><th>Handled by</th></tr></thead><tbody>${items.map(i => `<tr><td data-l="#">${i[0]}</td><td data-l="Idea"><strong>${i[2]}</strong></td><td data-l="State" class="${i[1] === 'done' ? 'n' : 'x'}">${lab[i[1]]}</td><td data-l="Finding">${i[3]}</td><td data-l="Handled by">${i[4]}</td></tr>`).join('')}</tbody>`;
+
+/* decision 1 matrix */
+const act = [
+  ['excludeUsers GUID in a CA policy, user in mapping', 'raw', 'name', 'name', 'name'],
+  ['authenticationStrength.id = …0004', 'name¹', 'name', 'name', 'name'],
+  ['Custom property in an azapi body, GUID in mapping', 'raw', 'name', 'raw', 'name'],
+  ['Named location managed in the same plan', 'raw', 'name', 'name', 'name'],
+  ['…0004 used as a placeholder in an unrelated attribute', 'raw', 'wrong name', 'raw', 'raw']
+];
+const cl = v => v === 'name' ? 'y' : v === 'wrong name' ? 'x' : 'n';
+document.getElementById('actTable').innerHTML = `<thead><tr><th>Value in the plan</th><th>A1 default</th><th>A1 with flag</th><th>A2</th><th>A3</th></tr></thead><tbody>${act.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="${cl(v)}">${v}</td>`).join('')}</tr>`).join('')}</tbody><caption style="caption-side:bottom;text-align:left;font-size:13px;padding-top:6px" class="mute">¹ 147 spec: built-ins resolve in recognised attributes without the flag. A3 avoids the wrong-name case by applying non-random IDs only with a path hint.</caption>`;
+
+/* decision 2 */
+const five = roles.slice(0, 5);
+const rRow = f => tbl(['Attribute', 'Value'], [['body.conditions.users.excludeUsers', f(BG, '👤')], ['body.conditions.users.includeRoles', five.map(r => f(r, '🛡️')).join('<br>')]]);
+document.getElementById('r1').innerHTML = rRow((r, i) => `${c(`${i} ${r[1]}`)} [${c(r[0])}]`);
+document.getElementById('r2').innerHTML = rRow((r, i) => `${c(`${i} ${r[1]}`)} <span class="m">${short(r[0])}</span>`);
+document.getElementById('r3').innerHTML = rRow((r, i) => c(`${i} ${r[1]}`)) + `<details open style="margin-top:8px"><summary>🆔 Identifiers (6)</summary>${tbl(['Name', 'ID', 'Source'], [BG, ...five].map(r => [r[1], c(r[0]), `<span class="m">${r[2]}</span>`]))}</details>`;
+
+/* decision 3 */
+const sl = (a, t, k, extra) => `<div class="line">${a}&nbsp;${t} <b>${c(k)}</b>${extra ? ' — ' + extra : ''}</div>`;
+const lines = v => [
+  sl('➕', 'msgraph_resource', 'conditional_access_policies["require_phish_resistant_admins"]', v.k('🔐 CA policy', 'Require phishing-resistant MFA for admins', '🟢 On')),
+  sl('🔄', 'msgraph_resource', 'conditional_access_policies["block_legacy_auth"]', v.k('🔐 CA policy', 'Block legacy authentication', '🟢 On') + ' | 1 🔧 body.conditions.users.excludeGroups'),
+  sl('🔄', 'msgraph_resource', 'conditional_access_policies["require_mfa_guests"]', v.k('🔐 CA policy', 'Require MFA for guests', '🧪 Report-only → 🟢 On') + ' | 1 🔧 body.state'),
+  sl('➕', 'msgraph_resource', 'named_location[0]', v.k('📍 Named location', 'Corporate egress', '')),
+  sl('🔄', 'msgraph_update_resource', 'cross_tenant_partner["fabrikam"]', v.p() + '2 🔧 body.b2bCollaborationInbound.usersAndGroups.targets[0].target, …')
+].join('');
+document.getElementById('s1').innerHTML = lines({k: (kind, n) => c(n), p: () => ''});
+document.getElementById('s2').innerHTML = lines({k: (kind, n) => `${c(kind)} ${c(n)}`, p: () => `${c('🤝 Cross-tenant partner')} ${c('🏢 Fabrikam Ltd')} | `});
+document.getElementById('s3').innerHTML = lines({k: (kind, n, s) => `${c(kind)} ${c(n)}${s ? ' ' + c(s) : ''}`, p: () => `${c('🤝 Cross-tenant partner')} ${c('🏢 Fabrikam Ltd')} | `});
+
+/* decision 4 */
+const blk = `🔄&nbsp;msgraph_resource <b>${c('conditional_access_policies["block_legacy_auth"]')}</b> — ${c('🔐 CA policy')} ${c('Block legacy authentication')} ${c('🟢 On')} | 1 🔧 body.conditions.users.excludeGroups`;
+document.getElementById('l0').innerHTML = card(blk, tbl(['Attribute', 'Before', 'After'], [['body.conditions.users.excludeGroups', c('👥 ' + GRP[1]), `${c('👥 ' + GRP[1])}<br><span class="add">➕</span> ${c('👥 ' + GRP2[1])}`]]) + sub('🆔 Identifiers (2)', '') + prov);
+document.getElementById('l1').innerHTML = card(blk, tbl(['', 'Include', 'Exclude'], [
+  ['<strong>Users</strong>', c('All users'), `${c('👤 ' + BG[1])}<br>${c('👥 ' + GRP[1])}<br><span class="add">➕</span> ${c('👥 ' + GRP2[1])}`],
+  ['<strong>Apps</strong>', c('All cloud apps'), '<span class="m">—</span>'],
+  ['<strong>Client apps</strong>', `${c('Exchange ActiveSync')}<br>${c('Other clients')}`, ''],
+  ['<strong>Grant</strong>', c('🚫 Block access'), '']
+]) + sub('🆔 Identifiers (3)', '') + prov);
+document.getElementById('l2').innerHTML = card(blk, `<p>🚫 <strong>Block</strong> access for <strong>All users</strong> on <strong>All cloud apps</strong> when the client is <strong>Exchange ActiveSync</strong> or <strong>Other clients</strong>, except ${c('👤 ' + BG[1])}, ${c('👥 ' + GRP[1])} and <span class="add">➕</span> ${c('👥 ' + GRP2[1])}.</p>` + tbl(['Attribute', 'Before', 'After'], [['body.conditions.users.excludeGroups', c('👥 ' + GRP[1]), `${c('👥 ' + GRP[1])}<br><span class="add">➕</span> ${c('👥 ' + GRP2[1])}`]]) + prov);
+
+/* decision 5 */
+document.getElementById('u2').innerHTML = `<details open><summary>🆔 1 GUID without a name</summary><p>Add these to your <code>--principal-mapping</code> file to see names.</p>${tbl(['GUID', 'Where'], [[c('aaaaaaaa-0000-4000-8000-00000000c0de'), c('conditional_access_policies["require_phish_resistant_admins"]') + ' includeRoles']])}</details>`;
+
+/* related ideas */
+document.getElementById('kaa').innerHTML = `<p class="m">Today</p>${tbl(['Attribute', 'Value'], [['body.conditions.locations.excludeLocations', c('(known after apply)')]])}<p class="m" style="margin-top:12px">Proposed</p>${tbl(['Attribute', 'Value'], [['body.conditions.locations.excludeLocations', `${c('📍 Corporate egress')} <span class="m">(known after apply: id of</span> ${c('msgraph_resource.named_location[0]')}<span class="m">)</span>`]])}`;
+document.getElementById('drift').innerHTML = `<p class="m">Today (real output)</p><div class="line" style="white-space:normal">🚩 azuread_group ${c('azuread_group.ca_exclusion')} — 1 ${c('members')} entry not managed by any ${c('azuread_group_member')} in this state: ${c('40404040-4040-4040-8040-404040404040')}</div><p class="m" style="margin-top:12px">Proposed</p><div class="line" style="white-space:normal">🚩 azuread_group ${c('azuread_group.ca_exclusion')} — ${c('👥 CA Exclusion - Emergency')} — 1 ${c('members')} entry not managed by any ${c('azuread_group_member')} in this state: ${c('👤 Sam Patel')}</div>`;
+document.getElementById('kw').innerHTML = tbl(['Attribute', 'Value'], [
+  ['body.conditions.users.includeGuestsOrExternalUsers.guestOrExternalUserTypes', c('All guest and external users')],
+  ['body.conditions.applications.includeApplications', `${c('💻 Microsoft Graph')}<br>${c('💻 Windows Azure Service Management API')}<br>${c('💻 Office 365 Exchange Online')}<br>${c('💻 Azure Portal')}`],
+  ['body.conditions.applications.excludeApplications', c('Microsoft Admin Portals')]
+]);
+
+/* bugs */
+const bugs = [
+  ['msgraph summary shows no displayName', 'Reproduced on main', 'ResourceSummaryHtmlBuilder only reads <code>name</code> for mapped types; <code>msgraph_resource</code> is mapped to <code>url, body.displayName</code> but neither is shown.'],
+  ['Report title escaped twice', 'Reproduced on main', '<code>--report-title "…(__default)"</code> renders <code>(\\\\\\_\\\\\\_default)</code>, which displays as <code>(\\_\\_default)</code>.'],
+  ['"(fatal: )" in the version line', 'Not reproduced', 'Plausible cause: the csproj <code>Exec git rev-parse</code> with <code>IgnoreExitCode</code> still captures stderr into the commit hash when <code>.git</code> is missing. Needs a build without <code>.git</code>.'],
+  ['Trailing dot in "Other plan inputs"', 'Not verified', 'Whole-object references such as <code>module.x.azuread_application_password.this.</code>; needs a plan with that configuration.'],
+  ['Stray "— |" separator', 'Fixed', 'Handled in ResourceSummaryHtmlBuilder.'],
+  ['Inconsistent refactoring labels', 'Fixed', 'Feature 146 uses the address plus display identity.']
+];
+document.getElementById('bugs').innerHTML = `<thead><tr><th>Bug</th><th>Status</th><th>Evidence</th></tr></thead><tbody>${bugs.map(b => `<tr><td data-l="Bug"><strong>${b[0]}</strong></td><td data-l="Status" class="${b[1] === 'Fixed' ? 'n' : 'x'}">${b[1]}</td><td data-l="Evidence">${b[2]}</td></tr>`).join('')}</tbody>`;
+}
+</script>

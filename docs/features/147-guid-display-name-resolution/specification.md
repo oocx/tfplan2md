@@ -1,225 +1,731 @@
-# Feature: GUID Display-Name Resolution
+# Feature: Identity Resolution for Generic Resources
 
 ## Overview
 
-Terraform plans for generic resources can contain important identities only as GUIDs in
-free-form attributes such as Conditional Access policy bodies. Existing display-name
-mapping is limited to attributes whose meaning tfplan2md already recognizes, leaving
-reviewers to cross-reference users, groups, tenants, directory roles, and other IDs by
-hand.
+Plans that manage Microsoft Entra objects through generic resources
+(`msgraph_resource`, `msgraph_update_resource`, `azapi_resource`) hide every identity
+behind a GUID. A Conditional Access policy for administrators lists 15 or more role
+template IDs, users, groups, an authentication strength and named locations, and today
+none of them resolve, even when the mapping file passed with `--principal-mapping`
+already names them. Principal mapping only applies to attributes whose meaning
+tfplan2md recognises, such as `principal_id` or `members`.
 
-This feature adds an explicit opt-in that resolves GUID-shaped resource attribute
-values from every applicable section of the loaded mapping file. It also provides an
-offline catalog of Microsoft Entra built-in role template IDs and built-in
-authentication strength policy IDs. Resolved values retain their original GUID so a
-reviewer can still verify the exact identity.
+This feature adds one identity resolver that every displayed value passes through:
+attribute table cells, collection elements, `Large values` blocks, drift entries,
+resource summary lines and known-after-apply hints. It asks three sources in order,
+the user's mapping file, the plan's own resources and built-in offline catalogs, and it
+is on by default for exact matches. Resolved values read like the Entra admin center,
+while a collapsed per-resource legend keeps every full ID verifiable. For
+`msgraph_resource` and `msgraph_update_resource`, summary lines also say what kind of
+object a resource is and, for Conditional Access policies, whether the policy is on.
+A new `--unresolved-guids <file>` option and a lookup script help users fill the gaps
+in their mapping file, while tfplan2md itself stays offline.
 
-This specification covers ideas 3 and 4 from
-[GitHub issue #674](https://github.com/oocx/tfplan2md/issues/674). Resource and report
-clarity ideas 1, 2, 7, 9's consistent-label item, and 10 are covered by Feature 146,
-`generic-resource-review-clarity`. The other rendering defects in idea 9 are deferred
-to a grouped bug-fix follow-up. Collection display and diff ideas 5, 6, and 8 are
-covered by Feature 148, `compact-collection-diffs`.
+Source: [GitHub issue #674](https://github.com/oocx/tfplan2md/issues/674), ideas 3 and 4,
+plus the identity gaps left by ideas 1, 7 and 8. Features 146
+(`generic-resource-review-clarity`) and 148 (`compact-collection-diffs`) shipped the
+other ideas.
 
-Authoritative built-in catalogs include Microsoft's
-[Microsoft Entra built-in roles reference](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference)
-and the Microsoft Graph
-[authentication strength policies response](https://learn.microsoft.com/en-us/graph/api/authenticationstrengthroot-list-policies?view=graph-rest-1.0).
+The options were chosen by the Maintainer on 2026-12-11 from the mocked report
+renderings in [design-options.html](design-options.html) (mock-up trigger: the
+Maintainer asked for it). The Maintainer accepted every recommended option (A3, R3, S3,
+L0, U3) and the related improvements listed on that page. The sample plan and mapping
+used for the mock-ups are [design-sample-plan.json](design-sample-plan.json) and
+[design-sample-principals.json](design-sample-principals.json).
+
+This specification replaces the earlier draft of feature 147 (commit `5d964a83`), which
+specified an opt-in `--resolve-all-guids` option and never passed the specification
+gate.
 
 ## User Goals
 
-- Review generic `msgraph_resource`, `msgraph_update_resource`, `azapi_resource`, and
-  other resource attributes without manually looking up GUIDs.
-- Choose explicitly when broad GUID matching is appropriate for a report.
-- Recognize common Entra directory roles and authentication strengths without network
-  access or a tenant-specific mapping file.
-- Supply readable names for tenant-specific custom Entra directory roles.
-- Keep the exact GUID visible after resolution so similarly named objects remain
-  distinguishable and reviewable.
-- Retain current security behavior for values Terraform marks as sensitive.
+- Review Conditional Access policies, named locations, cross-tenant partners and other
+  generic Entra resources without looking up GUIDs by hand.
+- Benefit from the mapping file already passed to tfplan2md, without discovering an
+  extra option first.
+- Recognise built-in Entra roles, authentication strengths, first-party applications
+  and Conditional Access keywords without a mapping file or network access.
+- Recognise objects created or managed in the same plan without a mapping file.
+- Still verify the exact ID behind every name, and see where each name came from, so an
+  authoritative built-in name can be told apart from a user-supplied one.
+- Tell collapsed msgraph resources apart by kind, name and, for Conditional Access
+  policies, enforcement state, and notice when a policy starts being enforced.
+- Find out which GUIDs could not be named and add them to the mapping file with little
+  effort.
+- Never have a masked value revealed or inferred through its name.
 
 ## Scope
 
 ### In Scope
 
-- Add a `--resolve-all-guids` command-line option. When enabled, every displayed,
-  GUID-shaped leaf value in resource attributes is eligible for display-name
-  resolution, regardless of provider, resource type, attribute name, or nesting path.
-- Broad resolution uses all applicable mappings loaded through the existing
-  `--principal-mapping` option, including users, groups, service principals,
-  subscriptions, tenants, Azure RBAC roles, and any other supported GUID-keyed mapping
-  section.
-- Apply broad resolution consistently wherever resource attribute values are shown,
-  including planned-change values and drift values. Feature 148 owns collection layout
-  and collection diff presentation; values shown within those collections remain
-  eligible for this feature's resolution.
-- Apply the same eligibility to individual leaves shown inside large-attribute or
-  expanded-value presentations. Display size, truncation, or a specialized large-value
-  presentation must not bypass resolution of an otherwise eligible standalone GUID.
-- Preserve the existing entity-specific presentation, including semantic icons, when
-  the matching mapping identifies an entity type.
-- Display the original GUID alongside every resolved name. GUID comparison is
-  case-insensitive, while the original value remains identifiable in the report.
-- Leave an unknown GUID unchanged. Ordinary strings, partial GUIDs, Azure resource IDs,
-  and strings that merely contain a GUID as part of larger text are not treated as a
-  standalone GUID by this option.
-- When the attribute's meaning is known, use only the matching semantic mapping
-  category. When broad matching has no semantic context and the same GUID occurs in
-  more than one user mapping section, leave the value raw rather than choosing a name
-  or entity type arbitrarily. A single matching user mapping takes precedence over an
-  offline built-in catalog entry.
-- Ship offline display names for Microsoft Entra built-in directory role template IDs,
-  including the catalog entries published by Microsoft, such as Global Administrator
-  (`62e90394-69f5-4237-9190-012177145e10`) and Security Administrator
-  (`194ae4cb-b126-40b2-bd5b-6091b380977d`).
-- Ship offline display names for the three built-in Microsoft Entra authentication
-  strength policies: Multifactor authentication
+#### Activation (decision A3)
+
+- Resolution is on by default. `--no-resolve-guids` switches off everything this
+  feature resolves (see [Turning resolution off](#turning-resolution-off)).
+- A value is eligible only when it is a **standalone GUID**: the whole value is a GUID in
+  the hyphenated 8-4-4-4-12 form. GUIDs inside larger strings, such as Azure resource
+  IDs, URLs or free text, are not resolved by this feature. GUID matching is
+  case-insensitive.
+- A **randomly generated GUID** that exactly matches an entry in any source resolves
+  wherever it appears, in any attribute of any resource and provider.
+- A **non-random, well-known ID**, such as `00000000-0000-0000-0000-000000000004` or
+  `00000003-0000-0000-c000-000000000000`, resolves only where the attribute path names
+  its category (a *path hint*). Such IDs also appear as placeholders, so an unrelated
+  attribute holding one stays raw.
+- Path hints, matched case-insensitively against the last named segment of the
+  attribute path (list indices ignored):
+
+  | Path | Category |
+  | ------ | ---------- |
+  | ends with `Users` (for example `includeUsers`, `excludeUsers`) | users |
+  | ends with `Groups` | groups |
+  | ends with `Roles` | directory roles |
+  | ends with `Applications` | applications |
+  | ends with `Locations` | named locations |
+  | `tenantId` | tenants |
+  | ends with `authenticationStrength.id` | authentication strengths |
+
+- A path hint also narrows a random GUID to the hinted category when that GUID appears
+  in more than one mapping section (for example a tenant ID that is also listed as the
+  root management group).
+- Conditional Access keywords (non-GUID values) resolve only under a path hint of their
+  category (see [Built-in catalogs](#built-in-catalogs)).
+
+#### Sources and precedence
+
+Three sources are asked in this order; the first source with an unambiguous match wins:
+
+1. **The user's mapping file** (`--principal-mapping`): every GUID-keyed section,
+   existing (`users`, `groups`, `servicePrincipals`, `subscriptions`, `tenants`,
+   `roles`, and the Azure DevOps sections) and new (`directoryRoles`, `applications`,
+   `namedLocations`).
+2. **The plan itself**: every resource in `prior_state` and `planned_values` that has
+   an `id`, `object_id` or `client_id` attribute holding a GUID is indexed under that
+   GUID with its display identity, the same identity its resource summary line shows.
+3. **Built-in offline catalogs** shipped with tfplan2md.
+
+- A user mapping entry always wins over a plan resource and a built-in name for the same
+  GUID.
+- **Ambiguity:** when a GUID appears in more than one user mapping section and no path
+  hint selects one, the value stays raw in the cell, and the identifier legend lists
+  every candidate with its section.
+
+#### New mapping sections
+
+- `directoryRoles`: custom Microsoft Entra directory roles, keyed by role definition
+  ID. Kept separate from `roles`, which continues to mean Azure RBAC role definitions.
+- `applications`: applications keyed by **application (client) ID**. Conditional
+  Access lists client IDs, not the service principal object IDs that
+  `servicePrincipals` holds.
+- `namedLocations`: Conditional Access named locations, keyed by ID.
+- All three are optional and accept the same entry shapes the mapping file accepts
+  today. Existing mapping files remain valid unchanged.
+- A user entry in `directoryRoles` or `applications` overrides a built-in catalog name
+  for the same ID.
+- `--debug` mapping diagnostics report the number of entries loaded for each new section,
+  like the existing sections.
+
+#### Built-in catalogs
+
+- All Microsoft Entra built-in role templates published in Microsoft's
+  [built-in roles reference](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference)
+  (about 130), for example Global Administrator
+  (`62e90394-69f5-4237-9190-012177145e10`), Security Administrator
+  (`194ae4cb-b126-40b2-bd5b-6091b380977d`) and Directory Synchronization Accounts
+  (`d29b2b05-8046-44ba-8758-1e26182fcf32`).
+- The three built-in authentication strengths: Multifactor authentication
   (`00000000-0000-0000-0000-000000000002`), Passwordless MFA
-  (`00000000-0000-0000-0000-000000000003`), and Phishing-resistant MFA
+  (`00000000-0000-0000-0000-000000000003`) and Phishing-resistant MFA
   (`00000000-0000-0000-0000-000000000004`).
-- Resolve built-in Entra IDs by default when an attribute is already recognized as an
-  Entra directory-role template or authentication-strength policy reference. In
-  arbitrary or free-form attributes, these same IDs resolve only when
-  `--resolve-all-guids` is enabled.
-- Extend the mapping file with an optional `directoryRoles` section containing IDs and
-  display names for custom Microsoft Entra directory roles. User-provided directory
-  role mappings take precedence over an offline built-in name for the same ID.
-- Keep `directoryRoles` separate from the existing `roles` section. The existing
-  `roles` contract continues to represent custom Azure RBAC role definitions.
-- Accept existing mapping files unchanged. The new section is optional, and omitting it
-  does not produce an error.
-- Continue to work entirely offline during report generation. No Microsoft Graph,
-  Azure, Entra, or other network lookup is performed.
-- Keep masked values masked. A sensitive value is not exposed or inferred through
-  display-name resolution. If the user has explicitly enabled the existing sensitive
-  value display behavior, a visible GUID is eligible under the same rules as any other
-  visible value.
+- Around 25 well-known Microsoft first-party application IDs, including Microsoft Graph
+  (`00000003-0000-0000-c000-000000000000`), Windows Azure Service Management API
+  (`797f4846-ba00-4fd7-ba43-dac1f8f63013`), Office 365 Exchange Online
+  (`00000002-0000-0ff1-ce00-000000000000`) and Azure Portal
+  (`c44b4083-3bb0-49c1-b47d-974e53cbdf3c`).
+- Conditional Access keywords, shown as the Entra admin center labels them, by
+  category: users (`All` → All users, `None` → None, `GuestsOrExternalUsers` → All guest
+  and external users), applications (`All` → All cloud apps, `None` → None,
+  `Office365` → Office 365, `MicrosoftAdminPortals` → Microsoft Admin Portals) and
+  locations (`All` → Any location, `AllTrusted` → All trusted locations). The raw
+  keyword stays visible in the legend. Values such as `clientAppTypes = all` are not
+  keywords of a hinted category and stay unchanged.
+
+#### Where resolution applies
+
+- Attribute table cells, before and after values, for create, update, replace, delete
+  and import, in the generic attribute table, the `azapi_resource` body tables, and the
+  fallback attribute table of every resource-specific template (ADR-013).
+- Each element of a compact primitive collection (feature 148) and each indexed row.
+  Equality is still decided by the raw value: names never make two different GUIDs
+  equal or merge two members.
+- Lines in `Large values` blocks. Large-value presentation never bypasses resolution.
+- Drift entries, scalar and collection. Today drift `members` GUIDs stay raw even when
+  mapped (see [design-sample-plan.json](design-sample-plan.json)).
+- Resource summary lines (the cross-tenant partner identity, see
+  [Summary lines](#summary-lines-for-msgraph-resources-decision-s3)).
+- Known-after-apply hints (see [Known-after-apply values](#known-after-apply-values)).
+
+#### Rendering (decision R3)
+
+- In the tables listed above, a resolved value shows its icon and name only, for
+  example `` `👤 Break Glass Account` ``. Icons follow the object kind: 👤 user,
+  👥 group, 💻 application or service principal, 🛡️ role, 🔑 authentication strength,
+  📍 named location, 🏢 tenant, and the existing icons of other existing sections.
+  Conditional Access keywords have no icon.
+- An unresolved GUID stays inline in full, unchanged from today.
+- Each resource with at least one resolved value gets a collapsed legend,
+  `🆔 Identifiers (N)`, after its attribute table and `Large values` and before
+  `Provider settings`. It lists every value resolved anywhere in that resource (summary
+  line, tables, `Large values`) with three columns: **Name**, **ID** (the full GUID or
+  keyword as written in the plan) and **Source**. N is the number of rows.
+- Source names where the name came from: `mapping: <section>`, `plan: <resource
+  address>`, `built-in`, `built-in (path hint)` for a non-random ID resolved through a
+  path hint, or `built-in keyword`. Ambiguous candidates are listed with
+  `mapping: <section> (ambiguous)`.
+- Each identifier appears once per legend, in order of first appearance in the
+  resource's output.
+- The legend stays collapsed regardless of `--details`, like `Provider settings`, and
+  degrades for `--render-target bitbucket` the same way other collapsed sections do.
+- No legend is rendered for a resource with nothing resolved.
+
+#### Summary lines for msgraph resources (decision S3)
+
+For `msgraph_resource` and `msgraph_update_resource`, the summary line shows, after the
+resource address:
+
+- The **object kind**, derived from the provider `url` (case-insensitive; a trailing
+  object ID segment is ignored):
+
+  | `url` | Kind |
+  | ------- | ------ |
+  | `identity/conditionalAccess/policies` | 🔐 CA policy |
+  | `identity/conditionalAccess/namedLocations` | 📍 Named location |
+  | `policies/crossTenantAccessPolicy/partners` | 🤝 Cross-tenant partner |
+  | `groups` | 👥 Group |
+  | `applications` | 💻 Application |
+  | `servicePrincipals` | 💻 Service principal |
+  | `roleManagement/directory/roleAssignments` | 🛡️ Directory role assignment |
+
+  Any other `url` shows no kind.
+- The **display name**, as provided by the prerequisite fix (see
+  [Dependencies](#dependencies-and-conflicts)).
+- For a cross-tenant partner, which has no display name, the **resolved `tenantId`**
+  serves as its identity (`🏢 Fabrikam Ltd`). An unresolved tenant ID is shown in full.
+- For a Conditional Access policy, the **state**: `enabled` → 🟢 On,
+  `enabledForReportingButNotEnforced` → 🧪 Report-only, `disabled` → ⚪ Off. On an
+  update that changes the state, the transition is shown (`🧪 Report-only → 🟢 On`). A
+  delete shows the prior state. An unknown or masked state is omitted; any other value
+  is shown as written.
+- The import marker and the changed-attribute list keep their current position and
+  format.
+
+#### Known-after-apply values
+
+- When a value is known only after apply and tfplan2md already identifies a static
+  reference to a resource in the plan (the hint `(known after apply: <address>)` shown
+  today), and that resource has a display identity, the cell shows the resource's icon
+  and name followed by the reference, naming the referenced attribute when the
+  reference names one: `` `📍 Corporate egress` (known after apply: id of
+  `msgraph_resource.named_location[0]`) ``.
+- When no such reference is known, or the resource has no display identity, the hint is
+  unchanged.
+- Known-after-apply values have no ID yet, so they add no legend row.
+
+#### Drift
+
+- Drift values resolve under the same rules as planned values, in the drift summary
+  line and in the entry body.
+- A per-resource drift entry (collection drift and the classified entries of feature
+  166) shows the resource's display identity after its address, as the summary line of a
+  planned change does.
+
+#### Unresolved GUIDs (decision U3)
+
+- `--unresolved-guids <file>` writes, as JSON, every standalone GUID that resolution
+  considered but could not name, with the resource address and attribute path of each
+  occurrence. The report itself is unchanged by this option.
+- A documented script reads that file, resolves the IDs through Microsoft Graph
+  `directoryObjects/getByIds` (in batches of up to 1,000) using the user's signed-in
+  Azure CLI session, and merges the results into the mapping file, so the next pipeline
+  run resolves them. tfplan2md itself never calls a network service.
+
+#### Turning resolution off
+
+- `--no-resolve-guids` turns off every name this feature adds: resolution from all three
+  sources in tables, collections, `Large values`, drift, summary lines and
+  known-after-apply hints, and with it the identifier legends. Values render as they do
+  without this feature.
+- It does not affect resolution that exists today in recognised attributes (for example
+  `principal_id`, `tenant_id`, `subscription_id`, `role_definition_id`, Azure DevOps
+  descriptors, ABAC conditions as specified by feature 159) or the summary line's kind,
+  display name and state.
+
+#### Sensitivity
+
+- A masked value is never resolved, never listed in a legend and never written to the
+  `--unresolved-guids` file.
+- A plan resource whose display identity is masked contributes no name.
+- With `--show-sensitive`, revealed values follow the same rules as any other visible
+  value.
+- Names from the mapping file and from the plan are untrusted text and are escaped like
+  any other value, so they cannot break a table, a summary line or the HTML structure.
+
+#### Documentation
+
+- README and `docs/features.md`: the new options, the new mapping sections with export
+  commands, the resolution rules, the legend, the summary line additions and the lookup
+  script.
+- Statements written against the earlier draft are updated: `docs/features.md` refers
+  to the planned `--resolve-all-guids` option (ABAC conditions) and to names shown "as
+  annotations beside raw values" (compact collections).
 
 ### Out of Scope
 
-- Well-known first-party application IDs such as Microsoft Graph, Azure Resource
-  Manager, SharePoint, Exchange, or Intune. They are deferred to a later catalog
-  extension so this initial feature has a bounded, authoritative scope.
-- Runtime discovery or refresh of users, groups, service principals, roles,
-  authentication strengths, applications, or other directory objects.
-- Fuzzy matching, substring replacement, or resolution of non-GUID identifiers.
-- Changes to how resource summaries choose a label or show Terraform instance keys;
-  those belong to Feature 146.
-- Natural sorting, compact collection rendering, or element-wise collection diffs;
-  those belong to Feature 148.
-- Renaming or repurposing the existing `roles` mapping section.
-- Changing the existing default resolution behavior for arbitrary GUID-valued
-  attributes when `--resolve-all-guids` is absent.
+- A dedicated Conditional Access layout. The Include/Exclude matrix (option L1 in
+  [design-options.html](design-options.html)) is a possible later feature; option L2
+  (plain-language sentence) is rejected.
+- Report-title double escaping, the `(fatal: )` version string, the trailing dot in
+  `Other plan inputs`, and the missing `displayName` in msgraph summary lines. These go
+  to a separate bug-fix work item.
+- Any network lookup during report generation.
+- A report footnote listing unresolved GUIDs (option U2).
+- Changing the existing formats of attributes that are resolved today, such as
+  `principal_id` with name, type and GUID (see open question 1).
+- Resolving GUIDs inside larger strings, URLs, attribute names or map keys, and fuzzy or
+  partial matching.
+- Resolving identities from object ID segments in the msgraph `url`.
+- Outputs (the Outputs table) and the `Other plan inputs` section.
+- Following `each.value`, `each.key`, `count.index` or `local.*` references back to the
+  resource they come from.
+- New summary formats for resource-specific templates, such as the
+  `azuread_group_member` summary.
+- Summary kinds for `url` values other than the seven listed.
+- Repurposing or renaming the existing `roles` section.
 
 ## User Experience
 
-Broad matching is off by default:
+### Command line
 
 ```text
-tfplan2md plan.json
+tfplan2md --principal-mapping principals.json plan.json
+tfplan2md --principal-mapping principals.json --no-resolve-guids plan.json
+tfplan2md --principal-mapping principals.json --unresolved-guids unresolved.json plan.json
 ```
 
-In this mode, existing recognized mappings continue to behave as documented. Built-in
-Entra directory roles and authentication strengths are readable in recognized semantic
-attributes. An otherwise unknown GUID in a generic body remains unchanged.
+| Option | Description |
+| -------- | ------------- |
+| `--no-resolve-guids` | Turn off identity resolution for generic attributes, drift, summary identities and known-after-apply hints |
+| `--unresolved-guids <file>` | Write the GUIDs that could not be named, with their locations, as JSON |
 
-Users opt into broad matching explicitly:
+A missing or unreadable mapping file keeps today's error behaviour. A
+`--unresolved-guids` path that cannot be written is an error with a non-zero exit code,
+like an unwritable `--output` path.
 
-```text
-tfplan2md --resolve-all-guids plan.json
-tfplan2md --principal-mapping mappings.json --resolve-all-guids plan.json
-```
-
-For example, a generic Conditional Access policy attribute can change from a GUID wall:
-
-```markdown
-| body.conditions.users.excludeUsers[0] | - | `11111111-1111-1111-1111-111111111111` |
-| body.conditions.users.includeRoles[0] | - | `62e90394-69f5-4237-9190-012177145e10` |
-| body.grantControls.authenticationStrength.id | - | `00000000-0000-0000-0000-000000000004` |
-```
-
-to readable values while preserving each ID:
-
-```markdown
-| body.conditions.users.excludeUsers[0] | - | `👤 Break Glass Account (11111111-1111-1111-1111-111111111111)` |
-| body.conditions.users.includeRoles[0] | - | `🛡️ Global Administrator (62e90394-69f5-4237-9190-012177145e10)` |
-| body.grantControls.authenticationStrength.id | - | `Phishing-resistant MFA (00000000-0000-0000-0000-000000000004)` |
-```
-
-The mapping file can add custom directory roles without changing Azure RBAC mappings:
+### Mapping file
 
 ```json
 {
-  "roles": [
-    { "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "displayName": "Custom Azure Deployment Role" }
-  ],
-  "directoryRoles": [
-    { "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", "displayName": "Custom Entra Application Operator" }
+  "users": [ { "id": "11111111-1111-4111-8111-111111111111", "displayName": "Break Glass Account" } ],
+  "directoryRoles": [ { "id": "aaaaaaaa-0000-4000-8000-00000000c0de", "displayName": "Tier-0 Helpdesk (custom)" } ],
+  "applications": [ { "id": "5b1e8f1c-4f3e-4a52-9c1d-2f0c8a6b7e10", "displayName": "HR Portal" } ],
+  "namedLocations": [ { "id": "6c9d2b0a-7e1f-4c33-8a5e-0b4d3c2a1f90", "displayName": "Corporate egress" } ]
+}
+```
+
+### A Conditional Access policy
+
+Today (current `main`, sample plan and mapping, mapping extended with the
+`directoryRoles` entry above):
+
+```markdown
+<summary>➕ msgraph_resource <b><code>conditional_access_policies["require_phish_resistant_admins"]</code></b></summary>
+
+| Attribute | Value |
+| ----------- | ------- |
+| body.conditions.applications.includeApplications | `All` |
+| body.conditions.clientAppTypes | `all` |
+| body.conditions.users.excludeGroups | `22222222-2222-4222-8222-222222222222` |
+| body.conditions.users.excludeUsers | `11111111-1111-4111-8111-111111111111` |
+| body.conditions.users.includeRoles | `62e90394-69f5-4237-9190-012177145e10`<br>`194ae4cb-b126-40b2-bd5b-6091b380977d`<br>…<br>`aaaaaaaa-0000-4000-8000-00000000c0de` |
+| body.displayName | `Require phishing-resistant MFA for admins` |
+| body.grantControls.authenticationStrength.id | `00000000-0000-0000-0000-000000000004` |
+| body.state | `enabled` |
+```
+
+With this feature:
+
+```markdown
+<summary>➕ msgraph_resource <b><code>conditional_access_policies["require_phish_resistant_admins"]</code></b> — <code>🔐 CA policy</code> <code>Require phishing-resistant MFA for admins</code> <code>🟢 On</code></summary>
+
+| Attribute | Value |
+| ----------- | ------- |
+| body.conditions.applications.includeApplications | `All cloud apps` |
+| body.conditions.clientAppTypes | `all` |
+| body.conditions.users.excludeGroups | `👥 CA Exclusion - Emergency` |
+| body.conditions.users.excludeUsers | `👤 Break Glass Account` |
+| body.conditions.users.includeRoles | `🛡️ Global Administrator`<br>`🛡️ Security Administrator`<br>…<br>`🛡️ Tier-0 Helpdesk (custom)` |
+| body.displayName | `Require phishing-resistant MFA for admins` |
+| body.grantControls.authenticationStrength.id | `🔑 Phishing-resistant MFA` |
+| body.state | `enabled` |
+
+<details><summary>🆔 Identifiers (19)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| All cloud apps | `All` | built-in keyword |
+| CA Exclusion - Emergency | `22222222-2222-4222-8222-222222222222` | mapping: groups |
+| Break Glass Account | `11111111-1111-4111-8111-111111111111` | mapping: users |
+| Global Administrator | `62e90394-69f5-4237-9190-012177145e10` | built-in |
+| … | … | … |
+| Tier-0 Helpdesk (custom) | `aaaaaaaa-0000-4000-8000-00000000c0de` | mapping: directoryRoles |
+| Phishing-resistant MFA | `00000000-0000-0000-0000-000000000004` | built-in (path hint) |
+
+</details>
+
+<details><summary>Provider settings</summary>
+…
+</details>
+```
+
+An update keeps the feature 148 collection diff, with names:
+
+```markdown
+| body.conditions.users.excludeGroups | `👥 CA Exclusion - Emergency` | `👥 CA Exclusion - Emergency`<br>➕ `👥 CA Exclusion - Service Accounts` |
+```
+
+First-party applications and keywords:
+
+```markdown
+| body.conditions.applications.includeApplications | `💻 Microsoft Graph`<br>`💻 Windows Azure Service Management API`<br>`💻 Office 365 Exchange Online`<br>`💻 Azure Portal` |
+| body.conditions.applications.excludeApplications | `Microsoft Admin Portals` |
+```
+
+An ambiguous GUID stays raw; the legend shows the candidates:
+
+```markdown
+| body.conditions.users.excludeUsers | `44444444-4444-4444-8444-444444444444` |
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Jane Doe | `44444444-4444-4444-8444-444444444444` | mapping: users (ambiguous) |
+| Jane Doe Automation | `44444444-4444-4444-8444-444444444444` | mapping: servicePrincipals (ambiguous) |
+```
+
+### Summary lines
+
+Today all five sample resources look alike once collapsed. With this feature (inner
+`<code>`/`<b>` markup abbreviated):
+
+```text
+➕ msgraph_resource conditional_access_policies["require_phish_resistant_admins"] — 🔐 CA policy  Require phishing-resistant MFA for admins  🟢 On
+🔄 msgraph_resource conditional_access_policies["block_legacy_auth"] — 🔐 CA policy  Block legacy authentication  🟢 On | 1 🔧 body.conditions.users.excludeGroups
+🔄 msgraph_resource conditional_access_policies["require_mfa_guests"] — 🔐 CA policy  Require MFA for guests  🧪 Report-only → 🟢 On | 1 🔧 body.state
+➕ msgraph_resource named_location[0] — 📍 Named location  Corporate egress
+🔄 msgraph_update_resource cross_tenant_partner["fabrikam"] — 🤝 Cross-tenant partner  🏢 Fabrikam Ltd | 2 🔧 body.b2bCollaborationInbound.usersAndGroups.targets[0].target, …
+```
+
+Kind, name and state are each a separate code span, as in
+[design-options.html](design-options.html), decision 3, option S3.
+
+### Known-after-apply
+
+When the configuration sets `excludeLocations` directly from
+`msgraph_resource.named_location[0].id` (today:
+`(known after apply: msgraph_resource.named_location[0])`):
+
+```markdown
+| body.conditions.locations.excludeLocations | `📍 Corporate egress` (known after apply: id of `msgraph_resource.named_location[0]`) |
+```
+
+### Drift
+
+Today:
+
+```markdown
+<details><summary>🚩 azuread_group <code>azuread_group.ca_exclusion</code> — 1 <code>members</code> entry not managed by any <code>azuread_group_member</code> in this state: <code>40404040-4040-4040-8040-404040404040</code></summary>
+
+- ➕ <code>40404040-4040-4040-8040-404040404040</code>
+
+</details>
+```
+
+With this feature:
+
+```markdown
+<details><summary>🚩 azuread_group <code>azuread_group.ca_exclusion</code> — <code>👥 CA Exclusion - Emergency</code> — 1 <code>members</code> entry not managed by any <code>azuread_group_member</code> in this state: <code>👤 Sam Patel</code></summary>
+
+- ➕ <code>👤 Sam Patel</code>
+
+</details>
+```
+
+Where the drift entry's full IDs are shown is open question 3.
+
+### Unresolved GUIDs file
+
+```json
+{
+  "unresolved": [
+    {
+      "id": "aaaaaaaa-0000-4000-8000-00000000c0de",
+      "paths": [
+        "module.ca.msgraph_resource.conditional_access_policies[\"require_phish_resistant_admins\"]: body.conditions.users.includeRoles"
+      ]
+    }
   ]
 }
 ```
 
-If a displayed GUID has no match in any applicable loaded mapping or built-in catalog,
-the report shows the original GUID exactly as before. If the same GUID occurs as a
-masked sensitive value, the report continues to show only the existing sensitive-value
-placeholder.
+- Entries are sorted by ID (lower case); each ID appears once; paths are sorted and
+  unique. A collection element reports the collection path, as the compact row shows it.
+- The file is written even when nothing is unresolved (`{ "unresolved": [] }`).
+
+```text
+tfplan2md plan.json --principal-mapping principals.json --unresolved-guids unresolved.json
+<lookup script> unresolved.json principals.json
+```
+
+The script requires a signed-in Azure CLI session with permission to read directory
+objects. It adds users, groups and service principals to their sections, never
+overwrites existing entries, creates the mapping file if it does not exist, and reports
+IDs it could not find.
+
+## Dependencies and Conflicts
+
+- **Prerequisite fix.** msgraph summary lines do not show `displayName` today, although
+  feature 146 promised it: their explicit summary mapping skips the generic identity
+  lookup. A separate bug-fix work item fixes this, together with the other leftover
+  defects from issue #674 idea 9, and ships first. This feature builds the kind, the
+  cross-tenant identity and the state on top of that fix and must not start
+  implementation before it is merged.
+- **Feature 148** (`docs/features.md`, Compact Collection Diffs) states that feature 147
+  shows names "as annotations beside raw values". With decision R3, the cell shows the
+  name and the legend holds the GUID. Equality by raw value, as feature 148 requires, is
+  unchanged.
+- **Feature 159** (ABAC conditions) specifies that other GUIDs in a condition resolve
+  only with `--resolve-all-guids`. That option no longer exists; see open question 4.
+- **Feature 163** (F3) requires that large-value presentation never bypasses
+  resolution; this feature keeps that rule.
+- **Existing attribute-specific resolution** (`principal_id`, `tenant_id`,
+  `subscription_id`, role definitions, management groups, Azure DevOps entities, Graph
+  app roles) is unchanged; see open question 1.
+- The earlier draft's `release-notes.md` placeholder in this folder belongs to the
+  Release Manager and is left unchanged.
 
 ## Success Criteria
 
-- [ ] Without `--resolve-all-guids`, arbitrary GUID-shaped values in generic resource
-  attributes render exactly as they do today.
-- [ ] With `--resolve-all-guids`, a standalone GUID in any scalar or nested resource
-  attribute path can resolve from each supported GUID-keyed section of the loaded
-  mapping file.
-- [ ] Broad resolution applies to displayed before and after values in planned changes
-  and to displayed drift values, independent of provider and resource type.
-- [ ] An eligible standalone GUID inside a large-attribute or expanded-value display
-  resolves under the same rules as the same value in an ordinary attribute row.
-- [ ] A resolved value shows the mapped display name, its entity-specific presentation
-  when known, and the original GUID.
-- [ ] GUID lookup is case-insensitive and does not change the identity shown to the
-  reviewer.
-- [ ] An unmapped GUID remains a raw GUID, and non-GUID strings or GUID substrings remain
-  unchanged.
-- [ ] A semantically recognized attribute uses its matching mapping category. With no
-  semantic context, a GUID found in multiple user mapping sections remains raw, while
-  a sole user mapping overrides an offline built-in catalog name.
-- [ ] The published Microsoft Entra built-in directory role template catalog is
-  available offline, including the Global Administrator and Security Administrator
-  examples from issue #674.
-- [ ] The three published built-in authentication strength policy IDs resolve offline
-  to Multifactor authentication, Passwordless MFA, and Phishing-resistant MFA.
-- [ ] Recognized Entra directory-role and authentication-strength attributes use the
-  offline names without requiring `--resolve-all-guids`; free-form occurrences require
-  the option.
-- [ ] A custom Entra directory role in `directoryRoles` resolves to its configured
-  display name, and that mapping overrides a built-in directory-role name for the same
-  ID.
-- [ ] The existing `roles` section continues to resolve Azure RBAC custom roles and is
-  not interpreted as an Entra directory-role mapping.
-- [ ] Existing mapping files with no `directoryRoles` section remain valid and retain
-  their current behavior.
-- [ ] Report generation performs no runtime network or tenant lookup for any resolution.
-- [ ] Sensitive values remain masked when sensitive display is disabled, even when
-  their underlying value is a known GUID and broad resolution is enabled.
-- [ ] When the existing sensitive display option exposes a GUID, it follows the same
-  resolution rules as another visible GUID.
-- [ ] An invalid or unavailable mapping file retains the existing error behavior; the
-  broad option does not silently substitute an online lookup.
-- [ ] Automated acceptance coverage demonstrates default-off behavior, every mapping
-  category, nested generic attributes, unknown and malformed values, GUID casing,
-  built-in catalogs, custom directory-role precedence, Azure RBAC separation, drift,
-  offline execution, and sensitive masking.
+Activation and sources:
 
-## Source-Idea Traceability
+- [ ] Without `--no-resolve-guids`, a randomly generated standalone GUID that exactly
+  matches a user mapping entry resolves in an arbitrary attribute path of any resource
+  type, including `msgraph_resource`, `msgraph_update_resource` and `azapi_resource`
+  bodies.
+- [ ] Every GUID-keyed mapping section, existing and new, can be the source of a
+  resolution.
+- [ ] A GUID that is the `id`, `object_id` or `client_id` of a resource in `prior_state`
+  or `planned_values` resolves to that resource's display identity without a mapping
+  file.
+- [ ] A user mapping entry wins over a plan resource and over a built-in name for the
+  same GUID.
+- [ ] `00000000-0000-0000-0000-000000000004` resolves to Phishing-resistant MFA under
+  `body.grantControls.authenticationStrength.id` and stays raw in an attribute without
+  a matching path hint.
+- [ ] `00000003-0000-0000-c000-000000000000` resolves to Microsoft Graph under an
+  `includeApplications` path and stays raw elsewhere.
+- [ ] The three built-in authentication strengths, the Entra built-in role templates
+  from Microsoft's reference (including Global Administrator, Security Administrator
+  and Directory Synchronization Accounts) and the four first-party applications named
+  in this specification resolve offline.
+- [ ] The Conditional Access keywords listed in this specification resolve to their
+  labels under their category's path hint, and `clientAppTypes = all` stays unchanged.
+- [ ] `directoryRoles`, `applications` (keyed by client ID) and `namedLocations` resolve,
+  and a user entry overrides a built-in name for the same ID.
+- [ ] The `roles` section continues to resolve Azure RBAC roles and is not read as
+  directory roles.
+- [ ] A GUID found in two user mapping sections without a selecting path hint stays raw,
+  and the legend lists both candidates with `(ambiguous)`. Under a path hint, the hinted
+  section is used.
+- [ ] Mapping files without the new sections load and behave exactly as before.
+- [ ] GUID matching is case-insensitive; the legend shows the ID as written in the plan.
+- [ ] Non-GUID strings, partial GUIDs, Azure resource IDs and GUIDs inside larger text
+  are unchanged.
+- [ ] `--debug` reports the number of loaded entries per new section.
 
-| Source | Covered requirement |
-| --- | --- |
-| [Issue #674](https://github.com/oocx/tfplan2md/issues/674) idea 3 | Explicit opt-in for GUID resolution in arbitrary resource attributes using all loaded mappings; unknown values remain unchanged. |
-| [Issue #674](https://github.com/oocx/tfplan2md/issues/674) idea 4 | Offline built-in names for Entra role template IDs and authentication strength IDs; mapping support for custom directory roles. |
-| [Issue #674](https://github.com/oocx/tfplan2md/issues/674) optional first-party application IDs | Deferred from the bounded initial scope and recorded for specification approval. |
-| Existing Azure display enhancements | Preserve original IDs, existing mapping compatibility, offline behavior, and Azure RBAC `roles` semantics. |
-| Existing sensitive-value behavior and ADR-009 | Resolution never reveals a value that the report masks. |
-| Feature 146 | Owns resource summary labels, instance keys, reference hints, the consistent-label item from idea 9, and import/report clarity. |
-| Feature 148 | Owns natural collection sorting, compact collection display, and collection-aware diffs. |
-| Grouped bug-fix follow-up | Owns idea 9's version fallback, workspace escaping, stray separator, and empty attribute-path defects. |
+Rendering:
+
+- [ ] A resolved value in an attribute table, a compact collection element, an indexed
+  row and a `Large values` block shows icon and name only; an unresolved GUID stays in
+  full.
+- [ ] Every resource with at least one resolved value has one collapsed
+  `🆔 Identifiers (N)` legend after its tables and `Large values` and before `Provider
+  settings`, with Name, ID and Source per identifier, each identifier once, in order of
+  first appearance, N equal to the number of rows.
+- [ ] Source shows `mapping: <section>`, `plan: <address>`, `built-in`, `built-in (path
+  hint)` or `built-in keyword` as applicable.
+- [ ] A resource with nothing resolved has no legend.
+- [ ] A compact collection that removes one GUID and adds another still shows one ➖
+  and one ➕ occurrence, whatever their names.
+- [ ] The legend stays collapsed with `--details open` and renders acceptably with
+  `--render-target bitbucket`.
+- [ ] Reports with legends pass the repository's markdown lint and render correctly in
+  GitHub and Azure DevOps pull request comments (UAT).
+
+Summary lines:
+
+- [ ] `msgraph_resource` and `msgraph_update_resource` summary lines show the kind for
+  each of the seven listed `url` values, with or without a trailing object ID segment,
+  and no kind for other `url` values.
+- [ ] Conditional Access policy summary lines show 🟢 On, 🧪 Report-only or ⚪ Off, and
+  `before → after` when an update changes the state.
+- [ ] A cross-tenant partner's summary line shows its resolved tenant name, or the full
+  tenant ID when unresolved.
+
+Known-after-apply and drift:
+
+- [ ] A known-after-apply value whose static reference points to a plan resource with a
+  display identity shows that resource's icon, name and reference; other
+  known-after-apply values render as today.
+- [ ] Drift values resolve, including collection drift `members` (the sample's
+  `40404040-4040-4040-8040-404040404040` shows `👤 Sam Patel`), and a per-resource drift
+  entry shows the resource's display identity.
+
+Unresolved GUIDs and script:
+
+- [ ] `--unresolved-guids` writes the documented JSON with every considered but
+  unresolved GUID, its addresses and paths, sorted and de-duplicated; an empty result
+  writes an empty list; the report is byte-identical with and without the option.
+- [ ] An unwritable `--unresolved-guids` path fails with a non-zero exit code and a
+  clear message.
+- [ ] The lookup script, run against a mapping file and an unresolved file, adds found
+  users, groups and service principals to the right sections without overwriting
+  existing entries, and is documented with its prerequisites.
+- [ ] Report generation performs no network access with any combination of options.
+
+Opt-out and safety:
+
+- [ ] With `--no-resolve-guids`, attribute tables, collections, `Large values`, drift and
+  known-after-apply hints render exactly as without this feature, and no legend is
+  rendered; summary lines still show kind, display name and state.
+- [ ] Attribute-specific resolutions that exist today render unchanged with and without
+  `--no-resolve-guids`.
+- [ ] A masked value whose underlying value is a mapped GUID shows only the existing
+  sensitive placeholder, adds no legend row and is not written to the unresolved file;
+  with `--show-sensitive` it resolves like any visible value.
+- [ ] A mapping or plan name containing `|`, backticks, `<`, `>` or `&` renders safely in
+  table cells, legends, summary lines and drift.
+
+Documentation:
+
+- [ ] README and `docs/features.md` describe both options, the three new mapping
+  sections with export commands, the sources and precedence, path hints, the legend, the
+  summary additions and the lookup script.
+- [ ] No mention of the abandoned opt-in option remains outside work-item history:
+  `git grep -niE "resolve[-_ ]?all[-_ ]?guids" -- . ':!docs/features' ':!docs/issues' ':!docs/workflow'`
+  returns nothing. On `main` it returns two hits: `docs/features.md` (ABAC ID
+  resolution paragraph) and
+  `src/Oocx.TfPlan2Md/Platforms/Azure/RoleAssignmentConditions/ConditionReferences.cs`
+  (XML comment).
+- [ ] The compact-collection statement in `docs/features.md` about names "as annotations
+  beside raw values" is updated to the R3 rendering.
+
+## Open Questions
+
+Decisions A3, R3, S3, L0 and U3 and the related improvements were made by the
+Maintainer on 2026-12-11 and are not open. The following questions are new; each is
+recorded in `state.json` with the assumption this specification is written against.
+Questions 1 to 8 change visible output.
+
+1. **Do attributes resolved today keep their current format?** Assumed: yes.
+   `tenant_id`, `principal_id`, `subscription_id`, role definitions and similar
+   attributes keep `name (GUID)`-style formats; R3 applies only to values that only this
+   feature names.
+
+   ```markdown
+   Assumed (unchanged):       | tenant_id | `🏢 Fabrikam Ltd (33333333-3333-4333-8333-333333333333)` |
+   Alternative (aligned R3):  | tenant_id | `🏢 Fabrikam Ltd` |   plus a legend row
+   ```
+
+2. **What if two different GUIDs in one resource resolve to the same name?** Assumed:
+   those values show name and full GUID inline, so distinct members never look
+   identical.
+
+   ```markdown
+   Assumed:      | excludeUsers | ➖ `👤 John Smith (aaaaaaaa-…)`<br>➕ `👤 John Smith (bbbbbbbb-…)` |
+   Alternative:  | excludeUsers | ➖ `👤 John Smith`<br>➕ `👤 John Smith` |   IDs only in the legend
+   ```
+
+3. **Where does a drift entry show the full IDs?** Assumed: a collapsed
+   `🆔 Identifiers (N)` legend inside the expanded drift entry.
+
+   ```markdown
+   Assumed:      - ➕ <code>👤 Sam Patel</code>
+                 <details><summary>🆔 Identifiers (1)</summary> | Sam Patel | `40404040-…` | mapping: users | </details>
+   Alternative:  - ➕ <code>👤 Sam Patel (40404040-4040-4040-8040-404040404040)</code>
+   ```
+
+4. **Do other GUIDs in ABAC conditions (feature 159, R4) now resolve by default?**
+   Assumed: yes, under this feature's rules and sources, in the condition section's
+   existing presentation, and not with `--no-resolve-guids`.
+
+   ```markdown
+   Assumed:      | … | `👤 Jane Doe` | (in the condition's Referenced IDs table: name and GUID)
+   Alternative:  | … | `44444444-4444-4444-8444-444444444444` | not resolved (today's behaviour)
+   ```
+
+5. **Do path hints and keywords also cover `azuread_conditional_access_policy`?**
+   Assumed: yes; the snake_case names `included_users`, `excluded_groups`,
+   `included_applications`, `included_locations`, `authentication_strength_policy_id`
+   and similar match like their Graph counterparts.
+
+   ```markdown
+   Assumed:      | conditions[0].users[0].included_users | `All users` |
+   Alternative:  | conditions[0].users[0].included_users | `All` |
+   ```
+
+6. **Do existing and new built-in catalogs with random GUIDs resolve everywhere?**
+   Assumed: yes. Entra role templates, random first-party app IDs, the existing Azure
+   RBAC built-in roles and Microsoft Graph application permissions resolve in any
+   attribute, like mapping entries; only non-random IDs need a path hint.
+
+   ```markdown
+   Assumed:      | body.roleDefinitionId | `🛡️ Global Administrator` |
+   Alternative:  | body.roleDefinitionId | `62e90394-69f5-4237-9190-012177145e10` |   built-ins only under path hints
+   ```
+
+7. **How is a plan resource without a display identity named, and does a resource's own
+   ID resolve to itself?** Assumed: such a resource is named by its address (for example
+   `random_uuid.role_id`), and a resource's own `id`, `object_id` and `client_id`
+   attributes are not resolved against itself.
+
+   ```markdown
+   Assumed:      | body.roleId | `random_uuid.role_id` |      | object_id | `5f1e…-full-guid` | (own ID stays raw)
+   Alternative:  | body.roleId | `9c7e…-full-guid` |          | object_id | `👥 CA Exclusion - Emergency` |
+   ```
+
+8. **Does known-after-apply naming follow `each.value` through `for_each` locals?**
+   Assumed: no; only references tfplan2md already identifies (static resource
+   references) are named, because the plan does not carry the expressions of locals.
+   The sample's `excludeLocations`, driven by `each.value`, stays
+   `(known after apply)`.
+
+   ```markdown
+   Assumed:      | body.conditions.locations.excludeLocations | `(known after apply)` |
+   Alternative:  | body.conditions.locations.excludeLocations | `📍 Corporate egress` (known after apply: id of `msgraph_resource.named_location[0]`) |
+   ```
+
+9. **What counts as a randomly generated GUID?** Assumed: an RFC 4122 version 4 GUID
+   (version digit `4`, variant digit `8`, `9`, `a` or `b`); every other GUID is treated
+   as a well-known ID that needs a path hint.
+10. **Which GUIDs go into the `--unresolved-guids` file?** Assumed: random GUIDs anywhere
+    and non-random GUIDs under a path hint that found no name; ambiguous GUIDs are left
+    out because they are in the legend; the file is computed the same way whether or not
+    `--no-resolve-guids` is set.
+11. **What does the lookup script cover, and where does it ship?** Assumed: users, groups
+    and service principals through `getByIds`; remaining IDs are also tried as
+    application client IDs and added to `applications`. Custom directory roles and named
+    locations are not directory objects and use the documented export commands. The
+    script ships in the repository, location chosen by the Architect, and is not
+    required inside the Docker image.
+12. **What if several plan resources share an indexed ID** (for example an application
+    and its service principal share a client ID)? Assumed: the value resolves when they
+    agree on the name, and stays raw like an ambiguous mapping when they do not.

@@ -2,7 +2,7 @@
 
 **Work Item:** `docs/features/147-guid-display-name-resolution/`
 **Workflow Type:** feature
-**Created:** 2026-10-06
+**Created:** 2026-12-11
 
 ## Agent Work Log
 
@@ -10,14 +10,7 @@
 
 ### Requirements Engineer
 
-- **Date:** 2026-10-06
-- **Summary:** Specified opt-in GUID resolution across displayed resource attributes and offline Entra directory-role/authentication-strength names for issue #674, with backward-compatible defaults, sensitive masking, Azure RBAC separation, sibling-feature boundaries, and source traceability.
-- **Artifacts Produced:** specification.md; state.json; work-protocol.md
-- **Problems Encountered:** The assigned environment lacked jq; downloaded the official jq 1.7.1 binary to the ignored worktree .tmp directory so the prescribed workflow scripts could run.
-
-### Requirements Engineer (round 2)
-
-- **Date:** 2026-10-06
-- **Summary:** Revised the specification after coordinating review: corrected sibling ownership for issue #674 rendering defects, defined deterministic ambiguous cross-section behavior, covered large-attribute displays, and linked the source issue directly.
-- **Artifacts Produced:** specification.md; state.json; work-protocol.md
-- **Problems Encountered:** The first commit attempt did not create a commit because this managed worktree lacks Husky's generated .husky/_/husky.sh bootstrap file; the documentation artifacts remained intact.
+- **Date:** 2026-12-11
+- **Summary:** Rebuilt feature 147 fresh from origin/main (old draft 5d964a83 stays on origin). Specified identity resolution for generic resources per the Maintainer's 2026-12-11 decisions: A3 on-by-default exact-match resolution with path hints for non-random IDs and --no-resolve-guids opt-out; three sources (mapping file incl. new directoryRoles/applications/namedLocations, plan resources, built-in catalogs for Entra role templates, auth strengths, first-party apps, CA keywords); R3 name-only cells with a per-resource '🆔 Identifiers (N)' legend; S3 msgraph summary kind/state/cross-tenant identity; known-after-apply naming; drift names; U3 --unresolved-guids file plus Graph getByIds lookup script. L1 CA matrix and the #674 item-9 bugs are out of scope. Checked docs/features.md and docs/spec.md: conflicts with feature 148 (names as annotations beside raw values) and feature 159 R4 (--resolve-all-guids) recorded; depends on the separate msgraph displayName summary fix shipping first. Mock-up trigger: the Maintainer asked for it (design page copied as design-options.html). Recorded 12 open questions (8 visible).
+- **Artifacts Produced:** specification.md; design-options.html; design-sample-plan.json; design-sample-principals.json; state.json; work-protocol.md
+- **Problems Encountered:** The old branch was checked out (clean) in the stale Codex worktree ~/.codex/worktrees/issue-674-guid-readability; detached its HEAD at the same commit to free the branch name. The old draft's files were also on main (merged with an earlier docs commit), so state.json/work-protocol.md/specification.md were replaced in place; the stale release-notes.md placeholder (Release Manager's) was left unchanged.

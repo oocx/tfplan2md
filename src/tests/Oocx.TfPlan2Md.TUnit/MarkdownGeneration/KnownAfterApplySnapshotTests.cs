@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.Providers.AzureAD;
 using Oocx.TfPlan2Md.Providers.AzureRM;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
@@ -60,7 +61,7 @@ public class KnownAfterApplySnapshotTests
     /// <returns>Configured provider registry.</returns>
     private static ProviderRegistry CreateProviderRegistry(IPrincipalMapper principalMapper)
     {
-        var registry = new ProviderRegistry();
+        var registry = IdentityTestServices.Enable(new ProviderRegistry());
         registry.RegisterProvider(new AzureADModule());
         registry.RegisterProvider(new AzureRMModule(
             largeValueFormat: LargeValueFormat.InlineDiff,

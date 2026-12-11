@@ -4,6 +4,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.Providers.AzApi;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
@@ -347,7 +348,7 @@ public class AzapiSnapshotTests
     /// <returns>The configured provider registry.</returns>
     private static ProviderRegistry CreateProviderRegistry()
     {
-        var registry = new ProviderRegistry();
+        var registry = IdentityTestServices.Enable(new ProviderRegistry());
         registry.RegisterProvider(new AzApiModule());
         return registry;
     }

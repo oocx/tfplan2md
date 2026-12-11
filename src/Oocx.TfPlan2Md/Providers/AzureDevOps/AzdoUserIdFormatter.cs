@@ -34,7 +34,7 @@ internal sealed class AzdoUserIdFormatter : IDisplayValueFormatter
     public string? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return AzdoFormatterHelper.TryFormat(context.Value, _userMapper.GetName, "👤");
+        return AzdoFormatterHelper.TryFormat(context.Value, _userMapper.GetName, "👤", context.Identity, "azdoUsers");
     }
 
     /// <summary>
@@ -46,6 +46,6 @@ internal sealed class AzdoUserIdFormatter : IDisplayValueFormatter
     public string? TryFormatDisplayValue(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return AzdoFormatterHelper.TryFormatDisplayValue(context.Value, _userMapper.GetName, "👤");
+        return AzdoFormatterHelper.TryFormatDisplayValue(context.Value, _userMapper.GetName, "👤", context.Identity, "azdoUsers");
     }
 }

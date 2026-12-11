@@ -22,11 +22,13 @@ internal static class AzdoFormatterHelper
     /// <param name="rawValue">The raw identifier value from the Terraform attribute.</param>
     /// <param name="getName">A delegate that resolves the identifier to a display name.</param>
     /// <param name="icon">The emoji icon to prepend to the formatted value.</param>
+    /// <param name="identity">The run's identity services; when active, the cell shows the name only (feature 147).</param>
+    /// <param name="section">The mapping file section, for the legend source.</param>
     /// <returns>
     /// A markdown-safe code-table formatted string combining the icon, display name, and raw
     /// identifier when a mapping is found; otherwise <c>null</c>.
     /// </returns>
-    internal static string? TryFormat(string? rawValue, Func<string, string?> getName, string icon)
+    internal static string? TryFormat(string? rawValue, Func<string, string?> getName, string icon, MarkdownGeneration.Identity.IdentityServices? identity = null, string? section = null)
     {
         ArgumentNullException.ThrowIfNull(getName);
 
@@ -39,6 +41,13 @@ internal static class AzdoFormatterHelper
         if (string.IsNullOrWhiteSpace(displayName) || displayName.Equals(rawValue, StringComparison.OrdinalIgnoreCase))
         {
             return null;
+        }
+
+        // Name only with a legend row when identity resolution is on (feature 147, decision R3).
+        if (section is not null
+            && identity?.FormatTable(icon, displayName, rawValue.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping(section)) is { } resolved)
+        {
+            return resolved;
         }
 
         var enriched = $"{icon}\u00A0{displayName} ({rawValue})";
@@ -53,8 +62,10 @@ internal static class AzdoFormatterHelper
     /// <param name="rawValue">The raw identifier value from the Terraform attribute.</param>
     /// <param name="getName">A delegate that resolves the identifier to a display name.</param>
     /// <param name="icon">The emoji icon to prepend to the display name.</param>
+    /// <param name="identity">The run's identity services; when active, a legend marker follows the name (feature 147).</param>
+    /// <param name="section">The mapping file section, for the legend source.</param>
     /// <returns>The display value when a mapping is found; otherwise <c>null</c>.</returns>
-    internal static string? TryFormatDisplayValue(string? rawValue, Func<string, string?> getName, string icon)
+    internal static string? TryFormatDisplayValue(string? rawValue, Func<string, string?> getName, string icon, MarkdownGeneration.Identity.IdentityServices? identity = null, string? section = null)
     {
         ArgumentNullException.ThrowIfNull(getName);
 
@@ -69,6 +80,7 @@ internal static class AzdoFormatterHelper
             return null;
         }
 
-        return $"{icon}\u00A0{displayName}";
+        var marker = section is null ? null : identity?.TableMarker(rawValue.Trim(), displayName, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping(section));
+        return $"{icon}\u00A0{displayName}{marker}";
     }
 }

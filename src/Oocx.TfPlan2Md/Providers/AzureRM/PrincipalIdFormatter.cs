@@ -56,6 +56,13 @@ internal sealed class PrincipalIdFormatter : IValueFormatter
             _ => "👤"
         };
 
+        // Name only with a legend row when identity resolution is on (feature 147, decision R3).
+        var resolved = context.Identity?.FormatTable(icon, displayName, context.Value.Trim(), PrincipalMappingSources.ForType(principalType));
+        if (resolved is not null)
+        {
+            return resolved;
+        }
+
         var enriched = $"{icon}{MarkdownHelpers.NonBreakingSpace}{displayName} ({context.Value})";
         return MarkdownHelpers.FormatCodeTable(enriched);
     }

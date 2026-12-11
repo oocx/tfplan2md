@@ -365,8 +365,8 @@ internal static class RoleAssignmentViewModelFactory
         return attrName switch
         {
             ScopeAttribute => FormatScopeValue(scope, scopeFormatter, resourceAddress),
-            RoleDefinitionIdAttribute => FormatRoleDefinitionIdValue(role, providerName),
-            PrincipalIdAttribute => FormatPrincipalIdValue(principal),
+            RoleDefinitionIdAttribute => FormatRoleDefinitionIdValue(role, providerName, valueFormatterRegistry?.Identity),
+            PrincipalIdAttribute => FormatResolvedPrincipal(principal, valueFormatterRegistry?.Identity) ?? FormatPrincipalIdValue(principal),
             PrincipalTypeAttribute => FormatPrincipalTypeValue(element, providerName),
             RoleDefinitionNameAttribute => FormatRoleDefinitionNameValue(element, providerName),
             _ => FormatDefaultValue(element, attrName, providerName, valueFormatterRegistry, iconProviderRegistry)
@@ -385,9 +385,9 @@ internal static class RoleAssignmentViewModelFactory
         EnrichedAzureScopeFormatter? scopeFormatter,
         string resourceAddress)
     {
-        var subscriptionLabel = scopeFormatter?.GetSubscriptionDisplayName(scope.SubscriptionId, resourceAddress);
+        var subscriptionLabel = scopeFormatter?.GetSubscriptionTableLabel(scope.SubscriptionId, resourceAddress);
         var managementGroupLabel = scope.Level == ScopeLevel.ManagementGroup && scopeFormatter is not null
-            ? scopeFormatter.GetManagementGroupLabel(scope.Name, resourceAddress)
+            ? scopeFormatter.GetManagementGroupLabel(scope.Name, resourceAddress) + scopeFormatter.GetManagementGroupMarker(scope.Name)
             : null;
         return FormatAzureScopeForTable(scope, subscriptionLabel, managementGroupLabel);
     }
@@ -398,8 +398,16 @@ internal static class RoleAssignmentViewModelFactory
     /// <param name="role">The resolved role information.</param>
     /// <param name="providerName">The Terraform provider name.</param>
     /// <returns>Formatted role definition string.</returns>
-    private static string? FormatRoleDefinitionIdValue(RoleInfo role, string? providerName)
+    /// <param name="identity">The run's identity services, for name-only cells (feature 147).</param>
+    private static string? FormatRoleDefinitionIdValue(RoleInfo role, string? providerName, MarkdownGeneration.Identity.IdentityServices? identity)
     {
+        if (role.Source is not null
+            && !string.IsNullOrWhiteSpace(role.Name)
+            && identity?.FormatTable(MarkdownGeneration.Identity.IdentityIcons.Role, role.Name, role.Id, role.Source) is { } resolved)
+        {
+            return resolved;
+        }
+
         var roleName = !string.IsNullOrWhiteSpace(role.Name)
             ? FormatAttributeValueTable(RoleDefinitionNameAttribute, role.Name, providerName)
             : string.Empty;
@@ -421,6 +429,23 @@ internal static class RoleAssignmentViewModelFactory
         }
 
         return $"{roleName} ({roleId})";
+    }
+
+    /// <summary>
+    /// Formats a mapped principal as a name-only cell while identity resolution is active (feature 147).
+    /// </summary>
+    /// <param name="principal">The principal.</param>
+    /// <param name="identity">The run's identity services.</param>
+    /// <returns>The cell, or <c>null</c>.</returns>
+    private static string? FormatResolvedPrincipal(PrincipalInfo principal, MarkdownGeneration.Identity.IdentityServices? identity)
+    {
+        if (principal.Source is null || identity is null)
+        {
+            return null;
+        }
+
+        var icon = GetPrincipalIcon(principal.Type);
+        return identity.FormatTable(string.IsNullOrWhiteSpace(icon) ? null : icon, principal.Name, principal.Id, principal.Source);
     }
 
     /// <summary>
@@ -736,7 +761,7 @@ internal static class RoleAssignmentViewModelFactory
         // Use the same logic as the template helper to get consistent output
         var roleInfo = roleDefinitionResolver.GetRoleDefinition(roleDefId, roleDefName, resourceAddress);
 
-        return new RoleInfo(roleInfo.Name, roleInfo.Id);
+        return new RoleInfo(roleInfo.Name, roleInfo.Id, roleInfo.Source);
     }
 
     /// <summary>
@@ -773,10 +798,27 @@ internal static class RoleAssignmentViewModelFactory
             ? principalMapper.GetName(principalId, principalType, resourceAddress) ?? principalId
             : string.Empty;
 
-        return new PrincipalInfo(principalName, principalId, principalType);
+        return new PrincipalInfo(principalName, principalId, principalType, GetPrincipalSource(principalId, principalName, principalMapper));
     }
 
-    private sealed record RoleInfo(string Name, string Id);
+    /// <summary>
+    /// Returns the legend source of a mapped principal: its mapping file section (feature 147).
+    /// </summary>
+    /// <param name="principalId">The principal ID.</param>
+    /// <param name="principalName">The resolved name.</param>
+    /// <param name="principalMapper">The principal mapper.</param>
+    /// <returns>The source, or <c>null</c> when the principal is not mapped.</returns>
+    private static string? GetPrincipalSource(string principalId, string principalName, IPrincipalMapper principalMapper)
+    {
+        if (string.IsNullOrEmpty(principalId) || string.Equals(principalName, principalId, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
 
-    private sealed record PrincipalInfo(string Name, string Id, string Type);
+        return PrincipalMappingSources.ForType(principalMapper.TryGetPrincipalType(principalId, out var mappedType) ? mappedType : null);
+    }
+
+    private sealed record RoleInfo(string Name, string Id, string? Source = null);
+
+    private sealed record PrincipalInfo(string Name, string Id, string Type, string? Source = null);
 }

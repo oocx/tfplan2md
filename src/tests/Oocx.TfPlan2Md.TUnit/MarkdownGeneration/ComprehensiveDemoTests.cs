@@ -41,6 +41,32 @@ public class ComprehensiveDemoTests
             services: new ReportModelBuilderServices(ProviderRegistry: providerRegistry));
     }
 
+    /// <summary>
+    /// Verifies the specification's <c>rg_reader</c> example: name-only cells and a three-row identifier legend.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md.
+    /// </summary>
+    [Test]
+    public void Render_RgReaderRoleAssignment_NameOnlyCellsAndThreeRowLegend()
+    {
+        var markdown = Collections.CollectionPlanTestSupport.RenderWithCliDefaults(
+            File.ReadAllText(DemoPaths.DemoPlanPath),
+            "--principal-mapping",
+            DemoPaths.DemoPrincipalsPath).Markdown;
+
+        var start = markdown.IndexOf("<code>rg_reader</code>", StringComparison.Ordinal);
+        start.Should().BeGreaterThan(-1);
+        var block = markdown[start..markdown.IndexOf("<details style=", start, StringComparison.Ordinal)];
+
+        block.Should().Contain("| scope | `📁\u00A0rg-tfplan2md-demo` in subscription `🔑\u00A0Production` |");
+        block.Should().Contain("| role_definition_id | `🛡️\u00A0Reader` |");
+        block.Should().Contain("| principal_id | `👤\u00A0Jane Doe` |");
+        block.Should().Contain(
+            "<details><summary>🆔\u00A0Identifiers (3)</summary>\n\n| Name | ID | Source |\n| ------ | ---- | -------- |\n"
+            + "| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |\n"
+            + "| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |\n"
+            + "| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |\n");
+    }
+
     [Test]
     public void DefaultTemplate_RendersAllKeyFeatures()
     {

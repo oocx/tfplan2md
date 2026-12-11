@@ -41,7 +41,7 @@ public class GenericIdentityValueFormatterTests
 
         var result = formatter.TryFormat(new ServiceResolutionContext("msgraph", null, "body.owner", JaneId) { Identity = services });
 
-        IdentityMarkers.Strip(result).Should().Be("`👤 Jane Doe`");
+        IdentityMarkers.Strip(result).Should().Be("`👤\u00A0Jane Doe`");
         IdentityMarkers.ContainsAny(result).Should().BeTrue();
     }
 
@@ -61,7 +61,7 @@ public class GenericIdentityValueFormatterTests
 
         var result = new GenericIdentityValueFormatter().TryFormatDisplayValue(new ServiceResolutionContext("msgraph", null, "body.owner", JaneId) { Identity = services });
 
-        IdentityMarkers.Strip(result).Should().Be("👤 Jane Doe");
+        IdentityMarkers.Strip(result).Should().Be("👤\u00A0Jane Doe");
     }
 
     [Test]
@@ -73,7 +73,7 @@ public class GenericIdentityValueFormatterTests
         registry.Register(new MatchPattern(null, null, null, null), new GenericIdentityValueFormatter());
 
         registry.TryFormat(new ServiceResolutionContext("msgraph", null, "body.owner", JaneId)).Should().Be("fixed");
-        IdentityMarkers.Strip(registry.TryFormat(new ServiceResolutionContext("msgraph", null, "body.other", JaneId))).Should().Be("`👤 Jane Doe`");
+        IdentityMarkers.Strip(registry.TryFormat(new ServiceResolutionContext("msgraph", null, "body.other", JaneId))).Should().Be("`👤\u00A0Jane Doe`");
     }
 
     private sealed class FixedFormatter : IValueFormatter

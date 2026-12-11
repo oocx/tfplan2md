@@ -471,7 +471,17 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             }
 
             var path = pathOf(sourcePath, item);
-            if (MarkdownHelpers.TryGetCompactDisplayValue(value, providerName, resourceType, path, _valueFormatterRegistry) is not null)
+            var display = MarkdownHelpers.TryGetCompactDisplayValue(value, providerName, resourceType, path, _valueFormatterRegistry);
+            if (Identity.IdentityMarkers.ContainsAny(display))
+            {
+                // With identity resolution a resolved long value is not large: the cell shows the name and the legend
+                // the identifier (feature 147, feature 163 F2 interplay). A row that is large for another value still
+                // gets its compact row.
+                hasDisplayValue = true;
+                continue;
+            }
+
+            if (display is not null)
             {
                 hasDisplayValue = true;
                 isLarge = true;

@@ -31,7 +31,7 @@ public class IdentityLegendRenderingTests
         var markdown = writer.Build();
 
         markdown.Should().Contain("| principal | `👤 Jane` |");
-        markdown.Should().Contain("<details><summary>🆔 Identifiers (1)</summary>");
+        markdown.Should().Contain("<details><summary>🆔\u00A0Identifiers (1)</summary>");
         markdown.Should().Contain("| Jane | `id-1` | mapping: users |");
         markdown.Should().NotContain("").And.NotContain("");
     }
@@ -52,7 +52,7 @@ public class IdentityLegendRenderingTests
 
         var markdown = writer.Build();
 
-        markdown.Split("🆔 Identifiers (1)").Length.Should().Be(3);
+        markdown.Split("🆔\u00A0Identifiers (1)").Length.Should().Be(3);
     }
 
     [Test]

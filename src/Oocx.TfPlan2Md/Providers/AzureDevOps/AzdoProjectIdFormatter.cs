@@ -34,6 +34,6 @@ internal sealed class AzdoProjectIdFormatter : IValueFormatter
     public string? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return AzdoFormatterHelper.TryFormat(context.Value, _projectMapper.GetName, "📋");
+        return AzdoFormatterHelper.TryFormat(context.Value, _projectMapper.GetName, "📋", context.Identity, "azdoProjects");
     }
 }

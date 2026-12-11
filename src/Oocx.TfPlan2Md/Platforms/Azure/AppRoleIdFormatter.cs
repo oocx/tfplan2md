@@ -44,6 +44,13 @@ internal sealed class AppRoleIdFormatter : IValueFormatter
             return null;
         }
 
+        // Name only with a legend row when identity resolution is on (feature 147, decision R3).
+        var resolved = context.Identity?.FormatTable(MarkdownGeneration.Identity.IdentityIcons.Role, roleInfo.Name, context.Value.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.BuiltIn);
+        if (resolved is not null)
+        {
+            return resolved;
+        }
+
         var roleText = $"🛡️{MarkdownHelpers.NonBreakingSpace}{roleInfo.FullName}";
         return MarkdownHelpers.FormatCodeTable(roleText);
     }

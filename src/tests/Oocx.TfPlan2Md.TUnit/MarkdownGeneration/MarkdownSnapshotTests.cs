@@ -11,6 +11,7 @@ using Oocx.TfPlan2Md.Providers.AzureAD;
 using Oocx.TfPlan2Md.Providers.AzureDevOps;
 using Oocx.TfPlan2Md.Providers.AzureRM;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
@@ -51,7 +52,7 @@ public class MarkdownSnapshotTests
             mappingResult.Tenants,
             diagnosticContext: null);
         var scopeFormatter = new EnrichedAzureScopeFormatter(entityMapper);
-        var providerRegistry = CreateProviderRegistry(principalMapper, scopeFormatter);
+        var providerRegistry = CreateProviderRegistry(principalMapper, scopeFormatter, mapping: mappingResult);
         var model = new ReportModelBuilder(
             services: new ReportModelBuilderServices(PrincipalMapper: principalMapper, MetadataProvider: TestMetadataProvider.Instance, ProviderRegistry: providerRegistry)).Build(plan);
         var renderer = new MarkdownRenderer(providerRegistry: providerRegistry);
@@ -83,7 +84,7 @@ public class MarkdownSnapshotTests
         var scopeFormatter = new EnrichedAzureScopeFormatter(entityMapper);
 
         // Register ALL providers (matching ProgramEntry.cs)
-        var providerRegistry = new ProviderRegistry();
+        var providerRegistry = IdentityTestServices.Enable(new ProviderRegistry(), mappingResult, scopeFormatter);
         providerRegistry.RegisterProvider(new AzApiModule(scopeFormatter));
         providerRegistry.RegisterProvider(new AzureADModule());
         providerRegistry.RegisterProvider(new AzureRMModule(
@@ -186,7 +187,7 @@ public class MarkdownSnapshotTests
             mappingResult.Tenants,
             diagnosticContext: null);
         var scopeFormatter = new EnrichedAzureScopeFormatter(entityMapper);
-        var providerRegistry = CreateProviderRegistry(principalMapper, scopeFormatter);
+        var providerRegistry = CreateProviderRegistry(principalMapper, scopeFormatter, mapping: mappingResult);
         var model = new ReportModelBuilder(
             services: new ReportModelBuilderServices(PrincipalMapper: principalMapper, MetadataProvider: TestMetadataProvider.Instance, ProviderRegistry: providerRegistry)).Build(plan);
         var renderer = new MarkdownRenderer(providerRegistry: providerRegistry);
@@ -216,7 +217,7 @@ public class MarkdownSnapshotTests
             mappingResult.Tenants,
             diagnosticContext: null);
         var scopeFormatter = new EnrichedAzureScopeFormatter(entityMapper);
-        var providerRegistry = CreateProviderRegistry(principalMapper, scopeFormatter, roleDefinitionResolver);
+        var providerRegistry = CreateProviderRegistry(principalMapper, scopeFormatter, roleDefinitionResolver, mappingResult);
 
         var model = new ReportModelBuilder(
             services: new ReportModelBuilderServices(MetadataProvider: TestMetadataProvider.Instance, ProviderRegistry: providerRegistry)).Build(plan);
@@ -371,9 +372,10 @@ public class MarkdownSnapshotTests
     private static ProviderRegistry CreateProviderRegistry(
         IPrincipalMapper? principalMapper = null,
         EnrichedAzureScopeFormatter? scopeFormatter = null,
-        IRoleDefinitionResolver? roleDefinitionResolver = null)
+        IRoleDefinitionResolver? roleDefinitionResolver = null,
+        AzureMappingFileResult? mapping = null)
     {
-        var registry = new ProviderRegistry();
+        var registry = IdentityTestServices.Enable(new ProviderRegistry(), mapping, scopeFormatter);
         registry.RegisterProvider(new AzureRMModule(
             largeValueFormat: LargeValueFormat.InlineDiff,
             principalMapper: principalMapper,

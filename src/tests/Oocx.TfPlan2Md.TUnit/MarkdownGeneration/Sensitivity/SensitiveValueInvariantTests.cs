@@ -32,7 +32,10 @@ public partial class SensitiveValueInvariantTests
     private static readonly HashSet<string> MaskedByDesign = new(StringComparer.Ordinal)
     {
         "| Action | Allowed roles | Allowed principal types | Allowed principals |",
-        "| Referenced ID | Resolved as |"
+        "| Referenced ID | Resolved as |",
+
+        // A masked identifier is never resolved, so it adds no identifier legend (feature 147).
+        "| Name | ID | Source |"
     };
 
     /// <summary>

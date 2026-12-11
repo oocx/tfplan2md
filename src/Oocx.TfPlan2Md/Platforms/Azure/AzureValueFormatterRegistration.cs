@@ -23,6 +23,11 @@ internal static class AzureValueFormatterRegistration
     internal const string ManagementGroupAttributePattern = "^management_group_id$|^managementGroupId$";
 
     /// <summary>
+    /// Attribute pattern for subscription IDs.
+    /// </summary>
+    internal const string SubscriptionAttributePattern = "^subscription_id$|^subscriptionId$";
+
+    /// <summary>
     /// Regex pattern for GUID values used by tenant fallback matching.
     /// </summary>
     internal const string GuidPattern = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
@@ -48,7 +53,12 @@ internal static class AzureValueFormatterRegistration
             tenantFormatter);
         registry.Register(
             new MatchPattern(providerPattern, null, null, GuidPattern),
-            tenantFormatter);
+            new TenantIdFormatter(entityMapper, isGuidFallback: true));
+
+        // Feature 147: mapped subscriptions show their name in tables while identity resolution is active.
+        registry.Register(
+            new MatchPattern(providerPattern, null, SubscriptionAttributePattern, null),
+            new SubscriptionIdFormatter(entityMapper));
 
         var managementGroupFormatter = new ManagementGroupIdFormatter(entityMapper);
         registry.Register(

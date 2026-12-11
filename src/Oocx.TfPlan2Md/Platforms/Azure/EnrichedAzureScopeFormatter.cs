@@ -58,11 +58,38 @@ internal sealed class EnrichedAzureScopeFormatter
     /// </summary>
     /// <param name="scope">The Azure scope string to format.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
+    /// <param name="summary">Whether the text is for a summary line, which keeps its format (feature 147).</param>
     /// <returns>The formatted scope description.</returns>
-    internal string FormatScope(string? scope, string? resourceAddress = null)
+    internal string FormatScope(string? scope, string? resourceAddress = null, bool summary = false)
     {
         var parsed = AzureScopeParser.Parse(scope);
-        return Format(parsed, resourceAddress);
+        return Format(parsed, resourceAddress, summary);
+    }
+
+    /// <summary>
+    /// Gets or sets the run's identity services. While resolution is active, table text shows subscription names only
+    /// and adds legend markers; summary text keeps its format.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (decision R3).
+    /// </summary>
+    internal MarkdownGeneration.Identity.IdentityServices? Identity { get; set; }
+
+    /// <summary>
+    /// Returns the subscription label for table text: the name with a legend marker while identity resolution is
+    /// active, otherwise <c>Name (id)</c> as before.
+    /// </summary>
+    /// <param name="subscriptionId">The subscription ID.</param>
+    /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
+    /// <returns>The label.</returns>
+    internal string GetSubscriptionTableLabel(string? subscriptionId, string? resourceAddress = null)
+    {
+        if (Identity is { IsActive: true } identity
+            && !string.IsNullOrWhiteSpace(subscriptionId)
+            && _entityMapper.TryGetSubscriptionName(subscriptionId, out var name))
+        {
+            return name + identity.TableMarker(subscriptionId, name, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("subscriptions"));
+        }
+
+        return _entityMapper.GetSubscriptionDisplayName(subscriptionId, resourceAddress);
     }
 
     /// <summary>
@@ -101,15 +128,18 @@ internal sealed class EnrichedAzureScopeFormatter
     /// </summary>
     /// <param name="scopeInfo">The parsed scope information.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
+    /// <param name="summary">Whether the text is for a summary line, which keeps its format (feature 147).</param>
     /// <returns>The formatted scope description.</returns>
-    internal string Format(ScopeInfo scopeInfo, string? resourceAddress = null)
+    internal string Format(ScopeInfo scopeInfo, string? resourceAddress = null, bool summary = false)
     {
         if (scopeInfo.Level == ScopeLevel.Unknown)
         {
             return scopeInfo.Details;
         }
 
-        var subscriptionDisplay = _entityMapper.GetSubscriptionDisplayName(scopeInfo.SubscriptionId, resourceAddress);
+        var subscriptionDisplay = summary
+            ? _entityMapper.GetSubscriptionDisplayName(scopeInfo.SubscriptionId, resourceAddress)
+            : GetSubscriptionTableLabel(scopeInfo.SubscriptionId, resourceAddress);
         var subscriptionLabel = string.IsNullOrWhiteSpace(subscriptionDisplay)
             ? scopeInfo.SubscriptionId ?? string.Empty
             : subscriptionDisplay;
@@ -119,7 +149,7 @@ internal sealed class EnrichedAzureScopeFormatter
 
         return scopeInfo.Level switch
         {
-            ScopeLevel.ManagementGroup => FormatManagementGroup(scopeInfo.Name, resourceAddress),
+            ScopeLevel.ManagementGroup => FormatManagementGroup(scopeInfo.Name, resourceAddress, summary),
             ScopeLevel.Subscription => $"subscription `{subscriptionValue}`",
             ScopeLevel.ResourceGroup => $"`{resourceGroupValue}` in subscription `{subscriptionValue}`",
             ScopeLevel.Resource when !string.IsNullOrWhiteSpace(scopeInfo.ResourceGroup) =>
@@ -134,11 +164,37 @@ internal sealed class EnrichedAzureScopeFormatter
     /// </summary>
     /// <param name="managementGroupId">The management group identifier.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the management group.</param>
+    /// <param name="summary">Whether the text is for a summary line (no legend marker).</param>
     /// <returns>The formatted management group scope description.</returns>
-    private string FormatManagementGroup(string managementGroupId, string? resourceAddress)
+    private string FormatManagementGroup(string managementGroupId, string? resourceAddress, bool summary)
     {
         var label = GetManagementGroupLabel(managementGroupId, resourceAddress);
-        return FormatManagementGroupScopeLabel(label);
+        var formatted = FormatManagementGroupScopeLabel(label);
+        var marker = summary ? null : GetManagementGroupMarker(managementGroupId);
+        return marker is null || !formatted.EndsWith('`') ? formatted : formatted[..^1] + marker + "`";
+    }
+
+    /// <summary>
+    /// Returns the legend marker of a mapped management group (or tenant root) while identity resolution is active.
+    /// </summary>
+    /// <param name="managementGroupId">The management group ID.</param>
+    /// <returns>The marker, or <c>null</c>.</returns>
+    internal string? GetManagementGroupMarker(string managementGroupId)
+    {
+        if (Identity is not { IsActive: true } identity || string.IsNullOrWhiteSpace(managementGroupId))
+        {
+            return null;
+        }
+
+        if (_entityMapper.TryGetTenantName(managementGroupId, out var tenant))
+        {
+            return identity.TableMarker(managementGroupId, tenant, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("tenants"));
+        }
+
+        var name = _entityMapper.GetManagementGroupDisplayName(managementGroupId);
+        return string.Equals(name, managementGroupId, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(name)
+            ? null
+            : identity.TableMarker(managementGroupId, name, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("managementGroups"));
     }
 
     /// <summary>

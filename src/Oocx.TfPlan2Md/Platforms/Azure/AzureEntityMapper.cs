@@ -154,6 +154,26 @@ internal sealed class AzureEntityMapper
     }
 
     /// <summary>
+    /// Looks up a tenant's display name without recording a failure.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md.
+    /// </summary>
+    /// <param name="tenantId">The tenant ID.</param>
+    /// <param name="name">The display name.</param>
+    /// <returns><c>true</c> when mapped.</returns>
+    internal bool TryGetTenantName(string tenantId, out string name)
+        => _tenants.TryGetValue(tenantId, out name!) && !string.IsNullOrWhiteSpace(name);
+
+    /// <summary>
+    /// Looks up a subscription's display name without recording a failure.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md.
+    /// </summary>
+    /// <param name="subscriptionId">The subscription ID.</param>
+    /// <param name="name">The display name.</param>
+    /// <returns><c>true</c> when mapped.</returns>
+    internal bool TryGetSubscriptionName(string subscriptionId, out string name)
+        => _subscriptions.TryGetValue(subscriptionId, out name!) && !string.IsNullOrWhiteSpace(name);
+
+    /// <summary>
     /// Records a failed resolution when diagnostics are enabled.
     /// </summary>
     /// <param name="type">The resolution type that failed.</param>

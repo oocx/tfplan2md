@@ -4,7 +4,7 @@
   "stage": "architect",
   "status": "running",
   "gates": {
-    "spec": "pending",
+    "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
@@ -151,6 +151,26 @@
       "raised_by": "requirements-engineer",
       "raised_at": "2026-12-11",
       "visible": true
+    },
+    {
+      "q": "Q17: The spec places the Identifiers legend after Large values and before Provider settings, but msgraph renders Provider settings directly after the attribute table, before Large values. Which order applies to an msgraph resource with Large values?",
+      "assumed": "Legend after Large values (and child tables), then Provider settings moved after the legend, then Actions: table, Large values, legend, Provider settings. The move applies with and without --no-resolve-guids and changes msgraph output only when Large values exist.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Q18: README documents users/groups/servicePrincipals in the array-of-{id,displayName} shape (and the az export commands emit arrays), but the parser only accepts the object-map shape for those sections; the spec's mapping example also uses the array shape for users. Which shapes do the new sections accept, and is the existing-section mismatch in scope?",
+      "assumed": "directoryRoles, applications and namedLocations accept both shapes (object map and array of {id, displayName}); users/groups/servicePrincipals stay unchanged in this feature and the README/array mismatch goes to a separate fix; docs and the lookup script use the object-map shape for users/groups/servicePrincipals.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-11"
+    },
+    {
+      "q": "Q19: Are a resource's own id/object_id/client_id values (never resolved against itself) listed in the --unresolved-guids file?",
+      "assumed": "No; they are not considered by resolution and are left out of the file.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-11"
     }
-  ]
+  ],
+  "arch_contested": false
 }

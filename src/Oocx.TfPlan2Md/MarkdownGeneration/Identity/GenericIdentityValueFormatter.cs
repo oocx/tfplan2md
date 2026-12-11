@@ -15,7 +15,14 @@ internal sealed class GenericIdentityValueFormatter : IDisplayValueFormatter
 {
     /// <inheritdoc/>
     public string? TryFormat(ServiceResolutionContext context)
-        => Resolve(context) is { } resolution ? context.Identity!.FormatTable(resolution) : null;
+    {
+        if (context.Identity is { } identity && KnownAfterApplyIdentityLabels.TryFormat(context.Value, identity) is { } named)
+        {
+            return named;
+        }
+
+        return Resolve(context) is { } resolution ? context.Identity!.FormatTable(resolution) : null;
+    }
 
     /// <inheritdoc/>
     public string? TryFormatDisplayValue(ServiceResolutionContext context)

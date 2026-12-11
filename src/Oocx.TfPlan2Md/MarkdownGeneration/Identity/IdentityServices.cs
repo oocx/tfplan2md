@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -41,6 +42,9 @@ internal sealed class IdentityServices
     /// <summary>Gets the run's marker table.</summary>
     internal IdentityMarkerTable Markers { get; } = new();
 
+    /// <summary>The configuration references of the loaded plan by resource address.</summary>
+    private Dictionary<string, IReadOnlyList<string>> _referencesByAddress = new(System.StringComparer.OrdinalIgnoreCase);
+
     /// <summary>
     /// Gets a value indicating whether formatters should produce name-only text with markers right now: resolution
     /// is enabled and not suspended for a section that is out of scope (outputs, legacy summary text).
@@ -54,15 +58,24 @@ internal sealed class IdentityServices
     internal string? CurrentResourceType { get; private set; }
 
     /// <summary>
-    /// Sets <see cref="CurrentResourceType"/> until the returned scope is disposed.
+    /// Gets the full address of the resource being rendered, so module-relative references (known-after-apply naming)
+    /// resolve within that resource's module.
+    /// </summary>
+    internal string? CurrentResourceAddress { get; private set; }
+
+    /// <summary>
+    /// Sets <see cref="CurrentResourceType"/> and <see cref="CurrentResourceAddress"/> until the returned scope is
+    /// disposed.
     /// </summary>
     /// <param name="resourceType">The resource type.</param>
+    /// <param name="address">The full resource address, or <c>null</c>.</param>
     /// <returns>The scope.</returns>
-    internal System.IDisposable BeginResource(string? resourceType)
+    internal System.IDisposable BeginResource(string? resourceType, string? address = null)
     {
-        var previous = CurrentResourceType;
+        var scope = new ResourceTypeScope(this, CurrentResourceType, CurrentResourceAddress);
         CurrentResourceType = resourceType;
-        return new ResourceTypeScope(this, previous);
+        CurrentResourceAddress = address;
+        return scope;
     }
 
     /// <summary>
@@ -84,7 +97,32 @@ internal sealed class IdentityServices
     /// <param name="showSensitive">Whether sensitive values may be shown.</param>
     /// <param name="nameAttributes">The configured summary name candidate order.</param>
     internal void LoadPlan(TerraformPlan plan, IIdentityKindProvider? kinds, bool showSensitive, ImmutableArray<string> nameAttributes)
-        => Resolver.UsePlanIndex(PlanIdentityIndex.Build(plan, kinds, showSensitive, nameAttributes));
+    {
+        System.ArgumentNullException.ThrowIfNull(plan);
+        Resolver.UsePlanIndex(PlanIdentityIndex.Build(plan, kinds, showSensitive, nameAttributes));
+        _referencesByAddress = Parsing.ConfigurationReferenceResolver.BuildReferenceIndex(plan.Configuration)
+            .GroupBy(entry => entry.Key.Address, System.StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyList<string>)group.SelectMany(entry => entry.Value).ToList(),
+                System.StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Returns every configuration reference of a resource (all attributes), for known-after-apply naming.
+    /// </summary>
+    /// <param name="address">The full resource address; an instance key is ignored.</param>
+    /// <returns>The references, or an empty list.</returns>
+    internal IReadOnlyList<string> ConfigurationReferences(string? address)
+    {
+        if (string.IsNullOrEmpty(address))
+        {
+            return [];
+        }
+
+        var normalized = address.EndsWith(']') && address.AsSpan().LastIndexOf('[') is var bracket and > 0 ? address[..bracket] : address;
+        return _referencesByAddress.TryGetValue(normalized, out var references) ? references : [];
+    }
 
     /// <summary>
     /// Returns the marker of a resolved table value, which may receive an ID suffix on a same-name collision.
@@ -184,14 +222,19 @@ internal sealed class IdentityServices
         => new(enabled, new GenericIdentityResolver(mappingSources, builtInSources, pathHints));
 
     /// <summary>
-    /// Restores the previous resource type.
+    /// Restores the previous resource type and address.
     /// </summary>
     /// <param name="owner">The services.</param>
     /// <param name="previous">The previous resource type.</param>
-    private sealed class ResourceTypeScope(IdentityServices owner, string? previous) : System.IDisposable
+    /// <param name="previousAddress">The previous resource address.</param>
+    private sealed class ResourceTypeScope(IdentityServices owner, string? previous, string? previousAddress) : System.IDisposable
     {
         /// <inheritdoc/>
-        public void Dispose() => owner.CurrentResourceType = previous;
+        public void Dispose()
+        {
+            owner.CurrentResourceType = previous;
+            owner.CurrentResourceAddress = previousAddress;
+        }
     }
 
     /// <summary>

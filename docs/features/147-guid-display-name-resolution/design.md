@@ -494,7 +494,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   catalog JSON files and source-generated context, `EntraBuiltInIdentitySource` with adapters for
   RBAC roles and Graph app permissions, `MappingFileIdentitySource`. Tests:
   `EntraPathHintsTests`, `EntraBuiltInIdentitySourceTests`, `MappingFileIdentitySourceTests`.
-- [ ] **Task 6: Plan index and kind providers** (P0, deps: 4). `PlanIdentityIndex` (Decision 3),
+- [x] **Task 6: Plan index and kind providers** (P0, deps: 4). `PlanIdentityIndex` (Decision 3),
   `IIdentityKindProvider` capability and aggregation, `AzureAdIdentityKindProvider`,
   `MsGraphObjectKinds` and `MsGraphIdentityKindProvider`; `ReportModelBuilder.Build` loads the index
   first. Tests: `PlanIdentityIndexTests`, `MsGraphObjectKindsTests`, self-exclusion and Q12 cases.

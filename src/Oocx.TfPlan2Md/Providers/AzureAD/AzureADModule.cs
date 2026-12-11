@@ -14,8 +14,15 @@ namespace Oocx.TfPlan2Md.Providers.AzureAD;
 /// Related feature: docs/features/053-azuread-resources-enhancements/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider registration module aggregates provider-specific factories, formatters, and renderers.")]
-internal sealed class AzureADModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IParentChildRelationshipProvider, IPostMergeCallbackProvider, IResourceRendererProvider
+internal sealed class AzureADModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IParentChildRelationshipProvider, IPostMergeCallbackProvider, IResourceRendererProvider, MarkdownGeneration.Identity.IIdentityKindProvider
 {
+    /// <summary>Identity kinds of azuread resources (feature 147).</summary>
+    private readonly AzureAdIdentityKindProvider _identityKinds = new();
+
+    /// <inheritdoc />
+    public MarkdownGeneration.Identity.IdentityKind? GetKind(string resourceType, System.Text.Json.JsonElement? state)
+        => _identityKinds.GetKind(resourceType, state);
+
     /// <summary>
     /// Optional mapper for tenant display name resolution.
     /// </summary>

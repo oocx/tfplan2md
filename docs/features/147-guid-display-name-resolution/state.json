@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "147-guid-display-name-resolution",
-  "stage": "architect",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -169,6 +169,12 @@
       "q": "Q19: Are a resource's own id/object_id/client_id values (never resolved against itself) listed in the --unresolved-guids file?",
       "assumed": "No; they are not considered by resolution and are left out of the file.",
       "raised_by": "architect",
+      "raised_at": "2026-12-11"
+    },
+    {
+      "q": "Design Task 0 waits for fix 168 to merge before implementation. Can 147 be implemented before that?",
+      "assumed": "Yes, at the Maintainer's request (2026-12-11): feature/147 is rebased onto fix/168-issue-674-review-fixes (52f7ea12) and implemented on top of it; 147 rebases onto main once 168 merges, and 168 merges first.",
+      "raised_by": "developer",
       "raised_at": "2026-12-11"
     }
   ],

@@ -470,10 +470,10 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
 
 ## Ordered Tasks
 
-- [ ] **Task 0: Confirm prerequisite** (P0, deps: none). The issue #674 item-9 bug-fix work item is
+- [x] **Task 0: Confirm prerequisite** (P0, deps: none). The issue #674 item-9 bug-fix work item is
   merged; rebase this branch on `origin/main` (`git-rebase-main` skill). Acceptance: msgraph
   summary lines on `main` show `displayName`; build and tests green.
-- [ ] **Task 1: Freeze `main` baselines** (P0, deps: 0). Before any output change, copy every
+- [x] **Task 1: Freeze `main` baselines** (P0, deps: 0). Before any output change, copy every
   snapshot file the feature will change (start with the 10 listed in the specification plus
   `known-after-apply-all-scenarios.md`) to `TestData/Snapshots/no-resolve-guids/`; add
   `NoResolveGuidsBaselineTests` (initially rendering with default options, which equals `main`).

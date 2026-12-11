@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "168-issue-674-review-fixes",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "n/a",

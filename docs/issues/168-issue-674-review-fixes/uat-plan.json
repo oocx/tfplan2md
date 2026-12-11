@@ -1,0 +1,432 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "module.ca.msgraph_resource.conditional_access_policies[\"require_phish_resistant_admins\"]",
+      "module_address": "module.ca",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "conditional_access_policies",
+      "index": "require_phish_resistant_admins",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/policies",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Require phishing-resistant MFA for admins",
+            "state": "enabled",
+            "conditions": {
+              "users": {
+                "includeRoles": [
+                  "62e90394-69f5-4237-9190-012177145e10",
+                  "194ae4cb-b126-40b2-bd5b-6091b380977d",
+                  "e8611ab8-c189-46e8-94e1-60213ab1f814",
+                  "b1be1c3e-b65d-4f19-8427-f6fa0d97feb9",
+                  "29232cdf-9323-42fd-ade2-1d097af3e4de",
+                  "f28a1f50-f6e7-4571-818b-6a12f2af6b6c",
+                  "fe930be7-5e62-47db-91af-98c3a49a38b1",
+                  "9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3",
+                  "158c047a-c907-4556-b7ef-446551a6b5f7",
+                  "729827e3-9c14-49f7-bb1b-9608f156bbb8",
+                  "b0f54661-2d74-4c50-afa3-1ec803f12efe",
+                  "c4e39bd9-1100-46d3-8c65-fb160da0071f",
+                  "7be44c8a-adaf-4e2a-84d6-ab2649e08a13",
+                  "3a2c62db-5318-420d-8d74-23affee5d9d5",
+                  "aaaaaaaa-0000-4000-8000-00000000c0de"
+                ],
+                "excludeUsers": [
+                  "11111111-1111-4111-8111-111111111111"
+                ],
+                "excludeGroups": [
+                  "22222222-2222-4222-8222-222222222222"
+                ]
+              },
+              "applications": {
+                "includeApplications": [
+                  "All"
+                ]
+              },
+              "clientAppTypes": [
+                "all"
+              ]
+            },
+            "grantControls": {
+              "operator": "OR",
+              "authenticationStrength": {
+                "id": "00000000-0000-0000-0000-000000000004"
+              }
+            }
+          }
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "module.ca.msgraph_resource.conditional_access_policies[\"block_legacy_auth\"]",
+      "module_address": "module.ca",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "conditional_access_policies",
+      "index": "block_legacy_auth",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/policies",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Block legacy authentication",
+            "state": "enabled",
+            "conditions": {
+              "users": {
+                "includeRoles": [],
+                "excludeUsers": [
+                  "11111111-1111-4111-8111-111111111111"
+                ],
+                "excludeGroups": [
+                  "22222222-2222-4222-8222-222222222222"
+                ]
+              },
+              "applications": {
+                "includeApplications": [
+                  "All"
+                ]
+              },
+              "clientAppTypes": [
+                "exchangeActiveSync",
+                "other"
+              ]
+            },
+            "grantControls": {
+              "operator": "OR",
+              "builtInControls": [
+                "block"
+              ]
+            }
+          }
+        },
+        "after": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/policies",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Block legacy authentication",
+            "state": "enabled",
+            "conditions": {
+              "users": {
+                "includeRoles": [],
+                "excludeUsers": [
+                  "11111111-1111-4111-8111-111111111111"
+                ],
+                "excludeGroups": [
+                  "22222222-2222-4222-8222-222222222222",
+                  "23232323-2323-4323-8323-232323232323"
+                ]
+              },
+              "applications": {
+                "includeApplications": [
+                  "All"
+                ]
+              },
+              "clientAppTypes": [
+                "exchangeActiveSync",
+                "other"
+              ]
+            },
+            "grantControls": {
+              "operator": "OR",
+              "builtInControls": [
+                "block"
+              ]
+            }
+          }
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "module.ca.msgraph_resource.conditional_access_policies[\"require_compliant_admin_portals\"]",
+      "module_address": "module.ca",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "conditional_access_policies",
+      "index": "require_compliant_admin_portals",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/policies",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Require compliant device for M365 admin portals",
+            "state": "enabled",
+            "conditions": {
+              "users": {
+                "includeRoles": [
+                  "62e90394-69f5-4237-9190-012177145e10"
+                ],
+                "excludeUsers": [
+                  "11111111-1111-4111-8111-111111111111"
+                ],
+                "excludeGroups": []
+              },
+              "applications": {
+                "includeApplications": [
+                  "00000003-0000-0000-c000-000000000000",
+                  "797f4846-ba00-4fd7-ba43-dac1f8f63013",
+                  "00000002-0000-0ff1-ce00-000000000000",
+                  "c44b4083-3bb0-49c1-b47d-974e53cbdf3c"
+                ]
+              },
+              "clientAppTypes": [
+                "all"
+              ],
+              "locations": {
+                "includeLocations": [
+                  "All"
+                ],
+                "excludeLocations": [
+                  null
+                ]
+              }
+            },
+            "grantControls": {
+              "operator": "OR",
+              "authenticationStrength": {
+                "id": "00000000-0000-0000-0000-000000000002"
+              }
+            }
+          }
+        },
+        "after_unknown": {
+          "body": {
+            "conditions": {
+              "locations": {
+                "excludeLocations": [
+                  true
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "address": "module.ca.msgraph_resource.named_location[0]",
+      "module_address": "module.ca",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "named_location",
+      "index": 0,
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/namedLocations",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Corporate egress",
+            "isTrusted": true,
+            "ipRanges": [
+              {
+                "cidrAddress": "203.0.113.0/24"
+              }
+            ]
+          }
+        },
+        "after_unknown": {
+          "id": true
+        }
+      }
+    },
+    {
+      "address": "module.ca.msgraph_update_resource.cross_tenant_partner[\"fabrikam\"]",
+      "module_address": "module.ca",
+      "mode": "managed",
+      "type": "msgraph_update_resource",
+      "name": "cross_tenant_partner",
+      "index": "fabrikam",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "api_version": "v1.0",
+          "url": "policies/crossTenantAccessPolicy/partners",
+          "ignore_missing_property": true,
+          "body": {
+            "tenantId": "33333333-3333-4333-8333-333333333333",
+            "b2bCollaborationInbound": {
+              "usersAndGroups": {
+                "accessType": "allowed",
+                "targets": [
+                  {
+                    "target": "AllUsers",
+                    "targetType": "user"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "after": {
+          "api_version": "v1.0",
+          "url": "policies/crossTenantAccessPolicy/partners",
+          "ignore_missing_property": true,
+          "body": {
+            "tenantId": "33333333-3333-4333-8333-333333333333",
+            "b2bCollaborationInbound": {
+              "usersAndGroups": {
+                "accessType": "allowed",
+                "targets": [
+                  {
+                    "target": "23232323-2323-4323-8323-232323232323",
+                    "targetType": "group"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_private_dns_a_record.registry",
+      "mode": "managed",
+      "type": "azurerm_private_dns_a_record",
+      "name": "registry",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "name": "registry",
+          "zone_name": "privatelink.azurecr.io",
+          "records": [
+            "10.0.0.4"
+          ],
+          "ttl": 300
+        },
+        "after": {
+          "name": "registry",
+          "zone_name": "privatelink.azurecr.io",
+          "records": [
+            "10.0.0.5"
+          ],
+          "ttl": 300
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": [
+          [
+            "records"
+          ]
+        ]
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.registry_pull",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "registry_pull",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-acr",
+          "role_definition_name": "AcrPull",
+          "principal_id": "00000000-0000-0000-0000-000000000001",
+          "description": "old"
+        },
+        "after": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-acr-new",
+          "role_definition_name": "AcrPull",
+          "principal_id": "00000000-0000-0000-0000-000000000001",
+          "description": "old"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": [
+          [
+            "scope"
+          ]
+        ]
+      }
+    }
+  ],
+  "output_changes": {},
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_private_dns_a_record.registry",
+          "expressions": {
+            "records": {
+              "references": [
+                "module.acr.azurerm_private_endpoint.registry.private_service_connection[0].private_ip_address",
+                "module.acr.azurerm_private_endpoint.registry"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_role_assignment.registry_pull",
+          "expressions": {
+            "principal_id": {
+              "references": [
+                "data.azurerm_client_config.current"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "relevant_attributes": [
+    {
+      "resource": "module.acr.azurerm_private_endpoint.registry",
+      "attribute": []
+    },
+    {
+      "resource": "data.azurerm_client_config.current",
+      "attribute": []
+    },
+    {
+      "resource": "module.acr.azurerm_private_endpoint.this",
+      "attribute": []
+    },
+    {
+      "resource": "module.acr.azurerm_container_registry.this",
+      "attribute": [
+        "login_server"
+      ]
+    }
+  ]
+}

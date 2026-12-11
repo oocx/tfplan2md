@@ -10,8 +10,15 @@ namespace Oocx.TfPlan2Md.Providers.MsGraph;
 /// Provider module for Microsoft Graph resources.
 /// Related feature: docs/features/146-generic-resource-review-clarity/specification.md.
 /// </summary>
-internal sealed class MsGraphModule : IProvider, IResourceRendererProvider
+internal sealed class MsGraphModule : IProvider, IResourceRendererProvider, MarkdownGeneration.Identity.IIdentityKindProvider
 {
+    /// <summary>Identity kinds of msgraph resources (feature 147).</summary>
+    private readonly MsGraphIdentityKindProvider _identityKinds = new();
+
+    /// <inheritdoc />
+    public MarkdownGeneration.Identity.IdentityKind? GetKind(string resourceType, System.Text.Json.JsonElement? state)
+        => _identityKinds.GetKind(resourceType, state);
+
     /// <inheritdoc />
     public string ProviderName => "msgraph";
 

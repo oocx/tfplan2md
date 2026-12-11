@@ -213,6 +213,24 @@ public class MarkdownRendererTests
     }
 
     [Test]
+    public void Render_WithReportTitleContainingMarkdownCharacters_EscapesTitleOnce()
+    {
+        // Arrange
+        var json = File.ReadAllText("TestData/minimal-plan.json");
+        var plan = _parser.Parse(json);
+        var underscoreModel = new ReportModelBuilder(options: new ReportModelBuilderOptions(ReportTitle: "example-repo/terraform (__default)")).Build(plan);
+        var bracketModel = new ReportModelBuilder(options: new ReportModelBuilderOptions(ReportTitle: "My # Title [Draft]")).Build(plan);
+
+        // Act
+        var underscoreFirstLine = _renderer.Render(underscoreModel).Split('\n', 2)[0];
+        var bracketFirstLine = _renderer.Render(bracketModel).Split('\n', 2)[0];
+
+        // Assert
+        underscoreFirstLine.Should().Be("# example-repo/terraform (\\_\\_default)");
+        bracketFirstLine.Should().Be("# My \\# Title \\[Draft\\]");
+    }
+
+    [Test]
     public void Render_WithDefaultTemplateName_UsesDefaultBuiltIn()
     {
         // Arrange

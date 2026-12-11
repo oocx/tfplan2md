@@ -538,7 +538,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
 - [x] **Task 17: Unresolved GUIDs file** (P1, deps: 5, 6). `UnresolvedGuidCollector`,
   `UnresolvedGuidReport`, JSON context, `ProgramEntry` writing and error handling. Tests:
   collector, report, `ProgramEntryTests`.
-- [ ] **Task 18: Lookup script** (P2, deps: 17). `scripts/lookup-unresolved-guids.py` and
+- [x] **Task 18: Lookup script** (P2, deps: 17). `scripts/lookup-unresolved-guids.py` and
   `LookupUnresolvedGuidsScriptTests` with a stub `az`.
 - [ ] **Task 19: Safety and architecture tests** (P1, deps: 8 to 15). Special-character names,
   masked values, `MarkdownInvariantTests` extension, `ArchitectureBoundaryTests` network rule,

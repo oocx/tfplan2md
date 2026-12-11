@@ -21,7 +21,7 @@ public class AssemblyMetadataProviderTests
 
         metadata.Version.Should().NotBeNullOrWhiteSpace();
         metadata.CommitHash.Should().NotBeNullOrWhiteSpace();
-        metadata.CommitHash.Length.Should().BeLessThanOrEqualTo(7);
+        metadata.CommitHash.Should().MatchRegex("^(unknown|[0-9a-f]{7})$");
     }
 
     /// <summary>

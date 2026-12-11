@@ -1,0 +1,47 @@
+{
+  "type": "fix",
+  "slug": "168-issue-674-review-fixes",
+  "stage": "developer",
+  "status": "running",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "Defect 1 (msgraph summary): which identity does the summary line of msgraph_resource / msgraph_update_resource show, and does --summary-name-attributes now apply to them?",
+      "assumed": "body.displayName only, taken from the shared resolver (so sensitive and unknown values stay excluded). url is never shown as a name on the summary line (feature 147 S3 derives an object kind from url). The explicit mapping stays, so --summary-name-attributes still does not override msgraph, as feature 146's test Build_MappedResourceOverridesRetainExistingIdentityChoices requires. Refactoring Summary labels stay as they are.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Defect 3 (version line): what does the version line show when the commit cannot be determined, and should released Docker images carry the real commit?",
+      "assumed": "Show (unknown), the existing fallback in the csproj and AssemblyMetadataProvider. Passing github.sha into the Docker build (build-arg to -p:SourceRevisionId) so released images show the real commit is out of scope and goes to a follow-up.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Defect 4 (trailing dot): how is a whole-object relevant_attributes entry (attribute: []) shown, in 'Other plan inputs' and in the inline Forced replacement / Depends on annotations?",
+      "assumed": "As the bare resource address without a trailing dot, in all three places. Entries are kept as they are (a whole-object entry and an attribute entry of the same resource both stay listed).",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Defect 5 (principal mapping): accept the array shape for users, groups and servicePrincipals, or correct the README/features.md/website examples to the object-map shape?",
+      "assumed": "Accept both shapes (object map and array of {id, displayName}) for users, groups and servicePrincipals through one tolerant converter that feature 147 reuses for its new sections (147 design Decision 4, Q18). Docs say both shapes are accepted. The array-only sections (subscriptions, managementGroups, tenants, roles) and the azdo* object-map sections are unchanged.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-11"
+    },
+    {
+      "q": "Issue #674 item 9 also lists the stray '— |' separator and inconsistent Refactoring Summary labels. Are they in this work item?",
+      "assumed": "No. The stray separator is already fixed on main (ResourceSummaryHtmlBuilder.cs:122-129; reproduced output shows '— 1 🔧 ...'). Refactoring Summary labels (displayName vs url) are not among the five defects and stay unchanged.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-11"
+    }
+  ]
+}

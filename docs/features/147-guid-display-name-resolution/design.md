@@ -525,7 +525,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
 - [x] **Task 12: Parity checks** (P0, deps: 8, 10, 11). `ExistingResolutionParityTests`;
   `NoResolveGuidsBaselineTests` now renders with `--no-resolve-guids` and must match the frozen
   baselines. Acceptance: all three criteria for existing resolutions green.
-- [ ] **Task 13: msgraph summary lines** (P1, deps: 6, 7). `MsGraphSummaryComposer` on top of the
+- [x] **Task 13: msgraph summary lines** (P1, deps: 6, 7). `MsGraphSummaryComposer` on top of the
   prerequisite fix. Tests: `MsGraphSummaryComposerTests`.
 - [ ] **Task 14: Known-after-apply naming** (P1, deps: 6). `KnownAfterApplyReference` on
   `AttributeChangeModel`, set by the three label producers; rendering in table helpers. Tests:

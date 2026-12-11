@@ -108,6 +108,10 @@ internal static class ResourceSummaryHtmlBuilder
             primaryContext = primaryContext != null ? $"{primaryContext} {locationText}" : locationText;
         }
 
+        // Provider additions around the name, for example the msgraph kind and state (feature 147, decision S3).
+        var namedContext = string.Join(' ', new[] { model.SummaryLeadHtml, primaryContext, model.SummaryTrailHtml }.Where(part => !string.IsNullOrEmpty(part)));
+        primaryContext = namedContext.Length > 0 ? namedContext : null;
+
         if (primaryContext != null)
         {
             detailParts.Add(primaryContext);

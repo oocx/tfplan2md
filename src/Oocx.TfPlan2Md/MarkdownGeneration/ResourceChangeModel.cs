@@ -225,6 +225,18 @@ public partial class ResourceChangeModel
     internal string? SummaryDisplayIdentity { get; set; }
 
     /// <summary>
+    /// Gets or sets provider HTML placed before the display name on the summary line, such as an msgraph object kind.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (decision S3).
+    /// </summary>
+    internal string? SummaryLeadHtml { get; set; }
+
+    /// <summary>
+    /// Gets or sets provider HTML placed after the display name on the summary line, such as a Conditional Access state.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (decision S3).
+    /// </summary>
+    internal string? SummaryTrailHtml { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the resource uses generic identity selection rather than a resource mapping.
     /// </summary>
     internal bool UsesGenericDisplayIdentityPolicy { get; set; }

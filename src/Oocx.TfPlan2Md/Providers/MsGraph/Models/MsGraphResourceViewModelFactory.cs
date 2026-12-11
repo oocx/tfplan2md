@@ -86,6 +86,15 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
         }
 
         context.Model.SecondaryAttributeChanges = secondaryAttributes;
+
+        var summary = MsGraphSummaryComposer.Compose(
+            context.Model.Type,
+            context.Action,
+            JsonFlattener.ConvertToFlatDictionary(context.Model.MaskedBeforeJson),
+            JsonFlattener.ConvertToFlatDictionary(context.Model.MaskedAfterJson),
+            context.ValueFormatterRegistry?.Identity);
+        context.Model.SummaryLeadHtml = summary.Lead;
+        context.Model.SummaryTrailHtml = summary.Trail;
     }
 
     /// <summary>

@@ -368,6 +368,26 @@ public class ArchitectureBoundaryTests
     }
 
     /// <summary>
+    /// Verifies that tfplan2md never calls a network service: identity resolution uses only the mapping file, the plan
+    /// and built-in catalogs (docs/features/147-guid-display-name-resolution/specification.md).
+    /// </summary>
+    [Test]
+    public void MainAssembly_ShouldNotDependOn_NetworkClients()
+    {
+        var result = Types.InAssembly(typeof(TerraformPlan).Assembly)
+            .ShouldNot().HaveDependencyOnAny("System.Net.Http", "System.Net.WebClient", "System.Net.Sockets.Socket", "System.Net.Sockets.TcpClient")
+            .GetResult();
+
+        if (!result.IsSuccessful)
+        {
+            throw new AssertionException(CreateViolationMessage(
+                "The main assembly must not use network clients",
+                "Identity resolution is offline by design; only scripts/lookup-unresolved-guids.py calls Microsoft Graph, and only when the user runs it.",
+                result.FailingTypes));
+        }
+    }
+
+    /// <summary>
     /// Creates a formatted violation message with all required components.
     /// </summary>
     /// <param name="rule">The architectural rule that was violated.</param>

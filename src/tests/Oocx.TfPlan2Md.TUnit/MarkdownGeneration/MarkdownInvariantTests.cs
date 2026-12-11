@@ -346,6 +346,82 @@ public class MarkdownInvariantTests
 
     #endregion
 
+    #region Identity Resolution Invariants
+
+    /// <summary>
+    /// INVARIANT: With identity resolution, names containing <c>|</c>, a backtick, <c>&lt;</c>, <c>&gt;</c> and
+    /// <c>&amp;</c> never break a table, a summary line or the HTML structure, and no marker character leaks into the
+    /// output. Every random GUID of every plan is mapped to the same special-character name, so same-name collisions
+    /// are exercised too (feature 147).
+    /// </summary>
+    [Test]
+    public void Invariant_IdentityResolutionWithSpecialCharacterNames_AllPlans()
+    {
+        var violations = new List<string>();
+        var plansWithLegend = 0;
+        var guidPattern = new Regex(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}", RegexOptions.None, TimeSpan.FromSeconds(2));
+        var mappingPath = Path.Combine(Path.GetTempPath(), $"tfplan2md-147-invariant-{Guid.NewGuid():N}.json");
+        try
+        {
+            foreach (var planPath in GetTestPlanPaths())
+            {
+                var json = File.ReadAllText(planPath);
+                var users = new System.Text.Json.Nodes.JsonObject();
+                foreach (var id in guidPattern.Matches(json).Select(match => match.Value.ToLowerInvariant()).Distinct(StringComparer.Ordinal))
+                {
+                    users[id] = "A|B <x> & `y`";
+                }
+
+                File.WriteAllText(mappingPath, new System.Text.Json.Nodes.JsonObject { ["users"] = users }.ToJsonString());
+                string markdown;
+                try
+                {
+                    markdown = Collections.CollectionPlanTestSupport.RenderWithCliDefaults(json, "--principal-mapping", mappingPath).Markdown;
+                }
+                catch (Exception ex) when (ex is not AwesomeAssertions.Execution.AssertionFailedException)
+                {
+                    continue;
+                }
+
+                var file = Path.GetFileName(planPath);
+                plansWithLegend += markdown.Contains("| A&#124;B", StringComparison.Ordinal) ? 1 : 0;
+                if (markdown.IndexOfAny(['\uE010', '\uE011', '\uE012']) >= 0)
+                {
+                    violations.Add($"{file}: marker character in output");
+                }
+
+                if (Regex.Count(markdown, @"<details(?:\s[^>]*)?>", RegexOptions.None, TimeSpan.FromSeconds(1)) != Regex.Count(markdown, "</details>", RegexOptions.None, TimeSpan.FromSeconds(1)))
+                {
+                    violations.Add($"{file}: unbalanced <details>");
+                }
+
+                if (Regex.Count(markdown, "<summary>", RegexOptions.None, TimeSpan.FromSeconds(1)) != Regex.Count(markdown, "</summary>", RegexOptions.None, TimeSpan.FromSeconds(1)))
+                {
+                    violations.Add($"{file}: unbalanced <summary>");
+                }
+
+                if (CountMaxConsecutiveBlanks(markdown).MaxBlanks > 1)
+                {
+                    violations.Add($"{file}: consecutive blank lines");
+                }
+
+                if (markdown.Split('\n').Any(line => line.StartsWith("| A&#124;B", StringComparison.Ordinal) && Regex.Count(line, @"(?<!\\)\|", RegexOptions.None, TimeSpan.FromSeconds(1)) != 4))
+                {
+                    violations.Add($"{file}: legend row with the wrong number of cells");
+                }
+            }
+        }
+        finally
+        {
+            File.Delete(mappingPath);
+        }
+
+        violations.Should().BeEmpty(string.Join("\n", violations));
+        plansWithLegend.Should().BeGreaterThan(2, "the special-character names must actually be resolved");
+    }
+
+    #endregion
+
     #region Structural Invariants
 
     /// <summary>

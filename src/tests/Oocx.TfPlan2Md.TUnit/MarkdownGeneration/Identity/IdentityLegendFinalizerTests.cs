@@ -21,7 +21,7 @@ public class IdentityLegendFinalizerTests
 
         var result = IdentityLegendFinalizer.Finalize(text, table);
 
-        result.Should().Be("<details>\n| a | `👤 Jane` |\n| b | `👥 Team` |\n<details><summary>🆔 Identifiers (2)</summary>\n\n| Name | ID | Source |\n| ------ | ---- | -------- |\n| Jane | `id-2` | mapping: users |\n| Team | `id-1` | plan: azuread_group.t |\n\n</details>\n\n</details>\n");
+        result.Should().Be("<details>\n| a | `👤 Jane` |\n| b | `👥 Team` |\n<details><summary>🆔\u00A0Identifiers (2)</summary>\n\n| Name | ID | Source |\n| ------ | ---- | -------- |\n| Jane | `id-2` | mapping: users |\n| Team | `id-1` | plan: azuread_group.t |\n\n</details>\n\n</details>\n");
     }
 
     [Test]
@@ -44,7 +44,7 @@ public class IdentityLegendFinalizerTests
         var result = IdentityLegendFinalizer.Finalize(text, table);
 
         result.Should().StartWith("`John` `John`");
-        result.Should().Contain("🆔 Identifiers (1)");
+        result.Should().Contain("🆔\u00A0Identifiers (1)");
     }
 
     [Test]
@@ -64,7 +64,7 @@ public class IdentityLegendFinalizerTests
         var table = new IdentityMarkerTable();
         var text = $"`A{Marker(table, "A", "id", "x")}` `B{Marker(table, "B", "id", "y")}`";
 
-        IdentityLegendFinalizer.Finalize(text, table).Should().Contain("🆔 Identifiers (2)");
+        IdentityLegendFinalizer.Finalize(text, table).Should().Contain("🆔\u00A0Identifiers (2)");
     }
 
     [Test]

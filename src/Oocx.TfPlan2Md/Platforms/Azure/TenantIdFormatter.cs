@@ -19,13 +19,21 @@ internal sealed class TenantIdFormatter : IValueFormatter
     private readonly AzureEntityMapper _entityMapper;
 
     /// <summary>
+    /// Whether this instance is the GUID-value fallback registration, which leaves values to the generic identity
+    /// formatter when identity resolution is on (feature 147).
+    /// </summary>
+    private readonly bool _isGuidFallback;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="TenantIdFormatter"/> class.
     /// </summary>
     /// <param name="entityMapper">Mapper used to resolve tenant display names.</param>
-    internal TenantIdFormatter(AzureEntityMapper entityMapper)
+    /// <param name="isGuidFallback">Whether this is the GUID-value fallback registration.</param>
+    internal TenantIdFormatter(AzureEntityMapper entityMapper, bool isGuidFallback = false)
     {
         ArgumentNullException.ThrowIfNull(entityMapper);
         _entityMapper = entityMapper;
+        _isGuidFallback = isGuidFallback;
     }
 
     /// <summary>
@@ -40,6 +48,16 @@ internal sealed class TenantIdFormatter : IValueFormatter
         if (string.IsNullOrWhiteSpace(context.Value))
         {
             return null;
+        }
+
+        if (_isGuidFallback && context.Identity is { IsActive: true })
+        {
+            return null;
+        }
+
+        if (context.Identity is { IsActive: true } identity && _entityMapper.TryGetTenantName(context.Value.Trim(), out var name))
+        {
+            return identity.FormatTable(AzureLabelFormatter.TenantIcon, name, context.Value.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("tenants"));
         }
 
         var displayName = _entityMapper.GetTenantDisplayName(context.Value);

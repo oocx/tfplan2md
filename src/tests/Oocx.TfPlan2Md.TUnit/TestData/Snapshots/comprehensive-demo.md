@@ -491,11 +491,21 @@ _No attribute changes._
 
 | Attribute | Value |
 | ----------- | ------- |
-| scope | `📁 rg-tfplan2md-demo` in subscription `🔑 Production (12345678-1234-1234-1234-123456789012)` |
-| role_definition_id | `🛡️ Reader` (`acdd72a7-3385-48ef-bd42-f606fba81ae7`) |
-| principal_id | `👤 Jane Doe (User)` [`00000000-0000-0000-0000-000000000001`] |
+| scope | `📁 rg-tfplan2md-demo` in subscription `🔑 Production` |
+| role_definition_id | `🛡️ Reader` |
+| principal_id | `👤 Jane Doe` |
 | principal_type | `👤 User` |
 | role_definition_name | `🛡️ Reader` |
+
+<details><summary>🆔 Identifiers (3)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
+| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
+| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
+
+</details>
 
 </details>
 
@@ -505,11 +515,21 @@ _No attribute changes._
 
 | Attribute | Value |
 | ----------- | ------- |
-| scope | Storage Account `🆔 sttfplan2mdlogs` in resource group `📁 rg-tfplan2md-demo` of subscription `🔑 Production (12345678-1234-1234-1234-123456789012)` |
-| role_definition_id | `🛡️ Storage Blob Data Reader` (`2a2b9908-6ea1-4ae2-8e65-a410df84e7d1`) |
-| principal_id | `👥 DevOps Team (Group)` [`00000000-0000-0000-0000-000000000002`] |
+| scope | Storage Account `🆔 sttfplan2mdlogs` in resource group `📁 rg-tfplan2md-demo` of subscription `🔑 Production` |
+| role_definition_id | `🛡️ Storage Blob Data Reader` |
+| principal_id | `👥 DevOps Team` |
 | principal_type | `👥 Group` |
 | role_definition_name | `🛡️ Storage Blob Data Reader` |
+
+<details><summary>🆔 Identifiers (3)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
+| Storage Blob Data Reader | `2a2b9908-6ea1-4ae2-8e65-a410df84e7d1` | built-in |
+| DevOps Team | `00000000-0000-0000-0000-000000000002` | mapping: groups |
+
+</details>
 
 </details>
 
@@ -519,10 +539,20 @@ _No attribute changes._
 
 | Attribute | Value |
 | ----------- | ------- |
-| principal_id | `👤 Jane Doe (00000000-0000-0000-0000-000000000001)` |
+| principal_id | `👤 Jane Doe` |
 | principal_type | `👤 User` |
-| role_definition_id | `🛡️ Owner (8e3af657-a8ff-443c-a75c-2fe8c4bcb635)` |
-| scope | `📁 rg-tfplan2md-demo` in subscription `🔑 Production (12345678-1234-1234-1234-123456789012)` |
+| role_definition_id | `🛡️ Owner` |
+| scope | `📁 rg-tfplan2md-demo` in subscription `🔑 Production` |
+
+<details><summary>🆔 Identifiers (3)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
+| Owner | `8e3af657-a8ff-443c-a75c-2fe8c4bcb635` | built-in |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
+
+</details>
 
 </details>
 
@@ -538,11 +568,19 @@ _No attribute changes._
 | public_network_access_enabled | `✅ true` |
 | resource_group_name | `📁 rg-tfplan2md-demo` |
 | sku_name | `standard` |
-| tenant_id | `11111111-2222-3333-4444-555555555555` |
+| tenant_id | `🏢 Contoso Tenant` |
 
 **🏷️ Tags:**
  `environment: demo`
  `owner: security`
+
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Contoso Tenant | `11111111-2222-3333-4444-555555555555` | mapping: tenants |
+
+</details>
 
 </details>
 
@@ -567,9 +605,17 @@ _No attribute changes._
 | Attribute | Value |
 | ----------- | ------- |
 | content_type | `password` |
-| key_vault_id | Key Vault `🆔 kv-tfplan2md` in resource group `📁 rg-tfplan2md-demo` of subscription `🔑 Production (12345678-1234-1234-1234-123456789012)` |
+| key_vault_id | Key Vault `🆔 kv-tfplan2md` in resource group `📁 rg-tfplan2md-demo` of subscription `🔑 Production` |
 | name | `🆔 db-password` |
 | value | `(sensitive)` |
+
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
+
+</details>
 
 </details>
 
@@ -618,11 +664,21 @@ line3: end
 
 | Attribute | Value |
 | ----------- | ------- |
-| scope | `📁 rg-old` in subscription `🔑 Production (12345678-1234-1234-1234-123456789012)` |
-| role_definition_id | `🛡️ Reader` (`acdd72a7-3385-48ef-bd42-f606fba81ae7`) |
-| principal_id | `💻 Legacy App (Service Principal)` [`00000000-0000-0000-0000-000000000005`] |
+| scope | `📁 rg-old` in subscription `🔑 Production` |
+| role_definition_id | `🛡️ Reader` |
+| principal_id | `💻 Legacy App` |
 | principal_type | `💻 ServicePrincipal` |
 | role_definition_name | `🛡️ Reader` |
+
+<details><summary>🆔 Identifiers (3)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
+| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
+| Legacy App | `00000000-0000-0000-0000-000000000005` | mapping: servicePrincipals |
+
+</details>
 
 </details>
 

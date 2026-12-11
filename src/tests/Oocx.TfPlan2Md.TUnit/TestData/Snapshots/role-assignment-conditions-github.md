@@ -24,7 +24,7 @@ RBAC admin constrained to storage blob data roles for service principals
 | Attribute | Value |
 | ----------- | ------- |
 | scope | `📁 rg-delegation` in subscription `🔑 00000000-0000-0000-0000-000000000000` |
-| principal_id | `💻 Delegation Pipeline (Service Principal)` [`11111111-1111-1111-1111-111111111111`] |
+| principal_id | `💻 Delegation Pipeline` |
 | principal_type | `💻 ServicePrincipal` |
 | description | `RBAC admin constrained to storage blob data roles for service principals` |
 | skip_service_principal_aad_check | `❌ false` |
@@ -75,6 +75,14 @@ AND
 
 </details>
 
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+
+</details>
+
 </details>
 
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
@@ -86,7 +94,7 @@ Backup operators may delegate backup roles to marketing, sales and Dara
 | Attribute | Value |
 | ----------- | ------- |
 | scope | `📁 rg-delegation` in subscription `🔑 00000000-0000-0000-0000-000000000000` |
-| principal_id | `💻 Delegation Pipeline (Service Principal)` [`11111111-1111-1111-1111-111111111111`] |
+| principal_id | `💻 Delegation Pipeline` |
 | principal_type | `💻 ServicePrincipal` |
 | description | `Backup operators may delegate backup roles to marketing, sales and Dara` |
 | skip_service_principal_aad_check | `❌ false` |
@@ -140,6 +148,14 @@ AND
 
 </details>
 
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+
+</details>
+
 </details>
 
 <details open style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
@@ -151,7 +167,7 @@ Escalation risk: write-only clause allowing Owner and User Access Administrator
 | Attribute | Value |
 | ----------- | ------- |
 | scope | `📁 rg-delegation` in subscription `🔑 00000000-0000-0000-0000-000000000000` |
-| principal_id | `💻 Delegation Pipeline (Service Principal)` [`11111111-1111-1111-1111-111111111111`] |
+| principal_id | `💻 Delegation Pipeline` |
 | principal_type | `💻 ServicePrincipal` |
 | description | `Escalation risk: write-only clause allowing Owner and User Access Administrator` |
 | skip_service_principal_aad_check | `❌ false` |
@@ -192,6 +208,14 @@ Escalation risk: write-only clause allowing Owner and User Access Administrator
 
 </details>
 
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+
+</details>
+
 </details>
 
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
@@ -203,7 +227,7 @@ Allow all roles except the privileged ones
 | Attribute | Value |
 | ----------- | ------- |
 | scope | `📁 rg-delegation` in subscription `🔑 00000000-0000-0000-0000-000000000000` |
-| principal_id | `💻 Delegation Pipeline (Service Principal)` [`11111111-1111-1111-1111-111111111111`] |
+| principal_id | `💻 Delegation Pipeline` |
 | principal_type | `💻 ServicePrincipal` |
 | description | `Allow all roles except the privileged ones` |
 | skip_service_principal_aad_check | `❌ false` |
@@ -251,6 +275,14 @@ AND
 
 </details>
 
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+
+</details>
+
 </details>
 
 <details open style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
@@ -262,7 +294,7 @@ Write and delete allow different roles
 | Attribute | Value |
 | ----------- | ------- |
 | scope | `📁 rg-delegation` in subscription `🔑 00000000-0000-0000-0000-000000000000` |
-| principal_id | `💻 Delegation Pipeline (Service Principal)` [`11111111-1111-1111-1111-111111111111`] |
+| principal_id | `💻 Delegation Pipeline` |
 | principal_type | `💻 ServicePrincipal` |
 | description | `Write and delete allow different roles` |
 | skip_service_principal_aad_check | `❌ false` |
@@ -308,6 +340,14 @@ AND
 | ------------- | ----------- |
 | `a795c7a0-d4a2-40c1-ae25-d81f01202912` | 🛡️ Backup Reader |
 | `c0ffee00-1111-2222-3333-444444444444` | 🛡️ Backup Operator (Custom) |
+
+</details>
+
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
 
 </details>
 
@@ -518,7 +558,7 @@ Read blobs tagged for project Cascade
 | Attribute | Value |
 | ----------- | ------- |
 | scope | `📁 rg-delegation` in subscription `🔑 00000000-0000-0000-0000-000000000000` |
-| principal_id | `👥 Marketing (Group)` [`aaaaaaaa-bbbb-cccc-1111-222222222222`] |
+| principal_id | `👥 Marketing` |
 | principal_type | `👥 Group` |
 | description | `Read blobs tagged for project Cascade` |
 | skip_service_principal_aad_check | `❌ false` |
@@ -544,6 +584,14 @@ Read blobs tagged for project Cascade
 
 </details>
 
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Marketing | `aaaaaaaa-bbbb-cccc-1111-222222222222` | mapping: groups |
+
+</details>
+
 </details>
 
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
@@ -555,8 +603,8 @@ Retired backup delegation
 | Attribute | Value |
 | ----------- | ------- |
 | scope | `📁 rg-delegation` in subscription `🔑 00000000-0000-0000-0000-000000000000` |
-| role_definition_id | `🛡️ Role Based Access Control Administrator` (`f58310d9-a9f6-439a-9e8d-f62e7b41a168`) |
-| principal_id | `💻 Delegation Pipeline (Service Principal)` [`11111111-1111-1111-1111-111111111111`] |
+| role_definition_id | `🛡️ Role Based Access Control Administrator` |
+| principal_id | `💻 Delegation Pipeline` |
 | principal_type | `💻 ServicePrincipal` |
 | name | `🆔 aaaa0010` |
 | description | `Retired backup delegation` |
@@ -602,6 +650,15 @@ AND
 | ------------- | ----------- |
 | `5e467623-bb1f-42f4-a55d-6e525e11384b` | 🛡️ Backup Contributor |
 | `a795c7a0-d4a2-40c1-ae25-d81f01202912` | 🛡️ Backup Reader |
+
+</details>
+
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Role Based Access Control Administrator | `f58310d9-a9f6-439a-9e8d-f62e7b41a168` | built-in |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
 
 </details>
 
@@ -755,10 +812,18 @@ Plain reader without a condition
 | Attribute | Value |
 | ----------- | ------- |
 | scope | `📁 rg-delegation` in subscription `🔑 00000000-0000-0000-0000-000000000000` |
-| principal_id | `👥 Marketing (Group)` [`aaaaaaaa-bbbb-cccc-1111-222222222222`] |
+| principal_id | `👥 Marketing` |
 | principal_type | `👥 Group` |
 | description | `Plain reader without a condition` |
 | skip_service_principal_aad_check | `❌ false` |
 | role_definition_name | `🛡️ Reader` |
+
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Marketing | `aaaaaaaa-bbbb-cccc-1111-222222222222` | mapping: groups |
+
+</details>
 
 </details>

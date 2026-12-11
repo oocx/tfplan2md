@@ -107,7 +107,17 @@ internal sealed class AzureRoleDefinitionResolver : IRoleDefinitionResolver
 
         RecordFailedResolution(hasMapping, roleGuid, roleDefinitionId, resourceAddress);
 
-        return new RoleDefinitionInfo(safeName, safeId, fullName);
+        string? source = null;
+        if (hasCustomMapping)
+        {
+            source = MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("roles");
+        }
+        else if (hasBuiltInMapping)
+        {
+            source = MarkdownGeneration.Identity.IdentitySourceLabels.BuiltIn;
+        }
+
+        return new RoleDefinitionInfo(safeName, safeId, fullName) { Source = source };
     }
 
     /// <summary>

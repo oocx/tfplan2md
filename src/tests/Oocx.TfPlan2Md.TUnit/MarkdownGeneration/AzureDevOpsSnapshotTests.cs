@@ -7,6 +7,7 @@ using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.Providers.AzureDevOps;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
@@ -53,7 +54,7 @@ public class AzureDevOpsSnapshotTests
     /// Related feature: docs/features/163-complete-attribute-rendering/specification.md (F2, UAT rework).
     /// </summary>
     [Test]
-    public void RenderAzureDevOpsPlan_LongDescriptorsWithShortDisplayValues_ShowsDisplayValueInTableAndFullValueInLargeValues()
+    public void RenderAzureDevOpsPlan_LongDescriptorsWithShortDisplayValues_ShowsDisplayValueInTableAndDescriptorInLegend()
     {
         var markdown = RenderAzureDevOpsPlan(
             "azuredevops-long-principal-mapping-plan.json",
@@ -64,23 +65,22 @@ public class AzureDevOpsSnapshotTests
         readers.Should().Contain(
             "| members | `👤\u00A0Build Service`<br>`👤\u00A0Deploy Service Principal`<br>`👥\u00A0Security Auditors` |",
             "the table shows only the short display values of the long member descriptors");
-        readers.Should().Contain("Large values: group (1 line, 1 change), members (3 lines, 3 changes)", "the full descriptors move to Large values");
-        readers.Should().Contain("👥\u00A0Readers (vssgp.", "Large values keeps the display value and the descriptor");
-        readers.Should().Contain("👤\u00A0Build Service (aad.", "Large values keeps the display value and the descriptor");
+        readers.Should().NotContain("Large values", "with identity resolution a resolved long descriptor is not large (feature 147)");
+        readers.Should().Contain("| Readers | `vssgp.", "the legend lists the full descriptor");
 
         var mixed = ResourceBlock(markdown, "<code>mixed_readers</code>");
         mixed.Should().Contain(
             "| members | `👤\u00A0Build Service`<br>`👤\u00A0Deploy Service Principal`<br>`👥\u00A0Security Auditors`<br>`(see Large values)` |",
             "an unmapped long entry in a partially mapped list points to Large values instead of repeating the descriptor");
-        mixed.Should().Contain("Large values: group (1 line, 1 change), members (4 lines, 4 changes)", "the members list stays in Large values");
+        mixed.Should().Contain("Large values: members (4 lines, 4 changes)", "the members list stays in Large values");
         mixed.Should().Contain(
             "\naad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC04ODg4ODg4ODg4\n",
             "the unmapped descriptor stays visible in full in Large values");
 
         var group = ResourceBlock(markdown, "<code>engineering</code>");
         group.Should().Contain("| descriptor | `👥\u00A0Engineering Leads` |", "the group's own descriptor follows the same rule");
-        group.Should().Contain("Large values: descriptor (1 line, 1 change)", "the full descriptor moves to Large values");
-        group.Should().Contain("| ➕ | `👥\u00A0Security Auditors (vssgp.", "dedicated member tables are not attribute tables and keep name and descriptor");
+        group.Should().NotContain("Large values: descriptor", "the resolved descriptor is not large (feature 147)");
+        group.Should().Contain("| ➕ | `👥\u00A0Security Auditors` |", "member tables show the name only (feature 147)");
     }
 
     /// <summary>
@@ -198,7 +198,7 @@ public class AzureDevOpsSnapshotTests
     /// <returns>The configured provider registry.</returns>
     private static ProviderRegistry CreateProviderRegistry(AzureMappingFileResult? mappingResult = null)
     {
-        var registry = new ProviderRegistry();
+        var registry = IdentityTestServices.Enable(new ProviderRegistry(), mappingResult);
 
         // Create mappers from mapping result if provided
         AzdoUserMapper? azdoUserMapper = null;

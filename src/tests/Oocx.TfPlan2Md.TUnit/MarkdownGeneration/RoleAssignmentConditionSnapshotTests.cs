@@ -8,6 +8,7 @@ using Oocx.TfPlan2Md.Providers.AzApi;
 using Oocx.TfPlan2Md.Providers.AzureRM;
 using Oocx.TfPlan2Md.RenderTargets;
 using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
@@ -109,7 +110,7 @@ public class RoleAssignmentConditionSnapshotTests
         var roleResolver = new AzureRoleDefinitionResolver(mapping?.Roles ?? []);
         var largeValueFormat = target == RenderTarget.AzureDevOps ? LargeValueFormat.InlineDiff : LargeValueFormat.SimpleDiff;
 
-        var registry = new ProviderRegistry();
+        var registry = IdentityTestServices.Enable(new ProviderRegistry(), mapping, scopeFormatter);
         registry.RegisterProvider(new AzureRMModule(largeValueFormat, principalMapper, scopeFormatter, entityMapper, roleResolver));
         registry.RegisterProvider(new AzApiModule(scopeFormatter, entityMapper, principalMapper, roleResolver));
         return registry;

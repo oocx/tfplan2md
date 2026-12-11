@@ -99,7 +99,7 @@ internal sealed class RoleManagementPolicyFactory : IResourceViewModelFactory
 
         return _scopeFormatter is null
             ? AzureScopeParser.ParseScope(scope)
-            : _scopeFormatter.FormatScope(scope, resourceAddress);
+            : _scopeFormatter.FormatScope(scope, resourceAddress, summary: true);
     }
 
     /// <summary>

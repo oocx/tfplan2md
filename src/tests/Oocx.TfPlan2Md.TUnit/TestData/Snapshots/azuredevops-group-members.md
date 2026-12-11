@@ -24,7 +24,16 @@ _No attribute changes._
 
 | Change | Member | Terraform Resource |
 | -------- | -------- | -------------------- |
-| ➕ | `👤 Alice Smith (aadgp.Uy0.AliceUser)` | `azuredevops_group_membership.release_managers_membership_alice` |
-| ➕ | `👤 Bob Johnson (aadgp.Uy0.BobUser)` | `azuredevops_group_membership.release_managers_membership_bob` |
+| ➕ | `👤 Alice Smith` | `azuredevops_group_membership.release_managers_membership_alice` |
+| ➕ | `👤 Bob Johnson` | `azuredevops_group_membership.release_managers_membership_bob` |
+
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Alice Smith | `aadgp.Uy0.AliceUser` | mapping: azdoUsers |
+| Bob Johnson | `aadgp.Uy0.BobUser` | mapping: azdoUsers |
+
+</details>
 
 </details>

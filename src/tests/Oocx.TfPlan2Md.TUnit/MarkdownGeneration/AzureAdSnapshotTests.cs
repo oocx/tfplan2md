@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.Providers.AzureAD;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
@@ -75,7 +76,8 @@ public class AzureAdSnapshotTests
 
         markdown.Should().Contain("<summary>➕ azuread_app_role_assignment <b><code>graph_user_read_all</code></b> — <code>👤 aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee</code> → <code>🛡️ User.Read.All</code> → <code>🎯 11111111-2222-3333-4444-555555555555</code></summary>");
         markdown.Should().Contain("azuread_app_role_assignment");
-        markdown.Should().Contain("🛡️ User.Read.All (df021288-bdef-4463-88db-98f22de89214)");
+        markdown.Should().Contain("🛡️\u00A0User.Read.All`");
+        markdown.Should().Contain("| User.Read.All | `df021288-bdef-4463-88db-98f22de89214` | built-in |");
         markdown.Should().Contain("99999999-9999-9999-9999-999999999999");
         markdown.Should().Contain("My Service Principal");
         markdown.Should().Contain("👤 My Service Principal");
@@ -136,7 +138,7 @@ public class AzureAdSnapshotTests
     /// <returns>The configured provider registry.</returns>
     private static ProviderRegistry CreateProviderRegistry(IPrincipalMapper principalMapper)
     {
-        var registry = new ProviderRegistry();
+        var registry = IdentityTestServices.Enable(new ProviderRegistry());
         registry.RegisterProvider(new AzureADModule(
             principalMapper: principalMapper,
             appRoleResolver: MicrosoftGraphAppRoleResolver.CreateBuiltIn()));

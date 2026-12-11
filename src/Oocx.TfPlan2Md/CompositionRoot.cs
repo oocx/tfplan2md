@@ -397,6 +397,7 @@ internal sealed class CompositionRoot(CliOptions options)
             azdoRepositoryMapper,
             appRoleResolver);
         providerRegistry.Identity = CreateIdentityServices(mappingResult);
+        scopeFormatter.Identity = providerRegistry.Identity;
         var providerContributionSet = CreateProviderContributionSet(providerRegistry);
         var valueFormatterRegistry = providerContributionSet.CreateValueFormatterRegistry();
         var iconProviderRegistry = providerContributionSet.CreateIconProviderRegistry();

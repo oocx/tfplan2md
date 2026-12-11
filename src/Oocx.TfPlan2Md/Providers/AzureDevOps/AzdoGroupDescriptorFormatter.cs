@@ -34,7 +34,7 @@ internal sealed class AzdoGroupDescriptorFormatter : IDisplayValueFormatter
     public string? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return AzdoFormatterHelper.TryFormat(context.Value, _groupMapper.GetName, "👥");
+        return AzdoFormatterHelper.TryFormat(context.Value, _groupMapper.GetName, "👥", context.Identity, "azdoGroups");
     }
 
     /// <summary>
@@ -46,6 +46,6 @@ internal sealed class AzdoGroupDescriptorFormatter : IDisplayValueFormatter
     public string? TryFormatDisplayValue(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return AzdoFormatterHelper.TryFormatDisplayValue(context.Value, _groupMapper.GetName, "👥");
+        return AzdoFormatterHelper.TryFormatDisplayValue(context.Value, _groupMapper.GetName, "👥", context.Identity, "azdoGroups");
     }
 }

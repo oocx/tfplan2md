@@ -503,22 +503,22 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   `MarkdownWriter.BeginResource` finalization, `BeginIdentityScope`, `Build` safety strip, marker
   rules in `DiffComputation` and length checks. Tests: `IdentityMarkersTests`,
   `IdentityLegendFinalizerTests`, `IdentityLegendRenderingTests`, writer and diff edge cases.
-- [ ] **Task 8: Generic resolution in tables** (P0, deps: 5, 6, 7). `GenericIdentityValueFormatter`
+- [x] **Task 8: Generic resolution in tables** (P0, deps: 5, 6, 7). `GenericIdentityValueFormatter`
   registered last; ambiguity hook in the central helpers; compact collections, indexed rows,
   `Large values`, azapi body; legend anchor in `DefaultResourceRenderer`; `RenderTrailingSection`
   hook and msgraph `Provider settings` move; check that snapshot and end-to-end test helpers use
   production composition. Tests: `IdentityResolutionRenderingTests` (generic rows),
   `GenericIdentityValueFormatterTests`. Regenerate affected snapshots
   (`update-test-snapshots` skill) and review each diff.
-- [ ] **Task 9: Existing resolutions, Azure platform formatters** (P0, deps: 7). Tenant (attribute
+- [x] **Task 9: Existing resolutions, Azure platform formatters** (P0, deps: 7). Tenant (attribute
   and fallback deferral), management group, app role, subscription semantic path,
   `EnrichedAzureScopeFormatter` table versus summary modes. Tests: formatter rows of the matrix.
-- [ ] **Task 10: Existing resolutions, AzureRM and AzureAD** (P0, deps: 9). `PrincipalIdFormatter`,
+- [x] **Task 10: Existing resolutions, AzureRM and AzureAD** (P0, deps: 9). `PrincipalIdFormatter`,
   `RoleDefinitionFormatter`, `RoleAssignmentViewModelFactory` table cells and summary markers,
   AzureAD registrations and summary factories (`azuread_group_member`,
   `azuread_app_role_assignment` keep their text plus markers). Tests: formatter tests,
   `ComprehensiveDemoTests.Render_RgReaderRoleAssignment_NameOnlyCellsAndThreeRowLegend`.
-- [ ] **Task 11: Existing resolutions, Azure DevOps** (P0, deps: 9). `AzdoFormatterHelper`,
+- [x] **Task 11: Existing resolutions, Azure DevOps** (P0, deps: 9). `AzdoFormatterHelper`,
   four formatters, `IDisplayValueFormatter` paths, `AzureDevOpsDescriptorRowExtractor`,
   `BuildDefinitionFormatters` repository table, feature 163 F2 interplay. Tests: Azure DevOps rows,
   `AzureDevOpsSnapshotTests` regenerated.

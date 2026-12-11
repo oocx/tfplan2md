@@ -1,12 +1,12 @@
 {
   "type": "fix",
   "slug": "168-issue-674-review-fixes",
-  "stage": "uat-tester",
+  "stage": "release-manager",
   "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
-    "uat": "n/a"
+    "uat": "pending"
   },
   "attempts": {},
   "open_questions": [

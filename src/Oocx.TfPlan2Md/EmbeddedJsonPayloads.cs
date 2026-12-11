@@ -21,6 +21,18 @@ internal static class EmbeddedJsonPayloads
     internal static ReadOnlySpan<byte> MicrosoftGraphAppRoles => global::EmbeddedJsonResources.MicrosoftGraphAppRoles.GetBytes();
 
     /// <summary>
+    /// Gets the Microsoft Entra built-in role template catalog JSON bytes.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Decision 5).
+    /// </summary>
+    internal static ReadOnlySpan<byte> EntraRoleTemplates => global::EmbeddedJsonResources.EntraRoleTemplates.GetBytes();
+
+    /// <summary>
+    /// Gets the Microsoft first-party application catalog JSON bytes.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Decision 5).
+    /// </summary>
+    internal static ReadOnlySpan<byte> FirstPartyApplications => global::EmbeddedJsonResources.FirstPartyApplications.GetBytes();
+
+    /// <summary>
     /// Gets AzAPI documentation mapping JSON bytes.
     /// </summary>
     internal static ReadOnlySpan<byte> AzureApiDocumentationMappings => global::EmbeddedJsonResources.AzureApiDocumentationMappings.GetBytes();

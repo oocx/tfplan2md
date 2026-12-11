@@ -183,6 +183,12 @@ internal sealed class PlanIdentityIndex
         internal void Add(string address, string type, string action, object? before, object? after, object? afterUnknown, object? beforeSensitive, object? afterSensitive)
         {
             var display = ResourceDisplayIdentityResolver.Resolve(type, action, before, after, afterUnknown, beforeSensitive, afterSensitive, showSensitive, nameAttributes);
+            if (string.Equals(display?.Path, "url", StringComparison.OrdinalIgnoreCase))
+            {
+                // A URL is never a name (docs/issues/168-issue-674-review-fixes/analysis.md, defect 1).
+                display = null;
+            }
+
             var state = (after as JsonElement?) is { ValueKind: JsonValueKind.Object } ? (JsonElement?)after : before as JsonElement?;
             var kind = kinds?.GetKind(type, state);
             var name = display?.Value ?? address;

@@ -214,7 +214,7 @@ internal sealed class ReportRenderer
             {
                 var renderer = _resourceRendererRegistry.GetRenderer(change.Type) ?? _defaultResourceRenderer;
                 using var resourceScope = writer.BeginResource(change.ModuleRelativeAddress);
-                using var identityScope = context.ValueFormatterRegistry?.Identity?.BeginResource(change.Type);
+                using var identityScope = context.ValueFormatterRegistry?.Identity?.BeginResource(change.Type, change.Address);
                 renderer.Render(writer, change, context);
             }
 

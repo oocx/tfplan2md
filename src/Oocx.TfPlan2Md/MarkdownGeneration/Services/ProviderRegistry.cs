@@ -18,6 +18,12 @@ internal sealed class ProviderRegistry
     private readonly List<IProvider> _providers = new();
 
     /// <summary>
+    /// Gets or sets the run's identity services, handed to every contribution set this registry creates.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md.
+    /// </summary>
+    internal Identity.IdentityServices? Identity { get; set; }
+
+    /// <summary>
     /// Registers a provider.
     /// </summary>
     /// <param name="provider">The provider to register.</param>
@@ -41,7 +47,7 @@ internal sealed class ProviderRegistry
     /// <returns>A provider contribution set aggregating all optional provider capabilities.</returns>
     public ProviderContributionSet CreateContributionSet()
     {
-        return new ProviderContributionSet(_providers.AsReadOnly());
+        return new ProviderContributionSet(_providers.AsReadOnly(), Identity);
     }
 
     /// <summary>

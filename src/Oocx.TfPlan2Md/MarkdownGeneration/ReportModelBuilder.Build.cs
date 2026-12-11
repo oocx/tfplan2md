@@ -23,6 +23,9 @@ internal partial class ReportModelBuilder
         Justification = "Build remains the orchestration boundary while explicit report stages are extracted incrementally.")]
     public ReportModel Build(TerraformPlan plan)
     {
+        // Index plan resources before any formatting, so every stage resolves against this plan (feature 147).
+        _resolvedProviderContributions?.Identity?.LoadPlan(plan, _resolvedProviderContributions, _showSensitive, _summaryNameAttributes);
+
         _configurationReferenceIndex.Clear();
         foreach (var (key, value) in ConfigurationReferenceResolver.BuildReferenceIndex(plan.Configuration))
         {

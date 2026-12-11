@@ -152,6 +152,23 @@ public class DiagnosticContextTests
         await Assert.That(lines[0]).Contains("Built-in template");
     }
 
+    /// <summary>
+    /// Verifies that the counts of the new identity mapping sections are listed.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md.
+    /// </summary>
+    [Test]
+    public async Task Format_NewSectionCounts_Listed()
+    {
+        var context = CreateSuccessfulPrincipalMappingContext();
+        context.RecordPrincipalTypeCount("directoryRoles", 1);
+        context.RecordPrincipalTypeCount("applications", 2);
+        context.RecordPrincipalTypeCount("namedLocations", 3);
+
+        var markdown = Render(context);
+
+        await Assert.That(markdown).Contains("2 applications, 1 directoryRoles, 3 namedLocations");
+    }
+
     [Test]
     public async Task Format_PrincipalTypeCounts_AreSortedAlphabetically()
     {

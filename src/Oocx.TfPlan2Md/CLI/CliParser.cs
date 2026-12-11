@@ -91,6 +91,20 @@ internal record CliOptions
     public bool HideUnchangedOutputs { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether identity resolution is turned off: generic GUID names, drift names,
+    /// summary identities, known-after-apply names and identifier legends. Existing attribute-specific resolutions
+    /// then render in their inline formats with the ID beside the name, as before feature 147.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (Turning resolution off).
+    /// </summary>
+    public bool NoResolveGuids { get; init; }
+
+    /// <summary>
+    /// Gets the path of the JSON file that receives the standalone GUIDs resolution could not name, or <c>null</c>.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (Unresolved GUIDs).
+    /// </summary>
+    public string? UnresolvedGuidsFile { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether tfplan2md metadata should be hidden from the report header.
     /// Related feature: docs/features/029-report-presentation-enhancements/specification.md.
     /// </summary>
@@ -173,6 +187,8 @@ internal static class CliParser
         var showVersion = false;
         var showUnchangedValues = false;
         var hideUnchangedOutputs = false;
+        var noResolveGuids = false;
+        string? unresolvedGuidsFile = null;
         var hideMetadata = false;
         var ignoreAzureIdCaseChanges = true;
         var renderTarget = RenderTarget.AzureDevOps; // Default to Azure DevOps (inline-diff)
@@ -303,6 +319,19 @@ internal static class CliParser
                 case "--hide-unchanged-outputs":
                     hideUnchangedOutputs = true;
                     break;
+                case "--no-resolve-guids":
+                    noResolveGuids = true;
+                    break;
+                case "--unresolved-guids":
+                    if (i + 1 < args.Length)
+                    {
+                        unresolvedGuidsFile = args[++i];
+                    }
+                    else
+                    {
+                        throw new CliParseException("--unresolved-guids requires a file path argument.");
+                    }
+                    break;
                 case "--ignore-azure-id-case-changes":
                     ignoreAzureIdCaseChanges = true;
                     break;
@@ -395,6 +424,8 @@ internal static class CliParser
             ShowUnchangedValues = showUnchangedValues,
             SummaryNameAttributes = summaryNameAttributes,
             HideUnchangedOutputs = hideUnchangedOutputs,
+            NoResolveGuids = noResolveGuids,
+            UnresolvedGuidsFile = unresolvedGuidsFile,
             HideMetadata = hideMetadata,
             IgnoreAzureIdCaseChanges = ignoreAzureIdCaseChanges,
             RenderTarget = renderTarget,

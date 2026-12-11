@@ -512,4 +512,30 @@ public class PrincipalMapperDiagnosticsTests
             }
         }
     }
+
+    /// <summary>
+    /// Verifies that <c>--debug</c> diagnostics count the entries of each new identity section.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md.
+    /// </summary>
+    [Test]
+    public void Load_NewSections_RecordsCountPerSection()
+    {
+        var json = """
+        {
+          "directoryRoles": { "11111111-1111-4111-8111-111111111111": "Custom Helpdesk" },
+          "applications": [
+            { "id": "22222222-2222-4222-8222-222222222222", "displayName": "Payroll" },
+            { "id": "22222222-2222-4222-8222-222222222223", "displayName": "Travel" }
+          ],
+          "namedLocations": { "33333333-3333-4333-8333-333333333333": "Corporate egress" }
+        }
+        """;
+        var context = new DiagnosticContext();
+
+        _ = AzureMappingFileParser.TryParse(json, context);
+
+        context.PrincipalTypeCount["directoryRoles"].Should().Be(1);
+        context.PrincipalTypeCount["applications"].Should().Be(2);
+        context.PrincipalTypeCount["namedLocations"].Should().Be(1);
+    }
 }

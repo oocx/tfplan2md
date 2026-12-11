@@ -36,6 +36,13 @@ internal sealed record AzureMappingFileResult(
     FrozenDictionary<string, string> AzdoRepositories)
 {
     /// <summary>
+    /// Gets every GUID-keyed section as written in the file, in file-format order, for the generic identity resolver.
+    /// The merged dictionaries above hide cross-section duplicates; the resolver needs them to detect ambiguity.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Decision 4).
+    /// </summary>
+    internal IReadOnlyList<MappingSection> Sections { get; init; } = [];
+
+    /// <summary>
     /// Gets an empty mapping file result with no data.
     /// </summary>
     /// <value>
@@ -53,3 +60,10 @@ internal sealed record AzureMappingFileResult(
         FrozenDictionary<string, string>.Empty,
         FrozenDictionary<string, string>.Empty);
 }
+
+/// <summary>
+/// One mapping file section: its name as written in the file and its entries.
+/// </summary>
+/// <param name="Name">The section name, for example <c>users</c>, or <c>principals</c> for the flat format.</param>
+/// <param name="Entries">Display names keyed by ID (case-insensitive).</param>
+internal sealed record MappingSection(string Name, IReadOnlyDictionary<string, string> Entries);

@@ -16,6 +16,12 @@ internal sealed class ValueFormatterRegistry
     private readonly PatternMatchingRegistry<IValueFormatter> _registry = new();
 
     /// <summary>
+    /// Gets or sets the run's identity services, passed to every formatter through the resolution context.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Decision 2).
+    /// </summary>
+    internal Identity.IdentityServices? Identity { get; set; }
+
+    /// <summary>
     /// Registers a value formatter with its match pattern.
     /// </summary>
     /// <param name="pattern">The match pattern that determines applicability.</param>
@@ -36,8 +42,44 @@ internal sealed class ValueFormatterRegistry
     public string? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return _registry.TryResolveFirst(context, static (formatter, ctx) => formatter.TryFormat(ctx));
+        return _registry.TryResolveFirst(WithIdentity(context), static (formatter, ctx) => formatter.TryFormat(ctx));
     }
+
+    /// <summary>
+    /// Formats a value in the formats from before feature 147: no name-only cells and no markers. Used for text
+    /// that is out of the feature's scope, such as plain-text resource summaries.
+    /// </summary>
+    /// <param name="context">The resolution context to evaluate.</param>
+    /// <returns>A formatted string when handled; otherwise null.</returns>
+    public string? TryFormatWithoutIdentity(ServiceResolutionContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return _registry.TryResolveFirst(context with { Identity = null }, static (formatter, ctx) => formatter.TryFormat(ctx));
+    }
+
+    /// <summary>
+    /// Returns the legend marker of a value that stays raw because it is ambiguous, so the central formatting helpers
+    /// can append it to the default text; <c>null</c> for every other value.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Decision 2).
+    /// </summary>
+    /// <param name="context">The resolution context.</param>
+    /// <returns>The marker, or <c>null</c>.</returns>
+    internal string? TryGetIdentityMarker(ServiceResolutionContext context)
+    {
+        if (Identity is not { IsActive: true } identity || string.IsNullOrWhiteSpace(context.Value))
+        {
+            return null;
+        }
+
+        var resolution = identity.Resolver.Resolve(new Identity.IdentityQuery(context.Value, context.AttributeName, context.IdentityResourceType));
+        return identity.AmbiguityMarker(resolution);
+    }
+
+    /// <summary>
+    /// Adds the identity services to a context.
+    /// </summary>
+    private ServiceResolutionContext WithIdentity(ServiceResolutionContext context)
+        => Identity is null || context.Identity is not null ? context : context with { Identity = Identity };
 
     /// <summary>
     /// Attempts to return the short plain-text display value of a value, such as the icon and display name of a mapped
@@ -50,7 +92,7 @@ internal sealed class ValueFormatterRegistry
     public string? TryFormatDisplayValue(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var resolution = _registry.TryResolveFirst(context, static (formatter, ctx) =>
+        var resolution = _registry.TryResolveFirst(WithIdentity(context), static (formatter, ctx) =>
             string.IsNullOrWhiteSpace(formatter.TryFormat(ctx))
                 ? null
                 : new DisplayResolution((formatter as IDisplayValueFormatter)?.TryFormatDisplayValue(ctx)));

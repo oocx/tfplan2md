@@ -483,7 +483,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   with `Enabled`; `CompositionRoot` creates it and passes the shared `ValueFormatterRegistry` to
   `ReportModelBuilderServices`; `IRenderContext.Identity`, `ValueFormatterRegistry.Identity`.
   Tests: `CliParserTests.*NoResolveGuids*`, `*UnresolvedGuids*`. Acceptance: no output change.
-- [ ] **Task 3: Mapping sections** (P0, deps: 2). `MappingSectionJsonConverter`, three new
+- [x] **Task 3: Mapping sections** (P0, deps: 2). `MappingSectionJsonConverter`, three new
   properties, per-section `Sections`, `HasNestedSections`, diagnostics counts. Tests: parser,
   diagnostics, `MappingFileIdentitySourceTests` (after Task 4's interface). Acceptance: existing
   mapping tests unchanged.

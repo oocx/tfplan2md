@@ -8,33 +8,87 @@
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {
-    "requirements-engineer": 1
-  },
+  "attempts": {},
   "open_questions": [
     {
-      "q": "Should the initial built-in Microsoft ID catalog include well-known first-party application IDs?",
-      "assumed": "No. Initial scope includes Entra built-in directory role templates and the three built-in authentication strength policies; first-party application IDs are deferred.",
+      "q": "Q1: Do attributes resolved today (tenant_id, principal_id, subscription_id, role definitions) keep their current 'name (GUID)' formats, or align to R3 (name only + legend)? Examples in specification.md, Open Questions 1.",
+      "assumed": "Keep current formats; R3 applies only to values that only this feature names (no change to existing output).",
       "raised_by": "requirements-engineer",
-      "raised_at": "2026-10-06"
+      "raised_at": "2026-12-11",
+      "visible": true
     },
     {
-      "q": "Should built-in Entra directory-role and authentication-strength IDs resolve only with --resolve-all-guids, or by default in attributes whose semantic type is already recognized?",
-      "assumed": "Resolve them by default in recognized semantic attributes; require --resolve-all-guids when they occur in arbitrary or free-form attributes.",
+      "q": "Q2: When two different GUIDs in one resource resolve to the same display name, how are they shown? Examples in specification.md, Open Questions 2.",
+      "assumed": "Those values show name and full GUID inline, e.g. '👤 John Smith (aaaaaaaa-...)', so distinct members never look identical.",
       "raised_by": "requirements-engineer",
-      "raised_at": "2026-10-06"
+      "raised_at": "2026-12-11",
+      "visible": true
     },
     {
-      "q": "How should a GUID that appears in multiple mapping sources be resolved?",
-      "assumed": "A user-provided mapping overrides an offline built-in catalog entry; among existing user mapping sections, preserve the product's established precedence and entity-specific formatting rather than inventing a new order.",
+      "q": "Q3: Where does a drift entry show the full IDs of resolved values? Examples in specification.md, Open Questions 3.",
+      "assumed": "A collapsed '🆔 Identifiers (N)' legend inside the expanded drift entry; the drift line shows icon and name only.",
       "raised_by": "requirements-engineer",
-      "raised_at": "2026-10-06"
+      "raised_at": "2026-12-11",
+      "visible": true
     },
     {
-      "q": "When broad resolution has no semantic context and the same GUID appears in more than one user mapping section, which label and entity type should be shown?",
-      "assumed": "Leave the GUID raw because the match is ambiguous. When semantic context is known, use only its matching category; when exactly one user mapping matches, it overrides an offline built-in name.",
+      "q": "Q4: Feature 159 (ABAC) R4 resolved other condition GUIDs only with the now-dropped --resolve-all-guids. Do they now resolve by default? Examples in specification.md, Open Questions 4.",
+      "assumed": "Yes, under this feature's sources and rules, in the condition section's existing presentation; off with --no-resolve-guids.",
       "raised_by": "requirements-engineer",
-      "raised_at": "2026-10-06"
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Q5: Do path hints and Conditional Access keywords also cover azuread_conditional_access_policy snake_case paths (included_users, excluded_groups, included_applications, authentication_strength_policy_id...)? Examples in specification.md, Open Questions 5.",
+      "assumed": "Yes; snake_case names match like their Graph camelCase counterparts (e.g. included_users = All shows 'All users').",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Q6: Do built-in catalogs with random GUIDs (Entra role templates, random first-party app IDs, existing Azure RBAC built-in roles, Graph application permissions) resolve in any attribute, or only under path hints? Examples in specification.md, Open Questions 6.",
+      "assumed": "Resolve everywhere, like mapping entries; only non-random IDs need a path hint.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Q7: How is a plan resource without a display identity named, and does a resource's own id/object_id/client_id resolve to itself? Examples in specification.md, Open Questions 7.",
+      "assumed": "Named by its address (e.g. random_uuid.role_id); a resource's own id/object_id/client_id attributes are not resolved against itself.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Q8: Does known-after-apply naming follow each.value through for_each locals back to the real resource? Examples in specification.md, Open Questions 8.",
+      "assumed": "No; only static resource references tfplan2md already identifies are named (plan JSON does not carry locals' expressions). The sample's excludeLocations driven by each.value stays '(known after apply)'.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-11",
+      "visible": true
+    },
+    {
+      "q": "Q9: What counts as a randomly generated GUID (resolves everywhere) versus a well-known ID (needs a path hint)?",
+      "assumed": "An RFC 4122 version 4 GUID (version digit 4, variant digit 8/9/a/b) is random; every other GUID needs a path hint.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-11"
+    },
+    {
+      "q": "Q10: Which GUIDs go into the --unresolved-guids file, and does --no-resolve-guids change it?",
+      "assumed": "Random GUIDs anywhere and non-random GUIDs under a path hint that found no name; ambiguous GUIDs excluded (they are in the legend); computed identically with or without --no-resolve-guids; written even when empty.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-11"
+    },
+    {
+      "q": "Q11: What does the lookup script cover (getByIds returns no app client IDs, custom role definitions or named locations), and where does it ship?",
+      "assumed": "Users, groups and service principals via getByIds; remaining IDs also tried as application client IDs into 'applications'; directory roles and named locations via documented export commands. Ships in the repository (location chosen by the Architect), not required in the Docker image.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-11"
+    },
+    {
+      "q": "Q12: What if several plan resources share an indexed ID (e.g. an application and its service principal share client_id)?",
+      "assumed": "Resolve when they agree on the name; stay raw like an ambiguous mapping when they do not.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-11"
     }
   ]
 }

@@ -18,6 +18,27 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 internal static class ResourceSummaryHtmlBuilder
 {
     /// <summary>
+    /// The msgraph body attribute whose resolved value names an msgraph resource on its summary line.
+    /// </summary>
+    private const string MsGraphDisplayNamePath = "body.displayName";
+
+    /// <summary>
+    /// Determines whether the resolved display identity of an msgraph resource is its <c>body.displayName</c>.
+    /// Related issue: docs/issues/168-issue-674-review-fixes/analysis.md (defect 1).
+    /// </summary>
+    /// <param name="model">Resource change model containing the resolved display identity.</param>
+    /// <returns><see langword="true"/> for <c>msgraph_resource</c> and <c>msgraph_update_resource</c> resolved from <c>body.displayName</c>.</returns>
+    private static bool IsMsGraphDisplayNameIdentity(ResourceChangeModel model)
+    {
+        var isMsGraphResource = model.Type.Equals("msgraph_resource", StringComparison.OrdinalIgnoreCase)
+            || model.Type.Equals("msgraph_update_resource", StringComparison.OrdinalIgnoreCase);
+
+        return isMsGraphResource
+            && string.Equals(model.SummaryDisplayIdentityPath, MsGraphDisplayNamePath, StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(model.SummaryDisplayIdentity);
+    }
+
+    /// <summary>
     /// Builds a summary-safe HTML string for use inside summary elements, including action icon, type, name, location, address space, and changed attributes.
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
@@ -47,6 +68,13 @@ internal static class ResourceSummaryHtmlBuilder
             // Use the shared resolver result so a generic summary cannot expose a masked or computed candidate.
             nameValue = model.SummaryDisplayIdentity;
             nameAttributeKey = model.SummaryDisplayIdentityPath ?? "name";
+        }
+        else if (IsMsGraphDisplayNameIdentity(model))
+        {
+            // msgraph keeps its explicit mapping but shows the resolved body.displayName; url is never a name
+            // (docs/issues/168-issue-674-review-fixes/analysis.md, defect 1).
+            nameValue = model.SummaryDisplayIdentity;
+            nameAttributeKey = MsGraphDisplayNamePath;
         }
         else if (string.IsNullOrWhiteSpace(nameValue))
         {

@@ -331,7 +331,7 @@ public class ReportModelBuilderTests
     }
 
     [Test]
-    public void Build_WithReportTitle_EscapesMarkdownCharacters()
+    public void Build_WithReportTitle_KeepsRawTitleForRenderTimeEscaping()
     {
         // Arrange
         var json = File.ReadAllText("TestData/minimal-plan.json");
@@ -342,7 +342,7 @@ public class ReportModelBuilderTests
         var model = builder.Build(plan);
 
         // Assert
-        model.ReportTitle.Should().Be("My \\# Title \\[Draft\\]");
+        model.ReportTitle.Should().Be("My # Title [Draft]");
     }
 
     [Test]

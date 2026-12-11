@@ -522,7 +522,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   four formatters, `IDisplayValueFormatter` paths, `AzureDevOpsDescriptorRowExtractor`,
   `BuildDefinitionFormatters` repository table, feature 163 F2 interplay. Tests: Azure DevOps rows,
   `AzureDevOpsSnapshotTests` regenerated.
-- [ ] **Task 12: Parity checks** (P0, deps: 8, 10, 11). `ExistingResolutionParityTests`;
+- [x] **Task 12: Parity checks** (P0, deps: 8, 10, 11). `ExistingResolutionParityTests`;
   `NoResolveGuidsBaselineTests` now renders with `--no-resolve-guids` and must match the frozen
   baselines. Acceptance: all three criteria for existing resolutions green.
 - [ ] **Task 13: msgraph summary lines** (P1, deps: 6, 7). `MsGraphSummaryComposer` on top of the

@@ -21,8 +21,10 @@ internal static class DriftSectionRenderer
     /// </summary>
     /// <param name="writer">Markdown writer.</param>
     /// <param name="model">Report model.</param>
-    internal static void Render(MarkdownWriter writer, ReportModel model)
+    /// <param name="identity">The identity services, or <c>null</c> for legacy drift text (feature 147).</param>
+    internal static void Render(MarkdownWriter writer, ReportModel model, Identity.IdentityServices? identity = null)
     {
+        var ids = identity is null ? DriftIdentityFormatter.None : new DriftIdentityFormatter(identity);
         if (!model.HasDrift)
         {
             return;
@@ -35,7 +37,7 @@ internal static class DriftSectionRenderer
         // today's entries, 🔁 matched groups, 📖 read-back groups, then the 🔕 note.
         foreach (var entry in model.AttentionDrift)
         {
-            ClassifiedDriftRenderer.RenderAttention(writer, entry);
+            ClassifiedDriftRenderer.RenderAttention(writer, entry, ids);
         }
 
         // Ordered by resource type; within a type scalar groups come first, then collection entries by address.
@@ -48,23 +50,23 @@ internal static class DriftSectionRenderer
         {
             foreach (var group in model.Drift.Where(candidate => string.Equals(candidate.ResourceType, resourceType, StringComparison.Ordinal)))
             {
-                RenderScalarDriftGroup(writer, group);
+                RenderScalarDriftGroup(writer, group, ids);
             }
 
             foreach (var entry in model.CollectionDrift.Where(candidate => string.Equals(candidate.ResourceType, resourceType, StringComparison.Ordinal)))
             {
-                CollectionDriftRenderer.Render(writer, entry);
+                CollectionDriftRenderer.Render(writer, entry, ids);
             }
         }
 
         foreach (var group in model.MatchedDrift)
         {
-            ClassifiedDriftRenderer.RenderMatched(writer, group);
+            ClassifiedDriftRenderer.RenderMatched(writer, group, ids);
         }
 
         foreach (var group in model.ReadBackDrift)
         {
-            RenderReadBackGroup(writer, group);
+            RenderReadBackGroup(writer, group, ids);
         }
 
         if (model.IgnoredDrift is not null)
@@ -93,19 +95,19 @@ internal static class DriftSectionRenderer
     /// Renders one likely provider read-back group: every address with the value its attribute gained.
     /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §2).
     /// </summary>
-    private static void RenderReadBackGroup(MarkdownWriter writer, ReadBackDriftGroupModel group)
+    private static void RenderReadBackGroup(MarkdownWriter writer, ReadBackDriftGroupModel group, DriftIdentityFormatter ids)
     {
+        using var scope = writer.BeginIdentityScope();
         var count = group.Entries.Count;
         writer.DetailsOpen($"📖\u00A0{count} {EncodeDriftText(group.ResourceType)} {Plural(count, "resource", "resources")} — " +
             $"{FormatDriftCode(group.AttributePath)}: no value → set, likely provider read-back");
         writer.BlankLine();
         foreach (var entry in group.Entries)
         {
-            writer.Paragraph($"- {FormatDriftCode(entry.Address)}: {FormatDriftCode(entry.After)}".TrimEnd());
+            writer.Paragraph($"- {FormatDriftCode(entry.Address)}: {ids.Value(entry.After, group.AttributePath, group.ResourceType)}".TrimEnd());
         }
 
-        writer.BlankLine();
-        writer.DetailsClose();
+        CloseEntry(writer);
     }
 
     /// <summary>
@@ -150,12 +152,13 @@ internal static class DriftSectionRenderer
     /// <summary>
     /// Renders one scalar drift group shared by one or more resources.
     /// </summary>
-    private static void RenderScalarDriftGroup(MarkdownWriter writer, DriftGroupModel group)
+    private static void RenderScalarDriftGroup(MarkdownWriter writer, DriftGroupModel group, DriftIdentityFormatter ids)
     {
+        using var scope = writer.BeginIdentityScope();
         var safeResourceType = EncodeDriftText(group.ResourceType);
         var summary = $"🌀\u00A0{group.Addresses.Count} {safeResourceType} resources — " +
             $"{FormatDriftCode(group.AttributePath)}: " +
-            $"{FormatDriftCode(group.Before)} → {FormatDriftCode(group.After)}";
+            $"{ids.Value(group.Before, group.AttributePath, group.ResourceType)} → {ids.Value(group.After, group.AttributePath, group.ResourceType)}";
         writer.DetailsOpen(summary);
         writer.BlankLine();
         foreach (var address in group.Addresses)
@@ -163,7 +166,18 @@ internal static class DriftSectionRenderer
             writer.Paragraph($"- {FormatDriftCode(address)}");
         }
 
+        CloseEntry(writer);
+    }
+
+    /// <summary>
+    /// Ends a drift entry: a blank line, the identity legend anchor (feature 147) and the closing details tag, so the
+    /// entry's legend sits inside the expanded entry.
+    /// </summary>
+    /// <param name="writer">The writer.</param>
+    internal static void CloseEntry(MarkdownWriter writer)
+    {
         writer.BlankLine();
+        writer.IdentityLegendAnchor();
         writer.DetailsClose();
     }
 }

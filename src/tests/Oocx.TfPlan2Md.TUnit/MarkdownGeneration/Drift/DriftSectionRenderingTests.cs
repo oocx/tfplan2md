@@ -50,7 +50,7 @@ public class DriftSectionRenderingTests
         var markdown = Build(Plan([Nsg("azurerm_network_security_group.legacy", [], [RuleJson("allow-rdp"), RuleJson("allow-ssh")])])).Markdown;
 
         markdown.Should().Contain(
-            $"<summary>🚩{Nbsp}azurerm_network_security_group <code>azurerm_network_security_group.legacy</code> — 2 <code>security_rule</code> elements " +
+            $"<summary>🚩{Nbsp}azurerm_network_security_group <code>azurerm_network_security_group.legacy</code> — <code>nsg</code> — 2 <code>security_rule</code> elements " +
             "not managed by any <code>azurerm_network_security_rule</code> in this state: <code>allow-rdp</code>, <code>allow-ssh</code></summary>");
         markdown.Should().Contain($"- ➕{Nbsp}<code>security_rule[\"allow-rdp\"]</code>\n  - <code>access</code>: <code>Allow</code>");
     }
@@ -73,7 +73,7 @@ public class DriftSectionRenderingTests
             [RouteState("azurerm_route.route_c", "route-c", nextHop: "10.0.0.4")])).Markdown;
 
         markdown.Should().Contain(
-            $"<summary>🚩{Nbsp}azurerm_route_table <code>azurerm_route_table.shared</code> — 1 <code>route</code> differs from its managed <code>azurerm_route</code>: <code>route-c</code></summary>\n\n" +
+            $"<summary>🚩{Nbsp}azurerm_route_table <code>azurerm_route_table.shared</code> — <code>rt</code> — 1 <code>route</code> differs from its managed <code>azurerm_route</code>: <code>route-c</code></summary>\n\n" +
             $"- 🔄{Nbsp}<code>route[\"route-c\"]</code> — differs from managed <code>azurerm_route.route_c</code>\n" +
             "  - <code>next_hop_in_ip_address</code>: <code>10.0.0.4</code> → <code>10.0.0.5</code> (managed resource has <code>10.0.0.4</code>)\n");
     }

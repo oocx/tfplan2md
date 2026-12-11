@@ -487,10 +487,10 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   properties, per-section `Sections`, `HasNestedSections`, diagnostics counts. Tests: parser,
   diagnostics, `MappingFileIdentitySourceTests` (after Task 4's interface). Acceptance: existing
   mapping tests unchanged.
-- [ ] **Task 4: Resolver core** (P0, deps: 2). Records, `IIdentitySource`,
+- [x] **Task 4: Resolver core** (P0, deps: 2). Records, `IIdentitySource`,
   `IIdentityPathHintProvider`, `IIdentityKeywordCatalog`, `GenericIdentityResolver` (rules 1 to 7)
   with in-memory test sources. Tests: `GenericIdentityResolverTests` (all rows above).
-- [ ] **Task 5: Entra platform data** (P0, deps: 3, 4). `EntraPathHints`, `EntraWellKnownIdentities`,
+- [x] **Task 5: Entra platform data** (P0, deps: 3, 4). `EntraPathHints`, `EntraWellKnownIdentities`,
   catalog JSON files and source-generated context, `EntraBuiltInIdentitySource` with adapters for
   RBAC roles and Graph app permissions, `MappingFileIdentitySource`. Tests:
   `EntraPathHintsTests`, `EntraBuiltInIdentitySourceTests`, `MappingFileIdentitySourceTests`.

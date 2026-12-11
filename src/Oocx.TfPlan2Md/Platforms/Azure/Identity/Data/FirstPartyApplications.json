@@ -1,0 +1,36 @@
+{
+  "source": {
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/entra/entra-id/governance/verify-first-party-apps-sign-in",
+    "retrieved": "2026-12-11",
+    "note": "The page lists only some first-party applications; the other well-known application IDs come from Microsoft Entra sign-in logs and Microsoft documentation of the respective services."
+  },
+  "entries": {
+    "00000003-0000-0000-c000-000000000000": "Microsoft Graph",
+    "00000002-0000-0000-c000-000000000000": "Windows Azure Active Directory",
+    "797f4846-ba00-4fd7-ba43-dac1f8f63013": "Windows Azure Service Management API",
+    "00000002-0000-0ff1-ce00-000000000000": "Office 365 Exchange Online",
+    "00000003-0000-0ff1-ce00-000000000000": "Office 365 SharePoint Online",
+    "00000004-0000-0ff1-ce00-000000000000": "Skype for Business Online",
+    "00000006-0000-0ff1-ce00-000000000000": "Microsoft Office 365 Portal",
+    "00000007-0000-0000-c000-000000000000": "Dataverse",
+    "00000009-0000-0000-c000-000000000000": "Power BI Service",
+    "0000000a-0000-0000-c000-000000000000": "Microsoft Intune",
+    "0000000c-0000-0000-c000-000000000000": "Microsoft App Access Panel",
+    "00000012-0000-0000-c000-000000000000": "Microsoft Rights Management Services",
+    "00b41c95-dab0-4487-9791-b9d2c32c80f2": "Office 365 Management",
+    "c44b4083-3bb0-49c1-b47d-974e53cbdf3c": "Azure Portal",
+    "1950a258-227b-4e31-a9cf-717495945fc2": "Microsoft Azure PowerShell",
+    "04b07795-8ddb-461a-bbee-02f9e1bf7b46": "Microsoft Azure CLI",
+    "1fec8e78-bce4-4aaf-ab1b-5451cc387264": "Microsoft Teams",
+    "cc15fd57-2c6c-4117-a88c-83b1d56b4bbe": "Microsoft Teams Services",
+    "d3590ed6-52b3-4102-aeff-aad2292ab01c": "Microsoft Office",
+    "4345a7b9-9a63-4910-a426-35363201d503": "O365 Suite UX",
+    "89bee1f7-5e6e-4d8a-9f3d-ecd601259da7": "Office365 Shell WCSS-Client",
+    "499b84ac-1321-427f-aa17-267ca6975798": "Azure DevOps",
+    "872cd9fa-d31f-45e0-9eab-6e460a02d1f1": "Visual Studio",
+    "aebc6443-996d-45c2-90f0-388ff96faa56": "Visual Studio Code",
+    "9cdead84-a844-4324-93f2-b2e6bb768d07": "Azure Virtual Desktop",
+    "14d82eec-204b-4c2f-b7e8-296a70dab67e": "Microsoft Graph Command Line Tools",
+    "de8bc8b5-d9f9-48b1-a8ad-b748da725064": "Graph Explorer"
+  }
+}

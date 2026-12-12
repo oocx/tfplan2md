@@ -1,14 +1,16 @@
 {
   "type": "feature",
   "slug": "170-reduce-binary-size",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "May JSON error messages lose the 'Path: $.resource_changes[0].address' part, as they did in the prototype? It is shown on stderr and in the --debug section of the report. Examples for both options in docs/features/170-reduce-binary-size/specification.md, Open Questions 1.",

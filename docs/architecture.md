@@ -157,8 +157,7 @@ flowchart LR
 | **Architecture boundaries** | Layer enforcement via NetArchTest to prevent cross-layer coupling | ADR-007 |
 | **Multi-platform binaries** | NativeAOT self-contained binaries for direct CLI use without Docker | ADR-008 |
 | **Name-keyed attribute paths** | Elements of name-matched lists are paired once at flatten time; rows carry a keyed `Name` for display and identity and an indexed `SourcePath` for every lookup | [ADR-012](adr-012-name-keyed-attribute-paths.md) |
-| **Custom renderer composition & completeness** | Custom `IResourceRenderer` implementations compose onto `DefaultResourceRenderer` via `DefaultResourceRendererOptions` (opt-out path exclusion), backed by automated completeness invariant verification | [ADR-011](adr-011-upx-binary-compression.md) | UPX Binary Compression for Standalone Releases (LZMA) | Accepted |
-| [ADR-013](adr-013-custom-renderer-attribute-completeness.md) |
+| **Custom renderer composition & completeness** | Custom `IResourceRenderer` implementations compose onto `DefaultResourceRenderer` via `DefaultResourceRendererOptions` (opt-out path exclusion), backed by automated completeness invariant verification | [ADR-013](adr-013-custom-renderer-attribute-completeness.md) |
 | **One identity resolver, deferred markers** | Every displayed ID passes through one resolver; formatters write the name plus an invisible marker, and each resource or drift scope is finalized into name-only cells and an identifier legend | [ADR-014](adr-014-identity-resolution-and-legend-markers.md) |
 
 ### 4.2 Key Architectural Patterns
@@ -1654,6 +1653,7 @@ All significant architecture decisions are documented as ADRs:
 | [ADR-006](adr-006-dependency-injection.md) | Pure Dependency Injection Strategy | Accepted |
 | [ADR-007](adr-007-architecture-boundary-enforcement.md) | Architecture Boundary Enforcement with Tests | Accepted |
 | [ADR-008](adr-008-multi-platform-binary-distribution.md) | Multi-Platform Binary Distribution (NativeAOT) | Accepted |
+| [ADR-011](adr-011-upx-binary-compression.md) | UPX Binary Compression for Standalone Releases (LZMA) | Accepted |
 | [ADR-013](adr-013-custom-renderer-attribute-completeness.md) | Custom Renderer Composition and Attribute Completeness Contract | Accepted |
 | [ADR-014](adr-014-identity-resolution-and-legend-markers.md) | One Identity Resolver and Deferred Identity Markers for Name-Only Cells | Accepted |
 | [ADR-015](adr-015-size-sensitive-framework-features.md) | No JSON Serializer, Run-Time Regex or Brotli in the Shipped Binary | Accepted |

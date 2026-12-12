@@ -62,8 +62,8 @@ with both versions side by side are in the
 | 1.54 | none | 7,984,896 | 95 ms |
 | 1.54 | `--best` | 3,496,856 | 123 ms |
 | 1.54 | `--best --lzma` | 2,779,304 | 229 ms |
-| after feature 170 | none | 5,470,624 | 22 ms |
-| after feature 170 | `--best --lzma --all-filters` | 1,893,452 | 115 ms |
+| after feature 170 | none | 5,470,688 | 22 ms |
+| after feature 170 | `--best --lzma --all-filters` | 1,893,844 | 114 ms |
 
 ## Consequences
 

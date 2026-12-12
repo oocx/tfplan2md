@@ -62,3 +62,11 @@
 - **Summary:** Cleaned up UAT PRs (GitHub #140, AzDO #125), wrote release-notes.md with 2 verified screenshots (literal-map-keys.png, json-type-diffs.png), reverted feature 038 spec/architecture edits per Maintainer approval, created PR #720, and verified green PR Validation run 48998877750.
 - **Artifacts Produced:** docs/issues/169-runtime-review-fixes/release-notes.md, docs/issues/169-runtime-review-fixes/literal-map-keys.png, docs/issues/169-runtime-review-fixes/json-type-diffs.png, docs/issues/169-runtime-review-fixes/state.json, docs/issues/169-runtime-review-fixes/work-protocol.md
 - **Problems Encountered:** scripts/validate-release-notes.sh initially failed on docs/features/038-terraform-import-moved-blocks/release-notes.md because commit 23bc98a6 modified specification.md and architecture.md in that folder; resolved by reverting those two files to origin/main per Maintainer approval. scripts/pr-github.sh also required /home/linuxbrew/.linuxbrew/bin on PATH to locate gh.
+- **Cost:** unavailable (Antigravity subagent does not report token usage (~38 min))
+
+### Retrospective
+
+- **Date:** 2026-12-12
+- **Summary:** Analyzed 169-runtime-review-fixes (v1.54.1, PR #720, 1 code-review rework round); documented 4 friction themes (coverage evidence mismatch, validate-release-notes.sh failing on historic feature 038 docs, unsurfaced open_questions and SARIF result.kind gap, missing env-paths.sh and uncommitted Cost line) in retrospective.md.
+- **Artifacts Produced:** docs/issues/169-runtime-review-fixes/retrospective.md, docs/issues/169-runtime-review-fixes/work-protocol.md, docs/issues/169-runtime-review-fixes/state.json
+- **Problems Encountered:** scripts/check-workflow-status.sh and scripts/gh-release-view.sh lacked env-paths.sh (/home/linuxbrew/.linuxbrew/bin required on PATH); Release Manager Cost line in work-protocol.md was uncommitted on main

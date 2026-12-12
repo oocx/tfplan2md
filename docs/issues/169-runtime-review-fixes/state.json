@@ -2,7 +2,7 @@
   "type": "fix",
   "slug": "169-runtime-review-fixes",
   "stage": "retrospective",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

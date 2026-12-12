@@ -84,7 +84,7 @@ internal sealed class CodeAnalysisLoader
     /// <returns>Sorted list of existing files to parse.</returns>
     private static List<string> ResolveInputFiles(IReadOnlyList<string> patterns, List<CodeAnalysisWarning> warnings)
     {
-        var seenFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenFiles = new HashSet<string>(WildcardExpander.PathComparer);
 
         foreach (var pattern in patterns)
         {
@@ -109,7 +109,7 @@ internal sealed class CodeAnalysisLoader
         }
 
         var sortedFiles = new List<string>(seenFiles);
-        sortedFiles.Sort(StringComparer.OrdinalIgnoreCase);
+        sortedFiles.Sort(WildcardExpander.PathComparer);
         return sortedFiles;
     }
 

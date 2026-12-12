@@ -36,6 +36,19 @@ internal static class AzureSummaryMarkers
     }
 
     /// <summary>
+    /// Returns the icon of a principal's mapped kind, so a summary line shows the same icon as the table cell.
+    /// </summary>
+    /// <param name="principalMapper">The mapper that resolved the principal.</param>
+    /// <param name="principalId">The principal ID.</param>
+    /// <param name="fallback">The icon to use when the mapping does not tell the kind.</param>
+    /// <returns>The icon.</returns>
+    internal static string KindIcon(IPrincipalMapper principalMapper, string principalId, string fallback)
+        => principalMapper.TryGetPrincipalType(principalId, out var type)
+            && MarkdownGeneration.MarkdownHelpers.GetPrincipalIcon(type) is { Length: > 0 } icon
+                ? icon
+                : fallback;
+
+    /// <summary>
     /// Returns the marker of the role definition on the summary line of the resource a view model factory handles.
     /// </summary>
     /// <param name="context">The factory context, which carries the run's identity services.</param>

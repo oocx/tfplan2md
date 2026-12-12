@@ -93,6 +93,11 @@ internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFacto
         var principalSummary = FormatPrincipalSummary(GetPrincipalIcon(principalType), principalName, isSummaryHtml: false);
         var principalMarker = AzureSummaryMarkers.ForPrincipal(context.ValueFormatterRegistry?.Identity, _principalMapper, principalId);
         var summaryIcon = GetPrincipalIcon(principalType);
+        if (principalMarker is not null)
+        {
+            summaryIcon = AzureSummaryMarkers.KindIcon(_principalMapper, principalId!, summaryIcon);
+        }
+
         var principalSummaryHtml = FormatPrincipalSummary(summaryIcon, principalName + principalMarker, isSummaryHtml: true);
 
         context.Model.Summary = $"Assign {roleSummary} to {principalSummary}";

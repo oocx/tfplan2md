@@ -567,6 +567,148 @@ public class ReportModelBuilderInlineRelevantAttributeTests
         model.Changes[0].ForcedReplacementAnnotations.Should().ContainSingle().Which.UpstreamResource.Should().Be("module.app.example_resource.source");
     }
 
+    [Test]
+    public void Build_AttributeReferenceWithSiblingRelevantAttributes_CorrelatesOnlyReferencedAttributeAndKeepsSiblingInFallback()
+    {
+        var model = BuildModel(
+            changes:
+            [
+                MakeResourceChange(
+                    "example_resource.web",
+                    ["delete", "create"],
+                    new { source_id = "old-id", name = "web-old" },
+                    new { source_id = "new-id", name = "web-new" },
+                    [["source_id"]])
+            ],
+            configuration: MakeConfiguration(
+                ("example_resource.web", new Dictionary<string, string[]>
+                {
+                    ["source_id"] = ["example_resource.source.id", "example_resource.source"]
+                })),
+            relevantAttributes:
+            [
+                new RelevantAttribute("example_resource.source", ["id"]),
+                new RelevantAttribute("example_resource.source", ["location"])
+            ]);
+
+        var change = model.Changes.Should().ContainSingle().Subject;
+        change.ForcedReplacementAnnotations.Should().ContainSingle()
+            .Which.UpstreamAttributePath.Should().Be("id");
+        change.DependsOnAnnotations.Should().BeEmpty();
+        model.RelevantAttributes.Should().ContainSingle()
+            .Which.AttributePath.Should().Be("location");
+    }
+
+    [Test]
+    public void Build_StandaloneWholeResourceReferenceWithMultipleCandidates_KeepsAmbiguousEntriesInFallback()
+    {
+        var model = BuildModel(
+            changes:
+            [
+                MakeResourceChange(
+                    "example_resource.web",
+                    ["delete", "create"],
+                    new { source = "old" },
+                    new { source = "new" },
+                    [["source"]])
+            ],
+            configuration: MakeConfiguration(
+                ("example_resource.web", new Dictionary<string, string[]>
+                {
+                    ["source"] = ["example_resource.source"]
+                })),
+            relevantAttributes:
+            [
+                new RelevantAttribute("example_resource.source", ["id"]),
+                new RelevantAttribute("example_resource.source", ["location"])
+            ]);
+
+        var change = model.Changes.Should().ContainSingle().Subject;
+        change.ForcedReplacementAnnotations.Should().BeEmpty();
+        change.DependsOnAnnotations.Should().BeEmpty();
+        model.RelevantAttributes.Select(ra => ra.AttributePath).Should().Equal("id", "location");
+    }
+
+    [Test]
+    public void Build_SeparateReplaceAndDependencyReferencesToSameUpstream_SeparatesForcedFromDependsOn()
+    {
+        var model = BuildModel(
+            changes:
+            [
+                MakeResourceChange(
+                    "example_resource.web",
+                    ["delete", "create"],
+                    new { source_id = "old-id", region = "eastus" },
+                    new { source_id = "new-id", region = "westus" },
+                    [["source_id"]])
+            ],
+            configuration: MakeConfiguration(
+                ("example_resource.web", new Dictionary<string, string[]>
+                {
+                    ["source_id"] = ["example_resource.source.id"],
+                    ["region"] = ["example_resource.source.location"]
+                })),
+            relevantAttributes:
+            [
+                new RelevantAttribute("example_resource.source", ["id"]),
+                new RelevantAttribute("example_resource.source", ["location"]),
+                new RelevantAttribute("example_resource.source", ["tags"])
+            ]);
+
+        var change = model.Changes.Should().ContainSingle().Subject;
+        change.ForcedReplacementAnnotations.Should().ContainSingle()
+            .Which.UpstreamAttributePath.Should().Be("id");
+        change.DependsOnAnnotations.Should().ContainSingle()
+            .Which.UpstreamAttributePath.Should().Be("location");
+        model.RelevantAttributes.Should().ContainSingle()
+            .Which.AttributePath.Should().Be("tags");
+    }
+
+    [Test]
+    public void Build_NestedTraversalAndWholeObjectMatches_CorrelateCompatiblePathsWithoutSiblingCrossMatch()
+    {
+        var model = BuildModel(
+            changes:
+            [
+                MakeResourceChange(
+                    "example_resource.web",
+                    ["delete", "create"],
+                    new { block = "old", leaf = "old", full = "old" },
+                    new { block = "new", leaf = "new", full = "new" },
+                    [["block"], ["leaf"], ["full"]])
+            ],
+            configuration: MakeConfiguration(
+                ("example_resource.web", new Dictionary<string, string[]>
+                {
+                    ["block"] = ["example_resource.ancestor_parent.settings"],
+                    ["leaf"] = ["example_resource.leaf_parent.settings.endpoint"],
+                    ["full"] = ["example_resource.whole_obj.id"]
+                })),
+            relevantAttributes:
+            [
+                new RelevantAttribute("example_resource.ancestor_parent", ["settings", "endpoint"]),
+                new RelevantAttribute("example_resource.ancestor_parent", ["other"]),
+                new RelevantAttribute("example_resource.leaf_parent", ["settings"]),
+                new RelevantAttribute("example_resource.leaf_parent", ["other"]),
+                new RelevantAttribute("example_resource.whole_obj", [])
+            ]);
+
+        var change = model.Changes.Should().ContainSingle().Subject;
+        change.ForcedReplacementAnnotations
+            .Select(a => $"{a.UpstreamResource}:{a.UpstreamAttributePath}")
+            .Should()
+            .Equal(
+                "example_resource.ancestor_parent:settings.endpoint",
+                "example_resource.leaf_parent:settings",
+                "example_resource.whole_obj:");
+        model.RelevantAttributes
+            .Select(ra => $"{ra.Resource}:{ra.AttributePath}")
+            .Should()
+            .Equal(
+                "example_resource.ancestor_parent:other",
+                "example_resource.leaf_parent:other");
+    }
+
     private static ReportModel BuildModel(
         IReadOnlyList<ResourceChange> changes,
         JsonElement? configuration = null,

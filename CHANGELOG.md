@@ -5,6 +5,82 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.54.0"></a>
+## [1.54.0](https://github.com/oocx/tfplan2md/compare/v1.53.1...v1.54.0) (2026-12-12)
+
+### ✨ Features
+
+* add Entra identity catalogs, path hints and resolver tests (147) ([6fd983e](https://github.com/oocx/tfplan2md/commit/6fd983e1ecf3bd3397693460d37844f669a0643f))
+* add identity CLI options, mapping sections and resolver core (147) ([b86433c](https://github.com/oocx/tfplan2md/commit/b86433c4cc90a643da7291c052b9685eab92b8b2))
+* add identity kind providers and plan index tests (147) ([ac1ab09](https://github.com/oocx/tfplan2md/commit/ac1ab096f11c939da09dac19b89b09ac63598ff6))
+* add lookup script that adds unresolved GUIDs to the mapping file (147) ([89c11ed](https://github.com/oocx/tfplan2md/commit/89c11edceebf1200cf4dc01316d7d8f6f1110657))
+* name known-after-apply values by the referenced plan resource (147) ([2ad95aa](https://github.com/oocx/tfplan2md/commit/2ad95aadf007c30472032d66a7fa59014013d80d))
+* render existing resolutions name-only with identity legend (147) ([fe2cfd9](https://github.com/oocx/tfplan2md/commit/fe2cfd91564ca7b42ab7848154fc7c6b6c6ed10d))
+* resolve identities in drift entries with per-entry legends (147) ([21c0395](https://github.com/oocx/tfplan2md/commit/21c03955c56886147aa873000391232d5ce3a041))
+* resolve other GUIDs in ABAC conditions through the identity resolver (147) ([fa6b2ef](https://github.com/oocx/tfplan2md/commit/fa6b2ef1049f6d77de9150e213611fb6567cdc16))
+* show msgraph object kind, CA state and partner tenant in summaries (147) ([9b8e35d](https://github.com/oocx/tfplan2md/commit/9b8e35d6e219f31e6dc061b02162bd394bba3312))
+* wire identity resolution into composition and the markdown writer (147) ([69689a1](https://github.com/oocx/tfplan2md/commit/69689a1c42bf06ec491fd72df4bdeed3cf41be1d))
+* write unresolved GUIDs with --unresolved-guids (147) ([13cd9a4](https://github.com/oocx/tfplan2md/commit/13cd9a48898b16391e44773160c3c2f07467cd25))
+
+### 🐛 Bug Fixes
+
+* accept array-shaped users, groups and servicePrincipals (168) ([d0df619](https://github.com/oocx/tfplan2md/commit/d0df61914cd14abe68d6b0c6da18f463d7306ac7))
+* drop the trailing dot of whole-object plan inputs (168) ([bd54db2](https://github.com/oocx/tfplan2md/commit/bd54db2dfe53e14f6c05f45540abe5b77f527b86))
+* escape --report-title once (168) ([0bbfe8b](https://github.com/oocx/tfplan2md/commit/0bbfe8bd9e76750ea9929c725e3872bd648149f0))
+* fall back to (unknown) when git cannot give a commit (168) ([b83ff23](https://github.com/oocx/tfplan2md/commit/b83ff236ca6a3b99b554d36967c3257eb38ef0a9))
+* keep mapping entries whose keys differ only by case apart or let the last one win (147) ([5d3bfb4](https://github.com/oocx/tfplan2md/commit/5d3bfb431f878a7bb1dc0fab602259b80e1b7158))
+* keep names with backticks inside their code formatting (147) ([1a8c3d3](https://github.com/oocx/tfplan2md/commit/1a8c3d36852c330d942d61eea41d9595811f329b))
+* keep names with line breaks on one line in drift summaries (147) ([6f0b1aa](https://github.com/oocx/tfplan2md/commit/6f0b1aa9442e6e4d2813045253f15746e17e57d0))
+* keep subscription and management group names with special characters inside their code formatting (147) ([f44abcb](https://github.com/oocx/tfplan2md/commit/f44abcbf858a699e0d191146e37efd4a99179821))
+* list identities of existing summary lines in the legend (147) ([a4ebfaa](https://github.com/oocx/tfplan2md/commit/a4ebfaa67eb5a17392d0f73c6ffb20def8a1a851))
+* list unresolved partner tenants in the unresolved GUIDs file (147) ([93b3260](https://github.com/oocx/tfplan2md/commit/93b3260569164e310c5237d153a580a1267fd33d))
+* name IDs on summary lines exactly like their table cells (147) ([75edf4b](https://github.com/oocx/tfplan2md/commit/75edf4bc84eca6bdd50d9f5ac991078bf46b4bc2))
+* name the property each known-after-apply attribute references (147) ([dce5120](https://github.com/oocx/tfplan2md/commit/dce5120bcf870b11808d3e17295c4e9d555d8223))
+* render build definition repositories name-only with legend row (147) ([65f8c6b](https://github.com/oocx/tfplan2md/commit/65f8c6bded9ab88f19628a2c2c4987fcc969d595))
+* show msgraph body.displayName on the summary line (168) ([a35d7dc](https://github.com/oocx/tfplan2md/commit/a35d7dcfcd0bbc07e1cf4d88c27cd9b92b0bb6d0))
+* show resolved names on summary lines without their IDs (147) ([fefd647](https://github.com/oocx/tfplan2md/commit/fefd64763f8bf9d02c857cc6167110d689644e20))
+* show the icon of the resolved kind on summary lines (147) ([6a4e32a](https://github.com/oocx/tfplan2md/commit/6a4e32a54d474b0cf426170bcc2e8e5f7685f408))
+* show the kind of msgraph_update_resource and the prior state of forgotten msgraph objects (147) ([69d61db](https://github.com/oocx/tfplan2md/commit/69d61db8b810a8a9ddbd7092ab0e6904d9817e08))
+
+### ♻️ Refactoring
+
+* move identity scopes of the writer and the unresolved GUIDs file into partial files (147) ([776f247](https://github.com/oocx/tfplan2md/commit/776f2473fd1940f9d3f29480d367deebbfc62af3))
+
+### 📚 Documentation
+
+* add code review for 147 ([7b3c416](https://github.com/oocx/tfplan2md/commit/7b3c41672b52e46616dc865b93ee30c28f2ac144))
+* add code review for 168 ([4fffc36](https://github.com/oocx/tfplan2md/commit/4fffc3695a6a05b310d875ba8ba3375e5c127886))
+* add release notes for 147 and 168 ([1f5e5b8](https://github.com/oocx/tfplan2md/commit/1f5e5b8469d0e3b9645bdfa17d56f9849543cb1f))
+* add release notes for 168 ([5288331](https://github.com/oocx/tfplan2md/commit/52883319e8063c70b13af6afe6353eacd04367fc))
+* add UAT report for 147 ([35d902f](https://github.com/oocx/tfplan2md/commit/35d902f44c4db1d590be930b2afb7b84fe828e1e))
+* add UAT report for 168 ([6095ac8](https://github.com/oocx/tfplan2md/commit/6095ac877b3f3bd1a74ef1a76be59fd14e133bd1))
+* align existing identity resolutions to R3 after spec gate (147) ([221d8a4](https://github.com/oocx/tfplan2md/commit/221d8a4fe872014d1f00f998b41cbc50c79e1aa5))
+* analyse issue [#674](https://github.com/oocx/tfplan2md/issues/674) leftover defects (168) ([9f3d69e](https://github.com/oocx/tfplan2md/commit/9f3d69e41bb3d272bc5c5747d13c758b928e225f))
+* approve code review after UAT rework for 147 ([c2e55fd](https://github.com/oocx/tfplan2md/commit/c2e55fdadd1640c718cbc056175e27fe3f6c38eb))
+* approve code review for 147 ([ad7e506](https://github.com/oocx/tfplan2md/commit/ad7e506b1ccc311caef46709c48b81f85514e7d5))
+* describe duplicate mapping IDs, unnamed references and the flat format limit of the lookup script (147) ([7f190da](https://github.com/oocx/tfplan2md/commit/7f190da6a373aff0cb18893fa967ee4c79fc50a6))
+* describe issue [#674](https://github.com/oocx/tfplan2md/issues/674) fixes in features.md (168) ([8e07ba5](https://github.com/oocx/tfplan2md/commit/8e07ba50fa0bd42ae08b0c7050d79a592454eab3))
+* describe summary lines that follow their cells, regenerate artifacts (147) ([6614a3e](https://github.com/oocx/tfplan2md/commit/6614a3e4c223c2c588a536e73a74d02d0bd1683f))
+* design identity resolution for generic resources (147) ([92f7b69](https://github.com/oocx/tfplan2md/commit/92f7b696d8edc1bac05902d14600f9677bfbdd29))
+* document identity resolution, its options and the lookup script (147) ([9646943](https://github.com/oocx/tfplan2md/commit/96469435b2db87517e8ce5eba07134eccdb5ebf2))
+* record code review rework (147) ([1c3e627](https://github.com/oocx/tfplan2md/commit/1c3e627f0c613aa68d69c884617b34594311c0f4))
+* record Developer work for identity resolution (147) ([433e094](https://github.com/oocx/tfplan2md/commit/433e094ab2a84fa8606b0c6aa5ef1c54e16c98f9))
+* record release manager work protocol for 147 ([50a1199](https://github.com/oocx/tfplan2md/commit/50a119937e07e4134459bbb7d415c3775cce27d9))
+* record release manager work protocol for 168 ([32975da](https://github.com/oocx/tfplan2md/commit/32975daa5ef06a2ae2b47b9a08a8f269bc8e44ef))
+* record second UAT rework round of summary lines (147) ([6b03488](https://github.com/oocx/tfplan2md/commit/6b03488989907d23c0a3d6bd247d0d397f6212e4))
+* record summary-line legend rework (147) ([178c75c](https://github.com/oocx/tfplan2md/commit/178c75c2d319557224505d1d3d6154d485a8a057))
+* record UAT approval for 147 ([21ab403](https://github.com/oocx/tfplan2md/commit/21ab4037bf734e4bfb7d419a368a78b780ad962a))
+* record UAT gate approval for 168 ([0e74f91](https://github.com/oocx/tfplan2md/commit/0e74f9127b55dfe2cd483dc2212eb6639497bb35))
+* record UAT rework of summary lines (147) ([b0facea](https://github.com/oocx/tfplan2md/commit/b0facea3a90d005d9cb5267269a1a7cbb4a44e92))
+* record UAT round 2 PRs for 147 ([e9223aa](https://github.com/oocx/tfplan2md/commit/e9223aa966a883f71cdc713bdb3f5a231ac5e293))
+* regenerate all demo artifacts, example reports and the UAT report (147) ([46e9b3b](https://github.com/oocx/tfplan2md/commit/46e9b3b998dd965371e7ac8f57e7d0b72741f7e2))
+* regenerate artifacts and describe name-only summary lines (147) ([fa9e849](https://github.com/oocx/tfplan2md/commit/fa9e8490cc57dd7681880637e87dca18e081c86b))
+* regenerate demo artifacts and add UAT inputs (147) ([4af54a3](https://github.com/oocx/tfplan2md/commit/4af54a337a885f6be62ce6d8cbea34a1243eb4da))
+* regenerate demo artifacts and add UAT plan (168) ([626d369](https://github.com/oocx/tfplan2md/commit/626d3691209fe4adb325edaf8877e68960860e4c))
+* show legend rows of summary line identities in docs, demos and UAT (147) ([c1d80b1](https://github.com/oocx/tfplan2md/commit/c1d80b1852d54a3925c9ff5fa003d812af3fe4a4))
+* specify identity resolution for generic resources (147) ([baba49e](https://github.com/oocx/tfplan2md/commit/baba49eb363856fa3dc5c00ca53e386dd78a5669))
+* update Azure display and role assignment examples to name-only cells (147) ([e967bb1](https://github.com/oocx/tfplan2md/commit/e967bb1f031adb10aa4d84b3f27c203bc9b86b63))
+
 <a name="1.53.1"></a>
 ## [1.53.1](https://github.com/oocx/tfplan2md/compare/v1.53.0...v1.53.1) (2026-12-09)
 

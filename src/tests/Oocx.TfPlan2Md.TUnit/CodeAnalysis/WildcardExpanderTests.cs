@@ -6,6 +6,7 @@ using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.CodeAnalysis;
 
+[NotInParallel]
 public class WildcardExpanderTests
 {
     [Test]
@@ -94,6 +95,96 @@ public class WildcardExpanderTests
             File.Delete(file1);
             File.Delete(file2);
             Directory.Delete(nestedDir);
+            Directory.Delete(testDir);
+        }
+    }
+
+    /// <summary>
+    /// Verifies bare filenames resolve against the current working directory.
+    /// </summary>
+    [Test]
+    public void Expand_BareFileName_ResolvesAgainstCurrentDirectory()
+    {
+        var testDir = Path.Combine(GetTempRoot(), Path.GetRandomFileName());
+        Directory.CreateDirectory(testDir);
+        var scanFile = Path.Combine(testDir, "scan.sarif");
+        File.WriteAllText(scanFile, "{}");
+        var originalDirectory = Directory.GetCurrentDirectory();
+
+        try
+        {
+            Directory.SetCurrentDirectory(testDir);
+
+            var files = WildcardExpander.Expand(["scan.sarif"]);
+
+            files.Should().ContainSingle().Which.Should().Be(Path.GetFullPath(scanFile));
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(originalDirectory);
+            File.Delete(scanFile);
+            Directory.Delete(testDir);
+        }
+    }
+
+    /// <summary>
+    /// Verifies bare wildcard globs resolve against the current working directory.
+    /// </summary>
+    [Test]
+    public void Expand_BareGlob_ResolvesAgainstCurrentDirectory()
+    {
+        var testDir = Path.Combine(GetTempRoot(), Path.GetRandomFileName());
+        Directory.CreateDirectory(testDir);
+        var file1 = Path.Combine(testDir, "a.sarif");
+        var file2 = Path.Combine(testDir, "b.sarif");
+        var other = Path.Combine(testDir, "c.txt");
+        File.WriteAllText(file1, "{}");
+        File.WriteAllText(file2, "{}");
+        File.WriteAllText(other, "text");
+        var originalDirectory = Directory.GetCurrentDirectory();
+
+        try
+        {
+            Directory.SetCurrentDirectory(testDir);
+
+            var files = WildcardExpander.Expand(["*.sarif"]);
+
+            files.Should().BeEquivalentTo([Path.GetFullPath(file1), Path.GetFullPath(file2)]);
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(originalDirectory);
+            File.Delete(file1);
+            File.Delete(file2);
+            File.Delete(other);
+            Directory.Delete(testDir);
+        }
+    }
+
+    /// <summary>
+    /// Verifies dot-relative filenames resolve against the current working directory.
+    /// </summary>
+    [Test]
+    public void Expand_DotRelativeFileName_ResolvesAgainstCurrentDirectory()
+    {
+        var testDir = Path.Combine(GetTempRoot(), Path.GetRandomFileName());
+        Directory.CreateDirectory(testDir);
+        var scanFile = Path.Combine(testDir, "scan.sarif");
+        File.WriteAllText(scanFile, "{}");
+        var originalDirectory = Directory.GetCurrentDirectory();
+
+        try
+        {
+            Directory.SetCurrentDirectory(testDir);
+
+            var files = WildcardExpander.Expand(["./scan.sarif"]);
+
+            files.Should().ContainSingle().Which.Should().Be(Path.GetFullPath(scanFile));
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(originalDirectory);
+            File.Delete(scanFile);
             Directory.Delete(testDir);
         }
     }

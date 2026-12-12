@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using AwesomeAssertions;
@@ -13,19 +14,48 @@ namespace Oocx.TfPlan2Md.Tests.CodeAnalysis;
 public class SarifRunReaderTests
 {
     /// <summary>
-    /// Verifies runs without tool drivers are ignored.
+    /// Verifies runs without tool drivers throw <see cref="JsonException"/>.
     /// </summary>
     [Test]
-    public void ParseRun_MissingDriver_IgnoresRun()
+    public void ParseRun_MissingDriver_ThrowsJsonException()
     {
         using var document = JsonDocument.Parse("{\"tool\":{},\"results\":[{}]}");
         var tools = new List<CodeAnalysisTool>();
         var findings = new List<CodeAnalysisFinding>();
 
-        SarifRunReader.ParseRun(document.RootElement, tools, findings);
+        Action act = () => SarifRunReader.ParseRun(document.RootElement, tools, findings);
 
-        tools.Should().BeEmpty();
-        findings.Should().BeEmpty();
+        act.Should().Throw<JsonException>();
+    }
+
+    /// <summary>
+    /// Verifies non-object run entries throw <see cref="JsonException"/>.
+    /// </summary>
+    [Test]
+    public void ParseRun_NonObjectRun_ThrowsJsonException()
+    {
+        using var document = JsonDocument.Parse("123");
+        var tools = new List<CodeAnalysisTool>();
+        var findings = new List<CodeAnalysisFinding>();
+
+        Action act = () => SarifRunReader.ParseRun(document.RootElement, tools, findings);
+
+        act.Should().Throw<JsonException>();
+    }
+
+    /// <summary>
+    /// Verifies runs with non-array results throw <see cref="JsonException"/>.
+    /// </summary>
+    [Test]
+    public void ParseRun_NonArrayResults_ThrowsJsonException()
+    {
+        using var document = JsonDocument.Parse("{\"tool\":{\"driver\":{\"name\":\"Checkov\"}},\"results\":{}}");
+        var tools = new List<CodeAnalysisTool>();
+        var findings = new List<CodeAnalysisFinding>();
+
+        Action act = () => SarifRunReader.ParseRun(document.RootElement, tools, findings);
+
+        act.Should().Throw<JsonException>();
     }
 
     /// <summary>

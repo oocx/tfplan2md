@@ -26,8 +26,8 @@ public class ProgramEntryTests
             var without = Path.Combine(directory, "without.md");
             var unresolved = Path.Combine(directory, "unresolved.json");
 
-            (await ProgramMainTests.RunMainAsync([Plan, "--principal-mapping", Principals, "--output", withFile, "--unresolved-guids", unresolved])).ExitCode.Should().Be(0);
-            (await ProgramMainTests.RunMainAsync([Plan, "--principal-mapping", Principals, "--output", without])).ExitCode.Should().Be(0);
+            (await ProgramMainTests.RunMainAsync([Plan, "--hide-metadata", "--principal-mapping", Principals, "--output", withFile, "--unresolved-guids", unresolved])).ExitCode.Should().Be(0);
+            (await ProgramMainTests.RunMainAsync([Plan, "--hide-metadata", "--principal-mapping", Principals, "--output", without])).ExitCode.Should().Be(0);
 
             File.ReadAllText(withFile).Should().Be(File.ReadAllText(without), "the option never changes the report");
             File.ReadAllText(unresolved).Should().Contain("\"id\": \"aaaaaaaa-0000-4000-8000-00000000c0de\"")

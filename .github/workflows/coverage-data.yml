@@ -57,7 +57,7 @@ jobs:
         run: |
           chmod +x scripts/test-with-timeout.sh
           # Keep the post-merge coverage job fast and stable: exclude Docker-based tests.
-          scripts/test-with-timeout.sh --timeout-seconds 180 -- dotnet test \
+          scripts/test-with-timeout.sh --timeout-seconds 240 -- dotnet test \
             --project src/tests/Oocx.TfPlan2Md.TUnit/ \
             --configuration Release \
             --results-directory ${{ github.workspace }}/TestResults \

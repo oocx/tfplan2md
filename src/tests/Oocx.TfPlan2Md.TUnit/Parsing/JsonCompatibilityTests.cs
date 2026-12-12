@@ -41,11 +41,13 @@ public class JsonCompatibilityTests
     /// <summary>The command prints the recorded message, or the report of the equivalent input.</summary>
     [Test]
     [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.Plans))]
-    public async Task Run_CompatibilityCase_WritesRecordedResult(JsonCompatibilityCase testCase)
+    [ParallelLimiter<CliProcessLimit>]
+    [Timeout(CliProcessLimit.TestTimeout)]
+    public async Task Run_CompatibilityCase_WritesRecordedResult(JsonCompatibilityCase testCase, CancellationToken cancellationToken)
     {
         using var directory = new TemporaryDirectory();
 
-        var result = await CliProcess.RunAsync(["--hide-metadata", directory.Write("plan.json", testCase.Input)]);
+        var result = await CliProcess.RunAsync(["--hide-metadata", directory.Write("plan.json", testCase.Input)], null, cancellationToken);
 
         result.StandardError.TrimEnd().Should().Be(testCase.StandardError.TrimEnd());
         result.ExitCode.Should().Be(testCase.ExitCode);
@@ -56,9 +58,8 @@ public class JsonCompatibilityTests
 
         if (testCase.EquivalentTo is not null)
         {
-            var expected = await CliProcess.RunAsync(["--hide-metadata", directory.Write("equivalent.json", testCase.EquivalentTo)]);
-            expected.ExitCode.Should().Be(0);
-            result.StandardOutput.Should().Be(expected.StandardOutput);
+            var expected = InProcessCli.CreateReport(directory, directory.Write("equivalent.json", testCase.EquivalentTo));
+            result.StandardOutput.Should().Be(expected + Environment.NewLine);
         }
     }
 
@@ -91,13 +92,15 @@ public class JsonCompatibilityTests
     /// <summary>The command prints the recorded warning and debug details for a mapping file.</summary>
     [Test]
     [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.Mappings))]
-    public async Task Run_MappingCompatibilityCase_WritesRecordedWarningAndDebugDetails(JsonCompatibilityCase testCase)
+    [ParallelLimiter<CliProcessLimit>]
+    [Timeout(CliProcessLimit.TestTimeout)]
+    public async Task Run_MappingCompatibilityCase_WritesRecordedWarningAndDebugDetails(JsonCompatibilityCase testCase, CancellationToken cancellationToken)
     {
         using var directory = new TemporaryDirectory();
         var plan = directory.Write("plan.json", MappingPlan);
         var mapping = directory.Write("mapping.json", testCase.Input);
 
-        var result = await CliProcess.RunAsync(["--hide-metadata", "--debug", "-p", mapping, plan]);
+        var result = await CliProcess.RunAsync(["--hide-metadata", "--debug", "-p", mapping, plan], null, cancellationToken);
 
         result.ExitCode.Should().Be(0);
         result.StandardError.TrimEnd().Replace(mapping, "mapping.json", StringComparison.Ordinal).Should().Be(testCase.StandardError.TrimEnd());
@@ -110,8 +113,8 @@ public class JsonCompatibilityTests
         if (testCase.EquivalentTo is not null)
         {
             var equivalent = directory.Write("equivalent.json", testCase.EquivalentTo);
-            var expected = await CliProcess.RunAsync(["--hide-metadata", "--debug", "-p", equivalent, plan]);
-            output.Should().Be(expected.StandardOutput.Replace(equivalent, "mapping.json", StringComparison.Ordinal));
+            var expected = InProcessCli.CreateReport(directory, "--debug", "-p", equivalent, plan);
+            output.Should().Be(expected.Replace(equivalent, "mapping.json", StringComparison.Ordinal) + Environment.NewLine);
         }
     }
 

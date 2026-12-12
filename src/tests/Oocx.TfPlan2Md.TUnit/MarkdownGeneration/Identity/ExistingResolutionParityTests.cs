@@ -12,7 +12,8 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 
 /// <summary>
 /// Checks that identity resolution changes only how existing resolutions are presented: the names equal the names
-/// <c>--no-resolve-guids</c> shows, unresolvable values look the same, and summary lines of existing types are unchanged.
+/// <c>--no-resolve-guids</c> shows, unresolvable values look the same, and summary lines only
+/// drop IDs that the resource's legend lists.
 /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Task 12).
 /// </summary>
 public partial class ExistingResolutionParityTests
@@ -52,11 +53,16 @@ public partial class ExistingResolutionParityTests
         resolved.Should().Be(legacy);
     }
 
+    /// <summary>
+    /// Against <c>--no-resolve-guids</c>, a summary line may only lose an ID that the resource's legend lists and
+    /// change the icon of a principal to its kind.
+    /// </summary>
     [Test]
-    public void Render_AllSnapshotPlans_SummaryLinesEqualNoResolveGuidsSummaryLines()
+    public void Render_AllSnapshotPlans_SummaryLinesOnlyDropIdsTheLegendLists()
     {
         var failures = new List<string>();
-        foreach (var file in Directory.GetFiles("TestData", "*.json", SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal))
+        var droppedIds = 0;
+        foreach (var file in Directory.GetFiles("TestData", "*.json", SearchOption.TopDirectoryOnly).Append(DemoPaths.DemoPlanPath).Order(StringComparer.Ordinal))
         {
             var json = File.ReadAllText(file);
             if (!json.Contains("\"resource_changes\"", StringComparison.Ordinal))
@@ -77,20 +83,49 @@ public partial class ExistingResolutionParityTests
                 continue;
             }
 
-            // Drift entries resolve by design (feature 147, Drift); only resource summary lines must stay unchanged.
-            resolved = BeforeDrift(resolved);
-            legacy = BeforeDrift(legacy);
-            var resolvedSummaries = SummaryRegex().Matches(resolved).Select(m => m.Value).Where(v => !v.StartsWith("<summary>🆔", StringComparison.Ordinal)).ToList();
-            var legacySummaries = SummaryRegex().Matches(legacy).Select(m => m.Value).ToList();
-            var differing = resolvedSummaries.Except(legacySummaries, StringComparer.Ordinal).ToList();
-            if (differing.Count > 0)
+            // Drift entries resolve by design (feature 147, Drift); only resource summary lines are compared.
+            var resolvedBlocks = ResourceBlocks(BeforeDrift(resolved));
+            var legacyBlocks = ResourceBlocks(BeforeDrift(legacy));
+            if (resolvedBlocks.Count != legacyBlocks.Count)
             {
-                failures.AddRange(differing.Select(d => $"{Path.GetFileName(file)}: {d}"));
+                failures.Add($"{Path.GetFileName(file)}: {resolvedBlocks.Count} resources instead of {legacyBlocks.Count}");
+                continue;
+            }
+
+            foreach (var ((line, body), (legacyLine, _)) in resolvedBlocks.Zip(legacyBlocks))
+            {
+                var legendIds = LegendRowRegex().Matches(body).Select(row => row.Groups["id"].Value).ToList();
+                var expected = legendIds.Aggregate(legacyLine, (text, id) => text
+                    .Replace($" (<code>{id}</code>)", string.Empty, StringComparison.OrdinalIgnoreCase)
+                    .Replace($" ({id})", string.Empty, StringComparison.OrdinalIgnoreCase));
+                droppedIds += string.Equals(expected, legacyLine, StringComparison.Ordinal) ? 0 : 1;
+
+                // A subscription names itself with its own ID, which stays.
+                if (!line.Contains("azurerm_subscription ", StringComparison.Ordinal)
+                    && !string.Equals(WithoutKindIcon(line), WithoutKindIcon(expected), StringComparison.Ordinal))
+                {
+                    failures.Add($"{Path.GetFileName(file)}: {line}");
+                }
             }
         }
 
-        failures.Should().BeEmpty("summary lines of existing resource types keep their format");
+        failures.Should().BeEmpty("a summary line drops an ID only when the legend lists it");
+        droppedIds.Should().BePositive("the plans contain summary lines with resolved names");
     }
+
+    /// <summary>
+    /// Returns every resource's summary line with the markdown up to the next resource.
+    /// </summary>
+    private static List<(string Line, string Body)> ResourceBlocks(string markdown)
+    {
+        var matches = ResourceSummaryRegex().Matches(markdown);
+        return matches
+            .Select((match, index) => (match.Value, markdown[match.Index..(index + 1 < matches.Count ? matches[index + 1].Index : markdown.Length)]))
+            .ToList();
+    }
+
+    private static string WithoutKindIcon(string line)
+        => line.Replace("👥", "👤", StringComparison.Ordinal).Replace("💻", "👤", StringComparison.Ordinal);
 
     private static string BeforeDrift(string markdown)
     {
@@ -101,6 +136,6 @@ public partial class ExistingResolutionParityTests
     [GeneratedRegex(@"^\| (?<name>[^|\n]+) \| `(?<id>[^`\n]+)` \| (mapping|built-in|plan)[^\n]*\|$", RegexOptions.Multiline, 1000)]
     private static partial Regex LegendRowRegex();
 
-    [GeneratedRegex(@"<summary>[^\n]*</summary>", RegexOptions.None, 1000)]
-    private static partial Regex SummaryRegex();
+    [GeneratedRegex(@"^<summary>[^\n]*<b><code>[^\n]*</summary>", RegexOptions.Multiline, 1000)]
+    private static partial Regex ResourceSummaryRegex();
 }

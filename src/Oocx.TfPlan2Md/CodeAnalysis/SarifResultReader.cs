@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
@@ -29,9 +30,8 @@ internal static class SarifResultReader
         var ruleId = SarifJsonReader.GetString(result, "ruleId") ?? GetRuleIdFromIndex(rules, ruleIndex);
         var helpUri = SarifJsonReader.GetString(result, "helpUri") ?? GetHelpUriFromRules(ruleId, ruleIndex, rules, helpByRuleId);
         var explicitLevel = SarifJsonReader.GetString(result, "level");
-        var level = string.IsNullOrWhiteSpace(explicitLevel)
-            ? GetDefaultLevelFromRules(ruleId, ruleIndex, rules, defaultLevelByRuleId)
-            : explicitLevel;
+        var kind = SarifJsonReader.GetString(result, "kind");
+        var level = ResolveResultLevel(explicitLevel, kind, ruleId, ruleIndex, rules, defaultLevelByRuleId);
 
         return new CodeAnalysisFinding
         {
@@ -199,6 +199,38 @@ internal static class SarifResultReader
     }
 
     /// <summary>
+    /// Resolves the effective SARIF level for a result while honoring <c>result.kind</c> semantics.
+    /// </summary>
+    /// <param name="explicitLevel">The explicit <c>result.level</c>, if provided.</param>
+    /// <param name="kind">The <c>result.kind</c>, if provided.</param>
+    /// <param name="ruleId">The rule identifier.</param>
+    /// <param name="ruleIndex">The rule index.</param>
+    /// <param name="rules">The rule metadata list.</param>
+    /// <param name="defaultLevelByRuleId">Optional lookup of rule IDs to default levels.</param>
+    /// <returns>The resolved SARIF level.</returns>
+    private static string? ResolveResultLevel(
+        string? explicitLevel,
+        string? kind,
+        string? ruleId,
+        int? ruleIndex,
+        List<SarifRuleMetadata> rules,
+        Dictionary<string, string?>? defaultLevelByRuleId)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitLevel))
+        {
+            return explicitLevel;
+        }
+
+        // SARIF 2.1.0 section 3.27.10 applies rule defaults only to fail results; other kinds default to none.
+        if (!string.IsNullOrWhiteSpace(kind) && !string.Equals(kind, "fail", StringComparison.OrdinalIgnoreCase))
+        {
+            return "none";
+        }
+
+        return GetDefaultLevelFromRules(ruleId, ruleIndex, rules, defaultLevelByRuleId);
+    }
+
+    /// <summary>
     /// Resolves the rule's <c>defaultConfiguration.level</c> by <paramref name="ruleIndex"/> or <paramref name="ruleId"/>.
     /// </summary>
     /// <param name="ruleId">The rule identifier.</param>
@@ -231,7 +263,7 @@ internal static class SarifResultReader
 
         foreach (var rule in rules)
         {
-            if (string.Equals(rule.Id, ruleId, System.StringComparison.Ordinal)
+            if (string.Equals(rule.Id, ruleId, StringComparison.Ordinal)
                 && !string.IsNullOrWhiteSpace(rule.DefaultLevel))
             {
                 return rule.DefaultLevel;

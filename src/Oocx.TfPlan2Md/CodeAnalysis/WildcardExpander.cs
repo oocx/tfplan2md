@@ -12,13 +12,20 @@ namespace Oocx.TfPlan2Md.CodeAnalysis;
 internal static class WildcardExpander
 {
     /// <summary>
+    /// Gets the filesystem path comparer for deduplicating and sorting SARIF file paths
+    /// without collapsing distinct case-different filenames on case-sensitive filesystems.
+    /// </summary>
+    internal static StringComparer PathComparer
+        => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
+    /// <summary>
     /// Expands a set of file patterns (e.g., *.sarif, path/**/*.sarif) to matching files.
     /// </summary>
     /// <param name="patterns">The file patterns to expand.</param>
     /// <returns>Sorted list of matching file paths.</returns>
     public static IReadOnlyList<string> Expand(IEnumerable<string> patterns)
     {
-        var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var files = new HashSet<string>(PathComparer);
         foreach (var pattern in patterns)
         {
             foreach (var file in ExpandPattern(pattern))
@@ -26,7 +33,7 @@ internal static class WildcardExpander
                 files.Add(Path.GetFullPath(file));
             }
         }
-        return files.OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+        return files.OrderBy(f => f, PathComparer).ToList();
     }
 
     /// <summary>

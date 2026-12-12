@@ -12,7 +12,9 @@ JsonSerializer with hand-written binding, drop the regex interpreter, and use UP
 for release binaries".
 
 The Maintainer chose these four changes after seeing a measured analysis of five size
-reductions. Reports, options and exit codes stay as they are.
+reductions. At the specification gate the Maintainer added two items: a CI limit that
+protects the result, and a fix for plans without `resource_changes`, which have failed
+since 1.54.0. Apart from that fix, reports, options and exit codes stay as they are.
 
 ### Measured starting point
 
@@ -38,7 +40,7 @@ Version 1.54.x, static `linux-musl-x64` build in the Dockerfile's toolchain imag
   5.3 MB uncompressed and 1.9 MB with LZMA.
 - **The prototype is not finished work.** It gave identical reports and exit codes in
   2,943 runs over the repository's JSON files. Unit tests, Windows, macOS and arm64 were
-  not run, and JSON error messages lost their `Path: $...` part (Open Question 1).
+  not run, and JSON error messages lost their `Path: $...` part, which has to stay.
 
 ## User Goals
 
@@ -49,6 +51,10 @@ Version 1.54.x, static `linux-musl-x64` build in the Dockerfile's toolchain imag
   gains from the smaller code alone.
 - **No price in features.** Nobody has to change a command, a mapping file or a pipeline,
   and reports stay the same.
+- **Output-only plans work again.** Terraform leaves out `resource_changes` when a plan
+  changes no resource. Such a plan should give a report, not an internal error.
+- **A wrong file is noticed.** Someone who passes a state file by mistake is told so, and
+  does not get a report that says "No changes".
 
 ### Accepted trade-off
 
@@ -77,9 +83,16 @@ the regex interpreter alone brought the unpacked run from 95 ms to 60 ms.
 4. **LZMA for release binaries.** Every platform that `release.yml` packs today
    (`linux-x64`, `linux-arm64`, `linux-musl-x64`, `linux-musl-arm64`, `windows-x64`) is
    packed with LZMA.
-5. **Documentation.** The UPX decision in `docs/adr-011-upx-binary-compression.md` reflects
+5. **A CI limit that protects the size.** PR Validation already fails when the native ARM64
+   image exceeds 10,000,000 bytes. That limit drops to just above the new measured size, so
+   that bringing back any one of the three removed components fails the build.
+6. **Plans without `resource_changes`.** A plan that omits `resource_changes` or sets it to
+   `null` renders as if the list were empty. Other JSON files without `resource_changes`
+   are rejected with a clear error. The exact rules are under User Experience.
+7. **Documentation.** The UPX decision in `docs/adr-011-upx-binary-compression.md` reflects
    LZMA and its measured start-up cost. The binary size figures in `docs/architecture.md`
-   (two places) and `docs/features.md` ("~5MB") show the new measured sizes.
+   (two places) and `docs/features.md` ("~5MB") show the new measured sizes. The "Terraform Compatibility" section in
+   `docs/features.md` describes when a file without `resource_changes` is accepted.
 
 ### Out of Scope
 
@@ -95,9 +108,10 @@ the regex interpreter alone brought the unpacked run from 95 ms to 60 ms.
 - **Developer tools and tests.** The projects under `src/tools/` and `src/tests/` do not
   ship and may keep using `JsonSerializer` and run-time regular expressions. The embed
   generator changes only as far as item 1 needs.
-- **Fixing existing defects in plan reading.** Inputs that fail today fail the same way
-  afterwards (Open Question 4).
-- **A permanent size guard in CI** (Open Question 3).
+- **Other changes to which input is accepted.** This includes two cases close to item 6. A
+  file that has a `resource_changes` list is read as it is today, without new checks. A
+  resource change without `actions` still ends in an error: up to 1.53.0 it was dropped
+  without a word, which could hide a real change.
 - **The website.** It states an image size of 2.1 MB. A correction belongs to the Web
   Designer in a separate work item.
 
@@ -105,8 +119,11 @@ the regex interpreter alone brought the unpacked run from 95 ms to 60 ms.
 
 There are no new or changed options. For the same input, the new version produces the same
 bytes as the version before it on every output channel: the report, standard output,
-standard error, the `--unresolved-guids` file and the exit code. The only expected
-difference is the build and run metadata: version, commit and generation time.
+standard error, the `--unresolved-guids` file and the exit code. There are two expected
+differences:
+
+- the build and run metadata: version, commit and generation time
+- input without `resource_changes`, as described in the next section
 
 What users notice:
 
@@ -116,10 +133,71 @@ What users notice:
 | Download size, macOS | unpacked | smaller code, still unpacked |
 | Docker image | packed with LZMA | smaller code, packed with LZMA |
 | Start-up of release binaries | about 120 ms on the demo plan | slower, at most about 230 ms |
+| Plan without `resource_changes` | `Unexpected error: ...` | a report |
+| State file or other JSON file that is not a plan | `Unexpected error: ...` | an error that says what is wrong |
+
+### Input without `resource_changes`
+
+**Background.** Issue #607 reported a plan that changes only outputs and therefore has no
+`resource_changes`. The fix in 1.37.3 treated a missing or `null` list as empty, for every
+JSON object. Version 1.53.0 still works that way, but it also turns a state file into a
+report that says "No changes". In 1.54.0 the new identity index (feature 147) reads the
+list without that protection, so every such file fails again. The tests added in 1.37.3
+did not notice, because they build the report without the identity index.
+
+**Rules.** They apply when the input is a JSON object whose `resource_changes` is missing or
+`null`, read from a file or from standard input:
+
+1. The input is a **plan** if both of these are true:
+   - `format_version` and `terraform_version` are non-empty strings
+   - at least one section that only a plan contains is present and not `null`:
+     `planned_values`, `configuration`, `output_changes`, `resource_drift`,
+     `relevant_attributes`, `prior_state`, `action_invocations`,
+     `deferred_action_invocations`, `applyable`, `complete` or `errored`
+2. A plan gives exactly the report that the same file gives with `"resource_changes": []`,
+   and exit code 0. Outputs, drift and the warnings for errored, incomplete or not
+   applyable plans appear as usual.
+3. Anything else is **not a plan**. tfplan2md writes the error below to standard error,
+   nothing to standard output, and exits with code 1. It does not create or change the
+   `--output` file or the `--unresolved-guids` file.
+
+A JSON syntax error or a value of the wrong type is still reported first, with today's
+message. `"resource_changes": {}` is such a wrong type, not a missing list.
+
+Plans written by Terraform and OpenTofu meet rule 1, because they always contain
+`planned_values`, even when nothing changes. These files do not meet it:
+
+| Input | Why it is not a plan |
+|---|---|
+| `terraform show -json` without a plan file | has `values`, but no plan section |
+| the state file itself (`terraform.tfstate`) | no `format_version`, no plan section |
+| `terraform providers schema -json`, `terraform validate -json` | no plan section |
+| `package.json`, `{}` and other unrelated files | no version fields |
+| only `format_version` and `terraform_version` | no plan section: could be an empty state |
+
+An output-only plan then renders like this (the same content as in 1.53.0):
+
+```markdown
+## Summary
+
+No changes
+
+## 📤 Outputs
+
+| Change | Name | Description | Sensitive | Value |
+| ------ | ---- | ----------- | --------- | ----- |
+| ➕ | `my_output` |  | No | `value` |
+```
+
+The error for a file that is not a plan:
+
+```text
+Error: The input is not a Terraform plan: it has no 'resource_changes' and no other plan section. Create the input with 'terraform show -json <plan file>'.
+```
 
 ### Accepted and rejected input
 
-The same JSON is accepted and rejected as today. These behaviours come from the current
+Apart from the rules above, the same JSON is accepted and rejected as today. These behaviours come from the current
 serializer settings, so a replacement has to keep them deliberately:
 
 - property names match regardless of upper and lower case
@@ -132,7 +210,7 @@ serializer settings, so a replacement has to keep them deliberately:
 
 ### Error messages
 
-Messages stay as they are, including the JSON path. A plan file is normally a single line,
+Existing messages stay as they are, including the JSON path. A plan file is normally a single line,
 so the path is often the only part of the message that shows where the problem is:
 
 ```text
@@ -156,7 +234,7 @@ builds use the same toolchain image and machine.
 ### Size and start-up
 
 - [ ] The static `linux-musl-x64` binary is at most 5,500,000 bytes uncompressed and at
-      most 2,000,000 bytes packed with LZMA (Open Question 2).
+      most 2,000,000 bytes packed with LZMA.
 - [ ] Before and after sizes of exactly this scope are measured and recorded, replacing
       the estimates above: the uncompressed and LZMA-packed binary, and the Docker image.
 - [ ] The uncompressed binary is smaller than before on every other release platform
@@ -164,6 +242,17 @@ builds use the same toolchain image and machine.
 - [ ] Run time on `examples/comprehensive-demo/plan.json` is measured before and after,
       unpacked and with LZMA. The new LZMA-packed binary is no slower than the old binary
       packed with LZMA.
+
+### CI size limit
+
+- [ ] The size check in PR Validation uses a limit just above the measured size of the
+      artifact it checks, the packed native ARM64 build. The 10,000,000 byte limit is gone.
+- [ ] The limit would catch each removed component on its own. For each of the three
+      (Brotli, `JsonSerializer`, the run-time regex engine), a trial build that uses it
+      again is measured on the artifact CI builds and exceeds the limit. The measured sizes
+      and the chosen limit are recorded in the work item.
+- [ ] When the check fails, its message shows the size and the limit and names the likely
+      cause: a run-time regular expression, `JsonSerializer` or Brotli.
 
 ### The code is gone
 
@@ -177,10 +266,20 @@ builds use the same toolchain image and machine.
 
 ### Nothing else changed
 
-- [ ] For every JSON file in the repository, the old and new binaries produce identical
-      reports, standard output, standard error and exit codes, apart from version, commit
-      and generation time. The runs cover all render targets, `--debug`, and principal mapping files in
-      both forms.
+- [ ] The old and new binaries are compared on every JSON file in the repository, across
+      all render targets, with `--debug`, and with principal mapping files in both forms.
+      Version, commit and generation time are ignored. Each run falls into one group:
+
+  | Input | Expected result |
+  |---|---|
+  | has `resource_changes`, or fails to parse in the old version | report, standard output, standard error and exit code identical |
+  | no `resource_changes`, is a plan | new result equals the old version's result for a copy of the file with `"resource_changes": []`, exit code 0 |
+  | no `resource_changes`, is not a plan | old version: `Unexpected error`, exit code 1. New version: the new error, exit code 1, no report |
+
+  The comparison reports the number of runs per group and lists the files in the second
+  group. No run is skipped or left out of the count. On `main`, three tracked files are
+  expected there: `no-resource-changes-plan.json`, `null-resource-changes-plan.json` and
+  `issue-113-user-reported-plan.json`. About 240 tracked files are not plans.
 - [ ] The `--unresolved-guids` file is byte-identical before and after, including its
       indentation and the escaping of quotes and non-ASCII text.
 - [ ] Tests cover each behaviour listed under "Accepted and rejected input", for the plan
@@ -195,6 +294,19 @@ builds use the same toolchain image and machine.
 - [ ] No file under `src/tests/Oocx.TfPlan2Md.TUnit/TestData/Snapshots/` changes.
 - [ ] The full test suite passes. A test that used a removed type is moved to its
       replacement with its assertions intact. No test is deleted without a replacement.
+
+### Plans without `resource_changes`
+
+- [ ] Tests run the complete command, not only the report builder, because the 1.37.3 tests
+      missed the regression that way. At least one test fails before the fix.
+- [ ] The three plan files named above and a minimal no-change plan (`planned_values`,
+      `configuration`, no `resource_changes`) give the same report as with
+      `"resource_changes": []`.
+- [ ] A plan without `resource_changes` and with `"errored": true` shows the errored warning.
+- [ ] Every row of the "not a plan" table has a test: exit code 1, the new error on standard
+      error, nothing on standard output, and an existing `--output` file left unchanged.
+- [ ] A missing list and `"resource_changes": null` behave the same.
+- [ ] A resource change without `actions` still ends with exit code 1 and no report.
 
 ### Release binaries
 
@@ -212,48 +324,33 @@ builds use the same toolchain image and machine.
       measured start-up cost and the measured sizes. No "~5MB" figure remains in the last
       two. On `main`, `git grep -nE '~5 ?MB' -- docs/architecture.md docs/features.md`
       finds three lines.
+- [ ] "Terraform Compatibility" in `docs/features.md` states the plan rule and that other
+      JSON files are rejected.
 
-**UAT:** rendered output does not change. The gate still fires, because the change touches
-paths in `uat_trigger_paths` (`MarkdownGeneration/`, `RenderTargets/`, `Providers/`,
-`Platforms/`). The comprehensive demo report, identical before and after, is enough
-evidence for it.
+**UAT:** the gate fires, because the change touches paths in `uat_trigger_paths`
+(`MarkdownGeneration/`, `RenderTargets/`, `Providers/`, `Platforms/`). Two reports are
+enough evidence: the comprehensive demo, identical before and after, and an output-only plan
+without `resource_changes`, which fails before and renders after.
 
-## Open Questions
+## Decisions
 
-The run continues on the stated assumption until the Maintainer answers.
+Made by the Maintainer at the specification gate on 2026-12-12:
 
-1. **May JSON error messages lose the path?** This text is visible on standard error and in
-   the `--debug` section of the report.
+1. **JSON error messages keep the path.** The prototype dropped it. The extra code this needs
+   is accepted as part of the size limits.
+2. **The size limits are 5,500,000 bytes uncompressed and 2,000,000 bytes with LZMA** for the
+   static `linux-musl-x64` binary. If the result misses a limit, the Maintainer decides. No
+   behaviour is cut to reach it.
+3. **CI guards the reduction.** The existing size limit drops to just above the new measured
+   size.
+4. **Plans without `resource_changes` are fixed here**, and a file that is not a plan must not
+   look like a plan without changes.
 
-   Option A, keep the path (assumed):
+Follow-up choices made in this specification for decision 4, each taking the safer option:
 
-   ```text
-   Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].address | LineNumber: 0 | BytePositionInLine: 82.
-   ```
-
-   Option B, drop the path, as the prototype did (illustrative):
-
-   ```text
-   Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String LineNumber: 0 | BytePositionInLine: 82.
-   ```
-
-   Option A needs extra code to track the position in the document, so it costs some of the
-   saving. How much has not been measured. *Assumed: A, because B drops information users
-   have today.*
-
-2. **Are 5,500,000 bytes uncompressed and 2,000,000 bytes with LZMA the right limits?** The
-   estimate is about 5.3 MB and 1.9 MB. The margin leaves room for complete error handling,
-   which the prototype did not have. *Assumed: yes, for `linux-musl-x64`. If the result
-   misses a limit, the Maintainer decides. No behaviour is cut to reach it.*
-
-3. **Should CI guard the reduction?** A single new run-time regular expression or
-   `JsonSerializer` call would bring back most of a removed component without anyone
-   noticing. CI only fails above 10 MB for the ARM64 image, about five times the expected
-   size. *Assumed: no new guard, because none was asked for. The existing limit stays.*
-
-4. **Should a plan without `resource_changes` keep failing?** A plan with only
-   `format_version` and `terraform_version` ends with
-   `Unexpected error: ArgumentNull_Generic Arg_ParamName_Name, source` in a 1.54.0 build,
-   the message reported in the closed issue #607.
-   The new binding touches this exact spot. *Assumed: the behaviour stays the same here,
-   and a fix is a separate bug work item.*
+- A file with only the two version fields is rejected, because it could be an empty state.
+  Up to 1.53.0 it gave a "No changes" report.
+- State files and unrelated JSON files are rejected. Up to 1.53.0 they also gave a "No
+  changes" report.
+- A resource change without `actions` is still an error. The 1.37.3 fix treated it as "no
+  change".

@@ -319,4 +319,18 @@ public class NamedListRenderingTests
         computed.Should().Contain("| tags[\"kubernetes.io/app\"] | `v1` | `(known after apply)` |");
         table.Should().Contain("| tags[\"kubernetes.io/app\"] | `v1` | - |");
     }
+
+    [Test]
+    public void Render_JsonValueKindChanges_RendersDisambiguatedRows()
+    {
+        var table = Table(RenderUpdate(
+            """{"bool_to_str":true,"str_to_bool":"false","num_to_str":42,"str_to_num":"7","null_to_str":null}""",
+            """{"bool_to_str":"true","str_to_bool":false,"num_to_str":"42","str_to_num":7,"null_to_str":"null"}"""));
+
+        table.Should().Contain("| bool_to_str | `true` | `\"true\"` |");
+        table.Should().Contain("| str_to_bool | `\"false\"` | `false` |");
+        table.Should().Contain("| num_to_str | `42` | `\"42\"` |");
+        table.Should().Contain("| str_to_num | `\"7\"` | `7` |");
+        table.Should().Contain("| null_to_str | - | `\"null\"` |");
+    }
 }

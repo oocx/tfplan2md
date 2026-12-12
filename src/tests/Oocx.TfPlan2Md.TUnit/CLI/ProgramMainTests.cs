@@ -635,6 +635,50 @@ public class ProgramMainTests
     }
 
     /// <summary>
+    /// Verifies that a sole scalar JSON value-kind change (<c>true</c> to <c>"true"</c>) sets
+    /// <c>tfplan2md_haschanges=true</c> and omits the Azure ID casing-filter banner (Issue 169 F3).
+    /// </summary>
+    [Test]
+    public async Task Render_SoleJsonValueKindChange_SetsAzureDevOpsHasChangesTrue()
+    {
+        var inputPath = GetTempPath("f3-sole-type-change.json");
+        var outputPath = GetTempPath("f3-sole-type-change.md");
+        await File.WriteAllTextAsync(
+            inputPath,
+            """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "null_resource.only_type",
+                  "mode": "managed",
+                  "type": "null_resource",
+                  "name": "only_type",
+                  "provider_name": "registry.terraform.io/hashicorp/null",
+                  "change": {
+                    "actions": ["update"],
+                    "before": { "flag": true },
+                    "after": { "flag": "true" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false
+                  }
+                }
+              ]
+            }
+            """);
+
+        var result = await RunMainAsync([inputPath, "--render-target", "azuredevops", "--output", outputPath]);
+
+        result.ExitCode.Should().Be(0);
+        result.StdOut.Should().Contain("##vso[task.setvariable variable=tfplan2md_haschanges]true");
+        var markdown = await File.ReadAllTextAsync(outputPath);
+        markdown.Should().Contain("| flag | `true` | `\"true\"` |");
+        markdown.Should().NotContain("filtered changes");
+    }
+
+    /// <summary>
     /// Writes a plan that creates one role assignment with a condition.
     /// </summary>
     /// <param name="fileName">The plan file name under .tmp.</param>

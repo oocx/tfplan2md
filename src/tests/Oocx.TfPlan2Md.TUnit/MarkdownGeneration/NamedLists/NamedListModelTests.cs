@@ -350,4 +350,17 @@ public class NamedListModelTests
         literalMarked.AttributeChanges.Single(r => r.Name == "a.b").After.Should().Be("VISIBLE_NESTED");
         literalMarked.AttributeChanges.Single(r => r.Name == "[\"a.b\"]").After.Should().Be("(sensitive)");
     }
+
+    [Test]
+    public void Build_ScalarTypeChangeInsideNamedElement_RetainsRowAndQuotesStringSide()
+    {
+        var change = Change(
+            """{"l":[{"name":"a","flag":true}]}""",
+            """{"l":[{"name":"a","flag":"true"}]}""");
+
+        var row = change.AttributeChanges.Single(r => r.Name == "l[\"a\"].flag");
+        row.IsUnchanged.Should().BeFalse();
+        row.Before.Should().Be("true");
+        row.After.Should().Be("\"true\"");
+    }
 }

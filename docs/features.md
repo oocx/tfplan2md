@@ -2961,9 +2961,9 @@ Integrate security and quality findings from static analysis tools (Checkov, Tri
 ### Features
 
 - **SARIF 2.1.0 format support**: Accept code analysis results in standard SARIF format
-- **Multiple file support**: Load findings from multiple SARIF files with bare filenames (`scan.sarif`), bare globs (`*.sarif`), relative paths, or directory patterns (resolved against the current working directory when no directory segment is present)
+- **Multiple file support**: Load findings from multiple SARIF files with bare filenames (`scan.sarif`), bare globs (`*.sarif`), relative paths, or directory patterns (resolved against the current working directory when no directory segment is present, preserving case-distinct filenames on case-sensitive filesystems)
 - **Resource mapping**: Findings are automatically mapped to Terraform resources and attributes (preferring live instances over `create_before_destroy` deposed predecessors when both share an address)
-- **Severity levels**: Critical, High, Medium, Low, and Informational with visual indicators; resolves `driver.rules[].defaultConfiguration.level` (via `ruleIndex` or `ruleId`) when `result.level` is omitted, while honoring explicit `result.level` overrides
+- **Severity levels**: Critical, High, Medium, Low, and Informational with visual indicators; resolves `driver.rules[].defaultConfiguration.level` (via `ruleIndex` or `ruleId`) when `result.level` is omitted for `fail` results (or omitted `result.kind`), defaults non-`fail` kinds without an explicit level to `none` (Informational) per SARIF 2.1.0 §3.27.10, and honors explicit `result.level` overrides
 - **Tool identification**: Each finding displays the source tool name (Checkov, Trivy, tflint, Semgrep, etc.) in a dedicated column
 - **Remediation links**: Clickable links to fix guides and best practices
 - **Summary metrics**: Count of findings by severity and list of tools used

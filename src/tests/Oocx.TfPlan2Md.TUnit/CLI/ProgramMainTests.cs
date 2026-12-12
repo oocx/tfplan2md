@@ -679,6 +679,146 @@ public class ProgramMainTests
     }
 
     /// <summary>
+    /// Verifies that <c>--show-unchanged-values</c> on a casing-only resource with unchanged attributes keeps the
+    /// card suppressed, shows the filter banner, and keeps <c>tfplan2md_haschanges=false</c> (Issue 169 F4).
+    /// </summary>
+    [Test]
+    public async Task Render_CasingOnlyUpdateWithUnchangedAttributeAndShowUnchanged_KeepsHasChangesFalse()
+    {
+        var inputPath = GetTempPath("f4-casing-with-name.json");
+        var outputPath = GetTempPath("f4-casing-with-name-unchanged.md");
+        await File.WriteAllTextAsync(inputPath, CasingWithNamePlanJson);
+
+        var result = await RunMainAsync([inputPath, "--show-unchanged-values", "--render-target", "azuredevops", "--output", outputPath]);
+
+        result.ExitCode.Should().Be(0);
+        result.StdOut.Should().Contain("##vso[task.setvariable variable=tfplan2md_haschanges]false");
+        var markdown = await File.ReadAllTextAsync(outputPath);
+        markdown.Should().NotContain("azurerm_role_assignment");
+        markdown.Should().Contain("1 resource with only filtered changes");
+    }
+
+    /// <summary>
+    /// Verifies that attaching a SARIF finding to a casing-only update preserves the finding card while keeping
+    /// <c>tfplan2md_haschanges=false</c> (Issue 169 F4).
+    /// </summary>
+    [Test]
+    public async Task Render_CasingOnlyUpdateWithSarifFinding_KeepsCardVisibleAndHasChangesFalse()
+    {
+        var inputPath = GetTempPath("f4-casing-with-sarif-plan.json");
+        var sarifPath = GetTempPath("f4-casing-with-sarif.sarif");
+        var outputPath = GetTempPath("f4-casing-with-sarif.md");
+        await File.WriteAllTextAsync(inputPath, CasingWithNamePlanJson);
+        await File.WriteAllTextAsync(
+            sarifPath,
+            """
+            {
+              "version": "2.1.0",
+              "runs": [
+                {
+                  "tool": { "driver": { "name": "test-scanner" } },
+                  "results": [
+                    {
+                      "ruleId": "TEST001",
+                      "level": "warning",
+                      "message": { "text": "Finding on casing-only resource" },
+                      "locations": [
+                        {
+                          "logicalLocations": [
+                            { "fullyQualifiedName": "azurerm_role_assignment.casing_with_name" }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+            """);
+
+        var result = await RunMainAsync([inputPath, "--code-analysis-results", sarifPath, "--render-target", "azuredevops", "--output", outputPath]);
+
+        result.ExitCode.Should().Be(0);
+        result.StdOut.Should().Contain("##vso[task.setvariable variable=tfplan2md_haschanges]false");
+        var markdown = await File.ReadAllTextAsync(outputPath);
+        markdown.Should().Contain("Finding on casing-only resource");
+    }
+
+    /// <summary>
+    /// Verifies that an unfiltered empty update (zero changed attributes, zero suppressed attributes) keeps the card
+    /// visible, emits no casing-filter notice, and sets <c>tfplan2md_haschanges=true</c> (Issue 169 F4).
+    /// </summary>
+    [Test]
+    public async Task Render_UnfilteredEmptyUpdate_RemainsVisibleAndHasChangesTrue()
+    {
+        var inputPath = GetTempPath("f4-empty-update.json");
+        var outputPath = GetTempPath("f4-empty-update.md");
+        await File.WriteAllTextAsync(
+            inputPath,
+            """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "null_resource.empty_update",
+                  "mode": "managed",
+                  "type": "null_resource",
+                  "name": "empty_update",
+                  "provider_name": "registry.terraform.io/hashicorp/null",
+                  "change": {
+                    "actions": ["update"],
+                    "before": { "x": "same" },
+                    "after": { "x": "same" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false
+                  }
+                }
+              ]
+            }
+            """);
+
+        var result = await RunMainAsync([inputPath, "--render-target", "azuredevops", "--output", outputPath]);
+
+        result.ExitCode.Should().Be(0);
+        result.StdOut.Should().Contain("##vso[task.setvariable variable=tfplan2md_haschanges]true");
+        var markdown = await File.ReadAllTextAsync(outputPath);
+        markdown.Should().Contain("null_resource");
+        markdown.Should().NotContain("filtered changes");
+    }
+
+    private const string CasingWithNamePlanJson = """
+        {
+          "format_version": "1.2",
+          "terraform_version": "1.14.0",
+          "resource_changes": [
+            {
+              "address": "azurerm_role_assignment.casing_with_name",
+              "mode": "managed",
+              "type": "azurerm_role_assignment",
+              "name": "casing_with_name",
+              "provider_name": "registry.terraform.io/hashicorp/azurerm",
+              "change": {
+                "actions": ["update"],
+                "before": {
+                  "name": "stable-name",
+                  "scope": "/subscriptions/ABC123/resourceGroups/my-rg"
+                },
+                "after": {
+                  "name": "stable-name",
+                  "scope": "/subscriptions/abc123/resourceGroups/my-rg"
+                },
+                "after_unknown": {},
+                "before_sensitive": false,
+                "after_sensitive": false
+              }
+            }
+          ]
+        }
+        """;
+
+    /// <summary>
     /// Writes a plan that creates one role assignment with a condition.
     /// </summary>
     /// <param name="fileName">The plan file name under .tmp.</param>

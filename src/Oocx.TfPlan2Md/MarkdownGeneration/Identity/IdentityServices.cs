@@ -42,8 +42,9 @@ internal sealed class IdentityServices
     /// <summary>Gets the run's marker table.</summary>
     internal IdentityMarkerTable Markers { get; } = new();
 
-    /// <summary>The configuration references of the loaded plan by resource address.</summary>
-    private Dictionary<string, IReadOnlyList<string>> _referencesByAddress = new(System.StringComparer.OrdinalIgnoreCase);
+    /// <summary>The configuration references of the loaded plan by resource address and top-level attribute.</summary>
+    private IReadOnlyDictionary<(string Address, string Attribute), IReadOnlyList<string>> _references
+        = new Dictionary<(string Address, string Attribute), IReadOnlyList<string>>();
 
     /// <summary>
     /// Gets a value indicating whether formatters should produce name-only text with markers right now: resolution
@@ -100,28 +101,26 @@ internal sealed class IdentityServices
     {
         System.ArgumentNullException.ThrowIfNull(plan);
         Resolver.UsePlanIndex(PlanIdentityIndex.Build(plan, kinds, showSensitive, nameAttributes));
-        _referencesByAddress = Parsing.ConfigurationReferenceResolver.BuildReferenceIndex(plan.Configuration)
-            .GroupBy(entry => entry.Key.Address, System.StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(
-                group => group.Key,
-                group => (IReadOnlyList<string>)group.SelectMany(entry => entry.Value).ToList(),
-                System.StringComparer.OrdinalIgnoreCase);
+        _references = Parsing.ConfigurationReferenceResolver.BuildReferenceIndex(plan.Configuration);
     }
 
     /// <summary>
-    /// Returns every configuration reference of a resource (all attributes), for known-after-apply naming.
+    /// Returns the configuration references of one attribute of a resource, for known-after-apply naming.
     /// </summary>
     /// <param name="address">The full resource address; an instance key is ignored.</param>
+    /// <param name="attributePath">The attribute path; its first segment selects the configuration expression.</param>
     /// <returns>The references, or an empty list.</returns>
-    internal IReadOnlyList<string> ConfigurationReferences(string? address)
+    internal IReadOnlyList<string> ConfigurationReferences(string? address, string? attributePath)
     {
-        if (string.IsNullOrEmpty(address))
+        if (string.IsNullOrEmpty(address) || string.IsNullOrEmpty(attributePath))
         {
             return [];
         }
 
         var normalized = address.EndsWith(']') && address.AsSpan().LastIndexOf('[') is var bracket and > 0 ? address[..bracket] : address;
-        return _referencesByAddress.TryGetValue(normalized, out var references) ? references : [];
+        var end = attributePath.IndexOfAny(['.', '[']);
+        var attribute = end < 0 ? attributePath : attributePath[..end];
+        return _references.TryGetValue((normalized, attribute), out var references) ? references : [];
     }
 
     /// <summary>

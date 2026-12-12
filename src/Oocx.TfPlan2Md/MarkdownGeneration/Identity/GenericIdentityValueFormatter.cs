@@ -16,7 +16,7 @@ internal sealed class GenericIdentityValueFormatter : IDisplayValueFormatter
     /// <inheritdoc/>
     public string? TryFormat(ServiceResolutionContext context)
     {
-        if (context.Identity is { } identity && KnownAfterApplyIdentityLabels.TryFormat(context.Value, identity) is { } named)
+        if (context.Identity is { } identity && KnownAfterApplyIdentityLabels.TryFormat(context.Value, context.AttributeName, identity) is { } named)
         {
             return named;
         }

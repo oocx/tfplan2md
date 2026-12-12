@@ -57,8 +57,10 @@ internal static class MsGraphSummaryComposer
         ArgumentNullException.ThrowIfNull(before);
         ArgumentNullException.ThrowIfNull(after);
 
-        var isDelete = string.Equals(action, "delete", StringComparison.OrdinalIgnoreCase);
-        var current = isDelete ? before : after;
+        // A delete and a forget (removed block with destroy = false) have no after state.
+        var usesPriorState = string.Equals(action, TerraformActions.Delete, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(action, TerraformActions.Forget, StringComparison.OrdinalIgnoreCase);
+        var current = usesPriorState ? before : after;
         var kind = MsGraphObjectKinds.Resolve(Known(current, "url") ?? Known(before, "url"));
         if (kind is null)
         {
@@ -70,7 +72,7 @@ internal static class MsGraphSummaryComposer
         string? shownTenantId = null;
         if (string.Equals(kind.Label, "CA policy", StringComparison.Ordinal))
         {
-            trail = FormatState(isDelete, before, current);
+            trail = FormatState(usesPriorState, before, current);
         }
         else if (string.Equals(kind.Label, "Cross-tenant partner", StringComparison.Ordinal)
             && Known(current, TenantPath) is { } tenantId)
@@ -85,7 +87,7 @@ internal static class MsGraphSummaryComposer
     /// <summary>
     /// Formats the Conditional Access state, with a transition when an update changes it.
     /// </summary>
-    private static string? FormatState(bool isDelete, IReadOnlyDictionary<string, string?> before, IReadOnlyDictionary<string, string?> current)
+    private static string? FormatState(bool usesPriorState, IReadOnlyDictionary<string, string?> before, IReadOnlyDictionary<string, string?> current)
     {
         var state = Known(current, StatePath);
         if (state is null)
@@ -93,7 +95,7 @@ internal static class MsGraphSummaryComposer
             return null;
         }
 
-        var previous = isDelete ? null : Known(before, StatePath);
+        var previous = usesPriorState ? null : Known(before, StatePath);
         var text = previous is not null && !string.Equals(previous, state, StringComparison.Ordinal)
             ? $"{Label(previous)} → {Label(state)}"
             : Label(state);

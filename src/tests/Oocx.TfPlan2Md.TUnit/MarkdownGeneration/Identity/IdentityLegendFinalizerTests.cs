@@ -10,8 +10,8 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 /// </summary>
 public class IdentityLegendFinalizerTests
 {
-    private static string Marker(IdentityMarkerTable table, string name, string id, string source, bool suffix = true)
-        => table.Intern(new IdentityMarkerEntry([new IdentityLegendRow(name, id, source)], suffix ? id : null, name));
+    private static string Marker(IdentityMarkerTable table, string name, string id, string source)
+        => table.Intern(new IdentityMarkerEntry([new IdentityLegendRow(name, id, source)], id, name));
 
     [Test]
     public void Finalize_TwoIdentities_LegendInFirstAppearanceOrder()

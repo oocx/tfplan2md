@@ -47,3 +47,11 @@
 - **Artifacts Produced:** AzureSummaryMarkers.cs, EnrichedAzureScopeFormatter, AzureAD and AzureRM summary factories, SummaryLineLegendTests.cs, eight snapshots, docs/features.md, docs/report-style-guide.md, six artifacts/ files, two examples/ files, uat-plan.json, uat-plan.md
 - **Problems Encountered:** The first hand-off recorded a deviation from an answer the Maintainer had already confirmed. Two no-legend assertions in ExistingResolutionConversionTests compared a plain space with the non-breaking space and could not fail; fixed. wp-append.sh cannot remove or correct a recorded question.
 - **Cost:** 237k tokens, 38 min
+
+### Code Reviewer
+
+- **Date:** 2026-12-12
+- **Summary:** Reviewed against origin/main in gemini via agy (gemini-4-neon). Verdict: REWORK. Findings: 5 Major, 5 Minor, 1 Suggestion
+- **Artifacts Produced:** docs/features/147-guid-display-name-resolution/code-review.md
+- **Problems Encountered:** None
+- **Cost:** 621760 tokens, 433s

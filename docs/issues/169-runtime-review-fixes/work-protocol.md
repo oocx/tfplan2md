@@ -55,3 +55,10 @@
 - **Artifacts Produced:** docs/issues/169-runtime-review-fixes/uat-report.md, docs/issues/169-runtime-review-fixes/work-protocol.md
 - **Problems Encountered:** Initial sandboxed uat-run.sh failed on Azure DevOps/Windows credential access; succeeded with network/credential access outside sandbox.
 - **Cost:** unavailable (Antigravity subagent does not report token usage (~2 min))
+
+### Release Manager
+
+- **Date:** 2026-12-12
+- **Summary:** Cleaned up UAT PRs (GitHub #140, AzDO #125), wrote release-notes.md with 2 verified screenshots (literal-map-keys.png, json-type-diffs.png), reverted feature 038 spec/architecture edits per Maintainer approval, created PR #720, and verified green PR Validation run 48998877750.
+- **Artifacts Produced:** docs/issues/169-runtime-review-fixes/release-notes.md, docs/issues/169-runtime-review-fixes/literal-map-keys.png, docs/issues/169-runtime-review-fixes/json-type-diffs.png, docs/issues/169-runtime-review-fixes/state.json, docs/issues/169-runtime-review-fixes/work-protocol.md
+- **Problems Encountered:** scripts/validate-release-notes.sh initially failed on docs/features/038-terraform-import-moved-blocks/release-notes.md because commit 23bc98a6 modified specification.md and architecture.md in that folder; resolved by reverting those two files to origin/main per Maintainer approval. scripts/pr-github.sh also required /home/linuxbrew/.linuxbrew/bin on PATH to locate gh.

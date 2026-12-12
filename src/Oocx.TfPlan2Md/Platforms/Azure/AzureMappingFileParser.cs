@@ -2,9 +2,9 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Diagnostics;
-using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -25,26 +25,27 @@ internal static class AzureMappingFileParser
     /// <returns>The parsed mapping file result, or null when parsing fails.</returns>
     public static AzureMappingFileResult? TryParse(string content, IDiagnosticSink? diagnosticContext)
     {
-        var nested = TryParseNested(content, diagnosticContext);
+        var json = Encoding.UTF8.GetBytes(content);
+        var nested = TryParseNested(json, diagnosticContext);
         if (nested is not null)
         {
             return nested;
         }
 
-        return TryParseFlat(content, diagnosticContext);
+        return TryParseFlat(json, diagnosticContext);
     }
 
     /// <summary>
     /// Attempts to parse the mapping file in nested format.
     /// </summary>
-    /// <param name="content">The JSON file content.</param>
+    /// <param name="content">The UTF-8 JSON file content.</param>
     /// <param name="diagnosticContext">Optional diagnostic sink for tracking load results.</param>
     /// <returns>The parsed mapping file result when nested parsing succeeds; otherwise null.</returns>
-    private static AzureMappingFileResult? TryParseNested(string content, IDiagnosticSink? diagnosticContext)
+    private static AzureMappingFileResult? TryParseNested(byte[] content, IDiagnosticSink? diagnosticContext)
     {
         try
         {
-            var nestedMapping = JsonSerializer.Deserialize(content, TfPlanJsonContext.Default.PrincipalMappingFile);
+            var nestedMapping = PrincipalMappingFileReader.ReadNested(content);
             if (nestedMapping == null)
             {
                 return null;
@@ -94,12 +95,12 @@ internal static class AzureMappingFileParser
     /// <summary>
     /// Attempts to parse the mapping file in flat format.
     /// </summary>
-    /// <param name="content">The JSON file content.</param>
+    /// <param name="content">The UTF-8 JSON file content.</param>
     /// <param name="diagnosticContext">Optional diagnostic sink for tracking load results.</param>
     /// <returns>The parsed mapping file result when flat parsing succeeds; otherwise null.</returns>
-    private static AzureMappingFileResult? TryParseFlat(string content, IDiagnosticSink? diagnosticContext)
+    private static AzureMappingFileResult? TryParseFlat(byte[] content, IDiagnosticSink? diagnosticContext)
     {
-        var parsed = JsonSerializer.Deserialize(content, TfPlanJsonContext.Default.DictionaryStringString);
+        var parsed = PrincipalMappingFileReader.ReadFlat(content);
         if (parsed == null)
         {
             return null;

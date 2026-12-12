@@ -1,6 +1,7 @@
 using System.Collections.Generic;
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 
@@ -22,19 +23,38 @@ internal sealed record UnresolvedGuidReport(IReadOnlyList<UnresolvedGuidEntry> U
     /// Serializes the report as indented JSON.
     /// </summary>
     /// <returns>The JSON text.</returns>
-    internal string Serialize() => JsonSerializer.Serialize(this, SerializerOptions.GetTypeInfo<UnresolvedGuidReport>()) + "\n";
+    internal string Serialize()
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream, WriterOptions))
+        {
+            writer.WriteStartObject();
+            writer.WriteStartArray("unresolved");
+            foreach (var entry in Unresolved)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("id", entry.Id);
+                writer.WriteStartArray("paths");
+                foreach (var path in entry.Paths)
+                {
+                    writer.WriteStringValue(path);
+                }
+
+                writer.WriteEndArray();
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length) + "\n";
+    }
 
     /// <summary>Gets options that keep quotes in addresses readable (<c>\"</c> instead of <c>\u0022</c>).</summary>
-    private static JsonSerializerOptions SerializerOptions { get; } = new(UnresolvedGuidsJsonContext.Default.Options)
+    private static JsonWriterOptions WriterOptions { get; } = new()
     {
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        Indented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 }
-
-/// <summary>
-/// Source-generated JSON metadata for <see cref="UnresolvedGuidReport"/> (AOT-safe).
-/// </summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Generated serializer code.")]
-[JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(UnresolvedGuidReport))]
-internal sealed partial class UnresolvedGuidsJsonContext : JsonSerializerContext;

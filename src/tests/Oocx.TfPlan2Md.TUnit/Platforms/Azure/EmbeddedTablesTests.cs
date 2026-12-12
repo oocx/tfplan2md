@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using Oocx.TfPlan2Md.Providers.AzApi;
@@ -48,7 +49,32 @@ public class EmbeddedTablesTests
         {
             AzureApiDocumentationMapper.GetDocumentationUrl(mapping.Name).Should().Be(mapping.Value.GetProperty("url").GetString());
         }
+
+        AssertIconRules("Shared", "Providers/Shared/Icons/azure-common-icons.json");
+        AssertIconRules("AzureAD", "Providers/AzureAD/Icons/azuread-icons.json");
+        AssertIconRules("AzureDevOps", "Providers/AzureDevOps/Icons/azuredevops-icons.json");
     }
+
+    /// <summary>Compares the icon rules that are read from the embedded table with the source file.</summary>
+    private static void AssertIconRules(string provider, string file)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(ProjectFolder, file)));
+        var expected = document.RootElement.GetProperty("rules").EnumerateArray().Select(rule => new IconRule
+        {
+            ProviderPattern = GetText(rule, "providerPattern"),
+            ResourceTypePattern = GetText(rule, "resourceTypePattern"),
+            AttributeNamePattern = GetText(rule, "attributeNamePattern"),
+            ValuePattern = GetText(rule, "valuePattern"),
+            Icon = GetText(rule, "icon"),
+        }).ToList();
+
+        expected.Should().NotBeEmpty();
+        IconRulesReader.Read(GetIcons(provider, Path.GetFileName(file)))!.Rules.Should().Equal(expected);
+    }
+
+    /// <summary>Reads an optional text from a source file.</summary>
+    private static string? GetText(JsonElement element, string name)
+        => element.TryGetProperty(name, out var value) ? value.GetString() : null;
 
     /// <summary>Reads a string map from a source file, independent of the code under test.</summary>
     private static Dictionary<string, string> ReadMap(string file, string? property = null)

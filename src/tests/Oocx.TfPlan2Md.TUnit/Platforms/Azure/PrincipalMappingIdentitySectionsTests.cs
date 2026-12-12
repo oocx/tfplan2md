@@ -1,5 +1,5 @@
 using System.Linq;
-using System.Text.Json;
+using System.Text;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
@@ -29,7 +29,7 @@ public class PrincipalMappingIdentitySectionsTests
         }
         """;
 
-        var mappingFile = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.PrincipalMappingFile);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile!.DirectoryRoles.Should().ContainKey("11111111-1111-4111-8111-111111111111").WhoseValue.Should().Be("Custom Helpdesk");
         mappingFile.Applications.Should().ContainKey("22222222-2222-4222-8222-222222222222").WhoseValue.Should().Be("Payroll");
@@ -44,7 +44,7 @@ public class PrincipalMappingIdentitySectionsTests
     {
         var json = """{ "users": { "user-1": null, "user-2": "Jane Doe" } }""";
 
-        var mappingFile = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.PrincipalMappingFile);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile!.Users.Should().ContainSingle().Which.Key.Should().Be("user-2");
     }

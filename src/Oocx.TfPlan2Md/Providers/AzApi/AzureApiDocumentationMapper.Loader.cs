@@ -2,7 +2,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi;
 
@@ -13,6 +13,26 @@ namespace Oocx.TfPlan2Md.Providers.AzApi;
 /// </summary>
 public static partial class AzureApiDocumentationMapper
 {
+    /// <summary>Reads the documentation of one resource type.</summary>
+    private static readonly JsonRecordBinding<ResourceTypeMapping> MappingBinding = new(
+        "Oocx.TfPlan2Md.Providers.AzApi.ResourceTypeMapping", new ResourceTypeMapping(string.Empty), StringComparer.Ordinal)
+    {
+        ["url"] = static (ref reader, mapping) => mapping with { Url = reader.ReadString()! },
+    };
+
+    /// <summary>Reads the mappings file.</summary>
+    private static readonly JsonRecordBinding<AzureApiDocumentationMappingsModel> ModelBinding = new(
+        "Oocx.TfPlan2Md.Providers.AzApi.AzureApiDocumentationMappingsModel", new AzureApiDocumentationMappingsModel(Mappings: null), StringComparer.Ordinal)
+    {
+        ["mappings"] = static (ref reader, model) => model with
+        {
+            Mappings = reader.ReadMap(
+                "System.Collections.Generic.Dictionary`2[System.String,Oocx.TfPlan2Md.Providers.AzApi.ResourceTypeMapping]",
+                static (ref element) => element.ReadRecord(MappingBinding)!),
+        },
+    };
+
+    /// <summary>The documentation URL by resource type. It is declared last because loading uses the bindings above.</summary>
     private static readonly FrozenDictionary<string, string> Mappings = LoadMappings();
 
     /// <summary>
@@ -33,9 +53,9 @@ public static partial class AzureApiDocumentationMapper
     /// </remarks>
     private static FrozenDictionary<string, string> LoadMappings()
     {
-        var model = JsonSerializer.Deserialize(
+        var model = JsonBindingReader.ReadDocument(
             EmbeddedJsonPayloads.AzureApiDocumentationMappings,
-            AzureApiDocumentationMappingsJsonContext.Default.AzureApiDocumentationMappingsModel);
+            static (ref reader) => reader.ReadRecord(ModelBinding));
 
         if (model is null || model.Mappings is null || model.Mappings.Count == 0)
         {

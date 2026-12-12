@@ -81,7 +81,7 @@ internal sealed class FileBasedIconProvider : IIconProvider
     {
         try
         {
-            var model = JsonSerializer.Deserialize(jsonPayload, IconRulesJsonContext.Default.IconRulesModel);
+            var model = IconRulesReader.Read(jsonPayload);
             if (model?.Rules is null)
             {
                 throw new ServiceRegistrationException($"Failed to parse icon rules from embedded resource '{sourceName}'.");
@@ -92,11 +92,7 @@ internal sealed class FileBasedIconProvider : IIconProvider
                 RegisterRule(rule, sourceName);
             }
         }
-        catch (ServiceRegistrationException)
-        {
-            throw;
-        }
-        catch (Exception ex) when (ex is JsonException or NotSupportedException)
+        catch (JsonException ex)
         {
             throw new ServiceRegistrationException($"Failed to load icon rules from embedded resource '{sourceName}'.", ex);
         }

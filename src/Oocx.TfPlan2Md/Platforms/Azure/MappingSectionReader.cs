@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -17,63 +14,58 @@ namespace Oocx.TfPlan2Md.Platforms.Azure;
 /// Any other JSON shape is rejected with a <see cref="JsonException"/>.
 /// Related issue: docs/issues/168-issue-674-review-fixes/analysis.md (defect 5).
 /// </remarks>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Reads two JSON shapes with the low-level reader by design.")]
-internal sealed class MappingSectionJsonConverter : JsonConverter<Dictionary<string, string>>
+internal static class MappingSectionReader
 {
-    private const string IdProperty = "id";
-    private const string DisplayNameProperty = "displayName";
-
-    /// <inheritdoc />
-    public override Dictionary<string, string>? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    /// <summary>
+    /// Reads a section.
+    /// </summary>
+    /// <param name="reader">The reader, positioned on the section value.</param>
+    /// <returns>The id-to-display-name map, or <c>null</c> for a JSON <c>null</c>.</returns>
+    internal static Dictionary<string, string>? Read(ref JsonBindingReader reader)
     {
-        return reader.TokenType switch
+        if (reader.ReadOptionalElement() is not { } section)
         {
-            JsonTokenType.Null => null,
-            JsonTokenType.StartObject => ReadObjectMap(ref reader),
-            JsonTokenType.StartArray => ReadEntryArray(ref reader),
-            _ => throw new JsonException("A mapping section must be an object map or an array of { \"id\", \"displayName\" } objects."),
-        };
-    }
-
-    /// <inheritdoc />
-    public override void Write(Utf8JsonWriter writer, Dictionary<string, string> value, JsonSerializerOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(value);
-
-        writer.WriteStartObject();
-        foreach (var (id, displayName) in value)
-        {
-            writer.WriteString(id, displayName);
+            return null;
         }
 
-        writer.WriteEndObject();
+        try
+        {
+            return section.ValueKind switch
+            {
+                JsonValueKind.Object => ReadObjectMap(section),
+                JsonValueKind.Array => ReadEntryArray(section),
+                _ => throw new JsonException("A mapping section must be an object map or an array of { \"id\", \"displayName\" } objects."),
+            };
+        }
+        catch (InvalidOperationException exception)
+        {
+            // An escape such as \ud800 that is not a complete character.
+            throw new JsonException("A mapping section contains an invalid text.", exception);
+        }
     }
 
     /// <summary>
     /// Reads the object-map shape, in which each property name is an id and its string value the display name.
     /// </summary>
-    /// <param name="reader">Reader positioned on the start of the object.</param>
+    /// <param name="section">The object.</param>
     /// <returns>The id-to-display-name map.</returns>
-    private static Dictionary<string, string> ReadObjectMap(ref Utf8JsonReader reader)
+    private static Dictionary<string, string> ReadObjectMap(JsonElement section)
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
+        foreach (var entry in section.EnumerateObject())
         {
-            var id = reader.GetString()!;
-            reader.Read();
-            if (reader.TokenType == JsonTokenType.Null)
+            var id = entry.Name;
+            switch (entry.Value.ValueKind)
             {
-                // A null display name is skipped like an incomplete array entry, instead of dropping the whole file.
-                continue;
+                case JsonValueKind.Null:
+                    // A null display name is skipped like an incomplete array entry, instead of dropping the whole file.
+                    break;
+                case JsonValueKind.String:
+                    result[id] = entry.Value.GetString()!;
+                    break;
+                default:
+                    throw new JsonException($"The display name of mapping entry '{id}' must be a string.");
             }
-
-            if (reader.TokenType != JsonTokenType.String)
-            {
-                throw new JsonException($"The display name of mapping entry '{id}' must be a string.");
-            }
-
-            result[id] = reader.GetString()!;
         }
 
         return result;
@@ -82,21 +74,20 @@ internal sealed class MappingSectionJsonConverter : JsonConverter<Dictionary<str
     /// <summary>
     /// Reads the array shape, in which each element is an object with <c>id</c> and <c>displayName</c>.
     /// </summary>
-    /// <param name="reader">Reader positioned on the start of the array.</param>
+    /// <param name="section">The array.</param>
     /// <returns>The id-to-display-name map.</returns>
-    private static Dictionary<string, string> ReadEntryArray(ref Utf8JsonReader reader)
+    private static Dictionary<string, string> ReadEntryArray(JsonElement section)
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        using var document = JsonDocument.ParseValue(ref reader);
-        foreach (var entry in document.RootElement.EnumerateArray())
+        foreach (var entry in section.EnumerateArray())
         {
             if (entry.ValueKind != JsonValueKind.Object)
             {
                 throw new JsonException("Each mapping array entry must be an object with \"id\" and \"displayName\".");
             }
 
-            var id = GetString(entry, IdProperty);
-            var displayName = GetString(entry, DisplayNameProperty);
+            var id = GetString(entry, "id");
+            var displayName = GetString(entry, "displayName");
             if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(displayName))
             {
                 result[id] = displayName;
@@ -107,7 +98,7 @@ internal sealed class MappingSectionJsonConverter : JsonConverter<Dictionary<str
     }
 
     /// <summary>
-    /// Gets a string property of an array entry.
+    /// Gets a string property of an array entry. The first match counts when a name is repeated.
     /// </summary>
     /// <param name="entry">The array entry.</param>
     /// <param name="propertyName">Name of the property to read.</param>

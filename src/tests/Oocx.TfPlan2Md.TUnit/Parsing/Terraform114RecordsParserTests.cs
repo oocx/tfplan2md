@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
@@ -34,7 +35,7 @@ public class Terraform114RecordsParserTests
         """;
 
         // Act
-        var action = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.ActionInvocation);
+        var action = ReadAction(json);
 
         // Assert
         action.Should().NotBeNull();
@@ -66,7 +67,7 @@ public class Terraform114RecordsParserTests
         """;
 
         // Act
-        var action = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.ActionInvocation);
+        var action = ReadAction(json);
 
         // Assert
         action.Should().NotBeNull();
@@ -91,7 +92,7 @@ public class Terraform114RecordsParserTests
         """;
 
         // Act
-        var action = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.ActionInvocation);
+        var action = ReadAction(json);
 
         // Assert
         action.Should().NotBeNull();
@@ -115,7 +116,7 @@ public class Terraform114RecordsParserTests
         """;
 
         // Act
-        var trigger = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.LifecycleActionTrigger);
+        var trigger = ReadLifecycleTrigger(json);
 
         // Assert
         trigger.Should().NotBeNull();
@@ -137,7 +138,7 @@ public class Terraform114RecordsParserTests
         """;
 
         // Act
-        var trigger = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.LifecycleActionTrigger);
+        var trigger = ReadLifecycleTrigger(json);
 
         // Assert
         trigger.Should().NotBeNull();
@@ -154,7 +155,7 @@ public class Terraform114RecordsParserTests
         var json = "{}";
 
         // Act
-        var trigger = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.InvokeActionTrigger);
+        var trigger = ReadInvokeTrigger(json);
 
         // Assert
         trigger.Should().NotBeNull();
@@ -168,7 +169,7 @@ public class Terraform114RecordsParserTests
         var json = """{"reason": "explicit invocation"}""";
 
         // Act
-        var trigger = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.InvokeActionTrigger);
+        var trigger = ReadInvokeTrigger(json);
 
         // Assert
         trigger.Should().NotBeNull();
@@ -187,7 +188,7 @@ public class Terraform114RecordsParserTests
         """;
 
         // Act
-        var attr = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.RelevantAttribute);
+        var attr = ReadRelevantAttribute(json);
 
         // Assert
         attr.Should().NotBeNull();
@@ -209,7 +210,7 @@ public class Terraform114RecordsParserTests
         """;
 
         // Act
-        var attr = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.RelevantAttribute);
+        var attr = ReadRelevantAttribute(json);
 
         // Assert
         attr.Should().NotBeNull();
@@ -233,10 +234,29 @@ public class Terraform114RecordsParserTests
         """;
 
         // Act
-        var attr = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.RelevantAttribute);
+        var attr = ReadRelevantAttribute(json);
 
         // Assert
         attr.Should().NotBeNull();
         attr!.Attribute.Should().BeEmpty();
     }
+
+    /// <summary>Reads an action invocation as part of a plan.</summary>
+    private static ActionInvocation? ReadAction(string json)
+        => ReadPlan($$"""{"action_invocations": [{{json}}]}""").ActionInvocations!.Single();
+
+    /// <summary>Reads a lifecycle trigger as part of an action invocation.</summary>
+    private static LifecycleActionTrigger? ReadLifecycleTrigger(string json)
+        => ReadAction("{\"lifecycle_action_trigger\": " + json + "}")!.LifecycleActionTrigger;
+
+    /// <summary>Reads an invoke trigger as part of an action invocation.</summary>
+    private static InvokeActionTrigger? ReadInvokeTrigger(string json)
+        => ReadAction("{\"invoke_action_trigger\": " + json + "}")!.InvokeActionTrigger;
+
+    /// <summary>Reads a relevant attribute as part of a plan.</summary>
+    private static RelevantAttribute? ReadRelevantAttribute(string json)
+        => ReadPlan($$"""{"relevant_attributes": [{{json}}]}""").RelevantAttributes!.Single();
+
+    /// <summary>Reads a plan.</summary>
+    private static TerraformPlan ReadPlan(string json) => TerraformPlanReader.Read(Encoding.UTF8.GetBytes(json))!;
 }

@@ -9,7 +9,8 @@
     "uat": "n/a"
   },
   "attempts": {
-    "requirements-engineer": 1
+    "requirements-engineer": 1,
+    "developer": 1
   },
   "open_questions": [
     {

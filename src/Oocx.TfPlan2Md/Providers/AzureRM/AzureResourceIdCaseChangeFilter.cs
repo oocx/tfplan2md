@@ -20,15 +20,15 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM;
 /// ID (per <see cref="AzureScopeParser.IsAzureResourceId"/>) AND the two values are ordinally
 /// equal under case-insensitive comparison are suppressed.
 /// </remarks>
-internal sealed class AzureResourceIdCaseChangeFilter : IAttributeChangeFilter
+internal sealed partial class AzureResourceIdCaseChangeFilter : IAttributeChangeFilter
 {
     /// <summary>
     /// Matches both the short provider name "azurerm" and fully-qualified registry paths
     /// such as "registry.terraform.io/hashicorp/azurerm".
     /// Consistent with other regex usage in the codebase (1-second timeout).
     /// </summary>
-    private static readonly Regex AzureRmProviderPattern =
-        new(@"(^azurerm$|.*/azurerm$)", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    [GeneratedRegex(@"(^azurerm$|.*/azurerm$)", RegexOptions.None, 1000)]
+    private static partial Regex AzureRmProviderPattern();
 
     /// <summary>
     /// Determines whether the attribute change row should be suppressed.
@@ -48,7 +48,7 @@ internal sealed class AzureResourceIdCaseChangeFilter : IAttributeChangeFilter
         }
 
         // Guard 2: Only suppress for azurerm resources.
-        if (!AzureRmProviderPattern.IsMatch(context.ProviderName ?? string.Empty))
+        if (!AzureRmProviderPattern().IsMatch(context.ProviderName ?? string.Empty))
         {
             return false;
         }

@@ -15,7 +15,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 public partial class TextPatternTests
 {
     /// <summary>Characters used for random edits: letters with special case rules, digits, separators.</summary>
-    private const string EditCharacters = "aAkKsSiIKİıſ0-9\n/.[]٣_*";
+    private const string EditCharacters = "aAkKsSiI\u212A\u0130\u0131\u017F0-9\n/.[]\u0663_*";
 
     /// <summary>
     /// Covers every pattern that a provider registers or an icon rule file contains. The patterns are collected from the
@@ -142,7 +142,7 @@ public partial class TextPatternTests
     [Arguments(@"\D")]
     [Arguments(@"(a)\1")]
     [Arguments(@"\_")]
-    [Arguments(@"A")]
+    [Arguments(@"\x41")]
     [Arguments(@"a\")]
     [Arguments("(a")]
     [Arguments("a)")]
@@ -169,7 +169,7 @@ public partial class TextPatternTests
     [Arguments("(?>a)")]
     [Arguments("(?i:a)")]
     [Arguments("a(?i)b")]
-    [Arguments("(?i)ü")]
+    [Arguments("(?i)\u00FC")]
     [Arguments("(?i)[0-z]")]
     [Arguments("(?i)[A-z]")]
     public void Constructor_UnsupportedSyntax_Throws(string pattern)
@@ -226,7 +226,7 @@ public partial class TextPatternTests
         [
             "", "10.0.0.1", "10.0.0.1/24", "443", "80-90", "*", "0a1b2c3d-1111-2222-3333-444455556666", "x\n/azurerm", "my_port_x", "a\nport",
             "registry.terraform.io/hashicorp/azurerm", "registry.terraform.io/azure/azapi", "registry.terraform.io/hashicorp/azuread",
-            "registry.terraform.io/microsoft/azuredevops", "members[12]", "member[٣]", "administrator", "azuread_group_without_members",
+            "registry.terraform.io/microsoft/azuredevops", "members[12]", "member[\u0663]", "administrator", "azuread_group_without_members",
             "subscription_id", "/subscriptions/a/providers/Microsoft.Authorization/roleDefinitions/b",
             "/providers/microsoft.authorization/roleDefinitions/b\nc", .. literals,
         ];
@@ -244,7 +244,7 @@ public partial class TextPatternTests
         {
             for (var index = 0; index < literal.Length; index++)
             {
-                foreach (var special in "KİıſÅ")
+                foreach (var special in "\u212A\u0130\u0131\u017F\u00C5")
                 {
                     yield return $"{literal[..index]}{special}{literal[(index + 1)..]}";
                 }

@@ -24,7 +24,7 @@ public class JsonCompatibilityTests
     public void Parse_CompatibilityCase_MatchesRecordedResult(JsonCompatibilityCase testCase)
     {
         // A file is read without its byte order mark.
-        var json = testCase.Input.TrimStart('﻿');
+        var json = testCase.Input.TrimStart('\uFEFF');
         var parse = () => new TerraformPlanParser().Parse(json);
 
         if (testCase.StandardError.StartsWith("Error: ", StringComparison.Ordinal))
@@ -67,7 +67,7 @@ public class JsonCompatibilityTests
     [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.Mappings))]
     public void TryParse_MappingCompatibilityCase_MatchesRecordedResult(JsonCompatibilityCase testCase)
     {
-        var content = testCase.Input.TrimStart('﻿');
+        var content = testCase.Input.TrimStart('\uFEFF');
         AzureMappingFileResult? result = null;
         JsonException? exception = null;
         try

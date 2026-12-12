@@ -27,15 +27,15 @@ namespace Oocx.TfPlan2Md.Providers.AzApi;
 /// handled separately by <see cref="Helpers.AzApiBodyRenderer"/> when
 /// <c>IgnoreAzureIdCaseChanges</c> is enabled on the render context.
 /// </remarks>
-internal sealed class AzApiResourceIdCaseChangeFilter : IAttributeChangeFilter
+internal sealed partial class AzApiResourceIdCaseChangeFilter : IAttributeChangeFilter
 {
     /// <summary>
     /// Matches both the short provider name "azapi" and fully-qualified registry paths
     /// such as "registry.terraform.io/azure/azapi" or "registry.terraform.io/hashicorp/azapi".
     /// Consistent with other regex usage in the codebase (1-second timeout).
     /// </summary>
-    private static readonly Regex AzApiProviderPattern =
-        new(@"(^azapi$|.*/azapi$)", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    [GeneratedRegex(@"(^azapi$|.*/azapi$)", RegexOptions.None, 1000)]
+    private static partial Regex AzApiProviderPattern();
 
     /// <summary>
     /// Determines whether the attribute change row should be suppressed.
@@ -55,7 +55,7 @@ internal sealed class AzApiResourceIdCaseChangeFilter : IAttributeChangeFilter
         }
 
         // Guard 2: Only suppress for azapi resources.
-        if (!AzApiProviderPattern.IsMatch(context.ProviderName ?? string.Empty))
+        if (!AzApiProviderPattern().IsMatch(context.ProviderName ?? string.Empty))
         {
             return false;
         }

@@ -110,7 +110,7 @@ public class ExistingResolutionConversionTests
             "--no-resolve-guids");
 
         markdown.Should().Contain($"Infrastructure-Platform ({RepositoryId})");
-        markdown.Should().NotContain("🆔 Identifiers");
+        markdown.Should().NotContain("🆔\u00A0Identifiers");
     }
 
     [Test]
@@ -118,7 +118,7 @@ public class ExistingResolutionConversionTests
     {
         var markdown = RenderAzureRm("azurerm_key_vault", $$"""{"name":"kv","tenant_id":"{{TenantId}}"}""", "--no-resolve-guids");
 
-        markdown.Should().NotContain("🆔 Identifiers");
+        markdown.Should().NotContain("🆔\u00A0Identifiers");
         markdown.Should().NotContain("| Contoso |");
     }
 

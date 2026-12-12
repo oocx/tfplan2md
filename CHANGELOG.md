@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.54.2"></a>
+## [1.54.2](https://github.com/oocx/tfplan2md/compare/v1.54.1...v1.54.2) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* report plans without resource_changes again ([a4a1594](https://github.com/oocx/tfplan2md/commit/a4a1594229e00e1a654004e5cde50c17846093e3))
+
+### 🚀 Performance
+
+* compile the fixed patterns at build time ([6bc90df](https://github.com/oocx/tfplan2md/commit/6bc90dfcf2d417a1c37c2e33ae430d0e6d463224))
+* embed the lookup tables uncompressed ([5b43458](https://github.com/oocx/tfplan2md/commit/5b434582e1ab122e7396e36de75b35e5397909fb))
+* match stored patterns without the run-time regex engine ([8c26162](https://github.com/oocx/tfplan2md/commit/8c261625e142c6429d25f73724b30ce5bcfafff2))
+* pack release binaries with LZMA and check their report ([3b16d8a](https://github.com/oocx/tfplan2md/commit/3b16d8a188ffe7e7d2a173241e5f660bdac8b98a))
+* read JSON without the framework's serializer ([d8064e5](https://github.com/oocx/tfplan2md/commit/d8064e5ce7a4a646d81170945c34dfab2c4327c8))
+
+### ♻️ Refactoring
+
+* keep the last key in the path for text after a flat mapping file ([4f191fc](https://github.com/oocx/tfplan2md/commit/4f191fced6728e334ab4dccf4508dbfdee5cc704))
+* split the pattern parser and document the Bitbucket patterns ([70f08c4](https://github.com/oocx/tfplan2md/commit/70f08c4a850f60079539922d262cb190c906c5c0))
+
+### 📚 Documentation
+
+* add design for 170-reduce-binary-size ([22b8c12](https://github.com/oocx/tfplan2md/commit/22b8c12f09d6ba4e92ec5183287069b0671b807d))
+* add release notes for 170-reduce-binary-size ([b994124](https://github.com/oocx/tfplan2md/commit/b994124046a4223aa0168f2a2cfc81c7a156a4c0))
+* add retrospective for 169-runtime-review-fixes [skip ci] ([9ce3cf1](https://github.com/oocx/tfplan2md/commit/9ce3cf122ee742760704b6993ee7be40fd32e004))
+* add specification for 170-reduce-binary-size ([b3f70bf](https://github.com/oocx/tfplan2md/commit/b3f70bff75de6760ba9eefe6cd329c29031dff72))
+* apply gate decisions to 170-reduce-binary-size specification ([18f0804](https://github.com/oocx/tfplan2md/commit/18f080453ee51ddcfb1fb2854ee2bd9521f454b6))
+* carry the 170 UAT approval over to the current head ([3e290d8](https://github.com/oocx/tfplan2md/commit/3e290d8c324ed61a17716fd8c871f89b116159d4))
+* record code review approval for 170-reduce-binary-size ([540574c](https://github.com/oocx/tfplan2md/commit/540574c607b1d93015afd09837418dbb9a850708))
+* record release manager round 2 for 170-reduce-binary-size ([ba5cb34](https://github.com/oocx/tfplan2md/commit/ba5cb341f4294affb5610d3fe5d12e87cc3b7bda))
+* record release manager work for 170-reduce-binary-size ([e38512f](https://github.com/oocx/tfplan2md/commit/e38512f835e6860bf1d140ff9f60e04783d37d7f))
+* record sizes and describe the new JSON and pattern code for 170 ([bfd7396](https://github.com/oocx/tfplan2md/commit/bfd7396b8cea277b6c4e9c46dc8133a11746af01))
+* record the CLI test timeout rework for 170-reduce-binary-size ([3927722](https://github.com/oocx/tfplan2md/commit/3927722443440a76c747d7883ac167cbd56fbfe9))
+* record UAT PRs for 170-reduce-binary-size ([fcdfd4b](https://github.com/oocx/tfplan2md/commit/fcdfd4b2b102b337db64d5855bfcf0a076e74ebe))
+* repair the architecture decision tables and refresh artifacts for 170 ([beb5b0a](https://github.com/oocx/tfplan2md/commit/beb5b0ab33c47fe628f8684454be58399a615a61))
+
 <a name="1.54.1"></a>
 ## [1.54.1](https://github.com/oocx/tfplan2md/compare/v1.54.0...v1.54.1) (2026-12-12)
 

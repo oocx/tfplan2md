@@ -89,11 +89,7 @@ internal static class ResourceSummaryHtmlBuilder
             nameAttributeKey = usedPrincipalNameFallback ? "principal_name" : "name";
         }
 
-        // For AzAPI resources without a friendly name, fall back to the Terraform resource name
-        var displayName = model.NameWithInstanceSuffix;
-
-        var encodedType = HtmlEncoder.Default.Encode(model.Type);
-        var prefix = $"{model.ActionSymbol}{NonBreakingSpace}{encodedType} <b>{FormatCodeSummary(displayName)}</b>";
+        var prefix = BuildSummaryPrefix(model);
         var detailParts = new List<string>();
         var refactoringContext = BuildRefactoringContext(model);
 
@@ -187,6 +183,23 @@ internal static class ResourceSummaryHtmlBuilder
         return detailParts.Count == 0
             ? prefix
             : $"{prefix} — {string.Join(" ", detailParts)}";
+    }
+
+    /// <summary>
+    /// Builds the leading <c>&lt;summary&gt;</c> prefix containing action icon, encoded type, local name with suffix,
+    /// and any <c>(deposed &lt;code&gt;key&lt;/code&gt;)</c> marker distinguishing deposed objects from live instances.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 7).
+    /// </summary>
+    /// <param name="model">Resource change model.</param>
+    /// <returns>The HTML-safe summary prefix.</returns>
+    internal static string BuildSummaryPrefix(ResourceChangeModel model)
+    {
+        var encodedType = HtmlEncoder.Default.Encode(model.Type);
+        var displayName = model.NameWithInstanceSuffix;
+        var deposedSuffix = string.IsNullOrWhiteSpace(model.Deposed)
+            ? string.Empty
+            : $" (deposed {FormatCodeSummary(model.Deposed)})";
+        return $"{model.ActionSymbol}{NonBreakingSpace}{encodedType} <b>{FormatCodeSummary(displayName)}</b>{deposedSuffix}";
     }
 
     /// <summary>

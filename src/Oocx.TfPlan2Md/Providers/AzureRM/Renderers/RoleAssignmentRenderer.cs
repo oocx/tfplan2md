@@ -135,7 +135,7 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
     /// <returns>The formatted HTML summary string.</returns>
     private static string BuildEnrichedSummary(ResourceChangeModel change, string? summaryText)
     {
-        var baseSummary = $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} <b>{MarkdownHelpers.FormatCodeSummary(change.NameWithInstanceSuffix)}</b>";
+        var baseSummary = MarkdownGeneration.Helpers.ResourceSummaryHtmlBuilder.BuildSummaryPrefix(change);
         return !string.IsNullOrWhiteSpace(summaryText)
             ? $"{baseSummary} — {summaryText}"
             : baseSummary;

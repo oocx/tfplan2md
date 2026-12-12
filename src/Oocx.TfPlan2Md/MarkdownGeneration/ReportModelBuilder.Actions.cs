@@ -33,14 +33,7 @@ internal partial class ReportModelBuilder
             return null;
         }
 
-        var byAddress = new Dictionary<string, ResourceChangeModel>(System.StringComparer.Ordinal);
-        foreach (var change in allChanges)
-        {
-            // Last-write-wins is acceptable: parent-child merging guarantees a single
-            // surviving address per logical resource. Duplicate keys from drift entries
-            // are intentionally ignored — drift renders separately.
-            byAddress[change.Address] = change;
-        }
+        var byAddress = BuildPreferredAddressLookup(allChanges);
 
         var perResource = new Dictionary<string, List<ActionInvocationModel>>(System.StringComparer.Ordinal);
         var invokeActions = new List<ActionInvocationModel>();

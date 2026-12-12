@@ -207,8 +207,12 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
             return customSummary;
         }
 
+        var deposedSuffix = string.IsNullOrWhiteSpace(change.Deposed)
+            ? string.Empty
+            : $" (deposed {MarkdownHelpers.FormatCodeSummary(change.Deposed)})";
+
         return string.IsNullOrWhiteSpace(change.SummaryHtml)
-            ? $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} {MarkdownHelpers.FormatCodeTable(change.NameWithInstanceSuffix)}"
+            ? $"{change.ActionSymbol}\u00A0{MarkdownHelpers.EscapeMarkdown(change.Type)} {MarkdownHelpers.FormatCodeTable(change.NameWithInstanceSuffix)}{deposedSuffix}"
             : change.SummaryHtml;
     }
 

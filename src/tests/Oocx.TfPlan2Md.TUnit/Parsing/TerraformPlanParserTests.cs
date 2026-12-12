@@ -210,6 +210,42 @@ public class TerraformPlanParserTests
     }
 
     [Test]
+    public void Parse_DeposedPlan_ParsesDeposedKey()
+    {
+        const string json = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "aws_instance.web",
+                  "mode": "managed",
+                  "type": "aws_instance",
+                  "name": "web",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": { "actions": ["no-op"] }
+                },
+                {
+                  "address": "aws_instance.web",
+                  "mode": "managed",
+                  "type": "aws_instance",
+                  "name": "web",
+                  "deposed": "1a2b3c4d",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": { "actions": ["delete"] }
+                }
+              ]
+            }
+            """;
+
+        var plan = _parser.Parse(json);
+
+        plan.ResourceChanges.Should().HaveCount(2);
+        plan.ResourceChanges[0].Deposed.Should().BeNull();
+        plan.ResourceChanges[1].Deposed.Should().Be("1a2b3c4d");
+    }
+
+    [Test]
     public void Parse_InvalidJson_ThrowsTerraformPlanParseException()
     {
         // Arrange

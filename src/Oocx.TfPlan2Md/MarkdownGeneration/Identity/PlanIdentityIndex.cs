@@ -110,7 +110,7 @@ internal sealed class PlanIdentityIndex
         ImmutableArray<string> nameAttributes)
     {
         var builder = new IndexBuilder(kinds, showSensitive, nameAttributes);
-        foreach (var change in plan.ResourceChanges)
+        foreach (var change in plan.ResourceChanges.OrderBy(rc => string.IsNullOrWhiteSpace(rc.Deposed) ? 0 : 1))
         {
             var action = change.Change.Actions.Contains("delete") && !change.Change.Actions.Contains("create") ? TerraformActions.Delete : "update";
             builder.Add(change.Address, change.Type, action, change.Change.Before, change.Change.After, change.Change.AfterUnknown, change.Change.BeforeSensitive, change.Change.AfterSensitive);

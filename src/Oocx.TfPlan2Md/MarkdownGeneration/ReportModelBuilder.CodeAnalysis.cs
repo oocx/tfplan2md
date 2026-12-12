@@ -52,7 +52,7 @@ internal partial class ReportModelBuilder
         var findings = new List<CodeAnalysisFindingModel>();
         var moduleFindings = new Dictionary<string, List<CodeAnalysisFindingModel>>(StringComparer.Ordinal);
         var unmatchedFindings = new List<CodeAnalysisFindingModel>();
-        var resourceLookup = allChanges.ToDictionary(c => c.Address, StringComparer.Ordinal);
+        var resourceLookup = BuildPreferredAddressLookup(allChanges);
 
         foreach (var finding in _codeAnalysisInput.Model.Findings)
         {

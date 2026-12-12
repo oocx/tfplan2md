@@ -131,7 +131,7 @@ internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFacto
     /// <returns>Summary HTML string for the resource.</returns>
     private static string BuildSummaryHtml(ResourceChangeModel model, string roleSummaryHtml, string principalSummaryHtml)
     {
-        var prefix = $"{model.ActionSymbol}{NonBreakingSpace}{model.Type} <b>{FormatCodeSummary(model.NameWithInstanceSuffix)}</b>";
+        var prefix = ResourceSummaryHtmlBuilder.BuildSummaryPrefix(model);
         return $"{prefix} — Assign {roleSummaryHtml} to {principalSummaryHtml}";
     }
 

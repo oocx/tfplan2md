@@ -137,38 +137,46 @@ public class ReportModelBuilderActionsTests
     }
 
     [Test]
-    public void Build_CurrentAndDeposedWithLifecycleAction_AttachesToCurrentRegardlessOfOrder()
+    [Arguments(true)]
+    [Arguments(false)]
+    public void Build_CurrentAndDeposedWithLifecycleAction_AttachesToCurrentRegardlessOfOrder(bool liveFirst)
     {
-        const string planJson = """
+        const string liveEntry = """
+            {
+              "address": "example_resource.kept",
+              "mode": "managed",
+              "type": "example_resource",
+              "name": "kept",
+              "provider_name": "registry.terraform.io/example/example",
+              "change": {
+                "actions": ["update"],
+                "before": { "name": "old" },
+                "after": { "name": "new" }
+              }
+            }
+            """;
+        const string deposedEntry = """
+            {
+              "address": "example_resource.kept",
+              "mode": "managed",
+              "type": "example_resource",
+              "name": "kept",
+              "deposed": "1a2b3c4d",
+              "provider_name": "registry.terraform.io/example/example",
+              "change": {
+                "actions": ["delete"],
+                "before": { "name": "old-deposed" },
+                "after": null
+              }
+            }
+            """;
+        var ordered = liveFirst ? $"{liveEntry},\n{deposedEntry}" : $"{deposedEntry},\n{liveEntry}";
+        var planJson = $$"""
             {
               "format_version": "1.2",
               "terraform_version": "1.14.0",
               "resource_changes": [
-                {
-                  "address": "example_resource.kept",
-                  "mode": "managed",
-                  "type": "example_resource",
-                  "name": "kept",
-                  "provider_name": "registry.terraform.io/example/example",
-                  "change": {
-                    "actions": ["update"],
-                    "before": { "name": "old" },
-                    "after": { "name": "new" }
-                  }
-                },
-                {
-                  "address": "example_resource.kept",
-                  "mode": "managed",
-                  "type": "example_resource",
-                  "name": "kept",
-                  "deposed": "1a2b3c4d",
-                  "provider_name": "registry.terraform.io/example/example",
-                  "change": {
-                    "actions": ["delete"],
-                    "before": { "name": "old-deposed" },
-                    "after": null
-                  }
-                }
+                {{ordered}}
               ],
               "action_invocations": [
                 {

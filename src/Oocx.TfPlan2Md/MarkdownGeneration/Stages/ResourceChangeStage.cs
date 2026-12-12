@@ -236,6 +236,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         var model = new ResourceChangeModel
         {
             Address = resourceChange.Address,
+            Deposed = string.IsNullOrWhiteSpace(resourceChange.Deposed) ? null : resourceChange.Deposed,
             ModuleAddress = resourceChange.ModuleAddress,
             Type = resourceChange.Type,
             Name = resourceChange.Name,

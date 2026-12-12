@@ -674,7 +674,7 @@ public class ProgramMainTests
         result.ExitCode.Should().Be(0);
         result.StdOut.Should().Contain("##vso[task.setvariable variable=tfplan2md_haschanges]true");
         var markdown = await File.ReadAllTextAsync(outputPath);
-        markdown.Should().Contain("| flag | `true` | `\"true\"` |");
+        markdown.Should().Contain("| flag | `✅\u00A0true` | `\"true\"` |");
         markdown.Should().NotContain("filtered changes");
     }
 

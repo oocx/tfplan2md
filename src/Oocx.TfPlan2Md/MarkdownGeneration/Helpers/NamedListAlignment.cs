@@ -1,24 +1,27 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 /// <summary>
-/// One flattened leaf value together with the indexed path it came from.
+/// One flattened leaf value together with the indexed path it came from and its JSON value kind.
 /// </summary>
 /// <param name="SourcePath">The indexed path on this side, for example <c>http_listener[4].protocol</c>.</param>
 /// <param name="Value">The flattened value, as <see cref="JsonFlattener"/> writes it.</param>
-internal readonly record struct NamedFlatEntry(string SourcePath, string? Value);
+/// <param name="Kind">The JSON value kind of the scalar leaf.</param>
+internal readonly record struct NamedFlatEntry(string SourcePath, string? Value, JsonValueKind Kind = JsonValueKind.Undefined);
 
 /// <summary>
-/// One flattened leaf value together with its structured indexed <see cref="AttributePath"/>.
+/// One flattened leaf value together with its structured indexed <see cref="AttributePath"/> and JSON value kind.
 /// </summary>
 /// <param name="SourcePath">The structured indexed path on this side.</param>
 /// <param name="Value">The flattened scalar value.</param>
-internal readonly record struct NamedFlatPathEntry(AttributePath SourcePath, string? Value);
+/// <param name="Kind">The JSON value kind of the scalar leaf.</param>
+internal readonly record struct NamedFlatPathEntry(AttributePath SourcePath, string? Value, JsonValueKind Kind = JsonValueKind.Undefined);
 
 /// <summary>
 /// An order-only change of a name-matched list: the same elements with identical content in a different order.
@@ -192,7 +195,7 @@ internal sealed partial class NamedListAlignment
         var map = new Dictionary<string, NamedFlatEntry>(source.Count, StringComparer.Ordinal);
         foreach (var (path, entry) in source)
         {
-            map[path.FormatDisplay()] = new NamedFlatEntry(entry.SourcePath.FormatDisplay(), entry.Value);
+            map[path.FormatDisplay()] = new NamedFlatEntry(entry.SourcePath.FormatDisplay(), entry.Value, entry.Kind);
         }
 
         return map;

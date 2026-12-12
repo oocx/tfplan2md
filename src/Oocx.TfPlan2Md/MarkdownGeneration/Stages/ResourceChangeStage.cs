@@ -376,9 +376,16 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         var sourcePathDisplay = sourcePath.FormatDisplay();
 
         var isSensitive = SensitivityHelper.IsSensitiveAttribute(beforePath, afterPath, beforeSensitiveDict, afterSensitiveDict);
-        var beforeDisplay = isSensitive && !_showSensitive ? SensitiveMask : beforeValue;
-        var afterDisplay = isSensitive && !_showSensitive ? SensitiveMask : afterValue;
-        var valuesEqual = string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
+        var valuesEqual = AreScalarEntriesEqual(hasBefore, beforeEntry, hasAfter, afterEntry);
+        var (beforeDisplay, afterDisplay) = ResolveScalarDisplayValues(
+            isSensitive,
+            _showSensitive,
+            valuesEqual,
+            hasBefore,
+            beforeEntry,
+            hasAfter,
+            afterEntry);
+
         var isNullToValue = hasBefore && beforeValue is null && hasAfter && afterValue is not null
             && !AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, afterPath);
 

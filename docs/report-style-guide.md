@@ -390,7 +390,7 @@ Resolved identities follow these rules:
 - **Known after apply:** `` `📍 Corporate egress` (known after apply: id of `msgraph_resource.named_location[0]`) ``.
 - **`--no-resolve-guids`** shows attribute-specific names with their ID inline and writes no legend.
 
-**Identifier legend.** A nested `<details>` without the `open` attribute, whatever `--details` says. It comes after the attribute table, child tables and `Large values`, and before `Provider settings` and `Actions`. In the drift section it sits inside the drift entry. N is the number of rows; each ID appears once, in order of first appearance. A resource without resolved values has no legend.
+**Identifier legend.** A nested `<details>` without the `open` attribute, whatever `--details` says. It comes after the attribute table, child tables and `Large values`, and before `Provider settings` and `Actions`. In the drift section it sits inside the drift entry. N is the number of rows; each ID appears once, in order of first appearance, starting with the summary line. Summary lines of existing resource types keep their text, and the names they resolve still get legend rows. A resource without resolved values has no legend.
 
 ```markdown
 <details><summary>🆔 Identifiers (2)</summary>

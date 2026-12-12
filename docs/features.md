@@ -1543,7 +1543,27 @@ A Conditional Access policy also shows its state: 🟢 On, 🧪 Report-only or
 <summary>🔄 msgraph_update_resource <b><code>cross_tenant_partner["fabrikam"]</code></b> — <code>🤝 Cross-tenant partner</code> <code>🏢 Fabrikam Ltd</code> | 2 🔧 …</summary>
 ```
 
-Summary lines of other resource types keep their formats. The IDs they resolve are listed in the legend when the resource shows the same value in a table.
+Summary lines of other resource types keep their formats, including the IDs some of them show. The names they resolve are listed in the legend like any other, also when no table shows the value. An update of a role assignment's description, for example:
+
+```markdown
+<summary>🔄 azurerm_role_assignment <b><code>subscription_reader</code></b> — <code>👤 Sam Patel</code> → <code>🛡️ Reader</code> on subscription <code>🔑 Production</code></summary>
+
+| Attribute | Before | After |
+| ----------- | -------- | ------- |
+| description | `Temporary access` | `On-call access` |
+
+<details><summary>🆔 Identifiers (3)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Sam Patel | `40404040-4040-4040-8040-404040404040` | mapping: users |
+| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
+| Production | `d1828a48-fced-4ea2-b2ec-4b9623f327fd` | mapping: subscriptions |
+
+</details>
+```
+
+This applies to `azuread_group_member`, `azuread_app_role_assignment`, `azuread_directory_role_assignment`, `azuread_service_principal_delegated_permission_grant`, `azurerm_role_assignment`, `azurerm_role_management_policy` and `azurerm_pim_eligible_role_assignment`. A name that comes from the resource's own attributes, such as `resource_display_name`, is not a resolution and gets no row.
 
 ### Values known after apply
 
@@ -1654,9 +1674,9 @@ The `azurerm_role_assignment` resource uses a table-based format with human-read
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
-| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
 | Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
+| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
 
 </details>
 

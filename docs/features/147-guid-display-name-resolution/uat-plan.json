@@ -671,6 +671,38 @@
       }
     },
     {
+      "address": "module.existing_azure.azurerm_role_assignment.subscription_reader",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "subscription_reader",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "scope": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd",
+          "role_definition_id": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+          "role_definition_name": "Reader",
+          "principal_id": "40404040-4040-4040-8040-404040404040",
+          "principal_type": "User",
+          "description": "Temporary access"
+        },
+        "after": {
+          "scope": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd",
+          "role_definition_id": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+          "role_definition_name": "Reader",
+          "principal_id": "40404040-4040-4040-8040-404040404040",
+          "principal_type": "User",
+          "description": "On-call access"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
       "address": "module.existing_azure.azurerm_key_vault_access_policy.deploy",
       "module_address": "module.existing_azure",
       "mode": "managed",

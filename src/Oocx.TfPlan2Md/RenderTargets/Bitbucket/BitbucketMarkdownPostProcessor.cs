@@ -15,30 +15,39 @@ namespace Oocx.TfPlan2Md.RenderTargets.Bitbucket;
 /// </remarks>
 internal static partial class BitbucketMarkdownPostProcessor
 {
+    /// <summary>Finds the start of a collapsible section, because only its summary text is kept.</summary>
     [GeneratedRegex("(?:<br\\s*/?>\\s*)?<details[^>]*>\\s*<summary>(?<summary>.*?)</summary>\\s*(?:<br\\s*/?>)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.ExplicitCapture, 2000)]
     private static partial Regex DetailsBlockRegex();
 
+    /// <summary>Finds the end of a collapsible section.</summary>
     [GeneratedRegex("</details>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex ClosingDetailsRegex();
 
+    /// <summary>Finds span tags, which only carry styles that Bitbucket does not render.</summary>
     [GeneratedRegex("</?span[^>]*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex SpanTagRegex();
 
+    /// <summary>Finds preformatted code blocks. Has to run before <see cref="CodeRegex"/>, which also matches their inner tag.</summary>
     [GeneratedRegex("<pre[^>]*><code[^>]*>(?<content>.*?)</code></pre>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.ExplicitCapture, 2000)]
     private static partial Regex PreCodeRegex();
 
+    /// <summary>Finds inline code, which markdown can express.</summary>
     [GeneratedRegex("<code[^>]*>(?<content>.*?)</code>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.ExplicitCapture, 2000)]
     private static partial Regex CodeRegex();
 
+    /// <summary>Finds bold text, which markdown can express.</summary>
     [GeneratedRegex("<b>(?<content>.*?)</b>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex BoldRegex();
 
+    /// <summary>Finds HTML line breaks, which Bitbucket shows as text.</summary>
     [GeneratedRegex("<br\\s*/?>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex BreakRegex();
 
+    /// <summary>Finds tags that are left because they have no matching counterpart.</summary>
     [GeneratedRegex("</?(details|summary|pre|code|b)[^>]*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex ResidualTagRegex();
 
+    /// <summary>Finds the runs of blank lines that removed tags leave behind.</summary>
     [GeneratedRegex("\\n{3,}", RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex ExcessBlankLinesRegex();
 

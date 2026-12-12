@@ -209,6 +209,18 @@ public partial class SummaryLineLegendTests
     }
 
     /// <summary>
+    /// The mapped kind also wins over a different <c>principal_type</c>, because the table cell shows the mapped kind.
+    /// </summary>
+    [Test]
+    public void Render_PimPrincipalTypeDiffersFromMappedKind_SummaryIconMatchesCell()
+    {
+        var markdown = Render("azurerm_pim_eligible_role_assignment", AzureRm, ["create"], null, $$"""{ {{PimAssignment}},"principal_type":"User" }""");
+
+        SummaryText(markdown, "azurerm_pim_eligible_role_assignment").Should().EndWith("to 👥_Platform Team");
+        markdown.Should().Contain("| principal_id | `👥\u00A0Platform Team` |");
+    }
+
+    /// <summary>
     /// A mapping without object types gives no kind, so the summary line keeps the icon of its attribute.
     /// </summary>
     [Test]

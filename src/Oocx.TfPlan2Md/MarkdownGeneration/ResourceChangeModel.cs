@@ -237,6 +237,18 @@ public partial class ResourceChangeModel
     internal string? SummaryTrailHtml { get; set; }
 
     /// <summary>
+    /// Gets or sets an identity value the provider shows on the summary line, such as the tenant of a cross-tenant
+    /// partner. An update may have no row for it, so the unresolved GUIDs file reads it here.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (decision U3).
+    /// </summary>
+    internal string? SummaryIdentityValue { get; set; }
+
+    /// <summary>
+    /// Gets or sets the attribute path of <see cref="SummaryIdentityValue"/>.
+    /// </summary>
+    internal string? SummaryIdentityPath { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the resource uses generic identity selection rather than a resource mapping.
     /// </summary>
     internal bool UsesGenericDisplayIdentityPolicy { get; set; }

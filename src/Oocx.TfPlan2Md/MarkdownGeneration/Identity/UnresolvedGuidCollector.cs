@@ -10,8 +10,8 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 /// Collects every standalone GUID of a report model that resolution considered but could not name.
 /// </summary>
 /// <remarks>
-/// Walks the attribute rows, secondary rows, collection elements and child table rows of every resource and every
-/// drift entry, independent of rendering and of <c>--no-resolve-guids</c> (design Decision 6). Masked values are
+/// Walks the summary identity, attribute rows, secondary rows, collection elements and child table rows of every
+/// resource and every drift entry, independent of rendering and of <c>--no-resolve-guids</c> (design Decision 6). Masked values are
 /// placeholders and never reach the resolver; ambiguous values and a resource's own <c>id</c>, <c>object_id</c> and
 /// <c>client_id</c> are left out.
 /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Decision 6).
@@ -48,6 +48,11 @@ internal sealed class UnresolvedGuidCollector(GenericIdentityResolver resolver)
     /// <summary>Visits the rows of one resource.</summary>
     private void VisitResource(ResourceChangeModel change)
     {
+        if (change.SummaryIdentityPath is { } summaryPath)
+        {
+            Visit(change.SummaryIdentityValue, summaryPath, change.Address, change.Type);
+        }
+
         foreach (var attribute in change.AttributeChanges.Concat(change.SecondaryAttributeChanges))
         {
             if (attribute.Collection is { } collection)

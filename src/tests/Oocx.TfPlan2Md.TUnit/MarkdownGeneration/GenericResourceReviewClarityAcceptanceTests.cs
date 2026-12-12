@@ -36,8 +36,14 @@ public class GenericResourceReviewClarityAcceptanceTests
         markdown.Should().Contain("defaults[\"first\"]");
         markdown.Should().Contain("Default Name Wins");
         markdown.Should().Contain("fallback[0]");
-        markdown.Should().Contain("Review &amp; &lt;script&gt; \"quoted\"");
-        markdown.Should().NotContain("literal dotted key");
+        var fallbackBlock = markdown
+            .Split("<details")
+            .Single(block => block.Contains("fallback[0]", StringComparison.Ordinal));
+        var fallbackSummary = fallbackBlock.Split('\n').First(line => line.StartsWith("<summary>", StringComparison.Ordinal));
+        fallbackSummary.Should().Contain("Review &amp; &lt;script&gt; \"quoted\"")
+            .And.NotContain("literal dotted key");
+        fallbackBlock.Should().Contain("[\"body.displayName\"]")
+            .And.Contain("literal dotted key");
         markdown.Should().Contain("none[1]");
         markdown.Should().Contain("update[\"a.b[0]\"]");
         markdown.Should().Contain("Prior Update Name");

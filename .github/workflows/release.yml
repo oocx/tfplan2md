@@ -416,8 +416,26 @@ jobs:
         if: matrix.compress_with_upx
         shell: bash
         run: |
-          upx --best "artifacts/${{ matrix.platform }}/${{ matrix.binary_name }}"
+          # LZMA: smaller downloads for a slower start (docs/adr-011-upx-binary-compression.md).
+          # --all-filters: --best alone sometimes skips the x86 filter and then packs worse.
+          upx --best --lzma --all-filters "artifacts/${{ matrix.platform }}/${{ matrix.binary_name }}"
           echo "Compressed size: $(du -h "artifacts/${{ matrix.platform }}/${{ matrix.binary_name }}" | cut -f1)"
+
+      - name: Verify report of the packed binary
+        shell: bash
+        run: |
+          binary="artifacts/${{ matrix.platform }}/${{ matrix.binary_name }}"
+          # musl binaries need musl libc, which the runners do not have
+          if [[ "${{ matrix.platform }}" == linux-musl-* ]]; then
+            scripts/verify-release-binary.sh docker run --rm \
+              --platform ${{ matrix.docker_platform }} \
+              -v "$(pwd):/work" \
+              -w /work \
+              mcr.microsoft.com/dotnet/runtime-deps:11.0-alpine@sha256:5597d4a0c9ea3fb84fc210333013d761fc350d5925fc9042f62992675e15b58b \
+              "$binary"
+          else
+            scripts/verify-release-binary.sh "$binary"
+          fi
 
       - name: Verify glibc version (Linux only)
         if: startsWith(matrix.platform, 'linux-')

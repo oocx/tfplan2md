@@ -405,6 +405,12 @@ public class MarkdownInvariantTests
                     violations.Add($"{file}: consecutive blank lines");
                 }
 
+                // Outside a code span, the <x> of a name is an HTML element instead of text.
+                if (markdown.Split('\n').Any(line => line.StartsWith('|') && line.Contains("<x>", StringComparison.Ordinal)))
+                {
+                    violations.Add($"{file}: name written as HTML in a table");
+                }
+
                 if (markdown.Split('\n').Any(line => line.StartsWith("| A&#124;B", StringComparison.Ordinal) && Regex.Count(line, @"(?<!\\)\|", RegexOptions.None, TimeSpan.FromSeconds(1)) != 4))
                 {
                     violations.Add($"{file}: legend row with the wrong number of cells");

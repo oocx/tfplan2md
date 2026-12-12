@@ -238,7 +238,7 @@ For multi-line strings or long values (>100 chars):
 
 - **Container**: `<details>` block.
 - **Summary**: `<summary>Large values: <attribute_name> (<stats>)</summary>`
-- **Short display values**: When a value is large only because of a long identifier that resolves to a display value of at most 100 characters (a mapped Azure DevOps descriptor), the attribute table keeps a row with just the display value (`` `👥 Platform Readers` ``), and `Large values` shows the display value with the identifier. In a list, an entry without a short display value shows `` `(see Large values)` `` in the table cell.
+- **Long identifiers**: A long identifier that resolves to a name (a mapped Azure DevOps descriptor) is not a large value: the table shows the name and the identifier legend holds the ID. In a list, a long entry without a mapping shows `` `(see Large values)` `` in the table cell, and `Large values` lists it in full next to the names of the other entries.
 - **Content**:
     - **Inline Diff**: HTML `<pre>` block with styled `<span>` elements for character-level highlighting.
     - **Simple Diff**: Code block with `diff` language identifier.
@@ -345,7 +345,7 @@ This rule applies to all icon+label combinations throughout the generated markdo
 | 🔌 | Port Number | `🔌 <port>` | `🔌 443` | Network port numbers |
 | 🆔 | Resource ID/Name | `🆔 <id>` | `🆔 rg-demo` | Resource identifiers, names, IDs, user principal names, API operation IDs |
 | 📁 | Resource Group | `📁 <rg-name>` | `📁 rg-demo` | Azure resource group references |
-| 🔑 | Subscription | `🔑 <name> (<id>)` | `🔑 Production (guid)` | Azure subscription references |
+| 🔑 | Subscription | `🔑 <name>` | `🔑 Production` | Azure subscription references |
 
 #### Protocols & Directions
 
@@ -370,14 +370,54 @@ This rule applies to all icon+label combinations throughout the generated markdo
 
 | Icon | Value Type | Pattern | Example | When to Use |
 |------|------------|---------|---------|-------------|
-| 👤 | User | `👤 User` | `👤 Jane Doe (User)` | Azure AD user principals |
-| 👥 | Group | `👥 Group` | `👥 DevOps Team (Group)` | Azure AD group principals |
-| 💻 | Service Principal | `💻 ServicePrincipal` | `💻 App (ServicePrincipal)` | Azure AD service principals |
-| 🛡️ | Role | `🛡️ <role_name>` | `🛡️ Reader` | Azure role definitions |
+| 👤 | User | `👤 User` | `👤 Jane Doe` | Azure AD user principals |
+| 👥 | Group | `👥 Group` | `👥 DevOps Team` | Azure AD group principals |
+| 💻 | Service Principal | `💻 ServicePrincipal` | `💻 App` | Azure AD service principals and applications |
+| 🛡️ | Role | `🛡️ <role_name>` | `🛡️ Reader` | Azure role definitions, Microsoft Entra directory roles, Microsoft Graph app permissions |
+| 🔑 | Authentication Strength | `🔑 <name>` | `🔑 Phishing-resistant MFA` | Conditional Access authentication strengths |
+| 📍 | Named Location | `📍 <name>` | `📍 Corporate egress` | Conditional Access named locations |
 | 📧 | Email Address | `📧 <email>` | `📧 user@domain.com` | Email addresses (user mail, invitation emails) |
-| 🏢 | Tenant | `🏢 <name> (<id>)` | `🏢 Contoso (guid)` | Azure AD tenant references |
-| 🗂️ | Management Group | `🗂️ <name> (<id>)` | `🗂️ Corp (mg-root)` | Azure management group references |
+| 🏢 | Tenant | `🏢 <name>` | `🏢 Contoso` | Azure AD tenant references |
+| 🗂️ | Management Group | `🗂️ <name>` | `🗂️ Corp` | Azure management group references |
 | ❓ | Unknown Type | `❓ Unknown` | `1 ❓` | When principal/member type cannot be determined |
+
+Resolved identities follow these rules:
+
+- **Table cells, collections, `Large values` and drift show icon and name only.** The ID goes to the identifier legend. An ID that does not resolve stays in the cell in full. Conditional Access keywords have a label without an icon (`` `All cloud apps` ``).
+- **Names with a backtick or `&`** use an HTML `<code>` element with encoded characters instead of a markdown code span, because a code span cannot escape them.
+- **Same name, different IDs:** when two IDs shown in one resource have the same name, each cell adds its ID: `` `👤 John Smith (aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)` ``.
+- **Every icon is followed by a non-breaking space (U+00A0)**, in cells, summaries, drift lines and the legend title.
+- **Known after apply:** `` `📍 Corporate egress` (known after apply: id of `msgraph_resource.named_location[0]`) ``.
+- **`--no-resolve-guids`** shows attribute-specific names with their ID inline and writes no legend.
+
+**Identifier legend.** A nested `<details>` without the `open` attribute, whatever `--details` says. It comes after the attribute table, child tables and `Large values`, and before `Provider settings` and `Actions`. In the drift section it sits inside the drift entry. N is the number of rows; each ID appears once, in order of first appearance. A resource without resolved values has no legend.
+
+```markdown
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Global Administrator | `62e90394-69f5-4237-9190-012177145e10` | built-in |
+| Break Glass Account | `11111111-1111-4111-8111-111111111111` | mapping: users |
+
+</details>
+```
+
+**Microsoft Graph summary markers.** `msgraph_resource` and `msgraph_update_resource` summaries show the object kind, the display name and, for Conditional Access policies, the state, each in its own `<code>` element:
+
+```html
+<summary>🔄 msgraph_resource <b><code>policies["guests"]</code></b> — <code>🔐 CA policy</code> <code>Require MFA for guests</code> <code>🧪 Report-only → 🟢 On</code> | 1 🔧 body.state</summary>
+```
+
+| Icon | Marker | Shown for |
+|------|--------|-----------|
+| 🔐 | CA policy | Conditional Access policies |
+| 📍 | Named location | Conditional Access named locations |
+| 🤝 | Cross-tenant partner | Cross-tenant access partners, followed by the tenant (`🏢 <name or ID>`) |
+| 👥 | Group | Groups |
+| 💻 | Application, Service principal | Applications and service principals |
+| 🛡️ | Directory role assignment | Directory role assignments |
+| 🟢 🧪 ⚪ | On, Report-only, Off | Conditional Access policy state |
 
 #### Other Markers
 
@@ -555,11 +595,13 @@ The `## 🌀 Drift Detected` section contains only collapsed `<details>` entries
 
 | Order | Icon | Entry | Summary pattern |
 |-------|------|-------|-----------------|
-| 1 | 🚩 | Parent collection elements that need attention | `🚩 <type> <code><address></code> — <n> <code><collection></code> <verdict>: <names>` |
+| 1 | 🚩 | Parent collection elements that need attention | `🚩 <type> <code><address></code> — <code><display name></code> — <n> <code><collection></code> <verdict>: <names>` |
 | 2 | 🌀 | Scalar groups and collection entries (Features 145 and 148) | `🌀 <n> <type> resources — <code><path></code>: <before> → <after>` |
 | 3 | 🔁 | Elements that managed child resources account for | `🔁 <n> <type> resource(s) — <code><collection></code> drift matches managed <code><child type></code> resources` |
 | 4 | 📖 | Likely provider read-back | `📖 <n> <type> resource(s) — <code><path></code>: no value → set, likely provider read-back` |
 | 5 | 🔕 | Drift removed by ignore rules | `🔕 <n> resource(s) with ignored drift` |
+
+Entries for one resource (🚩, and 🌀 for collections) show the resource's display name after its address when it has one. Resolved values show icon and name, and the entry ends with its own identifier legend (see [Identity & Roles](#identity--roles)).
 
 **Wording.**
 

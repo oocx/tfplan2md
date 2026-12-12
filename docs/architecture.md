@@ -158,6 +158,7 @@ flowchart LR
 | **Multi-platform binaries** | NativeAOT self-contained binaries for direct CLI use without Docker | ADR-008 |
 | **Name-keyed attribute paths** | Elements of name-matched lists are paired once at flatten time; rows carry a keyed `Name` for display and identity and an indexed `SourcePath` for every lookup | [ADR-012](adr-012-name-keyed-attribute-paths.md) |
 | **Custom renderer composition & completeness** | Custom `IResourceRenderer` implementations compose onto `DefaultResourceRenderer` via `DefaultResourceRendererOptions` (opt-out path exclusion), backed by automated completeness invariant verification | [ADR-013](adr-013-custom-renderer-attribute-completeness.md) |
+| **One identity resolver, deferred markers** | Every displayed ID passes through one resolver; formatters write the name plus an invisible marker, and each resource or drift scope is finalized into name-only cells and an identifier legend | [ADR-014](adr-014-identity-resolution-and-legend-markers.md) |
 
 ### 4.2 Key Architectural Patterns
 
@@ -330,6 +331,7 @@ tfplan2md/
 │       ├── AzureMappingFileLoader.cs, AzureMappingFileParser.cs
 │       ├── AzureValueFormatterRegistration.cs
 │       ├── MarkdownHelpers.Azure.cs  # Azure-specific formatting helpers
+│       ├── Identity/            # Entra catalogs, path hints and mapping file source (feature 147)
 │       └── RoleAssignmentConditions/  # ABAC condition section (feature 159), free of Terraform names
 │           ├── ConditionTokenizer.cs, ConditionParser.cs, ConditionSyntax.cs  # Parse to an AST
 │           ├── DelegationConditionRecognizer.cs, DelegationCondition.cs        # Recognise the delegation pattern
@@ -517,6 +519,7 @@ This ensures renderers are focused on layout.
 | `Rendering/` | Pure C# rendering pipeline: `IResourceRenderer`, `MarkdownWriter`, `ReportRenderer`, `DefaultResourceRenderer`, `ResourceRendererRegistry` |
 | `Models/` | Core model types: view model factories, parent-child relationships, child resources, code analysis report models, formatted values |
 | `Summaries/` | Resource summary generation: builders, mappings, path formatters |
+| `Identity/` | Identity resolution (Feature 147): resolver, plan index, markers, legend and unresolved GUID collection (see section 8.4) |
 | `Helpers/` | JSON flattening, HTML summary builder, and `MarkdownHelpers/` (C# helper methods) |
 | `Services/` | Service registries: `ProviderRegistry`, `ProviderContributionSet`, `ValueFormatterRegistry`, `IconProviderRegistry`, `AttributeChangeFilterRegistry`, `PatternMatchingRegistry<T>` |
 
@@ -949,7 +952,9 @@ See [ADR-005: RenderTarget Abstraction](adr-005-render-target-abstraction.md) fo
 | `EnrichedAzureScopeFormatter` | Format scopes with human-readable display names |
 | `IRoleDefinitionResolver` / `AzureRoleDefinitionResolver` | Run-scoped resolver for Azure role definition IDs; supports built-in and custom role definitions |
 | `AzureRoleDefinitionsRegistry` | Static registry of Azure built-in role definitions (immutable, in `AzureRoleDefinitionMapper.Roles.cs`) |
-| `AzureMappingFileLoader` / `AzureMappingFileParser` | Load and parse principal mapping JSON files |
+| `AzureMappingFileLoader` / `AzureMappingFileParser` | Load and parse principal mapping JSON files; `MappingSectionJsonConverter` accepts object-map and array sections |
+| `Identity/MappingFileIdentitySource`, `Identity/EntraBuiltInIdentitySource` | Mapping file sections and built-in catalogs as sources for the identity resolver |
+| `Identity/EntraPathHints`, `Identity/EntraWellKnownIdentities`, `Identity/EntraIdentityCatalogs` | Attribute path hints, Conditional Access keywords and authentication strengths, and the embedded Microsoft Entra role and first-party application catalogs |
 | `MarkdownHelpers.Azure` | Azure-specific formatting helper methods |
 
 **Note:** This component is Azure-specific but not Terraform provider-specific. It is used by both AzApi and AzureRM providers.
@@ -1446,6 +1451,7 @@ Formatting logic is implemented as static C# methods in `MarkdownHelpers/`:
 | `EscapeMarkdown` | Escape special characters for markdown |
 | `EscapeMarkdownTableCell` | Escape characters for table cells |
 | `FormatCodeTable` | Format value as inline code in tables |
+| `FormatNameCodeTable` | Format a resolved name as code in tables; uses an HTML `<code>` element when the name contains a backtick or `&` |
 | `FormatLargeValue` | Render large values with diff highlighting |
 | `IsLargeValue` | Check if value exceeds size threshold |
 | `CollectAttributes` | Collect and categorize attribute changes |
@@ -1457,11 +1463,27 @@ Formatting logic is implemented as static C# methods in `MarkdownHelpers/`:
 
 Resources containing only large attributes render their content inline without an inner collapsible section. `DefaultResourceRenderer` applies this logic in C# — resources with only large-valued attributes skip the nested `<details>` wrapper.
 
+**Identity Resolution (Feature 147, [ADR-014](adr-014-identity-resolution-and-legend-markers.md)):**
+
+Every displayed ID passes through one resolver. `CompositionRoot` creates a run-scoped `IdentityServices` (through `AzureIdentityServicesFactory`) and hands it to the model builder, the `ValueFormatterRegistry` and the renderer.
+
+| Type (`MarkdownGeneration/Identity/`) | Responsibility |
+|-------|---------------|
+| `GenericIdentityResolver` | Decides eligibility (standalone GUID, or a keyword under a path hint), then asks the sources in order: mapping file, `PlanIdentityIndex`, built-in catalogs. Reports resolved, ambiguous or unresolved |
+| `PlanIdentityIndex` | Indexes resources of the prior state and the resource changes by `id`, `object_id` and `client_id`. Providers name the kind of a resource through `IIdentityKindProvider` |
+| `GenericIdentityValueFormatter` | Formatter with the lowest priority: resolves values that no attribute-specific formatter handles |
+| `IdentityMarkerTable`, `IdentityMarkers` | Markers made of private-use characters that tie a formatted name to its legend row |
+| `IdentityLegendFinalizer` | Turns the markers of one resource or drift entry into legend rows, adds the ID to names shared by different IDs, and removes the markers. `MarkdownWriter.Build` strips any marker that is left |
+| `KnownAfterApplyIdentityLabels` | Names the plan resource that a known-after-apply value refers to |
+| `UnresolvedGuidCollector`, `UnresolvedGuidReport` | Walk the report model for `--unresolved-guids`; `ProgramEntry` writes the file |
+
+Attribute-specific formatters (principals, roles, tenants, subscriptions, Azure DevOps entities) still choose the name and report it through `IdentityServices`. Code that writes a name without doing so produces a cell without a legend row. With `--no-resolve-guids`, or in components built without `IdentityServices`, no markers exist and values render in the formats used before Feature 147. tfplan2md makes no network calls; an architecture test forbids dependencies on network clients, and the Microsoft Graph lookup lives in `scripts/lookup-unresolved-guids.py`.
+
 **Role Assignment Condition Section (Feature 159):**
 
 ABAC conditions on role assignments are rendered by a provider-neutral pipeline in `Platforms/Azure/RoleAssignmentConditions/`, which contains no Terraform resource or attribute names. Each provider extracts a `ConditionInput` (before/after text, version, sensitivity, unknown state) from its own attributes: `Providers/AzureRM/Models/RoleAssignmentConditionInput.cs` for `azurerm_role_assignment`, and `Providers/AzApi/Helpers/AzApiRoleAssignmentConditionInput.cs` for the azapi role assignment and PIM schedule request types. The provider then leaves the condition out of its attribute or body table (`RoleAssignmentViewModelFactory`'s `excludeCondition`, the azapi body planner's excluded paths) and renders the section after it.
 
-`ConditionSectionBuilder` parses the text (`ConditionTokenizer` → `ConditionParser` AST), recognises the delegation pattern (`DelegationConditionRecognizer`, which never guesses: any unknown construct means "not recognised"), resolves role and principal GUIDs through the run's `IRoleDefinitionResolver` and `IPrincipalMapper` (so failures land in the `--debug` list), and derives warnings and the change list. `ConditionSectionRenderer` writes the resulting `ConditionSectionModel`. Warnings are independent of the code-analysis pipeline; the providers pass "has condition warnings" to the `<details open>` decision in auto mode.
+`ConditionSectionBuilder` parses the text (`ConditionTokenizer` → `ConditionParser` AST), recognises the delegation pattern (`DelegationConditionRecognizer`, which never guesses: any unknown construct means "not recognised"), resolves role and principal GUIDs through the run's `IRoleDefinitionResolver` and `IPrincipalMapper` (so failures land in the `--debug` list) and other GUIDs through the identity resolver, and derives warnings and the change list. `ConditionSectionRenderer` writes the resulting `ConditionSectionModel`. Warnings are independent of the code-analysis pipeline; the providers pass "has condition warnings" to the `<details open>` decision in auto mode.
 
 ### 8.5 Error Handling Strategy
 
@@ -1616,6 +1638,7 @@ All significant architecture decisions are documented as ADRs:
 | [ADR-007](adr-007-architecture-boundary-enforcement.md) | Architecture Boundary Enforcement with Tests | Accepted |
 | [ADR-008](adr-008-multi-platform-binary-distribution.md) | Multi-Platform Binary Distribution (NativeAOT) | Accepted |
 | [ADR-013](adr-013-custom-renderer-attribute-completeness.md) | Custom Renderer Composition and Attribute Completeness Contract | Accepted |
+| [ADR-014](adr-014-identity-resolution-and-legend-markers.md) | One Identity Resolver and Deferred Identity Markers for Name-Only Cells | Accepted |
 
 ---
 
@@ -1716,6 +1739,8 @@ All significant architecture decisions are documented as ADRs:
 | **Module Grouping** | Organizing resources by Terraform module hierarchy |
 | **Parent-Child Merging** | Grouping child resources under their parent (e.g., NSG rules under NSG) |
 | **Principal Mapping** | Converting Azure principal IDs to human-readable names |
+| **Identity Resolution** | Showing the name of a user, group, application, role, tenant or similar object instead of its ID, with the ID in an identifier legend |
+| **Path Hint** | The category of an ID, read from the attribute path (for example `includeUsers` holds users) |
 | **Pure DI** | Dependency injection without a container; services wired explicitly in code |
 | **Conventional Commits** | A commit message format for automated versioning |
 | **Versionize** | A tool that automates semantic versioning from commit messages |

@@ -50,9 +50,10 @@ Terraform plans are notoriously difficult to review in pull requests:
 - 📁 **Module grouping** - Resource changes are grouped by module and rendered as module sections
 - 🆔 **Readable Azure Resource IDs** - Long Azure IDs are automatically formatted as readable scopes with values in code (e.g., Key Vault `kv` in resource group `rg`)
 - 🎨 **Semantic icons** - Visual icons for values: 🌐 for IPs, 🔌 for ports, 📨/🔗 for protocols, ✅/❌ for booleans, 👤/👥/💻 for principals, 🛡️ for roles, 🆔 for identifiers, 📧 for emails
+- 🪪 **Identity resolution** - GUIDs of users, groups, applications, roles, tenants, subscriptions and Conditional Access objects are shown by name in every attribute, with the full IDs in a collapsed `🆔 Identifiers` legend; built-in names work without configuration
 - 📝 **Resource summaries** - Each resource change shows a concise one-line summary for quick scanning
 - 🔄 **Replacement reasons** - Resources being replaced show which attributes forced the replacement
-- 🔮 **Known-after-apply visibility** - Computed attributes (`after_unknown`) are shown in reports with `(known after apply)` labels, including configuration references (e.g., `azuread_group.admins`) when available, instead of being silently omitted
+- 🔮 **Known-after-apply visibility** - Computed attributes (`after_unknown`) are shown in reports with `(known after apply)` labels, including the referenced resource and its name when available, instead of being silently omitted
 - 🧩 **Name-matched object lists** - Lists of nested objects (listeners, rules, pools, …) are matched by `name` and shown as element groups, so an insertion never cascades into unrelated changes; summaries, large values and drift use paths such as `http_listener["app-http"].host_name`
 - 🔧 **Specialized templates** - Custom rendering for complex resources (Azure Firewall rules and firewall policy rule collection groups, NSG rules, Azure DevOps build definitions and variable groups, Azure AD resources, and inline parent-child tables for memberships and Azure network resources)
 - 📚 **Azure API documentation links** - Reliable links to Microsoft Learn REST API documentation for 92 Azure resource types (AzAPI provider)
@@ -251,6 +252,8 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summa
 | `--drift-ignore <rule>` | Ignore accepted drift matching `<resource type>.<attribute path>`, for example `azuredevops_git_repository.size`; `*` matches every type and `[*]` any index or key (can be specified multiple times) |
 | `--drift-ignore-file <file>` | Read drift ignore rules from a JSON file, `{ "rules": [ { "rule": "...", "reason": "..." } ] }` (can be specified multiple times) |
 | `--principal-mapping`, `--principals`, `-p <file>` | Map Azure principal IDs to names using a JSON file |
+| `--no-resolve-guids` | Turn off [identity resolution](#identity-resolution) and its legends; attributes resolved by name, such as `tenant_id`, show name and ID inline |
+| `--unresolved-guids <file>` | Write the GUIDs that could not be named, with their locations, as JSON |
 | `--code-analysis-results <pattern>` | SARIF file pattern for static analysis findings (can be specified multiple times) |
 | `--code-analysis-minimum-level <level>` | Minimum severity to display (critical, high, medium, low, informational) |
 | `--fail-on-static-code-analysis-errors <level>` | Exit with code 10 when findings at or above this level exist |
@@ -374,8 +377,8 @@ By default (with `--ignore-azure-id-case-changes`), only the `display_name` row 
 
 #### Principal Mapping File Format
 
-The `--principal-mapping` file can include Azure AD principals, Azure metadata (subscriptions, management groups, tenants, roles), and Azure DevOps entities (users, groups, projects).
-`users`, `groups` and `servicePrincipals` accept either shape: an array of `{ "id", "displayName" }` objects (as shown below and as the Azure CLI export commands produce) or an object map (`{ "guid": "name" }`). The Azure metadata sections (`subscriptions`, `managementGroups`, `tenants`, `roles`) use the array shape, and the Azure DevOps sections use the object-map shape. Existing principal-only files remain supported.
+The `--principal-mapping` file can include Azure AD principals, Azure metadata (subscriptions, management groups, tenants, roles), Microsoft Entra objects (custom directory roles, applications, named locations) and Azure DevOps entities (users, groups, projects, repositories).
+`users`, `groups`, `servicePrincipals`, `directoryRoles`, `applications` and `namedLocations` accept either shape: an array of `{ "id", "displayName" }` objects (as shown below and as the Azure CLI export commands produce) or an object map (`{ "guid": "name" }`). The Azure metadata sections (`subscriptions`, `managementGroups`, `tenants`, `roles`) use the array shape, and the Azure DevOps sections use the object-map shape. Existing principal-only files remain supported.
 
 ```json
 {
@@ -400,6 +403,15 @@ The `--principal-mapping` file can include Azure AD principals, Azure metadata (
   "roles": [
     { "id": "custom-role-guid", "displayName": "Custom Deployment Role" }
   ],
+  "directoryRoles": [
+    { "id": "aaaaaaaa-0000-4000-8000-00000000c0de", "displayName": "Tier-0 Helpdesk (custom)" }
+  ],
+  "applications": [
+    { "id": "5b1e8f1c-4f3e-4a52-9c1d-2f0c8a6b7e10", "displayName": "HR Portal" }
+  ],
+  "namedLocations": [
+    { "id": "6c9d2b0a-7e1f-4c33-8a5e-0b4d3c2a1f90", "displayName": "Branch offices" }
+  ],
   "azdoUsers": {
     "4a2c5e2b-3b4f-4e6f-8a9b-1c2d3e4f5a6b": "John Smith",
     "7f8e9d0c-1b2a-3c4d-5e6f-7a8b9c0d1e2f": "Alice Johnson"
@@ -419,13 +431,19 @@ The `--principal-mapping` file can include Azure AD principals, Azure metadata (
 }
 ```
 
+**Microsoft Entra sections** (optional):
+
+- `directoryRoles`: Map custom Microsoft Entra directory roles to display names (`roles` holds Azure RBAC roles)
+- `applications`: Map application (client) IDs, as listed in Conditional Access policies, to display names (`servicePrincipals` holds object IDs)
+- `namedLocations`: Map Conditional Access named locations to display names
+
 **Azure DevOps sections** (optional):
 - `azdoUsers`: Map Azure DevOps user GUIDs or descriptors (including `svc.*` service identities) to display names
 - `azdoGroups`: Map Azure DevOps group descriptors (`vssgp.*`, `aadgp.*`) to display names (supports long >100-character descriptors)
 - `azdoProjects`: Map Azure DevOps project GUIDs to display names
 - `azdoRepositories`: Map Azure DevOps repository GUIDs to display names
 
-Azure DevOps entities are automatically resolved in group memberships, team rosters, project references, repository attributes, and `Large values` blocks regardless of descriptor length. When a long descriptor resolves to a short display name, the attribute table shows just the display name and `Large values` shows the display name with the descriptor. Repositories display as `🗃️ DisplayName [GUID]` when mapped. Branch/ref attributes (e.g., `default_branch`, `branch_name`) are shown with the ⎇ icon for improved visual scanning.
+Azure DevOps entities are automatically resolved in group memberships, team rosters, project references, repository attributes, and `Large values` blocks regardless of descriptor length. Like every [resolved identity](#identity-resolution), they display as icon and name, for example `👥 Platform Team` or `🗃️ Infrastructure Repo`, and the descriptor or GUID is listed in the resource's `🆔 Identifiers` legend. Branch/ref attributes (e.g., `default_branch`, `branch_name`) are shown with the ⎇ icon for improved visual scanning.
 
 #### Azure CLI Export Commands
 
@@ -448,11 +466,51 @@ az account tenant list --query "[].{id:tenantId,displayName:displayName}" -o jso
 
 # Custom roles
 az role definition list --custom-role-only true --query "[].{id:name,displayName:roleName}" -o json
+
+# Custom Microsoft Entra directory roles (directoryRoles)
+az rest --method get --url "https://graph.microsoft.com/v1.0/roleManagement/directory/roleDefinitions" --query "value[?!isBuiltIn].{id:id,displayName:displayName}" -o json
+
+# Applications by application (client) ID (applications)
+az ad app list --all --query "[].{id:appId,displayName:displayName}" -o json
+
+# Conditional Access named locations (namedLocations)
+az rest --method get --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/namedLocations" --query "value[].{id:id,displayName:displayName}" -o json
 ```
+
+The named locations command needs the `Policy.Read.All` permission in Microsoft Graph. If your Azure CLI session does not have it, read the same URL with [Graph Explorer](https://developer.microsoft.com/graph/graph-explorer).
 
 **Azure DevOps sections** must be created manually as the Azure DevOps CLI does not provide direct export commands for this format. Collect user GUIDs or descriptors (including `svc.*` service identities), group descriptors, project GUIDs, and repository GUIDs from your Azure DevOps organization and add them to the `azdoUsers`, `azdoGroups`, `azdoProjects`, and `azdoRepositories` sections in the JSON file.
 
-Use `scripts/validate-azure-cli-commands.sh` to validate the Azure CLI commands in your environment.
+Use `scripts/validate-azure-cli-commands.sh` to validate the Azure AD and Azure infrastructure commands in your environment.
+
+#### Identity Resolution
+
+Resolved IDs show an icon and a name in the report, and a collapsed `🆔 Identifiers` legend below each resource lists the full ID and the source of each name:
+
+```markdown
+| body.conditions.users.excludeUsers | `👤 Break Glass Account` |
+| body.conditions.users.includeRoles | `🛡️ Global Administrator` |
+
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Break Glass Account | `11111111-1111-4111-8111-111111111111` | mapping: users |
+| Global Administrator | `62e90394-69f5-4237-9190-012177145e10` | built-in |
+
+</details>
+```
+
+Names come from the mapping file, then from resources in the same plan, then from built-in catalogs (Microsoft Entra roles, authentication strengths, common Microsoft applications, Azure roles, Microsoft Graph permissions and Conditional Access keywords). Randomly generated GUIDs resolve in any attribute. Well-known IDs such as `00000000-0000-0000-0000-000000000004` resolve only where the attribute path names their category, for example `includeApplications`. Use `--no-resolve-guids` to turn this off.
+
+To find the IDs that are missing from your mapping file, write them to a file and let the lookup script add them:
+
+```bash
+tfplan2md plan.json --principal-mapping principals.json --unresolved-guids unresolved.json
+scripts/lookup-unresolved-guids.py unresolved.json principals.json
+```
+
+tfplan2md itself never calls a network service. The script asks Microsoft Graph through your signed-in Azure CLI session and needs Python 3. It never overwrites existing entries. See [Identity Resolution](docs/features.md#identity-resolution) for all rules.
 
 #### Principal Mapping with Docker
 

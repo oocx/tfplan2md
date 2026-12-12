@@ -543,7 +543,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
 - [x] **Task 19: Safety and architecture tests** (P1, deps: 8 to 15). Special-character names,
   masked values, `MarkdownInvariantTests` extension, `ArchitectureBoundaryTests` network rule,
   markdown lint over new snapshots.
-- [ ] **Task 20: Documentation** (P1, deps: 13 to 18). README and `docs/features.md` (options,
+- [x] **Task 20: Documentation** (P1, deps: 13 to 18). README and `docs/features.md` (options,
   sections with export commands, sources and precedence, path hints, legend, summary additions,
   script; every old inline format updated; feature 148 and 159 statements),
   `docs/architecture.md` (components, ADR-014 in the decision table, set ADR-014 to Accepted),

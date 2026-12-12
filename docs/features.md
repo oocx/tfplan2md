@@ -882,6 +882,12 @@ When the Terraform configuration contains a resolvable reference (for example `g
 | member_object_id | `(known after apply: azuread_user.admin)` |
 ```
 
+When the referenced resource has a display name in the plan, the cell shows that name and the referenced attribute instead (see [Identity Resolution](#values-known-after-apply)):
+
+```markdown
+| member_object_id | `👥 Platform Engineers` (known after apply: object_id of `azuread_group.platform_engineers`) |
+```
+
 **Reference priority** (most to least specific):
 1. Static resource reference — `type.name` (e.g., `azuread_group.platform_engineers`)
 2. `each.value.attribute` — conveys the for-each source attribute (e.g., `each.value.group_object_id`)
@@ -1057,6 +1063,8 @@ Simple single-command interface with flags:
 | `--report-title <text>` | Override the report's level-1 heading |
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only output for Bitbucket comments) |
 | `--principal-mapping <file>` | Map Azure principal IDs to names using a JSON file |
+| `--no-resolve-guids` | Turn off [identity resolution](#identity-resolution) and its legends; attributes resolved by name, such as `tenant_id`, show name and ID inline |
+| `--unresolved-guids <file>` | Write the GUIDs that could not be named, with their locations, as JSON |
 | `--drift <all\|relevant\|none>` | Control drift display: `all` (default), `relevant` (planned-change resources only), or `none` |
 | `--drift-ignore <rule>` | Ignore drift matching `<resource type>.<attribute path>`, for example `azuredevops_git_repository.size`; `*` matches every type and `[*]` any index or key (repeatable) |
 | `--drift-ignore-file <file>` | Read drift ignore rules from a JSON rules file (repeatable) |
@@ -1093,7 +1101,7 @@ Any attribute value matching the Azure resource ID pattern is automatically dete
 
 **Example:**
 ```markdown
-| key_vault_id | Key Vault `kv-demo` in resource group `rg-demo` of subscription `🔑 Production` |
+| key_vault_id | Key Vault `🆔 kv-demo` in resource group `📁 rg-demo` of subscription `🔑 Production` |
 ```
 
 The subscription ID moves to the resource's `🆔 Identifiers` legend (see [Identity Resolution](#identity-resolution)).
@@ -1277,7 +1285,7 @@ The identifier behind each name is listed in the resource's `🆔 Identifiers` 
 
 ### Extended Mapping File Format
 
-The mapping file used with `--principal-mapping` now supports Azure infrastructure metadata in addition to principals. The new sections use an array-of-objects format for consistency. `users`, `groups` and `servicePrincipals` accept either that array shape or an object map (`{ "guid": "name" }`), and both shapes can be mixed in one file:
+The mapping file used with `--principal-mapping` now supports Azure infrastructure metadata in addition to principals. The new sections use an array-of-objects format for consistency. `users`, `groups`, `servicePrincipals`, `directoryRoles`, `applications` and `namedLocations` accept either that array shape or an object map (`{ "guid": "name" }`), and both shapes can be mixed in one file:
 
 ```json
 {
@@ -1301,9 +1309,20 @@ The mapping file used with `--principal-mapping` now supports Azure infrastructu
   ],
   "roles": [
     { "id": "custom-role-guid", "displayName": "Custom Deployment Role" }
+  ],
+  "directoryRoles": [
+    { "id": "aaaaaaaa-0000-4000-8000-00000000c0de", "displayName": "Tier-0 Helpdesk (custom)" }
+  ],
+  "applications": [
+    { "id": "5b1e8f1c-4f3e-4a52-9c1d-2f0c8a6b7e10", "displayName": "HR Portal" }
+  ],
+  "namedLocations": [
+    { "id": "6c9d2b0a-7e1f-4c33-8a5e-0b4d3c2a1f90", "displayName": "Branch offices" }
   ]
 }
 ```
+
+Two sections look similar but hold different objects: `roles` are Azure RBAC role definitions, `directoryRoles` are Microsoft Entra directory roles. `applications` uses the application (client) ID, which Conditional Access policies list; `servicePrincipals` uses the object ID. [Identity Resolution](#identity-resolution) describes how the sections are used.
 
 **Backward compatibility:** Existing principal-only mapping files continue to work without modification. The new sections are optional.
 
@@ -1328,7 +1347,18 @@ az account tenant list --query "[].{id:tenantId,displayName:displayName}" -o jso
 
 # Custom roles
 az role definition list --custom-role-only true --query "[].{id:name,displayName:roleName}" -o json
+
+# Custom Microsoft Entra directory roles (directoryRoles)
+az rest --method get --url "https://graph.microsoft.com/v1.0/roleManagement/directory/roleDefinitions" --query "value[?!isBuiltIn].{id:id,displayName:displayName}" -o json
+
+# Applications by application (client) ID (applications)
+az ad app list --all --query "[].{id:appId,displayName:displayName}" -o json
+
+# Conditional Access named locations (namedLocations)
+az rest --method get --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/namedLocations" --query "value[].{id:id,displayName:displayName}" -o json
 ```
+
+The named locations command needs the `Policy.Read.All` permission in Microsoft Graph. If your Azure CLI session does not have it, read the same URL with [Graph Explorer](https://developer.microsoft.com/graph/graph-explorer).
 
 **Multi-tenant scenarios:** When authenticated to multiple tenants but only needing mappings for specific ones, filter by tenant ID:
 
@@ -1394,6 +1424,193 @@ docker run -v $(pwd):/data oocx/tfplan2md \
 # With debug output to see failed resolutions
 tfplan2md --debug --principal-mapping azure-mappings.json plan.json
 ```
+
+## Identity Resolution
+
+**Status:** ✅ Implemented  
+**Related specification:** [docs/features/147-guid-display-name-resolution/specification.md](features/147-guid-display-name-resolution/specification.md)
+
+tfplan2md shows the name behind an ID wherever a report displays one: attribute tables, collections, `Large values`, drift entries, resource summary lines and references to values known after apply. A resolved value shows its icon and name in the cell, and a collapsed `🆔 Identifiers (N)` legend below the resource keeps the full ID and says where the name came from. This applies to attributes of any resource and provider, including generic ones such as `msgraph_resource` and `azapi_resource`.
+
+Resolution is on by default. Built-in names and resources of the plan need no configuration; a [mapping file](#extended-mapping-file-format) adds your own users, groups, applications and other objects. tfplan2md never calls a network service.
+
+```markdown
+| Attribute | Value |
+| ----------- | ------- |
+| body.conditions.applications.excludeApplications | `Microsoft Admin Portals` |
+| body.conditions.applications.includeApplications | `💻 Microsoft Graph`<br>`💻 Windows Azure Service Management API`<br>`💻 Office 365 Exchange Online`<br>`💻 Azure Portal` |
+| body.conditions.users.excludeUsers | `👤 Break Glass Account` |
+| body.conditions.users.includeRoles | `🛡️ Global Administrator` |
+| body.grantControls.authenticationStrength.id | `🔑 Multifactor authentication` |
+```
+
+### What is resolved
+
+- **Standalone GUIDs.** The whole value must be a GUID in the hyphenated form; upper and lower case are equal. GUIDs inside longer text, URLs or map keys are not resolved. Azure resource IDs have [their own formatting](#universal-azure-resource-id-detection).
+- **Randomly generated GUIDs** (version 4) resolve in any attribute when they exactly match an entry of a source.
+- **Well-known IDs that are not random**, such as `00000000-0000-0000-0000-000000000004`, also appear as placeholders. They resolve only where the attribute path names their category (see [Path hints](#path-hints)).
+- **Attributes that tfplan2md recognises by name** resolve as described in [Azure Display Enhancements](#azure-display-enhancements), [Azure DevOps Principal Mapping](#azure-devops-principal-mapping) and [Azure AD App Role Assignment Enhancement](#azure-ad-app-role-assignment-enhancement-feature-124): for example `principal_id`, `tenant_id`, `subscription_id`, `role_definition_id`, `app_role_id` and Azure DevOps members. They use the same cell format and legend.
+
+A resource's own `id`, `object_id` and `client_id` stay raw. An ID without a match stays in the cell in full. Names never decide whether two values are equal: comparison always uses the raw value.
+
+### Sources and precedence
+
+The first source with an unambiguous match wins:
+
+1. **The mapping file** passed with `--principal-mapping`.
+2. **The plan itself.** Every resource of the plan or its prior state that has a GUID in `id`, `object_id` or `client_id` gives that ID its display name. A resource without a display name is named by its address, for example `random_uuid.role_id`.
+3. **Built-in catalogs:** Microsoft Entra built-in roles, the three built-in authentication strengths, common Microsoft first-party applications, Azure RBAC built-in roles, Microsoft Graph application permissions and Conditional Access keywords.
+
+| Icon | Object | Mapping sections |
+| ---- | ------ | ---------------- |
+| 👤 | User | `users` |
+| 👥 | Group | `groups` |
+| 💻 | Application or service principal | `applications` (by application (client) ID), `servicePrincipals` (by object ID) |
+| 🛡️ | Microsoft Entra role, Azure role or app permission | `directoryRoles` (Entra), `roles` (Azure RBAC) |
+| 📍 | Conditional Access named location | `namedLocations` |
+| 🔑 | Authentication strength or subscription | `subscriptions` |
+| 🏢 | Tenant | `tenants` |
+| 🗂️ | Management group | `managementGroups` |
+
+When an ID is in several mapping sections and no path hint selects one, the cell keeps the raw ID and the legend lists every candidate as `(ambiguous)`.
+
+### Path hints
+
+The last named segment of the attribute path can name the category of its values. Upper and lower case, underscores and list indices do not matter, so `includeUsers` in a Microsoft Graph body and `included_users` of `azuread_conditional_access_policy` both match.
+
+| Path | Category | Conditional Access keywords |
+| ---- | -------- | --------------------------- |
+| ends with `Users` | users | `All` → All users, `None` → None, `GuestsOrExternalUsers` → All guest and external users |
+| ends with `Groups` | groups | |
+| ends with `Roles` | directory roles | |
+| ends with `Applications` | applications | `All` → All cloud apps, `None` → None, `Office365` → Office 365, `MicrosoftAdminPortals` → Microsoft Admin Portals |
+| ends with `Locations` | named locations | `All` → Any location, `AllTrusted` → All trusted locations |
+| `tenantId` | tenants | |
+| `authenticationStrength.id`, `authenticationStrengthPolicyId` | authentication strengths | |
+
+A hint allows well-known IDs and keywords of its category, and it selects the section when an ID is in more than one.
+
+### Identifier legend
+
+Each resource with at least one resolved value ends with a legend, after its tables and `Large values` and before `Provider settings`. It lists each ID once, in order of first appearance, and stays collapsed whatever `--details` says:
+
+```markdown
+<details><summary>🆔 Identifiers (9)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Microsoft Admin Portals | `MicrosoftAdminPortals` | built-in keyword |
+| Microsoft Graph | `00000003-0000-0000-c000-000000000000` | built-in (path hint) |
+| Windows Azure Service Management API | `797f4846-ba00-4fd7-ba43-dac1f8f63013` | built-in |
+…
+```
+
+| Source | Name comes from |
+| ------ | --------------- |
+| `mapping: <section>` | a section of the mapping file (`mapping: principals` for the flat format) |
+| `plan: <address>` | a resource of the same plan |
+| `built-in` | a built-in catalog |
+| `built-in (path hint)` | a well-known ID, resolved because of its attribute path |
+| `built-in keyword` | a Conditional Access keyword |
+| `… (ambiguous)` | one of several candidates; the cell keeps the raw ID |
+
+When two different IDs shown in one resource have the same name, each cell also shows the full ID, so they never look alike:
+
+```markdown
+| body.conditions.users.excludeUsers | ➖ `👤 John Smith (aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)` | ➕ `👤 John Smith (bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb)` |
+```
+
+A masked value is never resolved, never listed in a legend and never written to the unresolved GUIDs file. A resource whose name is masked gives no name to others.
+
+### Summary lines of Microsoft Graph resources
+
+The summary line of an `msgraph_resource` or `msgraph_update_resource` says what the object is, based on its `url`:
+
+| `url` | Kind |
+| ----- | ---- |
+| `identity/conditionalAccess/policies` | 🔐 CA policy |
+| `identity/conditionalAccess/namedLocations` | 📍 Named location |
+| `policies/crossTenantAccessPolicy/partners` | 🤝 Cross-tenant partner |
+| `groups` | 👥 Group |
+| `applications` | 💻 Application |
+| `servicePrincipals` | 💻 Service principal |
+| `roleManagement/directory/roleAssignments` | 🛡️ Directory role assignment |
+
+A Conditional Access policy also shows its state: 🟢 On, 🧪 Report-only or ⚪ Off, with a transition when the state changes. A cross-tenant partner shows its tenant, by name when it resolves and by ID otherwise:
+
+```markdown
+<summary>🔄 msgraph_resource <b><code>conditional_access_policies["require_mfa_guests"]</code></b> — <code>🔐 CA policy</code> <code>Require MFA for guests</code> <code>🧪 Report-only → 🟢 On</code> | 1 🔧 body.state</summary>
+<summary>🔄 msgraph_update_resource <b><code>cross_tenant_partner["fabrikam"]</code></b> — <code>🤝 Cross-tenant partner</code> <code>🏢 Fabrikam Ltd</code> | 2 🔧 …</summary>
+```
+
+Summary lines of other resource types keep their formats. The IDs they resolve are listed in the legend when the resource shows the same value in a table.
+
+### Values known after apply
+
+A value that comes directly from another resource of the plan shows that resource's name and the referenced attribute:
+
+```markdown
+| body.conditions.locations.excludeLocations | `📍 Corporate egress` (known after apply: id of `msgraph_resource.named_location[0]`) |
+```
+
+Values driven by `each.value`, `each.key`, `count.index`, variables or locals, and references to a resource without a name, keep the marker described in [Known-After-Apply Rendering](#known-after-apply-rendering). These values have no ID yet, so they add no legend row.
+
+### Drift
+
+Drift values resolve like planned values. An entry for a single resource also shows the resource's display name, and each entry with a resolved value contains its own legend:
+
+```markdown
+<details><summary>🚩 azuread_group <code>azuread_group.ca_exclusion</code> — <code>👥 CA Exclusion - Emergency</code> — 1 <code>members</code> entry not managed by any <code>azuread_group_member</code> in this state: <code>👤 Sam Patel</code></summary>
+
+- ➕ <code>👤 Sam Patel</code>
+
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Sam Patel | `40404040-4040-4040-8040-404040404040` | mapping: users |
+
+</details>
+
+</details>
+```
+
+### Turning resolution off
+
+`--no-resolve-guids` turns off the names described in this section, and with them every legend. Attributes that tfplan2md recognises by name are still resolved, but show the ID beside the name, because no legend holds it:
+
+```text
+Default:             | tenant_id | `🏢 Fabrikam Ltd` |
+--no-resolve-guids:  | tenant_id | `🏢 Fabrikam Ltd (33333333-3333-4333-8333-333333333333)` |
+```
+
+The kind, display name and state on summary lines of Microsoft Graph resources do not depend on the option.
+
+### Finding unresolved GUIDs
+
+`--unresolved-guids <file>` writes every GUID that tfplan2md considered but could not name, with the places where it occurs. The report does not change, and the file is written even when the list is empty. A path that cannot be written is an error with a non-zero exit code.
+
+```json
+{
+  "unresolved": [
+    {
+      "id": "7e7e7e7e-7e7e-4e7e-8e7e-7e7e7e7e7e7e",
+      "paths": [
+        "module.ca_edge.msgraph_resource.edge_cases: body.notes.ticketId"
+      ]
+    }
+  ]
+}
+```
+
+`scripts/lookup-unresolved-guids.py` in the [repository](https://github.com/oocx/tfplan2md) looks these IDs up in Microsoft Graph and adds them to the mapping file, so the next run shows their names:
+
+```bash
+tfplan2md plan.json --principal-mapping principals.json --unresolved-guids unresolved.json
+scripts/lookup-unresolved-guids.py unresolved.json principals.json
+```
+
+The script needs Python 3 and a signed-in Azure CLI session (`az login`) with permission to read directory objects. It adds users, groups, service principals and applications, never overwrites an existing entry, creates the mapping file when it does not exist, and prints the IDs it could not find. Custom directory roles and named locations are not directory objects; use the [export commands](#azure-cli-export-commands) for them. The script is not part of the Docker image.
 
 ## Enhanced Azure Role Assignment Display
 
@@ -1513,6 +1730,8 @@ az account management-group list --query "[].{id:name,displayName:displayName}" 
 # Custom roles for this tenant
 az role definition list --custom-role-only true --query "[].{id:name,displayName:roleName}" -o json
 ```
+
+Export commands for `directoryRoles`, `applications` and `namedLocations` are in [Azure CLI Export Commands](#azure-cli-export-commands).
 
 If you're collecting data from multiple tenants, repeat the block for each tenant and merge the resulting JSON arrays (for example, using `jq -s 'add'`) before assembling the final mapping file.
 
@@ -1707,9 +1926,9 @@ tfplan2md now supports mapping Azure DevOps user IDs, group descriptors, and pro
 - **Three entity types**: Map Azure DevOps users or identity descriptors, groups, and projects to display names
 - **Automatic resolution**: Entities are automatically resolved in group memberships, team rosters, and project references
 - **Unified mapping file**: Add `azdoUsers`, `azdoGroups`, and `azdoProjects` sections to your existing principals.json
-- **Consistent display format**: Azure DevOps entities display as `DisplayName (ID)`, matching Azure AD principal format
-- **Full descriptor support**: Group and user descriptors (`vssgp.*`, `aad.*`, and mapped `svc.*`) resolve to `DisplayName (descriptor)` in parent-child member and administrator tables (`azuredevops_group`, `azuredevops_team`) and in `Large values` blocks, without truncation or being bypassed when exceeding 100 characters
-- **Short display values for long descriptors**: When an attribute in the attribute table (such as `group`, `descriptor` or `members` of `azuredevops_group_membership` and `azuredevops_group`) is large only because of a descriptor longer than 100 characters, and the descriptor resolves to a display value of at most 100 characters, the attribute table shows just the display value (for example `👥 Platform Readers`), and `Large values` shows the display value with the descriptor (`👥 Platform Readers (vssgp.…)`). In a list, a long entry without a mapping shows `(see Large values)` in the table cell and stays in full in `Large values`
+- **Consistent display format**: Azure DevOps entities display as icon and name, like all [resolved identities](#identity-resolution); the GUID or descriptor is listed in the resource's `🆔 Identifiers` legend
+- **Full descriptor support**: Group, user and mapped service identity descriptors, such as `vssgp.*`, `aad.*` and `svc.*`, resolve in attribute tables, in parent-child member and administrator tables (`azuredevops_group`, `azuredevops_team`) and in `Large values` blocks, whatever their length. The legend shows the descriptor in full
+- **Long descriptors stay out of `Large values`**: A descriptor longer than 100 characters that resolves shows only its name in the attribute table. In a list, a long entry without a mapping shows `(see Large values)` in the table cell and stays in full in `Large values`, next to the names of the other entries
 - **Diagnostic support**: Debug output shows entity counts and failed resolutions
 
 ### Mapping File Format
@@ -1760,8 +1979,17 @@ All sections are optional—include only what you need. `azdoUsers` accepts the 
 
 | Change | Member | Terraform Resource |
 | -------- | -------- | -------------------- |
-| ➕ | Alice User (aadgp.Uy0.AliceUser) | `azuredevops_group_membership.release_managers_membership_alice` |
-| ➕ | Bob Smith (aadgp.Uy0.BobUser) | `azuredevops_group_membership.release_managers_membership_bob` |
+| ➕ | `👤 Alice Smith` | `azuredevops_group_membership.release_managers_membership_alice` |
+| ➕ | `👤 Bob Johnson` | `azuredevops_group_membership.release_managers_membership_bob` |
+
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Alice Smith | `aadgp.Uy0.AliceUser` | mapping: azdoUsers |
+| Bob Johnson | `aadgp.Uy0.BobUser` | mapping: azdoUsers |
+
+</details>
 ```
 
 ### Debug Output
@@ -1813,7 +2041,7 @@ This feature extends the principal mapping system to support Azure DevOps reposi
 - **Repository mapping**: Map Azure DevOps repository GUIDs to human-readable display names via `azdoRepositories` section
 - **Repository icon (🗃️)**: Automatically applied to repository-related attributes (`repo_id`, `repository_id`, `source_repo_id`, `target_repo_id`)
 - **Branch icon (⎇)**: Automatically applied to branch/ref attributes (`default_branch`, `branch_name`, `ref_name`, `source_branch`, `target_branch`)
-- **Consistent display format**: Mapped repositories display as `🗃️ DisplayName [GUID]`, unmapped as `🗃️ GUID`
+- **Consistent display format**: Mapped repositories display as icon and name, for example `🗃️ Infrastructure Repo`, with the GUID in the resource's `🆔 Identifiers` legend; unmapped repositories display as `🗃️ <GUID>`
 - **Unified mapping file**: Uses the same principals.json file as Azure AD and other Azure DevOps entities
 - **Provider-agnostic icons**: Semantic icons apply to any provider using matching attribute names
 - **Diagnostic support**: Debug output shows repository mapping counts and failed resolutions
@@ -1844,16 +2072,24 @@ Add the optional `azdoRepositories` section to your principal mapping JSON file:
 
 **Before** (without mapping or icons):
 ```markdown
-azuredevops_build_definition ci-pipeline
-  Repository ID: a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-  Default Branch: refs/heads/main
+| Type | Repo ID | Branch | YAML Path | Report Status | Service Connection |
+| ---- | ------- | ------ | --------- | ------------- | ------------------ |
+| `TfsGit` | `a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d` | `refs/heads/main` | `azure-pipelines.yml` | `✅ true` | - |
 ```
 
 **After** (with mapping and icons):
 ```markdown
-azuredevops_build_definition ci-pipeline
-  Repository ID: 🗃️ Infrastructure Repo [a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d]
-  Default Branch: ⎇ refs/heads/main
+| Type | Repo ID | Branch | YAML Path | Report Status | Service Connection |
+| ---- | ------- | ------ | --------- | ------------- | ------------------ |
+| `TfsGit` | `🗃️ Infrastructure Repo` | `⎇ refs/heads/main` | `azure-pipelines.yml` | `✅ true` | - |
+
+<details><summary>🆔 Identifiers (1)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Infrastructure Repo | `a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d` | mapping: azdoRepositories |
+
+</details>
 ```
 
 ### Usage
@@ -3192,7 +3428,7 @@ Adds enhanced rendering for three Azure AD resource types:
 
 ### Key Capabilities
 
-- **GUID Resolution**: `app_role_id` GUIDs are resolved to human-readable Microsoft Graph permission names (e.g., `df021288-bdef-4463-88db-98f22de89214` → `User.Read.All`, `fb221be6-99f2-473f-bd32-01c6a0e9ca3b` → `Policy.ReadWrite.Authorization`) in both the resource summary line and the attribute table. The embedded mapping covers all 673 well-known Microsoft Graph **application** permission GUIDs published in the [Microsoft Graph permissions reference](https://learn.microsoft.com/graph/permissions-reference).
+- **GUID Resolution**: `app_role_id` GUIDs are resolved to human-readable Microsoft Graph permission names (e.g., `df021288-bdef-4463-88db-98f22de89214` → `User.Read.All`, `fb221be6-99f2-473f-bd32-01c6a0e9ca3b` → `Policy.ReadWrite.Authorization`) in both the resource summary line and the attribute table, with the GUID in the resource's identifier legend. The embedded mapping covers all 673 well-known Microsoft Graph **application** permission GUIDs published in the [Microsoft Graph permissions reference](https://learn.microsoft.com/graph/permissions-reference).
 - **Scope of the mapping**: Microsoft Graph **application** permissions only. Delegated `oauth2PermissionScopes` GUIDs and non-Graph APIs (SharePoint, Exchange, Office 365, Intune, Azure Service Management, etc.) are intentionally out of scope and will continue to render as raw GUIDs.
 - **Maintainable**: Maintainers can refresh the embedded mapping by running `python3 scripts/update-msgraph-app-roles.py`, which regenerates the JSON from the upstream Microsoft Graph permissions reference markdown source. See [docs/development.md](development.md#maintaining-microsoft-graph-app-role-mappings) for details.
 - **Principal/Resource Resolution**: `principal_object_id` and `resource_object_id` are resolved to display names via `IPrincipalMapper`
@@ -3317,7 +3553,7 @@ Each added, removed or changed element gets one of three classes:
 - **Differs from the managed child (🚩).** A child with the same name exists but holds a different value, lacks a changed attribute, or still manages a removed element. The line names the child's address and shows the managed value, or says that the managed resource has no such attribute or no value.
 
 ```markdown
-<details><summary>🚩 azurerm_route_table <code>azurerm_route_table.shared</code> — 3 <code>route</code> elements need review: <code>route-c</code>, <code>route-x</code>, <code>route-y</code></summary>
+<details><summary>🚩 azurerm_route_table <code>azurerm_route_table.shared</code> — <code>rt-shared</code> — 3 <code>route</code> elements need review: <code>route-c</code>, <code>route-x</code>, <code>route-y</code></summary>
 
 - 🔄 <code>route["route-c"]</code> — differs from managed <code>azurerm_route.route_c</code>
   - <code>next_hop_in_ip_address</code>: <code>10.0.0.4</code> → <code>10.0.0.5</code> (managed resource has <code>10.0.0.4</code>)
@@ -3332,6 +3568,8 @@ Each added, removed or changed element gets one of three classes:
 
 </details>
 ```
+
+The summary shows the parent's display name, here `rt-shared`, after its address, and member IDs show their names (see [Identity Resolution](#drift)).
 
 Classified elements replace the parent's scalar groups and collection entry for that collection. Drift on the parent's other attributes, such as `tags`, and the child resources' own drift and planned changes render as before. An object collection whose elements cannot be matched by name, for example because names are missing or duplicated, and a member collection that is masked or contains values known only after apply, are not classified and render as before. Without `prior_state`, no child resources are known, so changed elements are reported as not managed in this state.
 
@@ -3524,7 +3762,7 @@ Values keep their Terraform type. An empty or whitespace-only string is always q
 ```
 
 - Terraform writes set elements in sorted order, so a set does not report an order change. Adding or removing set members shows only the membership change.
-- Equality uses the raw Terraform value. Feature 147 (`guid-display-name-resolution`) adds display names as annotations beside raw values once it is merged. Names never change whether two elements are equal and never merge two distinct members.
+- Equality uses the raw Terraform value. With [identity resolution](#identity-resolution), an element that resolves shows its icon and name, and the identifier legend holds the full ID. Names never change whether two elements are equal and never merge two distinct members.
 
 ### Null, empty, unknown and sensitive values
 
@@ -3533,7 +3771,7 @@ Values keep their Terraform type. An empty or whitespace-only string is always q
 - An unknown element shows `(known after apply)` in its position and is not reported as an added or removed value. A wholly unknown collection shows `(known after apply)` in its After cell.
 - A collection that Terraform marks sensitive as a whole is masked as one row, with `(sensitive)` on both sides and no element count, position or marker.
 - Otherwise only the entries that Terraform marks sensitive are masked, each at its own position on the side where it is marked. Entries that are not marked are shown normally, with their added, removed and order information. A masked entry shows `(sensitive)` in place of its value.
-- A masked entry is compared only with masked entries. It is never shown as equal to a visible entry, so changing a sensitive value to or from a visible value shows a removal and an addition. A masked entry on one side is equal to a masked entry on the other side, and shows no marker, only when both hold the same value. Each masked occurrence is its own placeholder, so two masked entries on one side are never reported as duplicates. Masked values never produce a display name or other annotation. The report reveals nothing else about a masked value, so changing a secret shows only through these markers.
+- A masked entry is compared only with masked entries. It is never shown as equal to a visible entry, so changing a sensitive value to or from a visible value shows a removal and an addition. A masked entry on one side is equal to a masked entry on the other side, and shows no marker, only when both hold the same value. Each masked occurrence is its own placeholder, so two masked entries on one side are never reported as duplicates. Masked values never produce a display name or a legend row. The report reveals nothing else about a masked value, so changing a secret shows only through these markers.
 - A masked entry can carry a removed, added or unchanged marker, and it takes part in an order change like any other entry. `--show-sensitive` reveals the values and renders the collection as if nothing were sensitive.
 - The element-less rule applies to masked collections too. A sensitive collection that is absent, `null` or `[]` on both sides, such as an unset sensitive block list on a create or delete, produces no row and no collection drift entry. A transition from a masked `[]` to masked elements stays visible as `(sensitive)`.
 
@@ -3554,7 +3792,7 @@ Numeric indices in visible attribute paths sort by their numeric value, so `rule
 When a resource has drift in primitive collections, the drift section gets one entry for that resource. The entry lists every changed collection path, and each path shows its own added (➕) and removed (➖) occurrences and any order change:
 
 ```markdown
-<details><summary>🌀 azuread_group <code>azuread_group.admins</code> — 2 changed collections: <code>members</code>, <code>owners</code></summary>
+<details><summary>🌀 azuread_group <code>azuread_group.admins</code> — <code>👥 Platform Admins</code> — 2 changed collections: <code>members</code>, <code>owners</code></summary>
 
 - <code>members</code>
   - ➕ <code>00000002-aaaa-4bbb-8ccc-000000000002</code>
@@ -3566,7 +3804,7 @@ When a resource has drift in primitive collections, the drift section gets one e
 
 - Entries are never combined across resources, even when the same path changes the same way, because each resource's element changes depend on its own membership and order.
 - A collection with unknown values is described as `unresolved: some values are known after apply`. A masked entry is listed at its position with the same ➖ or ➕ marker as in the attribute row, shown as `(sensitive)`. A collection that Terraform marks sensitive as a whole shows only `(sensitive)`.
-- The heading counts changed collection paths, not members or indices.
+- The heading shows the resource's display name after its address and counts changed collection paths, not members or indices. Elements that resolve show their names, and the entry gets its own identifier legend (see [Identity Resolution](#identity-resolution)).
 - The `--drift all`, `--drift relevant` and `--drift none` options select collection entries in the same way as scalar entries.
 - Scalar drift still groups across resources as described in the Drift Detected Section above.
 

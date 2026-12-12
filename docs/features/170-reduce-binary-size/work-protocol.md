@@ -105,3 +105,19 @@
 - **Artifacts Produced:** docs/features/170-reduce-binary-size/code-review.md
 - **Problems Encountered:** None
 - **Cost:** 121367 tokens, 95s
+
+### UAT Tester (round 2)
+
+- **Date:** 2026-12-12
+- **Summary:** Second pass after test-only rework: no UAT PRs created. src/Oocx.TfPlan2Md and src/tools unchanged since 960ad9b0; artifacts/examples differ only in the version/commit/date footer line (31 files, 1 line each). Maintainer approval of 2026-12-12 (PR 141, PR 126) carries over to HEAD.
+- **Artifacts Produced:** docs/features/170-reduce-binary-size/uat-report.md
+- **Problems Encountered:** None
+- **Cost:** 38k tokens, 1 min
+
+### Release Manager (round 2)
+
+- **Date:** 2026-12-12
+- **Summary:** Second pass after the test timeout rework (Developer rounds 3 and 4), code review round 4 approved and the UAT approval carried over (output unchanged). Committed the pending state and work-protocol, pushed once, waited for PR Validation on the final head, then merged PR 721 by rebase on Maintainer authorisation and verified the release. Release notes and PR description checked against the Decisions in specification.md: no contradiction (path kept in JSON errors, limits 5,500,000 / 2,000,000, CI guard, resource_changes fixed); the four oldest open_questions in state.json are superseded by it.
+- **Artifacts Produced:** PR 721
+- **Problems Encountered:** Correction to the first Release Manager entry: the re-run of run 49028124212 that passed did not solve the problem. The next run (49029414290) failed again with the same 10 s TimeoutException in the CLI process tests. The cause was fixed by the Developer (round 3: fewer processes per test, one CliProcess test per core, 60 s timeout for these tests; round 4: InProcessCli renders for GitHub). The re-run only hid a flake and should not have been counted as a fix.
+- **Cost:** see final report

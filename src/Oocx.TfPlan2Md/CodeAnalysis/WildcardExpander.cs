@@ -54,7 +54,8 @@ internal static class WildcardExpander
         {
             var directory = Path.GetDirectoryName(pattern);
             var filePattern = Path.GetFileName(pattern);
-            var root = directory ?? Directory.GetCurrentDirectory();
+            // Path.GetDirectoryName returns "" (not null) for bare filenames/globs like "scan.sarif" or "*.sarif".
+            var root = string.IsNullOrEmpty(directory) ? Directory.GetCurrentDirectory() : directory;
             foreach (var file in Directory.EnumerateFiles(root, filePattern, SearchOption.TopDirectoryOnly))
             {
                 yield return file;

@@ -14,15 +14,21 @@ internal static class SarifDocumentReader
     /// </summary>
     /// <param name="root">The SARIF document root element.</param>
     /// <returns>The parsed code analysis model.</returns>
+    /// <exception cref="JsonException">Thrown when the document root is missing a valid <c>runs</c> array.</exception>
     internal static CodeAnalysisModel Parse(JsonElement root)
     {
-        var tools = new List<CodeAnalysisTool>();
-        var findings = new List<CodeAnalysisFinding>();
+        if (root.ValueKind != JsonValueKind.Object)
+        {
+            throw new JsonException("Invalid SARIF document: root element must be a JSON object.");
+        }
 
         if (!root.TryGetProperty("runs", out var runsElement) || runsElement.ValueKind != JsonValueKind.Array)
         {
-            return new CodeAnalysisModel { Tools = tools, Findings = findings };
+            throw new JsonException("Invalid SARIF document: missing or non-array 'runs' property.");
         }
+
+        var tools = new List<CodeAnalysisTool>();
+        var findings = new List<CodeAnalysisFinding>();
 
         foreach (var run in runsElement.EnumerateArray())
         {

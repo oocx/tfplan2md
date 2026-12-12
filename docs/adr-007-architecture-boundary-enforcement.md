@@ -19,7 +19,7 @@ The tfplan2md codebase has evolved with a clear namespace organization represent
 However, there is currently no automated verification that these boundaries are respected. Analysis of the codebase revealed several existing violations:
 
 **Current Violations:**
-1. **Parsing → Platforms**: `TfPlanJsonContext.cs` references `PrincipalMappingFile` from Platforms for JSON source generation
+1. **Parsing → Platforms**: `TfPlanJsonContext.cs` references `PrincipalMappingFile` from Platforms for JSON source generation (resolved by feature 170, see [ADR-015](adr-015-size-sensitive-framework-features.md))
 2. **MarkdownGeneration → Providers**: Three files reference provider-specific models (AzureRM, AzureDevOps) for AOT script object mapping
 
 These violations indicate architectural drift and potential for circular dependencies as the codebase grows. Implementing automated architecture boundary enforcement will:

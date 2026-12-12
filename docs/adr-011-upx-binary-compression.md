@@ -53,16 +53,17 @@ already uses LZMA through `--ultra-brute`.
 
 ### Measured
 
-Static `linux-musl-x64` build, demo plan, median run time on one machine. Compare run
-times only within one version, because the versions were measured at different times.
+Static `linux-musl-x64` build, demo plan, median run time on one machine. The other platforms and a run
+with both versions side by side are in the
+[measurements of feature 170](features/170-reduce-binary-size/measurements.md).
 
 | Version | Packing | Size in bytes | Run time |
 |---|---|---:|---:|
 | 1.54 | none | 7,984,896 | 95 ms |
 | 1.54 | `--best` | 3,496,856 | 123 ms |
 | 1.54 | `--best --lzma` | 2,779,304 | 229 ms |
-| after feature 170 | none | _filled in by feature 170, task 12_ | |
-| after feature 170 | `--best --lzma --all-filters` | _filled in by feature 170, task 12_ | |
+| after feature 170 | none | 5,470,624 | 22 ms |
+| after feature 170 | `--best --lzma --all-filters` | 1,893,452 | 115 ms |
 
 ## Consequences
 

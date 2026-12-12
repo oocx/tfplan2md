@@ -1098,7 +1098,13 @@ Simple single-command interface with flags:
 
 - Supports Terraform **1.14 and later**
 - Lenient parsing approach—does not validate the full plan format, only the fields needed for report generation
-- Plans where `resource_changes` is absent or null (e.g., output-only plans with no infrastructure changes) are handled gracefully and produce a report with only the output changes section
+- A plan without `resource_changes`, or with the value `null`, gives the same report as with an empty list. Terraform leaves the list out when a plan changes no resource, for example only outputs
+- JSON without `resource_changes` counts as a plan when `format_version` and `terraform_version` are not empty and at least one of these sections is present and not `null`: `planned_values`, `configuration`, `output_changes`, `resource_drift`, `relevant_attributes`, `prior_state`, `action_invocations`, `deferred_action_invocations`, `applyable`, `complete` or `errored`
+- Any other JSON without `resource_changes`, such as a state file, ends with an error and exit code 1. No output file is created or changed:
+
+  ```text
+  Error: The input is not a Terraform plan: it has no 'resource_changes' and no other plan section. Create the input with 'terraform show -json <plan file>'.
+  ```
 
 ## Azure Display Enhancements
 
@@ -2388,7 +2394,7 @@ Starting with the next release, tfplan2md provides pre-built native binaries as 
 - **Self-contained**: No .NET runtime or external dependencies required
 - **Native AOT compiled**: Fast startup, optimized performance
 - **Single executable**: One file per platform, no installation needed
-- **Compressed size**: ~5MB tar.gz archive (linux-x64)
+- **Compressed size**: 1.9 MB tar.gz archive (linux-x64)
 - **Security**: SHA256 checksums provided for verification
 - **Naming convention**: `tfplan2md_<version>_<os>_<arch>.tar.gz` (OpenTofu-style)
 

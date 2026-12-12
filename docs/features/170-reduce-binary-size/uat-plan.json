@@ -1,0 +1,73 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "planned_values": {
+    "outputs": {
+      "app_url": { "sensitive": false, "type": "string", "value": "https://app.example.com" },
+      "release": { "sensitive": false, "type": "string", "value": "2026.12" },
+      "settings": {
+        "sensitive": false,
+        "type": ["object", { "region": "string", "sku": ["object", { "name": "string", "capacity": "number" }] }],
+        "value": { "region": "westeurope", "sku": { "name": "P1v3", "capacity": 3 } }
+      },
+      "connection_string": { "sensitive": true, "type": "string", "value": "Server=sql.example.com;Password=do-not-show" }
+    },
+    "root_module": {}
+  },
+  "output_changes": {
+    "app_url": {
+      "actions": ["create"],
+      "before": null,
+      "after": "https://app.example.com",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "connection_string": {
+      "actions": ["create"],
+      "before": null,
+      "after": "Server=sql.example.com;Password=do-not-show",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": true
+    },
+    "legacy_endpoint": {
+      "actions": ["delete"],
+      "before": "https://old.example.com",
+      "after": null,
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "release": {
+      "actions": ["update"],
+      "before": "2026.11",
+      "after": "2026.12",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "settings": {
+      "actions": ["update"],
+      "before": { "region": "westeurope", "sku": { "name": "P1v3", "capacity": 2 } },
+      "after": { "region": "westeurope", "sku": { "name": "P1v3", "capacity": 3 } },
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    }
+  },
+  "configuration": {
+    "root_module": {
+      "outputs": {
+        "app_url": { "expression": { "constant_value": "https://app.example.com" }, "description": "Public address of the application" },
+        "connection_string": { "sensitive": true, "expression": { "constant_value": "Server=sql.example.com;Password=do-not-show" } },
+        "release": { "expression": { "constant_value": "2026.12" }, "description": "Version that the pipeline deployed" },
+        "settings": { "expression": {} }
+      }
+    }
+  },
+  "timestamp": "2026-12-12T12:00:00Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

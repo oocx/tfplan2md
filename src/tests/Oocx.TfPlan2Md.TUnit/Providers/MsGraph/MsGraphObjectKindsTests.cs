@@ -1,4 +1,6 @@
+using System.Text.Json;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Providers.MsGraph;
 using TUnit.Core;
 
@@ -42,4 +44,18 @@ public class MsGraphObjectKindsTests
     [Arguments(null)]
     public void Resolve_OtherUrl_NoKind(string? url)
         => MsGraphObjectKinds.Resolve(url).Should().BeNull();
+
+    [Test]
+    [Arguments("msgraph_resource", true)]
+    [Arguments("msgraph_update_resource", true)]
+    [Arguments("msgraph_resource_action", false)]
+    public void GetKind_ResourceType_KindForResourcesWithObjectUrl(string resourceType, bool expected)
+    {
+        using var state = JsonDocument.Parse("""{ "url": "groups/1a2b" }""");
+
+        var kind = new MsGraphIdentityKindProvider().GetKind(resourceType, state.RootElement);
+
+        (kind is not null).Should().Be(expected);
+        (kind?.Category ?? IdentityCategory.Groups).Should().Be(IdentityCategory.Groups);
+    }
 }

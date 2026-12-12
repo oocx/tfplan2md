@@ -134,4 +134,80 @@ public class KnownAfterApplyIdentityLabelsTests
     {
         Oocx.TfPlan2Md.MarkdownGeneration.Identity.KnownAfterApplyIdentityLabels.ModulePrefix(address).Should().Be(expected);
     }
+
+    /// <summary>
+    /// Verifies that two attributes that reference different properties of one resource each name their own property.
+    /// </summary>
+    [Test]
+    public void Format_TwoAttributesReferenceSameResource_EachNamesItsOwnProperty()
+    {
+        var markdown = RenderSubnet("""
+            "virtual_network_id": { "references": ["azurerm_virtual_network.hub.id", "azurerm_virtual_network.hub"] },
+            "virtual_network_name": { "references": ["azurerm_virtual_network.hub.display_name", "azurerm_virtual_network.hub"] }
+            """);
+
+        markdown.Should().Contain("| virtual_network_id | `vnet-hub` (known after apply: id of `azurerm_virtual_network.hub`) |");
+        markdown.Should().Contain("| virtual_network_name | `vnet-hub` (known after apply: display_name of `azurerm_virtual_network.hub`) |");
+    }
+
+    /// <summary>
+    /// Verifies that a property below another one (<c>identity[0].principal_id</c>) is named in full.
+    /// </summary>
+    [Test]
+    public void Format_NestedPropertyReference_NamesFullPath()
+    {
+        var markdown = RenderSubnet("""
+            "virtual_network_id": { "references": ["azurerm_virtual_network.hub.identity[0].principal_id", "azurerm_virtual_network.hub.identity[0]", "azurerm_virtual_network.hub.identity", "azurerm_virtual_network.hub"] },
+            "virtual_network_name": { "references": ["var.name"] }
+            """);
+
+        markdown.Should().Contain("| virtual_network_id | `vnet-hub` (known after apply: identity[0].principal_id of `azurerm_virtual_network.hub`) |");
+    }
+
+    /// <summary>
+    /// Verifies that no property is named when one attribute's expression uses several properties of the resource,
+    /// because the configuration does not say which one the value comes from.
+    /// </summary>
+    [Test]
+    public void Format_AttributeReferencesSeveralProperties_NamesResourceOnly()
+    {
+        var markdown = RenderSubnet("""
+            "virtual_network_id": { "references": ["azurerm_virtual_network.hub.id", "azurerm_virtual_network.hub", "azurerm_virtual_network.hub.id_suffix", "azurerm_virtual_network.hub"] },
+            "virtual_network_name": { "references": ["var.name"] }
+            """);
+
+        markdown.Should().Contain("| virtual_network_id | `vnet-hub` (known after apply: `azurerm_virtual_network.hub`) |");
+    }
+
+    /// <summary>
+    /// Renders a subnet whose network ID and network name are known after apply, with the given expressions.
+    /// </summary>
+    private static string RenderSubnet(string expressions)
+        => RenderWithCliDefaults(
+            $$"""
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "azurerm_virtual_network.hub", "mode": "managed", "type": "azurerm_virtual_network", "name": "hub",
+                  "provider_name": "registry.terraform.io/hashicorp/azurerm",
+                  "change": { "actions": ["create"], "before": null, "after": { "name": "vnet-hub" }, "after_unknown": { "id": true } }
+                },
+                {
+                  "address": "azurerm_subnet.app", "mode": "managed", "type": "azurerm_subnet", "name": "app",
+                  "provider_name": "registry.terraform.io/hashicorp/azurerm",
+                  "change": { "actions": ["create"], "before": null, "after": { "name": "snet-app", "virtual_network_id": null, "virtual_network_name": null }, "after_unknown": { "virtual_network_id": true, "virtual_network_name": true } }
+                }
+              ],
+              "configuration": {
+                "root_module": {
+                  "resources": [
+                    { "address": "azurerm_subnet.app", "mode": "managed", "type": "azurerm_subnet", "name": "app", "expressions": { {{expressions}} } }
+                  ]
+                }
+              }
+            }
+            """,
+            "--hide-metadata").Markdown;
 }

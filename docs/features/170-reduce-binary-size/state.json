@@ -1,0 +1,39 @@
+{
+  "type": "feature",
+  "slug": "170-reduce-binary-size",
+  "stage": "architect",
+  "status": "running",
+  "gates": {
+    "spec": "pending",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "May JSON error messages lose the 'Path: $.resource_changes[0].address' part, as they did in the prototype? It is shown on stderr and in the --debug section of the report. Examples for both options in docs/features/170-reduce-binary-size/specification.md, Open Questions 1.",
+      "assumed": "No: every message stays identical, including path, line and position, even though tracking the path costs some of the saving (amount not measured).",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-12",
+      "visible": true
+    },
+    {
+      "q": "Are at most 5,500,000 bytes uncompressed and 2,000,000 bytes with LZMA the right limits for the static linux-musl-x64 binary? Exactly this scope has not been measured; the estimate is about 5.3 MB and 1.9 MB.",
+      "assumed": "Yes. If the result misses a limit, the Maintainer decides; no behaviour is cut to reach it.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-12"
+    },
+    {
+      "q": "Should CI guard the reduction (for example a lower size limit)? One new run-time regex or JsonSerializer call would bring most of a removed component back unnoticed; CI only fails above 10 MB for the ARM64 image.",
+      "assumed": "No new guard, because none was asked for; the existing 10 MB limit stays.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-12"
+    },
+    {
+      "q": "A plan without resource_changes fails with 'Unexpected error: ArgumentNull_Generic Arg_ParamName_Name, source' in a 1.54.0 build (same message as closed issue #607). The new binding touches this spot. Should this item fix it?",
+      "assumed": "No: behaviour stays the same here; a fix is a separate bug work item.",
+      "raised_by": "requirements-engineer",
+      "raised_at": "2026-12-12"
+    }
+  ]
+}

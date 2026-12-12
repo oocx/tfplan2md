@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.CodeAnalysis;
 using TUnit.Core;
@@ -177,6 +178,115 @@ public class CodeAnalysisLoaderTests
         result.Warnings.Should().ContainSingle();
         result.Warnings[0].FilePath.Should().Be(missingFile);
     }
+
+    /// <summary>
+    /// Verifies explicit SARIF files differing only by case are both loaded on case-sensitive filesystems.
+    /// </summary>
+    [Test]
+    public void Load_CaseDistinctFilesOnCaseSensitiveFilesystem_LoadsAllFiles()
+    {
+        var loader = new CodeAnalysisLoader(new SarifParser());
+        var testDir = Path.Combine(GetRepoRoot(), ".tmp", "code-analysis-loader-tests", Path.GetRandomFileName());
+        Directory.CreateDirectory(testDir);
+        var lowerFile = Path.Combine(testDir, "scan.sarif");
+        var upperFile = Path.Combine(testDir, "Scan.sarif");
+
+        try
+        {
+            File.WriteAllText(lowerFile, CreateSingleFindingSarif("CKV_LOWER"));
+            if (File.Exists(upperFile))
+            {
+                var singleResult = loader.Load([lowerFile, upperFile]);
+                singleResult.Warnings.Should().BeEmpty();
+                singleResult.Model.Findings.Should().ContainSingle();
+                return;
+            }
+
+            File.WriteAllText(upperFile, CreateSingleFindingSarif("CKV_UPPER"));
+
+            var result = loader.Load([lowerFile, upperFile]);
+
+            result.Warnings.Should().BeEmpty();
+            result.Model.Findings.Select(f => f.RuleId).Should().BeEquivalentTo(["CKV_LOWER", "CKV_UPPER"]);
+        }
+        finally
+        {
+            if (File.Exists(lowerFile))
+            {
+                File.Delete(lowerFile);
+            }
+
+            if (File.Exists(upperFile))
+            {
+                File.Delete(upperFile);
+            }
+
+            if (Directory.Exists(testDir))
+            {
+                Directory.Delete(testDir);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies equivalent paths referencing the exact same file are still deduplicated.
+    /// </summary>
+    [Test]
+    public void Load_EquivalentPathsToSameFile_DeduplicatesFindings()
+    {
+        var loader = new CodeAnalysisLoader(new SarifParser());
+        var testDir = Path.Combine(GetRepoRoot(), ".tmp", "code-analysis-loader-tests", Path.GetRandomFileName());
+        Directory.CreateDirectory(testDir);
+        var file = Path.Combine(testDir, "scan.sarif");
+        var relativeSameFile = Path.Combine(testDir, ".", "scan.sarif");
+
+        try
+        {
+            File.WriteAllText(file, CreateSingleFindingSarif("CKV_DUP"));
+
+            var result = loader.Load([file, relativeSameFile]);
+
+            result.Warnings.Should().BeEmpty();
+            result.Model.Findings.Should().ContainSingle();
+            result.Model.Findings[0].RuleId.Should().Be("CKV_DUP");
+        }
+        finally
+        {
+            if (File.Exists(file))
+            {
+                File.Delete(file);
+            }
+
+            if (Directory.Exists(testDir))
+            {
+                Directory.Delete(testDir);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Creates a minimal valid SARIF payload containing one finding for the specified rule ID.
+    /// </summary>
+    /// <param name="ruleId">The rule identifier for the finding.</param>
+    /// <returns>The serialized SARIF JSON string.</returns>
+    private static string CreateSingleFindingSarif(string ruleId)
+        => $$"""
+        {
+          "version": "2.1.0",
+          "runs": [
+            {
+              "tool": { "driver": { "name": "Checkov" } },
+              "results": [
+                {
+                  "ruleId": "{{ruleId}}",
+                  "level": "warning",
+                  "message": { "text": "Finding {{ruleId}}" }
+                }
+              ]
+            }
+          ]
+        }
+        """;
 
     /// <summary>
     /// Gets a temporary file path under the repository .tmp directory.

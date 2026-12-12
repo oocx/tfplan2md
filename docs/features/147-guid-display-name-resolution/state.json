@@ -1,7 +1,7 @@
 {
   "type": "feature",
   "slug": "147-guid-display-name-resolution",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "approved",
@@ -176,6 +176,19 @@
       "assumed": "Yes, at the Maintainer's request (2026-12-11): feature/147 is rebased onto fix/168-issue-674-review-fixes (52f7ea12) and implemented on top of it; 147 rebases onto main once 168 merges, and 168 merges first.",
       "raised_by": "developer",
       "raised_at": "2026-12-11"
+    },
+    {
+      "q": "Existing resource summary lines add no legend markers: an ID that only the summary resolves gets no legend row, although the spec (Q15) says summary values are listed like any other. Is that acceptable?",
+      "assumed": "Yes: summary lines of existing types keep their format including the IDs they show today, and the same values are listed when a table shows them.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-12",
+      "visible": true
+    },
+    {
+      "q": "Seven hand-kept UAT records (artifacts/tenant-mapping-uat.md, six artifacts/uat-details-*.md, from versions 1.14 and 1.22) still show the old inline formats. The spec lists them as regenerated, but no script generates them. Regenerate or keep?",
+      "assumed": "Keep them as records of earlier UAT runs; every artifact that scripts/generate-demo-artifacts.sh writes is regenerated.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-12"
     }
   ],
   "arch_contested": false

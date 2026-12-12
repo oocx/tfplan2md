@@ -37,7 +37,7 @@ internal sealed class DriftIdentityFormatter(IdentityServices? identity)
         if (resolution is { Status: IdentityResolutionStatus.Resolved, Identity: { } resolved })
         {
             var marker = active.TableMarker(resolution.Id, resolved.Name, resolved.Source);
-            return MarkdownHelpers.FormatCodeSummary(IdentityServices.Label(resolved.Icon, resolved.Name) + marker);
+            return DriftSectionRenderer.FormatDriftCode(IdentityServices.Label(resolved.Icon, resolved.Name) + marker);
         }
 
         return DriftSectionRenderer.FormatDriftCode(value) + active.AmbiguityMarker(resolution);
@@ -52,6 +52,6 @@ internal sealed class DriftIdentityFormatter(IdentityServices? identity)
     internal string DisplayIdentity(string address)
         => identity is { IsActive: true } active
             && active.Resolver.PlanIndex.TryGetDisplayIdentity(address, out var display)
-                ? $" — {MarkdownHelpers.FormatCodeSummary(IdentityServices.Label(display.Icon, display.Name))}"
+                ? $" — {DriftSectionRenderer.FormatDriftCode(IdentityServices.Label(display.Icon, display.Name))}"
                 : string.Empty;
 }

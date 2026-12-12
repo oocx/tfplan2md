@@ -134,17 +134,21 @@ internal static class DriftSectionRenderer
     /// </summary>
     /// <param name="value">The raw text.</param>
     /// <returns>Encoded single-line text.</returns>
-    internal static string EncodeDriftText(string value) => MarkdownHelpers.HtmlEncode(value)
-        .Replace("\r\n", "<br/>", StringComparison.Ordinal)
-        .Replace("\n", "<br/>", StringComparison.Ordinal)
-        .Replace("\r", "<br/>", StringComparison.Ordinal);
+    internal static string EncodeDriftText(string value) => KeepOnOneLine(MarkdownHelpers.HtmlEncode(value));
 
     /// <summary>
     /// Formats drift text as inline code without allowing a Terraform value to split details markup across lines.
     /// </summary>
     /// <param name="value">The raw text.</param>
     /// <returns>Inline code markup on one line.</returns>
-    internal static string FormatDriftCode(string? value) => MarkdownHelpers.FormatCodeSummary(value)
+    internal static string FormatDriftCode(string? value) => KeepOnOneLine(MarkdownHelpers.FormatCodeSummary(value));
+
+    /// <summary>
+    /// Replaces line breaks so text cannot split details markup across lines.
+    /// </summary>
+    /// <param name="html">The encoded text.</param>
+    /// <returns>The text on one line.</returns>
+    private static string KeepOnOneLine(string html) => html
         .Replace("\r\n", "<br/>", StringComparison.Ordinal)
         .Replace("\n", "<br/>", StringComparison.Ordinal)
         .Replace("\r", "<br/>", StringComparison.Ordinal);

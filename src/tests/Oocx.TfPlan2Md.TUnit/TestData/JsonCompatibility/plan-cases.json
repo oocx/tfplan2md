@@ -1,0 +1,1643 @@
+[
+  {
+    "name": "EmptyDocument",
+    "input": "",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedJsonTokens Path: $ | LineNumber: 0 | BytePositionInLine: 0."
+  },
+  {
+    "name": "OnlySpaces",
+    "input": "  \n ",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedJsonTokens Path: $ | LineNumber: 1 | BytePositionInLine: 1."
+  },
+  {
+    "name": "PlainText",
+    "input": "hello",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfValueNotFound, h Path: $ | LineNumber: 0 | BytePositionInLine: 0."
+  },
+  {
+    "name": "NullDocument",
+    "input": "null",
+    "exitCode": 1,
+    "standardError": "Error: Deserialization returned null."
+  },
+  {
+    "name": "ArrayDocument",
+    "input": "[]",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.TerraformPlan Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+  },
+  {
+    "name": "StringDocument",
+    "input": "\"x\"",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.TerraformPlan Path: $ | LineNumber: 0 | BytePositionInLine: 3."
+  },
+  {
+    "name": "NumberDocument",
+    "input": "1",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.TerraformPlan Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+  },
+  {
+    "name": "TrailingText",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]} x",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedEndAfterSingleJson, x Path: $ | LineNumber: 0 | BytePositionInLine: 76."
+  },
+  {
+    "name": "SecondDocument",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}\n{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedEndAfterSingleJson, { Path: $ | LineNumber: 1 | BytePositionInLine: 0."
+  },
+  {
+    "name": "TrailingBrace",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedEndAfterSingleJson, } Path: $ | LineNumber: 0 | BytePositionInLine: 75."
+  },
+  {
+    "name": "BlockComment",
+    "input": "{/* c */\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: FoundInvalidCharacter, / Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+  },
+  {
+    "name": "LineComment",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}\n// c",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedEndAfterSingleJson, / Path: $ | LineNumber: 1 | BytePositionInLine: 0."
+  },
+  {
+    "name": "ByteOrderMark",
+    "input": "\ufeff{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "SurroundingWhitespace",
+    "input": " \n\t{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}\r\n ",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "TruncatedAfterValue",
+    "input": "{\"format_version\":\"1.2\"",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $ | LineNumber: 0 | BytePositionInLine: 23."
+  },
+  {
+    "name": "TruncatedAfterComma",
+    "input": "{\"format_version\":\"1.2\",",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfPropertyOrValueNotFound Path: $ | LineNumber: 0 | BytePositionInLine: 23."
+  },
+  {
+    "name": "TruncatedAfterName",
+    "input": "{\"format_version\"",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedValueAfterPropertyNameNotFound Path: $ | LineNumber: 0 | BytePositionInLine: 17."
+  },
+  {
+    "name": "TruncatedAfterColon",
+    "input": "{\"format_version\":",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $.format_version | LineNumber: 0 | BytePositionInLine: 18."
+  },
+  {
+    "name": "TruncatedInString",
+    "input": "{\"format_version\":\"1.",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: EndOfStringNotFound Path: $.format_version | LineNumber: 0 | BytePositionInLine: 21."
+  },
+  {
+    "name": "TruncatedInName",
+    "input": "{\"format_ver",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: EndOfStringNotFound Path: $ | LineNumber: 0 | BytePositionInLine: 12."
+  },
+  {
+    "name": "TruncatedInLiteral",
+    "input": "{\"complete\":tru",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedTrue, tru Path: $.complete | LineNumber: 0 | BytePositionInLine: 15."
+  },
+  {
+    "name": "TruncatedInIgnoredProperty",
+    "input": "{\"planned_values\":{\"a\":[1,",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfPropertyOrValueNotFound Path: $.planned_values | LineNumber: 0 | BytePositionInLine: 25."
+  },
+  {
+    "name": "TruncatedAfterIgnoredProperty",
+    "input": "{\"planned_values\":{\"a\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $ | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "TruncatedInBefore",
+    "input": "{\"resource_changes\":[{\"change\":{\"before\":{\"a\":[1,",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfPropertyOrValueNotFound Path: $.resource_changes[0].change.before | LineNumber: 0 | BytePositionInLine: 48."
+  },
+  {
+    "name": "TruncatedInResourceChangeList",
+    "input": "{\"resource_changes\":[{\"address\":\"a\"},",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfPropertyOrValueNotFound Path: $.resource_changes[1] | LineNumber: 0 | BytePositionInLine: 36."
+  },
+  {
+    "name": "TruncatedInResourceChange",
+    "input": "{\"resource_changes\":[{\"address\":\"a\"},{\"address\":\"b\"",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $.resource_changes[1] | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "TruncatedInConfiguration",
+    "input": "{\"configuration\":{\"a\":",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $.configuration | LineNumber: 0 | BytePositionInLine: 22."
+  },
+  {
+    "name": "TruncatedInReplacePaths",
+    "input": "{\"resource_changes\":[{\"change\":{\"replace_paths\":[[\"a\"",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $.resource_changes[0].change.replace_paths | LineNumber: 0 | BytePositionInLine: 53."
+  },
+  {
+    "name": "TruncatedInActions",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[\"create\"",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $.resource_changes[0].change.actions[1] | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "TruncatedInVariables",
+    "input": "{\"variables\":{\"a\":{\"value\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $.variables.a | LineNumber: 0 | BytePositionInLine: 29."
+  },
+  {
+    "name": "TruncatedInSecondVariable",
+    "input": "{\"variables\":{\"a\":{\"value\":1},\"b\":{\"value\":",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $.variables.b | LineNumber: 0 | BytePositionInLine: 43."
+  },
+  {
+    "name": "TruncatedInOutputChange",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":[\"create\"],\"after\":",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ZeroDepthAtEnd Path: $.output_changes.a.after | LineNumber: 0 | BytePositionInLine: 53."
+  },
+  {
+    "name": "TrailingCommaInRoot",
+    "input": "{\"format_version\":\"1.2\",}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $ | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "TrailingCommaInResourceChange",
+    "input": "{\"resource_changes\":[{\"address\":\"a\",}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $.resource_changes[0] | LineNumber: 0 | BytePositionInLine: 36."
+  },
+  {
+    "name": "TrailingCommaInResourceChangeList",
+    "input": "{\"resource_changes\":[{\"address\":\"a\"},]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeArrayEnd Path: $.resource_changes[1] | LineNumber: 0 | BytePositionInLine: 37."
+  },
+  {
+    "name": "TrailingCommaInActions",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[\"a\",\"b\",]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeArrayEnd Path: $.resource_changes[0].change.actions[2] | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "TrailingCommaInMap",
+    "input": "{\"variables\":{\"a\":{\"value\":1},}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $.variables.a | LineNumber: 0 | BytePositionInLine: 30."
+  },
+  {
+    "name": "TrailingCommaInOutputChanges",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":[\"create\"]},}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $.output_changes.a | LineNumber: 0 | BytePositionInLine: 46."
+  },
+  {
+    "name": "TrailingCommaInBefore",
+    "input": "{\"resource_changes\":[{\"change\":{\"before\":{\"a\":1,}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $.resource_changes[0].change.before | LineNumber: 0 | BytePositionInLine: 48."
+  },
+  {
+    "name": "TrailingCommaInIgnoredProperty",
+    "input": "{\"planned_values\":{\"a\":1,}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $.planned_values | LineNumber: 0 | BytePositionInLine: 25."
+  },
+  {
+    "name": "TrailingCommaInChange",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[\"a\"],}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $.resource_changes[0].change | LineNumber: 0 | BytePositionInLine: 48."
+  },
+  {
+    "name": "MissingComma",
+    "input": "{\"format_version\":\"1.2\" \"terraform_version\":\"1\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: FoundInvalidCharacter, \" Path: $ | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "MissingCommaInList",
+    "input": "{\"resource_changes\":[{\"address\":\"a\"}{\"address\":\"b\"}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: FoundInvalidCharacter, { Path: $.resource_changes[1] | LineNumber: 0 | BytePositionInLine: 36."
+  },
+  {
+    "name": "MissingColon",
+    "input": "{\"format_version\" \"1.2\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedSeparatorAfterPropertyNameNotFound, \" Path: $ | LineNumber: 0 | BytePositionInLine: 18."
+  },
+  {
+    "name": "SingleQuotes",
+    "input": "{'format_version':'1.2'}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfPropertyNotFound, ' Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+  },
+  {
+    "name": "LeadingComma",
+    "input": "{,\"format_version\":\"1.2\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfPropertyNotFound, , Path: $ | LineNumber: 0 | BytePositionInLine: 1."
+  },
+  {
+    "name": "MismatchedBracket",
+    "input": "{\"resource_changes\":[}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfValueNotFound, } Path: $.resource_changes[0] | LineNumber: 0 | BytePositionInLine: 21."
+  },
+  {
+    "name": "InvalidLiteral",
+    "input": "{\"complete\":True}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfValueNotFound, T Path: $.complete | LineNumber: 0 | BytePositionInLine: 12."
+  },
+  {
+    "name": "InvalidNumber",
+    "input": "{\"variables\":{\"a\":01}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: InvalidLeadingZeroInNumber, 1 Path: $.variables.a | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "ControlCharacterInString",
+    "input": "{\"format_version\":\"1\n2\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: InvalidCharacterWithinString, 0x0A Path: $.format_version | LineNumber: 0 | BytePositionInLine: 20."
+  },
+  {
+    "name": "EmptyResourceChangeThenError",
+    "input": "{\"resource_changes\":[{},x]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfValueNotFound, x Path: $.resource_changes[1] | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "SyntaxErrorAfterTypeError",
+    "input": "{\"format_version\":1,\"terraform_version\":}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.format_version | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "TypeErrorAfterSyntaxError",
+    "input": "{\"format_version\":\"1\",,\"terraform_version\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedStartOfPropertyNotFound, , Path: $ | LineNumber: 0 | BytePositionInLine: 22."
+  },
+  {
+    "name": "Depth64InKeptProperty",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"configuration\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"configuration\":[]}"
+  },
+  {
+    "name": "Depth65InKeptProperty",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"configuration\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ArrayDepthTooLarge, 64 Path: $.configuration | LineNumber: 0 | BytePositionInLine: 154."
+  },
+  {
+    "name": "Depth64InIgnoredProperty",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"planned_values\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "Depth65InIgnoredProperty",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"planned_values\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ArrayDepthTooLarge, 64 Path: $.planned_values | LineNumber: 0 | BytePositionInLine: 155."
+  },
+  {
+    "name": "Depth65InBefore",
+    "input": "{\"resource_changes\":[{\"change\":{\"before\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ArrayDepthTooLarge, 64 Path: $.resource_changes[0].change.before | LineNumber: 0 | BytePositionInLine: 101."
+  },
+  {
+    "name": "NumberAsString",
+    "input": "{\"format_version\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.format_version | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "TrueAsString",
+    "input": "{\"format_version\":true}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.format_version | LineNumber: 0 | BytePositionInLine: 22."
+  },
+  {
+    "name": "ObjectAsString",
+    "input": "{\"format_version\":{\"a\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.format_version | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "ArrayAsString",
+    "input": "{\"format_version\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.format_version | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "NumberAsResourceChangeList",
+    "input": "{\"resource_changes\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ResourceChange] Path: $.resource_changes | LineNumber: 0 | BytePositionInLine: 21."
+  },
+  {
+    "name": "TrueAsResourceChangeList",
+    "input": "{\"resource_changes\":true}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ResourceChange] Path: $.resource_changes | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "TextAsResourceChangeList",
+    "input": "{\"resource_changes\":\"x\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ResourceChange] Path: $.resource_changes | LineNumber: 0 | BytePositionInLine: 23."
+  },
+  {
+    "name": "ObjectAsResourceChangeList",
+    "input": "{\"resource_changes\":{\"a\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ResourceChange] Path: $.resource_changes | LineNumber: 0 | BytePositionInLine: 21."
+  },
+  {
+    "name": "ArrayAsResourceChangeList",
+    "input": "{\"resource_changes\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ResourceChange Path: $.resource_changes[0] | LineNumber: 0 | BytePositionInLine: 22."
+  },
+  {
+    "name": "NumberAsResourceChange",
+    "input": "{\"resource_changes\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ResourceChange Path: $.resource_changes[0] | LineNumber: 0 | BytePositionInLine: 22."
+  },
+  {
+    "name": "TrueAsResourceChange",
+    "input": "{\"resource_changes\":[true]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ResourceChange Path: $.resource_changes[0] | LineNumber: 0 | BytePositionInLine: 25."
+  },
+  {
+    "name": "TextAsResourceChange",
+    "input": "{\"resource_changes\":[\"x\"]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ResourceChange Path: $.resource_changes[0] | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "ArrayAsResourceChange",
+    "input": "{\"resource_changes\":[[1]]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ResourceChange Path: $.resource_changes[0] | LineNumber: 0 | BytePositionInLine: 22."
+  },
+  {
+    "name": "NumberAsResourceChangeString",
+    "input": "{\"resource_changes\":[{\"address\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].address | LineNumber: 0 | BytePositionInLine: 33."
+  },
+  {
+    "name": "TrueAsResourceChangeString",
+    "input": "{\"resource_changes\":[{\"address\":true}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].address | LineNumber: 0 | BytePositionInLine: 36."
+  },
+  {
+    "name": "ObjectAsResourceChangeString",
+    "input": "{\"resource_changes\":[{\"address\":{\"a\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].address | LineNumber: 0 | BytePositionInLine: 33."
+  },
+  {
+    "name": "ArrayAsResourceChangeString",
+    "input": "{\"resource_changes\":[{\"address\":[1]}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].address | LineNumber: 0 | BytePositionInLine: 33."
+  },
+  {
+    "name": "NumberAsSecondResourceChangeString",
+    "input": "{\"resource_changes\":[{\"address\":\"a\"},{\"address\":\"b\",\"type\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[1].type | LineNumber: 0 | BytePositionInLine: 60."
+  },
+  {
+    "name": "TrueAsSecondResourceChangeString",
+    "input": "{\"resource_changes\":[{\"address\":\"a\"},{\"address\":\"b\",\"type\":true}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[1].type | LineNumber: 0 | BytePositionInLine: 63."
+  },
+  {
+    "name": "ObjectAsSecondResourceChangeString",
+    "input": "{\"resource_changes\":[{\"address\":\"a\"},{\"address\":\"b\",\"type\":{\"a\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[1].type | LineNumber: 0 | BytePositionInLine: 60."
+  },
+  {
+    "name": "ArrayAsSecondResourceChangeString",
+    "input": "{\"resource_changes\":[{\"address\":\"a\"},{\"address\":\"b\",\"type\":[1]}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[1].type | LineNumber: 0 | BytePositionInLine: 60."
+  },
+  {
+    "name": "NumberAsChange",
+    "input": "{\"resource_changes\":[{\"change\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.Change Path: $.resource_changes[0].change | LineNumber: 0 | BytePositionInLine: 32."
+  },
+  {
+    "name": "TrueAsChange",
+    "input": "{\"resource_changes\":[{\"change\":true}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.Change Path: $.resource_changes[0].change | LineNumber: 0 | BytePositionInLine: 35."
+  },
+  {
+    "name": "TextAsChange",
+    "input": "{\"resource_changes\":[{\"change\":\"x\"}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.Change Path: $.resource_changes[0].change | LineNumber: 0 | BytePositionInLine: 34."
+  },
+  {
+    "name": "ArrayAsChange",
+    "input": "{\"resource_changes\":[{\"change\":[1]}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.Change Path: $.resource_changes[0].change | LineNumber: 0 | BytePositionInLine: 32."
+  },
+  {
+    "name": "NumberAsActionList",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.resource_changes[0].change.actions | LineNumber: 0 | BytePositionInLine: 43."
+  },
+  {
+    "name": "TrueAsActionList",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":true}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.resource_changes[0].change.actions | LineNumber: 0 | BytePositionInLine: 46."
+  },
+  {
+    "name": "TextAsActionList",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":\"x\"}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.resource_changes[0].change.actions | LineNumber: 0 | BytePositionInLine: 45."
+  },
+  {
+    "name": "ObjectAsActionList",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":{\"a\":1}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.resource_changes[0].change.actions | LineNumber: 0 | BytePositionInLine: 43."
+  },
+  {
+    "name": "ArrayAsActionList",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[1]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.actions[0] | LineNumber: 0 | BytePositionInLine: 44."
+  },
+  {
+    "name": "NumberAsAction",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[\"a\",1]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.actions[1] | LineNumber: 0 | BytePositionInLine: 48."
+  },
+  {
+    "name": "TrueAsAction",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[\"a\",true]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.actions[1] | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "ObjectAsAction",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[\"a\",{\"a\":1}]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.actions[1] | LineNumber: 0 | BytePositionInLine: 48."
+  },
+  {
+    "name": "ArrayAsAction",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[\"a\",[1]]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.actions[1] | LineNumber: 0 | BytePositionInLine: 48."
+  },
+  {
+    "name": "NumberAsReplacePaths",
+    "input": "{\"resource_changes\":[{\"change\":{\"replace_paths\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: replace_paths must be an array of arrays."
+  },
+  {
+    "name": "TrueAsReplacePaths",
+    "input": "{\"resource_changes\":[{\"change\":{\"replace_paths\":true}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: replace_paths must be an array of arrays."
+  },
+  {
+    "name": "TextAsReplacePaths",
+    "input": "{\"resource_changes\":[{\"change\":{\"replace_paths\":\"x\"}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: replace_paths must be an array of arrays."
+  },
+  {
+    "name": "ObjectAsReplacePaths",
+    "input": "{\"resource_changes\":[{\"change\":{\"replace_paths\":{\"a\":1}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: replace_paths must be an array of arrays."
+  },
+  {
+    "name": "NumberAsImporting",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.Importing Path: $.resource_changes[0].change.importing | LineNumber: 0 | BytePositionInLine: 45."
+  },
+  {
+    "name": "TrueAsImporting",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":true}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.Importing Path: $.resource_changes[0].change.importing | LineNumber: 0 | BytePositionInLine: 48."
+  },
+  {
+    "name": "TextAsImporting",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":\"x\"}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.Importing Path: $.resource_changes[0].change.importing | LineNumber: 0 | BytePositionInLine: 47."
+  },
+  {
+    "name": "ArrayAsImporting",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":[1]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.Importing Path: $.resource_changes[0].change.importing | LineNumber: 0 | BytePositionInLine: 45."
+  },
+  {
+    "name": "NumberAsImportingId",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":{\"id\":1}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.importing.id | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "TrueAsImportingId",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":{\"id\":true}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.importing.id | LineNumber: 0 | BytePositionInLine: 54."
+  },
+  {
+    "name": "ObjectAsImportingId",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":{\"id\":{\"a\":1}}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.importing.id | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "ArrayAsImportingId",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":{\"id\":[1]}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.importing.id | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "NumberAsImportingUnknown",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":{\"unknown\":1}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Boolean] Path: $.resource_changes[0].change.importing.unknown | LineNumber: 0 | BytePositionInLine: 56."
+  },
+  {
+    "name": "TextAsImportingUnknown",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":{\"unknown\":\"x\"}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Boolean] Path: $.resource_changes[0].change.importing.unknown | LineNumber: 0 | BytePositionInLine: 58."
+  },
+  {
+    "name": "ObjectAsImportingUnknown",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":{\"unknown\":{\"a\":1}}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Boolean] Path: $.resource_changes[0].change.importing.unknown | LineNumber: 0 | BytePositionInLine: 56."
+  },
+  {
+    "name": "ArrayAsImportingUnknown",
+    "input": "{\"resource_changes\":[{\"change\":{\"importing\":{\"unknown\":[1]}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Boolean] Path: $.resource_changes[0].change.importing.unknown | LineNumber: 0 | BytePositionInLine: 56."
+  },
+  {
+    "name": "NumberAsOutputChangeMap",
+    "input": "{\"output_changes\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyDictionary`2[System.String,Oocx.TfPlan2Md.Parsing.OutputChange] Path: $.output_changes | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "TrueAsOutputChangeMap",
+    "input": "{\"output_changes\":true}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyDictionary`2[System.String,Oocx.TfPlan2Md.Parsing.OutputChange] Path: $.output_changes | LineNumber: 0 | BytePositionInLine: 22."
+  },
+  {
+    "name": "TextAsOutputChangeMap",
+    "input": "{\"output_changes\":\"x\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyDictionary`2[System.String,Oocx.TfPlan2Md.Parsing.OutputChange] Path: $.output_changes | LineNumber: 0 | BytePositionInLine: 21."
+  },
+  {
+    "name": "ObjectAsOutputChangeMap",
+    "input": "{\"output_changes\":{\"a\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.a | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "ArrayAsOutputChangeMap",
+    "input": "{\"output_changes\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyDictionary`2[System.String,Oocx.TfPlan2Md.Parsing.OutputChange] Path: $.output_changes | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "NumberAsOutputChange",
+    "input": "{\"output_changes\":{\"a\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.a | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "TrueAsOutputChange",
+    "input": "{\"output_changes\":{\"a\":true}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.a | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "TextAsOutputChange",
+    "input": "{\"output_changes\":{\"a\":\"x\"}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.a | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "ArrayAsOutputChange",
+    "input": "{\"output_changes\":{\"a\":[1]}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.a | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "NumberAsOutputChangeActions",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":1}}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.output_changes.a.actions | LineNumber: 0 | BytePositionInLine: 35."
+  },
+  {
+    "name": "TrueAsOutputChangeActions",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":true}}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.output_changes.a.actions | LineNumber: 0 | BytePositionInLine: 38."
+  },
+  {
+    "name": "TextAsOutputChangeActions",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":\"x\"}}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.output_changes.a.actions | LineNumber: 0 | BytePositionInLine: 37."
+  },
+  {
+    "name": "ObjectAsOutputChangeActions",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":{\"a\":1}}}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.output_changes.a.actions | LineNumber: 0 | BytePositionInLine: 35."
+  },
+  {
+    "name": "ArrayAsOutputChangeActions",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":[1]}}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.output_changes.a.actions[0] | LineNumber: 0 | BytePositionInLine: 36."
+  },
+  {
+    "name": "NumberAsActionInvocationList",
+    "input": "{\"action_invocations\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ActionInvocation] Path: $.action_invocations | LineNumber: 0 | BytePositionInLine: 23."
+  },
+  {
+    "name": "TrueAsActionInvocationList",
+    "input": "{\"action_invocations\":true}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ActionInvocation] Path: $.action_invocations | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "TextAsActionInvocationList",
+    "input": "{\"action_invocations\":\"x\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ActionInvocation] Path: $.action_invocations | LineNumber: 0 | BytePositionInLine: 25."
+  },
+  {
+    "name": "ObjectAsActionInvocationList",
+    "input": "{\"action_invocations\":{\"a\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ActionInvocation] Path: $.action_invocations | LineNumber: 0 | BytePositionInLine: 23."
+  },
+  {
+    "name": "ArrayAsActionInvocationList",
+    "input": "{\"action_invocations\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ActionInvocation Path: $.action_invocations[0] | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "NumberAsActionInvocation",
+    "input": "{\"action_invocations\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ActionInvocation Path: $.action_invocations[0] | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "TrueAsActionInvocation",
+    "input": "{\"action_invocations\":[true]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ActionInvocation Path: $.action_invocations[0] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "TextAsActionInvocation",
+    "input": "{\"action_invocations\":[\"x\"]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ActionInvocation Path: $.action_invocations[0] | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "ArrayAsActionInvocation",
+    "input": "{\"action_invocations\":[[1]]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ActionInvocation Path: $.action_invocations[0] | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "NumberAsActionInvocationString",
+    "input": "{\"deferred_action_invocations\":[{\"address\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.deferred_action_invocations[0].address | LineNumber: 0 | BytePositionInLine: 44."
+  },
+  {
+    "name": "TrueAsActionInvocationString",
+    "input": "{\"deferred_action_invocations\":[{\"address\":true}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.deferred_action_invocations[0].address | LineNumber: 0 | BytePositionInLine: 47."
+  },
+  {
+    "name": "ObjectAsActionInvocationString",
+    "input": "{\"deferred_action_invocations\":[{\"address\":{\"a\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.deferred_action_invocations[0].address | LineNumber: 0 | BytePositionInLine: 44."
+  },
+  {
+    "name": "ArrayAsActionInvocationString",
+    "input": "{\"deferred_action_invocations\":[{\"address\":[1]}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.deferred_action_invocations[0].address | LineNumber: 0 | BytePositionInLine: 44."
+  },
+  {
+    "name": "NumberAsLifecycleActionTrigger",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.LifecycleActionTrigger Path: $.action_invocations[0].lifecycle_action_trigger | LineNumber: 0 | BytePositionInLine: 52."
+  },
+  {
+    "name": "TrueAsLifecycleActionTrigger",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":true}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.LifecycleActionTrigger Path: $.action_invocations[0].lifecycle_action_trigger | LineNumber: 0 | BytePositionInLine: 55."
+  },
+  {
+    "name": "TextAsLifecycleActionTrigger",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":\"x\"}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.LifecycleActionTrigger Path: $.action_invocations[0].lifecycle_action_trigger | LineNumber: 0 | BytePositionInLine: 54."
+  },
+  {
+    "name": "ArrayAsLifecycleActionTrigger",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":[1]}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.LifecycleActionTrigger Path: $.action_invocations[0].lifecycle_action_trigger | LineNumber: 0 | BytePositionInLine: 52."
+  },
+  {
+    "name": "TrueAsLifecycleIndex",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":{\"actions_list_index\":true}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Int32] Path: $.action_invocations[0].lifecycle_action_trigger.actions_list_index | LineNumber: 0 | BytePositionInLine: 77."
+  },
+  {
+    "name": "TextAsLifecycleIndex",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":{\"actions_list_index\":\"x\"}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Int32] Path: $.action_invocations[0].lifecycle_action_trigger.actions_list_index | LineNumber: 0 | BytePositionInLine: 76."
+  },
+  {
+    "name": "ObjectAsLifecycleIndex",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":{\"actions_list_index\":{\"a\":1}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Int32] Path: $.action_invocations[0].lifecycle_action_trigger.actions_list_index | LineNumber: 0 | BytePositionInLine: 74."
+  },
+  {
+    "name": "ArrayAsLifecycleIndex",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":{\"actions_list_index\":[1]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Int32] Path: $.action_invocations[0].lifecycle_action_trigger.actions_list_index | LineNumber: 0 | BytePositionInLine: 74."
+  },
+  {
+    "name": "NumberAsInvokeActionTrigger",
+    "input": "{\"action_invocations\":[{\"invoke_action_trigger\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.InvokeActionTrigger Path: $.action_invocations[0].invoke_action_trigger | LineNumber: 0 | BytePositionInLine: 49."
+  },
+  {
+    "name": "TrueAsInvokeActionTrigger",
+    "input": "{\"action_invocations\":[{\"invoke_action_trigger\":true}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.InvokeActionTrigger Path: $.action_invocations[0].invoke_action_trigger | LineNumber: 0 | BytePositionInLine: 52."
+  },
+  {
+    "name": "TextAsInvokeActionTrigger",
+    "input": "{\"action_invocations\":[{\"invoke_action_trigger\":\"x\"}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.InvokeActionTrigger Path: $.action_invocations[0].invoke_action_trigger | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "ArrayAsInvokeActionTrigger",
+    "input": "{\"action_invocations\":[{\"invoke_action_trigger\":[1]}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.InvokeActionTrigger Path: $.action_invocations[0].invoke_action_trigger | LineNumber: 0 | BytePositionInLine: 49."
+  },
+  {
+    "name": "NumberAsInvokeReason",
+    "input": "{\"action_invocations\":[{\"invoke_action_trigger\":{\"reason\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.action_invocations[0].invoke_action_trigger.reason | LineNumber: 0 | BytePositionInLine: 59."
+  },
+  {
+    "name": "TrueAsInvokeReason",
+    "input": "{\"action_invocations\":[{\"invoke_action_trigger\":{\"reason\":true}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.action_invocations[0].invoke_action_trigger.reason | LineNumber: 0 | BytePositionInLine: 62."
+  },
+  {
+    "name": "ObjectAsInvokeReason",
+    "input": "{\"action_invocations\":[{\"invoke_action_trigger\":{\"reason\":{\"a\":1}}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.action_invocations[0].invoke_action_trigger.reason | LineNumber: 0 | BytePositionInLine: 59."
+  },
+  {
+    "name": "ArrayAsInvokeReason",
+    "input": "{\"action_invocations\":[{\"invoke_action_trigger\":{\"reason\":[1]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.action_invocations[0].invoke_action_trigger.reason | LineNumber: 0 | BytePositionInLine: 59."
+  },
+  {
+    "name": "NumberAsResourceDrift",
+    "input": "{\"resource_drift\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ResourceChange] Path: $.resource_drift | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "TrueAsResourceDrift",
+    "input": "{\"resource_drift\":true}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ResourceChange] Path: $.resource_drift | LineNumber: 0 | BytePositionInLine: 22."
+  },
+  {
+    "name": "TextAsResourceDrift",
+    "input": "{\"resource_drift\":\"x\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ResourceChange] Path: $.resource_drift | LineNumber: 0 | BytePositionInLine: 21."
+  },
+  {
+    "name": "ObjectAsResourceDrift",
+    "input": "{\"resource_drift\":{\"a\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.ResourceChange] Path: $.resource_drift | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "ArrayAsResourceDrift",
+    "input": "{\"resource_drift\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ResourceChange Path: $.resource_drift[0] | LineNumber: 0 | BytePositionInLine: 20."
+  },
+  {
+    "name": "NumberAsRelevantAttributeList",
+    "input": "{\"relevant_attributes\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.RelevantAttribute] Path: $.relevant_attributes | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "TrueAsRelevantAttributeList",
+    "input": "{\"relevant_attributes\":true}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.RelevantAttribute] Path: $.relevant_attributes | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "TextAsRelevantAttributeList",
+    "input": "{\"relevant_attributes\":\"x\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.RelevantAttribute] Path: $.relevant_attributes | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "ObjectAsRelevantAttributeList",
+    "input": "{\"relevant_attributes\":{\"a\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[Oocx.TfPlan2Md.Parsing.RelevantAttribute] Path: $.relevant_attributes | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "ArrayAsRelevantAttributeList",
+    "input": "{\"relevant_attributes\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.RelevantAttribute Path: $.relevant_attributes[0] | LineNumber: 0 | BytePositionInLine: 25."
+  },
+  {
+    "name": "NumberAsRelevantAttribute",
+    "input": "{\"relevant_attributes\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.RelevantAttribute Path: $.relevant_attributes[0] | LineNumber: 0 | BytePositionInLine: 25."
+  },
+  {
+    "name": "TrueAsRelevantAttribute",
+    "input": "{\"relevant_attributes\":[true]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.RelevantAttribute Path: $.relevant_attributes[0] | LineNumber: 0 | BytePositionInLine: 28."
+  },
+  {
+    "name": "TextAsRelevantAttribute",
+    "input": "{\"relevant_attributes\":[\"x\"]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.RelevantAttribute Path: $.relevant_attributes[0] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "ArrayAsRelevantAttribute",
+    "input": "{\"relevant_attributes\":[[1]]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.RelevantAttribute Path: $.relevant_attributes[0] | LineNumber: 0 | BytePositionInLine: 25."
+  },
+  {
+    "name": "NumberAsRelevantAttributePath",
+    "input": "{\"relevant_attributes\":[{\"attribute\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: relevant_attributes[].attribute must be an array."
+  },
+  {
+    "name": "TrueAsRelevantAttributePath",
+    "input": "{\"relevant_attributes\":[{\"attribute\":true}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: relevant_attributes[].attribute must be an array."
+  },
+  {
+    "name": "TextAsRelevantAttributePath",
+    "input": "{\"relevant_attributes\":[{\"attribute\":\"x\"}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: relevant_attributes[].attribute must be an array."
+  },
+  {
+    "name": "ObjectAsRelevantAttributePath",
+    "input": "{\"relevant_attributes\":[{\"attribute\":{\"a\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: relevant_attributes[].attribute must be an array."
+  },
+  {
+    "name": "NumberAsNullableBoolean",
+    "input": "{\"applyable\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Boolean] Path: $.applyable | LineNumber: 0 | BytePositionInLine: 14."
+  },
+  {
+    "name": "TextAsNullableBoolean",
+    "input": "{\"applyable\":\"x\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Boolean] Path: $.applyable | LineNumber: 0 | BytePositionInLine: 16."
+  },
+  {
+    "name": "ObjectAsNullableBoolean",
+    "input": "{\"applyable\":{\"a\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Boolean] Path: $.applyable | LineNumber: 0 | BytePositionInLine: 14."
+  },
+  {
+    "name": "ArrayAsNullableBoolean",
+    "input": "{\"applyable\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Boolean] Path: $.applyable | LineNumber: 0 | BytePositionInLine: 14."
+  },
+  {
+    "name": "NumberAsVariables",
+    "input": "{\"variables\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Text.Json.JsonElement] Path: $.variables | LineNumber: 0 | BytePositionInLine: 14."
+  },
+  {
+    "name": "TrueAsVariables",
+    "input": "{\"variables\":true}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Text.Json.JsonElement] Path: $.variables | LineNumber: 0 | BytePositionInLine: 17."
+  },
+  {
+    "name": "TextAsVariables",
+    "input": "{\"variables\":\"x\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Text.Json.JsonElement] Path: $.variables | LineNumber: 0 | BytePositionInLine: 16."
+  },
+  {
+    "name": "ArrayAsVariables",
+    "input": "{\"variables\":[1]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Text.Json.JsonElement] Path: $.variables | LineNumber: 0 | BytePositionInLine: 14."
+  },
+  {
+    "name": "FractionAsIndex",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":{\"actions_list_index\":1.5}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Int32] Path: $.action_invocations[0].lifecycle_action_trigger.actions_list_index | LineNumber: 0 | BytePositionInLine: 76."
+  },
+  {
+    "name": "OverflowAsIndex",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":{\"actions_list_index\":99999999999}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Int32] Path: $.action_invocations[0].lifecycle_action_trigger.actions_list_index | LineNumber: 0 | BytePositionInLine: 84."
+  },
+  {
+    "name": "ExponentAsIndex",
+    "input": "{\"action_invocations\":[{\"lifecycle_action_trigger\":{\"actions_list_index\":1e0}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Nullable`1[System.Int32] Path: $.action_invocations[0].lifecycle_action_trigger.actions_list_index | LineNumber: 0 | BytePositionInLine: 76."
+  },
+  {
+    "name": "WrongTypeOnThirdLine",
+    "input": "{\n  \"format_version\": \"1.2\",\n  \"terraform_version\": 12,\n  \"resource_changes\": []\n}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.terraform_version | LineNumber: 2 | BytePositionInLine: 25."
+  },
+  {
+    "name": "WrongTypeAfterCarriageReturns",
+    "input": "{\r\n  \"format_version\": \"1.2\",\r\n  \"terraform_version\": 12\r\n}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.terraform_version | LineNumber: 2 | BytePositionInLine: 25."
+  },
+  {
+    "name": "NonAsciiTextBeforeWrongType",
+    "input": "{\"format_version\":\"gr\u00fc\u00dfe \ud83d\ude00\",\"terraform_version\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.terraform_version | LineNumber: 0 | BytePositionInLine: 54."
+  },
+  {
+    "name": "NonAsciiTextBeforeSyntaxError",
+    "input": "{\"format_version\":\"gr\u00fc\u00dfe \ud83d\ude00\",}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $ | LineNumber: 0 | BytePositionInLine: 33."
+  },
+  {
+    "name": "NamesInOtherCase",
+    "input": "{\"Format_Version\":\"1.2\",\"TERRAFORM_VERSION\":\"1.14.0\",\"Resource_Changes\":[]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "WrongTypeUnderNameInOtherCase",
+    "input": "{\"Resource_Changes\":[{\"ADDRESS\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.Resource_Changes[0].ADDRESS | LineNumber: 0 | BytePositionInLine: 33."
+  },
+  {
+    "name": "EscapedName",
+    "input": "{\"format\\u005fversion\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "WrongTypeUnderEscapedName",
+    "input": "{\"format\\u005fversion\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.format_version | LineNumber: 0 | BytePositionInLine: 24."
+  },
+  {
+    "name": "WrongTypeUnderEscapedMapKey",
+    "input": "{\"output_changes\":{\"a\\u0062\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.ab | LineNumber: 0 | BytePositionInLine: 30."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithDot",
+    "input": "{\"output_changes\":{\"foo.bar\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['foo.bar'] | LineNumber: 0 | BytePositionInLine: 30."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithSpace",
+    "input": "{\"output_changes\":{\"a b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a b'] | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithQuote",
+    "input": "{\"output_changes\":{\"it's\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['it\\'s'] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithNonAscii",
+    "input": "{\"output_changes\":{\"gr\u00fc\u00dfe\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.gr\u00fc\u00dfe | LineNumber: 0 | BytePositionInLine: 30."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithEmpty",
+    "input": "{\"output_changes\":{\"\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes. | LineNumber: 0 | BytePositionInLine: 23."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithBracket",
+    "input": "{\"output_changes\":{\"a[0]\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a[0]'] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithDash",
+    "input": "{\"output_changes\":{\"a-b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.a-b | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithDollar",
+    "input": "{\"output_changes\":{\"a$b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a$b'] | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithLineBreak",
+    "input": "{\"output_changes\":{\"a\\nb\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a\nb'] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithBackslash",
+    "input": "{\"output_changes\":{\"a\\\\b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a\\\\b'] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithSlash",
+    "input": "{\"output_changes\":{\"a/b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a/b'] | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithDoubleQuote",
+    "input": "{\"output_changes\":{\"a\\\"b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a\"b'] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithTab",
+    "input": "{\"output_changes\":{\"a\\tb\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a\tb'] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithEmoji",
+    "input": "{\"output_changes\":{\"\ud83d\ude00\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.\ud83d\ude00 | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithControl",
+    "input": "{\"output_changes\":{\"a\\u0001b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes.a\u0001b | LineNumber: 0 | BytePositionInLine: 31."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithNextLine",
+    "input": "{\"output_changes\":{\"a\u0085b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a\u0085b'] | LineNumber: 0 | BytePositionInLine: 27."
+  },
+  {
+    "name": "WrongTypeUnderMapKeyWithLineSeparator",
+    "input": "{\"output_changes\":{\"a\u2028b\":1}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.OutputChange Path: $.output_changes['a\u2028b'] | LineNumber: 0 | BytePositionInLine: 28."
+  },
+  {
+    "name": "SyntaxErrorUnderIgnoredNameWithDot",
+    "input": "{\"foo.bar\":{\"a\":1,}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $['foo.bar'] | LineNumber: 0 | BytePositionInLine: 18."
+  },
+  {
+    "name": "SyntaxErrorUnderIgnoredNameWithEscape",
+    "input": "{\"foo\\u002ebar\":{\"a\":1,}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeObjectEnd Path: $['foo.bar'] | LineNumber: 0 | BytePositionInLine: 23."
+  },
+  {
+    "name": "InvalidEscapeInName",
+    "input": "{\"\\ud800\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.TerraformPlan Path: $ | LineNumber: 0 | BytePositionInLine: 10."
+  },
+  {
+    "name": "InvalidEscapeInMapKey",
+    "input": "{\"output_changes\":{\"\\ud800\":{}}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.output_changes | LineNumber: 0 | BytePositionInLine: 28."
+  },
+  {
+    "name": "InvalidEscapeInResourceChangeName",
+    "input": "{\"resource_changes\":[{\"\\ud800\":1}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, Oocx.TfPlan2Md.Parsing.ResourceChange Path: $.resource_changes[0] | LineNumber: 0 | BytePositionInLine: 31."
+  },
+  {
+    "name": "EmptyName",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"\":1}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "DollarNames",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"$id\":\"1\",\"$ref\":\"2\",\"$type\":\"3\",\"$schema\":\"4\"}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "DollarNamesInResourceChange",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}},\"$id\":\"1\",\"$ref\":\"2\",\"$values\":[]}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}]}"
+  },
+  {
+    "name": "DollarIdInChange",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"$id\":\"x\",\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}]}"
+  },
+  {
+    "name": "DuplicateName",
+    "input": "{\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}],\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "DuplicateNameInOtherCase",
+    "input": "{\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}],\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"RESOURCE_CHANGES\":[]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "DuplicateNameFirstWrongType",
+    "input": "{\"format_version\":1,\"format_version\":\"1.2\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.format_version | LineNumber: 0 | BytePositionInLine: 19."
+  },
+  {
+    "name": "DuplicateNameLastNull",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"errored\":true,\"errored\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "DuplicateNameInResourceChange",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}},\"name\":\"x\",\"Name\":\"n\"}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}]}"
+  },
+  {
+    "name": "DuplicateMapKey",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"output_changes\":{\"a\":{\"actions\":[\"create\"],\"after\":1},\"b\":{\"actions\":[\"create\"],\"after\":2},\"a\":{\"actions\":[\"create\"],\"after\":3}}}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"output_changes\":{\"a\":{\"actions\":[\"create\"],\"after\":3},\"b\":{\"actions\":[\"create\"],\"after\":2}}}"
+  },
+  {
+    "name": "UnknownProperties",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}},\"future\":1}],\"future\":{\"a\":[1,{\"b\":null}]},\"other\":\"x\"}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}]}"
+  },
+  {
+    "name": "NullTimestamp",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"timestamp\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullConfiguration",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"configuration\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullOutputChanges",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"output_changes\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullActionInvocations",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"action_invocations\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullDeferredActionInvocations",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"deferred_action_invocations\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullResourceDrift",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"resource_drift\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullRelevantAttributes",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"relevant_attributes\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullApplyable",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"applyable\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullComplete",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"complete\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullErrored",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"errored\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullVariables",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"variables\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullPriorState",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"prior_state\":null}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullFormatVersion",
+    "input": "{\"format_version\":null,\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullTerraformVersion",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":null,\"resource_changes\":[]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "NullPropertiesInResourceChange",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}},\"module_address\":null,\"action_reason\":null,\"previous_address\":null,\"deposed\":null}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}]}"
+  },
+  {
+    "name": "NullPropertiesInChange",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"},\"after_unknown\":null,\"before_sensitive\":null,\"after_sensitive\":null,\"replace_paths\":null,\"importing\":null}}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}}}]}"
+  },
+  {
+    "name": "NullPropertiesInImporting",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"no-op\"],\"before\":{\"v\":\"a\"},\"after\":{\"v\":\"a\"},\"importing\":{\"id\":\"x\",\"identity\":null,\"unknown\":null}}}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"no-op\"],\"before\":{\"v\":\"a\"},\"after\":{\"v\":\"a\"},\"importing\":{\"id\":\"x\"}}}]}"
+  },
+  {
+    "name": "NullPropertiesInActionInvocation",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"action_invocations\":[{\"address\":\"action.a.b\",\"type\":\"a\",\"name\":\"b\",\"provider_name\":\"p\",\"config_values\":null,\"config_sensitive\":null,\"config_unknown\":null,\"lifecycle_action_trigger\":null,\"invoke_action_trigger\":null,\"status\":null,\"diagnostics\":null}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"action_invocations\":[{\"address\":\"action.a.b\",\"type\":\"a\",\"name\":\"b\",\"provider_name\":\"p\"}]}"
+  },
+  {
+    "name": "NullIndexes",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"action_invocations\":[{\"address\":\"action.a.b\",\"type\":\"a\",\"name\":\"b\",\"provider_name\":\"p\",\"lifecycle_action_trigger\":{\"triggering_resource_address\":\"t.n\",\"action_trigger_event\":\"AfterCreate\",\"action_trigger_block_index\":null,\"actions_list_index\":null}}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"action_invocations\":[{\"address\":\"action.a.b\",\"type\":\"a\",\"name\":\"b\",\"provider_name\":\"p\",\"lifecycle_action_trigger\":{\"triggering_resource_address\":\"t.n\",\"action_trigger_event\":\"AfterCreate\"}}]}"
+  },
+  {
+    "name": "NullResourceChangeInList",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[null]}",
+    "exitCode": 1,
+    "standardError": "Unexpected error: Arg_NullReferenceException"
+  },
+  {
+    "name": "NullAction",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[null],\"before\":null,\"after\":{}}}]}",
+    "exitCode": 0,
+    "standardError": "Warning: Encountered unknown Terraform action set: []; classifying as 'unknown'."
+  },
+  {
+    "name": "NullChange",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":null}]}",
+    "exitCode": 1,
+    "standardError": "Unexpected error: Arg_NullReferenceException"
+  },
+  {
+    "name": "NullActions",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":null}}]}",
+    "exitCode": 1,
+    "standardError": "Unexpected error: ArgumentNull_Generic Arg_ParamName_Name, source"
+  },
+  {
+    "name": "NullOutputChange",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"output_changes\":{\"a\":null}}",
+    "exitCode": 1,
+    "standardError": "Unexpected error: Arg_NullReferenceException"
+  },
+  {
+    "name": "NullActionInvocation",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"action_invocations\":[null]}",
+    "exitCode": 1,
+    "standardError": "Unexpected error: Arg_NullReferenceException"
+  },
+  {
+    "name": "NullRelevantAttribute",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"relevant_attributes\":[null]}",
+    "exitCode": 1,
+    "standardError": "Unexpected error: Arg_NullReferenceException"
+  },
+  {
+    "name": "NullRelevantAttributePath",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"relevant_attributes\":[{\"resource\":\"t.n\",\"attribute\":null}]}",
+    "exitCode": 1,
+    "standardError": "Unexpected error: Arg_NullReferenceException"
+  },
+  {
+    "name": "NullVariable",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"variables\":{\"a\":null}}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"variables\":{\"a\":{\"value\":null}}}"
+  },
+  {
+    "name": "NullAddress",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":null,\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{}}}]}",
+    "exitCode": 0,
+    "standardError": ""
+  },
+  {
+    "name": "LoneSurrogateInString",
+    "input": "{\"format_version\":\"\\ud800\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.format_version | LineNumber: 0 | BytePositionInLine: 26."
+  },
+  {
+    "name": "LoneSurrogateInAction",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[\"\\udc00\"]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.resource_changes[0].change.actions[0] | LineNumber: 0 | BytePositionInLine: 51."
+  },
+  {
+    "name": "LoneSurrogateInAfter",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"\\ud800\"}}}]}",
+    "exitCode": 1,
+    "standardError": "Unexpected error: CannotReadIncompleteUTF16"
+  },
+  {
+    "name": "LoneSurrogateInIgnoredProperty",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[],\"planned_values\":\"\\ud800\"}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[]}"
+  },
+  {
+    "name": "LoneSurrogateInReplacePaths",
+    "input": "{\"resource_changes\":[{\"change\":{\"replace_paths\":[[\"\\ud800\"]]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.Collections.Generic.IReadOnlyList`1[System.Object]] Path: $.resource_changes[0].change.replace_paths | LineNumber: 0 | BytePositionInLine: 60."
+  },
+  {
+    "name": "LoneSurrogateInRelevantAttributePath",
+    "input": "{\"relevant_attributes\":[{\"attribute\":[\"\\ud800\"]}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.Object] Path: $.relevant_attributes[0].attribute | LineNumber: 0 | BytePositionInLine: 47."
+  },
+  {
+    "name": "TrailingCommaInReplacePaths",
+    "input": "{\"resource_changes\":[{\"change\":{\"replace_paths\":[[\"a\"],]}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: TrailingCommaNotAllowedBeforeArrayEnd Path: $.resource_changes[0].change.replace_paths | LineNumber: 0 | BytePositionInLine: 55."
+  },
+  {
+    "name": "NullReplacePathThenError",
+    "input": "{\"resource_changes\":[{\"change\":{\"replace_paths\":null,\"actions\":1}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.Collections.Generic.IReadOnlyList`1[System.String] Path: $.resource_changes[0].change.actions | LineNumber: 0 | BytePositionInLine: 64."
+  },
+  {
+    "name": "EmptyActionsThenTruncated",
+    "input": "{\"resource_changes\":[{\"change\":{\"actions\":[],\"before\"",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: ExpectedValueAfterPropertyNameNotFound Path: $.resource_changes[0].change | LineNumber: 0 | BytePositionInLine: 53."
+  },
+  {
+    "name": "ErrorInSecondMapEntry",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":[\"create\"]},\"b\":{\"actions\":[true]}}}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.output_changes.b.actions[0] | LineNumber: 0 | BytePositionInLine: 66."
+  },
+  {
+    "name": "ErrorAfterMap",
+    "input": "{\"output_changes\":{\"a\":{\"actions\":[\"create\"]}},\"terraform_version\":1}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: DeserializeUnableToConvertValue, System.String Path: $.terraform_version | LineNumber: 0 | BytePositionInLine: 68."
+  },
+  {
+    "name": "InvalidEscape",
+    "input": "{\"format_version\":\"a\\q\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: InvalidCharacterAfterEscapeWithinString, q Path: $.format_version | LineNumber: 0 | BytePositionInLine: 21."
+  },
+  {
+    "name": "InvalidUnicodeEscape",
+    "input": "{\"format_version\":\"\\u12g4\"}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: InvalidHexCharacterWithinString, g Path: $.format_version | LineNumber: 0 | BytePositionInLine: 23."
+  },
+  {
+    "name": "InvalidEscapeInAfter",
+    "input": "{\"resource_changes\":[{\"change\":{\"after\":\"\\x\"}}]}",
+    "exitCode": 1,
+    "standardError": "Error: Failed to parse Terraform plan JSON: InvalidCharacterAfterEscapeWithinString, x Path: $.resource_changes[0].change.after | LineNumber: 0 | BytePositionInLine: 42."
+  },
+  {
+    "name": "EscapedValues",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}},\"previous_address\":\"t.\\u00fc\\ud83d\\ude00\"}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"create\"],\"before\":null,\"after\":{\"v\":\"a\"}},\"previous_address\":\"t.\u00fc\ud83d\ude00\"}]}"
+  },
+  {
+    "name": "HeterogeneousReplacePaths",
+    "input": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"delete\",\"create\"],\"before\":{\"v\":\"a\"},\"after\":{\"v\":\"b\"},\"replace_paths\":[[\"v\"],\"ignored\",[\"a\",0,1.5,99999999999,true,null,{\"x\":1}]]}}]}",
+    "exitCode": 0,
+    "standardError": "",
+    "equivalentTo": "{\"format_version\":\"1.2\",\"terraform_version\":\"1.14.0\",\"resource_changes\":[{\"address\":\"t.n\",\"mode\":\"managed\",\"type\":\"t\",\"name\":\"n\",\"provider_name\":\"p\",\"change\":{\"actions\":[\"delete\",\"create\"],\"before\":{\"v\":\"a\"},\"after\":{\"v\":\"b\"},\"replace_paths\":[[\"v\"],[\"a\",0,1.5,99999999999,true,\"\",{\"x\":1}]]}}]}"
+  }
+]

@@ -1,0 +1,933 @@
+[
+  {
+    "name": "EmptyDocument",
+    "input": "",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': ExpectedJsonTokens Path: $ | LineNumber: 0 | BytePositionInLine: 0.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: ExpectedJsonTokens Path: $ | LineNumber: 0 | BytePositionInLine: 0. at line 0, column 0"
+    ]
+  },
+  {
+    "name": "PlainText",
+    "input": "hello",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': ExpectedStartOfValueNotFound, h Path: $ | LineNumber: 0 | BytePositionInLine: 0.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: ExpectedStartOfValueNotFound, h Path: $ | LineNumber: 0 | BytePositionInLine: 0. at line 0, column 0"
+    ]
+  },
+  {
+    "name": "NullDocument",
+    "input": "null",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': File is empty or invalid",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: EmptyFile",
+      "- Error message: File is empty or contains null",
+      "- Details: The JSON file was parsed but resulted in null"
+    ]
+  },
+  {
+    "name": "ArrayDocument",
+    "input": "[]",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.Collections.Generic.Dictionary`2[System.String,System.String] Path: $ | LineNumber: 0 | BytePositionInLine: 1.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.Collections.Generic.Dictionary`2[System.String,System.String] Path: $ | LineNumber: 0 | BytePositionInLine: 1. at line 0, column 1"
+    ]
+  },
+  {
+    "name": "EmptyObject",
+    "input": "{}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'"
+    ]
+  },
+  {
+    "name": "TrailingText",
+    "input": "{} x",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': ExpectedEndAfterSingleJson, x Path: $ | LineNumber: 0 | BytePositionInLine: 3.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: ExpectedEndAfterSingleJson, x Path: $ | LineNumber: 0 | BytePositionInLine: 3. at line 0, column 3"
+    ]
+  },
+  {
+    "name": "ByteOrderMark",
+    "input": "\ufeff{\"11111111-1111-1111-1111-111111111111\":\"A\"}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 principals"
+    ],
+    "equivalentTo": "{\"11111111-1111-1111-1111-111111111111\":\"A\"}"
+  },
+  {
+    "name": "Comment",
+    "input": "{/*c*/\"a\":\"x\"}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': FoundInvalidCharacter, / Path: $ | LineNumber: 0 | BytePositionInLine: 1.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: FoundInvalidCharacter, / Path: $ | LineNumber: 0 | BytePositionInLine: 1. at line 0, column 1"
+    ]
+  },
+  {
+    "name": "FlatForm",
+    "input": "{\"11111111-1111-1111-1111-111111111111\":\"A\"}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 principals"
+    ]
+  },
+  {
+    "name": "FlatFormTrailingComma",
+    "input": "{\"a\":\"x\",}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': TrailingCommaNotAllowedBeforeObjectEnd Path: $.a | LineNumber: 0 | BytePositionInLine: 9.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: TrailingCommaNotAllowedBeforeObjectEnd Path: $.a | LineNumber: 0 | BytePositionInLine: 9. at line 0, column 9"
+    ]
+  },
+  {
+    "name": "FlatFormSecondTrailingComma",
+    "input": "{\"a\":\"x\",\"b.c\":\"y\",}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': TrailingCommaNotAllowedBeforeObjectEnd Path: $['b.c'] | LineNumber: 0 | BytePositionInLine: 19.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: TrailingCommaNotAllowedBeforeObjectEnd Path: $['b.c'] | LineNumber: 0 | BytePositionInLine: 19. at line 0, column 19"
+    ]
+  },
+  {
+    "name": "FlatFormTruncated",
+    "input": "{\"a\":\"x\"",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': ZeroDepthAtEnd Path: $.a | LineNumber: 0 | BytePositionInLine: 8.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: ZeroDepthAtEnd Path: $.a | LineNumber: 0 | BytePositionInLine: 8. at line 0, column 8"
+    ]
+  },
+  {
+    "name": "FlatFormTruncatedInValue",
+    "input": "{\"a\":\"x\",\"b\":\"",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': EndOfStringNotFound Path: $.b | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: EndOfStringNotFound Path: $.b | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "FlatFormWrongType",
+    "input": "{\"a\":1}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.a | LineNumber: 0 | BytePositionInLine: 6.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.a | LineNumber: 0 | BytePositionInLine: 6. at line 0, column 6"
+    ]
+  },
+  {
+    "name": "FlatFormWrongTypeOnSecondLine",
+    "input": "{\n\"a\":\"x\",\n\"b\":[\"y\"]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.b | LineNumber: 2 | BytePositionInLine: 5.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.b | LineNumber: 2 | BytePositionInLine: 5. at line 2, column 5"
+    ]
+  },
+  {
+    "name": "FlatFormNullValue",
+    "input": "{\"11111111-1111-1111-1111-111111111111\":null}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 principals"
+    ]
+  },
+  {
+    "name": "FlatFormMissingComma",
+    "input": "{\"a\":\"x\" \"b\":\"y\"}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': FoundInvalidCharacter, \" Path: $.a | LineNumber: 0 | BytePositionInLine: 9.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: FoundInvalidCharacter, \" Path: $.a | LineNumber: 0 | BytePositionInLine: 9. at line 0, column 9"
+    ]
+  },
+  {
+    "name": "FlatFormDuplicateKey",
+    "input": "{\"11111111-1111-1111-1111-111111111111\":\"A\",\"11111111-1111-1111-1111-111111111111\":\"B\"}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 principals"
+    ],
+    "equivalentTo": "{\"11111111-1111-1111-1111-111111111111\":\"B\"}"
+  },
+  {
+    "name": "FlatFormDuplicateKeyInOtherCase",
+    "input": "{\"abc\":\"A\",\"ABC\":\"B\"}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 2 principals"
+    ]
+  },
+  {
+    "name": "FlatFormLoneSurrogate",
+    "input": "{\"a\":\"\\ud800\"}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.a | LineNumber: 0 | BytePositionInLine: 13.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.a | LineNumber: 0 | BytePositionInLine: 13. at line 0, column 13"
+    ]
+  },
+  {
+    "name": "FlatFormLoneSurrogateInKey",
+    "input": "{\"\\ud800\":\"a\"}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $ | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $ | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "FlatFormNonAsciiBeforeError",
+    "input": "{\"\u00fc\":\"\ud83d\ude00\",}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': TrailingCommaNotAllowedBeforeObjectEnd Path: $.\u00fc | LineNumber: 0 | BytePositionInLine: 13.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: TrailingCommaNotAllowedBeforeObjectEnd Path: $.\u00fc | LineNumber: 0 | BytePositionInLine: 13. at line 0, column 13"
+    ]
+  },
+  {
+    "name": "NestedUsers",
+    "input": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ]
+  },
+  {
+    "name": "NestedUsersAsArray",
+    "input": "{\"users\":[{\"id\":\"11111111-1111-1111-1111-111111111111\",\"displayName\":\"A\"}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "NestedArrayOtherCase",
+    "input": "{\"USERS\":[{\"Id\":\"11111111-1111-1111-1111-111111111111\",\"DISPLAYNAME\":\"A\",\"x\":1}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "NestedArrayFirstDuplicateWins",
+    "input": "{\"users\":[{\"id\":\"11111111-1111-1111-1111-111111111111\",\"ID\":\"22222222-2222-2222-2222-222222222222\",\"displayName\":\"A\",\"DisplayName\":\"B\"}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "NestedArrayIncompleteEntries",
+    "input": "{\"users\":[{\"id\":\"22222222-2222-2222-2222-222222222222\"},{\"displayName\":\"x\"},{\"id\":1,\"displayName\":\"x\"},{\"id\":\"\",\"displayName\":\"x\"},{\"id\":\"11111111-1111-1111-1111-111111111111\",\"displayName\":\"A\"}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "NestedNullDisplayName",
+    "input": "{\"users\":{\"22222222-2222-2222-2222-222222222222\":null,\"11111111-1111-1111-1111-111111111111\":\"A\"}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "NestedNullSections",
+    "input": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"},\"groups\":null,\"subscriptions\":null,\"azdoUsers\":null,\"roles\":null}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "OnlyNullSections",
+    "input": "{\"users\":null,\"groups\":null}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 2 principals"
+    ]
+  },
+  {
+    "name": "NestedUnknownSection",
+    "input": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"},\"future\":[1]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "NestedDuplicateSection",
+    "input": "{\"users\":{\"22222222-2222-2222-2222-222222222222\":\"B\"},\"Users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "NestedDuplicateIds",
+    "input": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"},\"groups\":{\"11111111-1111-1111-1111-111111111111\":\"B\"}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 groups, 1 users"
+    ]
+  },
+  {
+    "name": "NestedAllSections",
+    "input": "{\"users\":{},\"groups\":{\"a\":\"1\"},\"servicePrincipals\":{},\"subscriptions\":[{\"id\":\"a\",\"displayName\":\"b\"}],\"managementGroups\":[],\"tenants\":[],\"roles\":[],\"azdoUsers\":{\"a\":\"b\"},\"azdoGroups\":{},\"azdoProjects\":{},\"azdoRepositories\":{},\"directoryRoles\":{\"a\":\"b\"},\"applications\":[],\"namedLocations\":{}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 directoryRoles, 1 groups",
+      "- Found 1 subscription",
+      "- Found 1 azdo user, 0 azdo groups, 0 azdo projects, 0 azdo repositories"
+    ]
+  },
+  {
+    "name": "NumberAsSection",
+    "input": "{\"users\":1}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "TextAsSection",
+    "input": "{\"users\":\"x\"}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 principals"
+    ]
+  },
+  {
+    "name": "TrueAsSection",
+    "input": "{\"users\":true}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 13.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 13. at line 0, column 13"
+    ]
+  },
+  {
+    "name": "ArrayOfNumbersAsSection",
+    "input": "{\"users\":[1]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "MapOfNumbersAsSection",
+    "input": "{\"users\":{\"a\":1}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "MapOfTextAsSection",
+    "input": "{\"users\":{\"a\":\"b\"}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ]
+  },
+  {
+    "name": "ArrayOfNullAsSection",
+    "input": "{\"users\":[null]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "ArrayOfArraysAsSection",
+    "input": "{\"users\":[[]]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "EntryWithNumberIdAsSection",
+    "input": "{\"users\":[{\"id\":1,\"displayName\":\"x\"}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'"
+    ]
+  },
+  {
+    "name": "EntryWithNullNameAsSection",
+    "input": "{\"users\":[{\"id\":\"a\",\"displayName\":null}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'"
+    ]
+  },
+  {
+    "name": "EntryWithoutNameAsSection",
+    "input": "{\"users\":[{\"id\":\"a\"}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'"
+    ]
+  },
+  {
+    "name": "EmptyEntryAsSection",
+    "input": "{\"users\":[{}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'"
+    ]
+  },
+  {
+    "name": "MapWithNullAsSection",
+    "input": "{\"users\":{\"a\":null}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'"
+    ]
+  },
+  {
+    "name": "TrailingCommaAsSection",
+    "input": "{\"users\":{\"a\":\"b\",}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "TrailingCommaInArrayAsSection",
+    "input": "{\"users\":[{\"id\":\"a\",\"displayName\":\"b\"},]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "LoneSurrogateAsSection",
+    "input": "{\"users\":{\"a\":\"\\ud800\"}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "LoneSurrogateInIdAsSection",
+    "input": "{\"users\":[{\"id\":\"\\ud800\",\"displayName\":\"b\"}]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "NumberAsEntryList",
+    "input": "{\"subscriptions\":1}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "TextAsEntryList",
+    "input": "{\"subscriptions\":\"x\"}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 principals"
+    ]
+  },
+  {
+    "name": "TrueAsEntryList",
+    "input": "{\"subscriptions\":true}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 21.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 21. at line 0, column 21"
+    ]
+  },
+  {
+    "name": "ArrayOfNumbersAsEntryList",
+    "input": "{\"subscriptions\":[1]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "MapOfNumbersAsEntryList",
+    "input": "{\"subscriptions\":{\"a\":1}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "MapOfTextAsEntryList",
+    "input": "{\"subscriptions\":{\"a\":\"b\"}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "ArrayOfNullAsEntryList",
+    "input": "{\"subscriptions\":[null]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': Arg_NullReferenceException",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: UnknownError",
+      "- Error message: NullReferenceException",
+      "- Details: Arg_NullReferenceException"
+    ]
+  },
+  {
+    "name": "ArrayOfArraysAsEntryList",
+    "input": "{\"subscriptions\":[[]]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "EntryWithNumberIdAsEntryList",
+    "input": "{\"subscriptions\":[{\"id\":1,\"displayName\":\"x\"}]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "EntryWithNullNameAsEntryList",
+    "input": "{\"subscriptions\":[{\"id\":\"a\",\"displayName\":null}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 subscription"
+    ]
+  },
+  {
+    "name": "EntryWithoutNameAsEntryList",
+    "input": "{\"subscriptions\":[{\"id\":\"a\"}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 subscription"
+    ]
+  },
+  {
+    "name": "EmptyEntryAsEntryList",
+    "input": "{\"subscriptions\":[{}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 subscription"
+    ]
+  },
+  {
+    "name": "MapWithNullAsEntryList",
+    "input": "{\"subscriptions\":{\"a\":null}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "TrailingCommaAsEntryList",
+    "input": "{\"subscriptions\":{\"a\":\"b\",}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "TrailingCommaInArrayAsEntryList",
+    "input": "{\"subscriptions\":[{\"id\":\"a\",\"displayName\":\"b\"},]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "LoneSurrogateAsEntryList",
+    "input": "{\"subscriptions\":{\"a\":\"\\ud800\"}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "LoneSurrogateInIdAsEntryList",
+    "input": "{\"subscriptions\":[{\"id\":\"\\ud800\",\"displayName\":\"b\"}]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.subscriptions | LineNumber: 0 | BytePositionInLine: 18. at line 0, column 18"
+    ]
+  },
+  {
+    "name": "NumberAsMap",
+    "input": "{\"azdoUsers\":1}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "TextAsMap",
+    "input": "{\"azdoUsers\":\"x\"}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 principals"
+    ]
+  },
+  {
+    "name": "TrueAsMap",
+    "input": "{\"azdoUsers\":true}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 17.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 17. at line 0, column 17"
+    ]
+  },
+  {
+    "name": "ArrayOfNumbersAsMap",
+    "input": "{\"azdoUsers\":[1]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "MapOfNumbersAsMap",
+    "input": "{\"azdoUsers\":{\"a\":1}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "MapOfTextAsMap",
+    "input": "{\"azdoUsers\":{\"a\":\"b\"}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 azdo user, 0 azdo groups, 0 azdo projects, 0 azdo repositories"
+    ]
+  },
+  {
+    "name": "ArrayOfNullAsMap",
+    "input": "{\"azdoUsers\":[null]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "ArrayOfArraysAsMap",
+    "input": "{\"azdoUsers\":[[]]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "EntryWithNumberIdAsMap",
+    "input": "{\"azdoUsers\":[{\"id\":1,\"displayName\":\"x\"}]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "EntryWithNullNameAsMap",
+    "input": "{\"azdoUsers\":[{\"id\":\"a\",\"displayName\":null}]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "EntryWithoutNameAsMap",
+    "input": "{\"azdoUsers\":[{\"id\":\"a\"}]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "EmptyEntryAsMap",
+    "input": "{\"azdoUsers\":[{}]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "MapWithNullAsMap",
+    "input": "{\"azdoUsers\":{\"a\":null}}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 azdo user, 0 azdo groups, 0 azdo projects, 0 azdo repositories"
+    ]
+  },
+  {
+    "name": "TrailingCommaAsMap",
+    "input": "{\"azdoUsers\":{\"a\":\"b\",}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "TrailingCommaInArrayAsMap",
+    "input": "{\"azdoUsers\":[{\"id\":\"a\",\"displayName\":\"b\"},]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "LoneSurrogateAsMap",
+    "input": "{\"azdoUsers\":{\"a\":\"\\ud800\"}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "LoneSurrogateInIdAsMap",
+    "input": "{\"azdoUsers\":[{\"id\":\"\\ud800\",\"displayName\":\"b\"}]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.azdoUsers | LineNumber: 0 | BytePositionInLine: 14. at line 0, column 14"
+    ]
+  },
+  {
+    "name": "NestedTruncated",
+    "input": "{\"users\":{\"a\":\"b\"},\"groups\":",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "NestedTrailingText",
+    "input": "{\"users\":{\"a\":\"b\"}} x",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "NestedBrokenAfterValidSection",
+    "input": "{\"users\":{\"a\":\"b\"},\"subscriptions\":{\"a\":1}}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  },
+  {
+    "name": "NestedEscapedNames",
+    "input": "{\"us\\u0065rs\":[{\"\\u0069d\":\"11111111-1111-1111-1111-111111111111\",\"displayName\":\"\\u0041\"}]}",
+    "standardError": "",
+    "debugDetails": [
+      "Principal Mapping: Loaded successfully from 'mapping.json'",
+      "- Found 1 users"
+    ],
+    "equivalentTo": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"}}"
+  },
+  {
+    "name": "DeepIgnoredSection",
+    "input": "{\"users\":{\"11111111-1111-1111-1111-111111111111\":\"A\"},\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+    "standardError": "Warning: Could not read principal mapping file 'mapping.json': DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10.",
+    "debugDetails": [
+      "Principal Mapping: Failed to load from 'mapping.json'",
+      "- Error type: JsonParseError",
+      "- Error message: Invalid JSON syntax",
+      "- Details: DeserializeUnableToConvertValue, System.String Path: $.users | LineNumber: 0 | BytePositionInLine: 10. at line 0, column 10"
+    ]
+  }
+]

@@ -1457,7 +1457,7 @@ A resource's own `id`, `object_id` and `client_id` stay raw. An ID without a mat
 
 The first source with an unambiguous match wins:
 
-1. **The mapping file** passed with `--principal-mapping`.
+1. **The mapping file** passed with `--principal-mapping`. When a section lists the same GUID twice, in any case, the last entry wins. Azure DevOps descriptors are case-sensitive.
 2. **The plan itself.** Every resource of the plan or its prior state that has a GUID in `id`, `object_id` or `client_id` gives that ID its display name. A resource without a display name is named by its address, for example `random_uuid.role_id`.
 3. **Built-in catalogs:** Microsoft Entra built-in roles, the three built-in authentication strengths, common Microsoft first-party applications, Azure RBAC built-in roles, Microsoft Graph application permissions and Conditional Access keywords.
 
@@ -1573,7 +1573,7 @@ A value that comes directly from another resource of the plan shows that resourc
 | body.conditions.locations.excludeLocations | `📍 Corporate egress` (known after apply: id of `msgraph_resource.named_location[0]`) |
 ```
 
-Values driven by `each.value`, `each.key`, `count.index`, variables or locals, and references to a resource without a name, keep the marker described in [Known-After-Apply Rendering](#known-after-apply-rendering). These values have no ID yet, so they add no legend row.
+Values driven by `each.value`, `each.key`, `count.index`, variables or locals, and references to a resource without a name, keep the marker described in [Known-After-Apply Rendering](#known-after-apply-rendering). The referenced attribute (`id of`) is left out when the expression uses several attributes of the resource, because the plan does not say which one the value comes from. These values have no ID yet, so they add no legend row.
 
 ### Drift
 
@@ -1630,7 +1630,7 @@ tfplan2md plan.json --principal-mapping principals.json --unresolved-guids unres
 scripts/lookup-unresolved-guids.py unresolved.json principals.json
 ```
 
-The script needs Python 3 and a signed-in Azure CLI session (`az login`) with permission to read directory objects. It adds users, groups, service principals and applications, never overwrites an existing entry, creates the mapping file when it does not exist, and prints the IDs it could not find. Custom directory roles and named locations are not directory objects; use the [export commands](#azure-cli-export-commands) for them. The script is not part of the Docker image.
+The script needs Python 3 and a signed-in Azure CLI session (`az login`) with permission to read directory objects. It adds users, groups, service principals and applications, never overwrites an existing entry, creates the mapping file when it does not exist, and prints the IDs it could not find. It refuses a mapping file in the legacy flat format, because tfplan2md ignores flat entries once a file has sections. Custom directory roles and named locations are not directory objects; use the [export commands](#azure-cli-export-commands) for them. The script is not part of the Docker image.
 
 ## Enhanced Azure Role Assignment Display
 

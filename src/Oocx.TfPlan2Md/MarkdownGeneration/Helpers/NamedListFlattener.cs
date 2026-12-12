@@ -74,17 +74,19 @@ internal static class NamedListFlattener
 
                 break;
             case JsonValueKind.String:
-                result[keyed] = new NamedFlatPathEntry(indexed, element.GetString());
+                result[keyed] = new NamedFlatPathEntry(indexed, element.GetString(), JsonValueKind.String);
                 break;
             case JsonValueKind.Number:
-                result[keyed] = new NamedFlatPathEntry(indexed, element.GetRawText());
+                result[keyed] = new NamedFlatPathEntry(indexed, element.GetRawText(), JsonValueKind.Number);
                 break;
             case JsonValueKind.True:
+                result[keyed] = new NamedFlatPathEntry(indexed, "true", JsonValueKind.True);
+                break;
             case JsonValueKind.False:
-                result[keyed] = new NamedFlatPathEntry(indexed, element.GetBoolean() ? "true" : "false");
+                result[keyed] = new NamedFlatPathEntry(indexed, "false", JsonValueKind.False);
                 break;
             case JsonValueKind.Null:
-                result[keyed] = new NamedFlatPathEntry(indexed, null);
+                result[keyed] = new NamedFlatPathEntry(indexed, null, JsonValueKind.Null);
                 break;
         }
     }

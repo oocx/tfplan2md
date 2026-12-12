@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
@@ -209,6 +211,110 @@ internal sealed partial class ResourceChangeStage
         }
 
         return EmptyConfigurationReferences;
+    }
+
+    /// <summary>
+    /// Compares scalar before/after entries by both text value and <see cref="JsonValueKind"/>, while keeping absent
+    /// values and JSON <c>null</c> equivalent unless one side is a literal <c>"null"</c> string.
+    /// </summary>
+    private static bool AreScalarEntriesEqual(
+        bool hasBefore,
+        NamedFlatPathEntry beforeEntry,
+        bool hasAfter,
+        NamedFlatPathEntry afterEntry)
+    {
+        if (!string.Equals(beforeEntry.Value, afterEntry.Value, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (beforeEntry.Value is null && afterEntry.Value is null)
+        {
+            return (!hasBefore || beforeEntry.Kind == JsonValueKind.Null)
+                && (!hasAfter || afterEntry.Kind == JsonValueKind.Null);
+        }
+
+        return beforeEntry.Kind == afterEntry.Kind;
+    }
+
+    /// <summary>
+    /// Computes the masked or type-disambiguated display values for a scalar attribute row.
+    /// </summary>
+    private static (string? Before, string? After) ResolveScalarDisplayValues(
+        bool isSensitive,
+        bool showSensitive,
+        bool valuesEqual,
+        bool hasBefore,
+        NamedFlatPathEntry beforeEntry,
+        bool hasAfter,
+        NamedFlatPathEntry afterEntry)
+    {
+        if (isSensitive && !showSensitive)
+        {
+            return (SensitiveMask, SensitiveMask);
+        }
+
+        if (valuesEqual || !hasBefore || !hasAfter)
+        {
+            return (beforeEntry.Value, afterEntry.Value);
+        }
+
+        return DisambiguateTypedDisplay(beforeEntry, afterEntry, beforeEntry.Value, afterEntry.Value);
+    }
+
+    /// <summary>
+    /// Quotes a string value when before and after differ in <see cref="JsonValueKind"/> and render identically or
+    /// look equal (such as <c>true</c> vs <c>"true"</c>, <c>42</c> vs <c>"42"</c>, or <c>null</c> vs <c>"null"</c>).
+    /// </summary>
+    private static (string? Before, string? After) DisambiguateTypedDisplay(
+        NamedFlatPathEntry beforeEntry,
+        NamedFlatPathEntry afterEntry,
+        string? beforeDisplay,
+        string? afterDisplay)
+    {
+        if (beforeEntry.Kind == afterEntry.Kind)
+        {
+            return (beforeDisplay, afterDisplay);
+        }
+
+        if (beforeEntry.Kind == JsonValueKind.String && NeedsTypeDisambiguation(beforeEntry.Value, afterEntry))
+        {
+            beforeDisplay = $"\"{beforeEntry.Value}\"";
+        }
+
+        if (afterEntry.Kind == JsonValueKind.String && NeedsTypeDisambiguation(afterEntry.Value, beforeEntry))
+        {
+            afterDisplay = $"\"{afterEntry.Value}\"";
+        }
+
+        return (beforeDisplay, afterDisplay);
+    }
+
+    /// <summary>
+    /// Determines whether a string value looks equivalent to a non-string peer value (<c>true</c>/<c>false</c>,
+    /// <c>null</c>, or a matching numeric literal).
+    /// </summary>
+    private static bool NeedsTypeDisambiguation(string? stringValue, NamedFlatPathEntry otherEntry)
+    {
+        if (otherEntry.Kind == JsonValueKind.Null)
+        {
+            return string.Equals(stringValue, "null", StringComparison.Ordinal);
+        }
+
+        if (otherEntry.Kind is JsonValueKind.True or JsonValueKind.False)
+        {
+            return string.Equals(stringValue, otherEntry.Value, StringComparison.Ordinal);
+        }
+
+        if (otherEntry.Kind != JsonValueKind.Number)
+        {
+            return false;
+        }
+
+        return string.Equals(stringValue, otherEntry.Value, StringComparison.Ordinal)
+            || (decimal.TryParse(stringValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedString)
+                && decimal.TryParse(otherEntry.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedOther)
+                && parsedString == parsedOther);
     }
 
     /// <summary>

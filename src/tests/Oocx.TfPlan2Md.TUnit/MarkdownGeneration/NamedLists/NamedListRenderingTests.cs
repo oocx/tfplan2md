@@ -327,8 +327,8 @@ public class NamedListRenderingTests
             """{"bool_to_str":true,"str_to_bool":"false","num_to_str":42,"str_to_num":"7","null_to_str":null}""",
             """{"bool_to_str":"true","str_to_bool":false,"num_to_str":"42","str_to_num":7,"null_to_str":"null"}"""));
 
-        table.Should().Contain("| bool_to_str | `true` | `\"true\"` |");
-        table.Should().Contain("| str_to_bool | `\"false\"` | `false` |");
+        table.Should().Contain("| bool_to_str | `✅\u00A0true` | `\"true\"` |");
+        table.Should().Contain("| str_to_bool | `\"false\"` | `❌\u00A0false` |");
         table.Should().Contain("| num_to_str | `42` | `\"42\"` |");
         table.Should().Contain("| str_to_num | `\"7\"` | `7` |");
         table.Should().Contain("| null_to_str | - | `\"null\"` |");

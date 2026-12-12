@@ -28,8 +28,8 @@ public class NamedListAlignmentTests
             """{"l":[{"name":"a","v":1},{"name":"c","v":3}]}""",
             """{"l":[{"name":"a","v":1},{"name":"b","v":2},{"name":"c","v":3}]}""");
 
-        alignment.Before["l[\"c\"].v"].Should().Be(new NamedFlatEntry("l[1].v", "3"));
-        alignment.After["l[\"c\"].v"].Should().Be(new NamedFlatEntry("l[2].v", "3"));
+        alignment.Before["l[\"c\"].v"].Should().Be(new NamedFlatEntry("l[1].v", "3", JsonValueKind.Number));
+        alignment.After["l[\"c\"].v"].Should().Be(new NamedFlatEntry("l[2].v", "3", JsonValueKind.Number));
         alignment.Elements.Should().HaveCount(3);
         var added = alignment.Elements.Single(e => e.Name == "b");
         added.ExistsBefore.Should().BeFalse();

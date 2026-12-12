@@ -2,15 +2,19 @@
 
 Old is version 1.54.1 (`9ce3cf12`), new is this branch. Sizes are in bytes.
 
+The rework after the code review split one source file and added comments. The sections "Limits", "Run time" and "Comparison" were
+measured again after it. "Release binaries" and "CI size limit" are from the workflow run before it; on `linux-musl-x64` the split
+adds 64 bytes uncompressed and 392 bytes with LZMA.
+
 ## Limits for the static `linux-musl-x64` binary
 
 Built in the Dockerfile's toolchain image with `StaticExecutable=true` and `LinkerFlavor=lld`.
 
 | | Old | New | Change | Limit |
 |---|---:|---:|---:|---:|
-| Uncompressed | 7,984,896 | 5,470,624 | -31 % | 5,500,000 |
-| `upx --best --lzma --all-filters` | 2,777,520 | 1,893,452 | -32 % | 2,000,000 |
-| Docker image (`linux/amd64`, `--ultra-brute`) | 2,985,175 | 1,902,298 | -36 % | |
+| Uncompressed | 7,984,896 | 5,470,688 | -31 % | 5,500,000 |
+| `upx --best --lzma --all-filters` | 2,777,520 | 1,893,844 | -32 % | 2,000,000 |
+| Docker image (`linux/amd64`, `--ultra-brute`) | 2,985,175 | 1,901,274 | -36 % | |
 
 ### Size after each step
 
@@ -21,7 +25,8 @@ Built in the Dockerfile's toolchain image with `StaticExecutable=true` and `Link
 | `TextPattern` and generated patterns (tasks 3 and 4) | 6,441,824 | 2,383,532 |
 | Own JSON binding, first version (tasks 5, 6 and 8) | 5,511,808 | 1,910,148 |
 | One dictionary type for all record bindings | 5,469,440 | 1,892,628 |
-| Plans without `resource_changes` (task 7), final | 5,470,624 | 1,893,452 |
+| Plans without `resource_changes` (task 7) | 5,470,624 | 1,893,452 |
+| `TextPatternParser` split into two files (rework), final | 5,470,688 | 1,893,844 |
 
 The first version of the binding missed the uncompressed limit by 11,808 bytes. Each record type had its own
 `Dictionary<string, JsonPropertyReader<T>>`, about 7 KB of native code per type. This used the second reserve of
@@ -39,11 +44,11 @@ All binaries took turns on one idle machine.
 
 | Binary | Median | Fastest | Slowest |
 |---|---:|---:|---:|
-| Old, unpacked | 92.7 ms | 90.6 ms | 109.5 ms |
-| New, unpacked | 21.6 ms | 20.9 ms | 24.7 ms |
-| Old, `upx --best` (release binaries so far) | 123.1 ms | 121.2 ms | 130.9 ms |
-| Old, LZMA | 228.9 ms | 225.4 ms | 235.8 ms |
-| New, LZMA (release binaries from now on) | 114.6 ms | 112.0 ms | 120.3 ms |
+| Old, unpacked | 92.9 ms | 90.4 ms | 100.0 ms |
+| New, unpacked | 21.7 ms | 20.8 ms | 23.7 ms |
+| Old, `upx --best` (release binaries so far) | 123.4 ms | 120.7 ms | 129.5 ms |
+| Old, LZMA | 229.0 ms | 226.1 ms | 236.5 ms |
+| New, LZMA (release binaries from now on) | 114.3 ms | 112.4 ms | 118.0 ms |
 
 The new release binary starts faster than the old one although it unpacks with LZMA.
 

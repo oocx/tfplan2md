@@ -548,7 +548,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   script; every old inline format updated; feature 148 and 159 statements),
   `docs/architecture.md` (components, ADR-014 in the decision table, set ADR-014 to Accepted),
   `IdentityDocumentationTests`. Do not touch `website/src/examples` (Web Designer, later).
-- [ ] **Task 21: Generated artifacts and UAT inputs** (P1, deps: 20). Regenerate `artifacts/`
+- [x] **Task 21: Generated artifacts and UAT inputs** (P1, deps: 20). Regenerate `artifacts/`
   (`generate-demo-artifacts` skill) and `examples/comprehensive-demo/report.md`,
   `report-with-sensitive.md`; create `uat-plan.json`, `uat-principals.json`, `uat-plan.md` per the
   UAT Plan; run the full test suite after the final commit.

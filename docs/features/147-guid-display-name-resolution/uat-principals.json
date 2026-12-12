@@ -1,0 +1,62 @@
+{
+  "users": {
+    "11111111-1111-4111-8111-111111111111": "Break Glass Account",
+    "44444444-4444-4444-8444-444444444444": "Jane Doe",
+    "40404040-4040-4040-8040-404040404040": "Sam Patel",
+    "45454545-4545-4545-8545-454545454545": "Alex Rivera",
+    "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": "John Smith",
+    "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb": "John Smith",
+    "5c5c5c5c-5c5c-4c5c-8c5c-5c5c5c5c5c5c": "Ops | `Night` <Shift> & Co"
+  },
+  "groups": {
+    "22222222-2222-4222-8222-222222222222": "CA Exclusion - Emergency",
+    "23232323-2323-4323-8323-232323232323": "CA Exclusion - Service Accounts"
+  },
+  "servicePrincipals": {
+    "45454545-4545-4545-8545-454545454545": "Alex Rivera Automation",
+    "66666666-6666-4666-8666-666666666666": "Deployment Pipeline",
+    "77777777-7777-4777-8777-777777777777": "Microsoft Graph"
+  },
+  "directoryRoles": [
+    {
+      "id": "aaaaaaaa-0000-4000-8000-00000000c0de",
+      "displayName": "Tier-0 Helpdesk (custom)"
+    }
+  ],
+  "applications": {
+    "5b1e8f1c-4f3e-4a52-9c1d-2f0c8a6b7e10": "HR Portal"
+  },
+  "namedLocations": [
+    {
+      "id": "6c9d2b0a-7e1f-4c33-8a5e-0b4d3c2a1f90",
+      "displayName": "Branch offices"
+    }
+  ],
+  "tenants": [
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "displayName": "Fabrikam Ltd"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "d1828a48-fced-4ea2-b2ec-4b9623f327fd",
+      "displayName": "Production"
+    }
+  ],
+  "azdoUsers": {
+    "aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw": "Build Service Account",
+    "svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw": "Deploy Pipeline Identity"
+  },
+  "azdoGroups": {
+    "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw": "Platform Readers",
+    "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC05OTk5OTk5OTk5": "Engineering Leads",
+    "vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3": "Security Auditors"
+  },
+  "azdoProjects": {
+    "8f7e6d5c-4b3a-2c1d-0e9f-8a7b6c5d4e3f": "Infrastructure Project"
+  },
+  "azdoRepositories": {
+    "a1b2c3d4-e5f6-4a8b-9c0d-1e2f3a4b5c6d": "Infrastructure-Platform"
+  }
+}

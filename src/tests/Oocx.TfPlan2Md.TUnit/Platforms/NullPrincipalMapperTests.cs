@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Text.Json;
+using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using TUnit.Assertions;
 using TUnit.Core;
@@ -30,23 +30,17 @@ public class NullPrincipalMapperTests
     }
 
     /// <summary>
-    /// Validates that the source-generated JSON serialization context can round-trip role definition dictionaries.
+    /// Validates that the embedded tables' reader reads a role definition dictionary.
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [Test]
-    public async Task Azure_role_definition_context_round_trips_dictionary()
+    public async Task Azure_role_definition_json_is_read_into_dictionary()
     {
-        var definitions = new Dictionary<string, string>
-        {
-            ["reader"] = "Reader",
-        };
+        var definitions = JsonBindingReader.ReadDocument("""{"reader":"Reader"}"""u8, static (ref reader) => reader.ReadTextMap());
 
-        var json = JsonSerializer.Serialize(definitions, AzureRoleDefinitionsJsonContext.Default.DictionaryStringString);
-        var roundTrip = JsonSerializer.Deserialize(json, AzureRoleDefinitionsJsonContext.Default.DictionaryStringString);
-
-        await Assert.That(roundTrip).IsNotNull();
-        await Assert.That(roundTrip).ContainsKey("reader");
-        await Assert.That(roundTrip?["reader"]).IsEqualTo("Reader");
+        await Assert.That(definitions).IsNotNull();
+        await Assert.That(definitions).ContainsKey("reader");
+        await Assert.That(definitions?["reader"]).IsEqualTo("Reader");
     }
 
     /// <summary>

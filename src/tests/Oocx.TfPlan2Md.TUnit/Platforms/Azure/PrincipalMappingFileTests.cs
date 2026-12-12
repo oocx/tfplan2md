@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
@@ -28,7 +29,7 @@ public class PrincipalMappingFileTests
         }
         """;
 
-        var mappingFile = JsonSerializer.Deserialize<PrincipalMappingFile>(json);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile.Should().NotBeNull();
         mappingFile!.AzdoUsers.Should().NotBeNull();
@@ -59,7 +60,7 @@ public class PrincipalMappingFileTests
         }
         """;
 
-        var mappingFile = JsonSerializer.Deserialize<PrincipalMappingFile>(json);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile.Should().NotBeNull();
         mappingFile!.AzdoUsers.Should().ContainKey("4a2c5e2b-3b4f-4e6f-8a9b-1c2d3e4f5a6b");
@@ -83,7 +84,7 @@ public class PrincipalMappingFileTests
         }
         """;
 
-        var mappingFile = JsonSerializer.Deserialize<PrincipalMappingFile>(json);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile.Should().NotBeNull();
         mappingFile!.AzdoRepositories.Should().NotBeNull();
@@ -118,7 +119,7 @@ public class PrincipalMappingFileTests
         }
         """;
 
-        var mappingFile = JsonSerializer.Deserialize<PrincipalMappingFile>(json);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile.Should().NotBeNull();
         mappingFile!.AzdoUsers.Should().ContainKey("4a2c5e2b-3b4f-4e6f-8a9b-1c2d3e4f5a6b");
@@ -150,7 +151,7 @@ public class PrincipalMappingFileTests
         }
         """;
 
-        var mappingFile = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.PrincipalMappingFile);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile.Should().NotBeNull();
         mappingFile!.Users.Should().ContainKey("00000000-0000-0000-0000-000000000001").WhoseValue.Should().Be("Jane Doe");
@@ -175,7 +176,7 @@ public class PrincipalMappingFileTests
         }
         """;
 
-        var mappingFile = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.PrincipalMappingFile);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile.Should().NotBeNull();
         mappingFile!.Users.Should().ContainKey("user-1").WhoseValue.Should().Be("Jane Doe");
@@ -201,7 +202,7 @@ public class PrincipalMappingFileTests
         }
         """;
 
-        var mappingFile = JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.PrincipalMappingFile);
+        var mappingFile = PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         mappingFile!.ServicePrincipals.Should().ContainSingle().Which.Key.Should().Be("sp-2");
     }
@@ -214,7 +215,7 @@ public class PrincipalMappingFileTests
     {
         var json = """{ "users": "not a mapping" }""";
 
-        var act = () => JsonSerializer.Deserialize(json, TfPlanJsonContext.Default.PrincipalMappingFile);
+        var act = () => PrincipalMappingFileReader.ReadNested(Encoding.UTF8.GetBytes(json));
 
         act.Should().Throw<JsonException>();
     }

@@ -94,6 +94,24 @@ public class UnresolvedGuidCollectorTests
             + "        \"azurerm_example.b: owner_reference\"\n      ]\n    }\n  ]\n}\n");
     }
 
+    /// <summary>
+    /// Quotes, backslashes and special characters are escaped like version 1.54.1 escaped them. The expected text is
+    /// recorded from its binary.
+    /// Related feature: docs/features/170-reduce-binary-size/specification.md (Unresolved GUIDs file).
+    /// </summary>
+    [Test]
+    public void Serialize_QuotesAndNonAsciiText_MatchesRecordedBytes()
+    {
+        const string address = "a[\"\u00FC<&'+>/\\\\\\\"\\u0001\\t\u007F\u00A0\U0001F600\u2028\uFEFF\uE000`\u4E2D\"]: owner_reference";
+
+        var json = new UnresolvedGuidReport([new UnresolvedGuidEntry("d1111111-1111-4111-8111-111111111111", [address])]).Serialize();
+
+        json.Should().Be(
+            "{\n  \"unresolved\": [\n    {\n      \"id\": \"d1111111-1111-4111-8111-111111111111\",\n      \"paths\": [\n"
+            + "        \"a[\\\"\u00FC<&'+>/\\\\\\\\\\\\\\\"\\\\u0001\\\\t\\u007F\\u00A0\\uD83D\\uDE00\\u2028\\uFEFF\\uE000`\u4E2D\\\"]: owner_reference\"\n"
+            + "      ]\n    }\n  ]\n}\n");
+    }
+
     [Test]
     public void Serialize_Empty_WritesEmptyList()
     {

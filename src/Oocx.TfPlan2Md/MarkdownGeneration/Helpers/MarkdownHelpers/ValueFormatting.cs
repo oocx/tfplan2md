@@ -259,7 +259,7 @@ internal static partial class MarkdownHelpers
 
     /// <summary>
     /// Serializes a JSON element to a compact (single-line) string without indentation.
-    /// Uses a raw writer to avoid trimming issues with JsonSerializer.
+    /// Uses a raw writer because the framework's serializer is too large for the native binary (docs/adr-015-size-sensitive-framework-features.md).
     /// </summary>
     /// <param name="element">The JSON element to serialize.</param>
     /// <returns>A compact JSON string.</returns>

@@ -23,20 +23,6 @@ using System.Diagnostics.CodeAnalysis;
 
 [assembly: SuppressMessage(
     "Maintainability",
-    "CA1506:Avoid excessive class coupling",
-    Justification = "Baseline for docs/features/047-provider-code-separation/ - JSON source generation context.",
-    Scope = "type",
-    Target = "~T:Oocx.TfPlan2Md.Platforms.Azure.AzureRoleDefinitionsJsonContext")]
-
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1506:Avoid excessive class coupling",
-    Justification = "JSON source generation context - coupling is from generated code. Related feature: docs/features/116-azuread-app-role-assignment/.",
-    Scope = "type",
-    Target = "~T:Oocx.TfPlan2Md.Platforms.Azure.MicrosoftGraphAppRolesJsonContext")]
-
-[assembly: SuppressMessage(
-    "Maintainability",
     "CA1502:Avoid excessive complexity",
     Justification = "Baseline for docs/features/046-code-quality-metrics-enforcement/.",
     Scope = "member",
@@ -140,13 +126,6 @@ using System.Diagnostics.CodeAnalysis;
     Scope = "member",
     Target = "~M:Oocx.TfPlan2Md.MarkdownGeneration.Summaries.ResourceSummaryBuilder.BuildCreateSummary(" +
              "Oocx.TfPlan2Md.MarkdownGeneration.ResourceChangeModel)")]
-
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1506:Avoid excessive class coupling",
-    Justification = "Baseline for docs/features/046-code-quality-metrics-enforcement/.",
-    Scope = "type",
-    Target = "~T:Oocx.TfPlan2Md.Parsing.TfPlanJsonContext")]
 
 [assembly: SuppressMessage(
     "Maintainability",

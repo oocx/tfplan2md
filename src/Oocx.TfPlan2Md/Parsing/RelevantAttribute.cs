@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace Oocx.TfPlan2Md.Parsing;
 
 /// <summary>
@@ -11,8 +9,6 @@ namespace Oocx.TfPlan2Md.Parsing;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix",
     Justification = "This is the wire-format name from Terraform 1.14+ plan JSON; 'RelevantAttribute' is not a .NET attribute.")]
 public record RelevantAttribute(
-    [property: JsonPropertyName("resource")] string Resource,
-    [property: JsonPropertyName("attribute")]
-    [property: JsonConverter(typeof(RelevantAttributePathConverter))]
+    string Resource,
     IReadOnlyList<object> Attribute
 );

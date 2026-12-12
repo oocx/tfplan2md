@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
 /// <summary>
@@ -8,40 +6,35 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Services;
 /// <remarks>
 /// Related feature: docs/features/061-extensible-provider-registry/specification.md.
 /// </remarks>
-internal sealed class IconRule
+internal sealed record IconRule
 {
     /// <summary>
-    /// Gets or sets the provider regex pattern, or null to match all providers.
+    /// Gets the provider regex pattern, or null to match all providers.
     /// </summary>
     /// <value>The provider pattern.</value>
-    [JsonPropertyName("providerPattern")]
-    public string? ProviderPattern { get; set; }
+    public string? ProviderPattern { get; init; }
 
     /// <summary>
-    /// Gets or sets the resource type regex pattern, or null to match all resource types.
+    /// Gets the resource type regex pattern, or null to match all resource types.
     /// </summary>
     /// <value>The resource type pattern.</value>
-    [JsonPropertyName("resourceTypePattern")]
-    public string? ResourceTypePattern { get; set; }
+    public string? ResourceTypePattern { get; init; }
 
     /// <summary>
-    /// Gets or sets the attribute name regex pattern, or null to match all attributes.
+    /// Gets the attribute name regex pattern, or null to match all attributes.
     /// </summary>
     /// <value>The attribute name pattern.</value>
-    [JsonPropertyName("attributeNamePattern")]
-    public string? AttributeNamePattern { get; set; }
+    public string? AttributeNamePattern { get; init; }
 
     /// <summary>
-    /// Gets or sets the value regex pattern, or null to match all values.
+    /// Gets the value regex pattern, or null to match all values.
     /// </summary>
     /// <value>The value pattern.</value>
-    [JsonPropertyName("valuePattern")]
-    public string? ValuePattern { get; set; }
+    public string? ValuePattern { get; init; }
 
     /// <summary>
-    /// Gets or sets the icon value to return when the rule matches.
+    /// Gets the icon value to return when the rule matches.
     /// </summary>
     /// <value>The icon value.</value>
-    [JsonPropertyName("icon")]
-    public string? Icon { get; set; }
+    public string? Icon { get; init; }
 }

@@ -135,4 +135,62 @@ public class ReportModelBuilderActionsTests
         model.OtherActions.Should().BeNull();
         model.Changes.Should().ContainSingle().Which.Actions.Should().BeEmpty();
     }
+
+    [Test]
+    public void Build_CurrentAndDeposedWithLifecycleAction_AttachesToCurrentRegardlessOfOrder()
+    {
+        const string planJson = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "example_resource.kept",
+                  "mode": "managed",
+                  "type": "example_resource",
+                  "name": "kept",
+                  "provider_name": "registry.terraform.io/example/example",
+                  "change": {
+                    "actions": ["update"],
+                    "before": { "name": "old" },
+                    "after": { "name": "new" }
+                  }
+                },
+                {
+                  "address": "example_resource.kept",
+                  "mode": "managed",
+                  "type": "example_resource",
+                  "name": "kept",
+                  "deposed": "1a2b3c4d",
+                  "provider_name": "registry.terraform.io/example/example",
+                  "change": {
+                    "actions": ["delete"],
+                    "before": { "name": "old-deposed" },
+                    "after": null
+                  }
+                }
+              ],
+              "action_invocations": [
+                {
+                  "address": "action.example_action.notify",
+                  "type": "example_action",
+                  "name": "notify",
+                  "provider_name": "registry.terraform.io/example/example",
+                  "lifecycle_action_trigger": {
+                    "triggering_resource_address": "example_resource.kept",
+                    "action_trigger_event": "after_update"
+                  }
+                }
+              ]
+            }
+            """;
+
+        var plan = new TerraformPlanParser().Parse(planJson);
+        var model = new ReportModelBuilder().Build(plan);
+
+        var live = model.Changes.Single(change => change.Action == TerraformActions.Update);
+        var deposed = model.Changes.Single(change => change.Action == TerraformActions.Delete);
+        live.Actions.Should().ContainSingle();
+        deposed.Actions.Should().BeEmpty();
+    }
 }

@@ -119,4 +119,34 @@ public class SarifResultReaderTests
         finding.Locations.Should().ContainSingle();
         finding.Locations[0].FullyQualifiedName.Should().Be("aws_s3_bucket.example");
     }
+
+    /// <summary>
+    /// Verifies missing result level falls back to rule <c>defaultConfiguration.level</c> by index or rule ID.
+    /// </summary>
+    [Test]
+    public void ParseFinding_MissingResultLevel_UsesRuleDefaultLevel()
+    {
+        using var document = JsonDocument.Parse("""
+        {
+          "ruleIndex": 0,
+          "message": {
+            "text": "Missing level"
+          }
+        }
+        """);
+
+        var rules = new List<SarifRuleMetadata>
+        {
+            new("CKV_1", "https://example.com/rule", "error")
+        };
+
+        var finding = SarifResultReader.ParseFinding(
+            document.RootElement,
+            "Checkov",
+            rules,
+            SarifRuleMetadata.BuildHelpIndex(rules),
+            SarifRuleMetadata.BuildDefaultLevelIndex(rules));
+
+        finding.Level.Should().Be("error");
+    }
 }

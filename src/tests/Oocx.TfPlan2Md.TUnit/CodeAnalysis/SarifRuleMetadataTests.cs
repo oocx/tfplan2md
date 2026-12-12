@@ -42,4 +42,31 @@ public class SarifRuleMetadataTests
         lookup.Should().ContainKey("CKV_1");
         lookup["CKV_1"].Should().Be("https://first");
     }
+
+    /// <summary>
+    /// Verifies <c>defaultConfiguration.level</c> is captured when parsing SARIF rules.
+    /// </summary>
+    [Test]
+    public void ParseRules_CapturesDefaultConfigurationLevel()
+    {
+        using var document = JsonDocument.Parse("""
+        {
+          "name": "Checkov",
+          "rules": [
+            {
+              "id": "CKV_1",
+              "helpUri": "https://example.com/1",
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            }
+          ]
+        }
+        """);
+
+        var rules = SarifRuleMetadata.ParseRules(document.RootElement);
+
+        rules.Should().ContainSingle();
+        rules[0].DefaultLevel.Should().Be("error");
+    }
 }

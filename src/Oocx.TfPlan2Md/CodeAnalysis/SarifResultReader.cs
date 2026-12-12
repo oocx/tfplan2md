@@ -16,23 +16,29 @@ internal static class SarifResultReader
     /// <param name="toolName">The tool name for the current run.</param>
     /// <param name="rules">The rule metadata list for the run.</param>
     /// <param name="helpByRuleId">Lookup of rule IDs to help URIs.</param>
+    /// <param name="defaultLevelByRuleId">Optional lookup of rule IDs to rule default SARIF levels.</param>
     /// <returns>The parsed code analysis finding.</returns>
     internal static CodeAnalysisFinding ParseFinding(
         JsonElement result,
         string? toolName,
         List<SarifRuleMetadata> rules,
-        Dictionary<string, string?> helpByRuleId)
+        Dictionary<string, string?> helpByRuleId,
+        Dictionary<string, string?>? defaultLevelByRuleId = null)
     {
         var ruleIndex = SarifJsonReader.GetOptionalInt(result, "ruleIndex");
         var ruleId = SarifJsonReader.GetString(result, "ruleId") ?? GetRuleIdFromIndex(rules, ruleIndex);
         var helpUri = SarifJsonReader.GetString(result, "helpUri") ?? GetHelpUriFromRules(ruleId, ruleIndex, rules, helpByRuleId);
+        var explicitLevel = SarifJsonReader.GetString(result, "level");
+        var level = string.IsNullOrWhiteSpace(explicitLevel)
+            ? GetDefaultLevelFromRules(ruleId, ruleIndex, rules, defaultLevelByRuleId)
+            : explicitLevel;
 
         return new CodeAnalysisFinding
         {
             ToolName = toolName,
             RuleId = ruleId,
             Message = GetMessageText(result),
-            Level = SarifJsonReader.GetString(result, "level"),
+            Level = level,
             SecuritySeverity = SarifJsonReader.GetOptionalDoubleFromProperties(result, "security-severity"),
             Rank = SarifJsonReader.GetOptionalDouble(result, "rank") ?? SarifJsonReader.GetOptionalDoubleFromProperties(result, "rank"),
             HelpUri = helpUri,
@@ -190,5 +196,48 @@ internal static class SarifResultReader
         }
 
         return rules[ruleIndex.Value].HelpUri;
+    }
+
+    /// <summary>
+    /// Resolves the rule's <c>defaultConfiguration.level</c> by <paramref name="ruleIndex"/> or <paramref name="ruleId"/>.
+    /// </summary>
+    /// <param name="ruleId">The rule identifier.</param>
+    /// <param name="ruleIndex">The rule index.</param>
+    /// <param name="rules">The rule metadata list.</param>
+    /// <param name="defaultLevelByRuleId">Optional lookup of rule IDs to default levels.</param>
+    /// <returns>The resolved default level, or <c>null</c> when unavailable.</returns>
+    private static string? GetDefaultLevelFromRules(
+        string? ruleId,
+        int? ruleIndex,
+        List<SarifRuleMetadata> rules,
+        Dictionary<string, string?>? defaultLevelByRuleId)
+    {
+        if (ruleIndex is >= 0 && ruleIndex < rules.Count && !string.IsNullOrWhiteSpace(rules[ruleIndex.Value].DefaultLevel))
+        {
+            return rules[ruleIndex.Value].DefaultLevel;
+        }
+
+        if (string.IsNullOrWhiteSpace(ruleId))
+        {
+            return null;
+        }
+
+        if (defaultLevelByRuleId is not null)
+        {
+            return defaultLevelByRuleId.TryGetValue(ruleId, out var defaultLevel) && !string.IsNullOrWhiteSpace(defaultLevel)
+                ? defaultLevel
+                : null;
+        }
+
+        foreach (var rule in rules)
+        {
+            if (string.Equals(rule.Id, ruleId, System.StringComparison.Ordinal)
+                && !string.IsNullOrWhiteSpace(rule.DefaultLevel))
+            {
+                return rule.DefaultLevel;
+            }
+        }
+
+        return null;
     }
 }

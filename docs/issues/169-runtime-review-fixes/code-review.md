@@ -4,39 +4,81 @@
 
 ## Summary
 
-I reviewed fix 169, which addresses all 11 validated runtime and SARIF findings from the 1.54.0 review. I checked it against analysis.md, the diff, the commit history, the snapshot justification and the regenerated artifacts. The structural work is solid. AttributePath and its parser replace delimiter-joined strings, ancestor-based sensitivity covers nested lists, scalar diffs now compare JSON value kind, actionability is tracked separately from what is shown, and identity/unknown imports, deposed labelling, attribute-traversal correlation and SARIF input validation are all handled. The tests cover all 11 findings, with red-green test:/fix: commit pairs. One defect is introduced by the Finding 10 fix: rule defaultConfiguration.level is now applied without checking result.kind. A SARIF "pass" or "notApplicable" result for an error-default rule now fails the --fail-on-static-code-analysis-errors gate. That is a new false-positive regression in a CI gate, and the fix is small, so I am returning REWORK. The recorded evidence also lacks coverage numbers.
+This is round 2 of the review of fix 169, which covers all 11 findings from the 1.54.0 runtime and SARIF review. I focused on the round-2 commits (fe20faa3 test, 1f565fca fix, 4ee2740b artifacts, fac5b5de docs) and re-checked that the round-1 baseline still holds.
+
+All three round-1 items are resolved:
+
+- **Major: SARIF `result.kind` ignored.** `SarifResultReader.ResolveResultLevel` now applies `rule.defaultConfiguration.level` only when `kind` is absent or `fail`. Other kinds get `none` when they carry no explicit level, and an explicit level still wins. Unit tests and a CLI exit-0 test cover this.
+- **Major: no coverage numbers.** The protocol now records them: 91.68% line and 84.99% branch, and CoverageEnforcer passes.
+- **Minor: case-insensitive path dedup.** `WildcardExpander.PathComparer` now uses `Ordinal` everywhere except Windows. Tests check that case-distinct files load and that equivalent paths still deduplicate.
+
+The rest of the fix is unchanged since round 1. Demo artifacts, examples and `uat-plan.md` were regenerated at `1f565fc`, which is the last `src/` commit. One Minor finding is left, about case-insensitive macOS filesystems. It does not block release.
+
+I could not write `code-review.md` or append to `work-protocol.md` because this pass is read-only; the orchestrator must record those.
 
 ## Verification Results
 
-work-protocol.md Developer entry: Release suite 2792/2792 passed, 0 skipped; doc/invariant tests 32/32 after the final doc edits; markdownlint-cli2 reported 0 issues on uat-plan.md and the 31 updated artifacts/examples. It contains the required Docker line: "Docker tests: NOT RUN LOCALLY (no docker command ...)". No coverage figures (CoverageEnforcer line/branch) are recorded. I could not run tests, coverage or markdownlint in this read-only pass. Commit history shows test: commits before every fix: commit (d2d43a07→5e861941, 206acb8c→05e1813e, dc94c245→82237700, f2c796d8→a1337056, fcb2b400→25f35bf6, 798b969f→58415eba, df0e81d6→7fc1d19b). Artifacts carry the header (5bed475). No src/ change lands after 5bed4752 (`git diff 5bed4752 HEAD -- src/` is empty), and the last src commit caeef1d7 precedes it, so the artifacts are fresh. Snapshot commit 5bed4752 carries SNAPSHOT_UPDATE_OK with a concrete justification. I checked it against examples/comprehensive-demo/plan.json: role_management_policy.ops has before == after, so it now correctly stays visible as an unfiltered empty update.
+**Developer evidence (round 2, work-protocol.md):**
+
+- Full Release suite: 2803/2803 passed, 0 skipped.
+- Coverage run (`Category!=Docker`): 2783/2783 passed. CoverageEnforcer PASS with line 91.68% (threshold 84.48%) and branch 84.99% (threshold 72.80%).
+- Doc/architecture/invariant tests: 32/32.
+- markdownlint-cli2: 0 issues on `uat-plan.md` and all 31 artifacts/examples.
+- `workflow-gate.sh preflight` passed.
+- Docker line present: "Docker tests: NOT RUN LOCALLY (no docker command ...)". That is the accepted form, and no failing Docker-category test is claimed as environmental.
+
+**What I checked myself:**
+
+- Commit history shows red-green order: `test:` fe20faa3 comes before `fix:` 1f565fca, and every round-1 pair was also test-first.
+- Artifact headers read `1.54.0 (1f565fc)`, which matches the last `src/` commit. The `chore` commit 4ee2740b and the docs commit fac5b5de touch no `src/` files.
+- Snapshot updates come from round-1 commit 5bed4752, which carries `SNAPSHOT_UPDATE_OK` and a justification.
+- The only uncommitted change is a Cost line appended to the round-2 protocol entry.
+
+**What I could not do:** run tests, coverage or markdownlint myself. This pass was read-only, so I relied on the recorded evidence above.
 
 ## Specification Compliance
 
-F1 nested-list sensitivity: SensitivityHelper.IsMarked(AttributePath) via GetAncestors plus the rewritten string GetHierarchicalPaths. Tests: SensitivityHierarchyTests (input[0][0], obj.input[0][0], a[0][0].b, 3D) and SensitiveValueInvariantTests covering create/update/delete × azuredevops/github/bitbucket with sibling-visible assertions. F2 literal keys: AttributePath/AttributePathParser/TerraformKeyPath.TryUnescapeKey, structured NamedListFlattener/JsonFlattener/PrimitiveCollectionDiffer and AfterUnknownHelper navigation. Tests: NamedListModelTests/RenderingTests, AfterUnknownHelperTests, GetHierarchicalPaths_UnmatchedClosingBracket, GenericResourceReviewClarity acceptance. F3 JSON kind: NamedFlatPathEntry.Kind, AreScalarEntriesEqual, DisambiguateTypedDisplay. Tests: ResourceChangeStageTests (both directions, null vs "null", absent vs null still suppressed) and the ProgramMainTests haschanges=true CLI test. F4 actionability: AllChangesSuppressedByFilter (AttributeFilteringStage), DisplayFilteringStage.ShouldSuppressFromDisplay, ReportAssemblyStage.HasAnyActionableChanges computed before merging, ProgramEntry. Tests: DisplayFilteringStageTests, AttributeFilteringStageTests, IgnoreCaseChangesTests, plus three CLI tests (show-unchanged, SARIF, empty update). F5 identity/unknown imports: Importing.Identity/Unknown, ResourceChangeStage.Importing, HasImport consumers, FormattedDetails. Tests: TerraformPlanParserTests, RefactoringOperationTests, SummaryEnrichmentStageTests, DisplayFilteringStageTests, ImportedPriorStateContextTests, SummarySensitivityTests. F6 pending moves: isMoveAlreadyApplied=false, proven by RefactoringOperationTests and the snapshots. F7 deposed: ResourceChange.Deposed, ModuleRelativeHeadingScope, BuildSummaryPrefix, BuildPreferredAddressLookup (CodeAnalysis and Actions), PlanIdentityIndex ordering. Tests: ReportModelBuilderCodeAnalysisTests, ReportModelBuilderActionsTests, ResourceSummaryHtmlBuilderRefactoringTests, parser tests. F8 traversal precision: ReportModelBuilder.PlanContext.Matching, proven by InlineRelevantAttributeTests. F9 bare paths: WildcardExpander, proven by WildcardExpanderTests and CodeAnalysisWorkingDirectoryTests. F10 rule defaults: SarifRuleMetadata.DefaultLevel and GetDefaultLevelFromRules, proven by SarifResultReaderTests, SarifRuleMetadataTests and the CLI exit-10 test; result.kind is not considered (see findings). F11 invalid inputs: CodeAnalysisLoader.ResolveInputFiles and the stricter Document/Run/Rule readers. Tests: CodeAnalysisLoaderTests, SarifDocumentReaderTests, SarifRunReaderTests, CLI exit-10/exit-0 matrix. UAT: uat-plan.json/uat-plan.md exist and exercise F1–F8. Docs: features.md, report-style-guide.md, architecture.md and the 038 spec/architecture are updated; README and testing-strategy are skipped with stated reasons. CHANGELOG is untouched, and no .agents/ or scripts/ changes are bundled.
+Each finding is listed as code, then the tests that prove it.
+
+- **F1, nested-list sensitivity.** Code: `SensitivityHelper.IsMarked(AttributePath)` via `GetAncestors`, plus the rewritten string `GetHierarchicalPaths`. Tests: `SensitivityHierarchyTests` and `SensitiveValueInvariantTests` (create/update/delete across all targets). UAT: `module.f1_nested_sensitivity`.
+- **F2, literal map keys.** Code: `AttributePath`, `AttributePathParser` and `TerraformKeyPath.TryUnescapeKey`; structured `NamedListFlattener`, `JsonFlattener` and `PrimitiveCollectionDiffer`; `AfterUnknownHelper` segment navigation. Tests: `NamedListModelTests`, `NamedListRenderingTests`, `AfterUnknownHelperTests`, the unmatched-bracket test, and an acceptance test. UAT: f2.
+- **F3, JSON type changes.** Code: `NamedFlatPathEntry.Kind`, `AreScalarEntriesEqual`, `DisambiguateTypedDisplay`. Tests: `ResourceChangeStageTests` and the CLI `haschanges=true` test. UAT: f3.
+- **F4, actionability vs presentation.** Code: `AllChangesSuppressedByFilter`, `DisplayFilteringStage.ShouldSuppressFromDisplay`, and `ReportAssemblyStage.HasAnyActionableChanges`, which runs before merging and is consumed in `ProgramEntry`. Tests: the display-filtering, attribute-filtering and ignore-case stage tests, plus 3 CLI tests. UAT: f4.
+- **F5, identity/unknown imports.** Code: `Importing.Identity` and `Importing.Unknown`, `ResourceChangeStage.Importing` (with masking), `HasImport` consumers, `FormattedDetails`. Tests: the parser, refactoring, summary-enrichment, display-filtering, imported-prior-state and summary-sensitivity tests. UAT: f5, including the masked identity.
+- **F6, pending moves.** Code: `isMoveAlreadyApplied = false`. Tests: `RefactoringOperationTests` and the snapshots. UAT: f6.
+- **F7, deposed objects.** Code: `ResourceChange.Deposed`, `ModuleRelativeHeadingScope`, `BuildSummaryPrefix`, `BuildPreferredAddressLookup`. Tests: `CodeAnalysisTests`, `ActionsTests`, the summary-HTML builder tests and the parser tests. UAT: f7, with two deposed objects.
+- **F8, attribute-traversal precision.** Code: `PlanContext.Matching`. Tests: `InlineRelevantAttributeTests`. UAT: f8.
+- **F9, bare SARIF filenames and globs.** Code: `WildcardExpander` falls back to the current directory. Tests: `WildcardExpanderTests` and `CodeAnalysisWorkingDirectoryTests`.
+- **F10, SARIF rule defaults.** Code: `SarifRuleMetadata.DefaultLevel` and `ResolveResultLevel`, now honoring `kind`. Tests: `SarifResultReaderTests` (fail, implicit, the 5 non-fail kinds, explicit override), `SarifDocumentReaderTests`, and two CLI tests (exit 10 for a rule default, exit 0 for `kind=pass`).
+- **F11, invalid inputs.** Code: `CodeAnalysisLoader.ResolveInputFiles` and stricter document/run/rule readers. Tests: the loader, document-reader and run-reader tests and a CLI matrix.
+
+Every finding has both code and tests. Docs are updated (`features.md`, `architecture.md`, `report-style-guide.md`, and the 038 spec and architecture). README and testing-strategy were skipped with stated reasons. `CHANGELOG` is untouched, and no `.agents/` or `scripts/` changes are bundled.
 
 ## What I Tried To Break
 
-SARIF result.kind semantics against the new rule-default fallback: no handling of kind anywhere in CodeAnalysis/, so this is a regression. Ordering of AttributeFilteringStage, HasAnyActionableChanges and parent-child merging in ReportModelBuilder.Build.cs: actionability is computed after filtering and before merging, which is correct. Whether the newly visible azurerm_role_management_policy cards in the demo artifacts are genuine empty updates or a lost casing filter: the plan.json before == after, so they are genuine. Display-key collisions after ToDisplayMap (quoted property vs named element under the same parent cannot coexist). Absent vs JSON null equivalence under the new kind comparison (covered by a test). Snapshot freshness against the last src commit. Docker line presence. Deposed lookup with either ordering (live preferred). Bare-reference suppression and the ambiguous-candidate fallback in PlanContext.Matching. Stricter SarifRuleMetadata (non-array rules now throw), which is acceptable under F11. Case-insensitive file dedup in CodeAnalysisLoader on case-sensitive filesystems.
+- **`ResolveResultLevel` edge cases.** A whitespace `kind` counts as omitted. `kind` `"fail"` matches case-insensitively. An explicit level wins over a non-fail `kind`. A non-fail `kind` maps to `none` (Informational), so it cannot trip the gate.
+- **`ruleIndex` vs `ruleId` precedence.** Index is tried first and falls back to the id; an out-of-range index is guarded.
+- **Explicit-file vs wildcard dedup consistency.** Both paths go through `Path.GetFullPath` and the same `PathComparer`.
+- **Case-distinct test on case-insensitive filesystems.** The test asserts one finding there. That holds on Windows (`OrdinalIgnoreCase`) but not on macOS; see Minor.
+- **Artifact freshness.** The header commit matches the last `src/` commit.
+- **The new `azurerm_role_management_policy` cards in demo artifacts.** I confirmed in round 1 that they are genuine unfiltered empty updates.
+- **Ordering of actionability vs parent-child merging in `ReportModelBuilder.Build`.**
+- **Deposed lookup.** It prefers the live instance in either `resource_changes` order.
+- **`uat-plan.md` re-render.** It covers F1–F8, including the masked identity, the unknown import, deposed headings and the fallback inputs.
+- **Uncommitted working-tree change.** It is only the protocol Cost line.
 
 ## Issues Found
 
-### Majors
-
-- **Rule defaultConfiguration.level is applied regardless of result.kind, causing false gate failures** — `src/Oocx.TfPlan2Md/CodeAnalysis/SarifResultReader.cs:31`
-  SarifResultReader.ParseFinding now falls back to the rule's defaultConfiguration.level whenever result.level is absent. SARIF 2.1.0 §3.27.10 says that when result.kind is anything other than "fail" (pass, notApplicable, informational, review, open), a missing level defaults to "none". The rule default applies only to kind "fail", which is also the default when kind is absent. Nothing in src/Oocx.TfPlan2Md/CodeAnalysis reads "kind". Before this change, a pass result without a level mapped to Informational and never tripped the gate. Now a pass result for an error-default rule is classified at error severity and exits 10 under --fail-on-static-code-analysis-errors. Fix: read result.kind and use the rule default only when kind is absent or "fail"; otherwise treat the level as "none"/Informational. Add a SarifResultReaderTests case and a CLI test (kind=pass + rule default error → exit 0).
-- **Developer evidence records test counts but no coverage figures** — `docs/issues/169-runtime-review-fixes/work-protocol.md:20`
-  The Developer entry in work-protocol.md records 2792/2792 tests and the Docker NOT RUN LOCALLY line, but gives no line/branch coverage numbers or CoverageEnforcer result. This change adds about 1,000 lines of new production code (AttributePath, AttributePathParser, PlanContext.Matching, ResourceChangeStage.Importing, CodeAnalysisLoader resolution). Record the coverage results.
-
 ### Minors
 
-- **File dedup uses OrdinalIgnoreCase on case-sensitive filesystems** — `src/Oocx.TfPlan2Md/CodeAnalysis/CodeAnalysisLoader.cs:87`
-  ResolveInputFiles uses HashSet\<string>(StringComparer.OrdinalIgnoreCase). On Linux, two distinct SARIF files whose paths differ only by case (Scan.sarif and scan.sarif) collapse into one, and one file's findings are silently dropped. This matches the earlier WildcardExpander behaviour, but it now also applies to explicit paths.
+- **PathComparer treats macOS (case-insensitive by default) as case-sensitive** — `src/Oocx.TfPlan2Md/CodeAnalysis/WildcardExpander.cs:18`
+  `WildcardExpander.PathComparer` uses `OrdinalIgnoreCase` only when `OperatingSystem.IsWindows()`. On a default case-insensitive APFS volume, explicit inputs `scan.sarif` and `Scan.sarif` name the same file, but both pass `File.Exists` and both survive dedup, so findings are duplicated. `Load_CaseDistinctFilesOnCaseSensitiveFilesystem_LoadsAllFiles` assumes the other branch: when `Scan.sarif` already exists it expects one finding, which would fail on macOS. Not blocking today because CI and release target Linux and Windows only. A follow-up could dedup on file identity (canonical path via `FileSystemInfo.LinkTarget`/`ResolveLinkTarget`, or inode) or treat macOS like Windows.
 
 ### Suggestions
 
-- **Many string-keyed JsonFlattener consumers remain** — `src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/JsonFlattener.cs:34`
-  DriftJson (fallback path), MsGraphResourceViewModelFactory, the AzApi helpers and the summary builders still use ConvertToFlatDictionary with dot-joined keys. Literal-key collisions can still affect context values and summaries there. None of these sites is a masking path today, but migrating them to ConvertToFlatPathDictionary in a follow-up would close the remaining F2 surface.
+- **Remaining string-keyed JsonFlattener consumers (carried over from round 1)** — `src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/JsonFlattener.cs:34`
+  `DriftJson` (its fallback path), `MsGraphResourceViewModelFactory`, the AzApi helpers and the summary builders still call `ConvertToFlatDictionary` with dot-joined keys. None of these is a masking path. The Developer deferred this to a follow-up, which is acceptable.
 
 ## Decision
 
-`VERDICT: REWORK`
+`VERDICT: APPROVED`

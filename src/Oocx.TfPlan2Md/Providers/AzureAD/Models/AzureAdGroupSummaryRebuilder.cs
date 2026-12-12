@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Platforms.Azure;
@@ -16,7 +17,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
 /// after inline and separate members have been merged into child resource groups.
 /// Related issue: docs/issues/059-parent-child-summary-member-counts/analysis.md.
 /// </remarks>
-internal static class AzureAdGroupSummaryRebuilder
+internal static partial class AzureAdGroupSummaryRebuilder
 {
     /// <summary>
     /// Updates Azure AD group summaries after parent-child merging completes.
@@ -203,20 +204,10 @@ internal static class AzureAdGroupSummaryRebuilder
         // Pattern: ... | <code>0 👤 0 👥 0 💻</code> | ...
         // We need to replace the content between <code> and </code> that contains member icons
 
-        // Find the section with member icons (contains 👤 or 👥 or 💻)
-        var pattern = @"<code>[\d\s]*👤[^<]*</code>";
-        var regex = new System.Text.RegularExpressions.Regex(
-            pattern,
-            System.Text.RegularExpressions.RegexOptions.None,
-            System.TimeSpan.FromSeconds(1));
-        var match = regex.Match(summaryHtml);
-
-        if (match.Success)
-        {
-            var replacement = $"<code>{newIconCounts}</code>";
-            return regex.Replace(summaryHtml, replacement, 1);
-        }
-
-        return summaryHtml;
+        return MemberCountsRegex().Replace(summaryHtml, _ => $"<code>{newIconCounts}</code>", 1);
     }
+
+    /// <summary>Matches the member counts in a group summary, recognised by the user icon.</summary>
+    [GeneratedRegex(@"<code>[\d\s]*👤[^<]*</code>", RegexOptions.None, 1000)]
+    private static partial Regex MemberCountsRegex();
 }

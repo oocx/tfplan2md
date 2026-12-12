@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.RegularExpressions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
@@ -10,42 +9,6 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 /// </summary>
 internal sealed partial class MarkdownWriter
 {
-    /// <summary>Compiled regex to collapse blank lines between table rows.</summary>
-    private static readonly Regex BlankLineInTableRegex = new(
-        @"(?<=^[ \t]*\|[^\n]*)\n\s*\n(?=[ \t]*\|)",
-        RegexOptions.Compiled | RegexOptions.Multiline,
-        TimeSpan.FromSeconds(2));
-
-    /// <summary>Compiled regex to remove indentation from table rows.</summary>
-    private static readonly Regex IndentedTableRowRegex = new(
-        @"\n[ \t]+(\|)",
-        RegexOptions.Compiled,
-        TimeSpan.FromSeconds(1));
-
-    /// <summary>Compiled regex to collapse runs of multiple blank lines.</summary>
-    private static readonly Regex MultipleBlankLinesRegex = new(
-        @"\n([ \t]*\n){2,}",
-        RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(1));
-
-    /// <summary>Compiled regex to ensure a blank line before headings.</summary>
-    private static readonly Regex BlankLineBeforeHeadingRegex = new(
-        @"([^\n])\n(#{1,6}\s)",
-        RegexOptions.Compiled,
-        TimeSpan.FromSeconds(1));
-
-    /// <summary>Compiled regex to ensure a blank line after headings.</summary>
-    private static readonly Regex BlankLineAfterHeadingRegex = new(
-        @"(#{1,6}\s.+)\n(?!\n)",
-        RegexOptions.Compiled,
-        TimeSpan.FromSeconds(1));
-
-    /// <summary>Compiled regex to match only unescaped pipe characters (not preceded by backslash).</summary>
-    private static readonly Regex UnescapedPipeRegex = new(
-        @"(?<!\\)\|",
-        RegexOptions.Compiled,
-        TimeSpan.FromSeconds(1));
-
     /// <summary>
     /// Accumulates emitted markdown lines.
     /// </summary>
@@ -193,7 +156,7 @@ internal sealed partial class MarkdownWriter
         for (var i = 0; i < cells.Count; i++)
         {
             var cell = cells[i] ?? string.Empty;
-            _builder.Append(EscapeTableCell(cell));
+            _builder.Append(MarkdownNormalizer.EscapeTableCell(cell));
 
             if (i < cells.Count - 1)
             {
@@ -279,14 +242,7 @@ internal sealed partial class MarkdownWriter
     /// <returns>The normalized markdown.</returns>
     public string Build()
     {
-        var markdown = _builder
-            .ToString()
-            .Replace("\r\n", "\n", StringComparison.Ordinal)
-            .Replace('\r', '\n');
-
-        markdown = BlankLineInTableRegex.Replace(markdown, "\n");
-        markdown = IndentedTableRowRegex.Replace(markdown, "\n$1");
-        markdown = NormalizeHeadingSpacing(markdown);
+        var markdown = MarkdownNormalizer.Normalize(_builder.ToString());
 
         // Identity markers outside a finalized scope are removed as a safety net (feature 147, ADR-014).
         markdown = Identity.IdentityMarkers.Strip(markdown)!;
@@ -294,33 +250,6 @@ internal sealed partial class MarkdownWriter
         // Masked states carry sensitive values as tokens; every token renders as "(sensitive)"
         // (docs/issues/167-rendering-fixes/analysis.md, scope D).
         return SensitiveValueTokens.Resolve(markdown)!;
-    }
-
-    /// <summary>
-    /// Escapes table cell text for markdown table output.
-    /// Only matches pipes that are not already preceded by a backslash to avoid double-escaping
-    /// values that were already escaped for markdown output.
-    /// </summary>
-    /// <param name="cell">Cell text to escape.</param>
-    /// <returns>Escaped cell text.</returns>
-    private static string EscapeTableCell(string cell)
-    {
-        return UnescapedPipeRegex.Replace(cell, @"\|");
-    }
-
-    /// <summary>
-    /// Normalizes heading and blank-line spacing for markdown output.
-    /// </summary>
-    /// <param name="markdown">Raw markdown text.</param>
-    /// <returns>Normalized markdown text with trailing newline.</returns>
-    private static string NormalizeHeadingSpacing(string markdown)
-    {
-        markdown = MultipleBlankLinesRegex.Replace(markdown, "\n\n");
-        markdown = BlankLineBeforeHeadingRegex.Replace(markdown, "$1\n\n$2");
-        markdown = BlankLineAfterHeadingRegex.Replace(markdown, "$1\n\n");
-
-        markdown = markdown.TrimEnd();
-        return $"{markdown}\n";
     }
 
     /// <summary>

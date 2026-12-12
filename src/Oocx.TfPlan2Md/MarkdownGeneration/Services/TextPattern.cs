@@ -64,7 +64,7 @@ internal sealed class TextPattern
     internal static char Fold(char character) => character switch
     {
         >= 'A' and <= 'Z' => (char)(character | 0x20),
-        'K' => 'k',
+        '\u212A' => 'k',
         _ => character,
     };
 

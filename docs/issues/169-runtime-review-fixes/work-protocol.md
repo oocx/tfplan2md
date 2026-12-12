@@ -54,3 +54,4 @@
 - **Summary:** Created GitHub UAT PR #140 (https://github.com/oocx/tfplan2md-uat/pull/140) and Azure DevOps UAT PR #125 (https://dev.azure.com/oocx/test/_git/test/pullrequest/125) using uat-plan.md (Findings 1-8) and comprehensive-demo regression artifacts, and wrote uat-report.md. Both PRs remain open for Maintainer UAT gate review.
 - **Artifacts Produced:** docs/issues/169-runtime-review-fixes/uat-report.md, docs/issues/169-runtime-review-fixes/work-protocol.md
 - **Problems Encountered:** Initial sandboxed uat-run.sh failed on Azure DevOps/Windows credential access; succeeded with network/credential access outside sandbox.
+- **Cost:** unavailable (Antigravity subagent does not report token usage (~2 min))

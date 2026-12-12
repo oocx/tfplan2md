@@ -53,6 +53,7 @@ Resource changes are displayed in collapsible `<details>` sections with rich sum
 - **Resource Type**: Plain text (e.g., `azurerm_virtual_network`)
 - **Resource Name**: Bold + code-formatted (e.g., `<b><code>hub</code></b>`)
   - For resources in modules, only the **local name** is shown (e.g., `rg_reader` not `module.security.azurerm_role_assignment.rg_reader`)
+  - When a `create_before_destroy` deposed predecessor is present (`deposed` key), append `(deposed <code>{key}</code>)` immediately after the resource name so it stays distinct from the live instance
 - **Context Info**: Code-formatted values separated by plain text connectors
   - Resource identifiers (name, ID)
   - Key attributes (location, CIDR blocks)
@@ -149,7 +150,7 @@ Resources themselves are not headings; they are collapsible `<details>` sections
 Every heading a resource writes (H4 to H6) ends with ``— `<module_relative_address>` ``, the resource address without its module prefix, for example ``#### Members — `azuredevops_group.engineering` `` or ``###### `siteConfig.appSettings` Array — `azapi_resource.app["blue"]` ``.
 
 - **Why**: resources are `<details>` blocks, so their headings are siblings of the same headings in every other resource of the module. markdownlint MD024 (`siblings_only`) reports two `#### Members` in one module as duplicates. The address makes each heading unique within its module.
-- **Address form**: `type.name` with the exact instance key (`[0]`, `["a"]`). The bare name is not unique: `count` and `for_each` instances share it, and two resource types can share a name.
+- **Address form**: `type.name` with the exact instance key (`[0]`, `["a"]`). The bare name is not unique: `count` and `for_each` instances share it, and two resource types can share a name. When a resource has a `deposed` key, append `(deposed <key>)` to the scope (for example ``##### **user_data:** — `aws_instance.web (deposed 1a2b3c4d)` ``) so deposed objects never collide with the live object or sibling deposed objects.
 - **Exception**: ``#### 🔒 Security & Quality Findings for `<address>` `` already names the resource with its full address and has no suffix.
 - **Shared helper**: renderers write these headings with `MarkdownWriter.ResourceHeading`, never by appending the suffix themselves.
 
@@ -648,14 +649,14 @@ Resources being moved between modules show the 🔀 Move indicator:
 
 **Summary Format:**
 ```html
-<summary>  azurerm_virtual_network <b><code>migrated</code></b> — 🔀 *Moved from* <code>module.legacy.azurerm_virtual_network.main</code> (⚠️ *already moved*) | <code>🆔 vnet-legacy</code> ...</summary>
+<summary>  azurerm_virtual_network <b><code>migrated</code></b> — 🔀 *Moved from* <code>module.legacy.azurerm_virtual_network.main</code> | <code>🆔 vnet-legacy</code> ...</summary>
 ```
 
-**Pattern:** Two spaces (no action icon for moves), resource type, name, `— 🔀 *Moved from*`, source address, optional status, then standard context.
+**Pattern:** Two spaces (no action icon for pending `no-op` moves), resource type, name, `— 🔀 *Moved from*`, source address, optional status, then standard context.
 
 **Status indicators:**
-- `⚠️ *already moved*` - The move has already been applied in Terraform state
-- No status - Move is ready to be applied
+- No status - Move is ready to be applied (`no-op` + `previous_address` represents a pending address move with no attribute changes; Terraform omits `previous_address` once applied)
+- `⚠️ *already moved*` - Reserved only when explicit plan metadata proves the block was already applied
 
 ### Refactoring Summary Table
 
@@ -668,14 +669,16 @@ A separate section summarizes all refactoring operations at the end of the repor
 | Operation | Resource | Details | Status |
 | --------- | -------- | ------- | ------ |
 | 📥 Import | `module.identity.review_object.policy["admins"]` — <code>Require MFA</code> | ID: `existing-policy-id` | ✅ Ready |
-| 🔀 Move | `module.identity.review_object.policy["admins"]` — <code>Require MFA</code> | From: `module.identity.review_object.policy["legacy"]` | ⚠️ Already moved |
+| 📥 Import | `aws_s3_bucket.assets` | Identity: bucket=`my-app-assets`, account_id=`123456789012` | ✅ Ready |
+| 📥 Import | `aws_s3_bucket.pending` | (known after apply) | ✅ Ready |
+| 🔀 Move | `module.identity.review_object.policy["admins"]` — <code>Require MFA</code> | From: `module.identity.review_object.policy["legacy"]` | ✅ Ready |
 ```
 
 **Columns:**
 - **Operation**: Icon (📥 or 🔀) and operation type
 - **Resource**: Full Terraform address (code-formatted), optionally followed by a generic display identity
-- **Details**: For imports, the resource ID; for moves, the source address
-- **Status**: ✅ Ready or ⚠️ Already applied
+- **Details**: For imports, `ID:` `...`, `Identity:` `key`=`value` (or `Identity: (sensitive)` when masked), or `(known after apply)` for unknown imports; for moves, `From:` `...`
+- **Status**: ✅ Ready or ⚠️ Already applied (when explicit plan metadata proves completion)
 
 ## Parent-Child Resource Grouping
 

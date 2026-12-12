@@ -49,17 +49,20 @@ When import or moved operations exist, a new section appears at the end of the r
 | Operation | Resource | Details | Status |
 |-----------|----------|---------|--------|
 | 📥 Import | azurerm_resource_group `existing-rg` | ID: `i-1234567890abcdef0` | ✅ Ready |
+| 📥 Import | aws_s3_bucket `assets` | Identity: bucket=`my-app-assets`, account_id=`123456789012` | ✅ Ready |
+| 📥 Import | aws_s3_bucket `pending` | (known after apply) | ✅ Ready |
 | 🔀 Move | azurerm_virtual_network `hub` | From: `module.old.azurerm_virtual_network.hub` | ✅ Ready |
-| 🔀 Move | azurerm_subnet `legacy-subnet` | From: `module.old.azurerm_subnet.legacy-subnet` | ⚠️ Already moved |
+| 🔀 Move | azurerm_subnet `legacy-subnet` | From: `module.old.azurerm_subnet.legacy-subnet` | ✅ Ready |
 ```
 
 **Column Definitions:**
 - **Operation**: Icon and type (Import or Move)
 - **Resource**: Resource type and name (code-formatted)
-- **Details**: Import ID or previous address (code-formatted)
-- **Status**: 
-  - ✅ Ready - will be applied in this plan
-  - ⚠️ Already moved - the move has already been applied and the block can be removed
+- **Details**: Import ID (`ID: ...`), import identity (`Identity: ...`, masked when sensitive), `(known after apply)` for unknown imports, or previous address (`From: ...`)
+- **Status**:
+
+  - ✅ Ready - will be applied in this plan (including pending `no-op` moves with `previous_address`, because Terraform stops emitting `previous_address` once applied)
+  - ⚠️ Already applied - reserved only when explicit plan metadata proves completion
 
 ### 2. Resource-Level Annotations
 
@@ -75,9 +78,9 @@ Each resource's summary line includes import/moved context:
 <summary>➕ azurerm_virtual_network <b><code>hub</code></b> — 🔀 *Moved from* <code>module.old.azurerm_virtual_network.hub</code> | <code>🆔 vnet-hub</code> <code>🌍 eastus</code></summary>
 ```
 
-**Already-applied Move (no-op):**
+**Pending Move (no-op with no attribute changes):**
 ```html
-<summary>⚪ azurerm_subnet <b><code>legacy-subnet</code></b> — 🔀 *Moved from* <code>module.old.azurerm_subnet.legacy-subnet</code> (⚠️ *already moved*)</summary>
+<summary>  azurerm_subnet <b><code>legacy-subnet</code></b> — 🔀 *Moved from* <code>module.old.azurerm_subnet.legacy-subnet</code></summary>
 ```
 
 ### 3. Refactoring Summary Section Behavior
@@ -97,8 +100,8 @@ Each resource's summary line includes import/moved context:
 - [ ] Each moved resource shows "🔀 Moved from `<previous_address>`" in its summary line
 - [ ] Import operations show the import ID in the Refactoring Summary
 - [ ] Move operations show the previous address in the Refactoring Summary
-- [ ] Already-applied moved resources show warning status, while pending imports remain `✅ Ready`
-- [ ] Warnings clearly indicate blocks can be removed from configuration
+- [ ] Pending moved resources (`actions = ["no-op"]` + `previous_address`) and pending imports show `✅ Ready`
+- [ ] Unnecessary-block warnings appear only when explicit plan metadata proves completion
 - [ ] All code values (resource names, IDs, addresses) follow report style guide formatting
 - [ ] Icons use non-breaking spaces to prevent line wrapping
 - [ ] Resource summary lines without import/moved annotations render exactly as before this feature
@@ -113,12 +116,11 @@ Based on Terraform plan JSON format (format_version 1.0+):
 
 **Import detection:**
 - Check `resource_changes[].change.importing` field
-- Contains `{ "id": "<import-id>" }` for imported resources
+- Supports `{ "id": "<import-id>" }`, `{ "identity": { ... } }` (Terraform 1.12+/1.14+ identity-based imports), and `{ "unknown": true }`
 
 **Moved detection:**
 - Check `resource_changes[].previous_address` field
 - Contains previous resource address string for moved resources
 
 **Already-applied detection:**
-- Moves use `resource_changes[].previous_address` together with `resource_changes[].change.actions = ["no-op"]`
-- Imports use `resource_changes[].change.importing.id` for visibility, but `["no-op"]` alone is not treated as proof that the import was already applied
+- Neither `actions = ["no-op"]` with `previous_address` nor `actions = ["no-op"]` with `change.importing` is treated as proof that a refactoring block was already applied; both render neutrally as `✅ Ready`

@@ -87,6 +87,12 @@ The debug information section (enabled with `--debug` flag) is displayed in a co
 
 The Summary table only includes rows for actions and refactoring operations whose count is greater than zero, and adds dedicated rows for `⏏️ Forget` (resources removed from Terraform state via `removed` blocks with `destroy = false`, separate from `❌ Destroy`), `📥 Import`, and `🔀 Move` operations when present. When no row would have any content, the table is replaced by a simple "No changes" message instead of being shown empty.
 
+**Refactoring & Deposed Instance Handling:**
+
+- **Imports (`importing`)**: Recognizes ID-based imports (`importing.id`), Terraform 1.12+/1.14+ identity-based imports (`importing.identity`, rendered as `Identity:` `key`=`value` and masked to `Identity: (sensitive)` when sensitivity applies unless `--show-sensitive` is passed), and unknown-target imports (`importing.unknown: true`, rendered as `(known after apply)`), including on `no-op` resources.
+- **Moves (`previous_address`)**: `actions = ["no-op"]` paired with `previous_address` renders neutrally as pending (`✅ Ready` and `🔀 Moved from ...` without a premature "already moved" warning), since Terraform omits `previous_address` once recorded in state.
+- **Deposed objects (`deposed`)**: Predecessors from `create_before_destroy` retain distinct `(deposed <code>{key}</code>)` labels in resource summaries and `(deposed {key})` suffixes in per-resource headings. When both a live instance and one or more deposed objects share an address, SARIF findings and lifecycle action associations prefer the live instance cleanly without duplicate-address collisions.
+
 **Example (plan with adds, imports, and moves only):**
 ```markdown
 ## Summary
@@ -839,7 +845,8 @@ Masking is applied comprehensively across all rendering paths:
 | Root boolean | `before_sensitive: true` | Every attribute in the resource is masked |
 | Array-parent | `{"secrets": true}` | `secrets[0]`, `secrets[1]`, … are all masked; a primitive list is shown as one masked row |
 | Per-entry list | `{"secrets": [false, true, false]}` | Only the marked entries are masked, each at its position; the other entries of a primitive list are shown (see [Compact Collection Diffs](#compact-collection-diffs-feature-148)) |
-| Nested path | `{"properties.accessPolicies": true}` | All child keys are masked |
+| Multi-dimensional nested list | `{"input": [true, []]}` or `{"a": true}` | Any marked ancestor at any depth (`input[0][0]`, `obj.input[0][0]`, `a[0][0].b`) masks all nested descendants while unmasked sibling branches stay visible |
+| Nested / literal map keys | `{"properties.accessPolicies": true}` or `{"a.b": true}` | Nested object paths and literal keys containing `.`, `[`, `]`, `"`, `\`, or whitespace preserve distinct structure without colliding or stripping paths |
 
 ### Attribute Tables
 
@@ -848,6 +855,11 @@ Attribute tables in the default template now vary by the resource change action 
 - **create**: 2-column table (`Attribute | Value`) showing the *after* values
 - **delete**: 2-column table (`Attribute | Value`) showing the *before* values
 - **update** and **replace**: 3-column table (`Attribute | Before | After`)
+
+**Literal map keys & JSON type changes:**
+
+- Literal map/object property names containing `.`, `[`, `]`, `"`, `\`, or whitespace/control characters display as quoted segments (for example `tags["kubernetes.io/app"]`, `["a.b"]`, or `["foo]"].bar`), staying distinct from nested objects (`a.b`) regardless of JSON key order and resolving `after_unknown` accurately.
+- Scalar updates that only change JSON type (`true` ↔ `"true"`, `42` ↔ `"42"`, `null` ↔ `"null"`) are reported as real changes and quote the string value on display to disambiguate equal-looking text.
 
 **Unchanged attribute filtering (default behavior):**
 - Attributes where the before and after values are identical are **hidden by default** to reduce noise and help users quickly identify actual changes
@@ -2949,9 +2961,9 @@ Integrate security and quality findings from static analysis tools (Checkov, Tri
 ### Features
 
 - **SARIF 2.1.0 format support**: Accept code analysis results in standard SARIF format
-- **Multiple file support**: Load findings from multiple SARIF files with wildcard patterns
-- **Resource mapping**: Findings are automatically mapped to Terraform resources and attributes
-- **Severity levels**: Critical, High, Medium, Low, and Informational with visual indicators
+- **Multiple file support**: Load findings from multiple SARIF files with bare filenames (`scan.sarif`), bare globs (`*.sarif`), relative paths, or directory patterns (resolved against the current working directory when no directory segment is present)
+- **Resource mapping**: Findings are automatically mapped to Terraform resources and attributes (preferring live instances over `create_before_destroy` deposed predecessors when both share an address)
+- **Severity levels**: Critical, High, Medium, Low, and Informational with visual indicators; resolves `driver.rules[].defaultConfiguration.level` (via `ruleIndex` or `ruleId`) when `result.level` is omitted, while honoring explicit `result.level` overrides
 - **Tool identification**: Each finding displays the source tool name (Checkov, Trivy, tflint, Semgrep, etc.) in a dedicated column
 - **Remediation links**: Clickable links to fix guides and best practices
 - **Summary metrics**: Count of findings by severity and list of tools used
@@ -2959,7 +2971,7 @@ Integrate security and quality findings from static analysis tools (Checkov, Tri
 - **Severity filtering**: Display only findings at or above specified severity level
 - **CI/CD integration**: Exit with error code when critical/high findings are detected
 - **Provider support**: Works with specialized templates (Azure AD, API Management, etc.)
-- **Error handling**: Invalid SARIF files produce detailed warnings; when `--fail-on-static-code-analysis-errors` is set, any SARIF parse failure also triggers the fail gate (exit code 10)
+- **Error handling**: Missing explicit files, glob patterns under nonexistent directories, malformed JSON, and structurally invalid SARIF documents (missing `runs` array or malformed run/driver objects) produce warnings and fail `--fail-on-static-code-analysis-errors` with exit code `10`; valid empty scans (`runs: []`) and zero-match globs inside existing directories succeed with exit `0`
 
 ### Usage
 
@@ -3303,8 +3315,9 @@ With `--ignore-azure-id-case-changes`, only the `display_name` row is shown — 
 - Only **Azure resource ID** attribute values are subject to the filter. Plain display names, numeric values, boolean values, and null values are never suppressed.
 - The filter applies to `azurerm` resources and to body properties of `azapi` resources (`azapi_resource`, `azapi_update_resource`). Resources from other providers (e.g., `aws`) are unaffected.
 - On `azurerm` resources, a compact primitive collection of Azure resource IDs (see [Compact Collection Diffs](#compact-collection-diffs-feature-148)) is hidden when its only change is letter case. If the collection also gains or loses an element, or its order changes, the collection is shown. A masked entry never counts as a case-only difference.
-- Rows suppressed by `--ignore-azure-id-case-changes` remain hidden **even when `--show-unchanged-values` is also active** — casing-only Azure ID changes take precedence.
-- The resource entry itself still appears in the report even if all its attribute change rows are suppressed.
+- Rows suppressed by `--ignore-azure-id-case-changes` remain hidden **even when `--show-unchanged-values` is also active** — casing-only Azure ID changes take precedence without causing unchanged rows to flip change counts or cards back on.
+- A casing-only resource whose card stays visible solely because of attached SARIF findings still counts as filtered for actionability (`tfplan2md_haschanges`).
+- An unfiltered `update` resource whose before and after states contain no attribute changes stays visible (`_No attribute changes._`) and is not hidden under or counted in the Azure resource ID casing notice.
 - Plan summary counts (resources to add, change, destroy) are not affected.
 
 See [docs/features/107-azure-id-case-insensitive-filter/](features/107-azure-id-case-insensitive-filter/) for specification, architecture, and implementation details.
@@ -3414,7 +3427,7 @@ steps:
 ### Technical Details
 
 - The variable is set **before** the step completes, so it is available to all subsequent steps in the same job.
-- The value reflects changes **after filtering** — for example, if `--ignore-azure-id-case-changes` suppresses all detected changes, `tfplan2md_haschanges` is set to `false`.
+- The value reflects pre-grouping infrastructure changes and explicit attribute filter suppressions — independent of card visibility, `--show-unchanged-values`, SARIF annotations, or parent-child merging (so a casing-only update remains `false` even when `--show-unchanged-values` or SARIF findings keep attributes or cards visible, and an unfiltered empty update stays `true`).
 - Plan summary counts (resources to add, change, destroy) displayed in the report are **not** affected by this variable.
 
 See [docs/features/116-azdo-has-changes-variable/](features/116-azdo-has-changes-variable/) for specification, architecture, and implementation details.
@@ -3680,10 +3693,10 @@ See the [Drift Noise Reduction specification](features/166-drift-noise-reduction
 
 When `relevant_attributes[]` is present, tfplan2md now renders that plan context inline where it matters most:
 
-- **Forced replacement callout** — replaced or destroyed resources show a `⚠️ Forced replacement` blockquote when a `replace_paths` entry traces back to an upstream relevant attribute.
+- **Forced replacement callout** — replaced or destroyed resources show a `⚠️ Forced replacement` blockquote when a `replace_paths` entry traces back to an upstream relevant attribute by exact attribute traversal (ignoring unrelated sibling attributes on the same upstream resource and suppressing companion bare resource references when a specific attribute traversal is present on the same expression).
 - **Dependency context** — replaced or destroyed resources show a `🔗 Depends on:` (or `🔗 Also depends on:`) line listing correlated upstream inputs.
 - **Changing-upstream indicator** — upstream entries that are themselves being replaced or destroyed in the same plan are called out as **changing in this plan**.
-- **Fallback details block** — any relevant attributes that cannot be tied to a specific replaced or destroyed resource are preserved in a collapsible `🔗 Other plan inputs` section near the end of the report.
+- **Fallback details block** — any relevant attributes that cannot be tied unambiguously to a specific replaced or destroyed resource (including unreferenced sibling attributes or ambiguous standalone whole-resource references with multiple candidates) are preserved in a collapsible `🔗 Other plan inputs` section near the end of the report.
 - **Whole-object references** — an entry that references a whole resource (`"attribute": []`) is shown as the bare resource address, without a trailing dot, in all three places.
 
 In-place update resources and drift-only resources do not receive inline relevant-attribute annotations.

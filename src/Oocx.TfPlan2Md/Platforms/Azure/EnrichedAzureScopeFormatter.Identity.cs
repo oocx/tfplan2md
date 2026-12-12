@@ -51,13 +51,13 @@ internal sealed partial class EnrichedAzureScopeFormatter
             : GetSubscriptionName(subscriptionId, resourceAddress);
 
     /// <summary>
-    /// Returns the management group label for a summary line. While resolution is active, a mapped name carries a legend
+    /// Returns the management group label of a scope. While resolution is active, a mapped name carries a legend
     /// marker, and a tenant root group is named without the tenant ID.
     /// </summary>
     /// <param name="managementGroupId">The management group ID.</param>
     /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
     /// <returns>The label without an icon.</returns>
-    internal string GetManagementGroupSummaryLabel(string managementGroupId, string? resourceAddress = null)
+    internal string GetManagementGroupScopeLabel(string managementGroupId, string? resourceAddress = null)
     {
         var marker = GetManagementGroupMarker(managementGroupId);
         return marker is not null && _entityMapper.TryGetTenantName(managementGroupId, out var tenant)

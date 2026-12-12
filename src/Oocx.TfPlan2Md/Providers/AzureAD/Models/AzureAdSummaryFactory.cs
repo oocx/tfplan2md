@@ -36,7 +36,6 @@ internal sealed class AzureAdSummaryFactory : IResourceViewModelFactory
             context.Action,
             context.PrincipalMapper,
             context.IconProviderRegistry,
-            _appRoleResolver,
-            context.ValueFormatterRegistry?.Identity);
+            _appRoleResolver);
     }
 }

@@ -246,7 +246,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             SummaryDisplayIdentity = summaryDisplayIdentity?.Value,
             UsesGenericDisplayIdentityPolicy = !ResourceSummaryMappings.IsExplicitlyMapped(resourceChange.Type),
             ResourceChange = resourceChange,
-            NamedElements = namedElements
+            NamedElements = namedElements,
+            ValueFormatterRegistry = _valueFormatterRegistry
         };
 
         if (nestedReferencesByAddress.TryGetValue(normalizedAddress, out var nestedReferences))

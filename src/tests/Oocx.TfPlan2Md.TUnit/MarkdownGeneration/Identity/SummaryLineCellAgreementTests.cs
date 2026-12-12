@@ -163,7 +163,7 @@ public partial class SummaryLineCellAgreementTests
     [Test]
     public void Render_ConfiguredSummaryNameAttributeWithId_NamedLikeCell()
     {
-        var markdown = Render("example_access", "registry.terraform.io/example/example", ["create"], null, $$"""{ "owner_id":"{{PlanGroupId}}" }""", "--summary-name-attributes", "owner_id");
+        var markdown = Render("example_access", "registry.terraform.io/example/example", ["create"], null, $$"""{ "owner_id":"{{PlanGroupId}}" }""", "--summary-name-attributes", "owner_id,display_name");
 
         SummaryText(markdown, "example_access").Should().Be("👥_Plan Team");
         Block(markdown, "example_access").Should().Contain("| owner_id | `👥 Plan Team` |");
@@ -201,7 +201,7 @@ public partial class SummaryLineCellAgreementTests
     /// A tenant root management group shows the tenant name alone in tables; the ID is in the legend.
     /// </summary>
     [Test]
-    [Arguments("azurerm_role_assignment", "`🗂️ Tenant Contoso root`")]
+    [Arguments("azurerm_role_assignment", "`🗂️ Tenant Contoso root (Management Group)`")]
     [Arguments("azurerm_role_management_policy", "`🗂️ Tenant Contoso root`")]
     public void Render_TenantRootScope_CellShowsNameOnly(string type, string expectedCell)
     {

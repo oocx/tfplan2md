@@ -1,6 +1,7 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
@@ -80,7 +81,11 @@ internal static partial class AzureAdSummaryBuilder
 
         if (!string.IsNullOrWhiteSpace(appId))
         {
-            var appText = FormatSummaryValue(model, "application_id", appId, iconProviderRegistry);
+            // The application's name, unless it repeats the name that the line already shows.
+            var application = SummaryLineIdentity.Resolve(model, "application_id", appId);
+            var appText = application is null || string.Equals(application.Name, displayName, StringComparison.Ordinal)
+                ? FormatSummaryValue(model, "application_id", appId + SummaryLineIdentity.AmbiguityMarker(model, "application_id", appId), iconProviderRegistry)
+                : application.ToSummaryHtml();
             appText = $"({appText})";
             summaryText = string.IsNullOrEmpty(summaryText) ? appText : $"{summaryText} {appText}";
         }

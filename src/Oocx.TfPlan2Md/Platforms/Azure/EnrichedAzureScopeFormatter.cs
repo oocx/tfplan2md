@@ -140,60 +140,8 @@ internal sealed partial class EnrichedAzureScopeFormatter
     /// <returns>The formatted management group scope description.</returns>
     private string FormatManagementGroup(string managementGroupId, string? resourceAddress, bool summary)
     {
-        if (summary)
-        {
-            var summaryLabel = AzureLabelFormatter.FormatManagementGroupLabel(GetManagementGroupSummaryLabel(managementGroupId, resourceAddress));
-            return FormatCode(summaryLabel, MarkdownHelpers.FormatCodeTable, summary);
-        }
-
-        var label = GetManagementGroupLabel(managementGroupId, resourceAddress);
-        return FormatManagementGroupScopeLabel(label, GetManagementGroupMarker(managementGroupId));
-    }
-
-    /// <summary>
-    /// Formats management group labels for scope text with inline code around display names.
-    /// </summary>
-    /// <param name="label">The resolved management group label.</param>
-    /// <param name="marker">The legend marker of a resolved name, or <c>null</c>.</param>
-    /// <returns>Formatted scope label with icon and inline code where appropriate.</returns>
-    private static string FormatManagementGroupScopeLabel(string label, string? marker)
-    {
-        if (string.IsNullOrWhiteSpace(label))
-        {
-            return string.Empty;
-        }
-
-        if (TryParseTenantRootLabel(label, out var tenantName))
-        {
-            var tenantLabel = $"{AzureLabelFormatter.ManagementGroupIcon}{AzureLabelFormatter.NonBreakingSpace}" +
-                $"{TenantRootPrefix}{tenantName}{TenantRootSuffix}";
-            return FormatCode(tenantLabel + marker, MarkdownHelpers.FormatCodeTable, summary: false);
-        }
-
-        var managementGroupLabel = $"{AzureLabelFormatter.ManagementGroupIcon}{AzureLabelFormatter.NonBreakingSpace}{label}";
-        return FormatCode(managementGroupLabel + marker, MarkdownHelpers.FormatCodeTable, summary: false);
-    }
-
-    /// <summary>
-    /// Attempts to parse the tenant display name from a tenant root management group label.
-    /// </summary>
-    /// <param name="label">The label to parse.</param>
-    /// <param name="tenantName">The extracted tenant display name when present.</param>
-    /// <returns>True when the label matches the tenant root pattern; otherwise false.</returns>
-    private static bool TryParseTenantRootLabel(string label, out string tenantName)
-    {
-        if (!label.StartsWith(TenantRootPrefix, StringComparison.Ordinal)
-            || !label.EndsWith(TenantRootSuffix, StringComparison.Ordinal)
-            || label.Length <= TenantRootPrefix.Length + TenantRootSuffix.Length)
-        {
-            tenantName = string.Empty;
-            return false;
-        }
-
-        tenantName = label.Substring(
-            TenantRootPrefix.Length,
-            label.Length - TenantRootPrefix.Length - TenantRootSuffix.Length);
-        return !string.IsNullOrWhiteSpace(tenantName);
+        var label = AzureLabelFormatter.FormatManagementGroupLabel(GetManagementGroupScopeLabel(managementGroupId, resourceAddress));
+        return FormatCode(label, MarkdownHelpers.FormatCodeTable, summary);
     }
 
     /// <summary>

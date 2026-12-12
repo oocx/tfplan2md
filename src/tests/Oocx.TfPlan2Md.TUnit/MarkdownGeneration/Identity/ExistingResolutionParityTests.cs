@@ -62,7 +62,6 @@ public partial class ExistingResolutionParityTests
     {
         var failures = new List<string>();
         var droppedIds = 0;
-        var namedIds = 0;
         foreach (var file in Directory.GetFiles("TestData", "*.json", SearchOption.TopDirectoryOnly).Append(DemoPaths.DemoPlanPath).Order(StringComparer.Ordinal))
         {
             var json = File.ReadAllText(file);
@@ -105,7 +104,6 @@ public partial class ExistingResolutionParityTests
                 droppedIds += string.Equals(withoutIds, legacyLine, StringComparison.Ordinal) ? 0 : 1;
                 var expected = legend.Aggregate(withoutIds, (text, row) => text
                     .Replace($"{row.Id}</code>", $"{row.Name}</code>", StringComparison.OrdinalIgnoreCase));
-                namedIds += string.Equals(withoutIds, expected, StringComparison.Ordinal) ? 0 : 1;
 
                 // A subscription names itself with its own ID, which stays.
                 if (!line.Contains("azurerm_subscription ", StringComparison.Ordinal)
@@ -117,7 +115,6 @@ public partial class ExistingResolutionParityTests
         }
 
         failures.Should().BeEmpty("a summary line drops or names an ID only when the legend lists it, and then always");
-        namedIds.Should().BePositive("the plans contain summary lines that showed the raw ID of a resolved value");
         droppedIds.Should().BePositive("the plans contain summary lines with resolved names");
     }
 

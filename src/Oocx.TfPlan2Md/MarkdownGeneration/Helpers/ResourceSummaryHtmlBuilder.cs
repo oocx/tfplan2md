@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Encodings.Web;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
@@ -15,6 +16,10 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// Extracted from ReportModelBuilder to reduce class coupling.
 /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
 /// </remarks>
+[SuppressMessage(
+    "Maintainability",
+    "CA1506:Avoid excessive class coupling",
+    Justification = "Builds one line from many aspects of a resource, including resolved names (docs/features/147-guid-display-name-resolution/).")]
 internal static class ResourceSummaryHtmlBuilder
 {
     /// <summary>
@@ -93,7 +98,7 @@ internal static class ResourceSummaryHtmlBuilder
         var refactoringContext = BuildRefactoringContext(model);
 
         var primaryContext = !string.IsNullOrWhiteSpace(nameValue)
-            ? FormatAttributeValueSummary(nameAttributeKey, nameValue!, null)
+            ? FormatIdentityOrValue(model, nameAttributeKey, nameValue!)
             : null;
 
         if (!string.IsNullOrWhiteSpace(resourceGroup))
@@ -135,7 +140,7 @@ internal static class ResourceSummaryHtmlBuilder
             }
             else if (!string.IsNullOrWhiteSpace(subscriptionId))
             {
-                detailParts.Add(FormatAttributeValueSummary("subscription_id", subscriptionId!, null));
+                detailParts.Add(FormatIdentityOrValue(model, "subscription_id", subscriptionId!));
             }
         }
         else
@@ -147,7 +152,7 @@ internal static class ResourceSummaryHtmlBuilder
 
             if (!string.IsNullOrWhiteSpace(subscriptionId))
             {
-                detailParts.Add(FormatAttributeValueSummary("subscription_id", subscriptionId!, null));
+                detailParts.Add(FormatIdentityOrValue(model, "subscription_id", subscriptionId!));
             }
         }
 
@@ -166,7 +171,7 @@ internal static class ResourceSummaryHtmlBuilder
         // Related feature: docs/features/115-azuredevops-user-entitlement-summary/specification.md.
         if (usedPrincipalNameFallback && string.IsNullOrWhiteSpace(model.ChangedAttributesSummary))
         {
-            AppendRemainingMappedAttributes(detailParts, flatState, model.Type);
+            AppendRemainingMappedAttributes(detailParts, flatState, model);
         }
 
         if (!string.IsNullOrWhiteSpace(refactoringContext))
@@ -298,6 +303,18 @@ internal static class ResourceSummaryHtmlBuilder
     }
 
     /// <summary>
+    /// Formats a context value: an ID that its table cell names shows that name, every other value keeps its text.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (Summary lines of existing resource types).
+    /// </summary>
+    /// <param name="model">The resource.</param>
+    /// <param name="attributePath">The attribute path.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>HTML for the summary line.</returns>
+    private static string FormatIdentityOrValue(ResourceChangeModel model, string attributePath, string value)
+        => SummaryLineIdentity.TryFormat(model, attributePath, value)
+            ?? FormatAttributeValueSummary(attributePath, value + SummaryLineIdentity.AmbiguityMarker(model, attributePath, value), null);
+
+    /// <summary>
     /// Appends detail parts for the remaining resource-type-specific mapped attributes, skipping
     /// the primary identifier key (principal_name) already used as the summary context.
     /// </summary>
@@ -310,13 +327,13 @@ internal static class ResourceSummaryHtmlBuilder
     /// </remarks>
     /// <param name="detailParts">The list of detail parts to append to.</param>
     /// <param name="flatState">The flattened resource state dictionary.</param>
-    /// <param name="resourceType">The Terraform resource type used to look up the mapping.</param>
+    /// <param name="model">The resource.</param>
     private static void AppendRemainingMappedAttributes(
         List<string> detailParts,
         Dictionary<string, string?> flatState,
-        string resourceType)
+        ResourceChangeModel model)
     {
-        var mappingKeys = ResourceSummaryMappings.ResolveKeys(resourceType);
+        var mappingKeys = ResourceSummaryMappings.ResolveKeys(model.Type);
         foreach (var key in mappingKeys)
         {
             // Skip principal_name — it is already used as the primary context.
@@ -327,7 +344,7 @@ internal static class ResourceSummaryHtmlBuilder
 
             if (flatState.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
             {
-                detailParts.Add($"| {FormatAttributeValueSummary(key, value, null)}");
+                detailParts.Add($"| {FormatIdentityOrValue(model, key, value)}");
             }
         }
     }

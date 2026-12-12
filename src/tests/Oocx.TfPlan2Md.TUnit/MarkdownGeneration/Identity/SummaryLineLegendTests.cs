@@ -236,15 +236,14 @@ public partial class SummaryLineLegendTests
     /// Names from the mapping file are untrusted: none of their characters may become markup on the summary line.
     /// </summary>
     [Test]
-    [Arguments("azuread_group_member", AzureAd, GroupMember, GroupId)]
-    [Arguments("azurerm_role_management_policy", AzureRm, RolePolicy, SubscriptionId)]
-    [Arguments("azurerm_role_management_policy", AzureRm, TenantRootRolePolicy, TenantId)]
-    public void Render_NameWithSpecialCharacters_SafeOnSummaryLine(string type, string provider, string attributes, string id)
+    [Arguments("azuread_group_member", AzureAd, GroupMember, GroupId, "groups")]
+    [Arguments("azurerm_role_management_policy", AzureRm, RolePolicy, SubscriptionId, "subscriptions")]
+    [Arguments("azurerm_role_management_policy", AzureRm, TenantRootRolePolicy, TenantId, "tenants")]
+    public void Render_NameWithSpecialCharacters_SafeOnSummaryLine(string type, string provider, string attributes, string id, string section)
     {
         const string name = "R&D `x` <b> | y";
-        var mapping = $$"""
-            { "groups": { "{{id}}": "{{name}}" }, "subscriptions": [ { "id": "{{id}}", "displayName": "{{name}}" } ], "tenants": [ { "id": "{{id}}", "displayName": "{{name}}" } ] }
-            """;
+        var entries = section == "groups" ? $$"""{ "{{id}}": "{{name}}" }""" : $$"""[ { "id": "{{id}}", "displayName": "{{name}}" } ]""";
+        var mapping = $$"""{ "{{section}}": {{entries}} }""";
 
         var line = SummaryLine(RenderWithMapping(mapping, type, provider, ["create"], null, $$"""{ {{attributes}} }"""), type);
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
@@ -91,17 +92,34 @@ internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFacto
         var roleSummary = FormatAttributeValueTable(roleAttributeName, roleName, null);
         var roleSummaryHtml = FormatAttributeValueSummary(roleAttributeName, roleName + AzureSummaryMarkers.ForRole(context, roleInfo), null);
         var principalSummary = FormatPrincipalSummary(GetPrincipalIcon(principalType), principalName, isSummaryHtml: false);
-        var principalMarker = AzureSummaryMarkers.ForPrincipal(context.ValueFormatterRegistry?.Identity, _principalMapper, principalId);
-        var summaryIcon = GetPrincipalIcon(principalType);
-        if (principalMarker is not null)
-        {
-            summaryIcon = AzureSummaryMarkers.KindIcon(_principalMapper, principalId!, summaryIcon);
-        }
-
-        var principalSummaryHtml = FormatPrincipalSummary(summaryIcon, principalName + principalMarker, isSummaryHtml: true);
+        var principalSummaryHtml = BuildPrincipalSummaryHtml(context, principalId, principalType, principalName);
 
         context.Model.Summary = $"Assign {roleSummary} to {principalSummary}";
         context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml, principalSummaryHtml);
+    }
+
+    /// <summary>
+    /// Formats the principal of the summary line with the name that the <c>principal_id</c> cell shows.
+    /// </summary>
+    /// <param name="context">The factory context.</param>
+    /// <param name="principalId">The principal ID, or <c>null</c>.</param>
+    /// <param name="principalType">The principal type of the resource or the mapping file, or <c>null</c>.</param>
+    /// <param name="principalName">The mapped name, or the raw ID.</param>
+    /// <returns>The HTML for the summary line.</returns>
+    private string BuildPrincipalSummaryHtml(ApplyViewModelContext context, string? principalId, string? principalType, string principalName)
+    {
+        var typeIcon = GetPrincipalIcon(principalType);
+        if (AzureSummaryMarkers.ForPrincipal(context.ValueFormatterRegistry?.Identity, _principalMapper, principalId) is { } marker)
+        {
+            return FormatPrincipalSummary(AzureSummaryMarkers.KindIcon(_principalMapper, principalId!, typeIcon), principalName + marker, isSummaryHtml: true);
+        }
+
+        // An ID that the mapping file does not name shows the name of its table cell, for example from the plan.
+        return SummaryLineIdentity.TryFormat(context.Model, AzureRoleAssignmentAttributes.PrincipalId, principalId)
+            ?? FormatPrincipalSummary(
+                typeIcon,
+                principalName + SummaryLineIdentity.AmbiguityMarker(context.Model, AzureRoleAssignmentAttributes.PrincipalId, principalId),
+                isSummaryHtml: true);
     }
 
     /// <summary>

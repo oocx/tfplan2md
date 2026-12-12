@@ -175,7 +175,7 @@
 </details>
 
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
-<summary>  azurerm_virtual_network <b><code>migrated</code></b> — 🔀 *Moved from* <code>module.legacy.azurerm_virtual_network.main</code> (⚠️ *already moved*) | <code>🆔 vnet-legacy</code> in <code>📁 rg-tfplan2md-demo</code> <code>🌍 eastus</code> <code>🌐 10.50.0.0/16</code></summary>
+<summary>  azurerm_virtual_network <b><code>migrated</code></b> — 🔀 *Moved from* <code>module.legacy.azurerm_virtual_network.main</code> | <code>🆔 vnet-legacy</code> in <code>📁 rg-tfplan2md-demo</code> <code>🌍 eastus</code> <code>🌐 10.50.0.0/16</code></summary>
 <br>
 
 _No attribute changes._
@@ -521,6 +521,14 @@ _No attribute changes._
 </details>
 
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
+<summary>🔄 azurerm_role_management_policy <b><code>ops</code></b> — <code>🛡️ Reader</code> in <code>🗂️ Tenant Contoso Corp (mg-root) root</code></summary>
+<br>
+
+_No attribute changes._
+
+</details>
+
+<details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
 <summary>➕ azurerm_key_vault <b><code>main</code></b> — <code>🆔 kv-tfplan2md</code> in <code>📁 rg-tfplan2md-demo</code> <code>🌍 eastus</code></summary>
 <br>
 
@@ -646,6 +654,4 @@ Large values: value (4 lines, 2 changes)
 | Operation | Resource | Details | Status |
 | --------- | -------- | ------- | ------ |
 | 📥 Import | `azurerm_resource_group.imported` — <code>rg-imported-existing</code> | ID: `📁 rg-imported-existing` in subscription `🔑 12345678-1234-1234-1234-123456789012` | ✅ Ready |
-| 🔀 Move | `azurerm_virtual_network.migrated` — <code>vnet-legacy</code> | From: `module.legacy.azurerm_virtual_network.main` | ⚠️ Already moved |
-
-> ℹ️ 1 resource with only filtered changes (e.g. Azure resource ID casing differences) is not shown. Use `--no-ignore-azure-id-case-changes` to see all changes.
+| 🔀 Move | `azurerm_virtual_network.migrated` — <code>vnet-legacy</code> | From: `module.legacy.azurerm_virtual_network.main` | ✅ Ready |

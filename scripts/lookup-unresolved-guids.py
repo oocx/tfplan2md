@@ -13,8 +13,9 @@ directory objects):
 2. Each remaining ID is tried as an application (client) ID with
    `GET https://graph.microsoft.com/v1.0/applications(appId='<id>')`; hits go to `applications`.
 
-Existing entries are never overwritten; the mapping file is created when it does not exist. IDs that could
-not be found are printed. tfplan2md itself never calls a network service; this script is the only part that
+Existing entries are never overwritten; the mapping file is created when it does not exist. A flat-format
+mapping file ({ "id": "name" }) is refused, because tfplan2md ignores flat entries once a file has sections.
+IDs that could not be found are printed. tfplan2md itself never calls a network service; this script is the only part that
 does, and only when you run it.
 
 The `az` executable is taken from the TFPLAN2MD_AZ environment variable, or from PATH.
@@ -24,12 +25,14 @@ Related feature: docs/features/147-guid-display-name-resolution/specification.md
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 GRAPH = "https://graph.microsoft.com/v1.0"
 BATCH_SIZE = 1000
+GUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 SECTIONS = {
     "#microsoft.graph.user": "users",
     "#microsoft.graph.group": "groups",
@@ -58,15 +61,32 @@ def az_rest(az, method, url, body=None):
 
 
 def read_ids(path):
-    """Reads the unique, lower-case IDs of an unresolved GUIDs file."""
+    """Reads the unique, lower-case GUIDs of an unresolved GUIDs file; other values never reach a Graph URL."""
     with open(path, encoding="utf-8") as handle:
         document = json.load(handle)
     ids = []
+    skipped = 0
     for entry in document.get("unresolved", []):
         value = str(entry.get("id", "")).strip().lower()
-        if value and value not in ids:
+        if not GUID.fullmatch(value):
+            skipped += 1
+        elif value not in ids:
             ids.append(value)
+    if skipped:
+        print(f"Skipped {skipped} value{'s that are not GUIDs' if skipped > 1 else ' that is not a GUID'}.")
     return ids
+
+
+def read_mapping(path):
+    """Reads the mapping file, or returns an empty mapping when it does not exist. Exits for a flat-format file."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        mapping = json.load(handle)
+    if any(isinstance(value, str) and GUID.fullmatch(key.lower()) for key, value in mapping.items()):
+        sys.exit(f"Error: {path} uses the flat format. Move its entries into sections such as \"users\" and "
+                 "\"groups\" first; tfplan2md ignores flat entries once the file has sections.")
+    return mapping
 
 
 def lookup(az, ids):
@@ -128,13 +148,8 @@ def main(argv):
         print("No unresolved GUIDs.")
         return 0
 
+    mapping = read_mapping(mapping_path)
     found, missing = lookup(find_az(), ids)
-
-    mapping = {}
-    if os.path.exists(mapping_path):
-        with open(mapping_path, encoding="utf-8") as handle:
-            mapping = json.load(handle)
-
     added = merge(mapping, found)
     with open(mapping_path, "w", encoding="utf-8") as handle:
         json.dump(mapping, handle, indent=2, ensure_ascii=False)

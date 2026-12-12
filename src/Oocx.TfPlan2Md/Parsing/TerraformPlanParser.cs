@@ -54,7 +54,8 @@ public class TerraformPlanParser
     {
         try
         {
-            return TerraformPlanReader.Read(json) ?? throw new TerraformPlanParseException("Deserialization returned null.");
+            var plan = TerraformPlanReader.Read(json) ?? throw new TerraformPlanParseException("Deserialization returned null.");
+            return TerraformPlanRecognizer.EnsureResourceChanges(plan);
         }
         catch (JsonException ex)
         {

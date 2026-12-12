@@ -30,12 +30,10 @@ internal static class TerraformPlanReader
         ["format_version"] = static (ref reader, plan) => plan with { FormatVersion = reader.ReadString()! },
         ["terraform_version"] = static (ref reader, plan) => plan with { TerraformVersion = reader.ReadString()! },
         ["resource_changes"] = static (ref reader, plan) => plan with { ResourceChanges = ResourceChangeReader.ReadResourceChanges(ref reader)! },
+        ["planned_values"] = static (ref reader, plan) => plan with { HasPlannedValues = reader.SkipValue() },
         ["timestamp"] = static (ref reader, plan) => plan with { Timestamp = reader.ReadString() },
         ["configuration"] = static (ref reader, plan) => plan with { Configuration = reader.ReadOptionalElement() },
-        ["output_changes"] = static (ref reader, plan) => plan with
-        {
-            OutputChanges = reader.ReadMap(Map + "[" + StringType + "," + Namespace + "OutputChange]", static (ref element) => element.ReadRecord(OutputChangeBinding)!),
-        },
+        ["output_changes"] = static (ref reader, plan) => plan with { OutputChanges = ReadOutputChanges(ref reader) },
         ["action_invocations"] = static (ref reader, plan) => plan with { ActionInvocations = TerraformPlanActionReader.ReadActionInvocations(ref reader) },
         ["deferred_action_invocations"] = static (ref reader, plan) => plan with { DeferredActionInvocations = TerraformPlanActionReader.ReadActionInvocations(ref reader) },
         ["resource_drift"] = static (ref reader, plan) => plan with { ResourceDrift = ResourceChangeReader.ReadResourceChanges(ref reader) },
@@ -58,4 +56,10 @@ internal static class TerraformPlanReader
     /// <exception cref="System.Text.Json.JsonException">The text is not valid JSON, or a value has the wrong type.</exception>
     internal static TerraformPlan? Read(ReadOnlySpan<byte> json)
         => JsonBindingReader.ReadDocument(json, static (ref reader) => reader.ReadRecord(PlanBinding));
+
+    /// <summary>Reads the output changes by output name.</summary>
+    /// <param name="reader">The reader.</param>
+    /// <returns>The changes, or <c>null</c> for a JSON <c>null</c>.</returns>
+    private static Dictionary<string, OutputChange>? ReadOutputChanges(ref JsonBindingReader reader)
+        => reader.ReadMap(Map + "[" + StringType + "," + Namespace + "OutputChange]", static (ref element) => element.ReadRecord(OutputChangeBinding)!);
 }

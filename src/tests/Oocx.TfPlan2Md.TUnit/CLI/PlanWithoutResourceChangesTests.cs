@@ -30,7 +30,7 @@ public class PlanWithoutResourceChangesTests
     {
         var report = await AssertEqualsPlanWithEmptyList(await File.ReadAllTextAsync(Path.Combine("TestData", fileName)));
 
-        report.Should().Contain("## \U0001F4E4 Outputs");
+        report.Should().Contain("## \U0001F4E4\u00A0Outputs");
     }
 
     [Test]
@@ -67,7 +67,7 @@ public class PlanWithoutResourceChangesTests
         var report = await AssertEqualsPlanWithEmptyList(
             """{"format_version":"1.2","terraform_version":"1.14.0","planned_values":{"root_module":{}},"errored":true}""");
 
-        report.Should().Contain("> [!CAUTION]").And.Contain("error");
+        report.Should().Contain("**Plan errored**");
     }
 
     /// <summary>JSON that is not a plan gives one clear error and leaves existing output files as they are.</summary>

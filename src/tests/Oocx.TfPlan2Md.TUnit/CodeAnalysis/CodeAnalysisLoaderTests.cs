@@ -51,6 +51,134 @@ public class CodeAnalysisLoaderTests
     }
 
     /// <summary>
+    /// Verifies missing explicit file paths record a warning instead of silently succeeding.
+    /// </summary>
+    [Test]
+    public void Load_MissingExplicitFile_AddsWarning()
+    {
+        var loader = new CodeAnalysisLoader(new SarifParser());
+        var missingPath = GetTempPath("does-not-exist-169.sarif");
+        if (File.Exists(missingPath))
+        {
+            File.Delete(missingPath);
+        }
+
+        var result = loader.Load([missingPath]);
+
+        result.Warnings.Should().ContainSingle();
+        result.Warnings[0].FilePath.Should().Be(missingPath);
+        result.Model.Findings.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Verifies an empty JSON object is treated as structurally invalid SARIF and records a warning.
+    /// </summary>
+    [Test]
+    public void Load_EmptyJsonObject_AddsWarning()
+    {
+        var loader = new CodeAnalysisLoader(new SarifParser());
+        var tempFile = GetTempPath("empty-object-169.sarif");
+        File.WriteAllText(tempFile, "{}");
+
+        try
+        {
+            var result = loader.Load([tempFile]);
+
+            result.Warnings.Should().ContainSingle();
+            result.Warnings[0].FilePath.Should().Be(tempFile);
+            result.Model.Findings.Should().BeEmpty();
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
+    }
+
+    /// <summary>
+    /// Verifies wildcard patterns targeting nonexistent directories record a warning instead of throwing.
+    /// </summary>
+    [Test]
+    public void Load_NonexistentGlobDirectory_AddsWarning()
+    {
+        var loader = new CodeAnalysisLoader(new SarifParser());
+        var missingGlob = Path.Combine(GetRepoRoot(), ".tmp", "nonexistent-dir-169", "*.sarif");
+
+        var result = loader.Load([missingGlob]);
+
+        result.Warnings.Should().ContainSingle();
+        result.Warnings[0].FilePath.Should().Be(missingGlob);
+        result.Model.Findings.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Verifies zero-match wildcard globs in existing directories succeed with no warnings.
+    /// </summary>
+    [Test]
+    public void Load_ExistingDirectoryZeroMatchGlob_ReturnsEmptyWithoutWarnings()
+    {
+        var loader = new CodeAnalysisLoader(new SarifParser());
+        var emptyDir = Path.Combine(GetRepoRoot(), ".tmp", "empty-sarif-dir-169");
+        Directory.CreateDirectory(emptyDir);
+
+        try
+        {
+            var result = loader.Load([Path.Combine(emptyDir, "*.sarif")]);
+
+            result.Warnings.Should().BeEmpty();
+            result.Model.Findings.Should().BeEmpty();
+        }
+        finally
+        {
+            Directory.Delete(emptyDir);
+        }
+    }
+
+    /// <summary>
+    /// Verifies valid SARIF files with empty runs succeed without warnings.
+    /// </summary>
+    [Test]
+    public void Load_ValidEmptyRunsSarif_ReturnsEmptyWithoutWarnings()
+    {
+        var loader = new CodeAnalysisLoader(new SarifParser());
+        var tempFile = GetTempPath("valid-empty-runs-169.sarif");
+        File.WriteAllText(tempFile, "{\"version\":\"2.1.0\",\"runs\":[]}");
+
+        try
+        {
+            var result = loader.Load([tempFile]);
+
+            result.Warnings.Should().BeEmpty();
+            result.Model.Tools.Should().BeEmpty();
+            result.Model.Findings.Should().BeEmpty();
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
+    }
+
+    /// <summary>
+    /// Verifies mixed valid and missing files preserve valid findings while still recording warnings.
+    /// </summary>
+    [Test]
+    public void Load_MixedValidAndMissingFiles_PreservesFindingsAndRecordsWarning()
+    {
+        var loader = new CodeAnalysisLoader(new SarifParser());
+        var validFile = Path.Combine(GetRepoRoot(), "src", "tests", "Oocx.TfPlan2Md.TUnit", "TestData", "valid-sarif.sarif");
+        var missingFile = GetTempPath("mixed-missing-169.sarif");
+        if (File.Exists(missingFile))
+        {
+            File.Delete(missingFile);
+        }
+
+        var result = loader.Load([validFile, missingFile]);
+
+        result.Model.Findings.Should().ContainSingle();
+        result.Warnings.Should().ContainSingle();
+        result.Warnings[0].FilePath.Should().Be(missingFile);
+    }
+
+    /// <summary>
     /// Gets a temporary file path under the repository .tmp directory.
     /// </summary>
     /// <param name="fileName">The file name to create.</param>

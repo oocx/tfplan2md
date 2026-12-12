@@ -234,6 +234,226 @@ public class ProgramMainTests
     }
 
     /// <summary>
+    /// Verifies SARIF findings inheriting error level from rule defaultConfiguration trigger fail-on gate exit 10.
+    /// </summary>
+    [Test]
+    public async Task Main_WithRuleDefaultErrorLevelAndOmittedResultLevel_ReturnsExitCode10()
+    {
+        var inputPath = GetTestDataPath("minimal-plan.json");
+        var sarifPath = GetTempPath("rule-default-error-169.sarif");
+        var outputPath = GetTempPath("rule-default-error-169.md");
+
+        await File.WriteAllTextAsync(sarifPath, """
+            {
+              "version": "2.1.0",
+              "runs": [
+                {
+                  "tool": {
+                    "driver": {
+                      "name": "Checkov",
+                      "rules": [
+                        {
+                          "id": "CKV_1",
+                          "defaultConfiguration": { "level": "error" }
+                        }
+                      ]
+                    }
+                  },
+                  "results": [
+                    {
+                      "ruleIndex": 0,
+                      "message": { "text": "Rule default error without local level" }
+                    }
+                  ]
+                }
+              ]
+            }
+            """);
+
+        var result = await RunMainAsync([
+            inputPath,
+            "--code-analysis-results",
+            sarifPath,
+            "--fail-on-static-code-analysis-errors",
+            "high",
+            "--output",
+            outputPath
+        ]);
+
+        result.ExitCode.Should().Be(10);
+    }
+
+    /// <summary>
+    /// Verifies missing explicit SARIF files fail the gate with exit code 10.
+    /// </summary>
+    [Test]
+    public async Task Main_WithMissingExplicitSarifAndFailOn_ReturnsExitCode10()
+    {
+        var inputPath = GetTestDataPath("minimal-plan.json");
+        var missingPath = GetTempPath("missing-explicit-169.sarif");
+        var outputPath = GetTempPath("missing-explicit-169.md");
+
+        if (File.Exists(missingPath))
+        {
+            File.Delete(missingPath);
+        }
+
+        var result = await RunMainAsync([
+            inputPath,
+            "--code-analysis-results",
+            missingPath,
+            "--fail-on-static-code-analysis-errors",
+            "high",
+            "--output",
+            outputPath
+        ]);
+
+        result.ExitCode.Should().Be(10);
+        result.StdErr.Should().Contain("Static code analysis input warnings");
+    }
+
+    /// <summary>
+    /// Verifies empty JSON objects ({}) fail the gate with exit code 10.
+    /// </summary>
+    [Test]
+    public async Task Main_WithEmptyObjectSarifAndFailOn_ReturnsExitCode10()
+    {
+        var inputPath = GetTestDataPath("minimal-plan.json");
+        var emptySarifPath = GetTempPath("empty-object-cli-169.sarif");
+        var outputPath = GetTempPath("empty-object-cli-169.md");
+
+        await File.WriteAllTextAsync(emptySarifPath, "{}");
+
+        var result = await RunMainAsync([
+            inputPath,
+            "--code-analysis-results",
+            emptySarifPath,
+            "--fail-on-static-code-analysis-errors",
+            "high",
+            "--output",
+            outputPath
+        ]);
+
+        result.ExitCode.Should().Be(10);
+        result.StdErr.Should().Contain("Static code analysis input warnings");
+    }
+
+    /// <summary>
+    /// Verifies wildcard patterns targeting nonexistent directories fail the gate with exit code 10.
+    /// </summary>
+    [Test]
+    public async Task Main_WithNonexistentGlobDirectoryAndFailOn_ReturnsExitCode10()
+    {
+        var inputPath = GetTestDataPath("minimal-plan.json");
+        var missingGlob = Path.Combine(GetTempPath("absent-dir-169"), "*.sarif");
+        var outputPath = GetTempPath("absent-dir-cli-169.md");
+
+        var result = await RunMainAsync([
+            inputPath,
+            "--code-analysis-results",
+            missingGlob,
+            "--fail-on-static-code-analysis-errors",
+            "high",
+            "--output",
+            outputPath
+        ]);
+
+        result.ExitCode.Should().Be(10);
+        result.StdErr.Should().Contain("Static code analysis input warnings");
+    }
+
+    /// <summary>
+    /// Verifies valid SARIF files with empty runs succeed with exit code 0 under fail-on.
+    /// </summary>
+    [Test]
+    public async Task Main_WithValidEmptyRunsSarifAndFailOn_ReturnsExitCode0()
+    {
+        var inputPath = GetTestDataPath("minimal-plan.json");
+        var emptyRunsPath = GetTempPath("valid-empty-runs-cli-169.sarif");
+        var outputPath = GetTempPath("valid-empty-runs-cli-169.md");
+
+        await File.WriteAllTextAsync(emptyRunsPath, "{\"version\":\"2.1.0\",\"runs\":[]}");
+
+        var result = await RunMainAsync([
+            inputPath,
+            "--code-analysis-results",
+            emptyRunsPath,
+            "--fail-on-static-code-analysis-errors",
+            "high",
+            "--output",
+            outputPath
+        ]);
+
+        result.ExitCode.Should().Be(0);
+    }
+
+    /// <summary>
+    /// Verifies zero-match wildcard globs in existing directories succeed with exit code 0 under fail-on.
+    /// </summary>
+    [Test]
+    public async Task Main_WithEmptyExistingWildcardAndFailOn_ReturnsExitCode0()
+    {
+        var inputPath = GetTestDataPath("minimal-plan.json");
+        var emptyDir = GetTempPath("empty-existing-wildcard-169");
+        var outputPath = GetTempPath("empty-existing-wildcard-169.md");
+        Directory.CreateDirectory(emptyDir);
+
+        try
+        {
+            var result = await RunMainAsync([
+                inputPath,
+                "--code-analysis-results",
+                Path.Combine(emptyDir, "*.sarif"),
+                "--fail-on-static-code-analysis-errors",
+                "high",
+                "--output",
+                outputPath
+            ]);
+
+            result.ExitCode.Should().Be(0);
+        }
+        finally
+        {
+            Directory.Delete(emptyDir);
+        }
+    }
+
+    /// <summary>
+    /// Verifies mixed valid and missing SARIF files write the valid report and still return exit code 10.
+    /// </summary>
+    [Test]
+    public async Task Main_WithMixedValidAndMissingSarifAndFailOn_WritesReportAndReturnsExitCode10()
+    {
+        var inputPath = GetTestDataPath("minimal-plan.json");
+        var validSarif = GetTestDataPath("valid-sarif.sarif");
+        var missingSarif = GetTempPath("mixed-missing-cli-169.sarif");
+        var outputPath = GetTempPath("mixed-valid-missing-169.md");
+
+        if (File.Exists(missingSarif))
+        {
+            File.Delete(missingSarif);
+        }
+
+        var result = await RunMainAsync([
+            inputPath,
+            "--code-analysis-results",
+            validSarif,
+            "--code-analysis-results",
+            missingSarif,
+            "--fail-on-static-code-analysis-errors",
+            "high",
+            "--output",
+            outputPath
+        ]);
+
+        result.ExitCode.Should().Be(10);
+        File.Exists(outputPath).Should().BeTrue();
+        var markdown = await File.ReadAllTextAsync(outputPath);
+        markdown.Should().Contain("Code Analysis");
+        markdown.Should().Contain("Warnings");
+    }
+
+    /// <summary>
     /// Verifies that the Azure DevOps pipeline variable is emitted as true when the plan has changes.
     /// </summary>
     [Test]

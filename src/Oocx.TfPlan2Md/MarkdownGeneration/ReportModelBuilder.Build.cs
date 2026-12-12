@@ -102,4 +102,28 @@ internal partial class ReportModelBuilder
                 HasActionableChanges = hasActionableChanges
             });
     }
+
+    /// <summary>
+    /// Builds a collision-safe resource lookup keyed by <see cref="ResourceChangeModel.Address"/>, preferring the
+    /// live instance (<see cref="ResourceChangeModel.Deposed"/> is <c>null</c>) over deposed predecessors when both
+    /// share the same address.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 7).
+    /// </summary>
+    /// <param name="changes">The candidate resource change models.</param>
+    /// <returns>A dictionary mapping resource addresses to preferred models.</returns>
+    private static System.Collections.Generic.Dictionary<string, ResourceChangeModel> BuildPreferredAddressLookup(
+        System.Collections.Generic.IEnumerable<ResourceChangeModel> changes)
+    {
+        var lookup = new System.Collections.Generic.Dictionary<string, ResourceChangeModel>(System.StringComparer.Ordinal);
+        foreach (var change in changes)
+        {
+            if (!lookup.TryGetValue(change.Address, out var existing)
+                || (existing.Deposed is not null && change.Deposed is null))
+            {
+                lookup[change.Address] = change;
+            }
+        }
+
+        return lookup;
+    }
 }

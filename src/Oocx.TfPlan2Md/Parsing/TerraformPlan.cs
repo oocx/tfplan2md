@@ -36,7 +36,8 @@ public record ResourceChange(
     [property: JsonPropertyName("provider_name")] string ProviderName,
     [property: JsonPropertyName("change")] Change Change,
     [property: JsonPropertyName("action_reason")] string? ActionReason = null,
-    [property: JsonPropertyName("previous_address")] string? PreviousAddress = null
+    [property: JsonPropertyName("previous_address")] string? PreviousAddress = null,
+    [property: JsonPropertyName("deposed")] string? Deposed = null
 );
 
 /// <summary>

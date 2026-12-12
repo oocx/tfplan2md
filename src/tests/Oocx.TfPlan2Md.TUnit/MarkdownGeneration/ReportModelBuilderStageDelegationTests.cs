@@ -195,6 +195,7 @@ public class ReportModelBuilderStageDelegationTests
                 .Select(change => new ResourceChangeModel
                 {
                     Address = change.Address,
+                    Deposed = change.Deposed,
                     ModuleAddress = change.ModuleAddress,
                     Type = change.Type,
                     Name = change.Name,

@@ -45,6 +45,20 @@ public partial class ResourceChangeModel
             : Address;
 
     /// <summary>
+    /// Gets the module-relative heading scope, appending <c>(deposed &lt;key&gt;)</c> for deposed objects so
+    /// per-resource headings never collide with live or sibling deposed instances (<c>MD024</c>).
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 7).
+    /// </summary>
+    internal string ModuleRelativeHeadingScope
+        => string.IsNullOrWhiteSpace(Deposed) ? ModuleRelativeAddress : $"{ModuleRelativeAddress} (deposed {Deposed})";
+
+    /// <summary>
+    /// Gets the optional deposed object key emitted by Terraform for <c>create_before_destroy</c> predecessors.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 7).
+    /// </summary>
+    public string? Deposed { get; init; }
+
+    /// <summary>
     /// Gets the exact instance suffix from the final resource address segment.
     /// </summary>
     internal string ResourceInstanceSuffix => TerraformResourceAddressFormatter.GetFinalResourceInstanceSuffix(Address);

@@ -17,7 +17,7 @@ namespace Oocx.TfPlan2Md;
 /// The workflow runs on one dedicated <see cref="Thread"/>, which needs neither (see <see cref="RunOnWorkerThread(string[])"/>).
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Entry point orchestrates CLI, parsing, markdown generation, and rendering — coupling is intentional.")]
-internal static class ProgramEntry
+internal static partial class ProgramEntry
 {
     /// <summary>
     /// Size of the worker thread's stack. Generous, so deep but valid plans never hit the runtime's stack guards.
@@ -132,36 +132,6 @@ internal static class ProgramEntry
         {
             Console.Error.WriteLine($"Unexpected error: {ex.Message}");
             return 1;
-        }
-    }
-
-    /// <summary>
-    /// Writes the identifiers resolution considered but could not name to <paramref name="path"/>, when set.
-    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (decision U3).
-    /// </summary>
-    /// <param name="path">The output file path, or <c>null</c> when the option is not set.</param>
-    /// <param name="services">The composed services.</param>
-    /// <param name="model">The built report model.</param>
-    /// <returns><see langword="false"/> when the file could not be written.</returns>
-    private static bool WriteUnresolvedGuids(string? path, ApplicationServices services, MarkdownGeneration.ReportModel model)
-    {
-        if (path is null)
-        {
-            return true;
-        }
-
-        var report = services.Identity is { } identity
-            ? new MarkdownGeneration.Identity.UnresolvedGuidCollector(identity.Resolver).Collect(model)
-            : new MarkdownGeneration.Identity.UnresolvedGuidReport([]);
-        try
-        {
-            File.WriteAllText(path, report.Serialize());
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException or NotSupportedException)
-        {
-            Console.Error.WriteLine($"Error: Cannot write unresolved GUIDs file '{path}': {ex.Message}");
-            return false;
         }
     }
 

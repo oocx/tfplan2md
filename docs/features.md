@@ -1268,7 +1268,7 @@ Role management policies display as "`<role_name>` in `<scope_display_name>`" wi
 
 **After (with mappings):**
 ```markdown
-### 🔁 azurerm_role_management_policy `this`: `Contributor` in resource group `foo` of subscription `Production (abc-123...)`
+### 🔁 azurerm_role_management_policy `this`: `Contributor` in resource group `foo` of subscription `Production`
 ```
 
 ### Visual Icons
@@ -1543,7 +1543,15 @@ A Conditional Access policy also shows its state: 🟢 On, 🧪 Report-only or
 <summary>🔄 msgraph_update_resource <b><code>cross_tenant_partner["fabrikam"]</code></b> — <code>🤝 Cross-tenant partner</code> <code>🏢 Fabrikam Ltd</code> | 2 🔧 …</summary>
 ```
 
-Summary lines of other resource types keep their formats, including the IDs some of them show. The names they resolve are listed in the legend like any other, also when no table shows the value. An update of a role assignment's description, for example:
+### Summary lines of other resource types
+
+Resource types with their own summary line show resolved names the same way as table cells: icon and name on the line, the ID in the legend. The icon is the one of the object's kind, for example 💻 for a service principal:
+
+```markdown
+<summary>➕ azuread_app_role_assignment <b><code>graph_user_read</code></b> — <code>💻 Deployment Pipeline</code> → <code>🛡️ User.Read.All</code> → <code>🎯 Microsoft Graph</code></summary>
+```
+
+The legend lists these names also when no table shows the value. An update of a role assignment's description, for example:
 
 ```markdown
 <summary>🔄 azurerm_role_assignment <b><code>subscription_reader</code></b> — <code>👤 Sam Patel</code> → <code>🛡️ Reader</code> on subscription <code>🔑 Production</code></summary>
@@ -1563,7 +1571,13 @@ Summary lines of other resource types keep their formats, including the IDs some
 </details>
 ```
 
-This applies to `azuread_group_member`, `azuread_app_role_assignment`, `azuread_directory_role_assignment`, `azuread_service_principal_delegated_permission_grant`, `azurerm_role_assignment`, `azurerm_role_management_policy` and `azurerm_pim_eligible_role_assignment`. A name that comes from the resource's own attributes, such as `resource_display_name`, is not a resolution and gets no row.
+This applies to `azuread_group_member`, `azuread_app_role_assignment`, `azuread_directory_role_assignment`, `azuread_service_principal_delegated_permission_grant`, `azurerm_role_assignment`, `azurerm_role_management_policy` and `azurerm_pim_eligible_role_assignment`. Their summary lines still show an ID when:
+
+- no source knows its name
+- two objects shown in the resource have the same name, as in table cells
+- the name comes from the resource's own attributes, such as `resource_display_name`: this is not a resolution, so no legend row lists the ID
+
+`🎯` marks the target of an assignment or grant (`resource_object_id`), whatever its kind. When the mapping file does not tell the kind of a principal, the line keeps the icon of its attribute. `azurerm_subscription` names itself and keeps its own ID.
 
 ### Values known after apply
 
@@ -1604,7 +1618,7 @@ Default:             | tenant_id | `🏢 Fabrikam Ltd` |
 --no-resolve-guids:  | tenant_id | `🏢 Fabrikam Ltd (33333333-3333-4333-8333-333333333333)` |
 ```
 
-The kind, display name and state on summary lines of Microsoft Graph resources do not depend on the option.
+Summary lines that name users, groups, applications or scopes show the ID beside the name again, with the same icons as in earlier versions. The kind, display name and state on summary lines of Microsoft Graph resources do not depend on the option.
 
 ### Finding unresolved GUIDs
 
@@ -1869,7 +1883,7 @@ Azure AD resources now use specialized templates with semantic icons and informa
 
 ```markdown
 <details>
-<summary>➕ azuread_group_member <b><code>devops_jane</code></b> — <code>👥 DevOps Team</code> (<code>group-100</code>) → <code>👤 Jane Doe</code> (<code>user-100</code>)</summary>
+<summary>➕ azuread_group_member <b><code>devops_jane</code></b> — <code>👥 DevOps Team</code> → <code>👤 Jane Doe</code></summary>
 <br>
 
 | Attribute | Value |
@@ -1877,10 +1891,19 @@ Azure AD resources now use specialized templates with semantic icons and informa
 | group_object_id | `group-100` |
 | member_object_id | `user-100` |
 
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| DevOps Team | `group-100` | mapping: groups |
+| Jane Doe | `user-100` | mapping: users |
+
+</details>
+
 </details>
 ```
 
-When principal mapping is provided (`--principal-mapping principals.json`), group and member IDs are resolved to friendly names with appropriate icons. The arrow (`→`) clearly shows the membership relationship: group → member.
+When principal mapping is provided (`--principal-mapping principals.json`), group and member IDs are resolved to friendly names with appropriate icons, and the legend lists the IDs. The arrow (`→`) clearly shows the membership relationship: group → member.
 
 **Example: azuread_service_principal**
 
@@ -3453,15 +3476,17 @@ Adds enhanced rendering for three Azure AD resource types:
 - **Maintainable**: Maintainers can refresh the embedded mapping by running `python3 scripts/update-msgraph-app-roles.py`, which regenerates the JSON from the upstream Microsoft Graph permissions reference markdown source. See [docs/development.md](development.md#maintaining-microsoft-graph-app-role-mappings) for details.
 - **Principal/Resource Resolution**: `principal_object_id` and `resource_object_id` are resolved to display names via `IPrincipalMapper`
 - **Computed Attribute Fallbacks**: Falls back to `principal_display_name` and `resource_display_name` from Terraform state when mapper has no entry
-- **Icon Mappings**: Resources use contextual icons — 🛡️ (app role), 👤 (principal), 🎯 (resource), 💻 (service principal), 🛡️ (directory role), 📋 (delegated permission)
+- **Icon Mappings**: Resources use contextual icons — 🛡️ (app role), 👤/👥/💻 (principal, by kind; 👤 when the kind is unknown), 🎯 (resource), 🛡️ (directory role), 📋 (delegated permission)
 
 ### Example Summary Lines
 
 ```
-➕ azuread_app_role_assignment example — 👤 My Service Principal → 🛡️ User.Read.All → 🎯 Microsoft Graph
-➕ azuread_directory_role_assignment example — 👤 My Service Principal → 🛡️ fdd7a751-...
+➕ azuread_app_role_assignment example — 💻 My Service Principal → 🛡️ User.Read.All → 🎯 Microsoft Graph
+➕ azuread_directory_role_assignment example — 💻 My Service Principal → 🛡️ fdd7a751-...
 ➕ azuread_service_principal_delegated_permission_grant example — 💻 My App → 📋 User.Read, openid → 🎯 Microsoft Graph
 ```
+
+The examples use a principal mapping. A name that comes only from the Terraform state is followed by its ID, for example `👤 My Service Principal (bbbbbbbb-…)`.
 
 See [docs/features/124-azuread-app-role-assignment/specification.md](features/124-azuread-app-role-assignment/specification.md) for the full specification.
 

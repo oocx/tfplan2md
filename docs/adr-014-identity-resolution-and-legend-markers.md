@@ -104,8 +104,11 @@ Adopt **Option A**.
    tenants, subscriptions, management groups, app roles, Azure DevOps entities) keep their lookup
    logic and report a `ResolvedIdentity` through the shared `IdentityPresenter`.
 3. **Markers.** `IdentityPresenter` returns the eager text with a marker for name-only cells, the
-   legacy inline format without a marker when `--no-resolve-guids` is set, and the unchanged
-   summary text with a no-suffix marker in summary lines.
+   legacy inline format without a marker when `--no-resolve-guids` is set. Summary lines use the
+   same marker as cells: name only, with the ID suffix on a same-name collision. A name without a
+   marker (it comes from the resource's own attributes) keeps its ID on the line, because no legend
+   row lists it. (Until the UAT decision of 2026-12-12, summary lines kept their text and used a
+   marker that never received a suffix.)
 4. **Scopes.** `ReportRenderer` finalizes each resource and the drift renderers finalize each drift
    entry through `MarkdownWriter` identity scopes. The legend goes to the scope's legend anchor, or
    before the scope's closing `</details>` when the renderer emits no anchor.

@@ -124,24 +124,15 @@ internal sealed class IdentityServices
     }
 
     /// <summary>
-    /// Returns the marker of a resolved table value, which may receive an ID suffix on a same-name collision.
+    /// Returns the marker of a resolved name in a table cell, a drift entry or a summary line. It receives an ID suffix
+    /// on a same-name collision.
     /// </summary>
     /// <param name="id">The identifier as written.</param>
     /// <param name="name">The resolved name.</param>
     /// <param name="source">The legend source label.</param>
     /// <returns>The marker, or <c>null</c> when presentation is not active.</returns>
-    internal string? TableMarker(string id, string name, string source)
+    internal string? NameMarker(string id, string name, string source)
         => IsActive ? Markers.Intern(new IdentityMarkerEntry([new IdentityLegendRow(name, id, source)], id, name)) : null;
-
-    /// <summary>
-    /// Returns the marker of a resolved value in a summary line: listed in the legend, never suffixed.
-    /// </summary>
-    /// <param name="id">The identifier as written.</param>
-    /// <param name="name">The resolved name.</param>
-    /// <param name="source">The legend source label.</param>
-    /// <returns>The marker, or <c>null</c> when presentation is not active.</returns>
-    internal string? SummaryMarker(string id, string name, string source)
-        => IsActive ? Markers.Intern(new IdentityMarkerEntry([new IdentityLegendRow(name, id, source)], null, name)) : null;
 
     /// <summary>
     /// Returns the marker of an ambiguous value: the value stays raw, the legend lists every candidate.
@@ -166,7 +157,7 @@ internal sealed class IdentityServices
     /// <returns>The cell text, or <c>null</c> when presentation is not active.</returns>
     internal string? FormatTable(string? icon, string name, string id, string source)
     {
-        var marker = TableMarker(id, name, source);
+        var marker = NameMarker(id, name, source);
         return marker is null ? null : MarkdownHelpers.FormatNameCodeTable(Label(icon, name) + marker);
     }
 
@@ -192,7 +183,7 @@ internal sealed class IdentityServices
             return null;
         }
 
-        var marker = TableMarker(resolution.Id, identity.Name, identity.Source);
+        var marker = NameMarker(resolution.Id, identity.Name, identity.Source);
         return marker is null ? null : Label(identity.Icon, identity.Name) + marker;
     }
 

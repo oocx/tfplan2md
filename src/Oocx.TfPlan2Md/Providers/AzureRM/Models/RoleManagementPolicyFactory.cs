@@ -71,7 +71,10 @@ internal sealed class RoleManagementPolicyFactory : IResourceViewModelFactory
             ? roleInfo.Name
             : roleInfo.Id;
         var roleSummary = FormatAttributeValueTable(AzureRoleAssignmentAttributes.RoleDefinitionName, roleName, null);
-        var roleSummaryHtml = FormatAttributeValueSummary(AzureRoleAssignmentAttributes.RoleDefinitionName, roleName, null);
+        var roleSummaryHtml = FormatAttributeValueSummary(
+            AzureRoleAssignmentAttributes.RoleDefinitionName,
+            roleName + AzureSummaryMarkers.ForRole(context, roleInfo),
+            null);
 
         var scopeValue = JsonFlattener.GetValue(flatState, ScopeAttribute);
         var scopeText = FormatScopeMarkdown(scopeValue, context.ResourceChange.Address);
@@ -82,10 +85,7 @@ internal sealed class RoleManagementPolicyFactory : IResourceViewModelFactory
         }
 
         context.Model.Summary = $"{roleSummary} in {scopeText}";
-        // The summary line keeps its text; the markers list its identities in the legend (feature 147).
-        var roleMarker = AzureSummaryMarkers.ForRole(context, roleInfo);
-        var scopeMarker = _scopeFormatter?.GetSummaryMarker(scopeValue);
-        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml + roleMarker, scopeText) + scopeMarker;
+        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml, scopeText);
     }
 
     /// <summary>

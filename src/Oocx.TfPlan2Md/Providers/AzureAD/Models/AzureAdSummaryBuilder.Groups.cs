@@ -195,8 +195,7 @@ internal static partial class AzureAdSummaryBuilder
             && groupName != groupId;
 
         var groupSummary = groupIsMapped
-            ? BuildPrincipalSummary(model, "group_name", groupName, groupId, iconProviderRegistry)
-                + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, groupId)
+            ? BuildPrincipalSummary(model, "group_name", groupName, groupId, iconProviderRegistry, principalMapper, identity)
             : FormatCodeSummary(groupName);
 
         var summaryText = groupSummary;
@@ -246,8 +245,7 @@ internal static partial class AzureAdSummaryBuilder
         var memberIsMapped = memberName != string.Empty && memberName != memberId;
 
         return memberIsMapped
-            ? BuildPrincipalSummary(model, "member_type", memberName, memberId, iconProviderRegistry, memberType)
-                + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, memberId)
+            ? BuildPrincipalSummary(model, "member_type", memberName, memberId, iconProviderRegistry, principalMapper, identity, memberType)
             : FormatCodeSummary(memberId);
     }
 

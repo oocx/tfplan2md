@@ -103,7 +103,7 @@ internal static class MsGraphSummaryComposer
     }
 
     /// <summary>
-    /// Formats the partner tenant: its resolved name with a no-suffix legend marker, or the full ID.
+    /// Formats the partner tenant: its resolved name with a legend marker, or the full ID.
     /// </summary>
     private static string FormatTenant(string resourceType, string tenantId, IdentityServices? identity)
     {
@@ -114,8 +114,8 @@ internal static class MsGraphSummaryComposer
                 Identity: { } resolved,
             } resolution)
         {
-            var marker = identity.SummaryMarker(resolution.Id, resolved.Name, resolved.Source);
-            return MarkdownHelpers.FormatCodeSummary(IdentityServices.Label(IdentityIcons.Tenant, resolved.Name)) + marker;
+            var marker = identity.NameMarker(resolution.Id, resolved.Name, resolved.Source);
+            return MarkdownHelpers.FormatCodeSummary(IdentityServices.Label(IdentityIcons.Tenant, resolved.Name) + marker);
         }
 
         return MarkdownHelpers.FormatCodeSummary(IdentityServices.Label(IdentityIcons.Tenant, tenantId));

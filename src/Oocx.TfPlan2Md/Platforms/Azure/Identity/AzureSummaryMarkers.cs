@@ -4,9 +4,10 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 namespace Oocx.TfPlan2Md.Platforms.Azure.Identity;
 
 /// <summary>
-/// Returns the legend markers of identities that existing resource summary lines resolve: the summary text stays as it
-/// is, and the marker lists the identity in the resource's legend.
-/// Related feature: docs/features/147-guid-display-name-resolution/design.md (decision R3, <c>Summary</c> mode).
+/// Returns the legend markers of identities that existing resource summary lines resolve. Callers put the marker right
+/// after the name, inside its code formatting, and leave out the ID: the marker lists it in the resource's legend and
+/// adds it to the line when two objects share the name. Without a marker the ID has no legend row and stays on the line.
+/// Related feature: docs/features/147-guid-display-name-resolution/design.md (Presentation rules).
 /// </summary>
 internal static class AzureSummaryMarkers
 {
@@ -31,7 +32,7 @@ internal static class AzureSummaryMarkers
         }
 
         var type = principalMapper.TryGetPrincipalType(principalId, out var mappedType) ? mappedType : null;
-        return identity.SummaryMarker(principalId.Trim(), name, PrincipalMappingSources.ForType(type));
+        return identity.NameMarker(principalId.Trim(), name, PrincipalMappingSources.ForType(type));
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ internal static class AzureSummaryMarkers
     internal static string? ForRole(IdentityServices? identity, string? name, string? roleId, string? source)
         => source is null || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(roleId)
             ? null
-            : identity?.SummaryMarker(roleId, name, source);
+            : identity?.NameMarker(roleId, name, source);
 
     /// <summary>
     /// Returns the marker of a Microsoft Graph app role that the built-in catalog names.

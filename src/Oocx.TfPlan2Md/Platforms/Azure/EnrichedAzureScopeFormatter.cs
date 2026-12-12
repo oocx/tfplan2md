@@ -58,7 +58,7 @@ internal sealed partial class EnrichedAzureScopeFormatter
     /// </summary>
     /// <param name="scope">The Azure scope string to format.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
-    /// <param name="summary">Whether the text is for a summary line, which keeps its format (feature 147).</param>
+    /// <param name="summary">Whether the text is for a summary line, which formats resolved names as HTML (feature 147).</param>
     /// <returns>The formatted scope description.</returns>
     internal string FormatScope(string? scope, string? resourceAddress = null, bool summary = false)
     {
@@ -102,7 +102,7 @@ internal sealed partial class EnrichedAzureScopeFormatter
     /// </summary>
     /// <param name="scopeInfo">The parsed scope information.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
-    /// <param name="summary">Whether the text is for a summary line, which keeps its format (feature 147).</param>
+    /// <param name="summary">Whether the text is for a summary line, which formats resolved names as HTML (feature 147).</param>
     /// <returns>The formatted scope description.</returns>
     internal string Format(ScopeInfo scopeInfo, string? resourceAddress = null, bool summary = false)
     {
@@ -111,13 +111,11 @@ internal sealed partial class EnrichedAzureScopeFormatter
             return scopeInfo.Details;
         }
 
-        var subscriptionDisplay = summary
-            ? _entityMapper.GetSubscriptionDisplayName(scopeInfo.SubscriptionId, resourceAddress)
-            : GetSubscriptionTableLabel(scopeInfo.SubscriptionId, resourceAddress);
+        var subscriptionDisplay = GetSubscriptionTableLabel(scopeInfo.SubscriptionId, resourceAddress);
         var subscriptionLabel = string.IsNullOrWhiteSpace(subscriptionDisplay)
             ? scopeInfo.SubscriptionId ?? string.Empty
             : subscriptionDisplay;
-        var subscriptionValue = FormatCode(FormatSubscriptionLabel(subscriptionLabel), static label => $"`{label}`");
+        var subscriptionValue = FormatCode(FormatSubscriptionLabel(subscriptionLabel), static label => $"`{label}`", summary);
         var resourceGroupValue = FormatResourceGroupLabel(scopeInfo.ResourceGroup);
         var resourceNameValue = FormatResourceNameLabel(scopeInfo.Name);
 
@@ -138,12 +136,18 @@ internal sealed partial class EnrichedAzureScopeFormatter
     /// </summary>
     /// <param name="managementGroupId">The management group identifier.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the management group.</param>
-    /// <param name="summary">Whether the text is for a summary line (no legend marker).</param>
+    /// <param name="summary">Whether the text is for a summary line.</param>
     /// <returns>The formatted management group scope description.</returns>
     private string FormatManagementGroup(string managementGroupId, string? resourceAddress, bool summary)
     {
+        if (summary)
+        {
+            var summaryLabel = AzureLabelFormatter.FormatManagementGroupLabel(GetManagementGroupSummaryLabel(managementGroupId, resourceAddress));
+            return FormatCode(summaryLabel, MarkdownHelpers.FormatCodeTable, summary);
+        }
+
         var label = GetManagementGroupLabel(managementGroupId, resourceAddress);
-        return FormatManagementGroupScopeLabel(label, summary ? null : GetManagementGroupMarker(managementGroupId));
+        return FormatManagementGroupScopeLabel(label, GetManagementGroupMarker(managementGroupId));
     }
 
     /// <summary>
@@ -163,11 +167,11 @@ internal sealed partial class EnrichedAzureScopeFormatter
         {
             var tenantLabel = $"{AzureLabelFormatter.ManagementGroupIcon}{AzureLabelFormatter.NonBreakingSpace}" +
                 $"{TenantRootPrefix}{tenantName}{TenantRootSuffix}";
-            return FormatCode(tenantLabel + marker, MarkdownHelpers.FormatCodeTable);
+            return FormatCode(tenantLabel + marker, MarkdownHelpers.FormatCodeTable, summary: false);
         }
 
         var managementGroupLabel = $"{AzureLabelFormatter.ManagementGroupIcon}{AzureLabelFormatter.NonBreakingSpace}{label}";
-        return FormatCode(managementGroupLabel + marker, MarkdownHelpers.FormatCodeTable);
+        return FormatCode(managementGroupLabel + marker, MarkdownHelpers.FormatCodeTable, summary: false);
     }
 
     /// <summary>

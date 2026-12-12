@@ -5,6 +5,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -175,13 +176,17 @@ internal static partial class AzureAdSummaryBuilder
     }
 
     /// <summary>
-    /// Formats principal summaries with icon support and ID suffixes.
+    /// Formats principal summaries with icon support. While identity resolution is active, a name from the mapping file
+    /// shows no ID, which is in the legend; any other name keeps its ID, because no legend
+    /// lists it.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="attributeName">The attribute name used for icon resolution.</param>
     /// <param name="displayName">The resolved display name.</param>
     /// <param name="principalId">The principal identifier.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <param name="principalMapper">Mapper that names principals and knows their kind.</param>
+    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <param name="memberType">Optional member type for icon resolution.</param>
     /// <returns>Formatted principal summary string.</returns>
     private static string BuildPrincipalSummary(
@@ -190,14 +195,18 @@ internal static partial class AzureAdSummaryBuilder
         string displayName,
         string principalId,
         IconProviderRegistry? iconProviderRegistry,
+        IPrincipalMapper principalMapper,
+        IdentityServices? identity,
         string? memberType = null)
     {
         var iconValue = memberType is null ? displayName : memberType;
         var icon = ResolveIcon(model, attributeName, iconValue, iconProviderRegistry);
+        var marker = AzureSummaryMarkers.ForPrincipal(identity, principalMapper, principalId);
+        var label = displayName + marker;
         var formatted = string.IsNullOrWhiteSpace(icon)
-            ? FormatCodeSummary(displayName)
-            : FormatIconValueSummary($"{icon} {displayName}");
-        return $"{formatted} ({FormatCodeSummary(principalId)})";
+            ? FormatCodeSummary(label)
+            : FormatIconValueSummary($"{icon} {label}");
+        return marker is null ? $"{formatted} ({FormatCodeSummary(principalId)})" : formatted;
     }
 
     /// <summary>

@@ -274,7 +274,7 @@ jobs:
 
       - name: Publish test results
         if: success() || failure()
-        uses: EnricoMi/publish-unit-test-result-action@2ceeed2b8f26e15b06c3846719f75354febd9e7b # v2.23.0
+        uses: EnricoMi/publish-unit-test-result-action@a68780caa09a3511267101983a8f938b8a20b5c5 # v2.23.0
         with:
           files: ./TestResults/*.trx
           check_name: 'Docker Test Results'
@@ -363,7 +363,7 @@ jobs:
 
       - name: Publish test results
         if: success() || failure()
-        uses: EnricoMi/publish-unit-test-result-action@2ceeed2b8f26e15b06c3846719f75354febd9e7b # v2.23.0
+        uses: EnricoMi/publish-unit-test-result-action@a68780caa09a3511267101983a8f938b8a20b5c5 # v2.23.0
         with:
           files: ./TestResults/*.trx
           check_name: 'Test Results'

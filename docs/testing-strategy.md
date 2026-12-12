@@ -606,6 +606,17 @@ Property-based tests that verify markdown invariants that must ALWAYS hold, rega
 
 Property-based completeness tests that render all valid `TestData/*.json` fixtures across default CLI options, `--show-unchanged-values`, and `--render-target github`, and assert that every known non-null, non-sensitive leaf value in each resource's active state appears inside that resource's own `<details>` block (or merged parent block) unless explicitly matched by the documented 9-rule `SuppressionRule` allowlist (`UnchangedOnUpdateOrReplace`, `UnchangedNoOpParentOrChild`, `NullOrEmpty`, `SensitiveMasked`, `ImplicitProviderSecretField`, `UnknownAfterApplyOverride`, `AzureIdCaseOnlyDiff`, `ParentChildForeignKeyLink`, `ClassicFirewallAppFqdnTruncation`). Companion negative tests (`SuppressionAllowlist_UnexpectedMissingLeaf_FailsInvariant` and `SuppressionAllowlist_DroppedValuePresentInAnotherResource_FailsInvariant`) guarantee no unapproved silent attribute drops pass unnoticed or hide behind values in sibling resources.
 
+### Identity Resolution Tests (`MarkdownGeneration/Identity/`)
+
+| Test class | Description |
+|-----------|-------------|
+| `NoResolveGuidsBaselineTests` | Renders every snapshot case whose default output changed with Feature 147 with `--no-resolve-guids` and compares it with the frozen output from before the feature in `TestData/Snapshots/no-resolve-guids/`. Do not regenerate these baselines for changes to identity resolution |
+| `ExistingResolutionParityTests` | Verifies that resolution changes only how names that were resolved before are presented, not which names they are, and that existing summary lines stay the same |
+| `LookupUnresolvedGuidsScriptTests` (`Workflows/`) | Runs `scripts/lookup-unresolved-guids.py` with `python3` against a stub `az` |
+| `IdentityDocumentationTests` (`Architecture/`) | Verifies that README and `docs/features.md` describe the options, sections and script, and show no old inline format |
+
+`MarkdownInvariantTests` also maps every random GUID of every plan to a name with `|`, a backtick, `<`, `>` and `&`.
+
 ### Markdown Snapshot Tests (`MarkdownGeneration/MarkdownSnapshotTests.cs`)
 
 Golden file tests that detect unexpected changes in markdown output by comparing against approved baselines.

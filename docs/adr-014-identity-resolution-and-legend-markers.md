@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (feature 147, [design](features/147-guid-display-name-resolution/design.md))
+Accepted (feature 147, [design](features/147-guid-display-name-resolution/design.md))
 
 ## Context
 

@@ -38,4 +38,10 @@
 
 </details>
 
-> ℹ️ 1 resource with only filtered changes (e.g. Azure resource ID casing differences) is not shown. Use `--no-ignore-azure-id-case-changes` to see all changes.
+<details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
+<summary>🔄 azurerm_role_management_policy <b><code>demo</code></b> — <code>🛡️ Owner</code> in <code>🗂️ Tenant Contoso Corp (mg-root) root</code></summary>
+<br>
+
+_No attribute changes._
+
+</details>

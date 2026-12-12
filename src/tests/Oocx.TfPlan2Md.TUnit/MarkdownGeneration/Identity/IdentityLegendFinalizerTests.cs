@@ -48,14 +48,14 @@ public class IdentityLegendFinalizerTests
     }
 
     [Test]
-    public void Finalize_SummaryMarkerOfCollidingName_NeverSuffixed()
+    public void Finalize_CollisionBetweenSummaryLineAndTable_BothSuffixed()
     {
         var table = new IdentityMarkerTable();
-        var text = $"<summary>John{Marker(table, "John", "aaaa", "x", suffix: false)}</summary> `John{Marker(table, "John", "bbbb", "x")}`";
+        var text = $"<summary>John{Marker(table, "John", "aaaa", "x")}</summary> `John{Marker(table, "John", "bbbb", "x")}`";
 
         var result = IdentityLegendFinalizer.Finalize(text, table);
 
-        result.Should().StartWith("<summary>John</summary> `John (bbbb)`");
+        result.Should().StartWith("<summary>John (aaaa)</summary> `John (bbbb)`");
     }
 
     [Test]

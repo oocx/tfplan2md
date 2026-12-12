@@ -76,6 +76,49 @@ public partial class SensitiveValueInvariantTests
     }
 
     /// <summary>
+    /// Verifies that nested list sensitivity marks mask all descendant leaves (including nested lists of lists,
+    /// object-wrapped nested lists, and dotted properties inside nested lists) across create, update, and delete
+    /// actions and all render targets while keeping unmarked sibling values visible (Issue 169 F1).
+    /// </summary>
+    [Test]
+    [Arguments("azuredevops")]
+    [Arguments("github")]
+    [Arguments("bitbucket")]
+    public void NestedLists_SensitiveOuterOrInnerDimension_MasksDescendantsAndKeepsSiblingsVisible(string renderTarget)
+    {
+        const string state = """{"input":[["REVIEW_CANARY"],["visible_sibling"]],"obj":{"input":[["OBJ_CANARY"],["obj_ok"]]},"a":[[{"b":"DOTTED_CANARY"}]]}""";
+        const string marks = """{"input":[true,[]],"obj":{"input":[true,[]]},"a":true}""";
+
+        var createReport = Render(Plan("null_resource", "registry.terraform.io/hashicorp/null", ["create"], null, state, "false", marks), "--render-target", renderTarget);
+        var deleteReport = Render(Plan("null_resource", "registry.terraform.io/hashicorp/null", ["delete"], state, null, marks, "false"), "--render-target", renderTarget);
+        var updateReport = Render(
+            Plan(
+                "null_resource",
+                "registry.terraform.io/hashicorp/null",
+                ["update"],
+                """{"input":[["OLD_CANARY"],["visible_sibling"]],"obj":{"input":[["OLD_OBJ_CANARY"],["obj_ok"]]},"a":[[{"b":"OLD_DOTTED_CANARY"}]]}""",
+                state,
+                marks,
+                marks),
+            "--render-target",
+            renderTarget);
+
+        foreach (var report in new[] { createReport, deleteReport, updateReport })
+        {
+            report.Should().NotContain("REVIEW_CANARY");
+            report.Should().NotContain("OLD_CANARY");
+            report.Should().NotContain("OBJ_CANARY");
+            report.Should().NotContain("OLD_OBJ_CANARY");
+            report.Should().NotContain("DOTTED_CANARY");
+            report.Should().NotContain("OLD_DOTTED_CANARY");
+            report.Should().Contain("(sensitive)");
+        }
+
+        createReport.Should().Contain("visible_sibling").And.Contain("obj_ok");
+        deleteReport.Should().Contain("visible_sibling").And.Contain("obj_ok");
+    }
+
+    /// <summary>
     /// Verifies that no raw value appears when every resource of a TestData plan is fully sensitive. Whole plans exercise
     /// parent-child merging, so masked inline lists and masked separate children (for example subnets in their virtual
     /// network) are covered too (code review round 3, major 3).

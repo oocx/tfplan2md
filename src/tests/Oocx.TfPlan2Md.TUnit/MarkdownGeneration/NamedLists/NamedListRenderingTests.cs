@@ -288,4 +288,35 @@ public class NamedListRenderingTests
             "| ----------- | -------- | ------- |",
             "| ➕\u00A0**l** `x` |  |  |");
     }
+
+    [Test]
+    public void Render_NestedPropertyVsDottedLiteralKey_RendersRealChangeWithoutCasingNote()
+    {
+        var (_, markdown) = RenderWithCliDefaults(PlanJson([Res(
+            ["update"],
+            """{"a":{"b":"old"},"a.b":"stable"}""",
+            """{"a":{"b":"new"},"a.b":"stable"}""")]));
+
+        markdown.Should().Contain("| a.b | `old` | `new` |");
+        markdown.Should().NotContain("filtered changes");
+    }
+
+    [Test]
+    public void Render_ComputedDottedTag_ShowsKnownAfterApply()
+    {
+        var table = Table(RenderUpdate(
+            """{"tags":{"kubernetes.io/app":"v1"}}""",
+            """{"tags":{"kubernetes.io/app":null}}""",
+            options: null));
+
+        // Ensure computed tag via after_unknown renders (known after apply) rather than '-'
+        var computed = Table(Render(Res(
+            ["update"],
+            """{"tags":{"kubernetes.io/app":"v1"}}""",
+            """{"tags":{"kubernetes.io/app":null}}""",
+            afterUnknown: """{"tags":{"kubernetes.io/app":true}}""")));
+
+        computed.Should().Contain("| tags[\"kubernetes.io/app\"] | `v1` | `(known after apply)` |");
+        table.Should().Contain("| tags[\"kubernetes.io/app\"] | `v1` | - |");
+    }
 }

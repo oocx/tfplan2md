@@ -164,7 +164,9 @@ internal static class AzApiCompositionSupport
                 continue;
             }
 
-            if (checkTagSkip && attribute.Name.StartsWith("tags.", StringComparison.Ordinal))
+            if (checkTagSkip
+                && (attribute.Name.StartsWith("tags.", StringComparison.Ordinal)
+                    || attribute.Name.StartsWith("tags[\"", StringComparison.Ordinal)))
             {
                 continue;
             }

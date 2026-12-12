@@ -37,12 +37,13 @@ internal sealed partial class ResourceChangeStage
         string resourceType,
         IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
         DetectedCollection collection,
-        Dictionary<string, string?> beforeSensitive,
-        Dictionary<string, string?> afterSensitive)
+        Dictionary<AttributePath, string?> beforeSensitive,
+        Dictionary<AttributePath, string?> afterSensitive)
     {
         var path = collection.Path;
         var afterPath = collection.AfterPath;
-        var sourcePath = afterPath ?? collection.BeforePath ?? path;
+        var pathDisplay = path.FormatDisplay();
+        var sourcePath = (afterPath ?? collection.BeforePath ?? path).FormatDisplay();
         var sensitivity = ReadSensitivity(collection.BeforePath, afterPath, beforeSensitive, afterSensitive);
         var wholeSensitive = sensitivity.Whole;
         var isSensitive = sensitivity.Any;
@@ -96,7 +97,7 @@ internal sealed partial class ResourceChangeStage
         var largeness = wholeMasked ? (IsLarge: false, HasCompactDisplay: false) : ClassifyElements(model, providerName, resourceType, sourcePath);
         return new AttributeChangeModel
         {
-            Name = path,
+            Name = pathDisplay,
             Before = beforeDisplay,
             After = afterDisplay,
             IsSensitive = isSensitive,
@@ -276,7 +277,7 @@ internal sealed partial class ResourceChangeStage
     /// Reads the <c>after_unknown</c> node of a collection with its after-side indexed path, and whether the collection
     /// is unknown as a whole. A collection that does not exist after (<c>null</c> path) is never unknown.
     /// </summary>
-    private static (JsonElement? Node, bool WholeUnknown) ReadUnknown(Change change, string? afterPath, CollectionState afterState)
+    private static (JsonElement? Node, bool WholeUnknown) ReadUnknown(Change change, AttributePath? afterPath, CollectionState afterState)
     {
         if (afterPath is null)
         {

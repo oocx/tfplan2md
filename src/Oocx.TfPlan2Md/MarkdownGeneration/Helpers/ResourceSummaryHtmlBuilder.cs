@@ -286,11 +286,18 @@ internal static class ResourceSummaryHtmlBuilder
         }
 
         var state = isDeleteOrForget ? model.MaskedBeforeJson : model.MaskedAfterJson;
-        var flat = JsonFlattener.ConvertToFlatDictionary(state);
+        var flat = JsonFlattener.ConvertToFlatPathDictionary(state);
 
-        var tags = flat.Where(kvp => kvp.Key.StartsWith("tags.", StringComparison.OrdinalIgnoreCase))
-            .OrderBy(kvp => kvp.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(kvp => new { Key = kvp.Key[5..], Value = kvp.Value })
+        var tags = flat
+            .Where(kvp => kvp.Key.Segments.Length >= 2
+                && kvp.Key.Segments[0].Kind == Parsing.AttributePathSegmentKind.Property
+                && string.Equals(kvp.Key.Segments[0].Name, "tags", StringComparison.OrdinalIgnoreCase))
+            .Select(kvp => new
+            {
+                Key = FormatTagBadgeKey(kvp.Key),
+                kvp.Value
+            })
+            .OrderBy(tag => tag.Key, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         if (tags.Count == 0)
@@ -301,6 +308,15 @@ internal static class ResourceSummaryHtmlBuilder
         var badges = tags.Select(tag => FormatCodeTable($"{tag.Key}: {tag.Value}"));
         return $"**🏷️{NonBreakingSpace}Tags:**\n{string.Join('\n', badges.Select(badge => $" {badge}"))}";
     }
+
+    /// <summary>
+    /// Formats a tag path beneath <c>tags</c> for inline badge display, keeping single-level literal tag keys
+    /// unquoted (for example <c>kubernetes.io/app</c>).
+    /// </summary>
+    private static string FormatTagBadgeKey(Parsing.AttributePath tagPath)
+        => tagPath.Segments.Length == 2 && tagPath.Segments[1].Kind == Parsing.AttributePathSegmentKind.Property
+            ? tagPath.Segments[1].Name!
+            : tagPath.RelativeTo(new Parsing.AttributePath([tagPath.Segments[0]])).FormatDisplay();
 
     /// <summary>
     /// Formats a context value: an ID that its table cell names shows that name, every other value keeps its text.

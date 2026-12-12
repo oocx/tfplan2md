@@ -1,29 +1,31 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 /// <summary>
-/// Flattens one plan side into name-keyed paths, mirroring <see cref="JsonFlattener"/>, and records each value's
-/// indexed source path.
+/// Flattens one plan side into name-keyed <see cref="AttributePath"/> keys, mirroring <see cref="JsonFlattener"/>, and
+/// records each value's structured indexed source path.
 /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 2).
 /// </summary>
 internal static class NamedListFlattener
 {
     /// <summary>
-    /// Flattens one side.
+    /// Flattens one side using structured <see cref="AttributePath"/> keys so literal keys containing dots or brackets
+    /// never collide with nested object paths.
     /// </summary>
     /// <param name="root">The side's root value.</param>
     /// <param name="namedLists">The keyed paths of qualifying lists.</param>
-    /// <returns>The flattened values keyed by name-keyed path.</returns>
-    internal static Dictionary<string, NamedFlatEntry> Flatten(JsonElement? root, IReadOnlySet<string> namedLists)
+    /// <returns>The flattened values keyed by structured name-keyed path.</returns>
+    internal static Dictionary<AttributePath, NamedFlatPathEntry> Flatten(
+        JsonElement? root,
+        IReadOnlySet<AttributePath> namedLists)
     {
-        var result = new Dictionary<string, NamedFlatEntry>(System.StringComparer.Ordinal);
+        var result = new Dictionary<AttributePath, NamedFlatPathEntry>();
         if (root is { } element)
         {
-            Flatten(element, string.Empty, string.Empty, namedLists, result);
+            Flatten(element, AttributePath.Empty, AttributePath.Empty, namedLists, result);
         }
 
         return result;
@@ -37,14 +39,24 @@ internal static class NamedListFlattener
     /// <param name="indexed">The current indexed source path.</param>
     /// <param name="namedLists">The keyed paths of qualifying lists.</param>
     /// <param name="result">Destination dictionary of flattened entries.</param>
-    private static void Flatten(JsonElement element, string keyed, string indexed, IReadOnlySet<string> namedLists, Dictionary<string, NamedFlatEntry> result)
+    private static void Flatten(
+        JsonElement element,
+        AttributePath keyed,
+        AttributePath indexed,
+        IReadOnlySet<AttributePath> namedLists,
+        Dictionary<AttributePath, NamedFlatPathEntry> result)
     {
         switch (element.ValueKind)
         {
             case JsonValueKind.Object:
                 foreach (var property in element.EnumerateObject())
                 {
-                    Flatten(property.Value, Join(keyed, property.Name), Join(indexed, property.Name), namedLists, result);
+                    Flatten(
+                        property.Value,
+                        keyed.AppendProperty(property.Name),
+                        indexed.AppendProperty(property.Name),
+                        namedLists,
+                        result);
                 }
 
                 break;
@@ -53,34 +65,27 @@ internal static class NamedListFlattener
                 var index = 0;
                 foreach (var item in element.EnumerateArray())
                 {
-                    var suffix = string.Create(CultureInfo.InvariantCulture, $"[{index}]");
-                    var childKeyed = named ? keyed + TerraformKeyPath.FormatKey(item.GetProperty("name").GetString()!) : keyed + suffix;
-                    Flatten(item, childKeyed, indexed + suffix, namedLists, result);
+                    var childKeyed = named
+                        ? keyed.AppendNamedElement(item.GetProperty("name").GetString()!)
+                        : keyed.AppendIndex(index);
+                    Flatten(item, childKeyed, indexed.AppendIndex(index), namedLists, result);
                     index++;
                 }
 
                 break;
             case JsonValueKind.String:
-                result[keyed] = new NamedFlatEntry(indexed, element.GetString());
+                result[keyed] = new NamedFlatPathEntry(indexed, element.GetString());
                 break;
             case JsonValueKind.Number:
-                result[keyed] = new NamedFlatEntry(indexed, element.GetRawText());
+                result[keyed] = new NamedFlatPathEntry(indexed, element.GetRawText());
                 break;
             case JsonValueKind.True:
             case JsonValueKind.False:
-                result[keyed] = new NamedFlatEntry(indexed, element.GetBoolean() ? "true" : "false");
+                result[keyed] = new NamedFlatPathEntry(indexed, element.GetBoolean() ? "true" : "false");
                 break;
             case JsonValueKind.Null:
-                result[keyed] = new NamedFlatEntry(indexed, null);
+                result[keyed] = new NamedFlatPathEntry(indexed, null);
                 break;
         }
     }
-
-    /// <summary>
-    /// Joins a parent path prefix with a child property name.
-    /// </summary>
-    /// <param name="prefix">The parent path, or empty at root.</param>
-    /// <param name="name">The child property name.</param>
-    /// <returns>The joined path.</returns>
-    private static string Join(string prefix, string name) => prefix.Length == 0 ? name : $"{prefix}.{name}";
 }

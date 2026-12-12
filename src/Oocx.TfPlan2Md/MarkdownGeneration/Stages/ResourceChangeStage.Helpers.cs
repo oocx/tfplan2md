@@ -24,13 +24,13 @@ internal sealed partial class ResourceChangeStage
     /// Resolves the display label for a computed known-after-apply attribute.
     /// </summary>
     /// <param name="configurationReferences">Configuration references grouped by top-level attribute.</param>
-    /// <param name="flattenedKey">Flattened attribute key.</param>
+    /// <param name="path">Structured attribute path.</param>
     /// <returns>A formatted known-after-apply label with optional reference context.</returns>
     private static string ResolveKnownAfterApplyLabel(
         IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
-        string flattenedKey)
+        AttributePath path)
     {
-        var topLevelAttribute = GetTopLevelAttributeName(flattenedKey);
+        var topLevelAttribute = path.TopLevelAttributeName;
         if (!string.IsNullOrWhiteSpace(topLevelAttribute)
             && configurationReferences.TryGetValue(topLevelAttribute, out var references)
             && references.Count > 0)
@@ -43,40 +43,6 @@ internal sealed partial class ResourceChangeStage
         }
 
         return "(known after apply)";
-    }
-
-    /// <summary>
-    /// Extracts the top-level attribute name from a flattened key.
-    /// </summary>
-    /// <param name="flattenedKey">Flattened key such as <c>tags.env</c> or <c>rules[0].priority</c>.</param>
-    /// <returns>The top-level attribute name.</returns>
-    private static string GetTopLevelAttributeName(string flattenedKey)
-    {
-        if (string.IsNullOrWhiteSpace(flattenedKey))
-        {
-            return string.Empty;
-        }
-
-        var dotIndex = flattenedKey.IndexOf('.');
-        var bracketIndex = flattenedKey.IndexOf('[');
-
-        if (dotIndex < 0 && bracketIndex < 0)
-        {
-            return flattenedKey;
-        }
-
-        if (dotIndex < 0)
-        {
-            return flattenedKey[..bracketIndex];
-        }
-
-        if (bracketIndex < 0)
-        {
-            return flattenedKey[..dotIndex];
-        }
-
-        var endIndex = Math.Min(dotIndex, bracketIndex);
-        return flattenedKey[..endIndex];
     }
 
     /// <summary>
@@ -101,47 +67,13 @@ internal sealed partial class ResourceChangeStage
     }
 
     /// <summary>
-    /// Determines whether a flattened key lies at or below a detected primitive collection path.
+    /// Determines whether a structured path lies at or below a detected primitive collection path.
     /// </summary>
-    /// <param name="key">The flattened attribute key.</param>
-    /// <param name="collections">The detected collections keyed by path.</param>
+    /// <param name="key">The structured attribute path.</param>
+    /// <param name="collections">The detected collections keyed by structured path.</param>
     /// <returns><c>true</c> when the key is replaced by a compact collection row.</returns>
-    private static bool IsUnderCollection(string key, Dictionary<string, DetectedCollection> collections)
-    {
-        if (collections.Count == 0)
-        {
-            return false;
-        }
-
-        if (collections.ContainsKey(key))
-        {
-            return true;
-        }
-
-        var bracket = key.IndexOf('[', StringComparison.Ordinal);
-        while (bracket >= 0)
-        {
-            if (collections.ContainsKey(key[..bracket]))
-            {
-                return true;
-            }
-
-            bracket = key.IndexOf('[', bracket + 1, StringComparison.Ordinal);
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Flattens a JSON-like object into dotted attribute paths.
-    /// </summary>
-    /// <param name="obj">The source object.</param>
-    /// <param name="prefix">Optional prefix for nested traversal.</param>
-    /// <returns>The flattened attribute map.</returns>
-    private static Dictionary<string, string?> ConvertToFlatDictionary(object? obj, string prefix = "")
-    {
-        return JsonFlattener.ConvertToFlatDictionary(obj, prefix);
-    }
+    private static bool IsUnderCollection(AttributePath key, Dictionary<AttributePath, DetectedCollection> collections)
+        => collections.Count > 0 && key.GetAncestors().Any(collections.ContainsKey);
 
     /// <summary>
     /// Determines the normalized action string from Terraform's action list.
@@ -226,8 +158,8 @@ internal sealed partial class ResourceChangeStage
     private static void ApplyComputedKnownAfterApplyOverride(
         Change change,
         IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
-        string key,
-        string? unknownPath,
+        AttributePath key,
+        AttributePath? unknownPath,
         bool isSensitive,
         ref string? beforeDisplay,
         ref string? afterDisplay,

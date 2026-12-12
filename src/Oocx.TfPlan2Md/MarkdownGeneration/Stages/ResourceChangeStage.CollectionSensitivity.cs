@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -25,8 +26,8 @@ internal sealed partial class ResourceChangeStage
     /// mapped to one entry, so the whole collection is then treated as sensitive rather than risking that a marked
     /// value is shown.
     /// </summary>
-    /// <param name="beforePath">The indexed before-side collection path, or <c>null</c> when absent.</param>
-    /// <param name="afterPath">The indexed after-side collection path, or <c>null</c> when absent.</param>
+    /// <param name="beforePath">The structured indexed before-side collection path, or <c>null</c> when absent.</param>
+    /// <param name="afterPath">The structured indexed after-side collection path, or <c>null</c> when absent.</param>
     /// <param name="beforeSensitive">Flattened before-state sensitivity map.</param>
     /// <param name="afterSensitive">Flattened after-state sensitivity map.</param>
     /// <returns>The resolved collection sensitivity flags and per-side entry indices.</returns>
@@ -36,10 +37,10 @@ internal sealed partial class ResourceChangeStage
     /// path means the collection does not exist on that side.
     /// </remarks>
     private static CollectionSensitivity ReadSensitivity(
-        string? beforePath,
-        string? afterPath,
-        Dictionary<string, string?> beforeSensitive,
-        Dictionary<string, string?> afterSensitive)
+        AttributePath? beforePath,
+        AttributePath? afterPath,
+        Dictionary<AttributePath, string?> beforeSensitive,
+        Dictionary<AttributePath, string?> afterSensitive)
     {
         var beforeMarks = beforePath is null ? [] : ReadEntryMarks(beforePath, beforeSensitive);
         var afterMarks = afterPath is null ? [] : ReadEntryMarks(afterPath, afterSensitive);
@@ -54,29 +55,29 @@ internal sealed partial class ResourceChangeStage
     /// <summary>
     /// Reads the entry indices that one side's sensitivity map marks as sensitive beneath a collection path.
     /// </summary>
-    /// <param name="path">The collection path.</param>
-    /// <param name="sensitivity">One side's flattened sensitivity map.</param>
+    /// <param name="path">The structured collection path.</param>
+    /// <param name="sensitivity">One side's structured flattened sensitivity map.</param>
     /// <returns>The marked indices, or <c>null</c> when a mark beneath the path is not a plain entry index.</returns>
-    private static HashSet<int>? ReadEntryMarks(string path, Dictionary<string, string?> sensitivity)
+    private static HashSet<int>? ReadEntryMarks(AttributePath path, Dictionary<AttributePath, string?> sensitivity)
     {
-        var prefix = path + "[";
         var marks = new HashSet<int>();
+        var childDepth = path.Segments.Length + 1;
         foreach (var entry in sensitivity)
         {
-            if (entry.Value != "true" || !entry.Key.StartsWith(prefix, StringComparison.Ordinal))
+            if (entry.Value != "true"
+                || entry.Key.Segments.Length <= path.Segments.Length
+                || !entry.Key.StartsWith(path))
             {
                 continue;
             }
 
-            var rest = entry.Key.AsSpan(prefix.Length);
-            if (rest.Length < 2
-                || rest[^1] != ']'
-                || !int.TryParse(rest[..^1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index))
+            if (entry.Key.Segments.Length != childDepth
+                || entry.Key.Segments[^1].Kind != AttributePathSegmentKind.Index)
             {
                 return null;
             }
 
-            marks.Add(index);
+            marks.Add(entry.Key.Segments[^1].Index);
         }
 
         return marks;

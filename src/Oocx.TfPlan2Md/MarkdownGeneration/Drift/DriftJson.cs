@@ -50,7 +50,13 @@ internal static class DriftJson
     /// <returns>The display value, or <c>null</c> when absent.</returns>
     internal static string? ValueAt(JsonElement values, string path, string property)
     {
-        if (JsonFlattener.ConvertToFlatDictionary(values).TryGetValue(path, out var leaf))
+        if (Parsing.AttributePath.TryParseDisplay(path, out var parsed)
+            && JsonFlattener.ConvertToFlatPathDictionary(values).TryGetValue(parsed, out var leaf))
+        {
+            return leaf;
+        }
+
+        if (JsonFlattener.ConvertToFlatDictionary(values).TryGetValue(path, out leaf))
         {
             return leaf;
         }

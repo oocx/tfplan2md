@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Text.Json;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
@@ -15,13 +15,13 @@ internal sealed class NamedListQualifier
     private const string NameProperty = "name";
 
     /// <summary>Shared empty sensitivity dictionary used when querying a single side at a time.</summary>
-    private static readonly Dictionary<string, string?> NoSensitivity = new(StringComparer.Ordinal);
+    private static readonly Dictionary<AttributePath, string?> NoSensitivity = [];
 
     /// <summary>Flattened before-side sensitivity map.</summary>
-    private readonly Dictionary<string, string?> _beforeSensitive;
+    private readonly Dictionary<AttributePath, string?> _beforeSensitive;
 
     /// <summary>Flattened after-side sensitivity map.</summary>
-    private readonly Dictionary<string, string?> _afterSensitive;
+    private readonly Dictionary<AttributePath, string?> _afterSensitive;
 
     /// <summary>Raw <c>after_unknown</c> JSON tree for the resource.</summary>
     private readonly object? _afterUnknown;
@@ -34,8 +34,8 @@ internal sealed class NamedListQualifier
     /// <param name="afterUnknown">The raw <c>after_unknown</c> map.</param>
     internal NamedListQualifier(object? beforeSensitive, object? afterSensitive, object? afterUnknown)
     {
-        _beforeSensitive = JsonFlattener.ConvertToFlatDictionary(beforeSensitive);
-        _afterSensitive = JsonFlattener.ConvertToFlatDictionary(afterSensitive);
+        _beforeSensitive = JsonFlattener.ConvertToFlatPathDictionary(beforeSensitive);
+        _afterSensitive = JsonFlattener.ConvertToFlatPathDictionary(afterSensitive);
         _afterUnknown = afterUnknown;
     }
 
@@ -51,8 +51,8 @@ internal sealed class NamedListQualifier
     /// <param name="afterItems">The after-side elements.</param>
     /// <returns><c>true</c> when the list is matched by name.</returns>
     internal bool Qualifies(
-        string? beforePath,
-        string? afterPath,
+        AttributePath? beforePath,
+        AttributePath? afterPath,
         JsonElement? before,
         JsonElement? after,
         IReadOnlyList<JsonElement> beforeItems,
@@ -77,9 +77,9 @@ internal sealed class NamedListQualifier
 
             for (var index = 0; index < afterItems.Count; index++)
             {
-                var elementPath = string.Create(CultureInfo.InvariantCulture, $"{afterPath}[{index}]");
+                var elementPath = afterPath.AppendIndex(index);
                 if (AfterUnknownHelper.IsAttributeUnknownAfterApply(_afterUnknown, elementPath)
-                    || AfterUnknownHelper.IsAttributeUnknownAfterApply(_afterUnknown, elementPath + "." + NameProperty))
+                    || AfterUnknownHelper.IsAttributeUnknownAfterApply(_afterUnknown, elementPath.AppendProperty(NameProperty)))
                 {
                     return false;
                 }
@@ -97,14 +97,17 @@ internal sealed class NamedListQualifier
     /// <param name="count">The number of elements on that side.</param>
     /// <param name="sensitivity">The flattened sensitivity map for that side.</param>
     /// <returns><c>true</c> if any sensitivity mark disqualifies name matching.</returns>
-    private static bool IsAnySensitive(string? listPath, int count, Dictionary<string, string?> sensitivity)
+    private static bool IsAnySensitive(
+        AttributePath? listPath,
+        int count,
+        Dictionary<AttributePath, string?> sensitivity)
     {
         if (listPath is null)
         {
             return false;
         }
 
-        if (SensitivityHelper.IsSensitiveAttribute(listPath, sensitivity, NoSensitivity))
+        if (SensitivityHelper.IsSensitiveAttribute(listPath, null, sensitivity, NoSensitivity))
         {
             return true;
         }
@@ -112,8 +115,8 @@ internal sealed class NamedListQualifier
         for (var index = 0; index < count; index++)
         {
             // The hierarchical check of the name path covers the element, the list and every ancestor.
-            var namePath = string.Create(CultureInfo.InvariantCulture, $"{listPath}[{index}].{NameProperty}");
-            if (SensitivityHelper.IsSensitiveAttribute(namePath, sensitivity, NoSensitivity))
+            var namePath = listPath.AppendIndex(index).AppendProperty(NameProperty);
+            if (SensitivityHelper.IsSensitiveAttribute(namePath, null, sensitivity, NoSensitivity))
             {
                 return true;
             }

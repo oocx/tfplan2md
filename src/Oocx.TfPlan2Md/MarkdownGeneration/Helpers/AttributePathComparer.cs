@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
@@ -8,12 +9,34 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// So <c>a[2]</c> sorts before <c>a[10]</c>.
 /// Related feature: docs/features/148-compact-collection-diffs/specification.md.
 /// </summary>
-internal sealed class AttributePathComparer : IComparer<string>
+internal sealed class AttributePathComparer : IComparer<string>, IComparer<AttributePath>
 {
     /// <summary>
     /// Gets the shared comparer instance.
     /// </summary>
     internal static AttributePathComparer Instance { get; } = new();
+
+    /// <inheritdoc />
+    public int Compare(AttributePath? x, AttributePath? y)
+    {
+        if (ReferenceEquals(x, y))
+        {
+            return 0;
+        }
+
+        if (x is null)
+        {
+            return -1;
+        }
+
+        if (y is null)
+        {
+            return 1;
+        }
+
+        var displayCompare = Compare(x.FormatDisplay(), y.FormatDisplay());
+        return displayCompare != 0 ? displayCompare : x.CompareSegmentsTo(y);
+    }
 
     /// <inheritdoc />
     public int Compare(string? x, string? y)

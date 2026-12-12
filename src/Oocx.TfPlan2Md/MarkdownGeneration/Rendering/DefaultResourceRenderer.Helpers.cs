@@ -286,7 +286,8 @@ internal sealed partial class DefaultResourceRenderer
     private static bool ShouldSkipTagAttribute(ResourceChangeModel change, string attributeName)
     {
         return !string.IsNullOrWhiteSpace(change.TagsBadges)
-            && attributeName.StartsWith("tags.", StringComparison.Ordinal);
+            && (attributeName.StartsWith("tags.", StringComparison.Ordinal)
+                || attributeName.StartsWith("tags[\"", StringComparison.Ordinal));
     }
 
     /// <summary>

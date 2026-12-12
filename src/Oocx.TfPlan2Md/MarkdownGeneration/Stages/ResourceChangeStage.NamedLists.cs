@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -17,11 +18,16 @@ internal sealed partial class ResourceChangeStage
     /// </summary>
     /// <param name="alignment">The resource's name-matched list alignment.</param>
     /// <param name="row">The row built from the name-keyed path.</param>
-    /// <param name="sourcePath">The indexed path the row came from.</param>
+    /// <param name="keyedPath">The structured name-keyed path of the row.</param>
+    /// <param name="sourcePath">The indexed display path the row came from.</param>
     /// <returns>The completed row.</returns>
-    private static AttributeChangeModel WithElement(NamedListAlignment alignment, AttributeChangeModel row, string sourcePath)
+    private static AttributeChangeModel WithElement(
+        NamedListAlignment alignment,
+        AttributeChangeModel row,
+        AttributePath keyedPath,
+        string sourcePath)
     {
-        var element = alignment.ElementOf(row.Name);
+        var element = alignment.ElementPathOf(keyedPath);
         return new AttributeChangeModel
         {
             Name = row.Name,
@@ -34,8 +40,8 @@ internal sealed partial class ResourceChangeStage
             IsUnchanged = row.IsUnchanged,
             IsNullToValue = row.IsNullToValue,
             SourcePath = sourcePath,
-            ElementPath = element?.Path,
-            RelativeName = element is null ? row.Name : row.Name[(element.Path.Length + 1)..]
+            ElementPath = element?.Model.Path,
+            RelativeName = element is null ? row.Name : keyedPath.RelativeTo(element.Path).FormatDisplay()
         };
     }
 
@@ -46,7 +52,7 @@ internal sealed partial class ResourceChangeStage
     /// <param name="alignment">The resource's name-matched list alignment.</param>
     /// <param name="orderChange">The order change.</param>
     /// <returns>The order row.</returns>
-    private static AttributeChangeModel BuildOrderRow(NamedListAlignment alignment, NamedListOrderChange orderChange)
+    private static AttributeChangeModel BuildOrderRow(NamedListAlignment alignment, NamedListOrderPathChange orderChange)
     {
         var beforeKeys = orderChange.BeforeNames.Select(name => new CollectionElementKey(JsonValueKind.String, name)).ToList();
         var afterKeys = orderChange.AfterNames.Select(name => new CollectionElementKey(JsonValueKind.String, name)).ToList();
@@ -62,13 +68,13 @@ internal sealed partial class ResourceChangeStage
 
         var row = new AttributeChangeModel
         {
-            Name = orderChange.ListPath,
+            Name = orderChange.ListPath.FormatDisplay(),
             Before = CollectionCanonicalText.FromModel(model.BeforeState, model.Before),
             After = CollectionCanonicalText.FromModel(model.AfterState, model.After),
             Collection = model
         };
 
-        var sourcePath = alignment.ToSourcePath(orderChange.ListPath, afterSide: true) ?? orderChange.ListPath;
-        return WithElement(alignment, row, sourcePath);
+        var sourcePath = (alignment.ToSourcePath(orderChange.ListPath, afterSide: true) ?? orderChange.ListPath).FormatDisplay();
+        return WithElement(alignment, row, orderChange.ListPath, sourcePath);
     }
 }

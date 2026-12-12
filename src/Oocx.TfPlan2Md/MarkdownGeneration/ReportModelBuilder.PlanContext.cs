@@ -166,15 +166,9 @@ internal partial class ReportModelBuilder
         var correlatedForResource = new HashSet<RelevantAttributeModel>(ReferenceEqualityComparer.Instance);
         foreach (var refs in rc.ConfigurationReferences.Values)
         {
-            foreach (var reference in refs)
+            foreach (var ra in ResolveRelevantAttributesForReferences(refs, byUpstream))
             {
-                if (TryResolveRelevantAttributesForReference(reference, byUpstream, out var raList))
-                {
-                    foreach (var ra in raList)
-                    {
-                        correlatedForResource.Add(ra);
-                    }
-                }
+                correlatedForResource.Add(ra);
             }
         }
 
@@ -217,29 +211,21 @@ internal partial class ReportModelBuilder
                 continue;
             }
 
-            foreach (var reference in topAttrRefs)
+            foreach (var ra in ResolveRelevantAttributesForReferences(topAttrRefs, byUpstream))
             {
-                if (!TryResolveRelevantAttributesForReference(reference, byUpstream, out var raList))
+                // Only entries correlated in BuildCorrelatedSet qualify; deduplicate by ra reference
+                if (!correlated.Contains(ra) || !forcedRaSet.Add(ra))
                 {
                     continue;
                 }
 
-                foreach (var ra in raList)
+                forcedAnnotations.Add(new Models.ForcedReplacementAnnotation
                 {
-                    // Only entries correlated in BuildCorrelatedSet qualify; deduplicate by ra reference
-                    if (!correlated.Contains(ra) || !forcedRaSet.Add(ra))
-                    {
-                        continue;
-                    }
-
-                    forcedAnnotations.Add(new Models.ForcedReplacementAnnotation
-                    {
-                        LocalAttribute = topAttr,
-                        UpstreamResource = ra.Resource,
-                        UpstreamAttributePath = ra.AttributePath,
-                        IsChangingInThisPlan = replacedOrDestroyed.Contains(ra.Resource)
-                    });
-                }
+                    LocalAttribute = topAttr,
+                    UpstreamResource = ra.Resource,
+                    UpstreamAttributePath = ra.AttributePath,
+                    IsChangingInThisPlan = replacedOrDestroyed.Contains(ra.Resource)
+                });
             }
         }
 
@@ -270,49 +256,5 @@ internal partial class ReportModelBuilder
                 IsChangingInThisPlan = replacedOrDestroyed.Contains(ra.Resource)
             })
             .ToList();
-    }
-
-    /// <summary>
-    /// Resolves a configuration reference to the most specific upstream resource key present in
-    /// <paramref name="byUpstream"/>, progressively stripping trailing path segments until a match is found.
-    /// This supports managed resources, data sources, and module-prefixed references without relying on
-    /// a fixed dot-segment heuristic.
-    /// Related feature: docs/features/660-inline-relevant-attributes/architecture.md.
-    /// </summary>
-    /// <param name="reference">The raw reference string from <c>ConfigurationReferences</c>.</param>
-    /// <param name="byUpstream">Lookup keyed by upstream resource address.</param>
-    /// <param name="relevantAttributes">The resolved relevant attributes when a match is found.</param>
-    /// <returns><c>true</c> when a matching upstream resource key is found; otherwise <c>false</c>.</returns>
-    private static bool TryResolveRelevantAttributesForReference(
-        string reference,
-        Dictionary<string, List<RelevantAttributeModel>> byUpstream,
-        out List<RelevantAttributeModel> relevantAttributes)
-    {
-        relevantAttributes = [];
-
-        if (string.IsNullOrWhiteSpace(reference))
-        {
-            return false;
-        }
-
-        var candidate = reference;
-        while (!string.IsNullOrWhiteSpace(candidate))
-        {
-            if (byUpstream.TryGetValue(candidate, out var resolvedRelevantAttributes))
-            {
-                relevantAttributes = resolvedRelevantAttributes;
-                return true;
-            }
-
-            var lastDot = candidate.LastIndexOf('.', StringComparison.Ordinal);
-            if (lastDot < 0)
-            {
-                break;
-            }
-
-            candidate = candidate[..lastDot];
-        }
-
-        return false;
     }
 }

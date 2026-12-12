@@ -1,12 +1,12 @@
 {
   "type": "feature",
   "slug": "147-guid-display-name-resolution",
-  "stage": "code-reviewer",
+  "stage": "uat-tester",
   "status": "running",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
-    "uat": "n/a"
+    "uat": "required"
   },
   "attempts": {
     "requirements-engineer": 1,

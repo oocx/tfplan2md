@@ -636,6 +636,7 @@ Use `CliProcess` (`CLI/CliProcess.cs`) when a test needs the exact texts of the 
 Every started process costs time on a build server with few cores, so:
 
 - Start one process per test, and only when the test needs the exact error texts or standard input. Use `InProcessCli` (`CLI/InProcessCli.cs`) when it needs only the report, for example to compare two inputs.
+- All tests in the test process share the console, the current directory and environment variables. `InProcessCli` therefore renders for GitHub (the default target Azure DevOps writes a pipeline variable to the console) and must only get absolute paths and input without warnings or errors. Pass `InProcessCli.ReportOptions` to `CliProcess` when a test compares both. A test that checks console output of an in-process run captures the console and needs `[NotInParallel("CLI")]`.
 - Add `[ParallelLimiter<CliProcessLimit>]` and `[Timeout(CliProcessLimit.TestTimeout)]` to every test that uses `CliProcess`. The limiter runs one such test per core. The longer timeout is necessary because long synchronous tests can occupy the thread pool for more than the 10 seconds that other tests have.
 
 ### Markdown Snapshot Tests (`MarkdownGeneration/MarkdownSnapshotTests.cs`)

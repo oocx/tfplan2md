@@ -47,7 +47,7 @@ public class JsonCompatibilityTests
     {
         using var directory = new TemporaryDirectory();
 
-        var result = await CliProcess.RunAsync(["--hide-metadata", directory.Write("plan.json", testCase.Input)], null, cancellationToken);
+        var result = await CliProcess.RunAsync([.. InProcessCli.ReportOptions, directory.Write("plan.json", testCase.Input)], null, cancellationToken);
 
         result.StandardError.TrimEnd().Should().Be(testCase.StandardError.TrimEnd());
         result.ExitCode.Should().Be(testCase.ExitCode);
@@ -100,7 +100,7 @@ public class JsonCompatibilityTests
         var plan = directory.Write("plan.json", MappingPlan);
         var mapping = directory.Write("mapping.json", testCase.Input);
 
-        var result = await CliProcess.RunAsync(["--hide-metadata", "--debug", "-p", mapping, plan], null, cancellationToken);
+        var result = await CliProcess.RunAsync([.. InProcessCli.ReportOptions, "--debug", "-p", mapping, plan], null, cancellationToken);
 
         result.ExitCode.Should().Be(0);
         result.StandardError.TrimEnd().Replace(mapping, "mapping.json", StringComparison.Ordinal).Should().Be(testCase.StandardError.TrimEnd());

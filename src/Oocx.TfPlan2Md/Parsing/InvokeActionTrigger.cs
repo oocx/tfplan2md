@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace Oocx.TfPlan2Md.Parsing;
 
 /// <summary>
@@ -8,5 +6,5 @@ namespace Oocx.TfPlan2Md.Parsing;
 /// Related feature: docs/features/122-terraform-1-15-support/specification.md.
 /// </summary>
 public record InvokeActionTrigger(
-    [property: JsonPropertyName("reason")] string? Reason = null
+    string? Reason = null
 );

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
-using System.Text.Json;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -17,9 +17,7 @@ internal static class AzureRoleDefinitionsRegistry
     /// <exception cref="InvalidOperationException">Thrown when the embedded resource cannot be loaded or parsed.</exception>
     internal static FrozenDictionary<string, string> Load()
     {
-        var roles = JsonSerializer.Deserialize(
-            EmbeddedJsonPayloads.AzureRoleDefinitions,
-            AzureRoleDefinitionsJsonContext.Default.DictionaryStringString);
+        var roles = JsonBindingReader.ReadDocument(EmbeddedJsonPayloads.AzureRoleDefinitions, static (ref reader) => reader.ReadTextMap());
         if (roles is null || roles.Count == 0)
         {
             throw new InvalidOperationException("Failed to parse role definitions from generated payload.");

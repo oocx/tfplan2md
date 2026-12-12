@@ -84,14 +84,12 @@ public class ArchitectureBoundaryTests
     /// <summary>
     /// Verifies that the Parsing layer does not depend on Platforms.
     /// Core domain should be independent of platform metadata.
-    /// Known exemption: TfPlanJsonContext (JSON source generation limitation).
     /// </summary>
     [Test]
     public void Parsing_ShouldNotDependOn_Platforms()
     {
         var result = Types.InAssembly(typeof(TerraformPlan).Assembly)
             .That().ResideInNamespace(ParsingNamespace)
-            .And().DoNotHaveNameMatching("TfPlanJsonContext") // Exempt: JSON source generation requires all types in one context (Issue #TBD)
             .ShouldNot().HaveDependencyOn("Oocx.TfPlan2Md.Platforms")
             .GetResult();
 
@@ -99,7 +97,7 @@ public class ArchitectureBoundaryTests
         {
             throw new AssertionException(CreateViolationMessage(
                 "Parsing layer must not depend on Platforms",
-                "Core domain layer should be independent of platform-specific metadata concerns. Exemption: TfPlanJsonContext uses Platforms types for JSON source generation (System.Text.Json limitation).",
+                "Core domain layer should be independent of platform-specific metadata concerns.",
                 result.FailingTypes));
         }
     }

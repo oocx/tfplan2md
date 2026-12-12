@@ -70,7 +70,7 @@ internal static partial class IdentityMarkers
     internal static string? Strip(string? text)
         => string.IsNullOrEmpty(text) || !ContainsAny(text)
             ? text
-            : AnchorLineRegex().Replace(MarkerRegex().Replace(text, string.Empty), string.Empty);
+            : AnchorLineRegex().Replace(MarkerRegex().Replace(text, static _ => string.Empty), static _ => string.Empty);
 
     /// <summary>
     /// Finds the first legend anchor.
@@ -84,7 +84,7 @@ internal static partial class IdentityMarkers
     /// </summary>
     /// <param name="text">The text.</param>
     /// <returns>The text without anchors.</returns>
-    internal static string RemoveAnchors(string text) => AnchorLineRegex().Replace(text, string.Empty);
+    internal static string RemoveAnchors(string text) => AnchorLineRegex().Replace(text, static _ => string.Empty);
 
     /// <summary>Matches a marker: raw, HTML-encoded or JSON-escaped (backslash possibly doubled by markdown escaping).</summary>
     [GeneratedRegex(@"(?:|&#xE010;|&#57360;|\\{1,2}uE010)(?<index>[0-9]+)(?:|&#xE011;|&#57361;|\\{1,2}uE011)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 2000)]

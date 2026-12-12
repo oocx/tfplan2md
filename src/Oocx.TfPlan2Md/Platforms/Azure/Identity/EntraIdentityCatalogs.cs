@@ -1,24 +1,15 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure.Identity;
 
 /// <summary>
-/// An embedded identity catalog: where the data came from and its entries keyed by ID.
+/// An embedded identity catalog. The file also names its source, which the application does not need.
 /// </summary>
-internal sealed class IdentityCatalogFile
-{
-    /// <summary>Gets or sets the source URL, retrieval date and notes.</summary>
-    [JsonPropertyName("source")]
-    public Dictionary<string, string>? Source { get; set; }
-
-    /// <summary>Gets or sets the display names keyed by ID.</summary>
-    [JsonPropertyName("entries")]
-    public Dictionary<string, string>? Entries { get; set; }
-}
+/// <param name="Entries">The display names keyed by ID.</param>
+internal sealed record IdentityCatalogFile(Dictionary<string, string>? Entries);
 
 /// <summary>
 /// Loads the embedded Microsoft Entra role template and first-party application catalogs.
@@ -26,6 +17,13 @@ internal sealed class IdentityCatalogFile
 /// </summary>
 internal static class EntraIdentityCatalogs
 {
+    /// <summary>Reads a catalog file.</summary>
+    private static readonly JsonRecordBinding<IdentityCatalogFile> CatalogBinding = new(
+        "Oocx.TfPlan2Md.Platforms.Azure.Identity.IdentityCatalogFile", new IdentityCatalogFile(Entries: null), StringComparer.Ordinal)
+    {
+        ["entries"] = static (ref reader, catalog) => catalog with { Entries = reader.ReadTextMap() },
+    };
+
     /// <summary>Lazily loaded role templates.</summary>
     private static readonly Lazy<FrozenDictionary<string, string>> RoleTemplatesValue = new(() => Load(EmbeddedJsonPayloads.EntraRoleTemplates, "EntraRoleTemplates"));
 
@@ -43,7 +41,7 @@ internal static class EntraIdentityCatalogs
     /// </summary>
     private static FrozenDictionary<string, string> Load(ReadOnlySpan<byte> payload, string name)
     {
-        var file = JsonSerializer.Deserialize(payload, IdentityCatalogJsonContext.Default.IdentityCatalogFile);
+        var file = JsonBindingReader.ReadDocument(payload, static (ref reader) => reader.ReadRecord(CatalogBinding));
         if (file?.Entries is not { Count: > 0 } entries)
         {
             throw new InvalidOperationException($"Failed to parse the {name} catalog from the generated payload.");

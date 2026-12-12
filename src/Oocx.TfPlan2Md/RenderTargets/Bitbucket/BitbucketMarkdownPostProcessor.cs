@@ -10,53 +10,46 @@ namespace Oocx.TfPlan2Md.RenderTargets.Bitbucket;
 /// Bitbucket Cloud PR comments do not support arbitrary HTML, so the renderer removes
 /// details/summary containers, converts HTML code/bold tags to markdown, and degrades
 /// HTML line breaks to plain text separators.
+/// The patterns are compiled at build time. <c>CultureInvariant</c> keeps their case rules independent of the culture of
+/// the build machine and equal to the invariant globalization mode the application runs in.
 /// </remarks>
-internal static class BitbucketMarkdownPostProcessor
+internal static partial class BitbucketMarkdownPostProcessor
 {
-    private static readonly Regex DetailsBlockRegex = new(
-        "(?:<br\\s*/?>\\s*)?<details[^>]*>\\s*<summary>(?<summary>.*?)</summary>\\s*(?:<br\\s*/?>)?",
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(2));
+    /// <summary>Finds the start of a collapsible section, because only its summary text is kept.</summary>
+    [GeneratedRegex("(?:<br\\s*/?>\\s*)?<details[^>]*>\\s*<summary>(?<summary>.*?)</summary>\\s*(?:<br\\s*/?>)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.ExplicitCapture, 2000)]
+    private static partial Regex DetailsBlockRegex();
 
-    private static readonly Regex ClosingDetailsRegex = new(
-        "</details>",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(1));
+    /// <summary>Finds the end of a collapsible section.</summary>
+    [GeneratedRegex("</details>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex ClosingDetailsRegex();
 
-    private static readonly Regex SpanTagRegex = new(
-        "</?span[^>]*>",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(1));
+    /// <summary>Finds span tags, which only carry styles that Bitbucket does not render.</summary>
+    [GeneratedRegex("</?span[^>]*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex SpanTagRegex();
 
-    private static readonly Regex PreCodeRegex = new(
-        "<pre[^>]*><code[^>]*>(?<content>.*?)</code></pre>",
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(2));
+    /// <summary>Finds preformatted code blocks. Has to run before <see cref="CodeRegex"/>, which also matches their inner tag.</summary>
+    [GeneratedRegex("<pre[^>]*><code[^>]*>(?<content>.*?)</code></pre>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.ExplicitCapture, 2000)]
+    private static partial Regex PreCodeRegex();
 
-    private static readonly Regex CodeRegex = new(
-        "<code[^>]*>(?<content>.*?)</code>",
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(2));
+    /// <summary>Finds inline code, which markdown can express.</summary>
+    [GeneratedRegex("<code[^>]*>(?<content>.*?)</code>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.ExplicitCapture, 2000)]
+    private static partial Regex CodeRegex();
 
-    private static readonly Regex BoldRegex = new(
-        "<b>(?<content>.*?)</b>",
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(1));
+    /// <summary>Finds bold text, which markdown can express.</summary>
+    [GeneratedRegex("<b>(?<content>.*?)</b>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex BoldRegex();
 
-    private static readonly Regex BreakRegex = new(
-        "<br\\s*/?>",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(1));
+    /// <summary>Finds HTML line breaks, which Bitbucket shows as text.</summary>
+    [GeneratedRegex("<br\\s*/?>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex BreakRegex();
 
-    private static readonly Regex ResidualTagRegex = new(
-        "</?(details|summary|pre|code|b)[^>]*>",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(1));
+    /// <summary>Finds tags that are left because they have no matching counterpart.</summary>
+    [GeneratedRegex("</?(details|summary|pre|code|b)[^>]*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex ResidualTagRegex();
 
-    private static readonly Regex ExcessBlankLinesRegex = new(
-        "\\n{3,}",
-        RegexOptions.Compiled | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(1));
+    /// <summary>Finds the runs of blank lines that removed tags leave behind.</summary>
+    [GeneratedRegex("\\n{3,}", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex ExcessBlankLinesRegex();
 
     /// <summary>
     /// Rewrites HTML-enhanced markdown into Bitbucket-compatible markdown.
@@ -76,15 +69,15 @@ internal static class BitbucketMarkdownPostProcessor
             .Replace("&nbsp;", " ", StringComparison.Ordinal)
             .Replace("&emsp;", "\u2003", StringComparison.Ordinal);
 
-        normalized = SpanTagRegex.Replace(normalized, string.Empty);
-        normalized = DetailsBlockRegex.Replace(normalized, match => $"\n\n{match.Groups["summary"].Value}\n\n");
-        normalized = ClosingDetailsRegex.Replace(normalized, "\n");
-        normalized = PreCodeRegex.Replace(normalized, match => RenderFencedCode(NormalizeBlockCode(match.Groups["content"].Value)));
-        normalized = CodeRegex.Replace(normalized, match => RenderInlineCode(NormalizeInlineCode(match.Groups["content"].Value)));
-        normalized = BoldRegex.Replace(normalized, match => $"**{match.Groups["content"].Value}**");
-        normalized = BreakRegex.Replace(normalized, " / ");
-        normalized = ResidualTagRegex.Replace(normalized, string.Empty);
-        normalized = ExcessBlankLinesRegex.Replace(normalized, "\n\n");
+        normalized = SpanTagRegex().Replace(normalized, static _ => string.Empty);
+        normalized = DetailsBlockRegex().Replace(normalized, match => $"\n\n{match.Groups["summary"].Value}\n\n");
+        normalized = ClosingDetailsRegex().Replace(normalized, static _ => "\n");
+        normalized = PreCodeRegex().Replace(normalized, match => RenderFencedCode(NormalizeBlockCode(match.Groups["content"].Value)));
+        normalized = CodeRegex().Replace(normalized, match => RenderInlineCode(NormalizeInlineCode(match.Groups["content"].Value)));
+        normalized = BoldRegex().Replace(normalized, match => $"**{match.Groups["content"].Value}**");
+        normalized = BreakRegex().Replace(normalized, static _ => " / ");
+        normalized = ResidualTagRegex().Replace(normalized, static _ => string.Empty);
+        normalized = ExcessBlankLinesRegex().Replace(normalized, static _ => "\n\n");
 
         return normalized.TrimEnd();
     }
@@ -122,7 +115,7 @@ internal static class BitbucketMarkdownPostProcessor
     private static string ConvertHtmlToPlainText(string content, string lineBreakReplacement)
     {
         var decoded = WebUtility.HtmlDecode(content);
-        var withoutBreaks = BreakRegex.Replace(decoded, lineBreakReplacement);
+        var withoutBreaks = BreakRegex().Replace(decoded, _ => lineBreakReplacement);
         return withoutBreaks.Replace("\u00A0", " ", StringComparison.Ordinal);
     }
 

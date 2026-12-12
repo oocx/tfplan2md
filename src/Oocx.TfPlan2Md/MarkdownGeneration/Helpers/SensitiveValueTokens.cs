@@ -18,7 +18,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// diff could split one.
 /// Related issue: docs/issues/167-rendering-fixes/analysis.md (scope D, Maintainer decision 4).
 /// </remarks>
-internal static class SensitiveValueTokens
+internal static partial class SensitiveValueTokens
 {
     /// <summary>The placeholder a token renders as, the same text the attribute tables use.</summary>
     internal const string Placeholder = "(sensitive)";
@@ -33,10 +33,8 @@ internal static class SensitiveValueTokens
     /// Matches a token: raw, HTML-encoded by an encoder that escapes non-ASCII characters, or JSON-escaped by a compact
     /// JSON writer (<c>\uE000</c>), with the backslash possibly doubled by markdown escaping (code review round 4).
     /// </summary>
-    private static readonly Regex TokenRegex = new(
-        @"(?:\uE000|&#xE000;|&#57344;|\\{1,2}uE000)[0-9]+(?:\uE001|&#xE001;|&#57345;|\\{1,2}uE001)",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-        TimeSpan.FromSeconds(2));
+    [GeneratedRegex(@"(?:\uE000|&#xE000;|&#57344;|\\{1,2}uE000)[0-9]+(?:\uE001|&#xE001;|&#57345;|\\{1,2}uE001)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
+    private static partial Regex TokenRegex();
 
     /// <summary>The last token number handed out, unique per process so tokens of different resources never collide.</summary>
     private static long _lastId;
@@ -67,5 +65,5 @@ internal static class SensitiveValueTokens
                 && text.IndexOf("&#", StringComparison.Ordinal) < 0
                 && text.IndexOf("uE000", StringComparison.OrdinalIgnoreCase) < 0)
             ? text
-            : TokenRegex.Replace(text, Placeholder);
+            : TokenRegex().Replace(text, static _ => Placeholder);
 }

@@ -618,6 +618,21 @@ Property-based completeness tests that render all valid `TestData/*.json` fixtur
 
 `MarkdownInvariantTests` also maps every random GUID of every plan to a name with `|`, a backtick, `<`, `>` and `&`.
 
+### Complete Command and Reference Tests (Feature 170)
+
+The application has its own JSON binding and pattern matcher ([ADR-015](adr-015-size-sensitive-framework-features.md)). These tests compare them with the framework code they replace:
+
+| Test class | Description |
+|-----------|-------------|
+| `JsonCompatibilityTests` (`Parsing/`) | Compares accepted input and error messages with the results recorded from the 1.54.1 binary in `TestData/JsonCompatibility/`. Never edit the recorded results by hand |
+| `JsonBindingReaderTests` (`Parsing/`) | Covers every path rule and message form of the binding |
+| `TextPatternTests` (`MarkdownGeneration/`) | Compares every registered pattern and icon rule with the .NET regular expression engine. New patterns are covered without a change to the test |
+| `GeneratedRegexReferenceTests` (`MarkdownGeneration/`) | Compares the patterns compiled at build time with their run-time originals on all snapshot files and random text |
+| `PlanWithoutResourceChangesTests` (`CLI/`) | Runs the complete command on plans without `resource_changes` and on JSON that is not a plan |
+| `CliComprehensiveDemoSnapshotTests` (`CLI/`) | Keeps the report current that `scripts/verify-release-binary.sh` compares every release binary with |
+
+Use `CliProcess` (`CLI/CliProcess.cs`) when a test needs the exact texts of the published command: it starts `tfplan2md.dll` in its own process with its `runtimeconfig.json`. Tests that call the code directly see other framework messages.
+
 ### Markdown Snapshot Tests (`MarkdownGeneration/MarkdownSnapshotTests.cs`)
 
 Golden file tests that detect unexpected changes in markdown output by comparing against approved baselines.

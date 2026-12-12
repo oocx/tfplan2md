@@ -1,5 +1,5 @@
+using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 
 namespace Oocx.TfPlan2Md.Parsing;
 
@@ -8,8 +8,6 @@ namespace Oocx.TfPlan2Md.Parsing;
 /// </summary>
 public class TerraformPlanParser
 {
-    private static readonly JsonTypeInfo<TerraformPlan> PlanTypeInfo = TfPlanJsonContext.Default.TerraformPlan;
-
     /// <summary>
     /// Parses a Terraform plan from a JSON string.
     /// </summary>
@@ -23,15 +21,7 @@ public class TerraformPlanParser
             throw new TerraformPlanParseException("Input JSON string cannot be null.");
         }
 
-        try
-        {
-            var plan = JsonSerializer.Deserialize(json, PlanTypeInfo);
-            return plan ?? throw new TerraformPlanParseException("Deserialization returned null.");
-        }
-        catch (JsonException ex)
-        {
-            throw new TerraformPlanParseException($"Failed to parse Terraform plan JSON: {ex.Message}", ex);
-        }
+        return Parse(Encoding.UTF8.GetBytes(json));
     }
 
     /// <summary>
@@ -48,10 +38,24 @@ public class TerraformPlanParser
             throw new TerraformPlanParseException("Input stream cannot be null.");
         }
 
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer, cancellationToken);
+        var json = buffer.GetBuffer().AsSpan(0, (int)buffer.Length);
+        return Parse(json.StartsWith(Encoding.UTF8.Preamble) ? json[Encoding.UTF8.Preamble.Length..] : json);
+    }
+
+    /// <summary>
+    /// Parses a Terraform plan from UTF-8 text.
+    /// </summary>
+    /// <param name="json">The text without a byte order mark.</param>
+    /// <returns>The parsed Terraform plan.</returns>
+    /// <exception cref="TerraformPlanParseException">Thrown when parsing fails.</exception>
+    private static TerraformPlan Parse(ReadOnlySpan<byte> json)
+    {
         try
         {
-            var plan = await JsonSerializer.DeserializeAsync(stream, PlanTypeInfo, cancellationToken);
-            return plan ?? throw new TerraformPlanParseException("Deserialization returned null.");
+            var plan = TerraformPlanReader.Read(json) ?? throw new TerraformPlanParseException("Deserialization returned null.");
+            return TerraformPlanRecognizer.EnsureResourceChanges(plan);
         }
         catch (JsonException ex)
         {

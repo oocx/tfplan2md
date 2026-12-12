@@ -2,8 +2,6 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
-using System.Reflection;
 using System.Text;
 using System.Threading;
 using Microsoft.CodeAnalysis;
@@ -13,9 +11,12 @@ using Microsoft.CodeAnalysis.Text;
 namespace JsonEmbedGenerator;
 
 /// <summary>
-/// Generates Brotli-compressed embedded JSON classes from <c>AdditionalFiles</c> entries
-/// marked with <c>EmbedAsJson=true</c> metadata.
+/// Generates classes with the UTF-8 bytes of <c>AdditionalFiles</c> entries marked with <c>EmbedAsJson=true</c> metadata.
 /// </summary>
+/// <remarks>
+/// The bytes are embedded uncompressed: a decompressor would add more code to the native binary than it saves, and the
+/// packed binary compresses them anyway. Related decision: docs/adr-015-size-sensitive-framework-features.md.
+/// </remarks>
 [Generator]
 [SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Source generation and Roslyn pipeline orchestration inherently couple compiler and IO APIs.")]
 public sealed class JsonEmbedSourceGenerator : IIncrementalGenerator
@@ -67,8 +68,7 @@ public sealed class JsonEmbedSourceGenerator : IIncrementalGenerator
 
         context.RegisterSourceOutput(jsonFiles, static (productionContext, input) =>
         {
-            var compressed = CompressUtf8(input.Content);
-            var source = GenerateSource(input.ClassName, compressed);
+            var source = GenerateSource(input.ClassName, Encoding.UTF8.GetBytes(input.Content));
             productionContext.AddSource($"EmbeddedJson.{input.ClassName}.g.cs", SourceText.From(source, Encoding.UTF8));
         });
     }
@@ -161,123 +161,23 @@ public sealed class JsonEmbedSourceGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// Compresses UTF-8 content with Brotli using the smallest-size compression level when available.
-    /// </summary>
-    /// <param name="content">Source JSON text.</param>
-    /// <returns>Brotli-compressed payload bytes.</returns>
-    private static byte[] CompressUtf8(string content)
-    {
-        var utf8Bytes = Encoding.UTF8.GetBytes(content);
-        using var output = new MemoryStream();
-        var level = ResolveSmallestSizeLevel();
-        var brotliType = ResolveBrotliStreamType();
-
-        using (var brotli = CreateCompressionStream(brotliType, output, level))
-        {
-            brotli.Write(utf8Bytes, 0, utf8Bytes.Length);
-        }
-
-        return output.ToArray();
-    }
-
-    /// <summary>
-    /// Resolves <see cref="CompressionLevel.SmallestSize"/> when available on the running SDK.
-    /// </summary>
-    /// <returns>The best available compression level.</returns>
-    private static CompressionLevel ResolveSmallestSizeLevel()
-    {
-        return Enum.TryParse("SmallestSize", ignoreCase: false, out CompressionLevel parsed)
-            ? parsed
-            : CompressionLevel.Optimal;
-    }
-
-    /// <summary>
-    /// Resolves the Brotli stream runtime type from the active build host.
-    /// </summary>
-    /// <returns>Brotli stream runtime type.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when Brotli stream type is unavailable.</exception>
-    private static Type ResolveBrotliStreamType()
-    {
-        var type =
-            Type.GetType("System.IO.Compression.BrotliStream, System.IO.Compression", throwOnError: false)
-            ?? Type.GetType("System.IO.Compression.BrotliStream, System.IO.Compression.Brotli", throwOnError: false)
-            ?? Type.GetType("System.IO.Compression.BrotliStream, System.Private.CoreLib", throwOnError: false);
-
-        return type
-            ?? throw new InvalidOperationException("BrotliStream runtime type is not available in the current build host.");
-    }
-
-    /// <summary>
-    /// Creates a Brotli compression stream through runtime type activation.
-    /// </summary>
-    /// <param name="brotliType">Resolved Brotli stream runtime type.</param>
-    /// <param name="output">Output stream receiving compressed bytes.</param>
-    /// <param name="level">Compression level.</param>
-    /// <returns>Writable compression stream.</returns>
-    private static Stream CreateCompressionStream(Type brotliType, Stream output, CompressionLevel level)
-    {
-        var ctor = brotliType.GetConstructor(new[] { typeof(Stream), typeof(CompressionLevel), typeof(bool) });
-        if (ctor is null)
-        {
-            throw new InvalidOperationException("Expected BrotliStream(Stream, CompressionLevel, bool) constructor was not found.");
-        }
-
-        var instance = ctor.Invoke(new object[] { output, level, true });
-        return instance as Stream
-            ?? throw new InvalidOperationException("Failed to create Brotli compression stream instance.");
-    }
-
-    /// <summary>
     /// Builds the generated class source code for one embedded JSON payload.
     /// </summary>
     /// <param name="className">Generated class name.</param>
-    /// <param name="compressedBytes">Brotli-compressed data bytes.</param>
+    /// <param name="utf8Bytes">UTF-8 bytes of the JSON text.</param>
     /// <returns>C# source text.</returns>
-    private static string GenerateSource(string className, byte[] compressedBytes)
+    private static string GenerateSource(string className, byte[] utf8Bytes)
     {
-        var hex = BuildHexLiteral(compressedBytes);
         var builder = new StringBuilder();
         builder.AppendLine("// <auto-generated/>");
-        builder.AppendLine("#pragma warning disable 1591");
-        builder.AppendLine("#nullable enable");
         builder.AppendLine("using System;");
-        builder.AppendLine("using System.IO;");
-        builder.AppendLine("using System.IO.Compression;");
-        builder.AppendLine("using System.Text;");
         builder.AppendLine();
         builder.AppendLine("namespace EmbeddedJsonResources;");
         builder.AppendLine();
-        builder.AppendLine($"public static class {className}");
+        builder.AppendLine($"internal static class {className}");
         builder.AppendLine("{");
-        builder.AppendLine($"    private static ReadOnlySpan<byte> CompressedData => new byte[] {{ {hex} }};");
-        builder.AppendLine();
-        builder.AppendLine("    public static string GetString()");
-        builder.AppendLine("    {");
-        builder.AppendLine("        var compressed = CompressedData.ToArray();");
-        builder.AppendLine("        using var input = new MemoryStream(compressed);");
-        builder.AppendLine("        using var brotli = new BrotliStream(input, CompressionMode.Decompress);");
-        builder.AppendLine("        using var reader = new StreamReader(brotli, Encoding.UTF8);");
-        builder.AppendLine("        return reader.ReadToEnd();");
-        builder.AppendLine("    }");
-        builder.AppendLine();
-        builder.AppendLine("    public static byte[] GetBytes()");
-        builder.AppendLine("    {");
-        builder.AppendLine("        var compressed = CompressedData.ToArray();");
-        builder.AppendLine("        using var input = new MemoryStream(compressed);");
-        builder.AppendLine("        using var brotli = new BrotliStream(input, CompressionMode.Decompress);");
-        builder.AppendLine("        using var output = new MemoryStream();");
-        builder.AppendLine("        brotli.CopyTo(output);");
-        builder.AppendLine("        return output.ToArray();");
-        builder.AppendLine("    }");
-        builder.AppendLine();
-        builder.AppendLine("    public static Stream OpenStream()");
-        builder.AppendLine("    {");
-        builder.AppendLine("        var compressed = CompressedData.ToArray();");
-        builder.AppendLine("        var input = new MemoryStream(compressed);");
-        builder.AppendLine("        return new BrotliStream(input, CompressionMode.Decompress);");
-        builder.AppendLine("    }");
+        builder.AppendLine($"    internal static ReadOnlySpan<byte> Utf8 => new byte[] {{ {BuildHexLiteral(utf8Bytes)} }};");
         builder.AppendLine("}");
-        builder.AppendLine("#pragma warning restore 1591");
 
         return builder.ToString();
     }

@@ -37,7 +37,7 @@ The tfplan2md codebase is organized into 8 architectural layers, each with speci
 | Layer | Namespace | Purpose | Can Depend On | Cannot Depend On |
 |-------|-----------|---------|---------------|------------------|
 | **CLI** | `Oocx.TfPlan2Md.CLI` | Command-line interface, argument parsing, orchestration | All layers (orchestration) | - |
-| **Parsing** | `Oocx.TfPlan2Md.Parsing` | Terraform JSON parsing, domain model creation | None (core domain) | CLI, MarkdownGeneration, Providers, Platforms* |
+| **Parsing** | `Oocx.TfPlan2Md.Parsing` | Terraform JSON parsing, domain model creation | None (core domain) | CLI, MarkdownGeneration, Providers, Platforms |
 | **MarkdownGeneration** | `Oocx.TfPlan2Md.MarkdownGeneration` | Template rendering, report building, markdown generation | Parsing, Platforms | Providers* |
 | **Providers** | `Oocx.TfPlan2Md.Providers.*` | Provider-specific rendering (AzureRM, AzApi, AzureDevOps, AzureAD) | Parsing, MarkdownGeneration, Platforms | - |
 | **Platforms** | `Oocx.TfPlan2Md.Platforms.*` | Platform-specific rendering and metadata (Azure roles, principals, scopes, formatters) | Parsing, MarkdownGeneration | - |
@@ -129,7 +129,7 @@ public class TerraformPlanParser
     public TerraformPlan Parse(string json)
     {
         // Pure parsing logic, no rendering
-        return JsonSerializer.Deserialize<TerraformPlan>(json, _options);
+        return TerraformPlanReader.Read(Encoding.UTF8.GetBytes(json));
     }
 }
 ```
@@ -146,13 +146,11 @@ public class TerraformPlanParser
 
 **Rationale:** Core parsing logic should be provider-agnostic. Provider-specific handling happens in the Providers layer, which depends on Parsing (allowed direction).
 
-#### 4. Parsing → Platforms ❌*
+#### 4. Parsing → Platforms ❌
 
 **Rule:** The Parsing layer must not depend on the Platforms layer.
 
 **Rationale:** Core domain should be independent of platform-specific metadata concerns.
-
-**Known Exemption:** `TfPlanJsonContext.cs` - JSON source generation requires all serialized types in one context (System.Text.Json limitation). See [Known Exemptions](#known-exemptions).
 
 #### 5. MarkdownGeneration → Providers ❌*
 
@@ -254,26 +252,7 @@ public interface MarkdownRenderer { }
 
 The following files violate architectural rules but are temporarily exempted with documented justifications. These represent technical debt that should be addressed in future refactorings.
 
-### Category 1: Parsing → Platforms (JSON Source Generation)
-
-**Files Affected:**
-- `src/Oocx.TfPlan2Md/Parsing/TfPlanJsonContext.cs`
-
-**Violation:** References `PrincipalMappingFile` from `Oocx.TfPlan2Md.Platforms.Azure` in JSON serialization attributes.
-
-**Justification:** System.Text.Json source generation requires all serialized types to be referenced in a single `JsonSerializerContext`. `PrincipalMappingFile` is defined in Platforms but needs to be included in the same context as Terraform plan models.
-
-**Why Not Fix?**
-- Moving `PrincipalMappingFile` to Parsing would create a reverse architectural violation
-- Using multiple contexts breaks AOT compilation
-- Using runtime serialization defeats the purpose of source generation
-- This is a tooling limitation, not an architectural flaw
-
-**Resolution:** Document as acceptable exception. This is the least-bad solution given .NET's JSON source generation constraints.
-
-**Tracking Issue:** None (accepted as permanent exception)
-
-### Category 2: MarkdownGeneration → Providers (AOT Script Mapping)
+### Category 1: MarkdownGeneration → Providers (AOT Script Mapping)
 
 **Files Affected:**
 - `src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/ScribanHelpers/LargeValueSummary.cs`
@@ -323,7 +302,7 @@ The following files violate architectural rules but are temporarily exempted wit
 ### If You Need an Exemption (Rare)
 
 Exemptions should be **extremely rare** and require maintainer approval. Only request an exemption if:
-- The violation is a tooling limitation (like JSON source generation)
+- The violation is a tooling limitation that has no workaround
 - All alternative solutions have worse trade-offs
 - The exemption is temporary with a clear refactoring plan
 

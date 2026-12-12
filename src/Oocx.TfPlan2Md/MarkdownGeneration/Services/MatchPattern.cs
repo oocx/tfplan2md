@@ -1,12 +1,12 @@
 using System;
-using System.Text.RegularExpressions;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
 /// <summary>
-/// Defines regex-based matching rules for provider, resource, attribute, and value dimensions.
+/// Defines pattern-based matching rules for provider, resource, attribute, and value dimensions.
 /// </summary>
 /// <remarks>
+/// The patterns use the subset of regular expression syntax that <see cref="TextPattern"/> supports.
 /// Related feature: docs/features/061-extensible-provider-registry/specification.md.
 /// </remarks>
 internal sealed class MatchPattern
@@ -27,11 +27,6 @@ internal sealed class MatchPattern
     /// Weight used for value specificity.
     /// </summary>
     private const int ValuePriority = 8;
-
-    /// <summary>
-    /// Timeout used to guard regex evaluations in pattern matching.
-    /// </summary>
-    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MatchPattern"/> class.
@@ -58,25 +53,25 @@ internal sealed class MatchPattern
     /// Gets the compiled provider regex, or null when matching all providers.
     /// </summary>
     /// <value>The provider regex or null for wildcard matching.</value>
-    public Regex? ProviderPattern { get; }
+    public TextPattern? ProviderPattern { get; }
 
     /// <summary>
     /// Gets the compiled resource type regex, or null when matching all resource types.
     /// </summary>
     /// <value>The resource type regex or null for wildcard matching.</value>
-    public Regex? ResourceTypePattern { get; }
+    public TextPattern? ResourceTypePattern { get; }
 
     /// <summary>
     /// Gets the compiled attribute name regex, or null when matching all attributes.
     /// </summary>
     /// <value>The attribute name regex or null for wildcard matching.</value>
-    public Regex? AttributeNamePattern { get; }
+    public TextPattern? AttributeNamePattern { get; }
 
     /// <summary>
     /// Gets the compiled value regex, or null when matching all values.
     /// </summary>
     /// <value>The value regex or null for wildcard matching.</value>
-    public Regex? ValuePattern { get; }
+    public TextPattern? ValuePattern { get; }
 
     /// <summary>
     /// Gets the specificity score based on the number of non-null patterns.
@@ -111,7 +106,7 @@ internal sealed class MatchPattern
     /// <param name="pattern">The regex pattern or null to disable matching.</param>
     /// <param name="patternName">The friendly name of the pattern for error messages.</param>
     /// <returns>The compiled regex or null when no pattern is supplied.</returns>
-    private static Regex? CompilePattern(string? pattern, string patternName)
+    private static TextPattern? CompilePattern(string? pattern, string patternName)
     {
         if (pattern is null)
         {
@@ -120,10 +115,7 @@ internal sealed class MatchPattern
 
         try
         {
-            return new Regex(
-                pattern,
-                RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-                RegexTimeout);
+            return new TextPattern(pattern);
         }
         catch (ArgumentException ex)
         {
@@ -137,7 +129,7 @@ internal sealed class MatchPattern
     /// <param name="pattern">The compiled regex pattern or null for wildcard.</param>
     /// <param name="value">The value to match.</param>
     /// <returns>True when the value matches the pattern or the pattern is null.</returns>
-    private static bool Matches(Regex? pattern, string? value)
+    private static bool Matches(TextPattern? pattern, string? value)
     {
         if (pattern is null)
         {

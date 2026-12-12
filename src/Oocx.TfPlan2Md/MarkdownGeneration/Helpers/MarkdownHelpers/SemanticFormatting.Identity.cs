@@ -319,7 +319,7 @@ internal static partial class MarkdownHelpers
         }
 
         // Check for IPv4 CIDR notation first
-        if (Regex.IsMatch(value, "^([0-9]{1,3}\\.){3}[0-9]{1,3}/[0-9]{1,2}$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1)))
+        if (Ipv4CidrRegex().IsMatch(value))
         {
             return true;
         }
@@ -333,4 +333,8 @@ internal static partial class MarkdownHelpers
 
         return false;
     }
+
+    /// <summary>Matches an IPv4 address block in CIDR notation.</summary>
+    [GeneratedRegex("^([0-9]{1,3}\\.){3}[0-9]{1,3}/[0-9]{1,2}$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex Ipv4CidrRegex();
 }

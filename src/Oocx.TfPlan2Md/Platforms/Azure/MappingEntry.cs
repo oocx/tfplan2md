@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
 /// <summary>
@@ -11,5 +9,5 @@ namespace Oocx.TfPlan2Md.Platforms.Azure;
 /// Related feature: docs/features/063-azure-display-enhancements/specification.md.
 /// </remarks>
 internal sealed record MappingEntry(
-    [property: JsonPropertyName("id")] string Id,
-    [property: JsonPropertyName("displayName")] string DisplayName);
+    string Id,
+    string DisplayName);

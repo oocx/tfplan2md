@@ -167,13 +167,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
                 g => g.ToDictionary(e => e.Key.Attribute, e => e.Value, StringComparer.OrdinalIgnoreCase),
                 StringComparer.OrdinalIgnoreCase);
 
-        // plan.ResourceChanges may be null when the "resource_changes" key is absent from the
-        // Terraform plan JSON (e.g., a plan that only modifies output values). System.Text.Json
-        // does not enforce non-nullability annotations, so treat null as an empty collection to
-        // avoid ArgumentNullException("source") from LINQ.
-        // Related issue: docs/issues/113-argument-null-source/analysis.md.
         var nestedReferencesByAddress = ConfigurationReferenceResolver.BuildNestedBlockReferenceIndex(plan.Configuration);
-        return (plan.ResourceChanges ?? [])
+        return plan.ResourceChanges
             .Select(resourceChange => BuildResourceChangeModel(resourceChange, configurationReferencesByAddress, nestedReferencesByAddress))
             .ToList();
     }

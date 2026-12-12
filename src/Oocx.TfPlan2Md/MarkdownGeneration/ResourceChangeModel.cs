@@ -194,6 +194,14 @@ public partial class ResourceChangeModel
     public object? AfterUnknown { get; init; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether every changed attribute row on this resource was suppressed by
+    /// attribute filtering (for example Azure resource ID casing differences), independently of retained unchanged
+    /// presentation rows or parent-child grouping.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 4).
+    /// </summary>
+    internal bool AllChangesSuppressedByFilter { get; set; }
+
+    /// <summary>
     /// Gets or sets the original resource change from parsing.
     /// Used by resource model mappers to create provider-specific view models.
     /// Internal only - not exposed to templates.

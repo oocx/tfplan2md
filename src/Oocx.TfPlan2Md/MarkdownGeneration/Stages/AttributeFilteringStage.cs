@@ -83,13 +83,14 @@ internal sealed class AttributeFilteringStage : IAttributeFilteringStage
         var usesDefaultSummaryHtml = string.IsNullOrWhiteSpace(resourceChange.SummaryHtml)
             || string.Equals(resourceChange.SummaryHtml, defaultSummaryHtml, StringComparison.Ordinal);
 
-        var originalCount = attributeChanges.Count;
-        attributeChanges.RemoveAll(attributeChange => ShouldSuppress(resourceChange.ProviderName, attributeChange));
+        var suppressedCount = attributeChanges.RemoveAll(attributeChange => ShouldSuppress(resourceChange.ProviderName, attributeChange));
 
-        if (attributeChanges.Count == originalCount)
+        if (suppressedCount == 0)
         {
             return;
         }
+
+        resourceChange.AllChangesSuppressedByFilter = !attributeChanges.Exists(attribute => !attribute.IsUnchanged);
 
         if (usesDefaultSummary)
         {

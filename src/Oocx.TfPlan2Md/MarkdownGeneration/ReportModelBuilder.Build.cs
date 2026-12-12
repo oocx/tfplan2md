@@ -47,6 +47,7 @@ internal partial class ReportModelBuilder
         // The summary must reflect actual Terraform changes (all resources).
         // Related feature: docs/features/068-parent-child-resource-grouping/specification.md
         var summary = (_summaryEnrichmentStage ?? CreateSummaryEnrichmentStage()).Build(allChanges);
+        var hasActionableChanges = ReportAssemblyStage.HasAnyActionableChanges(allChanges);
 
         // Now merge parent-child relationships (this removes children from allChanges for display)
         MergeParentChildRelationships(allChanges);
@@ -97,7 +98,8 @@ internal partial class ReportModelBuilder
                 AttentionDrift = driftModels.Attention,
                 MatchedDrift = driftModels.Matched,
                 RelevantAttributes = uncorrelatedRelevantAttributes,
-                OtherActions = otherActions
+                OtherActions = otherActions,
+                HasActionableChanges = hasActionableChanges
             });
     }
 }

@@ -74,6 +74,7 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
             RefactoringOperations = refactoringOperations,
             GlobalOutputs = globalOutputs,
             FilteredResourceCount = input.FilteredResourceCount,
+            HasActionableChanges = input.HasActionableChanges ?? HasAnyActionableChanges(input.AllChanges),
             PlanStatus = planStatus,
             Drift = drift,
             CollectionDrift = collectionDrift,
@@ -197,6 +198,40 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
             .ThenBy(operation => operation.IsAlreadyApplied ? 0 : 1)
             .ThenBy(operation => operation.Address, StringComparer.Ordinal)
             .ToList();
+    }
+
+    /// <summary>
+    /// Determines whether any resource in a pre-grouping change list represents an actionable infrastructure change,
+    /// independent of display card visibility, unchanged rows, static analysis findings, or parent-child grouping.
+    /// </summary>
+    /// <param name="changes">Pre-grouping resource change models.</param>
+    /// <returns><c>true</c> if at least one resource represents an actionable change; otherwise <c>false</c>.</returns>
+    internal static bool HasAnyActionableChanges(IEnumerable<ResourceChangeModel> changes)
+        => changes.Any(IsActionableResource);
+
+    /// <summary>
+    /// Determines whether a single resource represents an actionable infrastructure change rather than a no-op,
+    /// read/ephemeral action, or an update whose entire diff was suppressed by attribute filtering.
+    /// </summary>
+    /// <param name="resource">The resource change model to inspect.</param>
+    /// <returns><c>true</c> if the resource is actionable; otherwise <c>false</c>.</returns>
+    private static bool IsActionableResource(ResourceChangeModel resource)
+    {
+        if (resource.Action is TerraformActions.NoOp or TerraformActions.Read or TerraformActions.Open)
+        {
+            return false;
+        }
+
+        if (resource.Action is TerraformActions.Update or TerraformActions.Unknown
+            && resource.AllChangesSuppressedByFilter
+            && resource.ImportId is null
+            && resource.MovedFromAddress is null
+            && !resource.HasWholeResourceUnknownAfterApply)
+        {
+            return false;
+        }
+
+        return true;
     }
 
 }

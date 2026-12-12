@@ -499,6 +499,7 @@ public class ReportModelBuilderIgnoreAzureIdCaseChangesTests
 
         model.Changes.Should().BeEmpty();
         model.FilteredResourceCount.Should().Be(1);
+        model.HasActionableChanges.Should().BeFalse();
     }
 
     /// <summary>
@@ -536,5 +537,6 @@ public class ReportModelBuilderIgnoreAzureIdCaseChangesTests
 
         model.Changes.Should().ContainSingle(c => c.Address == "null_resource.empty_update");
         model.FilteredResourceCount.Should().Be(0);
+        model.HasActionableChanges.Should().BeTrue();
     }
 }

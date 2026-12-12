@@ -95,6 +95,8 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
             context.ValueFormatterRegistry?.Identity);
         context.Model.SummaryLeadHtml = summary.Lead;
         context.Model.SummaryTrailHtml = summary.Trail;
+        context.Model.SummaryIdentityPath = summary.TenantId is null ? null : MsGraphSummaryComposer.TenantPath;
+        context.Model.SummaryIdentityValue = summary.TenantId;
     }
 
     /// <summary>

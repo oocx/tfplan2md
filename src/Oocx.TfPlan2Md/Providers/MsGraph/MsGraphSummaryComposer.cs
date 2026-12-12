@@ -11,7 +11,8 @@ namespace Oocx.TfPlan2Md.Providers.MsGraph;
 /// </summary>
 /// <param name="Lead">The object kind (and, for a cross-tenant partner, its tenant), or <c>null</c>.</param>
 /// <param name="Trail">The Conditional Access state, or <c>null</c>.</param>
-internal sealed record MsGraphSummaryParts(string? Lead, string? Trail);
+/// <param name="TenantId">The partner tenant ID that <paramref name="Lead"/> shows, or <c>null</c>.</param>
+internal sealed record MsGraphSummaryParts(string? Lead, string? Trail, string? TenantId = null);
 
 /// <summary>
 /// Composes what an msgraph summary line says about the object: its kind from the <c>url</c>, a Conditional Access
@@ -25,7 +26,9 @@ internal sealed record MsGraphSummaryParts(string? Lead, string? Trail);
 internal static class MsGraphSummaryComposer
 {
     private const string StatePath = "body.state";
-    private const string TenantPath = "body.tenantId";
+
+    /// <summary>The attribute path of a cross-tenant partner's tenant.</summary>
+    internal const string TenantPath = "body.tenantId";
 
     /// <summary>The state labels by Graph value.</summary>
     private static readonly Dictionary<string, string> StateLabels = new(StringComparer.OrdinalIgnoreCase)
@@ -64,6 +67,7 @@ internal static class MsGraphSummaryComposer
 
         var lead = MarkdownHelpers.FormatCodeSummary(kind.Text);
         string? trail = null;
+        string? shownTenantId = null;
         if (string.Equals(kind.Label, "CA policy", StringComparison.Ordinal))
         {
             trail = FormatState(isDelete, before, current);
@@ -72,9 +76,10 @@ internal static class MsGraphSummaryComposer
             && Known(current, TenantPath) is { } tenantId)
         {
             lead += " " + FormatTenant(resourceType, tenantId, identity);
+            shownTenantId = tenantId;
         }
 
-        return new MsGraphSummaryParts(lead, trail);
+        return new MsGraphSummaryParts(lead, trail, shownTenantId);
     }
 
     /// <summary>

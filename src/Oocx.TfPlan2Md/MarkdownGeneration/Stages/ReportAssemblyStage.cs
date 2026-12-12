@@ -166,14 +166,16 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
 
         foreach (var change in changes)
         {
-            if (change.ImportId is not null)
+            if (change.HasImport)
             {
+                var (details, formattedDetails) = ResolveImportOperationDetails(change);
                 operations.Add(new RefactoringOperationModel
                 {
                     Operation = ImportOperation,
                     Address = change.Address,
                     DisplayIdentity = change.SummaryDisplayIdentity,
-                    Details = change.ImportId,
+                    Details = details,
+                    FormattedDetails = formattedDetails,
                     Status = change.IsImportAlreadyApplied ? AlreadyAppliedStatus : ReadyStatus,
                     IsAlreadyApplied = change.IsImportAlreadyApplied
                 });
@@ -224,7 +226,7 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
 
         if (resource.Action is TerraformActions.Update or TerraformActions.Unknown
             && resource.AllChangesSuppressedByFilter
-            && resource.ImportId is null
+            && !resource.HasImport
             && resource.MovedFromAddress is null
             && !resource.HasWholeResourceUnknownAfterApply)
         {
@@ -232,6 +234,27 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Resolves the raw details string and optional pre-formatted table cell text for an import refactoring entry,
+    /// prioritizing explicit ID, then structured identity, then unknown-after-apply metadata.
+    /// </summary>
+    /// <param name="change">The imported resource change model.</param>
+    /// <returns>The raw details value and optional pre-formatted markdown cell text.</returns>
+    private static (string Details, string? FormattedDetails) ResolveImportOperationDetails(ResourceChangeModel change)
+    {
+        if (change.ImportId is not null)
+        {
+            return (change.ImportId, null);
+        }
+
+        if (change.ImportIdentityDetails is not null)
+        {
+            return (change.ImportIdentityDetails, change.ImportIdentityDetails);
+        }
+
+        return ("(known after apply)", "(known after apply)");
     }
 
 }

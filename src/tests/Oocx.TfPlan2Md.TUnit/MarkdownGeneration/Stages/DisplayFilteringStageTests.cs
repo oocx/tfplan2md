@@ -247,4 +247,45 @@ public class DisplayFilteringStageTests
         await Assert.That(result.DisplayChanges[0].Address).IsEqualTo("r1");
         await Assert.That(result.FilteredResourceCount).IsEqualTo(0);
     }
+
+    /// <summary>
+    /// Verify that no-op and casing-suppressed update resources imported via identity/unknown (without ImportId) are preserved (Issue 169 F5).
+    /// </summary>
+    [Test]
+    public async Task DisplayFilteringStage_Build_PreservesIdentityAndUnknownImportsWithoutImportId()
+    {
+        var stage = new DisplayFilteringStage(ignoreAzureIdCaseChanges: true);
+        var noOpIdentity = new ResourceChangeModel
+        {
+            Address = "r_noop_identity",
+            Type = TestType,
+            Name = "r_noop_identity",
+            ProviderName = TestProvider,
+            Action = "no-op",
+            ActionSymbol = ActionIcons.NoOp,
+            ModuleAddress = string.Empty,
+            AttributeChanges = [],
+            IsImported = true,
+            ImportIdentityDetails = "Identity: bucket=`my-bucket`"
+        };
+        var suppressedUnknown = new ResourceChangeModel
+        {
+            Address = "r_suppressed_unknown",
+            Type = TestType,
+            Name = "r_suppressed_unknown",
+            ProviderName = TestProvider,
+            Action = "update",
+            ActionSymbol = ActionIcons.Update,
+            ModuleAddress = string.Empty,
+            AttributeChanges = [],
+            AllChangesSuppressedByFilter = true,
+            IsImported = true,
+            IsImportUnknown = true
+        };
+
+        var result = stage.Build([noOpIdentity, suppressedUnknown]);
+
+        await Assert.That(result.DisplayChanges.Count).IsEqualTo(2);
+        await Assert.That(result.FilteredResourceCount).IsEqualTo(0);
+    }
 }

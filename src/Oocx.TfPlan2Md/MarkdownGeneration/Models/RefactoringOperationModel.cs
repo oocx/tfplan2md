@@ -30,6 +30,13 @@ internal sealed class RefactoringOperationModel
     public required string Details { get; init; }
 
     /// <summary>
+    /// Gets optional pre-formatted markdown for the Details column when rendering identity-based or unknown-after-apply
+    /// imports instead of <c>ID: ...</c>.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 5).
+    /// </summary>
+    public string? FormattedDetails { get; init; }
+
+    /// <summary>
     /// Gets the status label for the refactoring operation.
     /// Related feature: docs/features/057-terraform-import-moved-blocks/specification.md.
     /// </summary>

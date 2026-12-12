@@ -192,4 +192,27 @@ public class ResourceSummaryHtmlBuilderRefactoringTests
         // Assert
         summary.Should().EndWith("</code> | 1 🔧 tags.note");
     }
+
+    [Test]
+    public void BuildSummaryHtml_IdentityImportWithoutImportId_IncludesImportedAnnotation()
+    {
+        var model = new ResourceChangeModel
+        {
+            Address = "aws_s3_bucket.by_identity",
+            ModuleAddress = string.Empty,
+            Type = "aws_s3_bucket",
+            Name = "by_identity",
+            ProviderName = "provider",
+            Action = "no-op",
+            ActionSymbol = ActionIcons.NoOp,
+            AttributeChanges = [],
+            AfterJson = new Dictionary<string, object?>(),
+            IsImported = true,
+            ImportIdentityDetails = "Identity: bucket=`my-bucket`"
+        };
+
+        var summary = ResourceSummaryHtmlBuilder.BuildSummaryHtml(model);
+
+        summary.Should().Contain($"📥{NonBreakingSpace}*Imported*");
+    }
 }

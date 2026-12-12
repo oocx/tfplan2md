@@ -150,7 +150,9 @@ internal static class SensitivityHelper
     /// <summary>
     /// Determines whether the root sensitivity marker (<see cref="AttributePath.Empty"/>) is true.
     /// </summary>
-    private static bool IsRootSensitive(IReadOnlyDictionary<AttributePath, string?> sensitivity)
+    /// <param name="sensitivity">The flattened sensitivity dictionary.</param>
+    /// <returns><c>true</c> if the whole resource is marked sensitive; otherwise <c>false</c>.</returns>
+    internal static bool IsRootSensitive(IReadOnlyDictionary<AttributePath, string?> sensitivity)
         => sensitivity.TryGetValue(AttributePath.Empty, out var rootValue) && rootValue == "true";
 
     /// <summary>

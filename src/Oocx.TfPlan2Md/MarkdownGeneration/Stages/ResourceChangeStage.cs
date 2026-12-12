@@ -195,17 +195,33 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         var normalizedAddress = NormalizeResourceAddressForReferenceLookup(resourceChange.Address);
         var configurationReferences = BuildConfigurationReferencesForResource(normalizedAddress, configurationReferencesByAddress);
         var hasWholeResourceUnknownAfterApply = AfterUnknownHelper.IsWholeResourceUnknownAfterApply(resourceChange.Change.AfterUnknown);
-        var attributeChanges = BuildAttributeChanges(resourceChange.Change, resourceChange.ProviderName, resourceChange.Type, configurationReferences, out var namedElements);
-        var importId = string.IsNullOrWhiteSpace(resourceChange.Change.Importing?.Id) ? null : resourceChange.Change.Importing?.Id;
+        var beforeSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(resourceChange.Change.BeforeSensitive);
+        var afterSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(resourceChange.Change.AfterSensitive);
+        var attributeChanges = BuildAttributeChanges(
+            resourceChange.Change,
+            resourceChange.ProviderName,
+            resourceChange.Type,
+            configurationReferences,
+            beforeSensitiveDict,
+            afterSensitiveDict,
+            out var namedElements);
+        var (isImported, importId, importIdentityDetails, isImportUnknown) = ResolveImportMetadata(
+            resourceChange.Change.Importing,
+            beforeSensitiveDict,
+            afterSensitiveDict,
+            _showSensitive);
         var movedFromAddress = string.IsNullOrWhiteSpace(resourceChange.PreviousAddress) ? null : resourceChange.PreviousAddress;
-        // Terraform can emit importing.id together with a no-op action before apply for pending
+        // Terraform can emit importing metadata together with a no-op action before apply for pending
         // import blocks. Treat imports as ready unless the plan exposes stronger evidence that the
         // import is unnecessary, otherwise the report overstates "already imported" warnings.
         // Any future "already imported" detection must rely on explicit Terraform metadata that
         // distinguishes stale import blocks from pending imports without guessing from no-op.
         // Related issue: docs/issues/123-already-imported-false-positive/analysis.md.
         var isImportAlreadyApplied = false;
-        var isMoveAlreadyApplied = action == NoOpAction && movedFromAddress is not null;
+        // Terraform emits previous_address on no-op actions for pending moves whose attribute values
+        // already match; once recorded in state, previous_address is omitted from the plan.
+        // Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 6).
+        var isMoveAlreadyApplied = false;
         var summaryDisplayIdentity = ResourceDisplayIdentityResolver.Resolve(
             resourceChange.Type,
             action,
@@ -235,7 +251,10 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             AfterUnknown = resourceChange.Change.AfterUnknown,
             ReplacePaths = resourceChange.Change.ReplacePaths,
             ImportId = importId,
-            IsImportedWithEmptyPriorState = importId is not null
+            IsImported = isImported,
+            ImportIdentityDetails = importIdentityDetails,
+            IsImportUnknown = isImportUnknown,
+            IsImportedWithEmptyPriorState = isImported
                 && !MeaningfulStateWalker.HasMeaningfulState(resourceChange.Change.Before, ImportStateHousekeepingRootPaths),
             MovedFromAddress = movedFromAddress,
             IsImportAlreadyApplied = isImportAlreadyApplied,
@@ -295,6 +314,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     /// <param name="providerName">The Terraform provider name.</param>
     /// <param name="resourceType">The Terraform resource type used by provider formatter matching.</param>
     /// <param name="configurationReferences">Configuration references grouped by top-level attribute.</param>
+    /// <param name="beforeSensitiveDict">Flattened before-state sensitivity marks.</param>
+    /// <param name="afterSensitiveDict">Flattened after-state sensitivity marks.</param>
     /// <param name="elements">The elements of name-matched lists (docs/features/158-name-matched-object-lists/design.md).</param>
     /// <returns>The attribute changes prepared for rendering.</returns>
     private List<AttributeChangeModel> BuildAttributeChanges(
@@ -302,13 +323,13 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         string providerName,
         string resourceType,
         IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
+        Dictionary<AttributePath, string?> beforeSensitiveDict,
+        Dictionary<AttributePath, string?> afterSensitiveDict,
         out IReadOnlyList<NamedElementModel> elements)
     {
         var alignment = NamedListAlignment.Build(change.Before, change.After, change.BeforeSensitive, change.AfterSensitive, change.AfterUnknown);
         var beforeDict = alignment.BeforeByPath;
         var afterDict = alignment.AfterByPath;
-        var beforeSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(change.BeforeSensitive);
-        var afterSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(change.AfterSensitive);
 
         var collections = PrimitiveCollectionDiffer.Detect(change.Before, change.After, alignment);
         var orderChanges = alignment.OrderChangesByPath.ToDictionary(order => order.ListPath);

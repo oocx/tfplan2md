@@ -198,14 +198,14 @@ internal static class ResourceSummaryHtmlBuilder
     private static string BuildRefactoringContext(ResourceChangeModel model)
     {
         var isForget = string.Equals(model.Action, "forget", StringComparison.Ordinal);
-        if (model.ImportId is null && model.MovedFromAddress is null && !isForget)
+        if (!model.HasImport && model.MovedFromAddress is null && !isForget)
         {
             return string.Empty;
         }
 
         var parts = new List<string>();
 
-        if (model.ImportId is not null)
+        if (model.HasImport)
         {
             parts.Add($"📥{NonBreakingSpace}*Imported*{BuildAlreadyAppliedSuffix(model, "Import")}");
         }

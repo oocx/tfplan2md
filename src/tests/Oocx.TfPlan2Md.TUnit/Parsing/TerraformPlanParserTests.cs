@@ -126,6 +126,76 @@ public class TerraformPlanParserTests
     }
 
     [Test]
+    public void Parse_ImportIdentityAndUnknownPlan_ParsesImportingMetadata()
+    {
+        const string json = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "aws_s3_bucket.by_identity",
+                  "mode": "managed",
+                  "type": "aws_s3_bucket",
+                  "name": "by_identity",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": {
+                    "actions": ["no-op"],
+                    "before": null,
+                    "after": null,
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false,
+                    "importing": {
+                      "identity": {
+                        "bucket": "my-bucket",
+                        "account_id": "123456789012"
+                      },
+                      "unknown": false
+                    }
+                  }
+                },
+                {
+                  "address": "aws_s3_bucket.unknown_import",
+                  "mode": "managed",
+                  "type": "aws_s3_bucket",
+                  "name": "unknown_import",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": {
+                    "actions": ["create"],
+                    "before": null,
+                    "after": null,
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false,
+                    "importing": {
+                      "unknown": true
+                    }
+                  }
+                }
+              ]
+            }
+            """;
+
+        var plan = _parser.Parse(json);
+
+        plan.ResourceChanges.Should().HaveCount(2);
+        var identityImporting = plan.ResourceChanges[0].Change.Importing;
+        identityImporting.Should().NotBeNull();
+        identityImporting!.Id.Should().BeNull();
+        identityImporting.Unknown.Should().BeFalse();
+        identityImporting.Identity.Should().NotBeNull();
+        identityImporting.Identity!.Value.GetProperty("bucket").GetString().Should().Be("my-bucket");
+        identityImporting.Identity!.Value.GetProperty("account_id").GetString().Should().Be("123456789012");
+
+        var unknownImporting = plan.ResourceChanges[1].Change.Importing;
+        unknownImporting.Should().NotBeNull();
+        unknownImporting!.Id.Should().BeNull();
+        unknownImporting.Identity.Should().BeNull();
+        unknownImporting.Unknown.Should().BeTrue();
+    }
+
+    [Test]
     public void Parse_MovedPlan_ParsesPreviousAddress()
     {
         // Arrange

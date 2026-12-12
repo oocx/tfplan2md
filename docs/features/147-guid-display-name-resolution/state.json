@@ -1,12 +1,12 @@
 {
   "type": "feature",
   "slug": "147-guid-display-name-resolution",
-  "stage": "uat-tester",
+  "stage": "release-manager",
   "status": "blocked",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
-    "uat": "rework"
+    "uat": "pending"
   },
   "attempts": {
     "requirements-engineer": 1,

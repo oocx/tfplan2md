@@ -1,0 +1,61 @@
+{
+  "type": "fix",
+  "slug": "169-runtime-review-fixes",
+  "stage": "developer",
+  "status": "running",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "Finding 2: How should literal map/object keys with special path characters (., [, ], quotes, whitespace) be displayed?",
+      "assumed": "Quote literal property segments on display using TerraformKeyPath.FormatKey only when they contain ., [, ], quotes, backslashes, or whitespace/control chars (e.g., tags[\"kubernetes.io/app\"]), keeping plain keys unquoted.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-12",
+      "visible": true
+    },
+    {
+      "q": "Finding 3: How should scalar diffs that only change JsonValueKind with equal-looking text (e.g., true vs \"true\", 42 vs \"42\") be disambiguated?",
+      "assumed": "Quote the string side on display when before and after differ in JsonValueKind and have equal-looking text (including null vs \"null\"), matching CollectionValues.ElementDisplayText(..., quoteAmbiguous: true).",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-12",
+      "visible": true
+    },
+    {
+      "q": "Finding 5: How should identity-based imports (importing.identity) and unknown imports display in Refactoring Summary Details and be masked?",
+      "assumed": "Render Identity: <formatted identity> (or (known after apply) when importing.unknown is true without id/identity), masking identity data as (sensitive) when !ShowSensitive and sensitivity marks apply.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-12",
+      "visible": true
+    },
+    {
+      "q": "Finding 6: Should pending no-op moves/imports change Summary.Total or tfplan2md_haschanges?",
+      "assumed": "Keep Summary.Total and tfplan2md_haschanges scoped to CRUD infrastructure actions while changing no-op + previous_address status from Already moved to neutral Ready.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-12",
+      "visible": true
+    },
+    {
+      "q": "Finding 7: How should deposed resource instances be labeled in resource summaries and heading scopes?",
+      "assumed": "Include the deposed key in the summary and heading scope (e.g., (deposed <code>{key}</code>) in summary HTML and (deposed {key}) in heading scope) to distinguish from live instances.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-12",
+      "visible": true
+    },
+    {
+      "q": "Finding 10: When neither result.level nor rule.defaultConfiguration.level (nor security-severity/rank) is present, should missing level stay Informational or fall back to SARIF default warning (Medium)?",
+      "assumed": "Preserve Informational fallback for unspecified level per docs/features/037-static-analysis-integration/architecture.md:115, while resolving rule.defaultConfiguration.level before mapping.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-12"
+    },
+    {
+      "q": "Finding 11: Should a wildcard glob under a nonexistent directory (e.g. absent-dir/*.sarif) record a warning and fail the error gate rather than crashing with exit 1?",
+      "assumed": "Record a CodeAnalysisWarning for nonexistent directories and path errors (failing --fail-on-static-code-analysis-errors with exit 10), while keeping zero-match globs in existing directories valid (exit 0).",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-12"
+    }
+  ]
+}

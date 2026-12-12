@@ -26,8 +26,11 @@ internal sealed class JsonBindingPath
     /// <summary>Opens an array whose first element is read next.</summary>
     internal void EnterArray() => _current = new Frame(_current, index: 0);
 
-    /// <summary>Closes the innermost object, map or array.</summary>
-    internal void Leave() => _current = _current!.Parent;
+    /// <summary>
+    /// Closes the innermost object, map or array. The outermost one stays, because the serializer names the last key of a
+    /// map in the error for text after the document.
+    /// </summary>
+    internal void Leave() => _current = _current!.Parent ?? _current;
 
     /// <summary>
     /// Sets the name whose value is read next.

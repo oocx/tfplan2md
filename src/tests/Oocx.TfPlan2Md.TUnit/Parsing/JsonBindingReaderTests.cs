@@ -89,6 +89,17 @@ public class JsonBindingReaderTests
         exception.Message.Split("LineNumber:").Should().HaveCount(2);
     }
 
+    /// <summary>Text after a document that is a map is reported at the last key, unlike after a record.</summary>
+    [Test]
+    [Arguments("""{"a":"1","b.c":"2"} x""", "$['b.c']")]
+    [Arguments("{} x", "$")]
+    public void ReadDocument_TextAfterRootMap_ReportsLastKey(string json, string path)
+    {
+        var read = () => JsonBindingReader.ReadDocument(Encoding.UTF8.GetBytes(json), static (ref reader) => reader.ReadTextMap());
+
+        read.Should().ThrowExactly<JsonException>().Which.Path.Should().Be(path);
+    }
+
     /// <summary>The type and the position that are reported for a value of the wrong kind.</summary>
     [Test]
     [Arguments("[]", "Node", "$", 0, 1)]

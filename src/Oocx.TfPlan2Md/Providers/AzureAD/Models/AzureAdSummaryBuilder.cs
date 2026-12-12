@@ -79,15 +79,13 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <param name="appRoleResolver">Optional resolver for Microsoft Graph app role GUIDs.</param>
-    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Summary HTML string matching the Azure AD templates.</returns>
     internal static string BuildSummaryHtml(
         ResourceChangeModel model,
         string action,
         IPrincipalMapper principalMapper,
         IconProviderRegistry? iconProviderRegistry,
-        IAppRoleResolver? appRoleResolver = null,
-        IdentityServices? identity = null)
+        IAppRoleResolver? appRoleResolver = null)
     {
         var state = ResourceChangeHelpers.ResolveVisibleState(model, action);
         if (string.Equals(model.Type, UserResourceType, StringComparison.OrdinalIgnoreCase))
@@ -107,7 +105,7 @@ internal static partial class AzureAdSummaryBuilder
 
         if (string.Equals(model.Type, GroupMemberResourceType, StringComparison.OrdinalIgnoreCase))
         {
-            return BuildGroupMemberSummaryHtml(model, state, principalMapper, iconProviderRegistry, identity);
+            return BuildGroupMemberSummaryHtml(model, state, principalMapper, iconProviderRegistry);
         }
 
         if (string.Equals(model.Type, ServicePrincipalResourceType, StringComparison.OrdinalIgnoreCase))
@@ -122,17 +120,17 @@ internal static partial class AzureAdSummaryBuilder
 
         if (string.Equals(model.Type, AppRoleAssignmentResourceType, StringComparison.OrdinalIgnoreCase))
         {
-            return BuildAppRoleAssignmentSummaryHtml(model, state, principalMapper, appRoleResolver, iconProviderRegistry, identity);
+            return BuildAppRoleAssignmentSummaryHtml(model, state, principalMapper, appRoleResolver, iconProviderRegistry);
         }
 
         if (string.Equals(model.Type, DirectoryRoleAssignmentResourceType, StringComparison.OrdinalIgnoreCase))
         {
-            return BuildDirectoryRoleAssignmentSummaryHtml(model, state, principalMapper, iconProviderRegistry, identity);
+            return BuildDirectoryRoleAssignmentSummaryHtml(model, state, principalMapper, iconProviderRegistry);
         }
 
         if (string.Equals(model.Type, DelegatedPermissionGrantResourceType, StringComparison.OrdinalIgnoreCase))
         {
-            return BuildDelegatedPermissionGrantSummaryHtml(model, state, principalMapper, iconProviderRegistry, identity);
+            return BuildDelegatedPermissionGrantSummaryHtml(model, state, principalMapper, iconProviderRegistry);
         }
 
         return ResourceSummaryHtmlBuilder.BuildSummaryHtml(model);
@@ -186,7 +184,6 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="principalId">The principal identifier.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <param name="principalMapper">Mapper that names principals and knows their kind.</param>
-    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <param name="memberType">Optional member type for icon resolution.</param>
     /// <returns>Formatted principal summary string.</returns>
     private static string BuildPrincipalSummary(
@@ -196,12 +193,11 @@ internal static partial class AzureAdSummaryBuilder
         string principalId,
         IconProviderRegistry? iconProviderRegistry,
         IPrincipalMapper principalMapper,
-        IdentityServices? identity,
         string? memberType = null)
     {
         var iconValue = memberType is null ? displayName : memberType;
         var icon = ResolveIcon(model, attributeName, iconValue, iconProviderRegistry);
-        var marker = AzureSummaryMarkers.ForPrincipal(identity, principalMapper, principalId);
+        var marker = AzureSummaryMarkers.ForPrincipal(model.ValueFormatterRegistry?.Identity, principalMapper, principalId);
         if (marker is not null && !string.Equals(attributeName, ResourceObjectIdAttribute, StringComparison.Ordinal))
         {
             icon = AzureSummaryMarkers.KindIcon(principalMapper, principalId, icon);
@@ -212,6 +208,38 @@ internal static partial class AzureAdSummaryBuilder
             ? FormatCodeSummary(label)
             : FormatIconValueSummary($"{icon} {label}");
         return marker is null ? $"{formatted} ({FormatCodeSummary(principalId)})" : formatted;
+    }
+
+    /// <summary>
+    /// Formats an ID with the name its table cell shows, so the line and the cell always agree.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (Summary lines of existing resource types).
+    /// </summary>
+    /// <param name="model">The resource change model providing context.</param>
+    /// <param name="attributeName">The attribute that holds the ID.</param>
+    /// <param name="id">The ID.</param>
+    /// <param name="iconAttributeName">The attribute whose icon the line shows when the kind is unknown.</param>
+    /// <param name="iconProviderRegistry">The optional icon provider registry.</param>
+    /// <param name="principalMapper">The mapper that knows the kind of a principal.</param>
+    /// <returns>The HTML code element, or <c>null</c> when the cell does not name the ID.</returns>
+    private static string? TryFormatCellName(
+        ResourceChangeModel model,
+        string attributeName,
+        string id,
+        string iconAttributeName,
+        IconProviderRegistry? iconProviderRegistry,
+        IPrincipalMapper principalMapper)
+    {
+        if (SummaryLineIdentity.Resolve(model, attributeName, id) is not { } name)
+        {
+            return null;
+        }
+
+        // resource_object_id marks the target, not a kind; a mapping without object types does not tell the kind.
+        var keepsAttributeIcon = string.Equals(attributeName, ResourceObjectIdAttribute, StringComparison.Ordinal)
+            || (principalMapper.GetName(id) is not null && !principalMapper.TryGetPrincipalType(id, out _));
+        return keepsAttributeIcon
+            ? (name with { Icon = ResolveIcon(model, iconAttributeName, name.Name, iconProviderRegistry) }).ToSummaryHtml()
+            : name.ToSummaryHtml();
     }
 
     /// <summary>

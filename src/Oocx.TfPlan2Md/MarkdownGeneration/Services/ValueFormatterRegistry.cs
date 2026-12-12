@@ -76,6 +76,26 @@ internal sealed class ValueFormatterRegistry
     }
 
     /// <summary>
+    /// Returns the resolved name that the table cell of a value shows. The formatter that writes the cell decides, so
+    /// every other presentation of the value agrees with the cell.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Presentation rules).
+    /// </summary>
+    /// <param name="context">The resolution context of the cell.</param>
+    /// <returns>The name, or <c>null</c> when the cell does not consist of one resolved name or resolution is off.</returns>
+    internal Identity.IdentityName? TryResolveName(ServiceResolutionContext context)
+    {
+        if (Identity is not { IsActive: true } identity || string.IsNullOrWhiteSpace(context.Value))
+        {
+            return null;
+        }
+
+        var cell = TryFormat(context);
+        return cell is not null && identity.LastTableName is { } name && string.Equals(cell, name.ToTableCell(), StringComparison.Ordinal)
+            ? name
+            : null;
+    }
+
+    /// <summary>
     /// Adds the identity services to a context.
     /// </summary>
     private ServiceResolutionContext WithIdentity(ServiceResolutionContext context)

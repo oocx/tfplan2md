@@ -53,6 +53,12 @@ internal sealed class IdentityServices
     internal bool IsActive => Enabled && _suspended == 0;
 
     /// <summary>
+    /// Gets the name the last <see cref="FormatTable(string?, string, string, string)"/> call formatted, so
+    /// <see cref="Services.ValueFormatterRegistry.TryResolveName"/> can return the parts of a cell.
+    /// </summary>
+    internal IdentityName? LastTableName { get; private set; }
+
+    /// <summary>
     /// Gets the type of the resource being rendered, so a resource's own <c>id</c>, <c>object_id</c> and
     /// <c>client_id</c> stay raw even where formatters are not told the resource type.
     /// </summary>
@@ -158,7 +164,13 @@ internal sealed class IdentityServices
     internal string? FormatTable(string? icon, string name, string id, string source)
     {
         var marker = NameMarker(id, name, source);
-        return marker is null ? null : MarkdownHelpers.FormatNameCodeTable(Label(icon, name) + marker);
+        if (marker is null)
+        {
+            return null;
+        }
+
+        LastTableName = new IdentityName(icon, name, marker);
+        return LastTableName.ToTableCell();
     }
 
     /// <summary>

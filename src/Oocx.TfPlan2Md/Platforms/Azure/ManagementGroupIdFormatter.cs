@@ -49,14 +49,10 @@ internal sealed class ManagementGroupIdFormatter : IValueFormatter
             return null;
         }
 
-        var formattedLabel = AzureLabelFormatter.FormatManagementGroupLabel(label);
-
         // The text stays as today; a resolved name adds its legend row (feature 147).
-        var marker = string.Equals(label, context.Value, StringComparison.OrdinalIgnoreCase)
+        var resolved = string.Equals(label, context.Value, StringComparison.OrdinalIgnoreCase)
             ? null
-            : context.Identity?.NameMarker(context.Value.Trim(), label, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("managementGroups"));
-        return marker is null
-            ? MarkdownHelpers.FormatCodeTable(formattedLabel)
-            : MarkdownHelpers.FormatNameCodeTable(formattedLabel + marker);
+            : context.Identity?.FormatTable(AzureLabelFormatter.ManagementGroupIcon, label, context.Value.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("managementGroups"));
+        return resolved ?? MarkdownHelpers.FormatCodeTable(AzureLabelFormatter.FormatManagementGroupLabel(label));
     }
 }

@@ -69,24 +69,4 @@ internal static class AzureSummaryMarkers
         => source is null || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(roleId)
             ? null
             : identity?.NameMarker(roleId, name, source);
-
-    /// <summary>
-    /// Returns the marker of a Microsoft Graph app role that the built-in catalog names.
-    /// </summary>
-    /// <param name="identity">The run's identity services, or <c>null</c>.</param>
-    /// <param name="appRoleResolver">The resolver, or <c>null</c>.</param>
-    /// <param name="appRoleId">The app role ID.</param>
-    /// <returns>The marker, or <c>null</c> when the app role did not resolve or resolution is off.</returns>
-    internal static string? ForAppRole(IdentityServices? identity, IAppRoleResolver? appRoleResolver, string? appRoleId)
-    {
-        if (appRoleResolver is null || string.IsNullOrWhiteSpace(appRoleId))
-        {
-            return null;
-        }
-
-        var role = appRoleResolver.GetAppRole(appRoleId);
-        return string.Equals(role.Name, role.Id, System.StringComparison.Ordinal)
-            ? null
-            : ForRole(identity, role.Name, appRoleId.Trim(), IdentitySourceLabels.BuiltIn);
-    }
 }

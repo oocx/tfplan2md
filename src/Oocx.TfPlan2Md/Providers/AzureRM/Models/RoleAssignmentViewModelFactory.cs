@@ -323,7 +323,7 @@ internal static class RoleAssignmentViewModelFactory
 
         if (scope.Level == ScopeLevel.ManagementGroup)
         {
-            var label = scopeFormatter?.GetManagementGroupSummaryLabel(scope.Name, resourceAddress) ?? scope.SummaryName;
+            var label = scopeFormatter?.GetManagementGroupScopeLabel(scope.Name, resourceAddress) ?? scope.SummaryName;
             var formattedLabel = AzureLabelFormatter.FormatManagementGroupLabel(label);
             return $"{scope.SummaryLabel}{FormatCodeSummary(formattedLabel)}";
         }
@@ -391,7 +391,7 @@ internal static class RoleAssignmentViewModelFactory
     {
         var subscriptionLabel = scopeFormatter?.GetSubscriptionTableLabel(scope.SubscriptionId, resourceAddress);
         var managementGroupLabel = scope.Level == ScopeLevel.ManagementGroup && scopeFormatter is not null
-            ? scopeFormatter.GetManagementGroupLabel(scope.Name, resourceAddress) + scopeFormatter.GetManagementGroupMarker(scope.Name)
+            ? scopeFormatter.GetManagementGroupScopeLabel(scope.Name, resourceAddress)
             : null;
         return FormatAzureScopeForTable(scope, subscriptionLabel, managementGroupLabel);
     }

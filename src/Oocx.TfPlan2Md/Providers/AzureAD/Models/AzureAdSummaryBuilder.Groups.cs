@@ -160,14 +160,12 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Summary HTML string.</returns>
     private static string BuildGroupMemberSummaryHtml(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
-        IconProviderRegistry? iconProviderRegistry,
-        IdentityServices? identity)
+        IconProviderRegistry? iconProviderRegistry)
     {
         var groupId = JsonStateReader.GetStringProperty(state, GroupObjectIdAttribute) ?? string.Empty;
         var memberId = JsonStateReader.GetStringProperty(state, MemberObjectIdAttribute) ?? string.Empty;
@@ -194,8 +192,9 @@ internal static partial class AzureAdSummaryBuilder
             && groupName != string.Empty
             && groupName != groupId;
 
-        var groupSummary = groupIsMapped
-            ? BuildPrincipalSummary(model, "group_name", groupName, groupId, iconProviderRegistry, principalMapper, identity)
+        var groupSummary = TryFormatMemberCell(model, GroupObjectIdAttribute, groupId, "group_name", iconProviderRegistry, principalMapper);
+        groupSummary ??= groupIsMapped
+            ? BuildPrincipalSummary(model, "group_name", groupName, groupId, iconProviderRegistry, principalMapper)
             : FormatCodeSummary(groupName);
 
         var summaryText = groupSummary;
@@ -206,8 +205,7 @@ internal static partial class AzureAdSummaryBuilder
                 principalMapper,
                 iconProviderRegistry,
                 memberId,
-                memberFallback,
-                identity);
+                memberFallback);
 
             summaryText = $"{summaryText} {MemberArrow} {memberSummary}";
         }
@@ -223,19 +221,22 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <param name="memberId">Resolved member ID from state.</param>
     /// <param name="memberFallback">Fallback display label for computed IDs.</param>
-    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Formatted member summary text.</returns>
     private static string BuildMemberSummary(
         ResourceChangeModel model,
         IPrincipalMapper principalMapper,
         IconProviderRegistry? iconProviderRegistry,
         string memberId,
-        string memberFallback,
-        IdentityServices? identity)
+        string memberFallback)
     {
         if (string.IsNullOrWhiteSpace(memberId))
         {
             return FormatCodeSummary(memberFallback);
+        }
+
+        if (TryFormatMemberCell(model, MemberObjectIdAttribute, memberId, "member_type", iconProviderRegistry, principalMapper) is { } cell)
+        {
+            return cell;
         }
 
         var memberType = principalMapper.TryGetPrincipalType(memberId, out var resolvedType)
@@ -245,8 +246,33 @@ internal static partial class AzureAdSummaryBuilder
         var memberIsMapped = memberName != string.Empty && memberName != memberId;
 
         return memberIsMapped
-            ? BuildPrincipalSummary(model, "member_type", memberName, memberId, iconProviderRegistry, principalMapper, identity, memberType)
+            ? BuildPrincipalSummary(model, "member_type", memberName, memberId, iconProviderRegistry, principalMapper, memberType)
             : FormatCodeSummary(memberId);
+    }
+
+    /// <summary>
+    /// Formats a group or member ID like its table cell: the resolved name, or the raw ID of an ambiguous object, whose
+    /// candidates the legend lists.
+    /// </summary>
+    /// <param name="model">The resource change model providing context.</param>
+    /// <param name="attributeName">The attribute that holds the ID.</param>
+    /// <param name="id">The ID.</param>
+    /// <param name="iconAttributeName">The attribute whose icon the line shows when the kind is unknown.</param>
+    /// <param name="iconProviderRegistry">The optional icon provider registry.</param>
+    /// <param name="principalMapper">The mapper that knows the kind of a principal.</param>
+    /// <returns>The HTML code element, or <c>null</c> when the cell shows an ID that no source knows.</returns>
+    private static string? TryFormatMemberCell(
+        ResourceChangeModel model,
+        string attributeName,
+        string id,
+        string iconAttributeName,
+        IconProviderRegistry? iconProviderRegistry,
+        IPrincipalMapper principalMapper)
+    {
+        var name = TryFormatCellName(model, attributeName, id, iconAttributeName, iconProviderRegistry, principalMapper);
+        return name is null && SummaryLineIdentity.AmbiguityMarker(model, attributeName, id) is { } candidates
+            ? FormatCodeSummary(id + candidates)
+            : name;
     }
 
     /// <summary>

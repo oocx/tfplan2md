@@ -7,6 +7,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration;
 /// <summary>
 /// Represents a single resource change for template rendering.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Aggregates every precomputed aspect of a resource for rendering (docs/features/147-guid-display-name-resolution/).")]
 public partial class ResourceChangeModel
 {
     /// <summary>
@@ -102,6 +103,12 @@ public partial class ResourceChangeModel
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
     public string? SummaryHtml { get; set; }
+
+    /// <summary>
+    /// Gets the run's value formatters, so summary lines name an ID exactly like its table cell.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (Summary lines of existing resource types).
+    /// </summary>
+    internal Services.ValueFormatterRegistry? ValueFormatterRegistry { get; init; }
 
     /// <summary>
     /// Gets or sets the precomputed changed-attributes summary for update operations (e.g., "2 🔧 attr1, attr2"). Empty for non-update actions.

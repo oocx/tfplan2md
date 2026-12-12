@@ -506,7 +506,8 @@ internal partial class ReportModelBuilder
             AttributeChanges = [],
             BeforeJson = null,
             AfterJson = null,
-            ReplacePaths = null
+            ReplacePaths = null,
+            ValueFormatterRegistry = _valueFormatterRegistry
         };
 
         FinalizeResourceChangeModel(model);

@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
@@ -106,5 +107,21 @@ public class MarkdownHelpersFormatDiffTests
             .And.Contain("- ")
             .And.Contain("+ ")
             .And.Contain("<code style=", "HTML wrapper for diff content");
+    }
+
+    /// <summary>
+    /// Verifies that a value with an identity marker is diffed as one unit, so a character diff never splits a marker.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Edge cases).
+    /// </summary>
+    [Test]
+    [Arguments(true, true)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    public void FormatDiff_SideContainsIdentityMarker_NoIntraValueHighlighting(bool markBefore, bool markAfter)
+    {
+        var before = "👤 Jane Doe" + (markBefore ? IdentityMarkers.Create(1) : string.Empty);
+        var after = "👤 Jane Roe" + (markAfter ? IdentityMarkers.Create(12) : string.Empty);
+
+        FormatDiff(before, after, "inline-diff").Should().Be($"- {before}<br>+ {after}");
     }
 }

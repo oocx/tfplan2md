@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
@@ -240,5 +241,16 @@ public class MarkdownHelpersLargeValueTests
         var summary = LargeAttributesSummary(attrs);
 
         summary.Should().Be("Large values: description (1 line, 1 change), regions (3 lines, 3 changes), removed_note (2 lines, 2 changes)");
+    }
+
+    /// <summary>
+    /// Verifies that the invisible identity marker does not count towards the large-value limit.
+    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Edge cases).
+    /// </summary>
+    [Test]
+    public void IsLargeValue_MarkerNearThreshold_MeasuredWithoutMarker()
+    {
+        IsLargeValue(new string('a', 100) + IdentityMarkers.Create(1)).Should().BeFalse();
+        IsLargeValue(new string('a', 101) + IdentityMarkers.Create(1)).Should().BeTrue();
     }
 }

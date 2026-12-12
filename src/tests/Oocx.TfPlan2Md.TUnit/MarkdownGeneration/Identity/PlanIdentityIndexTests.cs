@@ -95,4 +95,61 @@ public class PlanIdentityIndexTests
         result.Status.Should().Be(IdentityResolutionStatus.Resolved);
         result.Identity!.Source.Should().Be("plan: azuread_application.payroll");
     }
+
+    /// <summary>
+    /// Verifies that a masked display identity never becomes a name: the ID resolves to the address only.
+    /// </summary>
+    [Test]
+    public void Load_SensitiveDisplayIdentity_ContributesNoName()
+    {
+        var index = BuildIndex(SensitivePlan("""{ "display_name": true }"""));
+
+        index.Find(UserId).Should().NotBeEmpty().And.OnlyContain(entry => entry.Name == "azuread_group.secret");
+        index.TryGetDisplayIdentity("azuread_group.secret", out _).Should().BeFalse();
+    }
+
+    /// <summary>
+    /// Verifies that masked identifiers are not indexed, while a visible one of the same resource is.
+    /// </summary>
+    [Test]
+    public void Load_SensitiveIdentifiers_NotIndexed()
+    {
+        var index = BuildIndex(SensitivePlan("""{ "id": true, "object_id": true }"""));
+
+        index.Find(UserId).Should().BeEmpty();
+        index.Find(ClientId).Should().ContainSingle(entry => entry.Attribute == "client_id" && entry.Name == "Secret Team");
+    }
+
+    /// <summary>
+    /// Verifies that masked values in the prior state follow the same rules.
+    /// </summary>
+    [Test]
+    public void Load_SensitivePriorState_ContributesNoNameOrIdentifier()
+    {
+        var plan = Plan.Replace(
+            "\"values\": { \"display_name\": \"Jane Doe\"",
+            "\"sensitive_values\": { \"display_name\": true, \"object_id\": true }, \"values\": { \"display_name\": \"Jane Doe\"",
+            System.StringComparison.Ordinal);
+
+        BuildIndex(plan).Find(UserId).Should().ContainSingle(entry => entry.Attribute == "id" && entry.Name == "module.identity.data.azuread_user.jane");
+    }
+
+    /// <summary>
+    /// Creates a plan with one group whose after state has the given sensitive attributes.
+    /// </summary>
+    private static string SensitivePlan(string afterSensitive) => $$"""
+        {
+          "format_version": "1.2",
+          "terraform_version": "1.9.0",
+          "resource_changes": [
+            {
+              "address": "azuread_group.secret", "mode": "managed", "type": "azuread_group", "name": "secret",
+              "provider_name": "registry.terraform.io/hashicorp/azuread",
+              "change": { "actions": ["create"], "before": null,
+                          "after": { "display_name": "Secret Team", "id": "{{UserId}}", "object_id": "{{UserId}}", "client_id": "{{ClientId}}" },
+                          "after_unknown": {}, "after_sensitive": {{afterSensitive}} }
+            }
+          ]
+        }
+        """;
 }

@@ -486,12 +486,16 @@ jobs:
             .
 
       - name: Smoke test native ARM64 scratch image
+        env:
+          # Measured size 1,734,804 plus half of what the smallest removed component adds (run-time regular
+          # expressions, 69,828), rounded down. See docs/features/170-reduce-binary-size/measurements.md.
+          MAX_IMAGE_BYTES: "1760000"
         run: |
           set -euo pipefail
           image_size=$(docker image inspect tfplan2md-arm64-native:latest --format '{{.Size}}')
           echo "Native ARM64 image size: ${image_size} bytes"
-          if [ "$image_size" -gt 10000000 ]; then
-            echo "::error::Native ARM64 image exceeded 10 MB scratch AOT budget (${image_size} bytes)"
+          if [ "$image_size" -gt "$MAX_IMAGE_BYTES" ]; then
+            echo "::error::Native ARM64 image is ${image_size} bytes, the limit is ${MAX_IMAGE_BYTES}. A likely cause is a run-time regular expression, JsonSerializer or Brotli, see docs/adr-015-size-sensitive-framework-features.md. If the growth is intended, raise MAX_IMAGE_BYTES in this workflow and state the new size."
             exit 1
           fi
 

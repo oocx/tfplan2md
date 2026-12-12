@@ -13,7 +13,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 /// <summary>
 /// Checks that identity resolution changes only how existing resolutions are presented: the names equal the names
 /// <c>--no-resolve-guids</c> shows, unresolvable values look the same, and summary lines only
-/// drop IDs that the resource's legend lists.
+/// drop or name IDs that the resource's legend lists.
 /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Task 12).
 /// </summary>
 public partial class ExistingResolutionParityTests
@@ -54,14 +54,15 @@ public partial class ExistingResolutionParityTests
     }
 
     /// <summary>
-    /// Against <c>--no-resolve-guids</c>, a summary line may only lose an ID that the resource's legend lists and
-    /// change the icon of a principal to its kind.
+    /// Against <c>--no-resolve-guids</c>, a summary line may only lose an ID that the resource's legend lists,
+    /// show the legend's name in place of a raw ID, and change the icon of a principal to its kind.
     /// </summary>
     [Test]
-    public void Render_AllSnapshotPlans_SummaryLinesOnlyDropIdsTheLegendLists()
+    public void Render_AllSnapshotPlans_SummaryLinesOnlyDropOrNameIdsTheLegendLists()
     {
         var failures = new List<string>();
         var droppedIds = 0;
+        var namedIds = 0;
         foreach (var file in Directory.GetFiles("TestData", "*.json", SearchOption.TopDirectoryOnly).Append(DemoPaths.DemoPlanPath).Order(StringComparer.Ordinal))
         {
             var json = File.ReadAllText(file);
@@ -94,11 +95,17 @@ public partial class ExistingResolutionParityTests
 
             foreach (var ((line, body), (legacyLine, _)) in resolvedBlocks.Zip(legacyBlocks))
             {
-                var legendIds = LegendRowRegex().Matches(body).Select(row => row.Groups["id"].Value).ToList();
-                var expected = legendIds.Aggregate(legacyLine, (text, id) => text
-                    .Replace($" (<code>{id}</code>)", string.Empty, StringComparison.OrdinalIgnoreCase)
-                    .Replace($" ({id})", string.Empty, StringComparison.OrdinalIgnoreCase));
-                droppedIds += string.Equals(expected, legacyLine, StringComparison.Ordinal) ? 0 : 1;
+                var legend = LegendRowRegex().Matches(body)
+                    .Where(row => !row.Value.Contains("(ambiguous)", StringComparison.Ordinal))
+                    .Select(row => (Name: row.Groups["name"].Value, Id: row.Groups["id"].Value))
+                    .ToList();
+                var withoutIds = legend.Aggregate(legacyLine, (text, row) => text
+                    .Replace($" (<code>{row.Id}</code>)", string.Empty, StringComparison.OrdinalIgnoreCase)
+                    .Replace($" ({row.Id})", string.Empty, StringComparison.OrdinalIgnoreCase));
+                droppedIds += string.Equals(withoutIds, legacyLine, StringComparison.Ordinal) ? 0 : 1;
+                var expected = legend.Aggregate(withoutIds, (text, row) => text
+                    .Replace($"{row.Id}</code>", $"{row.Name}</code>", StringComparison.OrdinalIgnoreCase));
+                namedIds += string.Equals(withoutIds, expected, StringComparison.Ordinal) ? 0 : 1;
 
                 // A subscription names itself with its own ID, which stays.
                 if (!line.Contains("azurerm_subscription ", StringComparison.Ordinal)
@@ -109,7 +116,8 @@ public partial class ExistingResolutionParityTests
             }
         }
 
-        failures.Should().BeEmpty("a summary line drops an ID only when the legend lists it");
+        failures.Should().BeEmpty("a summary line drops or names an ID only when the legend lists it, and then always");
+        namedIds.Should().BePositive("the plans contain summary lines that showed the raw ID of a resolved value");
         droppedIds.Should().BePositive("the plans contain summary lines with resolved names");
     }
 
@@ -125,7 +133,7 @@ public partial class ExistingResolutionParityTests
     }
 
     private static string WithoutKindIcon(string line)
-        => line.Replace("👥", "👤", StringComparison.Ordinal).Replace("💻", "👤", StringComparison.Ordinal);
+        => KindIconRegex().Replace(line, string.Empty);
 
     private static string BeforeDrift(string markdown)
     {
@@ -135,6 +143,9 @@ public partial class ExistingResolutionParityTests
 
     [GeneratedRegex(@"^\| (?<name>[^|\n]+) \| `(?<id>[^`\n]+)` \| (mapping|built-in|plan)[^\n]*\|$", RegexOptions.Multiline, 1000)]
     private static partial Regex LegendRowRegex();
+
+    [GeneratedRegex("(👤|👥|💻)\u00A0", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex KindIconRegex();
 
     [GeneratedRegex(@"^<summary>[^\n]*<b><code>[^\n]*</summary>", RegexOptions.Multiline, 1000)]
     private static partial Regex ResourceSummaryRegex();

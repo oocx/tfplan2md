@@ -37,7 +37,7 @@ public class EnrichedAzureScopeFormatterIdentityTests
     public void FormatScope_TenantRootNameWithBacktickAndAmpersand_EncodedAsCodeElement()
     {
         Format(UnsafeName, $"/providers/Microsoft.Management/managementGroups/{TenantId}")
-            .Should().Be($"<code>🗂️\u00A0Tenant {EncodedName} ({TenantId}) root</code>");
+            .Should().Be($"<code>🗂️\u00A0Tenant {EncodedName} root</code>");
     }
 
     [Test]

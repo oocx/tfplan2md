@@ -1,8 +1,8 @@
 {
   "type": "feature",
   "slug": "170-reduce-binary-size",
-  "stage": "release-manager",
-  "status": "running",
+  "stage": "retrospective",
+  "status": "done",
   "gates": {
     "spec": "approved",
     "arch": "n/a",

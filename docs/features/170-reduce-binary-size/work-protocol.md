@@ -116,8 +116,15 @@
 
 ### Release Manager (round 2)
 
-- **Date:** 2026-12-12
-- **Summary:** Second pass after the test timeout rework (Developer rounds 3 and 4), code review round 4 approved and the UAT approval carried over (output unchanged). Committed the pending state and work-protocol, pushed once, waited for PR Validation on the final head, then merged PR 721 by rebase on Maintainer authorisation and verified the release. Release notes and PR description checked against the Decisions in specification.md: no contradiction (path kept in JSON errors, limits 5,500,000 / 2,000,000, CI guard, resource_changes fixed); the four oldest open_questions in state.json are superseded by it.
-- **Artifacts Produced:** PR 721
-- **Problems Encountered:** Correction to the first Release Manager entry: the re-run of run 49028124212 that passed did not solve the problem. The next run (49029414290) failed again with the same 10 s TimeoutException in the CLI process tests. The cause was fixed by the Developer (round 3: fewer processes per test, one CliProcess test per core, 60 s timeout for these tests; round 4: InProcessCli renders for GitHub). The re-run only hid a flake and should not have been counted as a fix.
-- **Cost:** see final report
+- **Date:** 2026-12-13
+- **Summary:** Second pass after the test timeout rework (Developer rounds 3 and 4), code review round 4 approved and the UAT approval carried over (output unchanged). Committed the pending state and work-protocol, pushed once, waited for PR Validation (run 49035112633) green on the final head 2cd27f70, merged PR 721 by rebase on Maintainer authorisation. Release v1.54.2 (Release run 49036525605) succeeded in all jobs, including the first real LZMA pack and verify-release-binary.sh. Verified: all six platform assets present (linux-x64 1,854,877 bytes against 3,585,551 in 1.54.1), Docker image 1.54.2 is 1.9 MB against 2.99 MB, downloaded linux-x64 binary passes its checksum and reports 1.54.2. Release notes and PR description checked against the Decisions in specification.md: no contradiction; the four oldest open_questions in state.json are superseded by it.
+- **Artifacts Produced:** PR 721, release v1.54.2
+- **Problems Encountered:** Correction to the first Release Manager entry: the re-run of run 49028124212 that passed did not solve the problem. The next run (49029414290) failed again with the same 10 s TimeoutException in the CLI process tests. The cause was fixed by the Developer (round 3: fewer processes per test, one CliProcess test per core, 60 s timeout; round 4: InProcessCli renders for GitHub). The re-run only hid a flake. No failures in the final PR Validation run or in the release workflow.
+- **Cost:** 68k tokens, 26 min
+
+### Retrospective
+
+- **Date:** 2026-12-13
+- **Summary:** Retrospective for 170: size goals met; friction came from a flake mistaken for a fix, a stale Docker test image, re-scheduled UAT, hand-written log entries and unresolved open_questions. 7 improvements proposed with files and checks.
+- **Artifacts Produced:** docs/features/170-reduce-binary-size/retrospective.md
+- **Problems Encountered:** None

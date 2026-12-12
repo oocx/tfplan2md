@@ -10,16 +10,14 @@ namespace Oocx.TfPlan2Md.Tests.CLI;
 /// </summary>
 internal static class CliProcess
 {
-    /// <summary>Upper bound for one run, so that a hanging process fails its test.</summary>
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
-
     /// <summary>
-    /// Runs <c>dotnet tfplan2md.dll</c> from the test output folder.
+    /// Runs <c>dotnet tfplan2md.dll</c> from the test output folder. Tests that call this use <see cref="CliProcessLimit"/>.
     /// </summary>
     /// <param name="arguments">The command-line arguments.</param>
     /// <param name="standardInput">Text for standard input, or <c>null</c> for an empty input.</param>
+    /// <param name="cancellationToken">The token of the test; its timeout also ends a process that hangs.</param>
     /// <returns>The exit code and the captured streams.</returns>
-    internal static async Task<CliResult> RunAsync(IEnumerable<string> arguments, string? standardInput = null)
+    internal static async Task<CliResult> RunAsync(IEnumerable<string> arguments, string? standardInput, CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo("dotnet")
         {
@@ -37,12 +35,12 @@ internal static class CliProcess
         }
 
         using var process = Process.Start(startInfo)!;
-        using var timeout = new CancellationTokenSource(Timeout);
-        var output = process.StandardOutput.ReadToEndAsync(timeout.Token);
-        var error = process.StandardError.ReadToEndAsync(timeout.Token);
+        using var killOnTimeout = cancellationToken.Register(() => process.Kill());
+        var output = process.StandardOutput.ReadToEndAsync(cancellationToken);
+        var error = process.StandardError.ReadToEndAsync(cancellationToken);
         await process.StandardInput.WriteAsync(standardInput ?? string.Empty);
         process.StandardInput.Close();
-        await process.WaitForExitAsync(timeout.Token);
+        await process.WaitForExitAsync(cancellationToken);
         return new CliResult(process.ExitCode, await output, await error);
     }
 }

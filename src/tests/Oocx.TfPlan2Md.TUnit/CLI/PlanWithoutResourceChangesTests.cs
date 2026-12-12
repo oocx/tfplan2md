@@ -26,19 +26,38 @@ public class PlanWithoutResourceChangesTests
     [Arguments("issue-113-user-reported-plan.json")]
     [Arguments("no-resource-changes-plan.json")]
     [Arguments("null-resource-changes-plan.json")]
-    public async Task Run_PlanFileWithoutResourceChanges_EqualsPlanWithEmptyList(string fileName)
+    public void Run_PlanFileWithoutResourceChanges_EqualsPlanWithEmptyList(string fileName)
     {
-        var report = await AssertEqualsPlanWithEmptyList(await File.ReadAllTextAsync(Path.Combine("TestData", fileName)));
+        var report = AssertEqualsPlanWithEmptyList(File.ReadAllText(Path.Combine("TestData", fileName)));
 
         report.Should().Contain("## \U0001F4E4\u00A0Outputs");
     }
 
     [Test]
-    public async Task Run_NoChangePlan_EqualsPlanWithEmptyList()
+    public void Run_NoChangePlan_EqualsPlanWithEmptyList()
     {
-        var report = await AssertEqualsPlanWithEmptyList(NoChangePlan);
+        var report = AssertEqualsPlanWithEmptyList(NoChangePlan);
 
         report.Should().Contain("No changes");
+    }
+
+    /// <summary>
+    /// Standard input needs a process of its own. It only replaces the source of the text, so one plan is enough.
+    /// </summary>
+    [Test]
+    [ParallelLimiter<CliProcessLimit>]
+    [Timeout(CliProcessLimit.TestTimeout)]
+    [Arguments("")]
+    [Arguments("\"resource_changes\":null")]
+    [Arguments("\"resource_changes\":[]")]
+    public async Task Run_NoChangePlanFromStandardInput_EqualsPlanFileWithEmptyList(string property, CancellationToken cancellationToken)
+    {
+        using var directory = new TemporaryDirectory();
+        var expected = InProcessCli.CreateReport(directory, directory.Write("empty.json", WithResourceChanges(NoChangePlan, $"\"{ResourceChanges}\":[]")));
+
+        var result = await CliProcess.RunAsync(["--hide-metadata"], WithResourceChanges(NoChangePlan, property), cancellationToken);
+
+        result.Should().Be(new CliResult(0, expected + Environment.NewLine, string.Empty));
     }
 
     /// <summary>Each section that only a plan contains is enough on its own.</summary>
@@ -56,15 +75,15 @@ public class PlanWithoutResourceChangesTests
     [Arguments("\"applyable\":false")]
     [Arguments("\"complete\":false")]
     [Arguments("\"errored\":false")]
-    public async Task Run_PlanWithOneSection_EqualsPlanWithEmptyList(string section)
+    public void Run_PlanWithOneSection_EqualsPlanWithEmptyList(string section)
     {
-        await AssertEqualsPlanWithEmptyList($$"""{"format_version":"1.2","terraform_version":"1.14.0",{{section}}}""");
+        AssertEqualsPlanWithEmptyList($$"""{"format_version":"1.2","terraform_version":"1.14.0",{{section}}}""");
     }
 
     [Test]
-    public async Task Run_ErroredPlanWithoutResourceChanges_ShowsWarning()
+    public void Run_ErroredPlanWithoutResourceChanges_ShowsWarning()
     {
-        var report = await AssertEqualsPlanWithEmptyList(
+        var report = AssertEqualsPlanWithEmptyList(
             """{"format_version":"1.2","terraform_version":"1.14.0","planned_values":{"root_module":{}},"errored":true}""");
 
         report.Should().Contain("**Plan errored**");
@@ -72,6 +91,8 @@ public class PlanWithoutResourceChangesTests
 
     /// <summary>JSON that is not a plan gives one clear error and leaves existing output files as they are.</summary>
     [Test]
+    [ParallelLimiter<CliProcessLimit>]
+    [Timeout(CliProcessLimit.TestTimeout)]
     [Arguments("""{"format_version":"1.0","terraform_version":"1.14.0","values":{"root_module":{}}}""")]
     [Arguments("""{"version":4,"terraform_version":"1.14.0","serial":1,"lineage":"a","outputs":{},"resources":[]}""")]
     [Arguments("""{"format_version":"1.0","provider_schemas":{}}""")]
@@ -84,24 +105,36 @@ public class PlanWithoutResourceChangesTests
     [Arguments("""{"format_version":"","terraform_version":"1.14.0","planned_values":{}}""")]
     [Arguments("""{"format_version":"1.2","terraform_version":"","planned_values":{}}""")]
     [Arguments("""{"format_version":"1.2","terraform_version":null,"planned_values":{}}""")]
-    public async Task Run_NotAPlan_WritesErrorAndLeavesOutputFilesUntouched(string json)
+    public async Task Run_NotAPlan_WritesErrorAndLeavesOutputFilesUntouched(string json, CancellationToken cancellationToken)
     {
         using var directory = new TemporaryDirectory();
         var report = directory.Write("report.md", "old report");
         var guids = directory.Write("guids.json", "old guids");
 
-        AssertNotAPlan(await CliProcess.RunAsync(["--output", report, "--unresolved-guids", guids, directory.Write("input.json", json)]));
-        AssertNotAPlan(await CliProcess.RunAsync([], json));
+        AssertNotAPlan(await CliProcess.RunAsync(["--output", report, "--unresolved-guids", guids, directory.Write("input.json", json)], null, cancellationToken));
 
-        (await File.ReadAllTextAsync(report)).Should().Be("old report");
-        (await File.ReadAllTextAsync(guids)).Should().Be("old guids");
+        (await File.ReadAllTextAsync(report, cancellationToken)).Should().Be("old report");
+        (await File.ReadAllTextAsync(guids, cancellationToken)).Should().Be("old guids");
+    }
+
+    /// <summary>Standard input gives the same error as a file.</summary>
+    [Test]
+    [ParallelLimiter<CliProcessLimit>]
+    [Timeout(CliProcessLimit.TestTimeout)]
+    [Arguments("""{"version":4,"terraform_version":"1.14.0","serial":1,"lineage":"a","outputs":{},"resources":[]}""")]
+    [Arguments("""{"format_version":"1.2","terraform_version":"1.14.0","resource_changes":null,"planned_values":null}""")]
+    public async Task Run_NotAPlanFromStandardInput_WritesError(string json, CancellationToken cancellationToken)
+    {
+        AssertNotAPlan(await CliProcess.RunAsync([], json, cancellationToken));
     }
 
     /// <summary>A value of the wrong type is not a missing list.</summary>
     [Test]
-    public async Task Run_ResourceChangesOfWrongType_WritesTypeError()
+    [ParallelLimiter<CliProcessLimit>]
+    [Timeout(CliProcessLimit.TestTimeout)]
+    public async Task Run_ResourceChangesOfWrongType_WritesTypeError(CancellationToken cancellationToken)
     {
-        var result = await CliProcess.RunAsync([], """{"resource_changes":{}}""");
+        var result = await CliProcess.RunAsync([], """{"resource_changes":{}}""", cancellationToken);
 
         result.ExitCode.Should().Be(1);
         result.StandardOutput.Should().BeEmpty();
@@ -110,11 +143,14 @@ public class PlanWithoutResourceChangesTests
 
     /// <summary>A change without actions could hide a real change, so it stays an error.</summary>
     [Test]
-    public async Task Run_ResourceChangeWithoutActions_FailsWithoutReport()
+    [ParallelLimiter<CliProcessLimit>]
+    [Timeout(CliProcessLimit.TestTimeout)]
+    public async Task Run_ResourceChangeWithoutActions_FailsWithoutReport(CancellationToken cancellationToken)
     {
         var result = await CliProcess.RunAsync(
             [],
-            """{"format_version":"1.2","terraform_version":"1.14.0","planned_values":{},"resource_changes":[{"address":"a.b","mode":"managed","type":"a","name":"b","provider_name":"p","change":{}}]}""");
+            """{"format_version":"1.2","terraform_version":"1.14.0","planned_values":{},"resource_changes":[{"address":"a.b","mode":"managed","type":"a","name":"b","provider_name":"p","change":{}}]}""",
+            cancellationToken);
 
         result.ExitCode.Should().Be(1);
         result.StandardOutput.Should().BeEmpty();
@@ -122,24 +158,18 @@ public class PlanWithoutResourceChangesTests
     }
 
     /// <summary>
-    /// Compares the report of a plan without a list, with the list <c>null</c> and with an empty list, read from a file
-    /// and from standard input.
+    /// Compares the report of a plan file without a list, with the list <c>null</c> and with an empty list.
     /// </summary>
     /// <returns>The report.</returns>
-    private static async Task<string> AssertEqualsPlanWithEmptyList(string json)
+    private static string AssertEqualsPlanWithEmptyList(string json)
     {
         using var directory = new TemporaryDirectory();
-        var missing = WithResourceChanges(json, string.Empty);
-        var withEmptyList = WithResourceChanges(json, $"\"{ResourceChanges}\":[]");
-        var withNull = WithResourceChanges(json, $"\"{ResourceChanges}\":null");
 
-        var expected = await CliProcess.RunAsync(["--hide-metadata", directory.Write("empty.json", withEmptyList)]);
-        expected.ExitCode.Should().Be(0);
+        var expected = InProcessCli.CreateReport(directory, directory.Write("empty.json", WithResourceChanges(json, $"\"{ResourceChanges}\":[]")));
 
-        (await CliProcess.RunAsync(["--hide-metadata", directory.Write("missing.json", missing)])).Should().Be(expected);
-        (await CliProcess.RunAsync(["--hide-metadata", directory.Write("null.json", withNull)])).Should().Be(expected);
-        (await CliProcess.RunAsync(["--hide-metadata"], missing)).Should().Be(expected);
-        return expected.StandardOutput;
+        InProcessCli.CreateReport(directory, directory.Write("missing.json", WithResourceChanges(json, string.Empty))).Should().Be(expected);
+        InProcessCli.CreateReport(directory, directory.Write("null.json", WithResourceChanges(json, $"\"{ResourceChanges}\":null"))).Should().Be(expected);
+        return expected;
     }
 
     /// <summary>Replaces the <c>resource_changes</c> property of a plan, without changing the rest of its text.</summary>

@@ -13,16 +13,20 @@ public class CliComprehensiveDemoSnapshotTests
 {
     /// <summary>The options equal the ones in the script.</summary>
     [Test]
-    public async Task Run_ComprehensiveDemo_MatchesSnapshot()
+    [ParallelLimiter<CliProcessLimit>]
+    [Timeout(CliProcessLimit.TestTimeout)]
+    public async Task Run_ComprehensiveDemo_MatchesSnapshot(CancellationToken cancellationToken)
     {
         using var directory = new TemporaryDirectory();
         var report = directory.PathOf("report.md");
 
         var result = await CliProcess.RunAsync(
-            ["--hide-metadata", "--principal-mapping", DemoPaths.DemoPrincipalsPath, "--output", report, DemoPaths.DemoPlanPath]);
+            ["--hide-metadata", "--principal-mapping", DemoPaths.DemoPrincipalsPath, "--output", report, DemoPaths.DemoPlanPath],
+            null,
+            cancellationToken);
 
         result.StandardError.Should().BeEmpty();
         result.ExitCode.Should().Be(0);
-        SnapshotTestAssertions.AssertMatchesSnapshot("cli-comprehensive-demo.md", await File.ReadAllTextAsync(report));
+        SnapshotTestAssertions.AssertMatchesSnapshot("cli-comprehensive-demo.md", await File.ReadAllTextAsync(report, cancellationToken));
     }
 }

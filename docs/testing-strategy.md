@@ -633,6 +633,11 @@ The application has its own JSON binding and pattern matcher ([ADR-015](adr-015-
 
 Use `CliProcess` (`CLI/CliProcess.cs`) when a test needs the exact texts of the published command: it starts `tfplan2md.dll` in its own process with its `runtimeconfig.json`. Tests that call the code directly see other framework messages.
 
+Every started process costs time on a build server with few cores, so:
+
+- Start one process per test, and only when the test needs the exact error texts or standard input. Use `InProcessCli` (`CLI/InProcessCli.cs`) when it needs only the report, for example to compare two inputs.
+- Add `[ParallelLimiter<CliProcessLimit>]` and `[Timeout(CliProcessLimit.TestTimeout)]` to every test that uses `CliProcess`. The limiter runs one such test per core. The longer timeout is necessary because long synchronous tests can occupy the thread pool for more than the 10 seconds that other tests have.
+
 ### Markdown Snapshot Tests (`MarkdownGeneration/MarkdownSnapshotTests.cs`)
 
 Golden file tests that detect unexpected changes in markdown output by comparing against approved baselines.

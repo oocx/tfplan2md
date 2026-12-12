@@ -20,10 +20,10 @@ internal static partial class MarkdownHelpers
         string? subscriptionLabel = null,
         string? managementGroupLabel = null)
     {
-        var subscriptionValue = FormatAttributeValueTable(
-            "subscription_id",
-            subscriptionLabel ?? scope.SubscriptionId ?? string.Empty,
-            null);
+        // A label with a legend marker holds a resolved name, which is untrusted text (feature 147).
+        var subscriptionValue = Identity.IdentityMarkers.ContainsAny(subscriptionLabel)
+            ? FormatNameCodeTable(Identity.IdentityServices.Label(Identity.IdentityIcons.Subscription, subscriptionLabel!))
+            : FormatAttributeValueTable("subscription_id", subscriptionLabel ?? scope.SubscriptionId ?? string.Empty, null);
 
         switch (scope.Level)
         {
@@ -45,8 +45,8 @@ internal static partial class MarkdownHelpers
 
             case ScopeLevel.ManagementGroup:
                 var label = string.IsNullOrWhiteSpace(managementGroupLabel) ? scope.Name : managementGroupLabel;
-                var formattedLabel = AzureLabelFormatter.FormatManagementGroupLabel(label);
-                return FormatCodeTable($"{formattedLabel} (Management Group)");
+                var formattedLabel = $"{AzureLabelFormatter.FormatManagementGroupLabel(label)} (Management Group)";
+                return Identity.IdentityMarkers.ContainsAny(label) ? FormatNameCodeTable(formattedLabel) : FormatCodeTable(formattedLabel);
 
             default:
                 return !string.IsNullOrEmpty(scope.Details) ? EscapeMarkdown(scope.Details) : string.Empty;

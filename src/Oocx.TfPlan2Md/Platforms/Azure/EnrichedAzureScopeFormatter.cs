@@ -11,7 +11,7 @@ namespace Oocx.TfPlan2Md.Platforms.Azure;
 /// for subscriptions, management groups, and tenants.
 /// Related feature: docs/features/065-tenant-display-mapping/specification.md.
 /// </remarks>
-internal sealed class EnrichedAzureScopeFormatter
+internal sealed partial class EnrichedAzureScopeFormatter
 {
     /// <summary>
     /// Icon for subscription identifiers.
@@ -67,32 +67,6 @@ internal sealed class EnrichedAzureScopeFormatter
     }
 
     /// <summary>
-    /// Gets or sets the run's identity services. While resolution is active, table text shows subscription names only
-    /// and adds legend markers; summary text keeps its format.
-    /// Related feature: docs/features/147-guid-display-name-resolution/design.md (decision R3).
-    /// </summary>
-    internal MarkdownGeneration.Identity.IdentityServices? Identity { get; set; }
-
-    /// <summary>
-    /// Returns the subscription label for table text: the name with a legend marker while identity resolution is
-    /// active, otherwise <c>Name (id)</c> as before.
-    /// </summary>
-    /// <param name="subscriptionId">The subscription ID.</param>
-    /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
-    /// <returns>The label.</returns>
-    internal string GetSubscriptionTableLabel(string? subscriptionId, string? resourceAddress = null)
-    {
-        if (Identity is { IsActive: true } identity
-            && !string.IsNullOrWhiteSpace(subscriptionId)
-            && _entityMapper.TryGetSubscriptionName(subscriptionId, out var name))
-        {
-            return name + identity.TableMarker(subscriptionId, name, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("subscriptions"));
-        }
-
-        return _entityMapper.GetSubscriptionDisplayName(subscriptionId, resourceAddress);
-    }
-
-    /// <summary>
     /// Resolves a subscription display label using the configured mappings.
     /// </summary>
     /// <param name="subscriptionId">The subscription identifier.</param>
@@ -143,18 +117,18 @@ internal sealed class EnrichedAzureScopeFormatter
         var subscriptionLabel = string.IsNullOrWhiteSpace(subscriptionDisplay)
             ? scopeInfo.SubscriptionId ?? string.Empty
             : subscriptionDisplay;
-        var subscriptionValue = FormatSubscriptionLabel(subscriptionLabel);
+        var subscriptionValue = FormatCode(FormatSubscriptionLabel(subscriptionLabel), static label => $"`{label}`");
         var resourceGroupValue = FormatResourceGroupLabel(scopeInfo.ResourceGroup);
         var resourceNameValue = FormatResourceNameLabel(scopeInfo.Name);
 
         return scopeInfo.Level switch
         {
             ScopeLevel.ManagementGroup => FormatManagementGroup(scopeInfo.Name, resourceAddress, summary),
-            ScopeLevel.Subscription => $"subscription `{subscriptionValue}`",
-            ScopeLevel.ResourceGroup => $"`{resourceGroupValue}` in subscription `{subscriptionValue}`",
+            ScopeLevel.Subscription => $"subscription {subscriptionValue}",
+            ScopeLevel.ResourceGroup => $"`{resourceGroupValue}` in subscription {subscriptionValue}",
             ScopeLevel.Resource when !string.IsNullOrWhiteSpace(scopeInfo.ResourceGroup) =>
-                $"{scopeInfo.Type} `{resourceNameValue}` in resource group `{resourceGroupValue}` of subscription `{subscriptionValue}`",
-            ScopeLevel.Resource => $"{scopeInfo.Type} `{resourceNameValue}` in subscription `{subscriptionValue}`",
+                $"{scopeInfo.Type} `{resourceNameValue}` in resource group `{resourceGroupValue}` of subscription {subscriptionValue}",
+            ScopeLevel.Resource => $"{scopeInfo.Type} `{resourceNameValue}` in subscription {subscriptionValue}",
             _ => scopeInfo.Details
         };
     }
@@ -169,81 +143,16 @@ internal sealed class EnrichedAzureScopeFormatter
     private string FormatManagementGroup(string managementGroupId, string? resourceAddress, bool summary)
     {
         var label = GetManagementGroupLabel(managementGroupId, resourceAddress);
-        var formatted = FormatManagementGroupScopeLabel(label);
-        var marker = summary ? null : GetManagementGroupMarker(managementGroupId);
-        return marker is null || !formatted.EndsWith('`') ? formatted : formatted[..^1] + marker + "`";
-    }
-
-    /// <summary>
-    /// Returns the legend marker of a mapped management group (or tenant root) while identity resolution is active.
-    /// </summary>
-    /// <param name="managementGroupId">The management group ID.</param>
-    /// <param name="summary">Whether the marker is for a summary line, which never shows an ID suffix.</param>
-    /// <returns>The marker, or <c>null</c>.</returns>
-    internal string? GetManagementGroupMarker(string managementGroupId, bool summary = false)
-    {
-        if (Identity is not { IsActive: true } identity || string.IsNullOrWhiteSpace(managementGroupId))
-        {
-            return null;
-        }
-
-        if (_entityMapper.TryGetTenantName(managementGroupId, out var tenant))
-        {
-            return CreateMarker(identity, managementGroupId, tenant, "tenants", summary);
-        }
-
-        var name = _entityMapper.GetManagementGroupDisplayName(managementGroupId);
-        return string.Equals(name, managementGroupId, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(name)
-            ? null
-            : CreateMarker(identity, managementGroupId, name, "managementGroups", summary);
-    }
-
-    /// <summary>
-    /// Returns the legend marker of the subscription or management group whose name a summary line shows for a scope
-    /// (see <see cref="FormatScope"/>). The summary text itself keeps its format (feature 147).
-    /// </summary>
-    /// <param name="scopeInfo">The parsed scope.</param>
-    /// <returns>The marker, or <c>null</c> when nothing in the scope is mapped or resolution is off.</returns>
-    internal string? GetSummaryMarker(ScopeInfo scopeInfo)
-    {
-        if (scopeInfo.Level == ScopeLevel.ManagementGroup)
-        {
-            return GetManagementGroupMarker(scopeInfo.Name, summary: true);
-        }
-
-        return Identity is { IsActive: true } identity
-            && scopeInfo.Level != ScopeLevel.Unknown
-            && !string.IsNullOrWhiteSpace(scopeInfo.SubscriptionId)
-            && _entityMapper.TryGetSubscriptionName(scopeInfo.SubscriptionId, out var name)
-                ? CreateMarker(identity, scopeInfo.SubscriptionId, name, "subscriptions", summary: true)
-                : null;
-    }
-
-    /// <inheritdoc cref="GetSummaryMarker(ScopeInfo)"/>
-    /// <param name="scope">The scope string.</param>
-    internal string? GetSummaryMarker(string? scope) => GetSummaryMarker(AzureScopeParser.Parse(scope));
-
-    /// <summary>
-    /// Creates a marker for a mapped entity.
-    /// </summary>
-    /// <param name="identity">The identity services.</param>
-    /// <param name="id">The identifier.</param>
-    /// <param name="name">The mapped name.</param>
-    /// <param name="section">The mapping section.</param>
-    /// <param name="summary">Whether the marker is for a summary line.</param>
-    /// <returns>The marker.</returns>
-    private static string? CreateMarker(MarkdownGeneration.Identity.IdentityServices identity, string id, string name, string section, bool summary)
-    {
-        var source = MarkdownGeneration.Identity.IdentitySourceLabels.Mapping(section);
-        return summary ? identity.SummaryMarker(id, name, source) : identity.TableMarker(id, name, source);
+        return FormatManagementGroupScopeLabel(label, summary ? null : GetManagementGroupMarker(managementGroupId));
     }
 
     /// <summary>
     /// Formats management group labels for scope text with inline code around display names.
     /// </summary>
     /// <param name="label">The resolved management group label.</param>
+    /// <param name="marker">The legend marker of a resolved name, or <c>null</c>.</param>
     /// <returns>Formatted scope label with icon and inline code where appropriate.</returns>
-    private static string FormatManagementGroupScopeLabel(string label)
+    private static string FormatManagementGroupScopeLabel(string label, string? marker)
     {
         if (string.IsNullOrWhiteSpace(label))
         {
@@ -254,11 +163,11 @@ internal sealed class EnrichedAzureScopeFormatter
         {
             var tenantLabel = $"{AzureLabelFormatter.ManagementGroupIcon}{AzureLabelFormatter.NonBreakingSpace}" +
                 $"{TenantRootPrefix}{tenantName}{TenantRootSuffix}";
-            return MarkdownHelpers.FormatCodeTable(tenantLabel);
+            return FormatCode(tenantLabel + marker, MarkdownHelpers.FormatCodeTable);
         }
 
         var managementGroupLabel = $"{AzureLabelFormatter.ManagementGroupIcon}{AzureLabelFormatter.NonBreakingSpace}{label}";
-        return MarkdownHelpers.FormatCodeTable(managementGroupLabel);
+        return FormatCode(managementGroupLabel + marker, MarkdownHelpers.FormatCodeTable);
     }
 
     /// <summary>

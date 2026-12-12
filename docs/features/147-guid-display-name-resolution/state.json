@@ -6,7 +6,7 @@
   "gates": {
     "spec": "approved",
     "arch": "n/a",
-    "uat": "pending"
+    "uat": "approved"
   },
   "attempts": {
     "requirements-engineer": 1,
@@ -195,6 +195,12 @@
       "q": "Q15 revisited at UAT: do summary lines of existing resource types drop the IDs of resolved names?",
       "assumed": "Maintainer decision 2026-12-12 (UAT): yes, names only; the IDs are in the legend. IDs without a known name, same-name collisions, a resource's own attributes and --no-resolve-guids keep showing the ID. Supersedes the spec gate answer to Q15. Another Developer attempt granted.",
       "raised_by": "developer",
+      "raised_at": "2026-12-12"
+    },
+    {
+      "q": "azurerm_role_assignment: principals known only from the plan show a raw ID, and names with < or > are not escaped on its summary line. Fix in this release?",
+      "assumed": "Maintainer passed UAT 2026-12-12 with both as a separate follow-up; legend order (summary line first) accepted.",
+      "raised_by": "release-manager",
       "raised_at": "2026-12-12"
     }
   ],

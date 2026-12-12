@@ -108,8 +108,8 @@ Rationale:
 ### 3) Unnecessary block detection
 
 Classification rule (current behavior):
-- A `no-op` resource with `previous_address` represents a pending address move with no attribute diff (`IsMoveAlreadyApplied = false`; Terraform omits `previous_address` once the move is recorded in state).
-- A `no-op` resource with `change.importing` (`id`, `identity`, or `unknown`) is retained as a pending import (`IsImportAlreadyApplied = false`, `IsImported = true`). Neither import nor move infers **Already applied** from `actions = ["no-op"]` alone.
+- If a resource has move metadata and `actions = ["no-op"]`, mark it as **Already moved**.
+- If a resource has import metadata, keep it visible as an import, but do **not** infer **Already imported** from `actions = ["no-op"]` alone.
 
 Important interaction with current behavior:
 - The current default report filters out `no-op` resources from `ReportModel.Changes` to avoid template iteration limits.
@@ -149,14 +149,14 @@ Sorting rules (per spec intent):
 
 ## Components Affected (Implementation Guidance)
 
-Developer work includes:
+Developer work is expected in:
 - Parsing models:
-  - `src/Oocx.TfPlan2Md/Parsing/TerraformPlan.cs` (`previous_address`, `change.importing` with `id`, `identity`, and `unknown`)
-  - `src/Oocx.TfPlan2Md/Parsing/TfPlanJsonContext.cs` (source-gen context)
-- Report model & stages:
-  - `src/Oocx.TfPlan2Md/MarkdownGeneration/ResourceChangeModel.cs` (`IsImported`, `ImportId`, `ImportIdentityDetails`, `IsImportUnknown`, `HasImport`, `MovedFromAddress`, `IsImportAlreadyApplied`, `IsMoveAlreadyApplied`)
-  - `src/Oocx.TfPlan2Md/MarkdownGeneration/Models/RefactoringOperationModel.cs` (`FormattedDetails` for identity-based and unknown imports)
-  - `src/Oocx.TfPlan2Md/MarkdownGeneration/Stages/ResourceChangeStage.Importing.cs` (identity formatting, sensitivity masking, and import metadata extraction)
+  - `src/Oocx.TfPlan2Md/Parsing/TerraformPlan.cs` (add `previous_address`, `change.importing` models)
+  - `src/Oocx.TfPlan2Md/Parsing/TfPlanJsonContext.cs` (re-run source-gen via build; no manual changes usually required beyond model updates)
+- Report model:
+  - `src/Oocx.TfPlan2Md/MarkdownGeneration/ResourceChangeModel.cs` (add refactoring fields)
+  - `src/Oocx.TfPlan2Md/MarkdownGeneration/ReportModel.cs` (add refactoring list)
+  - `src/Oocx.TfPlan2Md/MarkdownGeneration/ReportModelBuilder.*.cs` (populate refactoring list; adjust no-op filtering for refactoring resources)
 - Summary HTML:
   - `src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/ResourceSummaryHtmlBuilder.cs` (inject annotations without affecting non-refactoring output)
 - Templates:

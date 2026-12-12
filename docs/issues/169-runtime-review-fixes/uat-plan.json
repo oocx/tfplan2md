@@ -1,0 +1,455 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "relevant_attributes": [
+    {
+      "resource": "module.f8_relevant_attributes.example_resource.source",
+      "attribute": ["id"]
+    },
+    {
+      "resource": "module.f8_relevant_attributes.example_resource.source",
+      "attribute": ["location"]
+    },
+    {
+      "resource": "module.f8_relevant_attributes.example_resource.shared_cfg",
+      "attribute": ["tier"]
+    },
+    {
+      "resource": "module.f8_relevant_attributes.example_resource.shared_cfg",
+      "attribute": ["region"]
+    }
+  ],
+  "resource_changes": [
+    {
+      "address": "module.f1_nested_sensitivity.example_resource.nested_matrix",
+      "module_address": "module.f1_nested_sensitivity",
+      "mode": "managed",
+      "type": "example_resource",
+      "name": "nested_matrix",
+      "provider_name": "registry.terraform.io/example/example",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "input": [
+            ["REVIEW_CANARY"],
+            ["visible_item"]
+          ],
+          "obj": {
+            "input": [
+              ["INNER_CANARY"],
+              ["public_tag"]
+            ]
+          },
+          "a": [
+            [
+              {
+                "b": "CHILD_CANARY"
+              }
+            ],
+            [
+              {
+                "b": "visible_child"
+              }
+            ]
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "input": [true, []],
+          "obj": {
+            "input": [true, []]
+          },
+          "a": [true, []]
+        }
+      }
+    },
+    {
+      "address": "module.f1_nested_sensitivity.example_resource.nested_update",
+      "module_address": "module.f1_nested_sensitivity",
+      "mode": "managed",
+      "type": "example_resource",
+      "name": "nested_update",
+      "provider_name": "registry.terraform.io/example/example",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "matrix": [
+            ["OLD_SECRET"],
+            ["old_public"]
+          ]
+        },
+        "after": {
+          "matrix": [
+            ["NEW_SECRET"],
+            ["new_public"]
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "matrix": [true, []]
+        },
+        "after_sensitive": {
+          "matrix": [true, []]
+        }
+      }
+    },
+    {
+      "address": "module.f2_literal_map_keys.example_resource.collision_order",
+      "module_address": "module.f2_literal_map_keys",
+      "mode": "managed",
+      "type": "example_resource",
+      "name": "collision_order",
+      "provider_name": "registry.terraform.io/example/example",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "a": {
+            "b": "old"
+          },
+          "a.b": "stable"
+        },
+        "after": {
+          "a": {
+            "b": "new"
+          },
+          "a.b": "stable"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f2_literal_map_keys.example_resource.literal_special_keys",
+      "module_address": "module.f2_literal_map_keys",
+      "mode": "managed",
+      "type": "example_resource",
+      "name": "literal_special_keys",
+      "provider_name": "registry.terraform.io/example/example",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "a.b": "literal_old",
+          "foo]": {
+            "bar": "val_before"
+          },
+          "tags": {
+            "kubernetes.io/app": "v1",
+            "env": "prod"
+          }
+        },
+        "after": {
+          "a.b": "literal_new",
+          "foo]": {
+            "bar": "val_after"
+          },
+          "tags": {
+            "kubernetes.io/app": null,
+            "kubernetes.io/new-app": null,
+            "env": "prod"
+          }
+        },
+        "after_unknown": {
+          "tags": {
+            "kubernetes.io/app": true,
+            "kubernetes.io/new-app": true
+          }
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f3_json_types.example_resource.type_changes",
+      "module_address": "module.f3_json_types",
+      "mode": "managed",
+      "type": "example_resource",
+      "name": "type_changes",
+      "provider_name": "registry.terraform.io/example/example",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "bool_to_str": true,
+          "str_to_bool": "false",
+          "num_to_str": 42,
+          "str_to_num": "7",
+          "null_to_str": null
+        },
+        "after": {
+          "bool_to_str": "true",
+          "str_to_bool": false,
+          "num_to_str": "42",
+          "str_to_num": 7,
+          "null_to_str": "null"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f4_actionability_filtering.azurerm_role_assignment.casing_only_with_stable",
+      "module_address": "module.f4_actionability_filtering",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "casing_only_with_stable",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "role_definition_name": "Reader",
+          "principal_id": "11111111-1111-1111-1111-111111111111",
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/MyRG"
+        },
+        "after": {
+          "role_definition_name": "Reader",
+          "principal_id": "11111111-1111-1111-1111-111111111111",
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myrg"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f4_actionability_filtering.null_resource.empty_update",
+      "module_address": "module.f4_actionability_filtering",
+      "mode": "managed",
+      "type": "null_resource",
+      "name": "empty_update",
+      "provider_name": "registry.terraform.io/hashicorp/null",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "triggers": {
+            "version": "1"
+          }
+        },
+        "after": {
+          "triggers": {
+            "version": "1"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f5_identity_imports.aws_s3_bucket.imported_identity",
+      "module_address": "module.f5_identity_imports",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "imported_identity",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "bucket": "my-app-assets"
+        },
+        "after": {
+          "bucket": "my-app-assets"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": false,
+        "importing": {
+          "identity": {
+            "bucket": "my-app-assets",
+            "account_id": "123456789012"
+          }
+        }
+      }
+    },
+    {
+      "address": "module.f5_identity_imports.aws_s3_bucket.imported_sensitive_identity",
+      "module_address": "module.f5_identity_imports",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "imported_sensitive_identity",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "bucket": "secret-assets"
+        },
+        "after": {
+          "bucket": "secret-assets"
+        },
+        "after_unknown": {},
+        "before_sensitive": true,
+        "after_sensitive": true,
+        "importing": {
+          "identity": {
+            "bucket": "secret-assets",
+            "account_id": "999999999999"
+          }
+        }
+      }
+    },
+    {
+      "address": "module.f5_identity_imports.aws_s3_bucket.imported_unknown",
+      "module_address": "module.f5_identity_imports",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "imported_unknown",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "bucket": "pending-import-bucket"
+        },
+        "after": {
+          "bucket": "pending-import-bucket"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": false,
+        "importing": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "address": "module.f6_pending_moves.azurerm_virtual_network.migrated",
+      "module_address": "module.f6_pending_moves",
+      "mode": "managed",
+      "type": "azurerm_virtual_network",
+      "name": "migrated",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "previous_address": "module.legacy.azurerm_virtual_network.main",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "name": "vnet-app",
+          "location": "westeurope"
+        },
+        "after": {
+          "name": "vnet-app",
+          "location": "westeurope"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f7_deposed_objects.aws_instance.web",
+      "module_address": "module.f7_deposed_objects",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "web",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "id": "i-0live1234567890",
+          "instance_type": "t3.micro",
+          "user_data": "#!/bin/bash\necho v1\nline2\nline3\nline4\nline5"
+        },
+        "after": {
+          "id": "i-0live1234567890",
+          "instance_type": "t3.small",
+          "user_data": "#!/bin/bash\necho v2\nline2\nline3\nline4\nline5"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f7_deposed_objects.aws_instance.web",
+      "module_address": "module.f7_deposed_objects",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "web",
+      "deposed": "1a2b3c4d",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["delete"],
+        "before": {
+          "id": "i-0deposed1a2b3c4d",
+          "instance_type": "t3.micro",
+          "user_data": "#!/bin/bash\necho deposed-v0\nline2\nline3\nline4\nline5"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f7_deposed_objects.aws_instance.web",
+      "module_address": "module.f7_deposed_objects",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "web",
+      "deposed": "9f8e7d6c",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["delete"],
+        "before": {
+          "id": "i-0deposed9f8e7d6c",
+          "instance_type": "t3.nano"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.f8_relevant_attributes.example_resource.web",
+      "module_address": "module.f8_relevant_attributes",
+      "mode": "managed",
+      "type": "example_resource",
+      "name": "web",
+      "provider_name": "registry.terraform.io/example/example",
+      "change": {
+        "actions": ["delete", "create"],
+        "before": {
+          "source_id": "src-old",
+          "config_mode": "v1"
+        },
+        "after": {
+          "source_id": "src-new",
+          "config_mode": "v2"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": [["source_id"]]
+      }
+    }
+  ],
+  "configuration": {
+    "root_module": {
+      "module_calls": {
+        "f8_relevant_attributes": {
+          "module": {
+            "resources": [
+              {
+                "address": "example_resource.web",
+                "expressions": {
+                  "source_id": {
+                    "references": [
+                      "example_resource.source.id",
+                      "example_resource.source"
+                    ]
+                  },
+                  "config_mode": {
+                    "references": [
+                      "example_resource.shared_cfg"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -210,6 +210,7 @@ tfplan2md/
 │   ├── TerraformPlanParser.cs   # JSON → domain model
 │   ├── TerraformPlanParseException.cs
 │   ├── TfPlanJsonContext.cs     # AOT-safe JSON serialization context
+│   ├── AttributePath.cs, AttributePathParser.cs, TerraformKeyPath.cs  # Structured paths & key escaping
 │   ├── ReplacePathsConverter.cs # Custom JSON converter for replace paths
 │   └── ConfigurationReferenceResolver.cs  # Resolve configuration references
 │
@@ -224,9 +225,12 @@ tfplan2md/
 │   ├── ReportModelBuilder.Summaries.cs
 │   ├── ReportModelBuilder.ParentChildMerging.cs
 │   ├── ReportModelBuilder.Outputs.cs
+│   ├── ReportModelBuilder.Actions.cs, ReportModelBuilder.Deprecations.cs, ReportModelBuilder.Drift.cs
+│   ├── ReportModelBuilder.PlanContext.cs, ReportModelBuilder.PlanContext.Matching.cs  # Inline dependency correlation
 │   ├── TerraformActions.cs      # Canonical Terraform action names and symbols
 │   ├── Stages/                  # Explicit report-generation stages
 │   │   ├── IResourceChangeStage.cs, ResourceChangeStage.cs, ResourceChangeStage.Helpers.cs
+│   │   ├── ResourceChangeStage.Importing.cs  # Import metadata extraction & identity masking
 │   │   ├── ResourceChangeStage.Collections.cs, ResourceChangeStage.CollectionSensitivity.cs  # Primitive collection compaction and sensitive masking
 │   │   ├── ResourceChangeStage.NamedLists.cs  # Element membership and order rows of name-matched lists (Feature 158)
 │   │   ├── IAttributeFilteringStage.cs, AttributeFilteringStage.cs
@@ -287,9 +291,10 @@ tfplan2md/
 │   │   └── ServiceRegistrationException.cs
 │
 ├── CodeAnalysis/                # Static code analysis integration (SARIF)
-│   ├── CodeAnalysisLoader.cs    # Load SARIF results
+│   ├── CodeAnalysisLoader.cs    # Load and validate SARIF files from patterns
 │   ├── SarifParser.cs           # Parse SARIF JSON format
-│   ├── SarifDocumentReader.cs, SarifRunReader.cs, SarifResultReader.cs
+│   ├── SarifDocumentReader.cs, SarifRunReader.cs, SarifResultReader.cs, SarifRuleMetadata.cs
+│   ├── SeverityMapper.cs        # Map SARIF levels and metrics to severities
 │   ├── CodeAnalysisModel.cs     # Analysis data models
 │   ├── CodeAnalysisFailureEvaluator.cs  # Severity threshold evaluation
 │   ├── ResourceMapper.cs        # Map findings to Terraform resources
@@ -432,8 +437,9 @@ flowchart LR
 **Key Classes:**
 - `TerraformPlanParser` - Main parser
 - `TerraformPlan` (record) - Root plan model (FormatVersion, TerraformVersion, ResourceChanges, Timestamp, Configuration, ActionInvocations, DeferredActionInvocations, ResourceDrift, RelevantAttributes, Applyable, Complete, Errored)
-- `ResourceChange` (record) - Individual resource change (Address, Type, Change, ActionReason, PreviousAddress); also reused for `resource_drift[]` entries
-- `Change` (record) - Before/after/actions for a resource (with AfterUnknown, Importing support)
+- `ResourceChange` (record) - Individual resource change (Address, Type, Change, ActionReason, PreviousAddress, Deposed); also reused for `resource_drift[]` entries
+- `Change` (record) - Before/after/actions for a resource (with AfterUnknown, Importing (`id`, `identity`, `unknown`) support)
+- `AttributePath` / `AttributePathParser` / `TerraformKeyPath` - Immutable structured path segments distinguishing nested properties, list indices, and literal/named map keys without delimiter collisions
 - `ActionInvocation` (record) - A provider action invocation from `action_invocations[]` or `deferred_action_invocations[]` (Address, Type, Name, ProviderName, LifecycleActionTrigger, InvokeActionTrigger, ConfigValues, ConfigSensitive, ConfigUnknown)
 - `LifecycleActionTrigger` (record) - Lifecycle-event trigger info (TriggeringResourceAddress, ActionTriggerEvent)
 - `InvokeActionTrigger` (record) - Invoke-mode trigger info (TriggerAddress)
@@ -475,14 +481,14 @@ flowchart LR
 
 | Class | Responsibility |
 |-------|---------------|
-| `ReportModelBuilder` | Transform `TerraformPlan` → `ReportModel`; partial class split across 9 files (Build, ResourceChanges, CodeAnalysis, Summaries, ParentChildMerging, Outputs, Actions, Deprecations, PlanContext) |
-| `ReportModel` | Data passed to rendering pipeline (terraform version, changes, summary, module groups, code analysis, refactoring operations, OtherActions, PlanStatus, DriftChanges, CollectionDrift, RelevantAttributes) |
-| `ResourceChangeModel` | Single resource change for rendering; includes precomputed summaries, child resources, code analysis findings, import/move info, Actions (inline action invocations) |
+| `ReportModelBuilder` | Transform `TerraformPlan` → `ReportModel`; partial class split across 12 files (`Build`, `ResourceChanges`, `CodeAnalysis`, `Summaries`, `ParentChildMerging`, `Outputs`, `Actions`, `Deprecations`, `Drift`, `PlanContext`, `PlanContext.Matching`), including `BuildPreferredAddressLookup` (live-before-deposed lookup) and attribute-traversal dependency matching |
+| `ReportModel` | Data passed to rendering pipeline (terraform version, changes, summary, module groups, code analysis, refactoring operations, OtherActions, PlanStatus, DriftChanges, CollectionDrift, RelevantAttributes, HasActionableChanges) |
+| `ResourceChangeModel` | Single resource change for rendering; includes precomputed summaries, child resources, code analysis findings, import/move/deposed metadata (`IsImported`, `Deposed`, `ModuleRelativeHeadingScope`, `AllChangesSuppressedByFilter`), Actions (inline action invocations) |
 | `AttributeChangeModel` | Single attribute change; a primitive collection is one attribute whose `Collection` (`CollectionChangeModel`) holds its element diff |
 | `CollectionChangeModel` | Element diff of one primitive collection: state per side, element occurrences with their statuses (unchanged, removed, added, moved, unknown), and order-change and unresolved flags |
 | `CollectionDriftModel` | One collection drift entry per drifted resource, holding its changed collection paths |
 | `CollectionDriftRenderer` | Renders collection drift entries inside the drift section as deltas only |
-| `NamedListAlignment`, `NamedListQualifier`, `NamedListFlattener`, `NamedElementTree` | Decide which object lists are matched by `name` (Feature 158), flatten both plan sides into name-keyed paths with indexed source paths, report order-only changes, and group rows into elements with status, visibility and display order for tables and summaries. `TerraformKeyPath` (Parsing) writes keys; `MarkdownHelpers.EscapeAttributePath` escapes keyed paths for Markdown |
+| `NamedListAlignment`, `NamedListQualifier`, `NamedListFlattener`, `NamedElementTree` | Decide which object lists are matched by `name` (Feature 158), flatten both plan sides into structured `AttributePath`-keyed entries preserving `JsonValueKind`, report order-only and scalar JSON type changes, and group rows into elements with status, visibility and display order for tables and summaries. `TerraformKeyPath` (Parsing) formats special key segments; `MarkdownHelpers.EscapeAttributePath` escapes keyed paths for Markdown |
 | `PrimitiveCollectionDiffer`, `CollectionElementDiffer`, `CollectionValues` | Detect primitive collections in plan state, diff element occurrences (prefix/suffix trim, LCS, then key matching), and read element text and state. Element identity is the JSON kind plus raw text, so display names never take part in equality. Masked (sensitive) entries have no raw text in the diff: they get opaque tokens in `ResourceChangeStage` (`ResourceChangeStage.CollectionSensitivity.cs`, see section 8.1) |
 | `SummaryModel` | Aggregated statistics (count by action, breakdown by type) |
 | `MarkdownRenderer` | Orchestrate C# rendering pipeline; validate output is compatible with GitHub and Azure DevOps |
@@ -490,7 +496,7 @@ flowchart LR
 | `ResourceRendererRegistry` | Dispatch resource types to provider-registered `IResourceRenderer` implementations |
 | `DefaultResourceRenderer` | Fallback renderer for unmapped resource types; renders inline `🎬 Actions` block when resource has action invocations |
 | `ActionInvocationSectionRenderer` | Generic renderer for a single action invocation (address, type, provider, trigger event / invoke indicator, masked config values); provider-agnostic |
-| `MarkdownWriter` | Stream-based markdown output builder used by all renderers. `BeginResource` scopes the resource being rendered, and `ResourceHeading` writes headings inside a resource with its module-relative address, so they stay unique within the module (MD024, [#706](https://github.com/oocx/tfplan2md/issues/706)) |
+| `MarkdownWriter` | Stream-based markdown output builder used by all renderers. `BeginResource` scopes the resource being rendered, and `ResourceHeading` writes headings inside a resource with `ModuleRelativeHeadingScope` (appending `(deposed <key>)` when deposed), so they stay unique within the module (MD024, [#706](https://github.com/oocx/tfplan2md/issues/706)) |
 | `RenderContext` | Carries global rendering state (options, icons, formatters) through the rendering tree |
 | `RenderTarget` (enum) | Target platform for rendering (GitHub, AzureDevOps); controls diff formatting and markdown features |
 | `IResourceSummaryBuilder` / `ResourceSummaryBuilder` | Generate one-line summaries for resources |
@@ -575,6 +581,8 @@ classDiagram
         +SummaryModel Summary
         +CodeAnalysisReportModel? CodeAnalysis
         +IReadOnlyList~RefactoringOperationModel~ RefactoringOperations
+        +int FilteredResourceCount
+        +bool HasActionableChanges
         +bool ShowUnchangedValues
         +RenderTarget RenderTarget
         +PlanStatusModel? PlanStatus
@@ -626,9 +634,13 @@ classDiagram
         +string? TagsBadges
         +IReadOnlyList~ChildResourceGroup~? ChildResourceGroups
         +IReadOnlyList~CodeAnalysisFindingModel~? CodeAnalysisFindings
+        +string? Deposed
         +string? ImportId
+        +bool IsImported
+        +bool IsImportUnknown
         +string? MovedFromAddress
         +bool IsRefactoringAlreadyApplied
+        +bool AllChangesSuppressedByFilter
         +IReadOnlyList~ActionInvocationModel~ Actions
     }
     
@@ -646,6 +658,7 @@ classDiagram
         +string ResourceType
         +string ResourceName
         +string Details
+        +string? FormattedDetails
         +string Status
         +bool IsAlreadyApplied
     }
@@ -690,9 +703,9 @@ classDiagram
 | `SummaryModel` | Aggregated statistics for the summary table | Access via `summary.to_add.count`, `summary.total`, etc. |
 | `ActionSummary` | Per-action statistics with type breakdown | `count` for total, `breakdown` for per-type counts |
 | `ResourceTypeBreakdown` | Count of resources per type for an action | `type` (resource type name), `count` (number) |
-| `ResourceChangeModel` | Single resource with all change details | Full resource data including `child_resource_groups`, `code_analysis_findings`, `import_id`, `moved_from_address`, `actions` |
+| `ResourceChangeModel` | Single resource with all change details | Full resource data including `child_resource_groups`, `code_analysis_findings`, `deposed`, `import_id`, `is_imported`, `moved_from_address`, `actions` |
 | `AttributeChangeModel` | Single attribute's before/after values | `name`, `before`, `after`, `is_sensitive`, `is_large` |
-| `RefactoringOperationModel` | Terraform import/move operations | `operation`, `address`, `resource_type`, `details`, `status`, `is_already_applied` |
+| `RefactoringOperationModel` | Terraform import/move operations | `operation`, `address`, `details`, `formatted_details`, `status`, `is_already_applied` |
 | `CodeAnalysisReportModel` | Code analysis results from SARIF | `summary` (counts by severity), `module_findings` (grouped by module) |
 | `ActionInvocationModel` | Single action invocation (inline under resource) | `address`, `type`, `provider_name`, `trigger_event`, `is_deferred`, masked `config_values` |
 | `OtherActionsModel` | `🎬 Other Actions` section data | `invoke_actions`, `lifecycle_orphan_actions` lists |
@@ -712,7 +725,8 @@ To keep templates simple, several properties are precomputed by `ReportModelBuil
 | `TagsBadges` | Resource tags | Formatted tag badges for create/delete actions |
 | `ChildResourceGroups` | Parent-child merging | Hierarchical child resource tables (e.g., NSG rules grouped under NSG) |
 | `CodeAnalysisFindings` | SARIF results | Static analysis findings mapped to this resource |
-| `ImportId` | Terraform importing | Resource import identifier |
+| `Deposed` | `ResourceChange.Deposed` | Distinguishes `create_before_destroy` deposed predecessors in summaries and headings |
+| `ImportId` / `IsImported` / `ImportIdentityDetails` / `IsImportUnknown` | Terraform `importing` | ID-based, identity-based (masked when sensitive), and unknown import details |
 | `MovedFromAddress` | Previous address | Tracks resource moves/renames |
 
 **Data Flow from Terraform Plan to Model:**
@@ -975,9 +989,9 @@ See [ADR-005: RenderTarget Abstraction](adr-005-render-target-abstraction.md) fo
 
 | Class | Responsibility |
 |-------|---------------|
-| `CodeAnalysisLoader` | Load and process SARIF files from glob patterns |
+| `CodeAnalysisLoader` | Load and process SARIF files from glob patterns and explicit paths, reporting missing explicit files and invalid directories as `CodeAnalysisWarning`s |
 | `SarifParser` | Parse SARIF JSON into domain models |
-| `SarifDocumentReader` / `SarifRunReader` / `SarifResultReader` | Layered SARIF document reading chain |
+| `SarifDocumentReader` / `SarifRunReader` / `SarifResultReader` / `SarifRuleMetadata` | Layered SARIF reading chain enforcing valid `runs` / `tool.driver` structure and resolving `defaultConfiguration.level` via `ruleIndex` / `ruleId` |
 | `CodeAnalysisModel` | Root model containing tools and findings |
 | `CodeAnalysisTool` / `CodeAnalysisFinding` / `CodeAnalysisLocation` | SARIF data models |
 | `CodeAnalysisFailureEvaluator` | Count findings at/above severity threshold |
@@ -1286,7 +1300,7 @@ Future phases will add ARM64, macOS, and Windows binaries.
 **Sensitive Value Handling:**
 - Default behavior: mask all sensitive values as `(sensitive)`
 - Opt-in via `--show-sensitive` flag
-- Sensitivity determined by Terraform's `before_sensitive` and `after_sensitive` flags
+- Sensitivity determined by Terraform's `before_sensitive` and `after_sensitive` flags (`SensitivityHelper` walks every structured ancestor segment including multi-dimensional nested lists and quoted literal map keys, and `ResourceChangeStage.Importing` masks sensitive `importing.identity` attributes/objects as `(sensitive)`)
 - Masking applied after comparison (to detect actual changes). Primitive collections are the exception: `ResourceChangeStage` masks sensitive entries before the element diff and gives each masked entry an opaque comparison token, so a masked value is compared only with masked values and never reaches the model (Feature 148, `docs/features/148-compact-collection-diffs/architecture.md` section 5a)
 - Render safety rule: render contexts must receive masked-by-default JSON unless `--show-sensitive` is enabled (ADR-009)
 

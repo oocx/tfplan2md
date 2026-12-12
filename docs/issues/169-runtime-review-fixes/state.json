@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "169-runtime-review-fixes",
-  "stage": "developer",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "n/a",

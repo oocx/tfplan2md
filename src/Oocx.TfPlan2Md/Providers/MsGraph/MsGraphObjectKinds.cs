@@ -91,7 +91,7 @@ internal sealed class MsGraphIdentityKindProvider : IIdentityKindProvider
 {
     /// <inheritdoc/>
     public IdentityKind? GetKind(string resourceType, JsonElement? state)
-        => resourceType is "msgraph_resource" && MsGraphObjectKinds.Resolve(state) is { } kind
+        => resourceType is "msgraph_resource" or "msgraph_update_resource" && MsGraphObjectKinds.Resolve(state) is { } kind
             ? new IdentityKind(kind.Icon, kind.Category)
             : null;
 }

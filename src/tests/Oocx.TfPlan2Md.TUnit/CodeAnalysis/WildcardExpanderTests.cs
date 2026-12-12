@@ -190,6 +190,52 @@ public class WildcardExpanderTests
     }
 
     /// <summary>
+    /// Verifies wildcard expansion preserves files whose names differ only by case on case-sensitive filesystems.
+    /// </summary>
+    [Test]
+    public void Expand_CaseDistinctFilesOnCaseSensitiveFilesystem_ReturnsBothPaths()
+    {
+        var testDir = Path.Combine(GetTempRoot(), Path.GetRandomFileName());
+        Directory.CreateDirectory(testDir);
+        var lowerFile = Path.Combine(testDir, "scan.sarif");
+        var upperFile = Path.Combine(testDir, "Scan.sarif");
+
+        try
+        {
+            File.WriteAllText(lowerFile, "{}");
+            if (File.Exists(upperFile))
+            {
+                var single = WildcardExpander.Expand([Path.Combine(testDir, "*.sarif")]);
+                single.Should().ContainSingle();
+                return;
+            }
+
+            File.WriteAllText(upperFile, "{}");
+
+            var files = WildcardExpander.Expand([Path.Combine(testDir, "*.sarif")]);
+
+            files.Should().BeEquivalentTo([Path.GetFullPath(lowerFile), Path.GetFullPath(upperFile)]);
+        }
+        finally
+        {
+            if (File.Exists(lowerFile))
+            {
+                File.Delete(lowerFile);
+            }
+
+            if (File.Exists(upperFile))
+            {
+                File.Delete(upperFile);
+            }
+
+            if (Directory.Exists(testDir))
+            {
+                Directory.Delete(testDir);
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets a unique temporary directory under the repository .tmp directory.
     /// </summary>
     /// <returns>The absolute directory path.</returns>

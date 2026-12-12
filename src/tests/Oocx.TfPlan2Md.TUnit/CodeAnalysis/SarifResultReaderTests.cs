@@ -149,4 +149,107 @@ public class SarifResultReaderTests
 
         finding.Level.Should().Be("error");
     }
+
+    /// <summary>
+    /// Verifies non-fail SARIF result kinds default missing level to none instead of inheriting rule defaults (SARIF 2.1.0 §3.27.10).
+    /// </summary>
+    /// <param name="kind">The SARIF result kind value.</param>
+    [Test]
+    [Arguments("pass")]
+    [Arguments("notApplicable")]
+    [Arguments("informational")]
+    [Arguments("review")]
+    [Arguments("open")]
+    public void ParseFinding_NonFailKindWithMissingLevel_DefaultsToNoneInsteadOfRuleDefault(string kind)
+    {
+        using var document = JsonDocument.Parse($$"""
+        {
+          "ruleIndex": 0,
+          "kind": "{{kind}}",
+          "message": {
+            "text": "Non-fail result without explicit level"
+          }
+        }
+        """);
+
+        var rules = new List<SarifRuleMetadata>
+        {
+            new("CKV_1", "https://example.com/rule", "error")
+        };
+
+        var finding = SarifResultReader.ParseFinding(
+            document.RootElement,
+            "Checkov",
+            rules,
+            SarifRuleMetadata.BuildHelpIndex(rules),
+            SarifRuleMetadata.BuildDefaultLevelIndex(rules));
+
+        finding.Level.Should().Be("none");
+        SeverityMapper.DeriveSeverity(finding).Should().Be(CodeAnalysisSeverity.Informational);
+    }
+
+    /// <summary>
+    /// Verifies explicit fail kind omitting result level inherits rule <c>defaultConfiguration.level</c>.
+    /// </summary>
+    [Test]
+    public void ParseFinding_ExplicitFailKindWithMissingLevel_UsesRuleDefaultLevel()
+    {
+        using var document = JsonDocument.Parse("""
+        {
+          "ruleIndex": 0,
+          "kind": "fail",
+          "message": {
+            "text": "Fail result without explicit level"
+          }
+        }
+        """);
+
+        var rules = new List<SarifRuleMetadata>
+        {
+            new("CKV_1", "https://example.com/rule", "error")
+        };
+
+        var finding = SarifResultReader.ParseFinding(
+            document.RootElement,
+            "Checkov",
+            rules,
+            SarifRuleMetadata.BuildHelpIndex(rules),
+            SarifRuleMetadata.BuildDefaultLevelIndex(rules));
+
+        finding.Level.Should().Be("error");
+        SeverityMapper.DeriveSeverity(finding).Should().Be(CodeAnalysisSeverity.High);
+    }
+
+    /// <summary>
+    /// Verifies an explicit result level is preserved even when kind is non-fail.
+    /// </summary>
+    [Test]
+    public void ParseFinding_NonFailKindWithExplicitLevel_PreservesExplicitLevel()
+    {
+        using var document = JsonDocument.Parse("""
+        {
+          "ruleIndex": 0,
+          "kind": "review",
+          "level": "note",
+          "message": {
+            "text": "Review result with explicit level"
+          }
+        }
+        """);
+
+        var rules = new List<SarifRuleMetadata>
+        {
+            new("CKV_1", "https://example.com/rule", "error")
+        };
+
+        var finding = SarifResultReader.ParseFinding(
+            document.RootElement,
+            "Checkov",
+            rules,
+            SarifRuleMetadata.BuildHelpIndex(rules),
+            SarifRuleMetadata.BuildDefaultLevelIndex(rules));
+
+        finding.Level.Should().Be("note");
+        SeverityMapper.DeriveSeverity(finding).Should().Be(CodeAnalysisSeverity.Low);
+    }
 }

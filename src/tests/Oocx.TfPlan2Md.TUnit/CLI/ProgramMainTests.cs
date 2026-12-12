@@ -284,6 +284,57 @@ public class ProgramMainTests
     }
 
     /// <summary>
+    /// Verifies SARIF pass results without an explicit level do not inherit rule error defaults and exit 0 under fail-on.
+    /// </summary>
+    [Test]
+    public async Task Main_WithPassKindAndRuleDefaultErrorLevel_ReturnsExitCode0()
+    {
+        var inputPath = GetTestDataPath("minimal-plan.json");
+        var sarifPath = GetTempPath("pass-kind-rule-default-error-169.sarif");
+        var outputPath = GetTempPath("pass-kind-rule-default-error-169.md");
+
+        await File.WriteAllTextAsync(sarifPath, """
+            {
+              "version": "2.1.0",
+              "runs": [
+                {
+                  "tool": {
+                    "driver": {
+                      "name": "Checkov",
+                      "rules": [
+                        {
+                          "id": "CKV_1",
+                          "defaultConfiguration": { "level": "error" }
+                        }
+                      ]
+                    }
+                  },
+                  "results": [
+                    {
+                      "ruleIndex": 0,
+                      "kind": "pass",
+                      "message": { "text": "Passed check without explicit level" }
+                    }
+                  ]
+                }
+              ]
+            }
+            """);
+
+        var result = await RunMainAsync([
+            inputPath,
+            "--code-analysis-results",
+            sarifPath,
+            "--fail-on-static-code-analysis-errors",
+            "high",
+            "--output",
+            outputPath
+        ]);
+
+        result.ExitCode.Should().Be(0);
+    }
+
+    /// <summary>
     /// Verifies missing explicit SARIF files fail the gate with exit code 10.
     /// </summary>
     [Test]

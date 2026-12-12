@@ -150,6 +150,39 @@ public class ResourceChangeStageTests
         row.IsNullToValue.Should().BeTrue();
     }
 
+    /// <summary>
+    /// Verifies that changing a scalar attribute's JSON value kind between boolean/number/null and string is detected
+    /// as a real change and quotes the string side on display to disambiguate equal-looking values (Issue 169 F3).
+    /// </summary>
+    [Test]
+    public void BuildScalarAttribute_JsonValueKindChange_DetectsChangeAndDisambiguatesDisplay()
+    {
+        var rows = BuildRows(
+            """{"bool_to_str":true,"str_to_bool":"false","num_to_str":42,"str_to_num":"7","null_to_str":null,"str_to_null":"null","normal_null_to_str":null}""",
+            """{"bool_to_str":"true","str_to_bool":false,"num_to_str":"42","str_to_num":7,"null_to_str":"null","str_to_null":null,"normal_null_to_str":"1234"}""");
+
+        rows.Single(r => r.Name == "bool_to_str").Should().Match<AttributeChangeModel>(r => !r.IsUnchanged && r.Before == "true" && r.After == "\"true\"");
+        rows.Single(r => r.Name == "str_to_bool").Should().Match<AttributeChangeModel>(r => !r.IsUnchanged && r.Before == "\"false\"" && r.After == "false");
+        rows.Single(r => r.Name == "num_to_str").Should().Match<AttributeChangeModel>(r => !r.IsUnchanged && r.Before == "42" && r.After == "\"42\"");
+        rows.Single(r => r.Name == "str_to_num").Should().Match<AttributeChangeModel>(r => !r.IsUnchanged && r.Before == "\"7\"" && r.After == "7");
+        rows.Single(r => r.Name == "null_to_str").Should().Match<AttributeChangeModel>(r => !r.IsUnchanged && r.Before == null && r.After == "\"null\"");
+        rows.Single(r => r.Name == "str_to_null").Should().Match<AttributeChangeModel>(r => !r.IsUnchanged && r.Before == "\"null\"" && r.After == null);
+        rows.Single(r => r.Name == "normal_null_to_str").Should().Match<AttributeChangeModel>(r => !r.IsUnchanged && r.Before == null && r.After == "1234");
+    }
+
+    /// <summary>
+    /// Verifies that absent vs JSON null remains suppressed as unchanged when neither side is a string literal.
+    /// </summary>
+    [Test]
+    public void BuildScalarAttribute_AbsentAndJsonNull_RemainSuppressed()
+    {
+        var rows = BuildRows(
+            """{"removed_null":null}""",
+            """{"added_null":null}""");
+
+        rows.Should().BeEmpty();
+    }
+
     private static IReadOnlyList<AttributeChangeModel> BuildRows(string before, string after, string? afterUnknown = null)
     {
         var unknown = afterUnknown is null ? string.Empty : $",\"after_unknown\":{afterUnknown}";

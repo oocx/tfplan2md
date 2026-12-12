@@ -383,7 +383,7 @@ This rule applies to all icon+label combinations throughout the generated markdo
 
 Resolved identities follow these rules:
 
-- **Table cells, collections, `Large values`, drift and summary lines show icon and name only.** The ID goes to the identifier legend. An ID that does not resolve stays in full. Conditional Access keywords have a label without an icon (`` `All cloud apps` ``).
+- **Table cells, collections, `Large values`, drift and summary lines show icon and name only.** The ID goes to the identifier legend. An ID that does not resolve stays in full. A summary line and the table cell of the same attribute show the same name. Conditional Access keywords have a label without an icon (`` `All cloud apps` ``).
 - **Names with a backtick or `&`** use an HTML `<code>` element with encoded characters instead of a markdown code span, because a code span cannot escape them.
 - **Same name, different IDs:** when two IDs shown in one resource have the same name, each occurrence adds its ID, in cells and on the summary line: `` `👤 John Smith (aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)` ``.
 - **Kind icon:** a principal shows 👤 (user), 👥 (group) or 💻 (service principal) on the summary line as in its cell. `🎯` marks the target of an app role assignment or permission grant instead of its kind.

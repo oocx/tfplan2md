@@ -262,6 +262,7 @@ resource-specific tables.
   | `subscription_id` | `` `Production (d1828a48-…)` `` | `` `🔑 Production` `` |
   | subscription in a readable scope (`scope`, `key_vault_id` and other Azure resource IDs) | `` … of subscription `🔑 Production (d1828a48-…)` `` | `` … of subscription `🔑 Production` `` (open question 13) |
   | `management_group_id` | `` `🗂️ Production Workloads` `` | unchanged, plus a legend row |
+  | tenant root management group in a scope | `` `🗂️ Tenant Contoso Corp (12345678-…) root` `` | `` `🗂️ Tenant Contoso Corp root` `` (UAT decision, 2026-12-12) |
   | Azure DevOps users, groups, projects and repositories (`members`, `administrators`, `group`, `descriptor`, `project_id`, `repo_id` and similar, member and administrator tables, build definition repository table) | `` `👥 Platform Team (vssgp.…)` ``, `` `🗃️ Infrastructure-Platform (a1b2c3d4-…)` `` | `` `👥 Platform Team` ``, `` `🗃️ Infrastructure-Platform` `` (open question 14) |
 
 - In the `azurerm_role_assignment` table the type label `(User)` goes away with the GUID;
@@ -290,18 +291,28 @@ question 15.
   `azuread_service_principal_delegated_permission_grant`, `azurerm_role_assignment`,
   `azurerm_role_management_policy` and `azurerm_pim_eligible_role_assignment`, including
   subscriptions, management groups and tenant root groups in their scopes.
+- A summary line names an ID exactly when the attribute's table cell names it, with the same
+  name (second UAT decision, 2026-12-12). Both use the same resolution: path hints,
+  precedence, ambiguity, sensitivity and self-exclusion. This adds names for IDs that were
+  raw on the line: `role_definition_id` of `azuread_directory_role_assignment`, principals,
+  groups, members and app roles known only from the plan, `application_id` of
+  `azuread_service_principal`, `principal_id` of `azurerm_pim_eligible_role_assignment`,
+  and, in the standard summary line of every other type, `subscription_id` and a
+  `--summary-name-attributes` value that is an ID.
+- An ambiguous ID stays raw on the line, as in its cell, and the legend lists the candidates.
 - A principal shows the icon of its resolved kind (👤 user, 👥 group, 💻 service
   principal), like its table cell. When the kind is unknown, the line keeps the icon it has
   on `main`. `resource_object_id` keeps 🎯, which marks the target of the assignment or
   grant, not a kind.
 - The line still shows an ID when:
-  - no source names it (the raw ID, as on `main`)
+  - its table cell shows the raw ID, because no source names it or it is ambiguous
   - two different IDs in the resource share a name; the summary line takes part in that rule
   - the name comes from the resource's own attributes, such as `principal_display_name` or
     `resource_display_name`, because no legend row lists the ID
   - it is one of the resource's own attributes: `azurerm_subscription` with its
     subscription ID, the user principal name and mail of `azuread_user`, the details of
-    `azuread_group` and `azuread_service_principal`
+    `azuread_group`, and the `application_id` of `azuread_service_principal` when its name
+    is the display name that the line already shows
 - With `--no-resolve-guids`, summary lines are the same as on `main`, including icons.
 
 #### Summary lines for msgraph resources (decision S3)
@@ -425,8 +436,8 @@ resource address:
   to a separate bug-fix work item.
 - Any network lookup during report generation.
 - A report footnote listing unresolved GUIDs (option U2).
-- Changing *which* name an existing attribute-specific resolver picks, or naming IDs on
-  summary lines that show a raw ID today. Existing resolutions change presentation only.
+- Changing *which* name an existing attribute-specific resolver picks. Existing
+  resolutions change presentation only.
 - Changing the ABAC condition section's presentation (feature 159).
 - Updating the website's interactive examples (Web Designer, after this feature).
 - Resolving GUIDs inside larger strings, URLs, attribute names or map keys, and fuzzy or
@@ -735,7 +746,9 @@ IDs it could not find.
   - features 086 and 098 and the Azure DevOps sections (`DisplayName (descriptor)` in
     member and administrator tables, `🗃️ DisplayName [GUID]` repositories),
   - feature 124 (`app_role_id` shown with its GUID).
-  Which names these attributes get, their icons and their summary lines do not change.
+  Which names these attributes get and their icons in table cells do not change; their
+  summary lines follow
+  [Summary lines of existing resource types](#summary-lines-of-existing-resource-types).
   The `docs/features.md` sections and README paragraphs that describe these formats are
   updated (see [Documentation](#documentation)).
 - **Snapshot, test and demo impact.** The alignment changes output for plans that
@@ -843,6 +856,12 @@ Existing resolutions:
   each of those IDs has a legend row. IDs without a name, IDs of same-name objects, IDs
   whose name comes from the resource's own attributes, and a resource's own IDs stay on
   the line. With `--no-resolve-guids` the lines are unchanged from `main`.
+- [ ] A summary line and its table cell never disagree: an ID that the cell names is named on
+  the line, for example `🛡️ Global Administrator` on an
+  `azuread_directory_role_assignment`, and an ID that is raw or ambiguous in the cell is raw
+  on the line.
+- [ ] A tenant root management group shows `🗂️ Tenant Fabrikam Ltd root`, without the tenant
+  ID, in table cells and on summary lines, and the legend lists the ID.
 - [ ] A principal on a summary line has the icon of its resolved kind: a service principal
   shows 💻, as its table cell does.
 - [ ] Other GUIDs in an ABAC condition resolve by default under this feature's sources

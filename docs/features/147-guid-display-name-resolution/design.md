@@ -2,7 +2,7 @@
 
 Specification: [specification.md](specification.md) (approved 2026-12-11; open questions 13 to 16
 answered as assumed; question 15 was reversed by the Maintainer at UAT on 2026-12-12: summary lines
-show names only). Cross-cutting decision: [ADR-014](../../adr-014-identity-resolution-and-legend-markers.md).
+show names only, for every ID that the table cell names). Cross-cutting decision: [ADR-014](../../adr-014-identity-resolution-and-legend-markers.md).
 
 ## Architecture & Trade-offs
 
@@ -243,6 +243,8 @@ Each existing resolver keeps choosing the name and now also reports the identifi
 | `TenantIdFormatter` (any-GUID fallback) | as above | defers to the generic resolver when enabled (hint and ambiguity rules apply); unchanged when disabled | – |
 | `ManagementGroupIdFormatter` | `🗂️ Production Workloads` | unchanged text plus marker | management group ID / `mapping: managementGroups` or `mapping: tenants` (root rule) |
 | `subscription_id` (semantic formatting path) and `EnrichedAzureScopeFormatter` in tables | `Production (guid)`, `… of subscription 🔑 Production (guid)` | `🔑 Production`, `… of subscription 🔑 Production` | subscription ID / `mapping: subscriptions` |
+| Tenant root management group in scopes (`EnrichedAzureScopeFormatter`, `RoleAssignmentViewModelFactory`) | `🗂️ Tenant Contoso (guid) root` | `🗂️ Tenant Contoso root` in cells and summary lines | tenant ID / `mapping: tenants` |
+| IDs that were raw on a summary line although the cell names them | raw ID | icon and name of the cell, through `SummaryLineIdentity` | as the cell |
 | Scopes and other values in summary lines | `👤 My App (guid)`, `… in subscription 🔑 Production (guid)` | `💻 My App`, `… in subscription 🔑 Production`; principal icon from the mapped kind | as above |
 | `RoleAssignmentViewModelFactory` table | `` `👤 Jane Doe (User)` [`guid`] ``, `` `🛡️ Reader` (`guid`) `` | `` `👤 Jane Doe` ``, `` `🛡️ Reader` `` | as principal and role rows |
 | `Azdo*Formatter`s, `AzureDevOpsDescriptorRowExtractor`, `BuildDefinitionFormatters` repository table | `👥 Platform Team (vssgp…)`, `🗃️ Infrastructure-Platform [guid]` | `👥 Platform Team`, `🗃️ Infrastructure-Platform` | descriptor or GUID / `mapping: azdoUsers\|azdoGroups\|azdoProjects\|azdoRepositories` |
@@ -381,7 +383,8 @@ All tests are TUnit, named `MethodName_Scenario_ExpectedResult`. New test classe
 | `rg_reader` table and 3-row legend | `ComprehensiveDemoTests.Render_RgReaderRoleAssignment_NameOnlyCellsAndThreeRowLegend` | Render |
 | Names equal `main`'s | `ExistingResolutionParityTests.Render_ComprehensiveDemo_EveryLegendRowNameAndIdAppearInNoResolveGuidsOutput` | Render |
 | Unresolvable values as on `main` | `ExistingResolutionParityTests.Render_UnmappedPrincipalAndSubscription_SameAsNoResolveGuids` | Render |
-| Summary lines of existing types: names only, kind icon, IDs kept where no legend row lists them | `SummaryLineLegendTests`; `ExistingResolutionParityTests.Render_AllSnapshotPlans_SummaryLinesOnlyDropIdsTheLegendLists` | Render |
+| Summary lines of existing types: names only, kind icon, IDs kept where no legend row lists them | `SummaryLineLegendTests`; `ExistingResolutionParityTests.Render_AllSnapshotPlans_SummaryLinesOnlyDropOrNameIdsTheLegendLists` | Render |
+| Summary line and table cell agree: named, ambiguous, own, sensitive and unknown IDs; tenant root cells | `SummaryLineCellAgreementTests`; `EnrichedAzureScopeFormatterIdentityTests` | Render, unit |
 | ABAC other GUIDs default on, off with flag | `ConditionReferenceResolverTests.Resolve_OtherGuidMappedUser_Resolved`; `…Resolve_OtherGuidWithResolutionDisabled_NotResolved`; `RoleAssignmentConditionSnapshotTests.Snapshot_OtherGuidsResolved_MatchesBaseline` | Unit / Snapshot |
 | Seven msgraph kinds with and without trailing ID; none otherwise | `MsGraphObjectKindsTests.Resolve_SevenUrls_ReturnKind` (parameterised, with and without trailing ID and API version); `…Resolve_OtherUrl_NoKind` | Unit |
 | Conditional Access state and transition | `MsGraphSummaryComposerTests.Compose_StateValues_OnReportOnlyOff`; `…Compose_StateChanged_ShowsTransition`; `…Compose_Delete_ShowsPriorState`; `…Compose_UnknownOrMaskedState_Omitted`; `…Compose_OtherStateValue_AsWritten` | Unit |
@@ -455,8 +458,10 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
    `azuredevops_build_definition` with a mapped repository.
 9. **Summary lines of existing types** (UAT rework): the `azuread_app_role_assignment` of item 8, one
    whose target is named only by `resource_display_name`, an `azurerm_role_assignment` replaced
-   between two users both named `John Smith`, and an `azurerm_role_management_policy` scoped to a
-   mapped subscription.
+   between two users both named `John Smith`, an `azurerm_role_management_policy` scoped to a
+   mapped subscription, an `azuread_directory_role_assignment` with a built-in Entra role and an
+   `azuread_group_member`, both with a group that only the plan names, and a role assignment and a
+   role management policy at the tenant root management group.
 10. Mapping `uat-principals.json`: design-sample entries plus `directoryRoles`, `applications`,
    `namedLocations` (array shape for one section, object map for another), the ambiguous and
    same-name entries, the special-character name, subscriptions and an Azure DevOps group.
@@ -493,7 +498,15 @@ resources are in module `existing_azure`:
    `🔑 Production` without its ID, which is in the legend.
 5. `azurerm_role_assignment.rg_reader` and `subscription_reader`: summary lines look as before.
    `subscription_reader` still lists three IDs that only its summary line uses.
-6. The comprehensive demo is the regression check: no summary line lost an ID that its legend
+6. `azuread_directory_role_assignment.operators_admin`: the summary line reads
+   `👥 Platform Operators` → `🛡️ Global Administrator`, the same as the cells (before: two raw
+   IDs). The legend names the sources `plan: …azuread_group.platform_operators` and `built-in`.
+7. `azuread_group_member.operators_jane`: the summary line reads `👥 Platform Operators` →
+   `👤 Jane Doe`. The mapping file does not contain the group; its name comes from the plan.
+8. `azurerm_role_assignment.tenant_root_reader` and
+   `azurerm_role_management_policy.tenant_root_activation`: the summary line and the `scope` cell
+   show `🗂️ Tenant Fabrikam Ltd root` without the tenant ID, which is in the legend.
+9. The comprehensive demo is the regression check: no summary line lost an ID that its legend
    does not list. `azurerm_subscription.demo` keeps its own ID.
 
 ## Ordered Tasks
@@ -583,7 +596,12 @@ resources are in module `existing_azure`:
 - [x] **Task 22: Summary lines name only** (UAT rework 2026-12-12, deps: 9 to 13). Summary markers
   behave like cell markers, principal icons follow the mapped kind, IDs without a legend row stay.
   Tests: `SummaryLineLegendTests`, `ExistingResolutionParityTests`, `IdentityLegendFinalizerTests`.
+- [x] **Task 23: Summary lines follow their cells; tenant root cells name only** (UAT rework
+  2026-12-12, deps: 22). `ValueFormatterRegistry.TryResolveName` returns the icon, name and marker
+  that the cell's own formatter writes, and `SummaryLineIdentity` puts them on the line. Every model
+  carries the run's `ValueFormatterRegistry`. Tests: `SummaryLineCellAgreementTests`,
+  `EnrichedAzureScopeFormatterIdentityTests`.
 
 Reverse map: sources and activation criteria → Tasks 3 to 6, 8; rendering → 7, 8, 19; existing
-resolutions → 9 to 12, 16; summary lines → 13, 22; known-after-apply and drift → 14, 15; unresolved file
+resolutions → 9 to 12, 16; summary lines → 13, 22, 23; known-after-apply and drift → 14, 15; unresolved file
 and script → 17, 18, 19; opt-out and safety → 1, 2, 12, 19; documentation → 20; UAT → 21.

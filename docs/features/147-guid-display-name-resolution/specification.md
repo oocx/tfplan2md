@@ -271,13 +271,38 @@ resource-specific tables.
 - A value that an existing resolver cannot name keeps today's format.
 - Same-name values follow the same rule as new resolutions (Maintainer answer to
   question 2): they show name and full ID inline.
-- **Unchanged:** resource summary lines keep their current formats, including the GUIDs
-  some of them show today (`azuread_group_member`, `azuread_app_role_assignment`,
-  `azurerm_subscription`, `azurerm_role_management_policy`; open question 15); the
-  values they resolve are listed in the legend like any other. The ABAC condition
+- **Summary lines** of existing resource types follow the same rule (Maintainer decision
+  at UAT, question 15); see
+  [Summary lines of existing resource types](#summary-lines-of-existing-resource-types).
+- **Unchanged:** the ABAC condition
   section keeps its own presentation, with names in its summary table and IDs in its
   `Referenced IDs` table, and its values are not repeated in the legend. The `--debug`
   failed-resolution list is unchanged.
+
+#### Summary lines of existing resource types
+
+Decided by the Maintainer at UAT on 2026-12-12; it supersedes the first answer to
+question 15.
+
+- A summary line shows a resolved name without its ID. The ID is in the resource's legend,
+  also when no table shows the value. This applies to `azuread_group_member`,
+  `azuread_app_role_assignment`, `azuread_directory_role_assignment`,
+  `azuread_service_principal_delegated_permission_grant`, `azurerm_role_assignment`,
+  `azurerm_role_management_policy` and `azurerm_pim_eligible_role_assignment`, including
+  subscriptions, management groups and tenant root groups in their scopes.
+- A principal shows the icon of its resolved kind (👤 user, 👥 group, 💻 service
+  principal), like its table cell. When the kind is unknown, the line keeps the icon it has
+  on `main`. `resource_object_id` keeps 🎯, which marks the target of the assignment or
+  grant, not a kind.
+- The line still shows an ID when:
+  - no source names it (the raw ID, as on `main`)
+  - two different IDs in the resource share a name; the summary line takes part in that rule
+  - the name comes from the resource's own attributes, such as `principal_display_name` or
+    `resource_display_name`, because no legend row lists the ID
+  - it is one of the resource's own attributes: `azurerm_subscription` with its
+    subscription ID, the user principal name and mail of `azuread_user`, the details of
+    `azuread_group` and `azuread_service_principal`
+- With `--no-resolve-guids`, summary lines are the same as on `main`, including icons.
 
 #### Summary lines for msgraph resources (decision S3)
 
@@ -382,8 +407,8 @@ resource address:
   Detection, Subscription, Tenant and Role Definition Display Names, the Visual Icons
   table, Enhanced Azure Role Assignment Display (example table and the
   `Display Name (Type) [guid]` sentence), Azure DevOps descriptor and repository
-  display, and `app_role_id` resolution. Summary-line examples stay as they are (open
-  question 15).
+  display, and `app_role_id` resolution. Summary-line examples show names without IDs
+  (question 15).
 - The interactive examples on the website (`website/src/examples`) show the old
   formats; updating them belongs to the Web Designer and follows this feature.
 - Statements written against the earlier draft are updated: `docs/features.md` refers
@@ -400,9 +425,8 @@ resource address:
   to a separate bug-fix work item.
 - Any network lookup during report generation.
 - A report footnote listing unresolved GUIDs (option U2).
-- Changing *which* name an existing attribute-specific resolver picks, or the formats
-  of resource summary lines that exist today (open question 15). Existing resolutions
-  change presentation only.
+- Changing *which* name an existing attribute-specific resolver picks, or naming IDs on
+  summary lines that show a raw ID today. Existing resolutions change presentation only.
 - Changing the ABAC condition section's presentation (feature 159).
 - Updating the website's interactive examples (Web Designer, after this feature).
 - Resolving GUIDs inside larger strings, URLs, attribute names or map keys, and fuzzy or
@@ -548,7 +572,7 @@ An `azurerm_role_assignment` today (from `artifacts/comprehensive-demo.md`):
 | role_definition_name | `🛡️ Reader` |
 ```
 
-With this feature (the summary line is unchanged):
+With this feature (this summary line shows no ID today, so it looks the same):
 
 ```markdown
 <summary>➕ azurerm_role_assignment <b><code>rg_reader</code></b> — <code>👤 Jane Doe</code> → <code>🛡️ Reader</code> on <code>📁 rg-tfplan2md-demo</code></summary>
@@ -565,9 +589,9 @@ With this feature (the summary line is unchanged):
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
-| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
 | Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
+| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
 
 </details>
 ```
@@ -602,6 +626,14 @@ Today all five sample resources look alike once collapsed. With this feature (in
 
 Kind, name and state are each a separate code span, as in
 [design-options.html](design-options.html), decision 3, option S3.
+
+Existing resource types, with the IDs in the legend:
+
+```text
+Today:              ➕ azuread_app_role_assignment graph_user_read — 👤 Deployment Pipeline (66666666-6666-4666-8666-666666666666) → 🛡️ User.Read.All → 🎯 Microsoft Graph (77777777-7777-4777-8777-777777777777)
+With this feature:  ➕ azuread_app_role_assignment graph_user_read — 💻 Deployment Pipeline → 🛡️ User.Read.All → 🎯 Microsoft Graph
+With --no-resolve-guids: today's line
+```
 
 ### Known-after-apply
 
@@ -802,11 +834,17 @@ Existing resolutions:
   format shows and the source.
 - [ ] The `azurerm_role_assignment` table shows `` `👤 Jane Doe` `` and `` `🛡️ Reader` ``
   for the comprehensive demo's `rg_reader`, with no type label and no GUID in the cell,
-  and a legend with three rows (subscription, role, principal).
+  and a legend with three rows (principal, role, subscription: the summary line comes
+  first).
 - [ ] For the same plan and mapping, the name shown for each existing resolution is the
   name part of `main`'s output (no resolver picks a different name).
 - [ ] Values that existing resolvers cannot name render as on `main`.
-- [ ] Resource summary lines of existing resource types are unchanged from `main`.
+- [ ] Summary lines of existing resource types show resolved names without their IDs, and
+  each of those IDs has a legend row. IDs without a name, IDs of same-name objects, IDs
+  whose name comes from the resource's own attributes, and a resource's own IDs stay on
+  the line. With `--no-resolve-guids` the lines are unchanged from `main`.
+- [ ] A principal on a summary line has the icon of its resolved kind: a service principal
+  shows 💻, as its table cell does.
 - [ ] Other GUIDs in an ABAC condition resolve by default under this feature's sources
   and appear in the condition's `Referenced IDs` table; with `--no-resolve-guids` they
   stay `not resolved`.
@@ -876,12 +914,12 @@ Documentation:
 - [ ] No description or example of an old inline format remains for a table cell in
   README or `docs/features.md`:
   ``git grep -niE '\(`?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z]+-guid|abc-123[^)]*|descriptor|vssgp\.[^)]*)`?\)?|\[`?([0-9a-f]{8}-[0-9a-f]{4}-|guid\])' -- README.md docs/features.md``
-  returns only summary-line examples, the same-name exception, the description of
+  returns only the same-name exception, the description of
   `--no-resolve-guids` and README's description of the `azdoGroups` mapping keys. On
   `main` it returns 16 hits: README.md lines 424 (`azdoGroups` keys, stays) and 428
   (descriptor and `🗃️ DisplayName [GUID]` formats); `docs/features.md` lines 1097
   (`key_vault_id` scope), 1115 (`subscription_id`), 1143 (`tenant_id`), 1159
-  (`role_definition_id`), 1260 (`azurerm_role_management_policy` summary line, stays),
+  (`role_definition_id`), 1260 (`azurerm_role_management_policy` summary line, updated to the name),
   1269 and 1271 (Visual Icons table), 1426 and 1427 (role assignment example table), 1531
   (`Display Name (Type) [guid]`), 1696 and 1697 (Azure DevOps descriptors), 1801 and
   1840 (Azure DevOps repositories).
@@ -933,7 +971,7 @@ to question 1, which does not settle them.
   formatter turns Azure resource IDs in `scope`, `key_vault_id` and similar attributes
   into readable text that names the subscription with its ID. Assumed: yes, the cell
   names the subscription only and the legend holds its ID; an unresolved subscription
-  stays as today. Scopes in summary lines are unchanged (question 15).
+  stays as today. Scopes in summary lines follow the same rule (question 15).
 
   ```markdown
   Assumed:      | key_vault_id | Key Vault `🆔 kv-tfplan2md` in resource group `📁 rg-tfplan2md-demo` of subscription `🔑 Production` |   plus a legend row
@@ -952,13 +990,13 @@ to question 1, which does not settle them.
   ```
 
 - **Q15 — Do summary lines of existing resource types drop their IDs too?** Some summary
-  lines show IDs today. Assumed: no; the answer to question 1 covers table cells, so
-  summary lines keep their current formats, and their resolved values are listed in the
-  legend like any other.
+  lines show IDs today. **Decided at UAT (2026-12-12): yes**, names only, with the IDs in
+  the legend. This supersedes the answer given at the specification gate (keep the IDs).
+  See [Summary lines of existing resource types](#summary-lines-of-existing-resource-types).
 
   ```markdown
-  Assumed:      ➕ azuread_group_member devops_jane — `👥 DevOps Team` (`5f1e…-full-guid`) → `👤 Jane Doe` (`0000…-full-guid`)
-  Alternative:  ➕ azuread_group_member devops_jane — `👥 DevOps Team` → `👤 Jane Doe`   IDs only in the legend
+  Decided:     ➕ azuread_group_member devops_jane — `👥 DevOps Team` → `👤 Jane Doe`   IDs only in the legend
+  Superseded:  ➕ azuread_group_member devops_jane — `👥 DevOps Team` (`5f1e…-full-guid`) → `👤 Jane Doe` (`0000…-full-guid`)
   ```
 
 - **Q16 — How does `--no-resolve-guids` render existing resolutions?** Assumed: in today's

@@ -755,6 +755,87 @@
       }
     },
     {
+      "address": "module.existing_azure.azuread_app_role_assignment.unmapped_target",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azuread_app_role_assignment",
+      "name": "unmapped_target",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "app_role_id": "df021288-bdef-4463-88db-98f22de89214",
+          "principal_object_id": "66666666-6666-4666-8666-666666666666",
+          "resource_object_id": "8c8c8c8c-8c8c-4c8c-8c8c-8c8c8c8c8c8c",
+          "resource_display_name": "Partner API"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.existing_azure.azurerm_role_assignment.same_name",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "same_name",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "scope": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd/resourceGroups/rg-identity-demo",
+          "role_definition_id": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+          "role_definition_name": "Reader",
+          "principal_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "principal_type": "User"
+        },
+        "after": {
+          "scope": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd/resourceGroups/rg-identity-demo",
+          "role_definition_id": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+          "role_definition_name": "Reader",
+          "principal_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "principal_type": "User"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.existing_azure.azurerm_role_management_policy.reader_activation",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azurerm_role_management_policy",
+      "name": "reader_activation",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd/resourceGroups/rg-identity-demo",
+          "role_definition_id": "/subscriptions/d1828a48-fced-4ea2-b2ec-4b9623f327fd/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
       "address": "module.existing_azdo.azuredevops_group_membership.readers",
       "module_address": "module.existing_azdo",
       "mode": "managed",

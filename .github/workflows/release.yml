@@ -508,7 +508,7 @@ jobs:
           }
 
       - name: Upload checksum as artifact
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checksum-${{ matrix.platform }}
           path: tfplan2md_${{ needs.release.outputs.version }}_${{ matrix.platform }}.sha256
@@ -614,7 +614,7 @@ jobs:
 
       - name: Upload checksums as artifact
         if: hashFiles('SHA256SUMS') != ''
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checksums
           path: SHA256SUMS
@@ -746,7 +746,7 @@ jobs:
           touch "${{ runner.temp }}/digests/${digest#sha256:}"
 
       - name: Upload image digest
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docker-digest-${{ matrix.arch }}
           path: ${{ runner.temp }}/digests/*

@@ -1,6 +1,10 @@
 using System;
 using System.IO;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
+using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
+using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
@@ -95,5 +99,32 @@ public class DriftIdentityRenderingTests
         var start = markdown.IndexOf("Drift Detected", StringComparison.Ordinal);
         start.Should().BeGreaterThan(-1, "the report has a drift section");
         return markdown[start..];
+    }
+
+    /// <summary>
+    /// Verifies that a mapped name with a line break cannot split a drift entry's summary line.
+    /// </summary>
+    [Test]
+    public void Value_NameWithLineBreak_StaysOnOneLine()
+    {
+        var mapping = AzureMappingFileParser.TryParse($$"""{ "users": { "{{JaneId}}": "Jane\r\nDoe\nX" } }""", null)!;
+        var formatter = new DriftIdentityFormatter(AzureIdentityServicesFactory.Create(mapping, enabled: true));
+
+        IdentityMarkers.Strip(formatter.Value(JaneId, "owner_reference", "azurerm_example"))
+            .Should().Be("<code>👤\u00A0Jane<br/>Doe<br/>X</code>");
+    }
+
+    /// <summary>
+    /// Verifies that a display identity with a line break cannot split a drift entry's summary line.
+    /// </summary>
+    [Test]
+    public void DisplayIdentity_NameWithLineBreak_StaysOnOneLine()
+    {
+        var services = AzureIdentityServicesFactory.Create(AzureMappingFileResult.Empty, enabled: true);
+        services.Resolver.UsePlanIndex(IdentityTestSupport.BuildIndex(
+            PlanJson([Res(["create"], null, """{"display_name":"Team\nA"}""", address: "azuread_group.a", type: "azuread_group")])));
+
+        new DriftIdentityFormatter(services).DisplayIdentity("azuread_group.a")
+            .Should().Be(" — <code>👥\u00A0Team<br/>A</code>");
     }
 }

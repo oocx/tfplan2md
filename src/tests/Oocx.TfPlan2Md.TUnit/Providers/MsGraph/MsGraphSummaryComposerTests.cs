@@ -54,6 +54,19 @@ public class MsGraphSummaryComposerTests
         parts.Trail.Should().Be("<code>⚪ Off</code>");
     }
 
+    /// <summary>
+    /// Verifies that a <c>forget</c> (a removed block with <c>destroy = false</c>) reads the prior state like a delete.
+    /// </summary>
+    [Test]
+    public void Compose_Forget_ShowsPriorState()
+    {
+        Compose("forget", State(CaUrl, ("body.state", "disabled")), []).Trail.Should().Be("<code>⚪\u00A0Off</code>");
+
+        var partner = Compose("forget", State(PartnerUrl, ("body.tenantId", TenantId)), [], CreateIdentity(enabled: true));
+        IdentityMarkers.Strip(partner.Lead!).Should().Be("<code>🤝\u00A0Cross-tenant partner</code> <code>🏢\u00A0Fabrikam Ltd</code>");
+        partner.TenantId.Should().Be(TenantId);
+    }
+
     [Test]
     public void Compose_UnknownOrMaskedState_Omitted()
     {

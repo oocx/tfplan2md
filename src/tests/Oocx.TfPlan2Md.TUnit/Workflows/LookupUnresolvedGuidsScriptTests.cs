@@ -100,6 +100,41 @@ public class LookupUnresolvedGuidsScriptTests
     }
 
     /// <summary>
+    /// Verifies that a flat-format mapping file is refused: adding sections would make tfplan2md ignore its entries.
+    /// </summary>
+    [Test]
+    public void Run_FlatMappingFile_RefusedAndUnchanged()
+    {
+        using var run = new ScriptRun([GroupId]);
+        var flat = $$"""{"{{UserId}}":"Jane Doe"}""";
+        File.WriteAllText(run.MappingPath, flat);
+
+        if (!run.Execute(out var output, expectedExitCode: 1))
+        {
+            return;
+        }
+
+        output.Should().Contain("flat format");
+        File.ReadAllText(run.MappingPath).Should().Be(flat);
+    }
+
+    /// <summary>
+    /// Verifies that a value that is not a GUID never reaches a Microsoft Graph URL.
+    /// </summary>
+    [Test]
+    public void Run_ValueThatIsNoGuid_SkippedWithoutLookup()
+    {
+        using var run = new ScriptRun([$"x')/owners?a=('{ClientId}", GroupId]);
+
+        if (!run.Execute(out var output))
+        {
+            return;
+        }
+
+        output.Should().Contain("Added 1 of 1 IDs").And.Contain("Skipped 1 value that is not a GUID");
+    }
+
+    /// <summary>
     /// A temporary directory with an unresolved GUIDs file, a stub az and a mapping file path.
     /// </summary>
     private sealed class ScriptRun : IDisposable
@@ -130,9 +165,10 @@ public class LookupUnresolvedGuidsScriptTests
         private string StubPath => Path.Combine(_directory, "az");
 
         /// <summary>
-        /// Runs the script; returns <see langword="false"/> when python3 is unavailable.
+        /// Runs the script; returns <see langword="false"/> when python3 is unavailable. The output includes the error
+        /// text when the script is expected to fail.
         /// </summary>
-        internal bool Execute(out string output)
+        internal bool Execute(out string output, int expectedExitCode = 0)
         {
             var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", ".."));
             var script = Path.Combine(repoRoot, "scripts", "lookup-unresolved-guids.py");
@@ -159,7 +195,8 @@ public class LookupUnresolvedGuidsScriptTests
                 output = process!.StandardOutput.ReadToEnd();
                 var error = process.StandardError.ReadToEnd();
                 process.WaitForExit(30_000).Should().BeTrue();
-                process.ExitCode.Should().Be(0, error);
+                process.ExitCode.Should().Be(expectedExitCode, error);
+                output += expectedExitCode == 0 ? string.Empty : error;
             }
 
             return true;

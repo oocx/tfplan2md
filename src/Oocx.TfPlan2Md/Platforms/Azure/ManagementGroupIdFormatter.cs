@@ -55,6 +55,8 @@ internal sealed class ManagementGroupIdFormatter : IValueFormatter
         var marker = string.Equals(label, context.Value, StringComparison.OrdinalIgnoreCase)
             ? null
             : context.Identity?.TableMarker(context.Value.Trim(), label, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("managementGroups"));
-        return MarkdownHelpers.FormatCodeTable(formattedLabel + marker);
+        return marker is null
+            ? MarkdownHelpers.FormatCodeTable(formattedLabel)
+            : MarkdownHelpers.FormatNameCodeTable(formattedLabel + marker);
     }
 }

@@ -38,6 +38,33 @@ internal static partial class MarkdownHelpers
     }
 
     /// <summary>
+    /// Formats a resolved identity label as code for table rendering, safe for any name.
+    /// </summary>
+    /// <remarks>
+    /// Names from the mapping file and the plan are untrusted. A markdown code span cannot escape a backtick, so the
+    /// rest of such a name would become markdown or HTML, and it shows an encoded ampersand literally. A label with
+    /// one of these characters is written as an HTML code element with every markdown character encoded.
+    /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (Sensitivity).
+    /// </remarks>
+    /// <param name="label">The label, which may contain a legend marker.</param>
+    /// <returns>The code-formatted label.</returns>
+    internal static string FormatNameCodeTable(string label)
+    {
+        if (!label.AsSpan().ContainsAny('`', '&'))
+        {
+            return FormatCodeTable(label);
+        }
+
+        var encoded = new System.Text.StringBuilder(EscapeHtmlForCode(label));
+        foreach (var character in @"`\*_[]~")
+        {
+            encoded.Replace(character.ToString(), $"&#{(int)character};");
+        }
+
+        return $"<code>{encoded}</code>";
+    }
+
+    /// <summary>
     /// Formats child resource table values, preserving HTML diffs while wrapping plain text in backticks.
     /// Related feature: docs/features/068-parent-child-resource-grouping/specification.md.
     /// </summary>

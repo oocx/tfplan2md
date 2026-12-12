@@ -61,7 +61,7 @@ internal static class KnownAfterApplyIdentityLabels
             if (identity.Resolver.PlanIndex.TryGetDisplayIdentity(qualified, out var resolved))
             {
                 var shown = modulePrefix.Length > 0 && qualified.StartsWith(modulePrefix, StringComparison.Ordinal) ? qualified[modulePrefix.Length..] : qualified;
-                var label = MarkdownHelpers.FormatCodeTable(IdentityServices.Label(resolved.Icon, resolved.Name));
+                var label = MarkdownHelpers.FormatNameCodeTable(IdentityServices.Label(resolved.Icon, resolved.Name));
                 var target = MarkdownHelpers.FormatCodeTable(shown);
                 return count < segments.Count
                     ? $"{label} (known after apply: {MarkdownHelpers.EscapeMarkdownTableCell(string.Join('.', segments.Skip(count)))} of {target})"

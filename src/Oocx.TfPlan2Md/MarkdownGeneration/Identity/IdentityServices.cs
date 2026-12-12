@@ -168,7 +168,7 @@ internal sealed class IdentityServices
     internal string? FormatTable(string? icon, string name, string id, string source)
     {
         var marker = TableMarker(id, name, source);
-        return marker is null ? null : MarkdownHelpers.FormatCodeTable(Label(icon, name) + marker);
+        return marker is null ? null : MarkdownHelpers.FormatNameCodeTable(Label(icon, name) + marker);
     }
 
     /// <summary>

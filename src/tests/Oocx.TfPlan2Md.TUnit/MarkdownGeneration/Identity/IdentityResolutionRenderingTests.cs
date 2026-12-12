@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.MarkdownGeneration;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
@@ -227,8 +228,20 @@ public class IdentityResolutionRenderingTests
 
         var markdown = RenderWithMappingJson(mapping, [Res(["create"], null, after, address: "azurerm_example.x", type: "azurerm_example", provider: AzureRm)]);
 
-        markdown.Should().Contain("| owner_reference | `👤\u00A0A\\|B <x> &amp; \\`y\\`` |", "the cell uses the same code-span escaping as every value");
+        markdown.Should().Contain("| owner_reference | <code>👤\u00A0A&#124;B &lt;x&gt; &amp; &#96;y&#96;</code> |", "a backtick would end a markdown code span and leave <x> as HTML");
         markdown.Should().Contain($"| A&#124;B &lt;x&gt; &amp; \\`y\\` | `{JaneId}` | mapping: users |", "the legend name cell escapes HTML and the pipe");
+    }
+
+    /// <summary>
+    /// Verifies that a name cannot end its code formatting and add markdown or HTML, and that ordinary names keep the
+    /// markdown code span.
+    /// </summary>
+    [Test]
+    public void FormatNameCodeTable_SpecialCharacters_EncodedOnlyWhenCodeSpanWouldBreak()
+    {
+        MarkdownHelpers.FormatNameCodeTable("👤 Jane <x> | Doe").Should().Be("`👤 Jane <x> \\| Doe`");
+        MarkdownHelpers.FormatNameCodeTable("R&D").Should().Be("<code>R&amp;D</code>");
+        MarkdownHelpers.FormatNameCodeTable("a`</details>*b*_[c]\\~").Should().Be("<code>a&#96;&lt;/details&gt;&#42;b&#42;&#95;&#91;c&#93;&#92;&#126;</code>");
     }
 
     [Test]

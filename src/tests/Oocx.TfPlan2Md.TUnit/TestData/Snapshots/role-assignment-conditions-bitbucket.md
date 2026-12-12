@@ -390,6 +390,13 @@ Raw condition
 | `ba92f5b4-2d11-453d-a403-e96b0029c9fe` | 🛡️ Storage Blob Data Contributor |
 | `19e7f393-937e-4f77-808e-94535e297925` | 🛡️ Storage Queue Data Reader |
 
+🆔 Identifiers (2)
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+| Role Based Access Control Administrator | `f58310d9-a9f6-439a-9e8d-f62e7b41a168` | built-in |
+
 🔄 azurerm_role_assignment **`reformatted`** — `💻 Delegation Pipeline` → `🛡️ Role Based Access Control Administrator` on `📁 rg-delegation`
 
 Backup delegation for users and groups
@@ -437,6 +444,13 @@ Raw condition
 | `5e467623-bb1f-42f4-a55d-6e525e11384b` | 🛡️ Backup Contributor |
 | `a795c7a0-d4a2-40c1-ae25-d81f01202912` | 🛡️ Backup Reader |
 
+🆔 Identifiers (2)
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+| Role Based Access Control Administrator | `f58310d9-a9f6-439a-9e8d-f62e7b41a168` | built-in |
+
 🔄 azurerm_role_assignment **`condition_removed`** — `💻 Delegation Pipeline` → `🛡️ Role Based Access Control Administrator` on `📁 rg-delegation`
 
 Condition is being removed
@@ -482,6 +496,13 @@ AND
 | ------------- | ----------- |
 | `5e467623-bb1f-42f4-a55d-6e525e11384b` | 🛡️ Backup Contributor |
 | `a795c7a0-d4a2-40c1-ae25-d81f01202912` | 🛡️ Backup Reader |
+
+🆔 Identifiers (2)
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+| Role Based Access Control Administrator | `f58310d9-a9f6-439a-9e8d-f62e7b41a168` | built-in |
 
 ➕ azurerm_role_assignment **`storage_tags`** — `👥 Marketing` → `🛡️ Storage Blob Data Reader` on `📁 rg-delegation`
 

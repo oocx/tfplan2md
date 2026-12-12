@@ -178,8 +178,9 @@ internal sealed class EnrichedAzureScopeFormatter
     /// Returns the legend marker of a mapped management group (or tenant root) while identity resolution is active.
     /// </summary>
     /// <param name="managementGroupId">The management group ID.</param>
+    /// <param name="summary">Whether the marker is for a summary line, which never shows an ID suffix.</param>
     /// <returns>The marker, or <c>null</c>.</returns>
-    internal string? GetManagementGroupMarker(string managementGroupId)
+    internal string? GetManagementGroupMarker(string managementGroupId, bool summary = false)
     {
         if (Identity is not { IsActive: true } identity || string.IsNullOrWhiteSpace(managementGroupId))
         {
@@ -188,13 +189,53 @@ internal sealed class EnrichedAzureScopeFormatter
 
         if (_entityMapper.TryGetTenantName(managementGroupId, out var tenant))
         {
-            return identity.TableMarker(managementGroupId, tenant, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("tenants"));
+            return CreateMarker(identity, managementGroupId, tenant, "tenants", summary);
         }
 
         var name = _entityMapper.GetManagementGroupDisplayName(managementGroupId);
         return string.Equals(name, managementGroupId, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(name)
             ? null
-            : identity.TableMarker(managementGroupId, name, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("managementGroups"));
+            : CreateMarker(identity, managementGroupId, name, "managementGroups", summary);
+    }
+
+    /// <summary>
+    /// Returns the legend marker of the subscription or management group whose name a summary line shows for a scope
+    /// (see <see cref="FormatScope"/>). The summary text itself keeps its format (feature 147).
+    /// </summary>
+    /// <param name="scopeInfo">The parsed scope.</param>
+    /// <returns>The marker, or <c>null</c> when nothing in the scope is mapped or resolution is off.</returns>
+    internal string? GetSummaryMarker(ScopeInfo scopeInfo)
+    {
+        if (scopeInfo.Level == ScopeLevel.ManagementGroup)
+        {
+            return GetManagementGroupMarker(scopeInfo.Name, summary: true);
+        }
+
+        return Identity is { IsActive: true } identity
+            && scopeInfo.Level != ScopeLevel.Unknown
+            && !string.IsNullOrWhiteSpace(scopeInfo.SubscriptionId)
+            && _entityMapper.TryGetSubscriptionName(scopeInfo.SubscriptionId, out var name)
+                ? CreateMarker(identity, scopeInfo.SubscriptionId, name, "subscriptions", summary: true)
+                : null;
+    }
+
+    /// <inheritdoc cref="GetSummaryMarker(ScopeInfo)"/>
+    /// <param name="scope">The scope string.</param>
+    internal string? GetSummaryMarker(string? scope) => GetSummaryMarker(AzureScopeParser.Parse(scope));
+
+    /// <summary>
+    /// Creates a marker for a mapped entity.
+    /// </summary>
+    /// <param name="identity">The identity services.</param>
+    /// <param name="id">The identifier.</param>
+    /// <param name="name">The mapped name.</param>
+    /// <param name="section">The mapping section.</param>
+    /// <param name="summary">Whether the marker is for a summary line.</param>
+    /// <returns>The marker.</returns>
+    private static string? CreateMarker(MarkdownGeneration.Identity.IdentityServices identity, string id, string name, string section, bool summary)
+    {
+        var source = MarkdownGeneration.Identity.IdentitySourceLabels.Mapping(section);
+        return summary ? identity.SummaryMarker(id, name, source) : identity.TableMarker(id, name, source);
     }
 
     /// <summary>

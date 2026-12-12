@@ -419,6 +419,15 @@ AND
 
 </details>
 
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+| Role Based Access Control Administrator | `f58310d9-a9f6-439a-9e8d-f62e7b41a168` | built-in |
+
+</details>
+
 </details>
 
 <details style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
@@ -472,6 +481,15 @@ Backup delegation for users and groups
 
 </details>
 
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+| Role Based Access Control Administrator | `f58310d9-a9f6-439a-9e8d-f62e7b41a168` | built-in |
+
+</details>
+
 </details>
 
 <details open style="margin-bottom:12px; border:1px solid rgb(var(--palette-neutral-10, 153, 153, 153)); padding:12px;">
@@ -522,6 +540,15 @@ AND
 | ------------- | ----------- |
 | `5e467623-bb1f-42f4-a55d-6e525e11384b` | 🛡️ Backup Contributor |
 | `a795c7a0-d4a2-40c1-ae25-d81f01202912` | 🛡️ Backup Reader |
+
+</details>
+
+<details><summary>🆔 Identifiers (2)</summary>
+
+| Name | ID | Source |
+| ------ | ---- | -------- |
+| Delegation Pipeline | `11111111-1111-1111-1111-111111111111` | mapping: servicePrincipals |
+| Role Based Access Control Administrator | `f58310d9-a9f6-439a-9e8d-f62e7b41a168` | built-in |
 
 </details>
 

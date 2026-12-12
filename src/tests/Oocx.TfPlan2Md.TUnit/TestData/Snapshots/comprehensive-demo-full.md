@@ -536,9 +536,9 @@ _No attribute changes._
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
-| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
 | Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
+| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
 
 </details>
 
@@ -560,9 +560,9 @@ _No attribute changes._
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
-| Storage Blob Data Reader | `2a2b9908-6ea1-4ae2-8e65-a410df84e7d1` | built-in |
 | DevOps Team | `00000000-0000-0000-0000-000000000002` | mapping: groups |
+| Storage Blob Data Reader | `2a2b9908-6ea1-4ae2-8e65-a410df84e7d1` | built-in |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
 
 </details>
 
@@ -583,8 +583,8 @@ _No attribute changes._
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
 | Owner | `8e3af657-a8ff-443c-a75c-2fe8c4bcb635` | built-in |
+| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |
 | Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
 
 </details>
@@ -718,9 +718,9 @@ line3: end
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
 | Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |
 | Legacy App | `00000000-0000-0000-0000-000000000005` | mapping: servicePrincipals |
+| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |
 
 </details>
 

@@ -1,6 +1,8 @@
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -34,13 +36,15 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="appRoleResolver">Resolver for app role GUIDs.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Summary HTML string.</returns>
     private static string BuildAppRoleAssignmentSummaryHtml(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
         IAppRoleResolver? appRoleResolver,
-        IconProviderRegistry? iconProviderRegistry)
+        IconProviderRegistry? iconProviderRegistry,
+        IdentityServices? identity)
     {
         var appRoleId = JsonStateReader.GetStringProperty(state, "app_role_id");
         var principalObjectId = JsonStateReader.GetStringProperty(state, "principal_object_id");
@@ -59,10 +63,13 @@ internal static partial class AzureAdSummaryBuilder
 
         // Build summary text: {principal} → {role} → {resource}
         var principalSummary = BuildResolvedPrincipalSummary(
-            model, "principal_object_id", principalObjectId ?? string.Empty, principalName, iconProviderRegistry);
-        var roleSummary = FormatSummaryValue(model, "app_role_id", roleName, iconProviderRegistry);
+            model, "principal_object_id", principalObjectId ?? string.Empty, principalName, iconProviderRegistry)
+            + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, principalObjectId);
+        var roleSummary = FormatSummaryValue(model, "app_role_id", roleName, iconProviderRegistry)
+            + AzureSummaryMarkers.ForAppRole(identity, appRoleResolver, appRoleId);
         var resourceSummary = BuildResolvedPrincipalSummary(
-            model, "resource_object_id", resourceObjectId ?? string.Empty, resourceName, iconProviderRegistry);
+            model, "resource_object_id", resourceObjectId ?? string.Empty, resourceName, iconProviderRegistry)
+            + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, resourceObjectId);
 
         var summaryText = $"{principalSummary} {MemberArrow} {roleSummary} {MemberArrow} {resourceSummary}";
 
@@ -77,19 +84,22 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Summary HTML string.</returns>
     private static string BuildDirectoryRoleAssignmentSummaryHtml(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
-        IconProviderRegistry? iconProviderRegistry)
+        IconProviderRegistry? iconProviderRegistry,
+        IdentityServices? identity)
     {
         var principalId = JsonStateReader.GetStringProperty(state, "principal_object_id") ?? string.Empty;
         var roleTemplateId = JsonStateReader.GetStringProperty(state, "role_definition_id") ?? string.Empty;
 
         var principalName = ResolvePrincipalName(principalId, principalMapper, null);
         var principalSummary = BuildResolvedPrincipalSummary(
-            model, "principal_object_id", principalId, principalName, iconProviderRegistry);
+            model, "principal_object_id", principalId, principalName, iconProviderRegistry)
+            + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, principalId);
 
         var roleSummary = FormatSummaryValue(model, "role_definition_id", roleTemplateId, iconProviderRegistry);
 
@@ -105,12 +115,14 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Summary HTML string.</returns>
     private static string BuildDelegatedPermissionGrantSummaryHtml(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
-        IconProviderRegistry? iconProviderRegistry)
+        IconProviderRegistry? iconProviderRegistry,
+        IdentityServices? identity)
     {
         var servicePrincipalId = JsonStateReader.GetStringProperty(state, "service_principal_object_id") ?? string.Empty;
         var resourceId = JsonStateReader.GetStringProperty(state, "resource_object_id") ?? string.Empty;
@@ -118,7 +130,8 @@ internal static partial class AzureAdSummaryBuilder
 
         var spName = ResolvePrincipalName(servicePrincipalId, principalMapper, null);
         var spSummary = BuildResolvedPrincipalSummary(
-            model, "service_principal_object_id", servicePrincipalId, spName, iconProviderRegistry);
+            model, "service_principal_object_id", servicePrincipalId, spName, iconProviderRegistry)
+            + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, servicePrincipalId);
 
         var claimText = claimValues.Count > 0
             ? FormatSummaryValue(model, "claim_values", string.Join(", ", claimValues), iconProviderRegistry)
@@ -126,7 +139,8 @@ internal static partial class AzureAdSummaryBuilder
 
         var resourceName = ResolvePrincipalName(resourceId, principalMapper, null);
         var resourceSummary = BuildResolvedPrincipalSummary(
-            model, "resource_object_id", resourceId, resourceName, iconProviderRegistry);
+            model, "resource_object_id", resourceId, resourceName, iconProviderRegistry)
+            + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, resourceId);
 
         var summaryText = $"{spSummary} {MemberArrow} {claimText} {MemberArrow} {resourceSummary}";
         return BuildSummaryHtml(model, summaryText);

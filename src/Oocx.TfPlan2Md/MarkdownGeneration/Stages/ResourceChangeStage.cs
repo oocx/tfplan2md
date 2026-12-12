@@ -305,13 +305,13 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         out IReadOnlyList<NamedElementModel> elements)
     {
         var alignment = NamedListAlignment.Build(change.Before, change.After, change.BeforeSensitive, change.AfterSensitive, change.AfterUnknown);
-        var beforeDict = alignment.Before;
-        var afterDict = alignment.After;
-        var beforeSensitiveDict = ConvertToFlatDictionary(change.BeforeSensitive);
-        var afterSensitiveDict = ConvertToFlatDictionary(change.AfterSensitive);
+        var beforeDict = alignment.BeforeByPath;
+        var afterDict = alignment.AfterByPath;
+        var beforeSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(change.BeforeSensitive);
+        var afterSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(change.AfterSensitive);
 
         var collections = PrimitiveCollectionDiffer.Detect(change.Before, change.After, alignment);
-        var orderChanges = alignment.OrderChanges.ToDictionary(order => order.ListPath, StringComparer.Ordinal);
+        var orderChanges = alignment.OrderChangesByPath.ToDictionary(order => order.ListPath);
         var allKeys = beforeDict.Keys.Union(afterDict.Keys)
             .Where(key => !IsUnderCollection(key, collections))
             .Union(collections.Keys)
@@ -334,7 +334,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
                     change, providerName, resourceType, configurationReferences, detected, beforeSensitiveDict, afterSensitiveDict);
                 if (collectionRow is not null)
                 {
-                    changes.Add(WithElement(alignment, collectionRow, detected.AfterPath ?? detected.BeforePath ?? key));
+                    var collectionSourcePath = (detected.AfterPath ?? detected.BeforePath ?? key).FormatDisplay();
+                    changes.Add(WithElement(alignment, collectionRow, key, collectionSourcePath));
                 }
 
                 continue;
@@ -361,24 +362,25 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         string resourceType,
         IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
         NamedListAlignment alignment,
-        string key,
-        Dictionary<string, string?> beforeSensitiveDict,
-        Dictionary<string, string?> afterSensitiveDict)
+        AttributePath key,
+        Dictionary<AttributePath, string?> beforeSensitiveDict,
+        Dictionary<AttributePath, string?> afterSensitiveDict)
     {
-        var hasBefore = alignment.Before.TryGetValue(key, out var beforeEntry);
-        var hasAfter = alignment.After.TryGetValue(key, out var afterEntry);
+        var hasBefore = alignment.BeforeByPath.TryGetValue(key, out var beforeEntry);
+        var hasAfter = alignment.AfterByPath.TryGetValue(key, out var afterEntry);
         var beforeValue = beforeEntry.Value;
         var afterValue = afterEntry.Value;
         var beforePath = hasBefore ? beforeEntry.SourcePath : alignment.ToSourcePath(key, afterSide: false);
         var afterPath = hasAfter ? afterEntry.SourcePath : alignment.ToSourcePath(key, afterSide: true);
         var sourcePath = afterPath ?? beforePath ?? key;
+        var sourcePathDisplay = sourcePath.FormatDisplay();
 
         var isSensitive = SensitivityHelper.IsSensitiveAttribute(beforePath, afterPath, beforeSensitiveDict, afterSensitiveDict);
         var beforeDisplay = isSensitive && !_showSensitive ? SensitiveMask : beforeValue;
         var afterDisplay = isSensitive && !_showSensitive ? SensitiveMask : afterValue;
         var valuesEqual = string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
         var isNullToValue = hasBefore && beforeValue is null && hasAfter && afterValue is not null
-            && !AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, afterPath!);
+            && !AfterUnknownHelper.IsAttributeUnknownAfterApply(change.AfterUnknown, afterPath);
 
         ApplyComputedKnownAfterApplyOverride(
             change,
@@ -400,12 +402,12 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             providerName,
             resourceType,
             static (path, _) => path,
-            sourcePath,
+            sourcePathDisplay,
             static value => value);
 
         return WithElement(alignment, new AttributeChangeModel
         {
-            Name = key,
+            Name = key.FormatDisplay(),
             Before = beforeDisplay,
             After = afterDisplay,
             IsSensitive = isSensitive,
@@ -413,7 +415,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             HasCompactDisplay = largeness.HasCompactDisplay,
             IsUnchanged = valuesEqual,
             IsNullToValue = isNullToValue
-        }, sourcePath);
+        }, key, sourcePathDisplay);
     }
 
     /// <summary>

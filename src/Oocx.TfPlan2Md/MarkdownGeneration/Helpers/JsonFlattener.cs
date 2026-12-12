@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.Json;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
@@ -11,6 +12,24 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// </remarks>
 internal static class JsonFlattener
 {
+    /// <summary>
+    /// Converts a JSON object or element to a flat dictionary keyed by structured <see cref="AttributePath"/> so
+    /// nested objects and literal map keys containing delimiters never collide.
+    /// </summary>
+    /// <param name="obj">The object to flatten (typically a <see cref="JsonElement"/>).</param>
+    /// <param name="prefix">Optional prefix path; defaults to <see cref="AttributePath.Empty"/>.</param>
+    /// <returns>A flat dictionary keyed by structured attribute path.</returns>
+    internal static Dictionary<AttributePath, string?> ConvertToFlatPathDictionary(object? obj, AttributePath? prefix = null)
+    {
+        Dictionary<AttributePath, string?> result = [];
+        if (obj is JsonElement element)
+        {
+            FlattenJsonElement(element, prefix ?? AttributePath.Empty, result);
+        }
+
+        return result;
+    }
+
     /// <summary>
     /// Converts a JSON object or element to a flat dictionary with dotted key paths.
     /// </summary>
@@ -31,6 +50,45 @@ internal static class JsonFlattener
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Recursively flattens a <see cref="JsonElement"/> into a structured-path dictionary.
+    /// </summary>
+    private static void FlattenJsonElement(JsonElement element, AttributePath prefix, Dictionary<AttributePath, string?> result)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var property in element.EnumerateObject())
+                {
+                    FlattenJsonElement(property.Value, prefix.AppendProperty(property.Name), result);
+                }
+
+                break;
+            case JsonValueKind.Array:
+                var index = 0;
+                foreach (var item in element.EnumerateArray())
+                {
+                    FlattenJsonElement(item, prefix.AppendIndex(index), result);
+                    index++;
+                }
+
+                break;
+            case JsonValueKind.String:
+                result[prefix] = element.GetString();
+                break;
+            case JsonValueKind.Number:
+                result[prefix] = element.GetRawText();
+                break;
+            case JsonValueKind.True:
+            case JsonValueKind.False:
+                result[prefix] = element.GetBoolean().ToString().ToLowerInvariant();
+                break;
+            case JsonValueKind.Null:
+                result[prefix] = null;
+                break;
+        }
     }
 
     private static void FlattenJsonElement(JsonElement element, string prefix, Dictionary<string, string?> result)

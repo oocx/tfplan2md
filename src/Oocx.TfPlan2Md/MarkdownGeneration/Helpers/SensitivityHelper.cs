@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
@@ -15,6 +16,29 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// </remarks>
 internal static class SensitivityHelper
 {
+    /// <summary>
+    /// Checks if a structured attribute path is marked as sensitive on either side (including ancestors and root).
+    /// </summary>
+    /// <param name="beforePath">The structured before-side path, or <c>null</c>.</param>
+    /// <param name="afterPath">The structured after-side path, or <c>null</c>.</param>
+    /// <param name="beforeSensitive">Flattened sensitivity dictionary from before state.</param>
+    /// <param name="afterSensitive">Flattened sensitivity dictionary from after state.</param>
+    /// <returns><c>true</c> if either side marks its path, any ancestor, or the whole resource sensitive.</returns>
+    internal static bool IsSensitiveAttribute(
+        AttributePath? beforePath,
+        AttributePath? afterPath,
+        IReadOnlyDictionary<AttributePath, string?> beforeSensitive,
+        IReadOnlyDictionary<AttributePath, string?> afterSensitive)
+    {
+        if (IsRootSensitive(beforeSensitive) || IsRootSensitive(afterSensitive))
+        {
+            return true;
+        }
+
+        return (beforePath is not null && IsMarked(beforePath, beforeSensitive))
+            || (afterPath is not null && IsMarked(afterPath, afterSensitive));
+    }
+
     /// <summary>
     /// Checks if an attribute is marked as sensitive by examining the attribute path and all parent paths.
     /// </summary>
@@ -83,13 +107,16 @@ internal static class SensitivityHelper
     }
 
     /// <summary>
-    /// Checks whether <paramref name="key"/> or any of its parent segments is marked sensitive in <paramref name="sensitivity"/>.
+    /// Checks whether <paramref name="path"/> or any descendant beneath it is marked sensitive in a single side's
+    /// structured sensitivity map.
     /// </summary>
-    /// <param name="key">The indexed attribute path on one side.</param>
+    /// <param name="path">The structured attribute or element path on one side.</param>
     /// <param name="sensitivity">The flattened sensitivity dictionary for that side.</param>
-    /// <returns><c>true</c> if the path or any ancestor is marked sensitive.</returns>
-    private static bool IsMarked(string key, Dictionary<string, string?> sensitivity)
-        => GetHierarchicalPaths(key).Any(path => sensitivity.TryGetValue(path, out var value) && value == "true");
+    /// <returns><c>true</c> if <paramref name="path"/> itself or any descendant path is marked sensitive.</returns>
+    internal static bool HasPathOrDescendantSensitivity(
+        AttributePath path,
+        IReadOnlyDictionary<AttributePath, string?> sensitivity)
+        => sensitivity.Any(entry => entry.Value == "true" && entry.Key.StartsWith(path));
 
     /// <summary>
     /// Checks whether <paramref name="path"/> or any descendant beneath it (dotted child or indexed element)
@@ -121,79 +148,135 @@ internal static class SensitivityHelper
     }
 
     /// <summary>
+    /// Determines whether the root sensitivity marker (<see cref="AttributePath.Empty"/>) is true.
+    /// </summary>
+    private static bool IsRootSensitive(IReadOnlyDictionary<AttributePath, string?> sensitivity)
+        => sensitivity.TryGetValue(AttributePath.Empty, out var rootValue) && rootValue == "true";
+
+    /// <summary>
+    /// Checks whether <paramref name="path"/> or any ancestor segment is marked sensitive in <paramref name="sensitivity"/>.
+    /// </summary>
+    private static bool IsMarked(AttributePath path, IReadOnlyDictionary<AttributePath, string?> sensitivity)
+        => path.GetAncestors().Any(ancestor => sensitivity.TryGetValue(ancestor, out var value) && value == "true");
+
+    /// <summary>
+    /// Checks whether <paramref name="key"/> or any of its parent segments is marked sensitive in <paramref name="sensitivity"/>.
+    /// </summary>
+    /// <param name="key">The indexed attribute path on one side.</param>
+    /// <param name="sensitivity">The flattened sensitivity dictionary for that side.</param>
+    /// <returns><c>true</c> if the path or any ancestor is marked sensitive.</returns>
+    private static bool IsMarked(string key, Dictionary<string, string?> sensitivity)
+        => GetHierarchicalPaths(key).Any(path => sensitivity.TryGetValue(path, out var value) && value == "true");
+
+    /// <summary>
     /// Generates all hierarchical paths for a given attribute key to support parent-level sensitivity checking.
     /// </summary>
     /// <param name="key">The attribute path (e.g., "variable[0].secret_value").</param>
-    /// <returns>An enumerable of unique paths from most specific to least specific, though strict ordering
-    /// within a level is not guaranteed for intermediate paths.</returns>
+    /// <returns>An enumerable of unique paths from most specific to least specific.</returns>
     /// <remarks>
-    /// Examples:
-    /// - Input: "variable[0].secret_value" → Output: ["variable[0].secret_value", "variable[0]", "variable"].
-    /// - Input: "a[0].b[1]" → Output: ["a[0].b[1]", "a[0].b", "a[0]", "a"].
-    /// - Input: "secrets[0]" → Output: ["secrets[0]", "secrets"].
-    /// - Input: "simple_attr" → Output: ["simple_attr"].
-    /// All paths are unique — no duplicates are yielded even for deeply nested indexed keys.
-    /// Related issue: docs/issues/098-sensitive-info-exposure/analysis.md.
+    /// Walks every segment delimiter (dotted names, single or multi-dimensional <c>[n]</c> indices, and quoted
+    /// <c>["..."]</c> segments) from right to left so nested arrays such as <c>input[0][0]</c>,
+    /// <c>obj.input[0][0]</c>, and <c>a[0][0].b</c> emit all intermediate levels, and unmatched <c>]</c> characters in
+    /// literal keys never cause out-of-range slicing.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Findings 1 and 2).
     /// </remarks>
     internal static IEnumerable<string> GetHierarchicalPaths(string key)
     {
-        var seen = new HashSet<string>();
-
-        // Always check the key itself first
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         yield return key;
         seen.Add(key);
 
-        // Split by '.' to get path segments
-        var parts = key.Split('.');
-
-        // For each parent level (from most specific to least specific)
-        for (var i = parts.Length - 1; i > 0; i--)
+        var boundaries = CollectAncestorBoundaries(key);
+        for (var index = boundaries.Count - 1; index >= 0; index--)
         {
-            var parentPath = string.Join('.', parts.Take(i));
-
-            // If the last removed segment had an array index, also yield the parent path
-            // with that segment but without the index. For example, when processing
-            // "a[0].b[1]" and removing "b[1]", we first yield "a[0].b" (strip index from
-            // the removed segment and append to parent), then yield "a[0]" (the parent itself).
-            var removedSegment = parts[i];
-            if (removedSegment.Contains('['))
+            var candidate = key[..boundaries[index]];
+            if (seen.Add(candidate))
             {
-                var segmentBase = removedSegment[..removedSegment.IndexOf('[')];
-                var pathWithBase = $"{parentPath}.{segmentBase}";
-                if (seen.Add(pathWithBase))
-                {
-                    yield return pathWithBase;
-                }
-            }
-
-            // If the parent path ends with an array-indexed segment (e.g., "a[0]"),
-            // also check without the index (e.g., "a"). Only strip when the path ends
-            // with ']' to avoid incorrectly stripping indices from middle segments.
-            if (parentPath.EndsWith(']'))
-            {
-                var arrayName = parentPath[..parentPath.LastIndexOf('[', StringComparison.Ordinal)];
-                if (seen.Add(arrayName))
-                {
-                    yield return arrayName;
-                }
-            }
-
-            if (seen.Add(parentPath))
-            {
-                yield return parentPath;
+                yield return candidate;
             }
         }
+    }
 
-        // Handle top-level array keys without dots (e.g., "secrets[0]" → "secrets")
-        // The loop above only runs when parts.Length > 1, so single-segment array keys
-        // need this additional check.
-        if (parts.Length == 1 && key.Contains('['))
+    /// <summary>
+    /// Collects ascending string lengths representing parent path prefixes inside <paramref name="key"/>.
+    /// </summary>
+    private static List<int> CollectAncestorBoundaries(string key)
+    {
+        var boundaries = new List<int>();
+        var position = 0;
+
+        while (position < key.Length)
         {
-            var baseName = key[..key.IndexOf('[')];
-            if (seen.Add(baseName))
+            var character = key[position];
+            if (character == '.')
             {
-                yield return baseName;
+                if (position > 0)
+                {
+                    boundaries.Add(position);
+                }
+
+                position++;
+                continue;
             }
+
+            if (character == '[' && TrySkipBracketToken(key, position, out var nextPosition))
+            {
+                if (position > 0)
+                {
+                    boundaries.Add(position);
+                }
+
+                position = nextPosition;
+                continue;
+            }
+
+            position++;
         }
+
+        return boundaries;
+    }
+
+    /// <summary>
+    /// Checks whether <paramref name="position"/> starts a well-formed quoted key (<c>["..."]</c>) or numeric index
+    /// (<c>[n]</c>), advancing <paramref name="nextPosition"/> past the closing <c>]</c>.
+    /// </summary>
+    private static bool TrySkipBracketToken(string key, int position, out int nextPosition)
+    {
+        nextPosition = position;
+        if (position + 1 >= key.Length)
+        {
+            return false;
+        }
+
+        if (key[position + 1] == '"')
+        {
+            var cursor = position + 2;
+            while (cursor < key.Length && key[cursor] != '"')
+            {
+                cursor += key[cursor] == '\\' ? 2 : 1;
+            }
+
+            if (cursor + 1 >= key.Length || key[cursor] != '"' || key[cursor + 1] != ']')
+            {
+                return false;
+            }
+
+            nextPosition = cursor + 2;
+            return true;
+        }
+
+        var indexCursor = position + 1;
+        while (indexCursor < key.Length && char.IsDigit(key[indexCursor]))
+        {
+            indexCursor++;
+        }
+
+        if (indexCursor == position + 1 || indexCursor >= key.Length || key[indexCursor] != ']')
+        {
+            return false;
+        }
+
+        nextPosition = indexCursor + 1;
+        return true;
     }
 }

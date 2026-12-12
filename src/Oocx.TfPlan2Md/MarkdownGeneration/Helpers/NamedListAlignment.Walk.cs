@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
@@ -17,17 +16,23 @@ internal sealed partial class NamedListAlignment
     /// <summary>
     /// Recursively walks before and after JSON trees in parallel to detect qualifying named lists and pair elements.
     /// </summary>
-    /// <param name="keyed">The current name-keyed attribute path.</param>
-    /// <param name="beforePath">The indexed path on the before side, or <c>null</c> when absent.</param>
-    /// <param name="afterPath">The indexed path on the after side, or <c>null</c> when absent.</param>
+    /// <param name="keyed">The current structured name-keyed attribute path.</param>
+    /// <param name="beforePath">The structured indexed path on the before side, or <c>null</c> when absent.</param>
+    /// <param name="afterPath">The structured indexed path on the after side, or <c>null</c> when absent.</param>
     /// <param name="before">The before-side JSON value, or <c>null</c>.</param>
     /// <param name="after">The after-side JSON value, or <c>null</c>.</param>
-    /// <param name="parentElement">The keyed path of the enclosing named element, or <c>null</c> at root.</param>
-    private void Visit(string keyed, string? beforePath, string? afterPath, JsonElement? before, JsonElement? after, string? parentElement)
+    /// <param name="parentElement">The structured keyed path of the enclosing named element, or <c>null</c> at root.</param>
+    private void Visit(
+        AttributePath keyed,
+        AttributePath? beforePath,
+        AttributePath? afterPath,
+        JsonElement? before,
+        JsonElement? after,
+        AttributePath? parentElement)
     {
         if (before is { ValueKind: JsonValueKind.Array } || after is { ValueKind: JsonValueKind.Array })
         {
-            if (keyed.Length > 0)
+            if (!keyed.IsEmpty)
             {
                 VisitList(keyed, beforePath, afterPath, before, after, parentElement);
             }
@@ -52,9 +57,9 @@ internal sealed partial class NamedListAlignment
         foreach (var name in names)
         {
             Visit(
-                Join(keyed, name),
-                beforePath is null ? null : Join(beforePath, name),
-                afterPath is null ? null : Join(afterPath, name),
+                keyed.AppendProperty(name),
+                beforePath?.AppendProperty(name),
+                afterPath?.AppendProperty(name),
                 Property(before, name),
                 Property(after, name),
                 parentElement);
@@ -64,13 +69,13 @@ internal sealed partial class NamedListAlignment
     /// <summary>
     /// Dispatches an array property to either name-based or index-based traversal based on qualification (G1).
     /// </summary>
-    /// <param name="keyed">The current name-keyed list path.</param>
-    /// <param name="beforePath">The indexed before-side list path, or <c>null</c>.</param>
-    /// <param name="afterPath">The indexed after-side list path, or <c>null</c>.</param>
-    /// <param name="before">The before-side array element, or <c>null</c>.</param>
-    /// <param name="after">The after-side array element, or <c>null</c>.</param>
-    /// <param name="parentElement">The keyed path of the enclosing named element, or <c>null</c>.</param>
-    private void VisitList(string keyed, string? beforePath, string? afterPath, JsonElement? before, JsonElement? after, string? parentElement)
+    private void VisitList(
+        AttributePath keyed,
+        AttributePath? beforePath,
+        AttributePath? afterPath,
+        JsonElement? before,
+        JsonElement? after,
+        AttributePath? parentElement)
     {
         var beforeItems = Items(before);
         var afterItems = Items(after);
@@ -88,19 +93,13 @@ internal sealed partial class NamedListAlignment
     /// <summary>
     /// Walks a non-qualifying list by positional index so qualifying lists nested inside its elements are still keyed.
     /// </summary>
-    /// <param name="keyed">The current name-keyed list path.</param>
-    /// <param name="beforePath">The indexed before-side list path, or <c>null</c>.</param>
-    /// <param name="afterPath">The indexed after-side list path, or <c>null</c>.</param>
-    /// <param name="beforeItems">The before-side list items.</param>
-    /// <param name="afterItems">The after-side list items.</param>
-    /// <param name="parentElement">The keyed path of the enclosing named element, or <c>null</c>.</param>
     private void VisitIndexedList(
-        string keyed,
-        string? beforePath,
-        string? afterPath,
+        AttributePath keyed,
+        AttributePath? beforePath,
+        AttributePath? afterPath,
         List<JsonElement> beforeItems,
         List<JsonElement> afterItems,
-        string? parentElement)
+        AttributePath? parentElement)
     {
         for (var index = 0; index < Math.Max(beforeItems.Count, afterItems.Count); index++)
         {
@@ -112,11 +111,10 @@ internal sealed partial class NamedListAlignment
                 continue;
             }
 
-            var suffix = IndexSuffix(index);
             Visit(
-                keyed + suffix,
-                beforeChild is null ? null : beforePath + suffix,
-                afterChild is null ? null : afterPath + suffix,
+                keyed.AppendIndex(index),
+                beforeChild is null ? null : beforePath?.AppendIndex(index),
+                afterChild is null ? null : afterPath?.AppendIndex(index),
                 beforeChild,
                 afterChild,
                 parentElement);
@@ -127,69 +125,84 @@ internal sealed partial class NamedListAlignment
     /// Pairs elements of a qualifying list by ordinal <c>name</c>, records element skeleton entries and detects
     /// order-only changes (G2, G7).
     /// </summary>
-    /// <param name="keyed">The current name-keyed list path.</param>
-    /// <param name="beforePath">The indexed before-side list path, or <c>null</c>.</param>
-    /// <param name="afterPath">The indexed after-side list path, or <c>null</c>.</param>
-    /// <param name="beforeItems">The before-side list items.</param>
-    /// <param name="afterItems">The after-side list items.</param>
-    /// <param name="parentElement">The keyed path of the enclosing named element, or <c>null</c>.</param>
     private void VisitNamedList(
-        string keyed,
-        string? beforePath,
-        string? afterPath,
+        AttributePath keyed,
+        AttributePath? beforePath,
+        AttributePath? afterPath,
         List<JsonElement> beforeItems,
         List<JsonElement> afterItems,
-        string? parentElement)
+        AttributePath? parentElement)
     {
-        var listName = parentElement is null ? keyed : keyed[(parentElement.Length + 1)..];
+        var listDisplay = keyed.FormatDisplay();
+        var listName = parentElement is null ? listDisplay : keyed.RelativeTo(parentElement).FormatDisplay();
         var beforeNames = beforeItems.ConvertAll(NameOf);
         var afterNames = afterItems.ConvertAll(NameOf);
         var allNames = new List<string>(beforeNames);
         allNames.AddRange(afterNames.Where(name => !beforeNames.Contains(name, StringComparer.Ordinal)));
 
-        var pairs = new List<NamedElementPair>(allNames.Count);
-        _lists[keyed] = pairs;
+        var pathPairs = new List<NamedElementPathPair>(allNames.Count);
+        var displayPairs = new List<NamedElementPair>(allNames.Count);
+        _listsByPath[keyed] = pathPairs;
+        _lists[listDisplay] = displayPairs;
         var contentEqual = true;
         foreach (var name in allNames)
         {
             var beforeIndex = beforeNames.IndexOf(name);
             var afterIndex = afterNames.IndexOf(name);
-            var pair = new NamedElementPair(
-                keyed + TerraformKeyPath.FormatKey(name),
+            var elementKeyedPath = keyed.AppendNamedElement(name);
+            var elementBeforePath = beforeIndex >= 0 ? beforePath?.AppendIndex(beforeIndex) : null;
+            var elementAfterPath = afterIndex >= 0 ? afterPath?.AppendIndex(afterIndex) : null;
+            var pathPair = new NamedElementPathPair(
+                elementKeyedPath,
                 beforeIndex >= 0 ? beforeItems[beforeIndex] : null,
                 afterIndex >= 0 ? afterItems[afterIndex] : null,
-                beforeIndex >= 0 ? beforePath + IndexSuffix(beforeIndex) : null,
-                afterIndex >= 0 ? afterPath + IndexSuffix(afterIndex) : null);
-            pairs.Add(pair);
-            AddElement(new NamedElementModel(
-                pair.KeyedPath,
-                keyed,
+                elementBeforePath,
+                elementAfterPath);
+            pathPairs.Add(pathPair);
+
+            var displayPair = new NamedElementPair(
+                elementKeyedPath.FormatDisplay(),
+                pathPair.Before,
+                pathPair.After,
+                elementBeforePath?.FormatDisplay(),
+                elementAfterPath?.FormatDisplay());
+            displayPairs.Add(displayPair);
+
+            var model = new NamedElementModel(
+                displayPair.KeyedPath,
+                listDisplay,
                 listName,
                 name,
-                parentElement,
+                parentElement?.FormatDisplay(),
                 beforeIndex >= 0,
                 afterIndex >= 0,
-                pair.BeforePath,
-                pair.AfterPath));
+                displayPair.BeforePath,
+                displayPair.AfterPath);
+            AddElement(model, elementKeyedPath, elementBeforePath, elementAfterPath);
 
-            contentEqual = contentEqual && HasEqualContent(pair);
-            Visit(pair.KeyedPath, pair.BeforePath, pair.AfterPath, pair.Before, pair.After, pair.KeyedPath);
+            contentEqual = contentEqual && HasEqualContent(pathPair);
+            Visit(elementKeyedPath, elementBeforePath, elementAfterPath, pathPair.Before, pathPair.After, elementKeyedPath);
         }
 
         if (contentEqual && !beforeNames.SequenceEqual(afterNames, StringComparer.Ordinal))
         {
-            _orderChanges.Add(new NamedListOrderChange(keyed, beforeNames, afterNames));
+            _orderChangesByPath.Add(new NamedListOrderPathChange(keyed, beforeNames, afterNames));
+            _orderChanges.Add(new NamedListOrderChange(listDisplay, beforeNames, afterNames));
         }
     }
 
     /// <summary>
-    /// Records an element in insertion order and in the lookup dictionary.
+    /// Records an element in insertion order and in both display and structured lookup dictionaries.
     /// </summary>
-    /// <param name="element">The element model to add.</param>
-    private void AddElement(NamedElementModel element)
+    private void AddElement(
+        NamedElementModel model,
+        AttributePath path,
+        AttributePath? beforeSourcePath,
+        AttributePath? afterSourcePath)
     {
-        _elements.Add(element);
-        _elementsByPath[element.Path] = element;
+        _elements.Add(model);
+        _elementsByDisplayPath[model.Path] = model;
+        _elementsByPath[path] = new NamedElementPathInfo(model, path, beforeSourcePath, afterSourcePath);
     }
 
     /// <summary>
@@ -197,17 +210,10 @@ internal sealed partial class NamedListAlignment
     /// </summary>
     /// <param name="pair">The element pair.</param>
     /// <returns><c>true</c> when both sides exist and match canonically.</returns>
-    private static bool HasEqualContent(NamedElementPair pair)
+    private static bool HasEqualContent(NamedElementPathPair pair)
         => pair.Before is { } before
             && pair.After is { } after
             && string.Equals(CollectionValues.Compact(before), CollectionValues.Compact(after), StringComparison.Ordinal);
-
-    /// <summary>
-    /// Formats an integer array index suffix such as <c>[0]</c>.
-    /// </summary>
-    /// <param name="index">The zero-based index.</param>
-    /// <returns>The bracketed index suffix.</returns>
-    private static string IndexSuffix(int index) => string.Create(CultureInfo.InvariantCulture, $"[{index}]");
 
     /// <summary>
     /// Extracts the validated string <c>name</c> property from a qualifying element object.
@@ -215,14 +221,6 @@ internal sealed partial class NamedListAlignment
     /// <param name="item">The element JSON object.</param>
     /// <returns>The element name.</returns>
     private static string NameOf(JsonElement item) => item.GetProperty(NameProperty).GetString()!;
-
-    /// <summary>
-    /// Joins a parent path prefix with a child property name.
-    /// </summary>
-    /// <param name="prefix">The parent path, or empty at root.</param>
-    /// <param name="name">The child property name.</param>
-    /// <returns>The joined path.</returns>
-    private static string Join(string prefix, string name) => prefix.Length == 0 ? name : $"{prefix}.{name}";
 
     /// <summary>
     /// Casts a boxed plan state value to <see cref="JsonElement"/> when present.

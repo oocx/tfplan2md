@@ -989,9 +989,9 @@ See [ADR-005: RenderTarget Abstraction](adr-005-render-target-abstraction.md) fo
 
 | Class | Responsibility |
 |-------|---------------|
-| `CodeAnalysisLoader` | Load and process SARIF files from glob patterns and explicit paths, reporting missing explicit files and invalid directories as `CodeAnalysisWarning`s |
+| `CodeAnalysisLoader` | Load and process SARIF files from glob patterns and explicit paths with OS-appropriate path deduplication, reporting missing explicit files and invalid directories as `CodeAnalysisWarning`s |
 | `SarifParser` | Parse SARIF JSON into domain models |
-| `SarifDocumentReader` / `SarifRunReader` / `SarifResultReader` / `SarifRuleMetadata` | Layered SARIF reading chain enforcing valid `runs` / `tool.driver` structure and resolving `defaultConfiguration.level` via `ruleIndex` / `ruleId` |
+| `SarifDocumentReader` / `SarifRunReader` / `SarifResultReader` / `SarifRuleMetadata` | Layered SARIF reading chain enforcing valid `runs` / `tool.driver` structure and resolving `defaultConfiguration.level` via `ruleIndex` / `ruleId` for `fail` (or omitted-`kind`) results while defaulting non-`fail` kinds to `none` |
 | `CodeAnalysisModel` | Root model containing tools and findings |
 | `CodeAnalysisTool` / `CodeAnalysisFinding` / `CodeAnalysisLocation` | SARIF data models |
 | `CodeAnalysisFailureEvaluator` | Count findings at/above severity threshold |

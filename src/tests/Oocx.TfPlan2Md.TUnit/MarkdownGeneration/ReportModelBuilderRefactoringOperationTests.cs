@@ -97,7 +97,7 @@ public class ReportModelBuilderRefactoringOperationTests
             .Equal(
                 "Import:Ready:type.import.noop",
                 "Import:Ready:type.import.ready",
-                "Move:AlreadyApplied:type.move.noop",
+                "Move:Ready:type.move.noop",
                 "Move:Ready:type.move.ready");
     }
 
@@ -244,5 +244,158 @@ public class ReportModelBuilderRefactoringOperationTests
         var operation = model.RefactoringOperations.Should().ContainSingle().Subject;
         operation.Operation.Should().Be("Move");
         operation.Status.Should().Be("Ready");
+    }
+
+    [Test]
+    public void Build_MoveWithNoOpAction_MarksAsReadyAndKeepsTotalZero()
+    {
+        const string planJson = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "azurerm_virtual_network.migrated",
+                  "previous_address": "module.legacy.azurerm_virtual_network.main",
+                  "mode": "managed",
+                  "type": "azurerm_virtual_network",
+                  "name": "migrated",
+                  "provider_name": "registry.terraform.io/hashicorp/azurerm",
+                  "change": {
+                    "actions": ["no-op"],
+                    "before": { "name": "vnet-legacy" },
+                    "after": { "name": "vnet-legacy" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false
+                  }
+                }
+              ]
+            }
+            """;
+
+        var plan = _parser.Parse(planJson);
+        var model = new ReportModelBuilder().Build(plan);
+        var markdown = new MarkdownRenderer().Render(model);
+
+        var change = model.Changes.Should().ContainSingle().Subject;
+        change.Action.Should().Be(TerraformActions.NoOp);
+        change.IsMoveAlreadyApplied.Should().BeFalse();
+
+        model.Summary.Moves.Count.Should().Be(1);
+        model.Summary.Total.Should().Be(0);
+        model.HasActionableChanges.Should().BeFalse();
+
+        var operation = model.RefactoringOperations.Should().ContainSingle().Subject;
+        operation.Operation.Should().Be("Move");
+        operation.Status.Should().Be("Ready");
+
+        markdown.Should().Contain("## Refactoring Summary")
+            .And.Contain("🔀\u00A0*Moved from* <code>module.legacy.azurerm_virtual_network.main</code>")
+            .And.Contain("✅\u00A0Ready")
+            .And.NotContain("already moved")
+            .And.NotContain("Already moved");
+    }
+
+    [Test]
+    public void Build_NoOpIdentityImport_IncludesChangeRendersIdentityAndKeepsTotalZero()
+    {
+        const string planJson = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "aws_s3_bucket.by_identity",
+                  "mode": "managed",
+                  "type": "aws_s3_bucket",
+                  "name": "by_identity",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": {
+                    "actions": ["no-op"],
+                    "before": { "bucket": "my-bucket" },
+                    "after": { "bucket": "my-bucket" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false,
+                    "importing": {
+                      "identity": {
+                        "bucket": "my-bucket",
+                        "account_id": "123456789012"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+            """;
+
+        var plan = _parser.Parse(planJson);
+        var model = new ReportModelBuilder().Build(plan);
+        var markdown = new MarkdownRenderer().Render(model);
+
+        model.Summary.Imports.Count.Should().Be(1);
+        model.Summary.Total.Should().Be(0);
+        model.HasActionableChanges.Should().BeFalse();
+
+        var change = model.Changes.Should().ContainSingle().Subject;
+        change.Action.Should().Be(TerraformActions.NoOp);
+        change.IsImportAlreadyApplied.Should().BeFalse();
+
+        var operation = model.RefactoringOperations.Should().ContainSingle().Subject;
+        operation.Operation.Should().Be("Import");
+        operation.Status.Should().Be("Ready");
+
+        markdown.Should().Contain("📥\u00A0Import")
+            .And.Contain("📥\u00A0*Imported*")
+            .And.Contain("## Refactoring Summary")
+            .And.Contain("Identity: bucket=`my-bucket`, account_id=`123456789012`")
+            .And.Contain("✅\u00A0Ready");
+    }
+
+    [Test]
+    [Arguments("no-op")]
+    [Arguments("create")]
+    public void Build_ImportUnknown_IncludesChangeAndRendersKnownAfterApply(string action)
+    {
+        var planJson = $$"""
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "aws_s3_bucket.computed_import",
+                  "mode": "managed",
+                  "type": "aws_s3_bucket",
+                  "name": "computed_import",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": {
+                    "actions": ["{{action}}"],
+                    "before": null,
+                    "after": { "bucket": "planned-bucket" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false,
+                    "importing": {
+                      "unknown": true
+                    }
+                  }
+                }
+              ]
+            }
+            """;
+
+        var plan = _parser.Parse(planJson);
+        var model = new ReportModelBuilder().Build(plan);
+        var markdown = new MarkdownRenderer().Render(model);
+
+        model.Summary.Imports.Count.Should().Be(1);
+        model.Changes.Should().ContainSingle();
+        model.RefactoringOperations.Should().ContainSingle().Which.Status.Should().Be("Ready");
+
+        markdown.Should().Contain("📥\u00A0*Imported*")
+            .And.Contain("## Refactoring Summary")
+            .And.Contain("(known after apply)")
+            .And.Contain("✅\u00A0Ready");
     }
 }

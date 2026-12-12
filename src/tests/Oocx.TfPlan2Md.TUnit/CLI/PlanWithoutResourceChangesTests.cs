@@ -55,7 +55,7 @@ public class PlanWithoutResourceChangesTests
         using var directory = new TemporaryDirectory();
         var expected = InProcessCli.CreateReport(directory, directory.Write("empty.json", WithResourceChanges(NoChangePlan, $"\"{ResourceChanges}\":[]")));
 
-        var result = await CliProcess.RunAsync(["--hide-metadata"], WithResourceChanges(NoChangePlan, property), cancellationToken);
+        var result = await CliProcess.RunAsync(InProcessCli.ReportOptions, WithResourceChanges(NoChangePlan, property), cancellationToken);
 
         result.Should().Be(new CliResult(0, expected + Environment.NewLine, string.Empty));
     }

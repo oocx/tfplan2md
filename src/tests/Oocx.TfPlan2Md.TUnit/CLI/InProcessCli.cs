@@ -10,8 +10,15 @@ namespace Oocx.TfPlan2Md.Tests.CLI;
 internal static class InProcessCli
 {
     /// <summary>
-    /// Creates a report without metadata. It is written to a file, because the console is shared by all tests that
-    /// run in parallel.
+    /// Options of every report. A test that compares a report with the output of <see cref="CliProcess"/> passes them
+    /// to the process too. The render target is GitHub, because the default target Azure DevOps also writes a pipeline
+    /// variable to the console.
+    /// </summary>
+    internal static readonly IReadOnlyList<string> ReportOptions = ["--hide-metadata", "--render-target", "github"];
+
+    /// <summary>
+    /// Creates a report with <see cref="ReportOptions"/>. It is written to a file, because all tests in this process
+    /// share the console, and some capture it. For the same reason, only use input that gives no warning or error.
     /// </summary>
     /// <param name="directory">The directory for the report.</param>
     /// <param name="arguments">The other command-line arguments.</param>
@@ -20,7 +27,7 @@ internal static class InProcessCli
     {
         var report = directory.PathOf($"{Guid.NewGuid():N}.md");
 
-        ProgramEntry.RunOnWorkerThread(["--hide-metadata", "--output", report, .. arguments]).Should().Be(0);
+        ProgramEntry.RunOnWorkerThread([.. ReportOptions, "--output", report, .. arguments]).Should().Be(0);
 
         return File.ReadAllText(report);
     }

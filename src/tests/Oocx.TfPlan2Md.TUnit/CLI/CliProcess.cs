@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 
@@ -35,13 +36,30 @@ internal static class CliProcess
         }
 
         using var process = Process.Start(startInfo)!;
-        using var killOnTimeout = cancellationToken.Register(() => process.Kill());
+        using var killOnTimeout = cancellationToken.Register(() => Kill(process));
         var output = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var error = process.StandardError.ReadToEndAsync(cancellationToken);
-        await process.StandardInput.WriteAsync(standardInput ?? string.Empty);
+        await process.StandardInput.WriteAsync(standardInput.AsMemory(), cancellationToken);
         process.StandardInput.Close();
         await process.WaitForExitAsync(cancellationToken);
         return new CliResult(process.ExitCode, await output, await error);
+    }
+
+    /// <summary>
+    /// Ends a process after a timeout. An exception here would hide the timeout, so a process that is already ending
+    /// is ignored.
+    /// </summary>
+    /// <param name="process">The process to end.</param>
+    private static void Kill(Process process)
+    {
+        try
+        {
+            process.Kill();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+        {
+            // The process is ending or has ended, which is the goal.
+        }
     }
 }
 

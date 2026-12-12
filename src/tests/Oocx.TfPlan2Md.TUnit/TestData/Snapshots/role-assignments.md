@@ -92,8 +92,8 @@ request.clientip != '10.0.0.0/24'
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Storage Blob Data Reader | `2a2b9908-6ea1-4ae2-8e65-a410df84e7d1` | built-in |
 | Storage Blob Data Contributor | `ba92f5b4-2d11-453d-a403-e96b0029c9fe` | built-in |
+| Storage Blob Data Reader | `2a2b9908-6ea1-4ae2-8e65-a410df84e7d1` | built-in |
 
 </details>
 
@@ -176,8 +176,8 @@ Legacy access
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Production | `sub-123` | mapping: subscriptions |
 | Contributor | `b24988ac-6180-42a0-ab88-20f7382dd24c` | built-in |
+| Production | `sub-123` | mapping: subscriptions |
 
 </details>
 

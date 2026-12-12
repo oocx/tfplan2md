@@ -5,6 +5,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -93,7 +94,11 @@ internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFacto
         var principalSummaryHtml = FormatPrincipalSummary(principalType, principalName, isSummaryHtml: true);
 
         context.Model.Summary = $"Assign {roleSummary} to {principalSummary}";
-        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml, principalSummaryHtml);
+        // The summary line keeps its text; the markers list its identities in the legend (feature 147).
+        context.Model.SummaryHtml = BuildSummaryHtml(
+            context.Model,
+            roleSummaryHtml + AzureSummaryMarkers.ForRole(context, roleInfo),
+            principalSummaryHtml + AzureSummaryMarkers.ForPrincipal(context.ValueFormatterRegistry?.Identity, _principalMapper, principalId));
     }
 
     /// <summary>

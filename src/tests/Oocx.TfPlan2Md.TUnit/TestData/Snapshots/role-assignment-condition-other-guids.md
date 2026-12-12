@@ -59,8 +59,8 @@ Blob read only for blobs whose owner tag names the platform team
 
 | Name | ID | Source |
 | ------ | ---- | -------- |
-| Production | `7c9e6679-7425-40de-944b-e07fc1f90ae7` | mapping: subscriptions |
 | Jane Doe | `9b2c4d6e-8f01-4a23-b456-7890abcdef12` | mapping: users |
+| Production | `7c9e6679-7425-40de-944b-e07fc1f90ae7` | mapping: subscriptions |
 
 </details>
 

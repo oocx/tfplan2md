@@ -8,6 +8,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -139,7 +140,7 @@ internal static class RoleAssignmentViewModelFactory
         var activeRole = useBefore ? beforeRole : afterRole;
         var activePrincipal = useBefore ? beforePrincipal : afterPrincipal;
 
-        var summaryText = BuildSummaryText(action, activeScope, activeRole, activePrincipal, scopeFormatter, change.Address);
+        var summaryText = BuildSummaryText(action, activeScope, activeRole, activePrincipal, scopeFormatter, change.Address, valueFormatterRegistry?.Identity);
 
         // Use BuildDefaultAttributes() only when no pre-built attribute list is provided,
         // UNLESS the action is update or replace. For update/replace, an empty list means
@@ -267,6 +268,7 @@ internal static class RoleAssignmentViewModelFactory
     /// <param name="principal">The resolved principal information.</param>
     /// <param name="scopeFormatter">Optional formatter for display name enrichment.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
+    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Formatted summary text for the role assignment.</returns>
     private static string BuildSummaryText(
         string action,
@@ -274,14 +276,17 @@ internal static class RoleAssignmentViewModelFactory
         RoleInfo role,
         PrincipalInfo principal,
         EnrichedAzureScopeFormatter? scopeFormatter,
-        string resourceAddress)
+        string resourceAddress,
+        MarkdownGeneration.Identity.IdentityServices? identity)
     {
         var scopeSummary = BuildScopeSummary(scope, scopeFormatter, resourceAddress);
-        var roleSummary = $"<code>🛡️{NonBreakingSpace}{EscapeMarkdown(role.Name)}</code>";
+        var roleSummary = $"<code>🛡️{NonBreakingSpace}{EscapeMarkdown(role.Name)}</code>"
+            + AzureSummaryMarkers.ForRole(identity, role.Name, role.Id, role.Source);
         var principalIcon = GetPrincipalIcon(principal.Type) is { Length: > 0 } icon
             ? $"{icon}{NonBreakingSpace}"
             : string.Empty;
-        var principalSummary = $"<code>{principalIcon}{EscapeMarkdown(principal.Name)}</code>";
+        var principalSummary = $"<code>{principalIcon}{EscapeMarkdown(principal.Name)}</code>"
+            + (principal.Source is null ? null : identity?.SummaryMarker(principal.Id, principal.Name, principal.Source));
 
         return action switch
         {
@@ -314,14 +319,14 @@ internal static class RoleAssignmentViewModelFactory
         {
             var subscriptionId = scope.SubscriptionId ?? scope.SummaryName;
             var subscriptionDisplay = scopeFormatter?.GetSubscriptionName(subscriptionId, resourceAddress) ?? subscriptionId;
-            return $"subscription {FormatAttributeValueSummary("subscription_id", subscriptionDisplay, null)}";
+            return $"subscription {FormatAttributeValueSummary("subscription_id", subscriptionDisplay, null)}{scopeFormatter?.GetSummaryMarker(scope)}";
         }
 
         if (scope.Level == ScopeLevel.ManagementGroup)
         {
             var label = scopeFormatter?.GetManagementGroupLabel(scope.Name, resourceAddress) ?? scope.SummaryName;
             var formattedLabel = AzureLabelFormatter.FormatManagementGroupLabel(label);
-            return $"{scope.SummaryLabel}{FormatCodeSummary(formattedLabel)}";
+            return $"{scope.SummaryLabel}{FormatCodeSummary(formattedLabel)}{scopeFormatter?.GetSummaryMarker(scope)}";
         }
 
         return scope.SummaryLabel + FormatCodeSummary(scope.SummaryName);

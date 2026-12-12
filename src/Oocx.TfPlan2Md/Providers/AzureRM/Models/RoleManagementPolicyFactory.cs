@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -81,7 +82,10 @@ internal sealed class RoleManagementPolicyFactory : IResourceViewModelFactory
         }
 
         context.Model.Summary = $"{roleSummary} in {scopeText}";
-        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml, scopeText);
+        // The summary line keeps its text; the markers list its identities in the legend (feature 147).
+        var roleMarker = AzureSummaryMarkers.ForRole(context, roleInfo);
+        var scopeMarker = _scopeFormatter?.GetSummaryMarker(scopeValue);
+        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml + roleMarker, scopeText) + scopeMarker;
     }
 
     /// <summary>

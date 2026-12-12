@@ -43,6 +43,7 @@ public class ComprehensiveDemoTests
 
     /// <summary>
     /// Verifies the specification's <c>rg_reader</c> example: name-only cells and a three-row identifier legend.
+    /// The summary line comes first in the resource's output, so its principal and role lead the legend (ADR-014, rule 1).
     /// Related feature: docs/features/147-guid-display-name-resolution/specification.md.
     /// </summary>
     [Test]
@@ -62,9 +63,9 @@ public class ComprehensiveDemoTests
         block.Should().Contain("| principal_id | `👤\u00A0Jane Doe` |");
         block.Should().Contain(
             "<details><summary>🆔\u00A0Identifiers (3)</summary>\n\n| Name | ID | Source |\n| ------ | ---- | -------- |\n"
-            + "| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |\n"
+            + "| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |\n"
             + "| Reader | `acdd72a7-3385-48ef-bd42-f606fba81ae7` | built-in |\n"
-            + "| Jane Doe | `00000000-0000-0000-0000-000000000001` | mapping: users |\n");
+            + "| Production | `12345678-1234-1234-1234-123456789012` | mapping: subscriptions |\n");
     }
 
     [Test]

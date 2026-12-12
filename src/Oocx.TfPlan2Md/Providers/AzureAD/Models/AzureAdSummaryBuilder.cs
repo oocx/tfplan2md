@@ -1,6 +1,7 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
@@ -77,13 +78,15 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <param name="appRoleResolver">Optional resolver for Microsoft Graph app role GUIDs.</param>
+    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Summary HTML string matching the Azure AD templates.</returns>
     internal static string BuildSummaryHtml(
         ResourceChangeModel model,
         string action,
         IPrincipalMapper principalMapper,
         IconProviderRegistry? iconProviderRegistry,
-        IAppRoleResolver? appRoleResolver = null)
+        IAppRoleResolver? appRoleResolver = null,
+        IdentityServices? identity = null)
     {
         var state = ResourceChangeHelpers.ResolveVisibleState(model, action);
         if (string.Equals(model.Type, UserResourceType, StringComparison.OrdinalIgnoreCase))
@@ -103,7 +106,7 @@ internal static partial class AzureAdSummaryBuilder
 
         if (string.Equals(model.Type, GroupMemberResourceType, StringComparison.OrdinalIgnoreCase))
         {
-            return BuildGroupMemberSummaryHtml(model, state, principalMapper, iconProviderRegistry);
+            return BuildGroupMemberSummaryHtml(model, state, principalMapper, iconProviderRegistry, identity);
         }
 
         if (string.Equals(model.Type, ServicePrincipalResourceType, StringComparison.OrdinalIgnoreCase))
@@ -118,17 +121,17 @@ internal static partial class AzureAdSummaryBuilder
 
         if (string.Equals(model.Type, AppRoleAssignmentResourceType, StringComparison.OrdinalIgnoreCase))
         {
-            return BuildAppRoleAssignmentSummaryHtml(model, state, principalMapper, appRoleResolver, iconProviderRegistry);
+            return BuildAppRoleAssignmentSummaryHtml(model, state, principalMapper, appRoleResolver, iconProviderRegistry, identity);
         }
 
         if (string.Equals(model.Type, DirectoryRoleAssignmentResourceType, StringComparison.OrdinalIgnoreCase))
         {
-            return BuildDirectoryRoleAssignmentSummaryHtml(model, state, principalMapper, iconProviderRegistry);
+            return BuildDirectoryRoleAssignmentSummaryHtml(model, state, principalMapper, iconProviderRegistry, identity);
         }
 
         if (string.Equals(model.Type, DelegatedPermissionGrantResourceType, StringComparison.OrdinalIgnoreCase))
         {
-            return BuildDelegatedPermissionGrantSummaryHtml(model, state, principalMapper, iconProviderRegistry);
+            return BuildDelegatedPermissionGrantSummaryHtml(model, state, principalMapper, iconProviderRegistry, identity);
         }
 
         return ResourceSummaryHtmlBuilder.BuildSummaryHtml(model);

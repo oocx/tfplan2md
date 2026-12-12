@@ -1,8 +1,10 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -158,12 +160,14 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
+    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Summary HTML string.</returns>
     private static string BuildGroupMemberSummaryHtml(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
-        IconProviderRegistry? iconProviderRegistry)
+        IconProviderRegistry? iconProviderRegistry,
+        IdentityServices? identity)
     {
         var groupId = JsonStateReader.GetStringProperty(state, GroupObjectIdAttribute) ?? string.Empty;
         var memberId = JsonStateReader.GetStringProperty(state, MemberObjectIdAttribute) ?? string.Empty;
@@ -192,6 +196,7 @@ internal static partial class AzureAdSummaryBuilder
 
         var groupSummary = groupIsMapped
             ? BuildPrincipalSummary(model, "group_name", groupName, groupId, iconProviderRegistry)
+                + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, groupId)
             : FormatCodeSummary(groupName);
 
         var summaryText = groupSummary;
@@ -202,7 +207,8 @@ internal static partial class AzureAdSummaryBuilder
                 principalMapper,
                 iconProviderRegistry,
                 memberId,
-                memberFallback);
+                memberFallback,
+                identity);
 
             summaryText = $"{summaryText} {MemberArrow} {memberSummary}";
         }
@@ -218,13 +224,15 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <param name="memberId">Resolved member ID from state.</param>
     /// <param name="memberFallback">Fallback display label for computed IDs.</param>
+    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
     /// <returns>Formatted member summary text.</returns>
     private static string BuildMemberSummary(
         ResourceChangeModel model,
         IPrincipalMapper principalMapper,
         IconProviderRegistry? iconProviderRegistry,
         string memberId,
-        string memberFallback)
+        string memberFallback,
+        IdentityServices? identity)
     {
         if (string.IsNullOrWhiteSpace(memberId))
         {
@@ -239,6 +247,7 @@ internal static partial class AzureAdSummaryBuilder
 
         return memberIsMapped
             ? BuildPrincipalSummary(model, "member_type", memberName, memberId, iconProviderRegistry, memberType)
+                + AzureSummaryMarkers.ForPrincipal(identity, principalMapper, memberId)
             : FormatCodeSummary(memberId);
     }
 

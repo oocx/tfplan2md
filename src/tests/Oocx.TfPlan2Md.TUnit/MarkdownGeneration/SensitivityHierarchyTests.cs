@@ -221,4 +221,59 @@ public class SensitivityHierarchyTests
     }
 
     #endregion
+
+    #region Nested array sensitivity and unmatched closing brackets (Issue 169 F1 & F2)
+
+    /// <summary>
+    /// Verifies that <see cref="SensitivityHelper.GetHierarchicalPaths(string)"/> yields every intermediate array
+    /// index prefix across multi-dimensional arrays, object-wrapped arrays, and dotted children beneath nested arrays.
+    /// </summary>
+    [Test]
+    [Arguments("input[0][0]", new[] { "input[0][0]", "input[0]", "input" })]
+    [Arguments("obj.input[0][0]", new[] { "obj.input[0][0]", "obj.input[0]", "obj.input", "obj" })]
+    [Arguments("a[0][0].b", new[] { "a[0][0].b", "a[0][0]", "a[0]", "a" })]
+    [Arguments("cube[1][2][3]", new[] { "cube[1][2][3]", "cube[1][2]", "cube[1]", "cube" })]
+    public void GetHierarchicalPaths_NestedArrays_YieldsEveryIndexLevel(string key, string[] expectedPaths)
+    {
+        var paths = SensitivityHelper.GetHierarchicalPaths(key).ToList();
+
+        paths.Should().OnlyHaveUniqueItems();
+        paths.Should().Contain(expectedPaths);
+    }
+
+    /// <summary>
+    /// Verifies that nested-array sensitivity marks mask elements beneath the marked outer dimension while leaving
+    /// unmarked siblings visible.
+    /// </summary>
+    [Test]
+    public void IsSensitiveAttribute_NestedArrayInnerElementMarked_MasksOnlyMarkedDimension()
+    {
+        Dictionary<string, string?> beforeSensitive = [];
+        Dictionary<string, string?> afterSensitive = new()
+        {
+            ["input[0]"] = "true",
+            ["obj.input[0]"] = "true",
+            ["a"] = "true"
+        };
+
+        SensitivityHelper.IsSensitiveAttribute("input[0][0]", beforeSensitive, afterSensitive).Should().BeTrue();
+        SensitivityHelper.IsSensitiveAttribute("input[1][0]", beforeSensitive, afterSensitive).Should().BeFalse();
+        SensitivityHelper.IsSensitiveAttribute("obj.input[0][0]", beforeSensitive, afterSensitive).Should().BeTrue();
+        SensitivityHelper.IsSensitiveAttribute("obj.input[1][0]", beforeSensitive, afterSensitive).Should().BeFalse();
+        SensitivityHelper.IsSensitiveAttribute("a[0][0].b", beforeSensitive, afterSensitive).Should().BeTrue();
+    }
+
+    /// <summary>
+    /// Verifies that a literal segment ending in <c>]</c> without a matching <c>[</c> does not throw
+    /// <see cref="ArgumentOutOfRangeException"/>.
+    /// </summary>
+    [Test]
+    public void GetHierarchicalPaths_UnmatchedClosingBracket_DoesNotThrow()
+    {
+        var paths = SensitivityHelper.GetHierarchicalPaths("foo].bar").ToList();
+
+        paths.Should().Equal("foo].bar", "foo]");
+    }
+
+    #endregion
 }

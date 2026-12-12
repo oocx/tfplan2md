@@ -117,4 +117,27 @@ public class AfterUnknownHelperTests
         AfterUnknownHelper.IsAttributeUnknownAfterApply(malformed, "rules[0].priority").Should().BeFalse();
         AfterUnknownHelper.IsAttributeUnknownAfterApply(afterUnknown, string.Empty).Should().BeFalse();
     }
+
+    /// <summary>
+    /// Resolves <c>after_unknown</c> entries when map keys contain dots, slashes, or unmatched closing brackets
+    /// formatted via bracket-quoted segments (Issue 169 F2).
+    /// </summary>
+    [Test]
+    public void IsAttributeUnknownAfterApply_LiteralMapKeyWithSpecialCharacters_ReturnsTrue()
+    {
+        var afterUnknown = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
+        {
+            ["tags"] = new Dictionary<string, object?>
+            {
+                ["kubernetes.io/app"] = true,
+            },
+            ["foo]"] = new Dictionary<string, object?>
+            {
+                ["bar"] = true,
+            },
+        });
+
+        AfterUnknownHelper.IsAttributeUnknownAfterApply(afterUnknown, "tags[\"kubernetes.io/app\"]").Should().BeTrue();
+        AfterUnknownHelper.IsAttributeUnknownAfterApply(afterUnknown, "[\"foo]\"].bar").Should().BeTrue();
+    }
 }

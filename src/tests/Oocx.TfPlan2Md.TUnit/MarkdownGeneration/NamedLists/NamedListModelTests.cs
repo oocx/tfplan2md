@@ -17,7 +17,7 @@ public class NamedListModelTests
 {
     private const string Azurerm = "registry.terraform.io/hashicorp/azurerm";
 
-    private static ResourceChangeModel Change(string before, string after, ReportModelBuilderOptions? options = null, string? beforeSensitive = null, string? afterSensitive = null, string? afterUnknown = null, string type = "example_resource", string provider = "registry.terraform.io/example/example", string[]? actions = null)
+    private static ResourceChangeModel Change(string? before, string? after, ReportModelBuilderOptions? options = null, string? beforeSensitive = null, string? afterSensitive = null, string? afterUnknown = null, string type = "example_resource", string provider = "registry.terraform.io/example/example", string[]? actions = null)
         => BuildModel(PlanJson([Res(actions ?? ["update"], before, after, type: type, provider: provider, beforeSensitive: beforeSensitive, afterSensitive: afterSensitive, afterUnknown: afterUnknown)]), options)
             .Changes.Single();
 
@@ -256,5 +256,98 @@ public class NamedListModelTests
             ]));
 
         model.Drift.Should().ContainSingle().Which.Addresses.Should().Equal("example_resource.one", "example_resource.two");
+    }
+
+    [Test]
+    public void Build_NestedPropertyAndDottedMapKey_NeverCollideRegardlessOfOrder()
+    {
+        var first = Change(
+            """{"a":{"b":"old"},"a.b":"stable"}""",
+            """{"a":{"b":"new"},"a.b":"stable"}""",
+            new ReportModelBuilderOptions(ShowUnchangedValues: true));
+        var reversed = Change(
+            """{"a.b":"stable","a":{"b":"old"}}""",
+            """{"a.b":"stable","a":{"b":"new"}}""",
+            new ReportModelBuilderOptions(ShowUnchangedValues: true));
+
+        AssertSeparate(first);
+        AssertSeparate(reversed);
+
+        static void AssertSeparate(ResourceChangeModel change)
+        {
+            var nested = change.AttributeChanges.Single(r => r.Name == "a.b");
+            nested.Before.Should().Be("old");
+            nested.After.Should().Be("new");
+            nested.IsUnchanged.Should().BeFalse();
+
+            var dotted = change.AttributeChanges.Single(r => r.Name == "[\"a.b\"]");
+            dotted.Before.Should().Be("stable");
+            dotted.After.Should().Be("stable");
+            dotted.IsUnchanged.Should().BeTrue();
+        }
+    }
+
+    [Test]
+    public void Build_LiteralKeyEndingWithClosingBracket_QuotesPropertyWithoutCrashing()
+    {
+        var change = Change(null, """{"foo]":{"bar":"val"}}""", actions: ["create"]);
+
+        var row = change.AttributeChanges.Should().ContainSingle().Subject;
+        row.Name.Should().Be("[\"foo]\"].bar");
+        row.After.Should().Be("val");
+    }
+
+    [Test]
+    public void Build_ComputedDottedTagKey_ResolvesKnownAfterApplyAndPreservesPlainTags()
+    {
+        var update = Change(
+            """{"tags":{"env":"prod","kubernetes.io/app":"v1"}}""",
+            """{"tags":{"env":"prod","kubernetes.io/app":null}}""",
+            afterUnknown: """{"tags":{"kubernetes.io/app":true}}""",
+            options: new ReportModelBuilderOptions(ShowUnchangedValues: true));
+
+        var dottedTag = update.AttributeChanges.Single(r => r.Name == "tags[\"kubernetes.io/app\"]");
+        dottedTag.Before.Should().Be("v1");
+        dottedTag.After.Should().Be("(known after apply)");
+        dottedTag.IsUnchanged.Should().BeFalse();
+
+        var plainTag = update.AttributeChanges.Single(r => r.Name == "tags.env");
+        plainTag.IsUnchanged.Should().BeTrue();
+    }
+
+    [Test]
+    public void Build_DottedPropertyInsideNamedElement_UsesBracketedRelativeName()
+    {
+        var change = Change(
+            """{"l":[{"name":"a","k.1":"old"}]}""",
+            """{"l":[{"name":"a","k.1":"new"}]}""");
+
+        var row = change.AttributeChanges.Single(r => r.Name == "l[\"a\"][\"k.1\"]");
+        row.ElementPath.Should().Be("l[\"a\"]");
+        row.RelativeName.Should().Be("[\"k.1\"]");
+        row.Before.Should().Be("old");
+        row.After.Should().Be("new");
+    }
+
+    [Test]
+    public void Build_SensitivityIsolation_DoesNotLeakNestedIntoLiteralDottedKeyOrViceVersa()
+    {
+        var nestedMarked = Change(
+            null,
+            """{"a":{"b":"SECRET_NESTED"},"a.b":"VISIBLE_LITERAL"}""",
+            afterSensitive: """{"a":true}""",
+            actions: ["create"]);
+
+        nestedMarked.AttributeChanges.Single(r => r.Name == "a.b").After.Should().Be("(sensitive)");
+        nestedMarked.AttributeChanges.Single(r => r.Name == "[\"a.b\"]").After.Should().Be("VISIBLE_LITERAL");
+
+        var literalMarked = Change(
+            null,
+            """{"a":{"b":"VISIBLE_NESTED"},"a.b":"SECRET_LITERAL"}""",
+            afterSensitive: """{"a.b":true}""",
+            actions: ["create"]);
+
+        literalMarked.AttributeChanges.Single(r => r.Name == "a.b").After.Should().Be("VISIBLE_NESTED");
+        literalMarked.AttributeChanges.Single(r => r.Name == "[\"a.b\"]").After.Should().Be("(sensitive)");
     }
 }

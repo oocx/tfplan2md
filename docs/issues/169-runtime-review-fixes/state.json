@@ -1,14 +1,16 @@
 {
   "type": "fix",
   "slug": "169-runtime-review-fixes",
-  "stage": "code-reviewer",
+  "stage": "developer",
   "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "Finding 2: How should literal map/object keys with special path characters (., [, ], quotes, whitespace) be displayed?",

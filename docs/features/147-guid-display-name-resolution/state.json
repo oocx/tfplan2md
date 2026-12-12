@@ -1,16 +1,16 @@
 {
   "type": "feature",
   "slug": "147-guid-display-name-resolution",
-  "stage": "release-manager",
-  "status": "running",
+  "stage": "developer",
+  "status": "blocked",
   "gates": {
     "spec": "approved",
     "arch": "n/a",
-    "uat": "pending"
+    "uat": "rework"
   },
   "attempts": {
     "requirements-engineer": 1,
-    "developer": 2
+    "developer": 3
   },
   "open_questions": [
     {
@@ -188,6 +188,12 @@
     {
       "q": "Seven hand-kept UAT records (artifacts/tenant-mapping-uat.md, six artifacts/uat-details-*.md, from versions 1.14 and 1.22) still show the old inline formats. The spec lists them as regenerated, but no script generates them. Regenerate or keep?",
       "assumed": "Keep them as records of earlier UAT runs; every artifact that scripts/generate-demo-artifacts.sh writes is regenerated.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-12"
+    },
+    {
+      "q": "Q15 revisited at UAT: do summary lines of existing resource types drop the IDs of resolved names?",
+      "assumed": "Maintainer decision 2026-12-12 (UAT): yes, names only; the IDs are in the legend. IDs without a known name, same-name collisions, a resource's own attributes and --no-resolve-guids keep showing the ID. Supersedes the spec gate answer to Q15. Another Developer attempt granted.",
       "raised_by": "developer",
       "raised_at": "2026-12-12"
     }

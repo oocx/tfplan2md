@@ -1,7 +1,8 @@
 # Design: Identity Resolution for Generic Resources
 
 Specification: [specification.md](specification.md) (approved 2026-12-11; open questions 13 to 16
-answered as assumed). Cross-cutting decision: [ADR-014](../../adr-014-identity-resolution-and-legend-markers.md).
+answered as assumed; question 15 was reversed by the Maintainer at UAT on 2026-12-12: summary lines
+show names only). Cross-cutting decision: [ADR-014](../../adr-014-identity-resolution-and-legend-markers.md).
 
 ## Architecture & Trade-offs
 
@@ -210,7 +211,7 @@ without a declared kind uses no icon; one without a display identity is named by
 | --- | --- | --- | --- |
 | `Table` (attribute tables, member tables, compact collections, azapi body) | `` `<icon> <name><marker>` `` | default text plus marker (no suffix, candidate rows) | legacy text from the existing formatter; generic: `null` (default formatting) |
 | `Plain` (`Large values` lines) | `<icon> <name><marker>` | default text plus marker | legacy |
-| `Summary` (existing resource summary lines) | today's summary text plus a no-suffix marker | – | today's text, no marker |
+| `Summary` (resource summary lines, HTML `<code>`) | `<code><icon> <name><marker></code>`, no ID; a name without a marker (from the resource's own attributes) keeps its ID | – | today's text, no marker |
 | `Drift` (HTML `<code>`) | `<code><icon> <name><marker></code>` | raw code plus marker | raw (as on `main`) |
 
 - Markers are interned per occurrence kind: the same identity in the same mode gets the same
@@ -242,7 +243,7 @@ Each existing resolver keeps choosing the name and now also reports the identifi
 | `TenantIdFormatter` (any-GUID fallback) | as above | defers to the generic resolver when enabled (hint and ambiguity rules apply); unchanged when disabled | – |
 | `ManagementGroupIdFormatter` | `🗂️ Production Workloads` | unchanged text plus marker | management group ID / `mapping: managementGroups` or `mapping: tenants` (root rule) |
 | `subscription_id` (semantic formatting path) and `EnrichedAzureScopeFormatter` in tables | `Production (guid)`, `… of subscription 🔑 Production (guid)` | `🔑 Production`, `… of subscription 🔑 Production` | subscription ID / `mapping: subscriptions` |
-| Scopes and other values in summary lines | unchanged | unchanged plus no-suffix marker | as above |
+| Scopes and other values in summary lines | `👤 My App (guid)`, `… in subscription 🔑 Production (guid)` | `💻 My App`, `… in subscription 🔑 Production`; principal icon from the mapped kind | as above |
 | `RoleAssignmentViewModelFactory` table | `` `👤 Jane Doe (User)` [`guid`] ``, `` `🛡️ Reader` (`guid`) `` | `` `👤 Jane Doe` ``, `` `🛡️ Reader` `` | as principal and role rows |
 | `Azdo*Formatter`s, `AzureDevOpsDescriptorRowExtractor`, `BuildDefinitionFormatters` repository table | `👥 Platform Team (vssgp…)`, `🗃️ Infrastructure-Platform [guid]` | `👥 Platform Team`, `🗃️ Infrastructure-Platform` | descriptor or GUID / `mapping: azdoUsers\|azdoGroups\|azdoProjects\|azdoRepositories` |
 | Feature 163 F2 (long resolved descriptor: display value in table, display plus descriptor in `Large values`) | as described | a resolved long value is not large; name-only cell, descriptor in legend | – |
@@ -263,7 +264,7 @@ presentation and creates no markers.
   🧪 Report-only, ⚪ Off, other values as written, masked or unknown omitted; an update that
   changes it shows `before → after`.
 - Cross-tenant partner identity: `body.tenantId` through the resolver with path `body.tenantId`,
-  presented in `Summary` mode as `🏢 <name>` with a no-suffix marker; unresolved, or with
+  presented in `Summary` mode as `🏢 <name>`; unresolved, or with
   `--no-resolve-guids`, the full tenant ID.
 - Kind, name and state are separate `<code>` spans; the import marker and changed-attribute list
   keep their position. Kind, name and state ignore `--no-resolve-guids`.
@@ -372,7 +373,7 @@ All tests are TUnit, named `MethodName_Scenario_ExpectedResult`. New test classe
 | One collapsed legend after tables and `Large values`, before `Provider settings`, columns, order, N | `IdentityLegendFinalizerTests.Finalize_MarkersInOrder_LegendRowsInFirstAppearanceOrder`; `…Finalize_RepeatedIdentifier_ListedOnce`; `…Finalize_RowCount_MatchesSummaryN`; `IdentityResolutionRenderingTests.Render_MsGraphWithLargeValues_OrderTableLargeValuesLegendProviderSettings`; `…Render_SummaryLineValue_FirstLegendRow` | Unit / Render |
 | Source labels | `IdentityLegendFinalizerTests.Finalize_AllSourceKinds_SourceColumnLabels` (mapping, `principals`, plan, built-in, path hint, keyword, ambiguous) | Unit |
 | No legend when nothing resolved | `IdentityLegendFinalizerTests.Finalize_NoMarkers_NoLegendAndAnchorRemoved` | Unit |
-| Same name, different IDs inline, both in legend | `IdentityLegendFinalizerTests.Finalize_TwoIdsSameName_BothGetIdSuffix`; `…Finalize_SameNameDifferentCase_TreatedAsCollision`; `…Finalize_SummaryMarkerCollides_SummaryTextUnchanged`; `IdentityResolutionRenderingTests.Render_RemovedAndAddedJohnSmith_IdsInlineAndTwoLegendRows` | Unit / Render |
+| Same name, different IDs inline, both in legend | `IdentityLegendFinalizerTests.Finalize_TwoIdsSameName_BothGetIdSuffix`; `…Finalize_SameNameDifferentCase_TreatedAsCollision`; `…Finalize_CollisionBetweenSummaryLineAndTable_BothSuffixed`; `IdentityResolutionRenderingTests.Render_RemovedAndAddedJohnSmith_IdsInlineAndTwoLegendRows` | Unit / Render |
 | Compact diff keeps one ➖ and one ➕ | `IdentityResolutionRenderingTests.Render_CollectionSwapsTwoSameNameGuids_OneRemovedOneAdded` | Render |
 | Legend collapsed with `--details open`; Bitbucket | `IdentityLegendRenderingTests.Render_DetailsOpen_LegendStaysCollapsed`; `…Render_BitbucketTarget_LegendDegradesLikeProviderSettings` | Render |
 | Markdown lint and platform rendering | `MarkdownLintIntegrationTests.Lint_IdentityResolutionSnapshots_GitHubAzureDevOpsBitbucket_Pass`; UAT | Integration / UAT |
@@ -380,7 +381,7 @@ All tests are TUnit, named `MethodName_Scenario_ExpectedResult`. New test classe
 | `rg_reader` table and 3-row legend | `ComprehensiveDemoTests.Render_RgReaderRoleAssignment_NameOnlyCellsAndThreeRowLegend` | Render |
 | Names equal `main`'s | `ExistingResolutionParityTests.Render_ComprehensiveDemo_EveryLegendRowNameAndIdAppearInNoResolveGuidsOutput` | Render |
 | Unresolvable values as on `main` | `ExistingResolutionParityTests.Render_UnmappedPrincipalAndSubscription_SameAsNoResolveGuids` | Render |
-| Summary lines of existing types unchanged | `ExistingResolutionParityTests.Render_AllSnapshotPlans_SummaryLinesEqualNoResolveGuidsSummaryLines` | Render |
+| Summary lines of existing types: names only, kind icon, IDs kept where no legend row lists them | `SummaryLineLegendTests`; `ExistingResolutionParityTests.Render_AllSnapshotPlans_SummaryLinesOnlyDropIdsTheLegendLists` | Render |
 | ABAC other GUIDs default on, off with flag | `ConditionReferenceResolverTests.Resolve_OtherGuidMappedUser_Resolved`; `…Resolve_OtherGuidWithResolutionDisabled_NotResolved`; `RoleAssignmentConditionSnapshotTests.Snapshot_OtherGuidsResolved_MatchesBaseline` | Unit / Snapshot |
 | Seven msgraph kinds with and without trailing ID; none otherwise | `MsGraphObjectKindsTests.Resolve_SevenUrls_ReturnKind` (parameterised, with and without trailing ID and API version); `…Resolve_OtherUrl_NoKind` | Unit |
 | Conditional Access state and transition | `MsGraphSummaryComposerTests.Compose_StateValues_OnReportOnlyOff`; `…Compose_StateChanged_ShowsTransition`; `…Compose_Delete_ShowsPriorState`; `…Compose_UnknownOrMaskedState_Omitted`; `…Compose_OtherStateValue_AsWritten` | Unit |
@@ -399,7 +400,7 @@ All tests are TUnit, named `MethodName_Scenario_ExpectedResult`. New test classe
 | Docs describe options, sections, precedence, hints, legend, summary, script | `IdentityDocumentationTests.ReadmeAndFeatures_DescribeOptionsSectionsAndScript` (checks headings and option names) and Code Reviewer | Docs |
 | No abandoned option outside history | `IdentityDocumentationTests.Repository_NoResolveAllGuidsMentionOutsideWorkItems` (same pattern and exclusions as the specification's `git grep`) | Docs |
 | Compact-collection statement updated | `IdentityDocumentationTests.Features_CompactCollections_NoAnnotationsBesideRawValues` | Docs |
-| No old inline format in README and `features.md` | `IdentityDocumentationTests.ReadmeAndFeatures_OldInlineFormats_OnlyAllowedHits` (the specification's regex; allowlist: summary-line examples, same-name exception, `--no-resolve-guids` description, `azdoGroups` keys) | Docs |
+| No old inline format in README and `features.md` | `IdentityDocumentationTests.ReadmeAndFeatures_OldInlineFormats_OnlyAllowedHits` (the specification's regex; allowlist: same-name exception, `--no-resolve-guids` description, `azdoGroups` keys) | Docs |
 
 ### Edge cases
 
@@ -452,7 +453,11 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
    a mapped subscription (`key_vault_id`), a resource with `tenant_id`, an
    `azuread_app_role_assignment` (`app_role_id`), and an `azuredevops_group_membership` plus an
    `azuredevops_build_definition` with a mapped repository.
-9. Mapping `uat-principals.json`: design-sample entries plus `directoryRoles`, `applications`,
+9. **Summary lines of existing types** (UAT rework): the `azuread_app_role_assignment` of item 8, one
+   whose target is named only by `resource_display_name`, an `azurerm_role_assignment` replaced
+   between two users both named `John Smith`, and an `azurerm_role_management_policy` scoped to a
+   mapped subscription.
+10. Mapping `uat-principals.json`: design-sample entries plus `directoryRoles`, `applications`,
    `namedLocations` (array shape for one section, object map for another), the ambiguous and
    same-name entries, the special-character name, subscriptions and an Azure DevOps group.
 
@@ -463,10 +468,33 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
 - Name-only cells; same-name values show IDs inline; the ambiguous GUID stays raw with two legend
   rows; the special-character name does not break any table, summary or legend.
 - Summary lines: kind, name and state as separate code spans; `🧪 Report-only → 🟢 On`; tenant
-  name for the mapped partner, full ID for the unmapped one; role assignment summary unchanged.
+  name for the mapped partner, full ID for the unmapped one.
+- Summary lines of existing types (UAT decision on question 15): `azuread_app_role_assignment`
+  shows `💻 Deployment Pipeline` → `🛡️ User.Read.All` → `🎯 Microsoft Graph` without IDs, and the
+  legend lists the three IDs.
 - `Large values` lines with names; legend after `Large values`; `Provider settings` last.
 - Known-after-apply cell `` `📍 Corporate egress` (known after apply: id of `…`) ``.
 - Azure DevOps inline diffs in member tables are intact (no broken spans).
+
+### Test instructions for the UAT rework (summary lines)
+
+Use these as `--instructions` for `uat-plan.md`, in addition to the validation focus. All
+resources are in module `existing_azure`:
+
+1. `azuread_app_role_assignment.graph_user_read`: the summary line reads `💻 Deployment Pipeline` →
+   `🛡️ User.Read.All` → `🎯 Microsoft Graph`, without IDs and with 💻 (before: 👤), matching the
+   `principal_object_id` cell. The three IDs are in the resource's `🆔 Identifiers (3)` legend.
+2. `azuread_app_role_assignment.unmapped_target`: the name `Partner API` comes from the resource's
+   own `resource_display_name`, so its ID `8c8c8c8c-…` stays on the summary line and has no legend
+   row. `Deployment Pipeline` shows no ID.
+3. `azurerm_role_assignment.same_name`: two users named `John Smith`. The summary line and both
+   `principal_id` cells show the name with its ID, and the legend lists both.
+4. `azurerm_role_management_policy.reader_activation`: the summary line names subscription
+   `🔑 Production` without its ID, which is in the legend.
+5. `azurerm_role_assignment.rg_reader` and `subscription_reader`: summary lines look as before.
+   `subscription_reader` still lists three IDs that only its summary line uses.
+6. The comprehensive demo is the regression check: no summary line lost an ID that its legend
+   does not list. `azurerm_subscription.demo` keeps its own ID.
 
 ## Ordered Tasks
 
@@ -516,7 +544,7 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
 - [x] **Task 10: Existing resolutions, AzureRM and AzureAD** (P0, deps: 9). `PrincipalIdFormatter`,
   `RoleDefinitionFormatter`, `RoleAssignmentViewModelFactory` table cells and summary markers,
   AzureAD registrations and summary factories (`azuread_group_member`,
-  `azuread_app_role_assignment` keep their text plus markers). Tests: formatter tests,
+  `azuread_app_role_assignment` keep their text plus markers; superseded by Task 22). Tests: formatter tests,
   `ComprehensiveDemoTests.Render_RgReaderRoleAssignment_NameOnlyCellsAndThreeRowLegend`.
 - [x] **Task 11: Existing resolutions, Azure DevOps** (P0, deps: 9). `AzdoFormatterHelper`,
   four formatters, `IDisplayValueFormatter` paths, `AzureDevOpsDescriptorRowExtractor`,
@@ -552,7 +580,10 @@ generated `uat-plan.md`; the UAT Tester runs it after code review on GitHub and 
   (`generate-demo-artifacts` skill) and `examples/comprehensive-demo/report.md`,
   `report-with-sensitive.md`; create `uat-plan.json`, `uat-principals.json`, `uat-plan.md` per the
   UAT Plan; run the full test suite after the final commit.
+- [x] **Task 22: Summary lines name only** (UAT rework 2026-12-12, deps: 9 to 13). Summary markers
+  behave like cell markers, principal icons follow the mapped kind, IDs without a legend row stay.
+  Tests: `SummaryLineLegendTests`, `ExistingResolutionParityTests`, `IdentityLegendFinalizerTests`.
 
 Reverse map: sources and activation criteria → Tasks 3 to 6, 8; rendering → 7, 8, 19; existing
-resolutions → 9 to 12, 16; summary lines → 13; known-after-apply and drift → 14, 15; unresolved file
+resolutions → 9 to 12, 16; summary lines → 13, 22; known-after-apply and drift → 14, 15; unresolved file
 and script → 17, 18, 19; opt-out and safety → 1, 2, 12, 19; documentation → 20; UAT → 21.

@@ -177,7 +177,7 @@ internal static partial class AzureAdSummaryBuilder
 
     /// <summary>
     /// Formats principal summaries with icon support. While identity resolution is active, a name from the mapping file
-    /// shows no ID, which is in the legend; any other name keeps its ID, because no legend
+    /// shows the icon of its kind and no ID, which is in the legend; any other name keeps its ID, because no legend
     /// lists it.
     /// </summary>
     /// <param name="model">The resource change model.</param>
@@ -202,6 +202,11 @@ internal static partial class AzureAdSummaryBuilder
         var iconValue = memberType is null ? displayName : memberType;
         var icon = ResolveIcon(model, attributeName, iconValue, iconProviderRegistry);
         var marker = AzureSummaryMarkers.ForPrincipal(identity, principalMapper, principalId);
+        if (marker is not null && !string.Equals(attributeName, ResourceObjectIdAttribute, StringComparison.Ordinal))
+        {
+            icon = AzureSummaryMarkers.KindIcon(principalMapper, principalId, icon);
+        }
+
         var label = displayName + marker;
         var formatted = string.IsNullOrWhiteSpace(icon)
             ? FormatCodeSummary(label)

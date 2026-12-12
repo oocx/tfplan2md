@@ -41,7 +41,7 @@ internal sealed class FileBasedIconProvider : IIconProvider
     /// <param name="sourceName">Logical source name used in diagnostics.</param>
     internal FileBasedIconProvider(ReadOnlyMemory<byte> jsonPayload, string sourceName)
     {
-        LoadRules(jsonPayload, sourceName);
+        LoadRules(jsonPayload.Span, sourceName);
     }
 
     /// <summary>
@@ -59,13 +59,12 @@ internal sealed class FileBasedIconProvider : IIconProvider
     }
 
     /// <summary>
-    /// Loads icon rules from disk and registers them for matching.
+    /// Loads embedded icon rules and registers them for matching.
     /// </summary>
     /// <param name="resourceName">The embedded resource name containing icon rules.</param>
     private void LoadRules(string resourceName)
     {
-        var payload = EmbeddedJsonPayloads.GetIconRulesPayload(resourceName);
-        if (payload is null)
+        if (!EmbeddedJsonPayloads.TryGetIconRulesPayload(resourceName, out var payload))
         {
             throw new ServiceRegistrationException($"Failed to load embedded icon rules '{resourceName}'.");
         }
@@ -78,11 +77,11 @@ internal sealed class FileBasedIconProvider : IIconProvider
     /// </summary>
     /// <param name="jsonPayload">UTF-8 JSON payload containing icon rules.</param>
     /// <param name="sourceName">Logical source name used in diagnostics.</param>
-    private void LoadRules(ReadOnlyMemory<byte> jsonPayload, string sourceName)
+    private void LoadRules(ReadOnlySpan<byte> jsonPayload, string sourceName)
     {
         try
         {
-            var model = JsonSerializer.Deserialize(jsonPayload.Span, IconRulesJsonContext.Default.IconRulesModel);
+            var model = JsonSerializer.Deserialize(jsonPayload, IconRulesJsonContext.Default.IconRulesModel);
             if (model?.Rules is null)
             {
                 throw new ServiceRegistrationException($"Failed to parse icon rules from embedded resource '{sourceName}'.");

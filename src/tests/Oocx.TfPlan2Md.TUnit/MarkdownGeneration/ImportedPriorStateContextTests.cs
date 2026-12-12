@@ -119,6 +119,46 @@ public class ImportedPriorStateContextTests
         markdown.Should().Contain("body.name");
     }
 
+    [Test]
+    public void Render_IdentityImportedResourceWithNullPriorState_ExplainsDesiredStateBeforeAttributes()
+    {
+        const string planJson = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "aws_s3_bucket.by_identity",
+                  "mode": "managed",
+                  "type": "aws_s3_bucket",
+                  "name": "by_identity",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": {
+                    "actions": ["create"],
+                    "before": null,
+                    "after": { "bucket": "my-bucket" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false,
+                    "importing": {
+                      "identity": {
+                        "bucket": "my-bucket",
+                        "account_id": "123456789012"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+            """;
+
+        var plan = new TerraformPlanParser().Parse(planJson);
+        var model = new ReportModelBuilder().Build(plan);
+        var markdown = Render(model);
+
+        AssertNotePrecedesAttributes(markdown);
+    }
+
     private static void AssertNotePrecedesAttributes(string markdown)
     {
         var notePosition = markdown.IndexOf(ImportNote, StringComparison.Ordinal);

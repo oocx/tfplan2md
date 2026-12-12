@@ -97,4 +97,86 @@ public class SummarySensitivityTests
         apim.Should().NotContain("LEAK");
         apim.Should().Contain("rg-visible");
     }
+
+    /// <summary>
+    /// Verifies that identity-based import details mask values matching whole-resource or attribute sensitivity marks
+    /// unless <c>--show-sensitive</c> is enabled, while preserving unmarked identity fields (Issue 169 F5).
+    /// </summary>
+    [Test]
+    public void RenderRefactoring_IdentityImportSensitive_MasksSensitiveValuesAndPreservesNonSensitive()
+    {
+        const string wholeSensitivePlan = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "aws_s3_bucket.secret_whole",
+                  "mode": "managed",
+                  "type": "aws_s3_bucket",
+                  "name": "secret_whole",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": {
+                    "actions": ["no-op"],
+                    "before": { "bucket": "SECRET_BUCKET" },
+                    "after": { "bucket": "SECRET_BUCKET" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": true,
+                    "importing": {
+                      "identity": {
+                        "bucket": "SECRET_BUCKET",
+                        "account_id": "SECRET_ACCOUNT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+            """;
+
+        const string partialSensitivePlan = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "aws_s3_bucket.secret_field",
+                  "mode": "managed",
+                  "type": "aws_s3_bucket",
+                  "name": "secret_field",
+                  "provider_name": "registry.terraform.io/hashicorp/aws",
+                  "change": {
+                    "actions": ["no-op"],
+                    "before": { "bucket": "SECRET_BUCKET" },
+                    "after": { "bucket": "SECRET_BUCKET" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": { "bucket": true },
+                    "importing": {
+                      "identity": {
+                        "bucket": "SECRET_BUCKET",
+                        "account_id": "visible-1234"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+            """;
+
+        var maskedWhole = Render(wholeSensitivePlan);
+        maskedWhole.Should().Contain("## Refactoring Summary")
+            .And.Contain("Identity: (sensitive)")
+            .And.NotContain("SECRET_BUCKET")
+            .And.NotContain("SECRET_ACCOUNT");
+
+        var revealedWhole = Render(wholeSensitivePlan, "--show-sensitive");
+        revealedWhole.Should().Contain("Identity: bucket=`SECRET_BUCKET`, account_id=`SECRET_ACCOUNT`");
+
+        var maskedPartial = Render(partialSensitivePlan);
+        maskedPartial.Should().Contain("## Refactoring Summary")
+            .And.Contain("Identity: bucket=(sensitive), account_id=`visible-1234`")
+            .And.NotContain("SECRET_BUCKET");
+    }
 }

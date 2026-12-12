@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.54.1"></a>
+## [1.54.1](https://github.com/oocx/tfplan2md/compare/v1.54.0...v1.54.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* correlate relevant_attributes by attribute traversal precision ([d871848](https://github.com/oocx/tfplan2md/commit/d871848701330ff2916cd26464bb1a6fe2b9b748))
+* decouple actionability and filtering from presentation state ([adfa3c5](https://github.com/oocx/tfplan2md/commit/adfa3c5e3eaf8b1473fa7c5e45a7821dd29c7c5e))
+* detect JSON value kind scalar diffs and disambiguate display ([754f56d](https://github.com/oocx/tfplan2md/commit/754f56debbdb6313da1f2833b1949b4a143cb62c))
+* exclude empty update resources from drift relevance and verify literal dotted attributes in acceptance test ([b049d1f](https://github.com/oocx/tfplan2md/commit/b049d1f28390d76e3180dccba7fd92114df213cc))
+* fix nested array sensitivity and use structured attribute paths ([2626607](https://github.com/oocx/tfplan2md/commit/26266076f70e97b6fd4a1e5978dd6b3462d2ff31))
+* preserve deposed objects with distinct labels and collision-safe lookups ([b07fdae](https://github.com/oocx/tfplan2md/commit/b07fdae071167668954155bf982361f7fdea040c))
+* resolve SARIF wildcards, rule defaults, and input validation ([f2f3a6a](https://github.com/oocx/tfplan2md/commit/f2f3a6a4f04abfa683a8cd8b0bd55edf59c3cb5d))
+* respect SARIF result kind for rule defaults and preserve case-distinct paths ([57b2412](https://github.com/oocx/tfplan2md/commit/57b2412cbadc70483923650f4622c095a663e872))
+* support identity and unknown imports with masking and treat pending moves neutrally ([f933e17](https://github.com/oocx/tfplan2md/commit/f933e17ec6bc73c193cea2dc7a836230a7866f35))
+
+### 📚 Documentation
+
+* add analysis for 169 runtime review fixes ([2125838](https://github.com/oocx/tfplan2md/commit/2125838bb9d1019629796a0ff08016f9cbbd867f))
+* add release notes and screenshots for 169-runtime-review-fixes ([d014bc2](https://github.com/oocx/tfplan2md/commit/d014bc26a3973863b31c8758f6422662c0126ad3))
+* add UAT report for runtime review fixes ([e3fbdc7](https://github.com/oocx/tfplan2md/commit/e3fbdc79f2038cbb7942838d6af197a2d9a983f4))
+* record code review round 1 for 169-runtime-review-fixes ([03e96c7](https://github.com/oocx/tfplan2md/commit/03e96c786b0ccac401f85e9db6dfe029beb8d6b5))
+* record code review round 2 approval for 169-runtime-review-fixes ([6a9d25b](https://github.com/oocx/tfplan2md/commit/6a9d25b457fe91c9cc8abc1a69c18b55ada0b3dc))
+* record Release Manager work protocol for 169-runtime-review-fixes ([c03b568](https://github.com/oocx/tfplan2md/commit/c03b5685ac91a569b69f1b3430933395a374f6f7))
+* revert feature 038 spec and architecture edits to origin/main ([e577964](https://github.com/oocx/tfplan2md/commit/e577964474a84355863746c62ef75791da433906))
+* update documentation, UAT plan, and work protocol ([aa35318](https://github.com/oocx/tfplan2md/commit/aa35318ac616652bc9bcb86a348834e29fe04506))
+* update SARIF docs, UAT plan, and developer round 2 work protocol ([bc0ce2e](https://github.com/oocx/tfplan2md/commit/bc0ce2eb8ad031a81e575a91cb57621f2e8f73f3))
+
 <a name="1.54.0"></a>
 ## [1.54.0](https://github.com/oocx/tfplan2md/compare/v1.53.1...v1.54.0) (2026-12-12)
 

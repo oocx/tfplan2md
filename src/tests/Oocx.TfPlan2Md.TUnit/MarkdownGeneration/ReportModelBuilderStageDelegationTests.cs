@@ -216,6 +216,7 @@ public class ReportModelBuilderStageDelegationTests
                     IsImportAlreadyApplied = change.IsImportAlreadyApplied,
                     IsMoveAlreadyApplied = change.IsMoveAlreadyApplied,
                     HasWholeResourceUnknownAfterApply = change.HasWholeResourceUnknownAfterApply,
+                    AllChangesSuppressedByFilter = change.AllChangesSuppressedByFilter,
                     BeforeSensitive = change.BeforeSensitive,
                     AfterSensitive = change.AfterSensitive,
                     AfterUnknown = change.AfterUnknown,

@@ -97,4 +97,10 @@ internal sealed record ReportAssemblyInput(
     /// Related feature: docs/features/122-terraform-1-15-support/adr-003-inline-action-rendering.md.
     /// </summary>
     public OtherActionsModel? OtherActions { get; init; }
+
+    /// <summary>
+    /// Gets an explicit pre-grouping actionability flag when computed before parent-child merging; otherwise
+    /// <c>null</c> to compute actionability from <see cref="AllChanges"/>.
+    /// </summary>
+    public bool? HasActionableChanges { get; init; }
 }

@@ -23,8 +23,6 @@ internal class DisplayFilteringStage(bool ignoreAzureIdCaseChanges) : IDisplayFi
     public DisplayFilteringResult Build(IReadOnlyList<ResourceChangeModel> mergedChanges)
     {
         const string noOpAction = TerraformActions.NoOp;
-        const string updateAction = TerraformActions.Update;
-        const string unknownAction = TerraformActions.Unknown;
 
         // Make a mutable working copy for filtering
         var workingChanges = mergedChanges.ToList();
@@ -36,19 +34,12 @@ internal class DisplayFilteringStage(bool ignoreAzureIdCaseChanges) : IDisplayFi
             .Where(c => c.Action != noOpAction || c.CodeAnalysisFindings.Count > 0 || c.ImportId is not null || c.MovedFromAddress is not null || HasChildrenWithChanges(c))
             .ToList();
 
-        // Also filter out update/unknown resources where all attribute changes were suppressed
+        // Also filter out update/unknown resources where all changed attribute rows were suppressed
         // by --ignore-azure-id-case-changes and there is nothing else meaningful to display.
-        // Only applies when casing filter is active; when disabled no additional suppression occurs.
+        // Never treat an unfiltered empty update (zero changed and zero suppressed rows) as casing-filtered.
         // Related feature: docs/features/103-azure-id-case-insensitive-filter/specification.md
         var displayChanges = afterNoOpFilter
-            .Where(c => !_ignoreAzureIdCaseChanges
-                || c.Action is not (updateAction or unknownAction)
-                || c.AttributeChanges.Count > 0
-                || c.CodeAnalysisFindings.Count > 0
-                || c.ImportId is not null
-                || c.MovedFromAddress is not null
-                || c.HasWholeResourceUnknownAfterApply
-                || HasChildrenWithChanges(c))
+            .Where(c => !ShouldSuppressFromDisplay(c))
             .ToList();
 
         var filteredResourceCount = afterNoOpFilter.Count - displayChanges.Count;
@@ -67,6 +58,21 @@ internal class DisplayFilteringStage(bool ignoreAzureIdCaseChanges) : IDisplayFi
 
         return new DisplayFilteringResult(displayChanges, filteredResourceCount);
     }
+
+    /// <summary>
+    /// Determines whether an update/unknown resource should be hidden because all of its changed attributes were
+    /// suppressed by attribute filters and no secondary finding, refactoring, whole-resource unknown flag, or child
+    /// change requires keeping the card visible.
+    /// </summary>
+    private bool ShouldSuppressFromDisplay(ResourceChangeModel resource)
+        => _ignoreAzureIdCaseChanges
+            && resource.Action is TerraformActions.Update or TerraformActions.Unknown
+            && resource.AllChangesSuppressedByFilter
+            && resource.CodeAnalysisFindings.Count == 0
+            && resource.ImportId is null
+            && resource.MovedFromAddress is null
+            && !resource.HasWholeResourceUnknownAfterApply
+            && !HasChildrenWithChanges(resource);
 
     /// <summary>
     /// Determines whether a resource has child resources with non-no-op changes.

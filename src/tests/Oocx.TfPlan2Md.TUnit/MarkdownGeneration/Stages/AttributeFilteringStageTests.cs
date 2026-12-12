@@ -67,8 +67,58 @@ public class AttributeFilteringStageTests
         filtered.Should().ContainSingle();
         filtered[0].AttributeChanges.Should().HaveCount(1);
         filtered[0].AttributeChanges.Single().Name.Should().Be(DisplayNameAttribute);
+        filtered[0].AllChangesSuppressedByFilter.Should().BeFalse();
         filtered[0].ChangedAttributesSummary.Should().Contain(DisplayNameAttribute);
         filtered[0].ChangedAttributesSummary.Should().NotContain("scope");
+    }
+
+    /// <summary>
+    /// Verifies <see cref="ResourceChangeModel.AllChangesSuppressedByFilter"/> becomes true when every changed row
+    /// was suppressed even when unchanged rows remain (Issue 169 F4).
+    /// </summary>
+    [Test]
+    public void AttributeFilteringStage_Build_AllChangedSuppressedWithUnchangedRowRemaining_SetsAllChangesSuppressedByFilterTrue()
+    {
+        var filterRegistry = new AttributeChangeFilterRegistry();
+        new AzureRMModule(LargeValueFormat.InlineDiff, new NullPrincipalMapper())
+            .RegisterAttributeChangeFilters(filterRegistry);
+        var stage = new AttributeFilteringStage(
+            ignoreAzureIdCaseChanges: true,
+            attributeChangeFilterRegistry: filterRegistry,
+            summaryBuilder: new ResourceSummaryBuilder());
+        var resourceChange = new ResourceChangeModel
+        {
+            Address = "azurerm_role_assignment.example",
+            ModuleAddress = string.Empty,
+            Type = "azurerm_role_assignment",
+            Name = "example",
+            ProviderName = "azurerm",
+            Action = "update",
+            ActionSymbol = ActionIcons.Update,
+            AttributeChanges = new List<AttributeChangeModel>
+            {
+                new AttributeChangeModel
+                {
+                    Name = "scope",
+                    Before = ScopeBefore,
+                    After = ScopeAfter,
+                    IsUnchanged = false
+                },
+                new AttributeChangeModel
+                {
+                    Name = "name",
+                    Before = "stable",
+                    After = "stable",
+                    IsUnchanged = true
+                }
+            }
+        };
+
+        var filtered = stage.Build([resourceChange]);
+
+        filtered.Should().ContainSingle();
+        filtered[0].AttributeChanges.Should().ContainSingle(a => a.Name == "name");
+        filtered[0].AllChangesSuppressedByFilter.Should().BeTrue();
     }
 
     /// <summary>

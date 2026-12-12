@@ -215,7 +215,7 @@ internal static partial class ProgramEntry
         // Related feature: docs/features/109-azdo-has-changes-variable/analysis.md.
         if (options.OutputFile is not null && options.RenderTarget == RenderTarget.AzureDevOps)
         {
-            var hasChangesValue = model.Summary.Total - model.FilteredResourceCount > 0 ? "true" : "false";
+            var hasChangesValue = model.HasActionableChanges ? "true" : "false";
             Console.WriteLine($"##vso[task.setvariable variable=tfplan2md_haschanges]{hasChangesValue}");
         }
 

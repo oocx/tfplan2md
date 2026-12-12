@@ -694,7 +694,8 @@ public class ProgramMainTests
         result.ExitCode.Should().Be(0);
         result.StdOut.Should().Contain("##vso[task.setvariable variable=tfplan2md_haschanges]false");
         var markdown = await File.ReadAllTextAsync(outputPath);
-        markdown.Should().NotContain("azurerm_role_assignment");
+        markdown.Should().NotContain("## Resource Changes");
+        markdown.Should().NotContain("casing_with_name");
         markdown.Should().Contain("1 resource with only filtered changes");
     }
 

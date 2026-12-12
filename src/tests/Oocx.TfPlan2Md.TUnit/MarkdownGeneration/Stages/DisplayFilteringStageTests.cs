@@ -27,7 +27,8 @@ public class DisplayFilteringStageTests
         List<AttributeChangeModel>? attributeChanges = null,
         string? importId = null,
         string? movedFromAddress = null,
-        bool hasWholeResourceUnknownAfterApply = false)
+        bool hasWholeResourceUnknownAfterApply = false,
+        bool allChangesSuppressedByFilter = false)
     {
         return new ResourceChangeModel
         {
@@ -41,7 +42,8 @@ public class DisplayFilteringStageTests
             AttributeChanges = attributeChanges ?? [],
             ImportId = importId,
             MovedFromAddress = movedFromAddress,
-            HasWholeResourceUnknownAfterApply = hasWholeResourceUnknownAfterApply
+            HasWholeResourceUnknownAfterApply = hasWholeResourceUnknownAfterApply,
+            AllChangesSuppressedByFilter = allChangesSuppressedByFilter
         };
     }
 
@@ -80,16 +82,58 @@ public class DisplayFilteringStageTests
         var stage = new DisplayFilteringStage(ignoreAzureIdCaseChanges: true);
         var changes = new List<ResourceChangeModel>
         {
-            CreateResourceModel("r1", "update", attributeChanges: []), // All attribute changes were suppressed
+            CreateResourceModel("r1", "update", attributeChanges: [], allChangesSuppressedByFilter: true), // All attribute changes were suppressed
             CreateResourceModel("r2", "update", attributeChanges: [new AttributeChangeModel { Name = "name" }]) // Has real changes
         };
 
         // Act
         var result = stage.Build(changes);
 
-        // Assert - r1 should be filtered because it has no remaining attribute changes
+        // Assert - r1 should be filtered because all changed attributes were suppressed
         await Assert.That(result.DisplayChanges.Count).IsEqualTo(1);
         await Assert.That(result.DisplayChanges[0].Address).IsEqualTo("r2");
+        await Assert.That(result.FilteredResourceCount).IsEqualTo(1);
+    }
+
+    /// <summary>
+    /// Verifies that an unfiltered empty update (no suppressed changes) stays visible even when the casing filter is on (Issue 169 F4).
+    /// </summary>
+    [Test]
+    public async Task DisplayFilteringStage_Build_PreservesUnfilteredEmptyUpdate()
+    {
+        var stage = new DisplayFilteringStage(ignoreAzureIdCaseChanges: true);
+        var changes = new List<ResourceChangeModel>
+        {
+            CreateResourceModel("r1", "update", attributeChanges: [], allChangesSuppressedByFilter: false)
+        };
+
+        var result = stage.Build(changes);
+
+        await Assert.That(result.DisplayChanges.Count).IsEqualTo(1);
+        await Assert.That(result.DisplayChanges[0].Address).IsEqualTo("r1");
+        await Assert.That(result.FilteredResourceCount).IsEqualTo(0);
+    }
+
+    /// <summary>
+    /// Verifies that a casing-only update retaining unchanged presentation rows is still filtered when
+    /// <see cref="ResourceChangeModel.AllChangesSuppressedByFilter"/> is true (Issue 169 F4).
+    /// </summary>
+    [Test]
+    public async Task DisplayFilteringStage_Build_FiltersSuppressedUpdateEvenWithUnchangedRows()
+    {
+        var stage = new DisplayFilteringStage(ignoreAzureIdCaseChanges: true);
+        var changes = new List<ResourceChangeModel>
+        {
+            CreateResourceModel(
+                "r1",
+                "update",
+                attributeChanges: [new AttributeChangeModel { Name = "name", IsUnchanged = true }],
+                allChangesSuppressedByFilter: true)
+        };
+
+        var result = stage.Build(changes);
+
+        await Assert.That(result.DisplayChanges.Count).IsEqualTo(0);
         await Assert.That(result.FilteredResourceCount).IsEqualTo(1);
     }
 

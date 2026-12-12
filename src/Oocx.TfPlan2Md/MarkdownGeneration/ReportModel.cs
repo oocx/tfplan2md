@@ -134,6 +134,14 @@ internal class ReportModel
     public int FilteredResourceCount { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the plan has at least one actionable infrastructure change based on
+    /// pre-grouping changes and attribute filter suppressions, independent of card visibility, unchanged rows,
+    /// static analysis annotations, or parent-child merging.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 4).
+    /// </summary>
+    public bool HasActionableChanges { get; init; }
+
+    /// <summary>
     /// Gets the plan status information from Terraform 1.14+ plans.
     /// Related feature: docs/features/122-terraform-1-15-support/adr-002-h2-report-layout.md.
     /// </summary>

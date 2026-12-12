@@ -109,10 +109,37 @@ internal partial class ReportModelBuilder
     {
         var displayableAddresses = new HashSet<string>(
             displayChanges
-                .Where(change => change.Action != TerraformActions.NoOp)
+                .Where(HasDisplayablePlannedChange)
                 .Select(change => change.Address),
             StringComparer.Ordinal);
         return displayableDrift.Where(change => displayableAddresses.Contains(change.Address)).ToList();
+    }
+
+    /// <summary>
+    /// Determines whether a displayed resource represents a substantive planned change for <c>--drift relevant</c>,
+    /// excluding <c>no-op</c> resources and <c>update</c>/<c>unknown</c> entries with no changed attributes, child rows,
+    /// whole-resource unknown state, or refactoring metadata.
+    /// </summary>
+    /// <param name="change">Displayed resource change model.</param>
+    /// <returns><c>true</c> if matching drift on the same address is relevant; otherwise <c>false</c>.</returns>
+    private static bool HasDisplayablePlannedChange(ResourceChangeModel change)
+    {
+        if (change.Action == TerraformActions.NoOp)
+        {
+            return false;
+        }
+
+        if (change.Action is TerraformActions.Update or TerraformActions.Unknown)
+        {
+            return change.AttributeChanges.Any(attribute => !attribute.IsUnchanged)
+                || change.SecondaryAttributeChanges.Any(attribute => !attribute.IsUnchanged)
+                || change.ChildResourceGroups.SelectMany(group => group.Rows).Any(row => row.ChangeIndicator != ActionIcons.Unchanged)
+                || change.HasWholeResourceUnknownAfterApply
+                || change.HasImport
+                || change.MovedFromAddress is not null;
+        }
+
+        return true;
     }
 
     /// <summary>

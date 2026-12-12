@@ -64,6 +64,20 @@ public class UnresolvedGuidCollectorTests
         Collect(resource).Unresolved.Single().Paths.Should().Equal("azurerm_example.x: reviewers");
     }
 
+    /// <summary>
+    /// Verifies that an unmapped partner tenant shown in the summary line is collected even when the tenant ID itself
+    /// did not change and so has no attribute row.
+    /// </summary>
+    [Test]
+    public void Collect_UnchangedPartnerTenantInSummary_Collected()
+    {
+        static string State(string access) => $$"""{"url":"policies/crossTenantAccessPolicy/partners","body":{"tenantId":"{{RandomUnmapped}}","accessType":"{{access}}"} }""";
+        var resource = Res(["update"], State("blocked"), State("allowed"), address: "msgraph_update_resource.p", type: "msgraph_update_resource", provider: MsGraph);
+
+        Collect(resource).Unresolved.Single().Paths.Should().Equal("msgraph_update_resource.p: body.tenantId");
+        Collect(resource, $$"""{"tenants":[{"id":"{{RandomUnmapped}}","displayName":"Fabrikam"}]}""").Unresolved.Should().BeEmpty();
+    }
+
     [Test]
     public void Serialize_SortedLowerCaseUniquePaths()
     {

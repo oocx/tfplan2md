@@ -1,10 +1,10 @@
 {
   "type": "feature",
   "slug": "170-reduce-binary-size",
-  "stage": "architect",
+  "stage": "developer",
   "status": "running",
   "gates": {
-    "spec": "pending",
+    "spec": "approved",
     "arch": "n/a",
     "uat": "n/a"
   },
@@ -34,6 +34,19 @@
       "assumed": "No: behaviour stays the same here; a fix is a separate bug work item.",
       "raised_by": "requirements-engineer",
       "raised_at": "2026-12-12"
+    },
+    {
+      "q": "Two tests cover ReplacePathsConverter.Write, which production code never calls. The converter is removed with JsonSerializer. May they become read tests?",
+      "assumed": "Yes: both become read tests for the same segment kinds, so no test disappears without a replacement.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-12"
+    },
+    {
+      "q": "The linker map of the prototype still lists RegexParser.GroupNameFromNumber, a 144-byte number formatter used by Match.Groups. The specification says the map lists no regex parser.",
+      "assumed": "Allowed as the only exception: the parser itself is gone, and the helper comes with compiled regular expressions, which may stay.",
+      "raised_by": "architect",
+      "raised_at": "2026-12-12"
     }
-  ]
+  ],
+  "arch_contested": false
 }

@@ -118,3 +118,4 @@
 - **Summary:** Combined release of feature 147 and fix 168 as one PR #719 (supersedes #718 of fix 168, which this PR replaces; the 168 work-protocol entry that names #718 is historical). Wrote release-notes.md covering both items, retired UAT PRs (GitHub tfplan2md-uat #139, Azure DevOps #124) with uat-run.sh --cleanup-last, workflow-gate.sh all and validate-release-notes.sh passed. Pushed local branch feature/147-identity-resolution (same commit as feature/147-guid-display-name-resolution) because origin/feature/147-guid-display-name-resolution holds an unrelated old draft. No merge performed; waiting for Maintainer approval. Accepted follow-ups listed in PR: azurerm_role_assignment raw principal and unescaped < >; az export commands and lookup script not run against a real tenant.
 - **Artifacts Produced:** release-notes.md, PR #719
 - **Problems Encountered:** None
+- **Cost:** 84k tokens, 14 min

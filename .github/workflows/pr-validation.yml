@@ -304,7 +304,7 @@ jobs:
       - name: Test
         id: test
         run: |
-          scripts/test-with-timeout.sh --timeout-seconds 120 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category!=Docker]" --report-trx --coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura
+          scripts/test-with-timeout.sh --timeout-seconds 240 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category!=Docker]" --report-trx --coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura
 
       - name: Generate coverage report
         if: success() || failure()

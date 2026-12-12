@@ -202,6 +202,12 @@
       "assumed": "Maintainer passed UAT 2026-12-12 with both as a separate follow-up; legend order (summary line first) accepted.",
       "raised_by": "release-manager",
       "raised_at": "2026-12-12"
+    },
+    {
+      "q": "PR Validation run 48975807407 (job Build and test, step Test) hit the 120 s limit twice, including one re-run; not a flake: the suite takes 78 s locally on 4 cores, 43 s without 147. Raise the limit?",
+      "assumed": "Maintainer decision 2026-12-12: raise to 240 s in pr-validation.yml and coverage-data.yml, then merge PR 719 once green.",
+      "raised_by": "retrospective",
+      "raised_at": "2026-12-12"
     }
   ],
   "arch_contested": false

@@ -383,14 +383,15 @@ This rule applies to all icon+label combinations throughout the generated markdo
 
 Resolved identities follow these rules:
 
-- **Table cells, collections, `Large values` and drift show icon and name only.** The ID goes to the identifier legend. An ID that does not resolve stays in the cell in full. Conditional Access keywords have a label without an icon (`` `All cloud apps` ``).
+- **Table cells, collections, `Large values`, drift and summary lines show icon and name only.** The ID goes to the identifier legend. An ID that does not resolve stays in full. Conditional Access keywords have a label without an icon (`` `All cloud apps` ``).
 - **Names with a backtick or `&`** use an HTML `<code>` element with encoded characters instead of a markdown code span, because a code span cannot escape them.
-- **Same name, different IDs:** when two IDs shown in one resource have the same name, each cell adds its ID: `` `👤 John Smith (aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)` ``.
+- **Same name, different IDs:** when two IDs shown in one resource have the same name, each occurrence adds its ID, in cells and on the summary line: `` `👤 John Smith (aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)` ``.
+- **Kind icon:** a principal shows 👤 (user), 👥 (group) or 💻 (service principal) on the summary line as in its cell. `🎯` marks the target of an app role assignment or permission grant instead of its kind.
 - **Every icon is followed by a non-breaking space (U+00A0)**, in cells, summaries, drift lines and the legend title.
 - **Known after apply:** `` `📍 Corporate egress` (known after apply: id of `msgraph_resource.named_location[0]`) ``.
 - **`--no-resolve-guids`** shows attribute-specific names with their ID inline and writes no legend.
 
-**Identifier legend.** A nested `<details>` without the `open` attribute, whatever `--details` says. It comes after the attribute table, child tables and `Large values`, and before `Provider settings` and `Actions`. In the drift section it sits inside the drift entry. N is the number of rows; each ID appears once, in order of first appearance, starting with the summary line. Summary lines of existing resource types keep their text, and the names they resolve still get legend rows. A resource without resolved values has no legend.
+**Identifier legend.** A nested `<details>` without the `open` attribute, whatever `--details` says. It comes after the attribute table, child tables and `Large values`, and before `Provider settings` and `Actions`. In the drift section it sits inside the drift entry. N is the number of rows; each ID appears once, in order of first appearance, starting with the summary line. Names on a summary line get legend rows even when no table shows them. A name that comes from the resource's own attributes has no row, so its ID stays on the summary line: `<code>🎯 Microsoft Graph</code> (<code>7777…</code>)`. A resource without resolved values has no legend.
 
 ```markdown
 <details><summary>🆔 Identifiers (2)</summary>

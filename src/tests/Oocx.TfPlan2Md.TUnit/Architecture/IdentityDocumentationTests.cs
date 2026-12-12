@@ -21,12 +21,11 @@ public class IdentityDocumentationTests
         RegexTimeout);
 
     /// <summary>
-    /// Content of the lines that may still show a name with its identifier: a summary line example, the same-name
+    /// Content of the lines that may still show a name with its identifier: the same-name
     /// exception, the description of <c>--no-resolve-guids</c>, and the <c>azdoGroups</c> mapping keys.
     /// </summary>
     private static readonly string[] AllowedInlineFormats =
     [
-        "azurerm_role_management_policy `this`",
         "John Smith",
         "--no-resolve-guids",
         "- `azdoGroups`:",

@@ -80,7 +80,7 @@ internal static class AzdoFormatterHelper
             return null;
         }
 
-        var marker = section is null ? null : identity?.TableMarker(rawValue.Trim(), displayName, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping(section));
+        var marker = section is null ? null : identity?.NameMarker(rawValue.Trim(), displayName, MarkdownGeneration.Identity.IdentitySourceLabels.Mapping(section));
         return $"{icon}\u00A0{displayName}{marker}";
     }
 }

@@ -7,7 +7,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 /// </summary>
 /// <param name="Rows">The legend rows the occurrence contributes (one, or every candidate of an ambiguous value).</param>
 /// <param name="SuffixId">The identifier appended as <c> (id)</c> on a same-name collision, or <c>null</c> when the
-/// occurrence never gets a suffix (summary lines, ambiguous values).</param>
+/// occurrence never gets a suffix (ambiguous values).</param>
 /// <param name="CollisionName">The name compared for same-name collisions, or <c>null</c> for ambiguous values.</param>
 internal sealed record IdentityMarkerEntry(IReadOnlyList<IdentityLegendRow> Rows, string? SuffixId, string? CollisionName)
 {

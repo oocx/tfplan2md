@@ -36,7 +36,7 @@ internal sealed class DriftIdentityFormatter(IdentityServices? identity)
         var resolution = active.Resolver.Resolve(new IdentityQuery(value, path, resourceType));
         if (resolution is { Status: IdentityResolutionStatus.Resolved, Identity: { } resolved })
         {
-            var marker = active.TableMarker(resolution.Id, resolved.Name, resolved.Source);
+            var marker = active.NameMarker(resolution.Id, resolved.Name, resolved.Source);
             return DriftSectionRenderer.FormatDriftCode(IdentityServices.Label(resolved.Icon, resolved.Name) + marker);
         }
 

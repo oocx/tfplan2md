@@ -89,16 +89,14 @@ internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFacto
             ? AzureRoleAssignmentAttributes.RoleDefinitionName
             : AzureRoleAssignmentAttributes.RoleDefinitionId;
         var roleSummary = FormatAttributeValueTable(roleAttributeName, roleName, null);
-        var roleSummaryHtml = FormatAttributeValueSummary(roleAttributeName, roleName, null);
-        var principalSummary = FormatPrincipalSummary(principalType, principalName, isSummaryHtml: false);
-        var principalSummaryHtml = FormatPrincipalSummary(principalType, principalName, isSummaryHtml: true);
+        var roleSummaryHtml = FormatAttributeValueSummary(roleAttributeName, roleName + AzureSummaryMarkers.ForRole(context, roleInfo), null);
+        var principalSummary = FormatPrincipalSummary(GetPrincipalIcon(principalType), principalName, isSummaryHtml: false);
+        var principalMarker = AzureSummaryMarkers.ForPrincipal(context.ValueFormatterRegistry?.Identity, _principalMapper, principalId);
+        var summaryIcon = GetPrincipalIcon(principalType);
+        var principalSummaryHtml = FormatPrincipalSummary(summaryIcon, principalName + principalMarker, isSummaryHtml: true);
 
         context.Model.Summary = $"Assign {roleSummary} to {principalSummary}";
-        // The summary line keeps its text; the markers list its identities in the legend (feature 147).
-        context.Model.SummaryHtml = BuildSummaryHtml(
-            context.Model,
-            roleSummaryHtml + AzureSummaryMarkers.ForRole(context, roleInfo),
-            principalSummaryHtml + AzureSummaryMarkers.ForPrincipal(context.ValueFormatterRegistry?.Identity, _principalMapper, principalId));
+        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml, principalSummaryHtml);
     }
 
     /// <summary>
@@ -117,14 +115,12 @@ internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFacto
     /// <summary>
     /// Formats the principal summary with a type-aware icon when available.
     /// </summary>
-    /// <param name="principalType">The resolved principal type.</param>
+    /// <param name="icon">The icon of the principal's type, or an empty string.</param>
     /// <param name="principalName">The resolved principal name.</param>
     /// <param name="isSummaryHtml">Whether to format for summary HTML output.</param>
     /// <returns>Formatted principal summary value.</returns>
-    private static string FormatPrincipalSummary(string? principalType, string principalName, bool isSummaryHtml)
+    private static string FormatPrincipalSummary(string icon, string principalName, bool isSummaryHtml)
     {
-        var icon = MarkdownHelpers.GetPrincipalIcon(principalType);
-
         if (string.IsNullOrWhiteSpace(icon))
         {
             return isSummaryHtml ? FormatCodeSummary(principalName) : FormatCodeTable(principalName);

@@ -280,13 +280,12 @@ internal static class RoleAssignmentViewModelFactory
         MarkdownGeneration.Identity.IdentityServices? identity)
     {
         var scopeSummary = BuildScopeSummary(scope, scopeFormatter, resourceAddress);
-        var roleSummary = $"<code>🛡️{NonBreakingSpace}{EscapeMarkdown(role.Name)}</code>"
-            + AzureSummaryMarkers.ForRole(identity, role.Name, role.Id, role.Source);
+        var roleSummary = $"<code>🛡️{NonBreakingSpace}{EscapeMarkdown(role.Name)}{AzureSummaryMarkers.ForRole(identity, role.Name, role.Id, role.Source)}</code>";
         var principalIcon = GetPrincipalIcon(principal.Type) is { Length: > 0 } icon
             ? $"{icon}{NonBreakingSpace}"
             : string.Empty;
-        var principalSummary = $"<code>{principalIcon}{EscapeMarkdown(principal.Name)}</code>"
-            + (principal.Source is null ? null : identity?.SummaryMarker(principal.Id, principal.Name, principal.Source));
+        var principalMarker = principal.Source is null ? null : identity?.NameMarker(principal.Id, principal.Name, principal.Source);
+        var principalSummary = $"<code>{principalIcon}{EscapeMarkdown(principal.Name)}{principalMarker}</code>";
 
         return action switch
         {
@@ -318,15 +317,15 @@ internal static class RoleAssignmentViewModelFactory
         if (scope.Level == ScopeLevel.Subscription)
         {
             var subscriptionId = scope.SubscriptionId ?? scope.SummaryName;
-            var subscriptionDisplay = scopeFormatter?.GetSubscriptionName(subscriptionId, resourceAddress) ?? subscriptionId;
-            return $"subscription {FormatAttributeValueSummary("subscription_id", subscriptionDisplay, null)}{scopeFormatter?.GetSummaryMarker(scope)}";
+            var subscriptionDisplay = scopeFormatter?.GetSubscriptionSummaryLabel(subscriptionId, resourceAddress) ?? subscriptionId;
+            return $"subscription {FormatAttributeValueSummary("subscription_id", subscriptionDisplay, null)}";
         }
 
         if (scope.Level == ScopeLevel.ManagementGroup)
         {
-            var label = scopeFormatter?.GetManagementGroupLabel(scope.Name, resourceAddress) ?? scope.SummaryName;
+            var label = scopeFormatter?.GetManagementGroupSummaryLabel(scope.Name, resourceAddress) ?? scope.SummaryName;
             var formattedLabel = AzureLabelFormatter.FormatManagementGroupLabel(label);
-            return $"{scope.SummaryLabel}{FormatCodeSummary(formattedLabel)}{scopeFormatter?.GetSummaryMarker(scope)}";
+            return $"{scope.SummaryLabel}{FormatCodeSummary(formattedLabel)}";
         }
 
         return scope.SummaryLabel + FormatCodeSummary(scope.SummaryName);

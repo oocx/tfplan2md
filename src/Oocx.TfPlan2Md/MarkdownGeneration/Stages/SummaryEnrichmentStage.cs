@@ -58,7 +58,7 @@ internal sealed class SummaryEnrichmentStage : ISummaryEnrichmentStage
         // Imports and moves are orthogonal to the action buckets above: a single resource
         // may appear in both an action row (e.g., Add) and the Imports/Moves row when the
         // change carries import or move metadata.
-        var imports = BuildActionSummary(resourceChanges.Where(change => change.ImportId is not null));
+        var imports = BuildActionSummary(resourceChanges.Where(change => change.HasImport));
         var moves = BuildActionSummary(resourceChanges.Where(change => change.MovedFromAddress is not null));
 
         return new SummaryModel

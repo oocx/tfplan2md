@@ -41,7 +41,7 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
         ArgumentNullException.ThrowIfNull(context);
 
         var resourceChange = context.ResourceChange;
-        context.Model.IsImportedWithEmptyPriorState = context.Model.ImportId is not null
+        context.Model.IsImportedWithEmptyPriorState = context.Model.HasImport
             && !MeaningfulStateWalker.HasMeaningfulState(resourceChange.Change.Before, ImportHousekeepingRootPaths);
 
         var before = JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.Before);

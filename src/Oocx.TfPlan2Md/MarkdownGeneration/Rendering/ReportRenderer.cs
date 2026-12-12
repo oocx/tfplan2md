@@ -521,9 +521,7 @@ internal sealed class ReportRenderer
             {
                 resourceText += $" — {MarkdownHelpers.FormatCodeSummary(operation.DisplayIdentity)}";
             }
-            var detailsText = operation.Operation == "Import"
-                ? $"ID: {MarkdownHelpers.FormatImportIdDetails(operation.Details)}"
-                : $"From: {MarkdownHelpers.FormatCodeTable(operation.Details)}";
+            var detailsText = FormatRefactoringDetails(operation);
 
             var statusText = "✅\u00A0Ready";
             if (operation.IsAlreadyApplied)
@@ -537,6 +535,23 @@ internal sealed class ReportRenderer
         }
 
         writer.BlankLine();
+    }
+
+    /// <summary>
+    /// Formats the Details column cell for a refactoring operation.
+    /// </summary>
+    /// <param name="operation">The refactoring operation model.</param>
+    /// <returns>Formatted details markdown for the table cell.</returns>
+    private static string FormatRefactoringDetails(RefactoringOperationModel operation)
+    {
+        if (operation.FormattedDetails is not null)
+        {
+            return operation.FormattedDetails;
+        }
+
+        return operation.Operation == "Import"
+            ? $"ID: {MarkdownHelpers.FormatImportIdDetails(operation.Details)}"
+            : $"From: {MarkdownHelpers.FormatCodeTable(operation.Details)}";
     }
 
     /// <summary>

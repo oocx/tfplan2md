@@ -168,6 +168,20 @@ public record Importing
     /// </summary>
     [JsonPropertyName("id")]
     public string? Id { get; init; }
+
+    /// <summary>
+    /// Gets the optional structured resource identity payload emitted for identity-based imports.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 5).
+    /// </summary>
+    [JsonPropertyName("identity")]
+    public JsonElement? Identity { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether Terraform deferred import resolution because the target identity or ID is unknown until apply.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 5).
+    /// </summary>
+    [JsonPropertyName("unknown")]
+    public bool? Unknown { get; init; }
 }
 
 /// <summary>

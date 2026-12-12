@@ -135,10 +135,35 @@ public partial class ResourceChangeModel
     public IReadOnlyList<CodeAnalysisFindingModel> CodeAnalysisFindings { get; set; } = [];
 
     /// <summary>
-    /// Gets the import identifier when this resource is managed via an import block.
+    /// Gets the import identifier when this resource is managed via an ID-based import block.
     /// Related feature: docs/features/057-terraform-import-moved-blocks/specification.md.
     /// </summary>
     public string? ImportId { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether this resource is managed via a Terraform import block (by ID, identity, or unknown target).
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 5).
+    /// </summary>
+    public bool IsImported { get; init; }
+
+    /// <summary>
+    /// Gets formatted identity details (<c>Identity: ...</c>) when an import uses <c>importing.identity</c>.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 5).
+    /// </summary>
+    internal string? ImportIdentityDetails { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the import block marks its target as unknown (<c>importing.unknown</c>).
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 5).
+    /// </summary>
+    internal bool IsImportUnknown { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether this resource has any form of import metadata, preserving compatibility with
+    /// unit tests that initialize <see cref="ImportId"/> directly without setting <see cref="IsImported"/>.
+    /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 5).
+    /// </summary>
+    internal bool HasImport => IsImported || ImportId is not null || !string.IsNullOrEmpty(ImportIdentityDetails) || IsImportUnknown;
 
     /// <summary>
     /// Gets or sets a value indicating whether an imported resource has no meaningful prior attribute state.

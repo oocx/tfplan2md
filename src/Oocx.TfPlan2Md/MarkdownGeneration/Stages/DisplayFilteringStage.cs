@@ -31,7 +31,7 @@ internal class DisplayFilteringStage(bool ignoreAzureIdCaseChanges) : IDisplayFi
         // No-op resources have no meaningful changes to display.
         // Exception: Preserve no-op parents that have children with actual changes (not just no-op children)
         var afterNoOpFilter = workingChanges
-            .Where(c => c.Action != noOpAction || c.CodeAnalysisFindings.Count > 0 || c.ImportId is not null || c.MovedFromAddress is not null || HasChildrenWithChanges(c))
+            .Where(c => c.Action != noOpAction || c.CodeAnalysisFindings.Count > 0 || c.HasImport || c.MovedFromAddress is not null || HasChildrenWithChanges(c))
             .ToList();
 
         // Also filter out update/unknown resources where all changed attribute rows were suppressed
@@ -69,7 +69,7 @@ internal class DisplayFilteringStage(bool ignoreAzureIdCaseChanges) : IDisplayFi
             && resource.Action is TerraformActions.Update or TerraformActions.Unknown
             && resource.AllChangesSuppressedByFilter
             && resource.CodeAnalysisFindings.Count == 0
-            && resource.ImportId is null
+            && !resource.HasImport
             && resource.MovedFromAddress is null
             && !resource.HasWholeResourceUnknownAfterApply
             && !HasChildrenWithChanges(resource);

@@ -42,6 +42,61 @@ public class SummaryEnrichmentStageTests
     }
 
     /// <summary>
+    /// Verifies that identity/unknown imports without <c>ImportId</c> count in <c>Imports</c> while no-op moves/imports
+    /// do not inflate <c>Total</c> (Issue 169 F5 &amp; F6).
+    /// </summary>
+    [Test]
+    public void SummaryEnrichmentStage_Build_CountsIdentityAndUnknownImportsWithoutInflatingTotal()
+    {
+        var stage = new SummaryEnrichmentStage();
+        var identityImport = new ResourceChangeModel
+        {
+            Address = "aws_s3_bucket.by_identity",
+            ModuleAddress = string.Empty,
+            Type = "aws_s3_bucket",
+            Name = "by_identity",
+            ProviderName = "provider",
+            Action = "no-op",
+            ActionSymbol = " ",
+            AttributeChanges = [],
+            IsImported = true,
+            ImportIdentityDetails = "Identity: bucket=`my-bucket`"
+        };
+        var unknownImport = new ResourceChangeModel
+        {
+            Address = "aws_s3_bucket.unknown",
+            ModuleAddress = string.Empty,
+            Type = "aws_s3_bucket",
+            Name = "unknown",
+            ProviderName = "provider",
+            Action = "no-op",
+            ActionSymbol = " ",
+            AttributeChanges = [],
+            IsImported = true,
+            IsImportUnknown = true
+        };
+        var pendingMove = new ResourceChangeModel
+        {
+            Address = "aws_s3_bucket.moved",
+            ModuleAddress = string.Empty,
+            Type = "aws_s3_bucket",
+            Name = "moved",
+            ProviderName = "provider",
+            Action = "no-op",
+            ActionSymbol = " ",
+            AttributeChanges = [],
+            MovedFromAddress = "aws_s3_bucket.old"
+        };
+
+        var summary = stage.Build([identityImport, unknownImport, pendingMove]);
+
+        summary.Imports.Count.Should().Be(2);
+        summary.Moves.Count.Should().Be(1);
+        summary.NoOp.Count.Should().Be(3);
+        summary.Total.Should().Be(0);
+    }
+
+    /// <summary>
     /// Creates a minimal resource change model for summary-stage testing.
     /// </summary>
     /// <param name="type">The resource type.</param>

@@ -14,7 +14,8 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 /// module-relative and resolves within the module of the resource being rendered. Dynamic references
 /// (<c>each.*</c>, <c>count.*</c>, <c>local.*</c>, <c>var.*</c>, <c>data.*</c>), masked labels (prefixed with 🔒), a
 /// referenced resource without a display identity and disabled resolution keep the label unchanged. The value has no
-/// ID yet, so it adds no legend row.
+/// ID yet, so it adds no legend row. The property (<c>id of</c>) comes from the configuration references of the same
+/// attribute; it is left out when they name no property or more than one.
 /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (Known-after-apply values).
 /// </remarks>
 internal static class KnownAfterApplyIdentityLabels
@@ -28,9 +29,10 @@ internal static class KnownAfterApplyIdentityLabels
     /// Formats a known-after-apply label with the referenced resource's identity.
     /// </summary>
     /// <param name="value">The cell value.</param>
+    /// <param name="attributePath">The path of the attribute the cell shows.</param>
     /// <param name="identity">The identity services.</param>
     /// <returns>The table cell, or <c>null</c> to keep the label.</returns>
-    internal static string? TryFormat(string? value, IdentityServices identity)
+    internal static string? TryFormat(string? value, string? attributePath, IdentityServices identity)
     {
         ArgumentNullException.ThrowIfNull(identity);
         if (!identity.IsActive
@@ -46,13 +48,7 @@ internal static class KnownAfterApplyIdentityLabels
             return null;
         }
 
-        // The label names the resource; the most specific configuration reference of the rendered resource that
-        // starts with it names the attribute (msgraph_resource.named_location[0].id gives id).
-        var specific = identity.ConfigurationReferences(identity.CurrentResourceAddress)
-            .Where(candidate => candidate.StartsWith(reference + ".", StringComparison.Ordinal))
-            .OrderByDescending(candidate => candidate.Length)
-            .FirstOrDefault() ?? reference;
-        var segments = Split(specific);
+        var segments = Split(MostSpecificReference(reference, identity.ConfigurationReferences(identity.CurrentResourceAddress, attributePath)));
         var modulePrefix = ModulePrefix(identity.CurrentResourceAddress);
         for (var count = segments.Count; count >= 2; count--)
         {
@@ -71,6 +67,35 @@ internal static class KnownAfterApplyIdentityLabels
 
         return null;
     }
+
+    /// <summary>
+    /// Extends the resource reference of a label to the property the attribute's expression uses
+    /// (<c>msgraph_resource.named_location[0]</c> to <c>msgraph_resource.named_location[0].id</c>).
+    /// </summary>
+    /// <param name="reference">The reference of the label.</param>
+    /// <param name="candidates">The configuration references of the attribute. Terraform lists a reference together
+    /// with each of its prefixes.</param>
+    /// <returns>The longest candidate, or <paramref name="reference"/> when the expression uses no property or several
+    /// different ones, because the configuration does not say which one the value comes from.</returns>
+    private static string MostSpecificReference(string reference, IReadOnlyList<string> candidates)
+    {
+        var properties = candidates.Where(candidate => candidate.StartsWith(reference + ".", StringComparison.Ordinal)).ToList();
+        var longest = properties.MaxBy(candidate => candidate.Length);
+        return longest is not null && properties.TrueForAll(candidate => candidate == longest || IsProperty(longest, candidate))
+            ? longest
+            : reference;
+    }
+
+    /// <summary>
+    /// Checks whether a reference names something below another one.
+    /// </summary>
+    /// <param name="candidate">The longer reference.</param>
+    /// <param name="parent">The shorter reference.</param>
+    /// <returns><c>true</c> when <paramref name="candidate"/> continues <paramref name="parent"/> at a segment boundary.</returns>
+    private static bool IsProperty(string candidate, string parent)
+        => candidate.Length > parent.Length
+            && candidate.StartsWith(parent, StringComparison.Ordinal)
+            && candidate[parent.Length] is '.' or '[';
 
     /// <summary>
     /// Returns the module part of a resource address (for example <c>module.ca.</c>), or an empty string.

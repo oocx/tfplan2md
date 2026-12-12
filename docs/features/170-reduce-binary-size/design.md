@@ -377,36 +377,36 @@ code must be equal. Runs per group, files in the second group and differences go
 
 Build the static `linux-musl-x64` binary and record its size after tasks 2, 4, 6 and 8.
 
-- [ ] **Task 1: Baseline** (high, no deps). Build `9ce3cf12` natively. Record sizes, run times and the
+- [x] **Task 1: Baseline** (high, no deps). Build `9ce3cf12` natively. Record sizes, run times and the
       Docker image size in `measurements.md` in this folder. Write the comparison script in `.tmp/`.
       Record the compatibility cases from the old binary and add `CliProcess`. The recorded cases pass
       against the unchanged code. (S2, S4, E3, E4)
-- [ ] **Task 2: Plain embedded tables** (high, 1). Change the generator and `EmbeddedJsonPayloads`
+- [x] **Task 2: Plain embedded tables** (high, 1). Change the generator and `EmbeddedJsonPayloads`
       (section 4). Table tests pass. (E6, G2)
-- [ ] **Task 3: `TextPattern`** (high, 1). Parser, matcher and comparison tests; `MatchPattern` uses it.
+- [x] **Task 3: `TextPattern`** (high, 1). Parser, matcher and comparison tests; `MatchPattern` uses it.
       Invalid patterns still give `ServiceRegistrationException`. (E5)
-- [ ] **Task 4: Generated patterns** (high, 1). Convert the 20 fixed patterns, use evaluators
+- [x] **Task 4: Generated patterns** (high, 1). Convert the 20 fixed patterns, use evaluators
       everywhere, add the reference tests. (E5)
-- [ ] **Task 5: JSON reader with path** (high, 1). `JsonBindingReader`, `JsonBindingPath` and their unit
+- [x] **Task 5: JSON reader with path** (high, 1). `JsonBindingReader`, `JsonBindingPath` and their unit
       tests for every path rule and message form. (E3, E4)
-- [ ] **Task 6: Plan binding** (high, 5). `TerraformPlanReader` and `AttributePathReader`; `Parse` and
+- [x] **Task 6: Plan binding** (high, 5). `TerraformPlanReader` and `AttributePathReader`; `Parse` and
       `ParseAsync` use them; remove context, converters, attributes and the architecture exemption.
       Adapt the existing tests. All recorded plan cases pass. (E3, E4, E8)
-- [ ] **Task 7: Plans without `resource_changes`** (high, 6). First write the CLI tests and see them fail
+- [x] **Task 7: Plans without `resource_changes`** (high, 6). First write the CLI tests and see them fail
       with `Unexpected error`. Then add the rule (section 5) and remove the two dead guards. Commit as
       `fix:`. (P1–P6)
-- [ ] **Task 8: Remaining JSON** (high, 5). Mapping file, catalogs, app roles, role definitions, AzApi
+- [x] **Task 8: Remaining JSON** (high, 5). Mapping file, catalogs, app roles, role definitions, AzApi
       mappings, icon rules and the unresolved GUIDs writer. Remove the remaining contexts. Check the
       linker map and both searches. (E2, E3, E4, E6, G1–G3)
-- [ ] **Task 9: Release binaries** (medium, 8). LZMA in `release.yml`, `verify-release-binary.sh`, the CLI
+- [x] **Task 9: Release binaries** (medium, 8). LZMA in `release.yml`, `verify-release-binary.sh`, the CLI
       snapshot test and the new release step. Adding the snapshot needs `SNAPSHOT_UPDATE_OK`; no existing
       snapshot changes. (R1, R2, E7)
-- [ ] **Task 10: Trial builds and CI limit** (medium, 8, 9). Run the trial workflow (section 8), record all
+- [x] **Task 10: Trial builds and CI limit** (medium, 8, 9). Run the trial workflow (section 8), record all
       sizes, set the limit and the message in `pr-validation.yml`, delete the trial branch.
       (S3, C1–C3, R2)
-- [ ] **Task 11: Full comparison** (high, 8). Run the comparison script on the final commit, record the
+- [x] **Task 11: Full comparison** (high, 8). Run the comparison script on the final commit, record the
       groups, sizes and run times. Fix every difference. (S1, S2, S4, E1)
-- [ ] **Task 12: Documentation and UAT artifacts** (medium, 10, 11).
+- [x] **Task 12: Documentation and UAT artifacts** (medium, 10, 11).
       `docs/architecture.md`: the two size figures, the file tree and the parser section that name the
       removed contexts, rows for ADR-011 and ADR-015. `docs/features.md`: size and "Terraform Compatibility".
       `docs/architecture-rules.md`: the `JsonSerializer` example and the removed exemption. Fill the final

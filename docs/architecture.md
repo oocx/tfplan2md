@@ -54,8 +54,8 @@ tfplan2md is a CLI tool that converts Terraform plan JSON files into human-reada
 | **.NET 11** | Current .NET release (STS), SDK pinned exactly by `src/global.json` (see [testing-strategy.md](testing-strategy.md)), with modern C# features |
 | **C# 15** | Modern language features (records, pattern matching, file-scoped namespaces) |
 | **Docker Distribution** | Primary distribution mechanism; architecture-specific runtime packaging |
-| **NativeAOT** | Ahead-of-time compiled self-contained binary (~5MB); no .NET runtime required |
-| **System.Text.Json** | Built-in JSON parser for .NET 11 |
+| **NativeAOT** | Ahead-of-time compiled self-contained binary (5.4 MB on Linux x64, 1.9 MB packed); no .NET runtime required |
+| **System.Text.Json** | Built-in JSON parser for .NET 11; its serializer is not used ([ADR-015](adr-015-size-sensitive-framework-features.md)) |
 | **No External APIs** | Tool must work offline without external dependencies |
 
 ### 2.2 Organizational Constraints
@@ -157,7 +157,8 @@ flowchart LR
 | **Architecture boundaries** | Layer enforcement via NetArchTest to prevent cross-layer coupling | ADR-007 |
 | **Multi-platform binaries** | NativeAOT self-contained binaries for direct CLI use without Docker | ADR-008 |
 | **Name-keyed attribute paths** | Elements of name-matched lists are paired once at flatten time; rows carry a keyed `Name` for display and identity and an indexed `SourcePath` for every lookup | [ADR-012](adr-012-name-keyed-attribute-paths.md) |
-| **Custom renderer composition & completeness** | Custom `IResourceRenderer` implementations compose onto `DefaultResourceRenderer` via `DefaultResourceRendererOptions` (opt-out path exclusion), backed by automated completeness invariant verification | [ADR-013](adr-013-custom-renderer-attribute-completeness.md) |
+| **Custom renderer composition & completeness** | Custom `IResourceRenderer` implementations compose onto `DefaultResourceRenderer` via `DefaultResourceRendererOptions` (opt-out path exclusion), backed by automated completeness invariant verification | [ADR-011](adr-011-upx-binary-compression.md) | UPX Binary Compression for Standalone Releases (LZMA) | Accepted |
+| [ADR-013](adr-013-custom-renderer-attribute-completeness.md) |
 | **One identity resolver, deferred markers** | Every displayed ID passes through one resolver; formatters write the name plus an invisible marker, and each resource or drift scope is finalized into name-only cells and an identifier legend | [ADR-014](adr-014-identity-resolution-and-legend-markers.md) |
 
 ### 4.2 Key Architectural Patterns
@@ -209,9 +210,11 @@ tfplan2md/
 │   ├── TerraformPlan.cs         # Domain models (records)
 │   ├── TerraformPlanParser.cs   # JSON → domain model
 │   ├── TerraformPlanParseException.cs
-│   ├── TfPlanJsonContext.cs     # AOT-safe JSON serialization context
+│   ├── TerraformPlanReader.cs, TerraformPlanActionReader.cs, ResourceChangeReader.cs  # JSON → plan records
+│   ├── TerraformPlanRecognizer.cs  # Plan without resource_changes or not a plan
+│   ├── JsonBindingReader.cs, JsonRecordBinding.cs, JsonBindingPath.cs, JsonBindingError.cs, JsonTypeNames.cs  # Shared JSON binding (ADR-015)
 │   ├── AttributePath.cs, AttributePathParser.cs, TerraformKeyPath.cs  # Structured paths & key escaping
-│   ├── ReplacePathsConverter.cs # Custom JSON converter for replace paths
+│   ├── AttributePathReader.cs   # Read replace_paths and relevant attribute paths
 │   └── ConfigurationReferenceResolver.cs  # Resolve configuration references
 │
 ├── MarkdownGeneration/          # Core report model building and rendering
@@ -331,9 +334,8 @@ tfplan2md/
 │       ├── AzureScopeParser.cs  # Parse Azure resource scopes
 │       ├── IRoleDefinitionResolver.cs, AzureRoleDefinitionResolver.cs
 │       ├── AzureRoleDefinitionMapper.Roles.cs  # AzureRoleDefinitionsRegistry (built-in roles)
-│       ├── AzureRoleDefinitionsJsonContext.cs   # AOT-safe JSON serialization context
 │       ├── EnrichedAzureScopeFormatter.cs
-│       ├── AzureMappingFileLoader.cs, AzureMappingFileParser.cs
+│       ├── AzureMappingFileLoader.cs, AzureMappingFileParser.cs, PrincipalMappingFileReader.cs, MappingSectionReader.cs
 │       ├── AzureValueFormatterRegistration.cs
 │       ├── MarkdownHelpers.Azure.cs  # Azure-specific formatting helpers
 │       ├── Identity/            # Entra catalogs, path hints and mapping file source (feature 147)
@@ -445,8 +447,9 @@ flowchart LR
 - `InvokeActionTrigger` (record) - Invoke-mode trigger info (TriggerAddress)
 - `RelevantAttribute` (record) - An upstream dependency that influenced plan changes (Resource, Attribute)
 - `ConfigurationDeprecationReader` - Helper that reads `deprecated` fields from `configuration.root_module.variables` and `.outputs` (with `JsonValueKind` guards for legacy primitive values)
-- `ReplacePathsConverter` - Custom JSON converter for replace paths
-- `TfPlanJsonContext` - AOT-safe JSON serialization context (System.Text.Json source generator)
+- `TerraformPlanReader`, `TerraformPlanActionReader`, `ResourceChangeReader`, `AttributePathReader` - Read the plan records and attribute paths from JSON. A new property of a record needs an entry in its `JsonRecordBinding`
+- `TerraformPlanRecognizer` - Gives a plan without `resource_changes` an empty list and rejects JSON that is not a plan
+- `JsonBindingReader` - Shared, forward-only binding over `Utf8JsonReader`; also reads mapping files, icon rules and embedded tables. It tracks the JSON path and reports errors with the texts, paths and positions of the framework's serializer, which the binary does not contain ([ADR-015](adr-015-size-sensitive-framework-features.md))
 - `ConfigurationReferenceResolver` - Resolves configuration references
 - `TerraformPlanParseException` - Exception for parse errors
 
@@ -966,7 +969,7 @@ See [ADR-005: RenderTarget Abstraction](adr-005-render-target-abstraction.md) fo
 | `EnrichedAzureScopeFormatter` | Format scopes with human-readable display names |
 | `IRoleDefinitionResolver` / `AzureRoleDefinitionResolver` | Run-scoped resolver for Azure role definition IDs; supports built-in and custom role definitions |
 | `AzureRoleDefinitionsRegistry` | Static registry of Azure built-in role definitions (immutable, in `AzureRoleDefinitionMapper.Roles.cs`) |
-| `AzureMappingFileLoader` / `AzureMappingFileParser` | Load and parse principal mapping JSON files; `MappingSectionJsonConverter` accepts object-map and array sections |
+| `AzureMappingFileLoader` / `AzureMappingFileParser` | Load and parse principal mapping JSON files; `PrincipalMappingFileReader` reads the nested and the flat form, `MappingSectionReader` accepts object-map and array sections |
 | `Identity/MappingFileIdentitySource`, `Identity/EntraBuiltInIdentitySource` | Mapping file sections and built-in catalogs as sources for the identity resolver |
 | `Identity/EntraPathHints`, `Identity/EntraWellKnownIdentities`, `Identity/EntraIdentityCatalogs` | Attribute path hints, Conditional Access keywords and authentication strengths, and the embedded Microsoft Entra role and first-party application catalogs |
 | `MarkdownHelpers.Azure` | Azure-specific formatting helper methods |
@@ -1286,7 +1289,7 @@ flowchart TD
 Pre-built self-contained binaries are published as GitHub Release assets:
 - **Platform:** Linux x64 (glibc) — Phase 1
 - **Format:** `.tar.gz` archive with SHA256 checksums
-- **Size:** ~5MB compressed
+- **Size:** 1.9 MB (packed with UPX, [ADR-011](adr-011-upx-binary-compression.md))
 - **Requirements:** No .NET runtime needed (fully self-contained)
 
 Future phases will add ARM64, macOS, and Windows binaries.
@@ -1653,6 +1656,7 @@ All significant architecture decisions are documented as ADRs:
 | [ADR-008](adr-008-multi-platform-binary-distribution.md) | Multi-Platform Binary Distribution (NativeAOT) | Accepted |
 | [ADR-013](adr-013-custom-renderer-attribute-completeness.md) | Custom Renderer Composition and Attribute Completeness Contract | Accepted |
 | [ADR-014](adr-014-identity-resolution-and-legend-markers.md) | One Identity Resolver and Deferred Identity Markers for Name-Only Cells | Accepted |
+| [ADR-015](adr-015-size-sensitive-framework-features.md) | No JSON Serializer, Run-Time Regex or Brotli in the Shipped Binary | Accepted |
 
 ---
 

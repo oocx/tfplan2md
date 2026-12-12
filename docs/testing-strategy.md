@@ -611,7 +611,8 @@ Property-based completeness tests that render all valid `TestData/*.json` fixtur
 | Test class | Description |
 |-----------|-------------|
 | `NoResolveGuidsBaselineTests` | Renders every snapshot case whose default output changed with Feature 147 with `--no-resolve-guids` and compares it with the frozen output from before the feature in `TestData/Snapshots/no-resolve-guids/`. Do not regenerate these baselines for changes to identity resolution |
-| `ExistingResolutionParityTests` | Verifies that resolution changes only how names that were resolved before are presented, not which names they are, and that summary lines drop an ID only when the legend lists it |
+| `ExistingResolutionParityTests` | Verifies that resolution changes only how names that were resolved before are presented, not which names they are, and that summary lines drop or name an ID only when the legend lists it |
+| `SummaryLineCellAgreementTests` | Verifies that a summary line names an ID exactly when its table cell names it |
 | `LookupUnresolvedGuidsScriptTests` (`Workflows/`) | Runs `scripts/lookup-unresolved-guids.py` with `python3` against a stub `az` |
 | `IdentityDocumentationTests` (`Architecture/`) | Verifies that README and `docs/features.md` describe the options, sections and script, and show no old inline format |
 

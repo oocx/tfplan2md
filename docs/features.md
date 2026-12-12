@@ -1126,7 +1126,7 @@ When a mapping file is provided with the `--principal-mapping` flag, subscriptio
 
 ### Management Group Display Names
 
-Management group IDs are resolved to display names when mappings are provided, displayed with the 🗂️ icon. Root management groups (where the management group ID matches the tenant ID) are formatted specially as "🗂️ Tenant `<tenant_name>` root" to clearly indicate the tenant root scope.
+Management group IDs are resolved to display names when mappings are provided, displayed with the 🗂️ icon. Root management groups (where the management group ID matches the tenant ID) are formatted specially as "🗂️ Tenant `<tenant_name>` root" to clearly indicate the tenant root scope. The tenant ID is in the resource's identifier legend; with `--no-resolve-guids` it follows the name.
 
 **Example with mapping:**
 ```markdown
@@ -1545,7 +1545,7 @@ A Conditional Access policy also shows its state: 🟢 On, 🧪 Report-only or
 
 ### Summary lines of other resource types
 
-Resource types with their own summary line show resolved names the same way as table cells: icon and name on the line, the ID in the legend. The icon is the one of the object's kind, for example 💻 for a service principal:
+Summary lines show resolved names the same way as table cells: icon and name on the line, the ID in the legend. A line names an ID exactly when the attribute's table cell names it, whether the name comes from the mapping file, the plan or a built-in catalog. The icon is the one of the object's kind, for example 💻 for a service principal:
 
 ```markdown
 <summary>➕ azuread_app_role_assignment <b><code>graph_user_read</code></b> — <code>💻 Deployment Pipeline</code> → <code>🛡️ User.Read.All</code> → <code>🎯 Microsoft Graph</code></summary>
@@ -1571,9 +1571,9 @@ The legend lists these names also when no table shows the value. An update of a 
 </details>
 ```
 
-This applies to `azuread_group_member`, `azuread_app_role_assignment`, `azuread_directory_role_assignment`, `azuread_service_principal_delegated_permission_grant`, `azurerm_role_assignment`, `azurerm_role_management_policy` and `azurerm_pim_eligible_role_assignment`. Their summary lines still show an ID when:
+This applies to `azuread_group_member`, `azuread_app_role_assignment`, `azuread_directory_role_assignment`, `azuread_service_principal_delegated_permission_grant`, `azurerm_role_assignment`, `azurerm_role_management_policy` and `azurerm_pim_eligible_role_assignment`, to the `application_id` of `azuread_service_principal`, and to a `subscription_id` or a `--summary-name-attributes` value on the summary line of any other type. Summary lines still show an ID when:
 
-- no source knows its name
+- no source knows its name, or it is ambiguous; the legend lists the candidates of an ambiguous ID
 - two objects shown in the resource have the same name, as in table cells
 - the name comes from the resource's own attributes, such as `resource_display_name`: this is not a resolution, so no legend row lists the ID
 
@@ -3482,7 +3482,7 @@ Adds enhanced rendering for three Azure AD resource types:
 
 ```
 ➕ azuread_app_role_assignment example — 💻 My Service Principal → 🛡️ User.Read.All → 🎯 Microsoft Graph
-➕ azuread_directory_role_assignment example — 💻 My Service Principal → 🛡️ fdd7a751-...
+➕ azuread_directory_role_assignment example — 💻 My Service Principal → 🛡️ Groups Administrator
 ➕ azuread_service_principal_delegated_permission_grant example — 💻 My App → 📋 User.Read, openid → 🎯 Microsoft Graph
 ```
 

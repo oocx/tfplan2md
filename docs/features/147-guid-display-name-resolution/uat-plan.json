@@ -836,6 +836,129 @@
       }
     },
     {
+      "address": "module.existing_azure.azuread_group.platform_operators",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azuread_group",
+      "name": "platform_operators",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "/groups/8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d",
+          "object_id": "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d",
+          "display_name": "Platform Operators",
+          "security_enabled": true
+        },
+        "after": {
+          "id": "/groups/8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d",
+          "object_id": "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d",
+          "display_name": "Platform Operators",
+          "security_enabled": true
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.existing_azure.azuread_directory_role_assignment.operators_admin",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azuread_directory_role_assignment",
+      "name": "operators_admin",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "role_definition_id": "62e90394-69f5-4237-9190-012177145e10",
+          "principal_object_id": "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.existing_azure.azuread_group_member.operators_jane",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azuread_group_member",
+      "name": "operators_jane",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "group_object_id": "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d",
+          "member_object_id": "44444444-4444-4444-8444-444444444444"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.existing_azure.azurerm_role_assignment.tenant_root_reader",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "tenant_root_reader",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/providers/Microsoft.Management/managementGroups/33333333-3333-4333-8333-333333333333",
+          "role_definition_id": "/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+          "role_definition_name": "Reader",
+          "principal_id": "40404040-4040-4040-8040-404040404040",
+          "principal_type": "User"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.existing_azure.azurerm_role_management_policy.tenant_root_activation",
+      "module_address": "module.existing_azure",
+      "mode": "managed",
+      "type": "azurerm_role_management_policy",
+      "name": "tenant_root_activation",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/providers/Microsoft.Management/managementGroups/33333333-3333-4333-8333-333333333333",
+          "role_definition_id": "/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
       "address": "module.existing_azdo.azuredevops_group_membership.readers",
       "module_address": "module.existing_azdo",
       "mode": "managed",

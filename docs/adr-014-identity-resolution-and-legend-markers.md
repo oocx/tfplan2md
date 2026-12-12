@@ -105,7 +105,9 @@ Adopt **Option A**.
    logic and report a `ResolvedIdentity` through the shared `IdentityPresenter`.
 3. **Markers.** `IdentityPresenter` returns the eager text with a marker for name-only cells, the
    legacy inline format without a marker when `--no-resolve-guids` is set. Summary lines use the
-   same marker as cells: name only, with the ID suffix on a same-name collision. A name without a
+   same marker as cells: name only, with the ID suffix on a same-name collision. A line takes the
+   name from the formatter that writes the attribute's cell (`SummaryLineIdentity`), so the two
+   cannot disagree; an ambiguous ID stays raw with its candidates marker. A name without a
    marker (it comes from the resource's own attributes) keeps its ID on the line, because no legend
    row lists it. (Until the UAT decision of 2026-12-12, summary lines kept their text and used a
    marker that never received a suffix.)

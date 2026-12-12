@@ -422,36 +422,27 @@ public class TerraformPlanParserTests
     }
 
     /// <summary>
-    /// TC-113-1: Plan JSON without a resource_changes key should parse without throwing.
+    /// TC-113-1, TC-113-2, TC-113-3: A plan without resource changes has an empty list, so that no reader of the plan
+    /// has to handle <c>null</c>.
     /// Related issue: docs/issues/113-argument-null-source/analysis.md.
     /// </summary>
     [Test]
-    public void Parse_PlanWithMissingResourceChanges_DoesNotThrow()
+    [Arguments("TestData/no-resource-changes-plan.json")]
+    [Arguments("TestData/null-resource-changes-plan.json")]
+    public void Parse_PlanWithoutResourceChanges_ReturnsEmptyList(string file)
     {
-        // Arrange
-        var json = File.ReadAllText("TestData/no-resource-changes-plan.json");
-
-        // Act
-        var act = () => _parser.Parse(json);
-
-        // Assert – parsing itself should succeed; ResourceChanges may be null or empty
-        act.Should().NotThrow();
+        _parser.Parse(File.ReadAllText(file)).ResourceChanges.Should().BeEmpty();
     }
 
     /// <summary>
-    /// TC-113-2: Plan JSON with explicit null resource_changes should parse without throwing.
-    /// Related issue: docs/issues/113-argument-null-source/analysis.md.
+    /// Any other JSON object is rejected with a hint.
+    /// Related feature: docs/features/170-reduce-binary-size/specification.md (Input without resource_changes).
     /// </summary>
     [Test]
-    public void Parse_PlanWithNullResourceChanges_DoesNotThrow()
+    public void Parse_NotAPlan_ThrowsWithHint()
     {
-        // Arrange
-        var json = File.ReadAllText("TestData/null-resource-changes-plan.json");
+        var act = () => _parser.Parse("{}");
 
-        // Act
-        var act = () => _parser.Parse(json);
-
-        // Assert – parsing itself should succeed; ResourceChanges may be null or empty
-        act.Should().NotThrow();
+        act.Should().Throw<TerraformPlanParseException>().WithMessage("The input is not a Terraform plan: *'terraform show -json <plan file>'.");
     }
 }

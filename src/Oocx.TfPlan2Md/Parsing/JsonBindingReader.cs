@@ -192,6 +192,15 @@ internal ref struct JsonBindingReader
     /// <returns>The value, or <c>null</c> for a JSON <c>null</c>.</returns>
     internal JsonElement? ReadOptionalElement() => _reader.TokenType == JsonTokenType.Null ? null : ReadElement();
 
+    /// <summary>Skips a value of any kind.</summary>
+    /// <returns><c>false</c> when the value is a JSON <c>null</c>.</returns>
+    internal bool SkipValue()
+    {
+        var hasValue = _reader.TokenType != JsonTokenType.Null;
+        _reader.Skip();
+        return hasValue;
+    }
+
     /// <summary>
     /// Creates the error for a value with the wrong type at the current position.
     /// </summary>

@@ -21,7 +21,15 @@ public record TerraformPlan(
     bool? Errored = null,
     IReadOnlyDictionary<string, JsonElement>? Variables = null,
     JsonElement? PriorState = null
-);
+)
+{
+    /// <summary>
+    /// Gets a value indicating whether the JSON has a <c>planned_values</c> section. Every plan has one, so it tells a
+    /// plan from other JSON. The section itself is not needed.
+    /// Related feature: docs/features/170-reduce-binary-size/specification.md (Input without resource_changes).
+    /// </summary>
+    internal bool HasPlannedValues { get; init; }
+}
 
 /// <summary>
 /// Represents a resource change in the Terraform plan.

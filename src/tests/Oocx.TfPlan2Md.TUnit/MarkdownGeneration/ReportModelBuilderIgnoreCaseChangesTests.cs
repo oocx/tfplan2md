@@ -457,4 +457,84 @@ public class ReportModelBuilderIgnoreAzureIdCaseChangesTests
 
         await Task.CompletedTask;
     }
+
+    /// <summary>
+    /// Verifies that a casing-only update which also carries an unchanged attribute remains suppressed when both
+    /// <c>--ignore-azure-id-case-changes</c> and <c>--show-unchanged-values</c> are active (Issue 169 F4).
+    /// </summary>
+    [Test]
+    public void Build_IgnoreAzureIdCaseChangesTrue_AndShowUnchangedValues_WithUnchangedAttribute_ResourceSuppressed()
+    {
+        const string json = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "azurerm_role_assignment.casing_with_name",
+                  "mode": "managed",
+                  "type": "azurerm_role_assignment",
+                  "name": "casing_with_name",
+                  "provider_name": "registry.terraform.io/hashicorp/azurerm",
+                  "change": {
+                    "actions": ["update"],
+                    "before": {
+                      "name": "stable-name",
+                      "scope": "/subscriptions/ABC123/resourceGroups/my-rg"
+                    },
+                    "after": {
+                      "name": "stable-name",
+                      "scope": "/subscriptions/abc123/resourceGroups/my-rg"
+                    },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false
+                  }
+                }
+              ]
+            }
+            """;
+
+        var model = CreateBuilder(ignoreCaseChanges: true, showUnchangedValues: true).Build(_parser.Parse(json));
+
+        model.Changes.Should().BeEmpty();
+        model.FilteredResourceCount.Should().Be(1);
+    }
+
+    /// <summary>
+    /// Verifies that an unfiltered empty update resource (zero changed rows, zero suppressed rows) remains visible
+    /// without incrementing <see cref="ReportModel.FilteredResourceCount"/> (Issue 169 F4).
+    /// </summary>
+    [Test]
+    public void Build_UnfilteredEmptyUpdate_RemainsVisibleAndDoesNotIncrementFilteredResourceCount()
+    {
+        const string json = """
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {
+                  "address": "null_resource.empty_update",
+                  "mode": "managed",
+                  "type": "null_resource",
+                  "name": "empty_update",
+                  "provider_name": "registry.terraform.io/hashicorp/null",
+                  "change": {
+                    "actions": ["update"],
+                    "before": { "x": "same" },
+                    "after": { "x": "same" },
+                    "after_unknown": {},
+                    "before_sensitive": false,
+                    "after_sensitive": false
+                  }
+                }
+              ]
+            }
+            """;
+
+        var model = CreateBuilder(ignoreCaseChanges: true, showUnchangedValues: false).Build(_parser.Parse(json));
+
+        model.Changes.Should().ContainSingle(c => c.Address == "null_resource.empty_update");
+        model.FilteredResourceCount.Should().Be(0);
+    }
 }

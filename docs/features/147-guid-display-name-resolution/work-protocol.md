@@ -94,3 +94,12 @@
 - **Summary:** UAT rework, second round: (1) a tenant root management group in a scope cell shows its name only, with the ID in the legend; (2) a summary line names an ID exactly when the attribute's table cell names it, because the line now asks the formatter that writes the cell (ValueFormatterRegistry.TryResolveName, SummaryLineIdentity). Ambiguous IDs stay raw and list their candidates. Lines changed: azuread_directory_role_assignment, azuread_group_member, azuread_app_role_assignment, azuread_service_principal_delegated_permission_grant, azuread_service_principal (application_id), azurerm_pim_eligible_role_assignment, and the standard line (subscription_id, configured name attribute). Checked without a change: azurerm_role_assignment and azurerm_role_management_policy (line and cell already use the same data), API Management, private DNS, msgraph, azuread_user, azuread_group, azuread_invitation, Azure DevOps. Tests first (c6ef1092), fix ec3bfdce, docs and artifacts bf96e094. Checks on bf96e094: clean Release build 0 warnings, 0 errors; dotnet format check passed; coverage run 2692 passed, 0 failed, 0 skipped; line 92.05%, branch 85.56%, thresholds met; full Release suite 2712 passed, 0 failed, 0 skipped; Docker tests: ran, 20 passed. No snapshot changed.
 - **Artifacts Produced:** SummaryLineIdentity.cs, SummaryLineCellAgreementTests.cs, updated specification.md, design.md (Task 23, UAT instructions), ADR-014, docs/features.md, docs/report-style-guide.md, docs/testing-strategy.md, uat-plan.json and uat-plan.md (5 new resources), regenerated artifacts and examples. README, docs/architecture.md: no change needed (no option or component layer changed).
 - **Problems Encountered:** No snapshot plan contains a summary line whose raw ID the cell names; only the new tests and the UAT plan cover that. In the fix commit three test expectations were corrected (cell suffix '(Management Group)', name attribute order, one mapping that had made an ID ambiguous). azurerm_role_assignment still shows a principal that only the plan knows as a raw ID, in the cell and on the line; the specification keeps today's format there. Rendering on GitHub and Azure DevOps is not verified.
+- **Cost:** 286k tokens, 44 min
+
+### Code Reviewer (round 3)
+
+- **Date:** 2026-12-12
+- **Summary:** Reviewed against origin/main in gemini via agy (gemini-4-neon). Verdict: APPROVED. Findings: 3 Minor, 2 Suggestion
+- **Artifacts Produced:** docs/features/147-guid-display-name-resolution/code-review.md
+- **Problems Encountered:** None
+- **Cost:** 348223 tokens, 309s

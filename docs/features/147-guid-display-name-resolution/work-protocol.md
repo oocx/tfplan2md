@@ -110,3 +110,4 @@
 - **Summary:** Round 2: closed #138/#123 (no Maintainer comments), created GitHub #139 and Azure DevOps #124; verified comment completeness and summary-line IDs; awaiting Maintainer decision
 - **Artifacts Produced:** docs/features/147-guid-display-name-resolution/uat-report.md
 - **Problems Encountered:** None
+- **Cost:** unavailable (not yet reported by the harness when recorded)

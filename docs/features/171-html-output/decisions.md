@@ -405,6 +405,46 @@ was checked, what remains uncertain, and one suggested next step.
   - **Checked:** nothing was built. The branch tip is unchanged apart from this entry.
   - **Next:** implement points 1–4 in that order (infrastructure, then network and application collections, then
     NSG, then the policy group), then point 5. Then review #7 (Codex, from `9fc1ad61`).
+- **2026-12-20** — §3.7 step 4, AzureRM, first part: three of the five views are built and pushed. The session stopped
+  at 97 % of the 5-hour usage window.
+  - **Commits:**
+    - `de9b51de`: the extension point. It adds `IHtmlResourceView` (with `HtmlResourceViewParts`: claimed rows, a
+      writer above and one below the table, `Open`) and `IHtmlResourceViewProvider`, which `CompositionRoot` collects;
+      the notice set is now the markdown renderer types minus the HTML view types. It also adds
+      `Reporting.Tables.ElementTable` with `ElementTableBuilder` and `HtmlGeneration.Views.ElementTableView`.
+      `AttributeTableView` and `NamedRowsView` leave out claimed rows, `FirewallCollectionStructure` is neutral and
+      `AttributeChangeDetection` moves to `Reporting.Helpers`.
+    - `a77f4b38`: firewall network and application rule collections.
+    - `4c5f1b00`: network security groups.
+  - **As built (differs from the plan above):**
+    1. NSG inline rules have no named elements, because parent-child grouping takes them. On update their rows sit
+       in `MergedInlineAttributeChanges`. `ElementTableBuilder.BuildByName` matches the rules by `name` in the masked
+       state, as the markdown factory does, and claims rows by their name-keyed path from both row lists.
+    2. A cell is compared as a whole. A value that moves between a column's attributes
+       (`source_port_range` → `source_port_ranges`) stays unmarked.
+    3. `ElementColumn.FormatAs` names the attribute whose formatting a column takes, as markdown does (`protocol`,
+       `source_address_prefix`, `destination_ports`). Empty strings are skipped.
+    4. The scroll region is a `<section aria-label="… of <address>" tabindex="0">`; html-validate requires a native
+       element and a unique label.
+    5. Not done: rule attributes without a column (markdown appends them to the description cell) stay generic rows,
+       and unchanged ones of a changed rule are not shown. The create table has no Change column, while the markdown
+       NSG table has one.
+  - **Checked:**
+    - `scripts/test-2x.sh --all`: 3,961 of 3,961 passed. One earlier run had 4 browser tests fail under load; they
+      passed on the rerun.
+    - The markdown snapshots are unchanged.
+    - html-validate 11.29.0 passed on 170 reports.
+    - `dotnet format --verify-no-changes` passes.
+    - New snapshots: `azurerm-firewall-network-rules.html`, `azurerm-nsg-rules.html` and
+      `azurerm-nsg-merged-rules.html`. The demo snapshot is updated.
+  - **Not done:**
+    - The policy rule collection group: build it with `ElementTableBuilder.Build` per collection (`parentPath` = the
+      collection's keyed path), using the columns of `FirewallPolicyRuleCells`, which should move to a neutral class.
+    - Role assignments (point 5).
+    - A scripts-off Playwright test for the rule table.
+    - The demo upload and review #7.
+  - **Next:** the policy group view, then role assignments, then the Playwright test, the demo upload
+    (`gh pr-artifact publish 722 -R oocx/tfplan2md <file>`) and review #7 (Codex, from `9fc1ad61`).
 
 ## 4. Maintainer decisions
 

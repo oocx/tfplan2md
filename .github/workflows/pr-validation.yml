@@ -466,7 +466,8 @@ jobs:
       # 171 architecture §3.6: the HTML report must be valid HTML. Validates the demo and the report of every TestData plan
       # with html-validate's recommended rules (.htmlvalidate.json); the version is pinned. wcag/h32 (a form needs a
       # submit button) is off: the report's filter form exists only for its reset button and never submits (the CSP
-      # has form-action 'none').
+      # has form-action 'none'). no-trailing-whitespace is off: a large value's lines are <pre> content, each ending
+      # in its own line break, and a value line may end in spaces that must be shown as they are.
       - name: Validate HTML reports
         run: |
           set -euo pipefail

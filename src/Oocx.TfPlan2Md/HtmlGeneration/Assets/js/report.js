@@ -18,7 +18,8 @@
   // Expand all / Collapse all: without the script the stylesheet forces what each card shows, which its own toggle
   // cannot change. With it, the choice sets or clears open on every card, so each card can still be toggled
   // afterwards; "As rendered" restores the state each card was written with. data-script turns the stylesheet's
-  // override off. A click on the checked option applies it again.
+  // override off. A click on the checked option applies it again; a change without a click (assistive technology)
+  // applies it too.
   var cards = articles
     .map(function (article) { return article.querySelector(":scope > details"); })
     .filter(function (details) { return details !== null; });
@@ -29,11 +30,13 @@
     if (!radio) {
       return;
     }
-    radio.addEventListener("click", function () {
+    var apply = function () {
       cards.forEach(function (details, index) {
         details.open = option[1] === null ? rendered[index] : option[1];
       });
-    });
+    };
+    radio.addEventListener("click", apply);
+    radio.addEventListener("change", apply);
   });
 
   // The navigator and the tally list the resources in the same order as the cards (depth first, merged children

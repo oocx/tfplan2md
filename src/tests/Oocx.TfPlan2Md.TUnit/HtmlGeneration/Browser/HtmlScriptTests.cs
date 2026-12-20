@@ -43,6 +43,10 @@ public class HtmlScriptTests
         await page.Keyboard.PressAsync("Escape");
         await page.Locator("#r-azurerm_storage_account-data > details > summary").ClickAsync();
         (await content.IsVisibleAsync()).Should().BeTrue(because: "the card's own toggle works after Collapse all");
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#xs-closed").ClickAsync();
+        (await content.IsVisibleAsync()).Should().BeFalse(because: "a click on the checked option applies it again");
+        await page.Keyboard.PressAsync("Escape");
 
         await page.Locator("button[popovertarget=view]").ClickAsync();
         await page.Locator("#xs-default").ClickAsync();

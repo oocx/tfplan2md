@@ -22,6 +22,12 @@ public partial class HtmlHoverContentTests
     [Arguments("security_rule[\"allow-http\"].destination_port_ranges", true)]
     [Arguments("body.properties.configuration.ingress.targetPort", true)]
     [Arguments("frontendPorts[0]", true)]
+    [Arguments("PORT", true)]
+    [Arguments("HTTP_PORT", true)]
+    [Arguments("app_settings.WEBSITES_PORT", true)]
+    [Arguments("HTTPSPort", true)]
+    [Arguments("EXPORT_DIR", false)]
+    [Arguments("IMPORTS", false)]
     [Arguments("transport", false)]
     [Arguments("support_url", false)]
     [Arguments("report_name", false)]
@@ -113,6 +119,48 @@ public partial class HtmlHoverContentTests
         preview.Value.Should().Contain("… 1994 lines more; follow the link for the full value.");
         Encoding.UTF8.GetByteCount(preview.Value).Should().BeLessThan(1_500);
     }
+
+    /// <summary>A change previews its first changed lines, with their markers.</summary>
+    [Test]
+    public void LargeValuePreview_OfAChange_ShowsTheChangedLines()
+    {
+        var before = string.Join("\\n", Enumerable.Range(0, 20).Select(line => $"line {line}"));
+        var after = before.Replace("line 12", "line twelve", StringComparison.Ordinal);
+        var preview = PreviewRegex().Match(Render(Update(before, after))).Value;
+
+        preview.Should().Contain("first changed lines, 2 lines changed")
+            .And.Contain("<del>- line 12\n</del><ins>+ line twelve\n</ins>")
+            .And.NotContain("line 0");
+    }
+
+    /// <summary>A two-sided value without changed lines, here JSON that is equal once indented, previews its first lines.</summary>
+    [Test]
+    public void LargeValuePreview_WithoutChangedLines_ShowsTheFirstLines()
+    {
+        var keys = string.Join(",", Enumerable.Range(0, 30).Select(key => $"\\\"key{key}\\\":{key}"));
+        var spaced = string.Join(", ", Enumerable.Range(0, 30).Select(key => $"\\\"key{key}\\\": {key}"));
+        var preview = PreviewRegex().Match(Render(Update("{" + keys + "}", "{" + spaced + "}"))).Value;
+
+        preview.Should().Contain("first lines of 32 lines").And.Contain("<span>{\n</span>");
+        LineRegex().Matches(preview).Should().HaveCount(6);
+    }
+
+    /// <summary>
+    /// Returns an in-place update of a <c>terraform_data</c> input.
+    /// </summary>
+    /// <param name="before">The input before, escaped for JSON.</param>
+    /// <param name="after">The input after, escaped for JSON.</param>
+    /// <returns>The resource change JSON.</returns>
+    private static string Update(string before, string after) => $$"""
+        {
+          "address": "terraform_data.big",
+          "mode": "managed",
+          "type": "terraform_data",
+          "name": "big",
+          "provider_name": "terraform.io/builtin/terraform",
+          "change": { "actions": ["update"], "before": { "input": "{{before}}" }, "after": { "input": "{{after}}" }, "after_unknown": {}, "before_sensitive": {}, "after_sensitive": {} }
+        }
+        """;
 
     /// <summary>
     /// Renders a plan with one resource change.

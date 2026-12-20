@@ -6,7 +6,7 @@
       display: block;
     }
 
-    body > nav, .toolbar, .large-value button, td button:not(:has(code)), [popover]:not([data-print]) {
+    body > nav, .toolbar, .large-value button, td button:not(:has(code)), [data-copy-button], [popover]:not([data-print]) {
       display: none;
     }
 

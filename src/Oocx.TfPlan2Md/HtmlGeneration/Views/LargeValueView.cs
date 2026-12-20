@@ -100,12 +100,14 @@ internal static class LargeValueView
     /// <param name="previewId">The preview's id.</param>
     private static void WritePreview(HtmlWriter html, string name, List<DiffLine> lines, bool oneSided, int changedLines, string previewId)
     {
-        var shown = (oneSided ? lines : lines.Where(line => line.Change != LineChange.Unchanged)).Take(PreviewLines).ToList();
-        var total = oneSided ? lines.Count : changedLines;
+        // A value without changed lines (unchanged, or equal once JSON is indented) previews its first lines.
+        var showChanges = !oneSided && changedLines > 0;
+        var shown = (showChanges ? lines.Where(line => line.Change != LineChange.Unchanged) : lines).Take(PreviewLines).ToList();
+        var total = showChanges ? changedLines : lines.Count;
         html.Start("div", "value-popover").Attribute("popover", "hint").Attribute("id", previewId).Attribute("role", "tooltip")
             .Attribute("aria-label", "Preview of " + name);
         html.Start("p").Start("strong").Text(name).End().Text(" — ")
-            .Text(oneSided ? $"first lines of {Lines(total)}" : $"first changed lines, {Lines(total)} changed").End();
+            .Text(showChanges ? $"first changed lines, {Lines(total)} changed" : $"first lines of {Lines(total)}").End();
         html.Start("pre").Start("code");
         foreach (var line in shown)
         {

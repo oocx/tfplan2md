@@ -3,15 +3,18 @@ using Oocx.TfPlan2Md.Reporting.Values;
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
 /// <summary>
-/// Collects the popovers of one resource: one per resolved identity (name shown, ID and source in the popover) and one
-/// per Azure resource ID shown in readable form (the full ID in the popover, selectable with one click).
+/// Collects the popovers of the report: per resource, one per resolved identity (name shown, ID and source in the
+/// popover) and one per Azure resource ID shown in readable form (the full ID, selectable with one click). Every
+/// popover invoker of the report is written by <see cref="Invoker"/>.
 /// </summary>
 /// <remarks>
-/// A value cell writes only the invoker button; the popovers are written once per resource, after the identity
-/// legend, so a name that appears in several rows costs one popover. A popover opens on click (<c>popovertarget</c>)
-/// and is placed next to its button with anchor positioning; both work without scripts. Values reach this class only
-/// after masking: a masked value is never formatted, so it never gets a popover (R7).
-/// Related feature: docs/features/171-html-output/specification.md (§2.5 identity chips), architecture.md (§3.5.1).
+/// A value cell writes only the invoker button; the resource's popovers are written once per resource, after the
+/// identity legend, so a name that appears in several rows costs one popover. Each invoker opens its popover on hover and on keyboard focus (<c>interestfor</c>) and on click or tap
+/// (<c>popovertarget</c> with <c>popovertargetaction="show"</c>, so a click after hovering keeps it open). The popover
+/// is placed next to its invoker with anchor positioning. All of it works without scripts. Values reach this class
+/// only after masking: a masked value is never formatted, so it never gets a popover (R7).
+/// Related feature: docs/features/171-html-output/specification.md (§2.5 identity chips and hover popovers),
+/// architecture.md (§3.5.1).
 /// </remarks>
 internal sealed class ValuePopovers(ElementIds ids)
 {
@@ -33,7 +36,8 @@ internal sealed class ValuePopovers(ElementIds ids)
         var frame = _frames.Pop();
         foreach (var (identity, id) in frame.Identities)
         {
-            html.Start("div", "value-popover").Attribute("popover").Attribute("id", id);
+            html.Start("div", "value-popover").Attribute("popover").Attribute("id", id).Attribute("role", "group")
+                .Attribute("aria-label", "ID of " + identity.Name);
             html.Start("p").Start("strong").Text(identity.Name).End().End();
             html.Start("p").Text("ID ").Start("code").Attribute("data-copy").Text(identity.Id).End().End();
             html.Element("p", "Source: " + identity.Source);
@@ -43,7 +47,8 @@ internal sealed class ValuePopovers(ElementIds ids)
         foreach (var (value, id) in frame.ResourceIds)
         {
             // The only copy of the full ID in the report, so print shows it (data-print).
-            html.Start("div", "value-popover").Attribute("popover").Attribute("id", id).Attribute("data-print");
+            html.Start("div", "value-popover").Attribute("popover").Attribute("id", id).Attribute("data-print")
+                .Attribute("role", "group").Attribute("aria-label", "Full ID");
             html.Start("p").Text("Full ID ").Start("code").Attribute("data-copy").Text(value).End().End();
             html.End();
         }
@@ -71,8 +76,7 @@ internal sealed class ValuePopovers(ElementIds ids)
                 continue;
             }
 
-            html.Start("button").Attribute("type", "button").Attribute("popovertarget", IdentityPopover(frame, identity))
-                .Attribute("aria-label", part.Text + ", show ID");
+            Invoker(html, IdentityPopover(frame, identity), part.Text + ", show ID");
             html.Code(part.Text).End();
         }
     }
@@ -99,9 +103,21 @@ internal sealed class ValuePopovers(ElementIds ids)
             frame.ResourceIds.Add((raw, id));
         }
 
-        html.Text(" ").Start("button").Attribute("type", "button").Attribute("popovertarget", id).Attribute("aria-label", "Show full ID")
-            .Text("🔗").End();
+        html.Text(" ");
+        Invoker(html, id, "Show full ID");
+        html.Text("🔗").End();
     }
+
+    /// <summary>
+    /// Starts the button that opens a popover: on hover and keyboard focus (<c>interestfor</c>), and on click or tap.
+    /// The click only shows the popover, so a click after hovering does not close it again.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="popoverId">The popover's id.</param>
+    /// <param name="label">The button's accessible name.</param>
+    internal static void Invoker(HtmlWriter html, string popoverId, string label)
+        => html.Start("button").Attribute("type", "button").Attribute("interestfor", popoverId)
+            .Attribute("popovertarget", popoverId).Attribute("popovertargetaction", "show").Attribute("aria-label", label);
 
     /// <summary>
     /// Checks whether a code part shows an identity's name, alone or after its icon.

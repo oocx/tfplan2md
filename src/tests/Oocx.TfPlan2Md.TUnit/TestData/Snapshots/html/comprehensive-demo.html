@@ -309,7 +309,10 @@
 <tr data-change="added"><th scope="row">account_tier</th><td><code>Standard</code></td></tr>
 <tr data-change="added"><th scope="row">allow_blob_public_access</th><td><code>❌ false</code></td></tr>
 <tr data-change="added"><th scope="row">location</th><td><code>🌍 eastus</code></td></tr>
-<tr data-change="added"><th scope="row">min_tls_version <small>⚠️ Medium</small></th><td><code>TLS1_2</code></td></tr>
+<tr data-change="added"><th scope="row">min_tls_version <button type="button" interestfor="fnd-r-azurerm_storage_account-logs-min_tls_version" popovertarget="fnd-r-azurerm_storage_account-logs-min_tls_version" popovertargetaction="show" aria-label="Medium, 1 finding on min_tls_version, show details"><small>⚠️ Medium</small></button>
+<div class="value-popover" popover="hint" id="fnd-r-azurerm_storage_account-logs-min_tls_version" role="tooltip" aria-label="Findings on min_tls_version">
+<p><strong>⚠️ Medium</strong> <code>CKV_AZURE_2</code> (Checkov)</p>
+<p>Storage account should enforce TLS 1.2.</p></div></th><td><code>TLS1_2</code></td></tr>
 <tr data-change="added"><th scope="row">name</th><td><code>🆔 sttfplan2mdlogs</code></td></tr>
 <tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr></tbody></table>
 <ul class="tags" aria-label="Tags">
@@ -368,8 +371,8 @@
 <tr data-change="added"><th scope="row">api_name</th><td><code>users</code></td></tr>
 <tr data-change="added"><th scope="row">display_name</th><td><code>Get Profile</code></td></tr>
 <tr data-change="added"><th scope="row">operation_id</th><td><code>get-profile</code></td></tr>
-<tr data-change="added"><th scope="row">policy_content</th><td><a href="#lv-azurerm_api_management_api_operation-get_profile-0">large value, shown below</a></td></tr>
-<tr data-change="added"><th scope="row">policy_xml</th><td><a href="#lv-azurerm_api_management_api_operation-get_profile-1">large value, shown below</a></td></tr>
+<tr data-change="added"><th scope="row">policy_content</th><td><a href="#lv-azurerm_api_management_api_operation-get_profile-0" interestfor="lvp-azurerm_api_management_api_operation-get_profile-0">large value, shown below</a></td></tr>
+<tr data-change="added"><th scope="row">policy_xml</th><td><a href="#lv-azurerm_api_management_api_operation-get_profile-1" interestfor="lvp-azurerm_api_management_api_operation-get_profile-1">large value, shown below</a></td></tr>
 <tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr></tbody></table>
 <details class="large-value" id="lv-azurerm_api_management_api_operation-get_profile-0">
 <summary>policy_content — 15 lines</summary>
@@ -391,12 +394,26 @@
 </span><span>  }
 </span><span>}
 </span></code></pre></dialog></div></details>
+<div class="value-popover" popover="hint" id="lvp-azurerm_api_management_api_operation-get_profile-0" role="tooltip" aria-label="Preview of policy_content">
+<p><strong>policy_content</strong> — first lines of 15 lines</p>
+<pre><code><span>{
+</span><span>  "properties": {
+</span><span>    "displayName": "Example Policy",
+</span><span>    "mode": "All",
+</span><span>    "description": "A long description that exceeds the large-value threshold for formatting",
+</span><span>    "settings": {
+</span></code></pre>
+<p>… 9 lines more; follow the link for the full value.</p></div>
 <details class="large-value" id="lv-azurerm_api_management_api_operation-get_profile-1">
 <summary>policy_xml — 1 line</summary>
 <div><button type="button" commandfor="lvd-lv-azurerm_api_management_api_operation-get_profile-1" command="show-modal">⤢ Full view</button>
 <dialog id="lvd-lv-azurerm_api_management_api_operation-get_profile-1" aria-label="policy_xml"><button type="button" commandfor="lvd-lv-azurerm_api_management_api_operation-get_profile-1" command="close">✕ Close</button>
 <pre><code><span>&lt;policies&gt;&lt;inbound&gt;&lt;base /&gt;&lt;set-header name='x-test' exists-action='override' value='true' /&gt;&lt;/inbound&gt;&lt;backend&gt;&lt;base /&gt;&lt;/backend&gt;&lt;/policies&gt;
-</span></code></pre></dialog></div></details></div></details></article>
+</span></code></pre></dialog></div></details>
+<div class="value-popover" popover="hint" id="lvp-azurerm_api_management_api_operation-get_profile-1" role="tooltip" aria-label="Preview of policy_xml">
+<p><strong>policy_xml</strong> — first lines of 1 line</p>
+<pre><code><span>&lt;policies&gt;&lt;inbound&gt;&lt;base /&gt;&lt;set-header name='x-test' exists-action='override' value='true' /&gt;&lt;/inbou…
+</span></code></pre></div></div></details></article>
 <article class="resource" id="r-azurerm_api_management_named_value-client_id" data-action="create" data-address="azurerm_api_management_named_value.client_id" data-fp="3" data-ft="9">
 <details>
 <summary>
@@ -425,7 +442,7 @@
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
 <tr data-change="added"><th scope="row">subscription</th><td><code>🔑 Production</code></td></tr>
-<tr data-change="added"><th scope="row">subscription_id</th><td><button type="button" popovertarget="idp-r-azurerm_subscription-demo-0" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button></td></tr></tbody></table>
+<tr data-change="added"><th scope="row">subscription_id</th><td><button type="button" interestfor="idp-r-azurerm_subscription-demo-0" popovertarget="idp-r-azurerm_subscription-demo-0" popovertargetaction="show" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button></td></tr></tbody></table>
 <details class="identifiers">
 <summary>🆔 Identifiers (1)</summary>
 <table>
@@ -433,7 +450,7 @@
 <tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
 <tbody>
 <tr><td>Production</td><td><code>12345678-1234-1234-1234-123456789012</code></td><td>mapping: subscriptions</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-r-azurerm_subscription-demo-0">
+<div class="value-popover" popover id="idp-r-azurerm_subscription-demo-0" role="group" aria-label="ID of Production">
 <p><strong>Production</strong></p>
 <p>ID <code data-copy>12345678-1234-1234-1234-123456789012</code></p>
 <p>Source: mapping: subscriptions</p></div></div></details></article>
@@ -474,13 +491,13 @@
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
 <tr data-change="added"><th scope="row">body.properties.configuration.ingress.external</th><td><code>✅ true</code></td></tr>
-<tr data-change="added"><th scope="row">body.properties.configuration.ingress.targetPort</th><td><code>🔌 8080</code></td></tr>
+<tr data-change="added"><th scope="row">body.properties.configuration.ingress.targetPort</th><td><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></td></tr>
 <tr data-change="added"><th scope="row">body.properties.configuration.ingress.transport</th><td><code>auto</code></td></tr></tbody>
 <tbody>
 <tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">body.properties.configuration.secrets <code>registry-password</code></th></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">value</th><td><code data-kind="sensitive">(sensitive)</code></td></tr></tbody>
 <tbody>
-<tr data-change="added"><th scope="row">body.properties.managedEnvironmentId</th><td>ManagedEnvironments <code>🆔 cae-demo</code> in resource group <code>📁 rg-tfplan2md-demo</code> of subscription <button type="button" popovertarget="idp-r-azapi_resource-container_app-0" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" popovertarget="rid-r-azapi_resource-container_app-0" aria-label="Show full ID">🔗</button></td></tr></tbody>
+<tr data-change="added"><th scope="row">body.properties.managedEnvironmentId</th><td>ManagedEnvironments <code>🆔 cae-demo</code> in resource group <code>📁 rg-tfplan2md-demo</code> of subscription <button type="button" interestfor="idp-r-azapi_resource-container_app-0" popovertarget="idp-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" interestfor="rid-r-azapi_resource-container_app-0" popovertarget="rid-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr></tbody>
 <tbody>
 <tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">body.properties.template.containers <code>app</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">image</th><td><code>myregistry.azurecr.io/myapp:latest</code></td></tr>
@@ -491,7 +508,7 @@
 <tr data-change="added"><th scope="row">body.properties.template.scale.minReplicas</th><td><code>1</code></td></tr>
 <tr data-change="added"><th scope="row">location</th><td><code>🌍 eastus</code></td></tr>
 <tr data-change="added"><th scope="row">name</th><td><code>🆔 ca-tfplan2md-demo</code></td></tr>
-<tr data-change="added"><th scope="row">parent_id</th><td><code>📁 rg-tfplan2md-demo</code> in subscription <button type="button" popovertarget="idp-r-azapi_resource-container_app-0" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" popovertarget="rid-r-azapi_resource-container_app-1" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="added"><th scope="row">parent_id</th><td><code>📁 rg-tfplan2md-demo</code> in subscription <button type="button" interestfor="idp-r-azapi_resource-container_app-0" popovertarget="idp-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" interestfor="rid-r-azapi_resource-container_app-1" popovertarget="rid-r-azapi_resource-container_app-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
 <tr data-change="added"><th scope="row">type</th><td><code>Microsoft.App/containerApps@2023-05-01</code></td></tr></tbody></table>
 <ul class="tags" aria-label="Tags">
 <li><code>environment: demo</code></li></ul>
@@ -502,13 +519,13 @@
 <tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
 <tbody>
 <tr><td>Production</td><td><code>12345678-1234-1234-1234-123456789012</code></td><td>mapping: subscriptions</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-r-azapi_resource-container_app-0">
+<div class="value-popover" popover id="idp-r-azapi_resource-container_app-0" role="group" aria-label="ID of Production">
 <p><strong>Production</strong></p>
 <p>ID <code data-copy>12345678-1234-1234-1234-123456789012</code></p>
 <p>Source: mapping: subscriptions</p></div>
-<div class="value-popover" popover id="rid-r-azapi_resource-container_app-0" data-print>
+<div class="value-popover" popover id="rid-r-azapi_resource-container_app-0" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo/providers/Microsoft.App/managedEnvironments/cae-demo</code></p></div>
-<div class="value-popover" popover id="rid-r-azapi_resource-container_app-1" data-print>
+<div class="value-popover" popover id="rid-r-azapi_resource-container_app-1" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo</code></p></div></div></details></article>
 <article class="resource" id="r-azuread_user-platform_admin" data-action="create" data-address="azuread_user.platform_admin" data-fp="1" data-ft="6">
 <details>
@@ -777,7 +794,7 @@
 <li><code>✳️</code></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_ports</th><td>
 <ul class="collection">
-<li><code>🔌 80</code></li></ul></td></tr>
+<li><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">protocols</th><td>
 <ul class="collection">
 <li><code>TCP</code></li></ul></td></tr>
@@ -792,7 +809,7 @@
 <li><code>✳️</code></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_ports</th><td>
 <ul class="collection">
-<li><code>🔌 443</code></li></ul></td></tr>
+<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">protocols</th><td>
 <ul class="collection">
 <li><code>TCP</code></li></ul></td></tr>
@@ -836,9 +853,9 @@
 <li><ins><code>🌐 10.2.2.0/24</code></ins></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_ports</th><td>
 <ul class="collection">
-<li><code>🔌 8443</code></li></ul></td><td>
+<li><button type="button" interestfor="pt-8443" popovertarget="pt-8443" popovertargetaction="show" aria-label="8443, explain port"><code>🔌 8443</code></button></li></ul></td><td>
 <ul class="collection">
-<li><code>🔌 8443</code></li>
+<li><button type="button" interestfor="pt-8443" popovertarget="pt-8443" popovertargetaction="show" aria-label="8443, explain port"><code>🔌 8443</code></button></li>
 <li><ins><code>🔌 9443</code></ins></li></ul></td></tr></tbody>
 <tbody>
 <tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 rule <code>allow-dns</code></th></tr>
@@ -871,7 +888,7 @@
 <li><ins><code>🌐 10.1.5.0/24</code></ins></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_ports</th><td>-</td><td>
 <ul class="collection">
-<li><ins><code>🔌 8080</code></ins></li></ul></td></tr>
+<li><ins><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></ins></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">protocols</th><td>-</td><td>
 <ul class="collection">
 <li><ins><code>TCP</code></ins></li></ul></td></tr>
@@ -886,7 +903,7 @@
 <li><del><code>🌐 10.1.3.0/24</code></del></li></ul></td><td>-</td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_ports</th><td>
 <ul class="collection">
-<li><del><code>🔌 80</code></del></li></ul></td><td>-</td></tr>
+<li><del><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></del></li></ul></td><td>-</td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">protocols</th><td>
 <ul class="collection">
 <li><del><code>TCP</code></del></li></ul></td><td>-</td></tr>
@@ -901,7 +918,7 @@
 <li><ins><code>🌐 10.1.3.0/24</code></ins></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_ports</th><td>-</td><td>
 <ul class="collection">
-<li><ins><code>🔌 443</code></ins></li></ul></td></tr>
+<li><ins><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></ins></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">protocols</th><td>-</td><td>
 <ul class="collection">
 <li><ins><code>TCP</code></ins></li></ul></td></tr>
@@ -923,7 +940,7 @@
 <tbody>
 <tr data-change="removed"><th scope="row">security_rule["allow-http"].access</th><td><del><code>Allow</code></del></td><td>-</td></tr>
 <tr data-change="removed"><th scope="row">security_rule["allow-http"].destination_address_prefix</th><td><del><code>✳️</code></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].destination_port_range</th><td><del><code>🔌 80</code></del></td><td>-</td></tr>
+<tr data-change="removed"><th scope="row">security_rule["allow-http"].destination_port_range</th><td><del><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></del></td><td>-</td></tr>
 <tr data-change="removed"><th scope="row">security_rule["allow-http"].direction</th><td><del><code>Inbound</code></del></td><td>-</td></tr>
 <tr data-change="removed"><th scope="row">security_rule["allow-http"].name</th><td><del><code>allow-http</code></del></td><td>-</td></tr>
 <tr data-change="removed"><th scope="row">security_rule["allow-http"].priority</th><td><del><code>100</code></del></td><td>-</td></tr>
@@ -932,7 +949,7 @@
 <tr data-change="removed"><th scope="row">security_rule["allow-http"].source_port_range</th><td><del><code>✳️</code></del></td><td>-</td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-https"].access</th><td>-</td><td><ins><code>Allow</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-https"].destination_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].destination_port_range</th><td>-</td><td><ins><code>🔌 443</code></ins></td></tr>
+<tr data-change="added"><th scope="row">security_rule["allow-https"].destination_port_range</th><td>-</td><td><ins><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-https"].direction</th><td>-</td><td><ins><code>Inbound</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-https"].name</th><td>-</td><td><ins><code>allow-https</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-https"].priority</th><td>-</td><td><ins><code>100</code></ins></td></tr>
@@ -942,7 +959,7 @@
 <tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].access</th><td>-</td><td><ins><code>Allow</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].description</th><td>-</td><td><ins><code>Allow outbound HTTPS</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].destination_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].destination_port_range</th><td>-</td><td><ins><code>🔌 443</code></ins></td></tr>
+<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].destination_port_range</th><td>-</td><td><ins><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].direction</th><td>-</td><td><ins><code>Outbound</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].name</th><td>-</td><td><ins><code>allow-outbound-https</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].priority</th><td>-</td><td><ins><code>300</code></ins></td></tr>
@@ -952,7 +969,7 @@
 <tr data-change="added"><th scope="row">security_rule["deny-rdp"].access</th><td>-</td><td><ins><code>Deny</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["deny-rdp"].description</th><td>-</td><td><ins><code>Block RDP from internet</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["deny-rdp"].destination_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].destination_port_range</th><td>-</td><td><ins><code>🔌 3389</code></ins></td></tr>
+<tr data-change="added"><th scope="row">security_rule["deny-rdp"].destination_port_range</th><td>-</td><td><ins><button type="button" interestfor="pt-3389" popovertarget="pt-3389" popovertargetaction="show" aria-label="3389, explain port"><code>🔌 3389</code></button></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["deny-rdp"].direction</th><td>-</td><td><ins><code>Inbound</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["deny-rdp"].name</th><td>-</td><td><ins><code>deny-rdp</code></ins></td></tr>
 <tr data-change="added"><th scope="row">security_rule["deny-rdp"].priority</th><td>-</td><td><ins><code>200</code></ins></td></tr>
@@ -996,9 +1013,9 @@
 <tbody>
 <tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">rule <code>allow-azure-services</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td><code>Azure platform services</code></td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><code>🔌 443</code></td></tr>
+<tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].type</th><td><code>Https</code></td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">protocols[1].port</th><td><code>🔌 80</code></td></tr>
+<tr data-change="added" data-depth="1"><th scope="row">protocols[1].port</th><td><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[1].type</th><td><code>Http</code></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>
 <ul class="collection">
@@ -1014,7 +1031,7 @@
 <tbody>
 <tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">rule <code>allow-github</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td><code>GitHub access for CI/CD</code></td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><code>🔌 443</code></td></tr>
+<tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].type</th><td><code>Https</code></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>
 <ul class="collection">
@@ -1027,7 +1044,7 @@
 <tbody>
 <tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">rule <code>allow-monitoring</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td><code>Monitoring endpoints</code></td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><code>🔌 443</code></td></tr>
+<tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].type</th><td><code>Https</code></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>
 <ul class="collection">
@@ -1050,11 +1067,11 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
-<tr data-change="added"><th scope="row">principal_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-rg_reader-0" aria-label="👤 Jane Doe, show ID"><code>👤 Jane Doe</code></button></td></tr>
+<tr data-change="added"><th scope="row">principal_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-rg_reader-0" popovertarget="idp-r-module-security-azurerm_role_assignment-rg_reader-0" popovertargetaction="show" aria-label="👤 Jane Doe, show ID"><code>👤 Jane Doe</code></button></td></tr>
 <tr data-change="added"><th scope="row">principal_type</th><td><code>👤 User</code></td></tr>
-<tr data-change="added"><th scope="row">role_definition_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-rg_reader-1" aria-label="🛡️ Reader, show ID"><code>🛡️ Reader</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_role_assignment-rg_reader-0" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="added"><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-rg_reader-1" popovertarget="idp-r-module-security-azurerm_role_assignment-rg_reader-1" popovertargetaction="show" aria-label="🛡️ Reader, show ID"><code>🛡️ Reader</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_role_assignment-rg_reader-0" popovertarget="rid-r-module-security-azurerm_role_assignment-rg_reader-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
 <tr data-change="added"><th scope="row">role_definition_name</th><td><code>🛡️ Reader</code></td></tr>
-<tr data-change="added"><th scope="row">scope</th><td><code>📁 rg-tfplan2md-demo</code> in subscription <button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-rg_reader-2" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_role_assignment-rg_reader-1" aria-label="Show full ID">🔗</button></td></tr></tbody></table>
+<tr data-change="added"><th scope="row">scope</th><td><code>📁 rg-tfplan2md-demo</code> in subscription <button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-rg_reader-2" popovertarget="idp-r-module-security-azurerm_role_assignment-rg_reader-2" popovertargetaction="show" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_role_assignment-rg_reader-1" popovertarget="rid-r-module-security-azurerm_role_assignment-rg_reader-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr></tbody></table>
 <details class="identifiers">
 <summary>🆔 Identifiers (3)</summary>
 <table>
@@ -1064,21 +1081,21 @@
 <tr><td>Jane Doe</td><td><code>00000000-0000-0000-0000-000000000001</code></td><td>mapping: users</td></tr>
 <tr><td>Reader</td><td><code>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></td><td>built-in</td></tr>
 <tr><td>Production</td><td><code>12345678-1234-1234-1234-123456789012</code></td><td>mapping: subscriptions</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-rg_reader-0">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-rg_reader-0" role="group" aria-label="ID of Jane Doe">
 <p><strong>Jane Doe</strong></p>
 <p>ID <code data-copy>00000000-0000-0000-0000-000000000001</code></p>
 <p>Source: mapping: users</p></div>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-rg_reader-1">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-rg_reader-1" role="group" aria-label="ID of Reader">
 <p><strong>Reader</strong></p>
 <p>ID <code data-copy>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p>
 <p>Source: built-in</p></div>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-rg_reader-2">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-rg_reader-2" role="group" aria-label="ID of Production">
 <p><strong>Production</strong></p>
 <p>ID <code data-copy>12345678-1234-1234-1234-123456789012</code></p>
 <p>Source: mapping: subscriptions</p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-rg_reader-0" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-rg_reader-0" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-rg_reader-1" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-rg_reader-1" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo</code></p></div></div></details></article>
 <article class="resource" id="r-module-security-azurerm_role_assignment-storage_reader" data-action="create" data-address="module.security.azurerm_role_assignment.storage_reader" data-fp="3" data-ft="19">
 <details>
@@ -1092,11 +1109,11 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
-<tr data-change="added"><th scope="row">principal_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-storage_reader-0" aria-label="👥 DevOps Team, show ID"><code>👥 DevOps Team</code></button></td></tr>
+<tr data-change="added"><th scope="row">principal_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-storage_reader-0" popovertarget="idp-r-module-security-azurerm_role_assignment-storage_reader-0" popovertargetaction="show" aria-label="👥 DevOps Team, show ID"><code>👥 DevOps Team</code></button></td></tr>
 <tr data-change="added"><th scope="row">principal_type</th><td><code>👥 Group</code></td></tr>
-<tr data-change="added"><th scope="row">role_definition_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-storage_reader-1" aria-label="🛡️ Storage Blob Data Reader, show ID"><code>🛡️ Storage Blob Data Reader</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_role_assignment-storage_reader-0" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="added"><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-storage_reader-1" popovertarget="idp-r-module-security-azurerm_role_assignment-storage_reader-1" popovertargetaction="show" aria-label="🛡️ Storage Blob Data Reader, show ID"><code>🛡️ Storage Blob Data Reader</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_role_assignment-storage_reader-0" popovertarget="rid-r-module-security-azurerm_role_assignment-storage_reader-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
 <tr data-change="added"><th scope="row">role_definition_name</th><td><code>🛡️ Storage Blob Data Reader</code></td></tr>
-<tr data-change="added"><th scope="row">scope</th><td>Storage Account <code>🆔 sttfplan2mdlogs</code> in resource group <code>📁 rg-tfplan2md-demo</code> of subscription <button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-storage_reader-2" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_role_assignment-storage_reader-1" aria-label="Show full ID">🔗</button></td></tr></tbody></table>
+<tr data-change="added"><th scope="row">scope</th><td>Storage Account <code>🆔 sttfplan2mdlogs</code> in resource group <code>📁 rg-tfplan2md-demo</code> of subscription <button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-storage_reader-2" popovertarget="idp-r-module-security-azurerm_role_assignment-storage_reader-2" popovertargetaction="show" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_role_assignment-storage_reader-1" popovertarget="rid-r-module-security-azurerm_role_assignment-storage_reader-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr></tbody></table>
 <details class="identifiers">
 <summary>🆔 Identifiers (3)</summary>
 <table>
@@ -1106,21 +1123,21 @@
 <tr><td>DevOps Team</td><td><code>00000000-0000-0000-0000-000000000002</code></td><td>mapping: groups</td></tr>
 <tr><td>Storage Blob Data Reader</td><td><code>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></td><td>built-in</td></tr>
 <tr><td>Production</td><td><code>12345678-1234-1234-1234-123456789012</code></td><td>mapping: subscriptions</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-storage_reader-0">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-storage_reader-0" role="group" aria-label="ID of DevOps Team">
 <p><strong>DevOps Team</strong></p>
 <p>ID <code data-copy>00000000-0000-0000-0000-000000000002</code></p>
 <p>Source: mapping: groups</p></div>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-storage_reader-1">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-storage_reader-1" role="group" aria-label="ID of Storage Blob Data Reader">
 <p><strong>Storage Blob Data Reader</strong></p>
 <p>ID <code data-copy>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></p>
 <p>Source: built-in</p></div>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-storage_reader-2">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-storage_reader-2" role="group" aria-label="ID of Production">
 <p><strong>Production</strong></p>
 <p>ID <code data-copy>12345678-1234-1234-1234-123456789012</code></p>
 <p>Source: mapping: subscriptions</p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-storage_reader-0" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-storage_reader-0" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/providers/Microsoft.Authorization/roleDefinitions/2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-storage_reader-1" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-storage_reader-1" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo/providers/Microsoft.Storage/storageAccounts/sttfplan2mdlogs</code></p></div></div></details></article>
 <article class="resource" id="r-module-security-azurerm_pim_eligible_role_assignment-ops" data-action="create" data-address="module.security.azurerm_pim_eligible_role_assignment.ops" data-fp="3" data-ft="16">
 <details>
@@ -1133,10 +1150,10 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
-<tr data-change="added"><th scope="row">principal_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" aria-label="👤 Jane Doe, show ID"><code>👤 Jane Doe</code></button></td></tr>
+<tr data-change="added"><th scope="row">principal_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" popovertarget="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" popovertargetaction="show" aria-label="👤 Jane Doe, show ID"><code>👤 Jane Doe</code></button></td></tr>
 <tr data-change="added"><th scope="row">principal_type</th><td><code>👤 User</code></td></tr>
-<tr data-change="added"><th scope="row">role_definition_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" aria-label="🛡️ Owner, show ID"><code>🛡️ Owner</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" aria-label="Show full ID">🔗</button></td></tr>
-<tr data-change="added"><th scope="row">scope</th><td><code>📁 rg-tfplan2md-demo</code> in subscription <button type="button" popovertarget="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-2" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" aria-label="Show full ID">🔗</button></td></tr></tbody></table>
+<tr data-change="added"><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" popovertarget="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" popovertargetaction="show" aria-label="🛡️ Owner, show ID"><code>🛡️ Owner</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" popovertarget="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="added"><th scope="row">scope</th><td><code>📁 rg-tfplan2md-demo</code> in subscription <button type="button" interestfor="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-2" popovertarget="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-2" popovertargetaction="show" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" popovertarget="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr></tbody></table>
 <details class="identifiers">
 <summary>🆔 Identifiers (3)</summary>
 <table>
@@ -1146,21 +1163,21 @@
 <tr><td>Owner</td><td><code>8e3af657-a8ff-443c-a75c-2fe8c4bcb635</code></td><td>built-in</td></tr>
 <tr><td>Jane Doe</td><td><code>00000000-0000-0000-0000-000000000001</code></td><td>mapping: users</td></tr>
 <tr><td>Production</td><td><code>12345678-1234-1234-1234-123456789012</code></td><td>mapping: subscriptions</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-0">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" role="group" aria-label="ID of Jane Doe">
 <p><strong>Jane Doe</strong></p>
 <p>ID <code data-copy>00000000-0000-0000-0000-000000000001</code></p>
 <p>Source: mapping: users</p></div>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-1">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" role="group" aria-label="ID of Owner">
 <p><strong>Owner</strong></p>
 <p>ID <code data-copy>8e3af657-a8ff-443c-a75c-2fe8c4bcb635</code></p>
 <p>Source: built-in</p></div>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-2">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_pim_eligible_role_assignment-ops-2" role="group" aria-label="ID of Production">
 <p><strong>Production</strong></p>
 <p>ID <code data-copy>12345678-1234-1234-1234-123456789012</code></p>
 <p>Source: mapping: subscriptions</p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-0" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635</code></p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_pim_eligible_role_assignment-ops-1" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo</code></p></div></div></details></article>
 <article class="resource" id="r-module-security-azurerm_role_management_policy-ops" data-action="update" data-address="module.security.azurerm_role_management_policy.ops" data-fp="3" data-ft="20">
 <details>
@@ -1194,7 +1211,7 @@
 <tr data-change="added"><th scope="row">public_network_access_enabled</th><td><code>✅ true</code></td></tr>
 <tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr>
 <tr data-change="added"><th scope="row">sku_name</th><td><code>standard</code></td></tr>
-<tr data-change="added"><th scope="row">tenant_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_key_vault-main-0" aria-label="🏢 Contoso Tenant, show ID"><code>🏢 Contoso Tenant</code></button></td></tr></tbody></table>
+<tr data-change="added"><th scope="row">tenant_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_key_vault-main-0" popovertarget="idp-r-module-security-azurerm_key_vault-main-0" popovertargetaction="show" aria-label="🏢 Contoso Tenant, show ID"><code>🏢 Contoso Tenant</code></button></td></tr></tbody></table>
 <ul class="tags" aria-label="Tags">
 <li><code>environment: demo</code></li>
 <li><code>owner: security</code></li></ul>
@@ -1205,7 +1222,7 @@
 <tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
 <tbody>
 <tr><td>Contoso Tenant</td><td><code>11111111-2222-3333-4444-555555555555</code></td><td>mapping: tenants</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_key_vault-main-0">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_key_vault-main-0" role="group" aria-label="ID of Contoso Tenant">
 <p><strong>Contoso Tenant</strong></p>
 <p>ID <code data-copy>11111111-2222-3333-4444-555555555555</code></p>
 <p>Source: mapping: tenants</p></div>
@@ -1244,7 +1261,7 @@
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
 <tr data-change="added"><th scope="row">content_type</th><td><code>password</code></td></tr>
-<tr data-change="added"><th scope="row">key_vault_id</th><td>Key Vault <code>🆔 kv-tfplan2md</code> in resource group <code>📁 rg-tfplan2md-demo</code> of subscription <button type="button" popovertarget="idp-r-module-security-azurerm_key_vault_secret-db_password-0" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_key_vault_secret-db_password-0" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="added"><th scope="row">key_vault_id</th><td>Key Vault <code>🆔 kv-tfplan2md</code> in resource group <code>📁 rg-tfplan2md-demo</code> of subscription <button type="button" interestfor="idp-r-module-security-azurerm_key_vault_secret-db_password-0" popovertarget="idp-r-module-security-azurerm_key_vault_secret-db_password-0" popovertargetaction="show" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_key_vault_secret-db_password-0" popovertarget="rid-r-module-security-azurerm_key_vault_secret-db_password-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
 <tr data-change="added"><th scope="row">name</th><td><code>🆔 db-password</code></td></tr>
 <tr data-change="changed"><th scope="row">value</th><td><code data-kind="sensitive">(sensitive)</code></td></tr></tbody></table>
 <details class="identifiers">
@@ -1254,11 +1271,11 @@
 <tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
 <tbody>
 <tr><td>Production</td><td><code>12345678-1234-1234-1234-123456789012</code></td><td>mapping: subscriptions</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_key_vault_secret-db_password-0">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_key_vault_secret-db_password-0" role="group" aria-label="ID of Production">
 <p><strong>Production</strong></p>
 <p>ID <code data-copy>12345678-1234-1234-1234-123456789012</code></p>
 <p>Source: mapping: subscriptions</p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_key_vault_secret-db_password-0" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_key_vault_secret-db_password-0" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo/providers/Microsoft.KeyVault/vaults/kv-tfplan2md</code></p></div></div></details></article>
 <article class="resource" id="r-module-security-azurerm_key_vault_secret-audit_policy" data-action="update" data-address="module.security.azurerm_key_vault_secret.audit_policy" data-fp="3" data-ft="13">
 <details>
@@ -1271,7 +1288,7 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">value</th><td><a href="#lv-module-security-azurerm_key_vault_secret-audit_policy-0">large value, shown below</a></td><td><a href="#lv-module-security-azurerm_key_vault_secret-audit_policy-0">large value, shown below</a></td></tr></tbody></table>
+<tr data-change="changed"><th scope="row">value</th><td><a href="#lv-module-security-azurerm_key_vault_secret-audit_policy-0" interestfor="lvp-module-security-azurerm_key_vault_secret-audit_policy-0">large value, shown below</a></td><td><a href="#lv-module-security-azurerm_key_vault_secret-audit_policy-0" interestfor="lvp-module-security-azurerm_key_vault_secret-audit_policy-0">large value, shown below</a></td></tr></tbody></table>
 <details class="large-value" id="lv-module-security-azurerm_key_vault_secret-audit_policy-0">
 <summary>value — 4 lines, 2 changes</summary>
 <div><button type="button" commandfor="lvd-lv-module-security-azurerm_key_vault_secret-audit_policy-0" command="show-modal">⤢ Full view</button>
@@ -1280,7 +1297,12 @@
 </span><span data-hunk><del>line2: log <mark>old</mark> activity
 </del><ins>line2: log <mark>critical</mark> activity
 </ins></span><span>line3: end
-</span></code></pre></dialog></div></details></div></details></article>
+</span></code></pre></dialog></div></details>
+<div class="value-popover" popover="hint" id="lvp-module-security-azurerm_key_vault_secret-audit_policy-0" role="tooltip" aria-label="Preview of value">
+<p><strong>value</strong> — first changed lines, 2 lines changed</p>
+<pre><code><del>- line2: log old activity
+</del><ins>+ line2: log critical activity
+</ins></code></pre></div></div></details></article>
 <article class="resource" id="r-module-security-azurerm_storage_account-analytics" data-action="update" data-address="module.security.azurerm_storage_account.analytics" data-fp="3" data-ft="21">
 <details>
 <summary>
@@ -1320,11 +1342,11 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
-<tr data-change="removed"><th scope="row">principal_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-obsolete-0" aria-label="💻 Legacy App, show ID"><code>💻 Legacy App</code></button></td></tr>
+<tr data-change="removed"><th scope="row">principal_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-obsolete-0" popovertarget="idp-r-module-security-azurerm_role_assignment-obsolete-0" popovertargetaction="show" aria-label="💻 Legacy App, show ID"><code>💻 Legacy App</code></button></td></tr>
 <tr data-change="removed"><th scope="row">principal_type</th><td><code>💻 ServicePrincipal</code></td></tr>
-<tr data-change="removed"><th scope="row">role_definition_id</th><td><button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-obsolete-1" aria-label="🛡️ Reader, show ID"><code>🛡️ Reader</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_role_assignment-obsolete-0" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="removed"><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-obsolete-1" popovertarget="idp-r-module-security-azurerm_role_assignment-obsolete-1" popovertargetaction="show" aria-label="🛡️ Reader, show ID"><code>🛡️ Reader</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_role_assignment-obsolete-0" popovertarget="rid-r-module-security-azurerm_role_assignment-obsolete-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
 <tr data-change="removed"><th scope="row">role_definition_name</th><td><code>🛡️ Reader</code></td></tr>
-<tr data-change="removed"><th scope="row">scope</th><td><code>📁 rg-old</code> in subscription <button type="button" popovertarget="idp-r-module-security-azurerm_role_assignment-obsolete-2" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" popovertarget="rid-r-module-security-azurerm_role_assignment-obsolete-1" aria-label="Show full ID">🔗</button></td></tr></tbody></table>
+<tr data-change="removed"><th scope="row">scope</th><td><code>📁 rg-old</code> in subscription <button type="button" interestfor="idp-r-module-security-azurerm_role_assignment-obsolete-2" popovertarget="idp-r-module-security-azurerm_role_assignment-obsolete-2" popovertargetaction="show" aria-label="🔑 Production, show ID"><code>🔑 Production</code></button> <button type="button" interestfor="rid-r-module-security-azurerm_role_assignment-obsolete-1" popovertarget="rid-r-module-security-azurerm_role_assignment-obsolete-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr></tbody></table>
 <details class="identifiers">
 <summary>🆔 Identifiers (3)</summary>
 <table>
@@ -1334,21 +1356,21 @@
 <tr><td>Reader</td><td><code>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></td><td>built-in</td></tr>
 <tr><td>Legacy App</td><td><code>00000000-0000-0000-0000-000000000005</code></td><td>mapping: servicePrincipals</td></tr>
 <tr><td>Production</td><td><code>12345678-1234-1234-1234-123456789012</code></td><td>mapping: subscriptions</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-obsolete-0">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-obsolete-0" role="group" aria-label="ID of Legacy App">
 <p><strong>Legacy App</strong></p>
 <p>ID <code data-copy>00000000-0000-0000-0000-000000000005</code></p>
 <p>Source: mapping: servicePrincipals</p></div>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-obsolete-1">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-obsolete-1" role="group" aria-label="ID of Reader">
 <p><strong>Reader</strong></p>
 <p>ID <code data-copy>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p>
 <p>Source: built-in</p></div>
-<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-obsolete-2">
+<div class="value-popover" popover id="idp-r-module-security-azurerm_role_assignment-obsolete-2" role="group" aria-label="ID of Production">
 <p><strong>Production</strong></p>
 <p>ID <code data-copy>12345678-1234-1234-1234-123456789012</code></p>
 <p>Source: mapping: subscriptions</p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-obsolete-0" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-obsolete-0" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p></div>
-<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-obsolete-1" data-print>
+<div class="value-popover" popover id="rid-r-module-security-azurerm_role_assignment-obsolete-1" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-old</code></p></div></div></details></article></section>
 <section class="module" id="m-module-network-module-monitoring" aria-labelledby="mh-module-network-module-monitoring" data-fm="3">
 <h3 id="mh-module-network-module-monitoring">📦 Module <code>module.network.module.monitoring</code></h3>
@@ -1393,4 +1415,14 @@ Artifact: examples/comprehensive-demo/main.tf (Line: 1, Column: 1) (rule <code>t
 <tbody>
 <tr><td>📥 Import</td><th scope="row"><code>azurerm_resource_group.imported</code> — <code>rg-imported-existing</code></th><td><code>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-imported-existing</code></td><td>✅ Ready</td></tr>
 <tr><td>🔀 Move</td><th scope="row"><code>azurerm_virtual_network.migrated</code> — <code>vnet-legacy</code></th><td><code>module.legacy.azurerm_virtual_network.main</code></td><td>✅ Ready</td></tr></tbody></table></section></main>
+<div class="value-popover" popover="hint" id="pt-8080" role="tooltip" aria-label="Port 8080">
+<p><strong>8080</strong> HTTP, common alternative port</p></div>
+<div class="value-popover" popover="hint" id="pt-80" role="tooltip" aria-label="Port 80">
+<p><strong>80</strong> HTTP: unencrypted web traffic</p></div>
+<div class="value-popover" popover="hint" id="pt-443" role="tooltip" aria-label="Port 443">
+<p><strong>443</strong> HTTPS: web traffic over TLS</p></div>
+<div class="value-popover" popover="hint" id="pt-8443" role="tooltip" aria-label="Port 8443">
+<p><strong>8443</strong> HTTPS, common alternative port</p></div>
+<div class="value-popover" popover="hint" id="pt-3389" role="tooltip" aria-label="Port 3389">
+<p><strong>3389</strong> RDP: Windows Remote Desktop</p></div>
 <script>/* script */</script></body></html>

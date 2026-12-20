@@ -35,8 +35,14 @@ internal sealed class HtmlReportContext
     /// <summary>The id of each large value, by attribute row.</summary>
     private readonly Dictionary<AttributeChangeModel, string> _largeValueIds = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>The id of each large value's hover preview, by attribute row.</summary>
+    private readonly Dictionary<AttributeChangeModel, string> _largePreviewIds = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>The popovers, created on first use.</summary>
     private Views.ValuePopovers? _popovers;
+
+    /// <summary>The port explanations, created on first use.</summary>
+    private Views.PortPopovers? _ports;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportContext"/> class and assigns the module and resource ids.
@@ -60,7 +66,7 @@ internal sealed class HtmlReportContext
         Model = model;
         SpecialisedResourceTypes = specialisedResourceTypes;
         // The toolbar's fixed ids (Sections.ToolbarIds) need no reservation: every derived id starts with a prefix of its
-        // own (r-, m-, mh-, lv-, lvd-, idp-, rid-) that no toolbar id uses.
+        // own (r-, m-, mh-, lv-, lvd-, lvp-, idp-, rid-, fnd-, pt-) that no toolbar id uses.
         foreach (var fixedId in FixedIds)
         {
             Ids.Reserve(fixedId);
@@ -95,8 +101,11 @@ internal sealed class HtmlReportContext
     /// <summary>Gets the resource types that have a provider view in the markdown report, which HTML does not have yet.</summary>
     internal IReadOnlySet<string> SpecialisedResourceTypes { get; }
 
-    /// <summary>Gets the identity and full-ID popovers of the resource being written.</summary>
+    /// <summary>Gets the identity, full-ID and findings popovers of the resource being written.</summary>
     internal Views.ValuePopovers Popovers => _popovers ??= new Views.ValuePopovers(Ids);
+
+    /// <summary>Gets the port explanations, written once at the end of the report.</summary>
+    internal Views.PortPopovers Ports => _ports ??= new Views.PortPopovers(Ids);
 
     /// <summary>Gets the filter values of the report and the slot of each module, provider and type.</summary>
     internal ReportFacets Facets { get; }
@@ -160,6 +169,13 @@ internal sealed class HtmlReportContext
     internal string LargeValueId(AttributeChangeModel row) => _largeValueIds[row];
 
     /// <summary>
+    /// Returns the id of a large value's hover preview, which the attribute table's links show.
+    /// </summary>
+    /// <param name="row">The large attribute row.</param>
+    /// <returns>The id.</returns>
+    internal string LargePreviewId(AttributeChangeModel row) => _largePreviewIds[row];
+
+    /// <summary>
     /// Assigns the ids of a resource and of the child resources merged into it.
     /// </summary>
     /// <param name="change">The resource.</param>
@@ -173,7 +189,9 @@ internal sealed class HtmlReportContext
         _largeRows[change] = largeRows;
         for (var index = 0; index < largeRows.Count; index++)
         {
-            _largeValueIds[largeRows[index]] = Ids.Create("lv", key + " " + index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            var rowKey = key + " " + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            _largeValueIds[largeRows[index]] = Ids.Create("lv", rowKey);
+            _largePreviewIds[largeRows[index]] = Ids.Create("lvp", rowKey);
         }
 
         foreach (var child in change.MergedChildResources)

@@ -42,7 +42,7 @@ internal static class AttributeRowView
         }
 
         html.Start("th").Attribute("scope", "row").Text(label);
-        AttributeMarkers.Write(html, table.Change, row);
+        AttributeMarkers.Write(html, table, row, label);
         html.End();
 
         if (table.TwoSided)

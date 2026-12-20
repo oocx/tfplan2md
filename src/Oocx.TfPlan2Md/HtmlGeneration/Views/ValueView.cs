@@ -70,8 +70,15 @@ internal static class ValueView
     /// <param name="isSensitive">Whether the value is masked; a masked value never shows display parts.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c> for none.</param>
     /// <param name="popovers">The resource's popovers, which turn resolved names into buttons; <c>null</c> for plain parts.</param>
-    internal static void WriteValue(HtmlWriter html, DisplayValue? display, string? value, bool isSensitive, string? edit = null, ValuePopovers? popovers = null)
+    /// <param name="ports">The port explanations when the value belongs to a port attribute; otherwise <c>null</c>.</param>
+    internal static void WriteValue(HtmlWriter html, DisplayValue? display, string? value, bool isSensitive, string? edit = null, ValuePopovers? popovers = null, PortPopovers? ports = null)
     {
+        // A masked value is never explained: it is never looked at (R7).
+        if (!isSensitive && ports?.TryWrite(html, value, display, edit) == true)
+        {
+            return;
+        }
+
         if (display is null || isSensitive)
         {
             WriteScalar(html, value, isSensitive, edit);
@@ -121,6 +128,16 @@ internal static class ValueView
     }
 
     /// <summary>
+    /// Writes one side of a primitive collection, with its elements as they are.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="attribute">The attribute row with its collection.</param>
+    /// <param name="beforeSide">Whether to write the value before the change.</param>
+    /// <param name="withMarkers">Whether to mark removed and added elements.</param>
+    internal static void WriteCollection(HtmlWriter html, AttributeChangeModel attribute, bool beforeSide, bool withMarkers)
+        => WriteCollection(html, attribute, beforeSide, withMarkers, display: null, popovers: null, ports: null);
+
+    /// <summary>
     /// Writes one side of a primitive collection.
     /// </summary>
     /// <param name="html">The writer.</param>
@@ -129,13 +146,15 @@ internal static class ValueView
     /// <param name="withMarkers">Whether to mark removed and added elements (two-sided tables).</param>
     /// <param name="display">Formats a visible element from the element and its text, or <c>null</c> to show elements as they are.</param>
     /// <param name="popovers">The resource's popovers, or <c>null</c>.</param>
+    /// <param name="ports">The port explanations when the collection belongs to a port attribute; otherwise <c>null</c>.</param>
     internal static void WriteCollection(
         HtmlWriter html,
         AttributeChangeModel attribute,
         bool beforeSide,
         bool withMarkers,
-        Func<CollectionElementModel, string, DisplayValue?>? display = null,
-        ValuePopovers? popovers = null)
+        Func<CollectionElementModel, string, DisplayValue?>? display,
+        ValuePopovers? popovers,
+        PortPopovers? ports)
     {
         var collection = attribute.Collection!;
         if (TryWriteWholeState(html, attribute, beforeSide))
@@ -155,7 +174,7 @@ internal static class ValueView
                 _ => null,
             };
             var text = CollectionElementText.Of(element, quoteAmbiguous);
-            WriteValue(html, element.IsMasked || display is null ? null : display(element, text), text, element.IsMasked, edit, popovers);
+            WriteValue(html, element.IsMasked || display is null ? null : display(element, text), text, element.IsMasked, edit, popovers, ports);
             html.End();
         }
 

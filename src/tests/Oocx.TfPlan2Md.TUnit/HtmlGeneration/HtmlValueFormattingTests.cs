@@ -25,9 +25,9 @@ public partial class HtmlValueFormattingTests
     {
         var resource = Article("module.security.azurerm_role_assignment.rg_reader");
 
-        resource.Should().MatchRegex("<th scope=\"row\">principal_id</th><td><button type=\"button\" popovertarget=\"(idp-[^\"]+)\" aria-label=\"👤\u00A0Jane Doe, show ID\"><code>👤\u00A0Jane Doe</code></button></td>");
+        resource.Should().MatchRegex("<th scope=\"row\">principal_id</th><td><button type=\"button\" interestfor=\"(idp-[^\"]+)\" popovertarget=\"\\1\" popovertargetaction=\"show\" aria-label=\"👤\u00A0Jane Doe, show ID\"><code>👤\u00A0Jane Doe</code></button></td>");
         var popover = ChipPopoverRegex().Match(resource).Groups[1].Value;
-        resource.Should().Contain($"<div class=\"value-popover\" popover id=\"{popover}\"><p><strong>Jane Doe</strong></p><p>ID <code data-copy>00000000-0000-0000-0000-000000000001</code></p><p>Source: mapping: users</p></div>");
+        resource.Should().Contain($"<div class=\"value-popover\" popover id=\"{popover}\" role=\"group\" aria-label=\"ID of Jane Doe\"><p><strong>Jane Doe</strong></p><p>ID <code data-copy>00000000-0000-0000-0000-000000000001</code></p><p>Source: mapping: users</p></div>");
         resource.Should().Contain("<summary>🆔\u00A0Identifiers (3)</summary>");
         resource.Should().Contain("<tr><td>Jane Doe</td><td><code>00000000-0000-0000-0000-000000000001</code></td><td>mapping: users</td></tr>");
     }
@@ -35,7 +35,7 @@ public partial class HtmlValueFormattingTests
     [Test]
     public void AzureScope_IsReadable()
         => Article("module.security.azurerm_role_assignment.rg_reader")
-            .Should().MatchRegex("<td><code>📁\u00A0rg-tfplan2md-demo</code> in subscription <button type=\"button\" popovertarget=\"idp-[^\"]+\" aria-label=\"🔑\u00A0Production, show ID\"><code>🔑\u00A0Production</code></button> <button type=\"button\" popovertarget=\"rid-[^\"]+\" aria-label=\"Show full ID\">🔗</button></td>");
+            .Should().MatchRegex("<td><code>📁\u00A0rg-tfplan2md-demo</code> in subscription <button type=\"button\" interestfor=\"(idp-[^\"]+)\" popovertarget=\"\\1\" popovertargetaction=\"show\" aria-label=\"🔑\u00A0Production, show ID\"><code>🔑\u00A0Production</code></button> <button type=\"button\" interestfor=\"(rid-[^\"]+)\" popovertarget=\"\\2\" popovertargetaction=\"show\" aria-label=\"Show full ID\">🔗</button></td>");
 
     [Test]
     public void RoleAssignment_SummaryLineShowsPrincipalRoleAndScope()
@@ -165,6 +165,6 @@ public partial class HtmlValueFormattingTests
         return html[start..end];
     }
 
-    [GeneratedRegex("principal_id</th><td><button type=\"button\" popovertarget=\"([^\"]+)\"", RegexOptions.None, 1000)]
+    [GeneratedRegex("principal_id</th><td><button type=\"button\" interestfor=\"([^\"]+)\"", RegexOptions.None, 1000)]
     private static partial Regex ChipPopoverRegex();
 }

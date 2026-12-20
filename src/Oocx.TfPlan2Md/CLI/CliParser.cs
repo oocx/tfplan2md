@@ -91,7 +91,7 @@ internal static class CliParser
                     showSensitive = true;
                     break;
                 case "--output" or "-o":
-                    if (i + 1 < args.Length)
+                    if (i + 1 < args.Length && args[i + 1].Length > 0)
                     {
                         outputFile = args[++i];
                     }
@@ -111,14 +111,14 @@ internal static class CliParser
                     }
                     break;
                 case "--html-output":
-                    if (i + 1 < args.Length)
+                    if (htmlOutputFile is not null)
                     {
-                        htmlOutputFile = args[++i];
+                        throw new CliParseException("--html-output can be given only once: a run writes one HTML report.");
                     }
-                    else
-                    {
-                        throw new CliParseException("--html-output requires a file path argument.");
-                    }
+
+                    htmlOutputFile = i + 1 < args.Length && args[i + 1].Length > 0
+                        ? args[++i]
+                        : throw new CliParseException("--html-output requires a file path argument.");
                     break;
                 case "--template" or "-t":
                     if (i + 1 < args.Length)

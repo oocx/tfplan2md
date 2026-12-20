@@ -70,6 +70,32 @@ public class OutputJobTests
     }
 
     [Test]
+    [Arguments("-o", "--output requires a file path")]
+    [Arguments("--html-output", "--html-output requires a file path")]
+    public void Parse_EmptyPath_Throws(string option, string message)
+    {
+        var parse = () => CliParser.Parse([Plan, option, ""]);
+
+        parse.Should().Throw<CliParseException>().WithMessage($"{message}*");
+    }
+
+    [Test]
+    public void Parse_PathWithNulCharacter_ThrowsParseError()
+    {
+        var parse = () => CliParser.Parse([Plan, "-o", "a\0.md"]);
+
+        parse.Should().Throw<CliParseException>().WithMessage("'a\0.md' is not a valid file path.");
+    }
+
+    [Test]
+    public void Parse_HtmlOutputTwice_Throws()
+    {
+        var parse = () => CliParser.Parse([Plan, "--html-output", "a.html", "--html-output", "b.html"]);
+
+        parse.Should().Throw<CliParseException>().WithMessage("--html-output can be given only once*");
+    }
+
+    [Test]
     public void Parse_UnknownFormat_ThrowsListingTheFormats()
     {
         var parse = () => CliParser.Parse([Plan, "--format", "pdf"]);

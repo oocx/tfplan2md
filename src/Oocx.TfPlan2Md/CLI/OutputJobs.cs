@@ -124,9 +124,29 @@ internal static class OutputJobPlanner
     /// <param name="first">The first path.</param>
     /// <param name="second">The second path.</param>
     /// <returns><c>true</c> when both paths name the same file.</returns>
+    /// <exception cref="CliParseException">A path is not a valid file path.</exception>
     private static bool IsSamePath(string first, string second)
         => string.Equals(
-            Path.GetFullPath(first),
-            Path.GetFullPath(second),
+            FullPath(first),
+            FullPath(second),
             OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    /// <summary>
+    /// Makes a path from the command line absolute, turning an invalid path (empty, or with a NUL character) into a
+    /// parse error instead of an unexpected exception.
+    /// </summary>
+    /// <param name="path">The path as given.</param>
+    /// <returns>The absolute path.</returns>
+    /// <exception cref="CliParseException">The path is not a valid file path.</exception>
+    private static string FullPath(string path)
+    {
+        try
+        {
+            return Path.GetFullPath(path);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            throw new CliParseException($"'{path}' is not a valid file path.", ex);
+        }
+    }
 }

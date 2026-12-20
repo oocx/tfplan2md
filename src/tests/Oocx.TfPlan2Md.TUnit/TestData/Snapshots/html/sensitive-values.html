@@ -88,9 +88,11 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">body.properties.configuration.ingress.external</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr>
-<tr data-element="changed" data-depth="0"><th colspan="3">🔄 body.properties.configuration.secrets <code>registry</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table></div></details></article></section></section>
+<tr data-change="changed"><th scope="row">body.properties.configuration.ingress.external</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr></tbody>
+<tbody>
+<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 body.properties.configuration.secrets <code>registry</code></th></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody>
+<tbody></tbody></table></div></details></article></section></section>
 <section class="drift" aria-labelledby="drift-heading">
 <h2 id="drift-heading">🌀 Drift detected</h2>
 <details data-drift="scalar">
@@ -99,7 +101,7 @@
 <li><code>azurerm_key_vault_secret.drifted</code></li></ul></details>
 <details data-drift="collection">
 <summary>🌀 <code>azurerm_storage_account</code> <code>azurerm_storage_account.drifted_list</code> — 1 changed collection</summary><dl><dt><code>ip_rules</code></dt><dd>Before: <code data-kind="sensitive">(sensitive)</code>After: <code data-kind="sensitive">(sensitive)</code></dd></dl></details></section>
-<section class="outputs" aria-labelledby="outputs-root">
+<section class="outputs" aria-label="Outputs">
 <h2 id="outputs-root">📤 Outputs</h2>
 <table>
 <thead>

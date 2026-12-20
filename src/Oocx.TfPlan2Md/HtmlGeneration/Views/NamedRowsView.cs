@@ -37,8 +37,14 @@ internal static class NamedRowsView
             }
 
             var node = item.Node!;
+            if (depth == 0)
+            {
+                // Each top-level element is a row group of its own, so its header cell heads exactly its rows (WCAG H63).
+                html.End().Start("tbody");
+            }
+
             html.Start("tr").Attribute("data-element", node.Status.ToString().ToLowerInvariant()).Attribute("data-depth", AttributeRowView.Depth(depth));
-            html.Start("th").Attribute("colspan", table.TwoSided ? "3" : "2");
+            html.Start("th").Attribute("scope", "rowgroup").Attribute("colspan", table.TwoSided ? "3" : "2");
             if (table.TwoSided)
             {
                 html.Text(node.Marker + "\u00A0");
@@ -47,6 +53,10 @@ internal static class NamedRowsView
             html.Text(node.Element.ListName + " ").Code(node.Element.Name).End();
             html.End();
             WriteTreeItems(html, table, node.Items, depth + 1);
+            if (depth == 0)
+            {
+                html.End().Start("tbody");
+            }
         }
     }
 

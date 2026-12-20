@@ -348,14 +348,18 @@
 <tbody>
 <tr data-change="added"><th scope="row">body.properties.configuration.ingress.external</th><td><code>✅ true</code></td></tr>
 <tr data-change="added"><th scope="row">body.properties.configuration.ingress.targetPort</th><td><code>🔌 8080</code></td></tr>
-<tr data-change="added"><th scope="row">body.properties.configuration.ingress.transport</th><td><code>auto</code></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="2">body.properties.configuration.secrets <code>registry-password</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><code data-kind="sensitive">(sensitive)</code></td></tr>
-<tr data-change="added"><th scope="row">body.properties.managedEnvironmentId</th><td>ManagedEnvironments <code>🆔 cae-demo</code> in resource group <code>📁 rg-tfplan2md-demo</code> of subscription <code>🔑 Production</code></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="2">body.properties.template.containers <code>app</code></th></tr>
+<tr data-change="added"><th scope="row">body.properties.configuration.ingress.transport</th><td><code>auto</code></td></tr></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">body.properties.configuration.secrets <code>registry-password</code></th></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><code data-kind="sensitive">(sensitive)</code></td></tr></tbody>
+<tbody>
+<tr data-change="added"><th scope="row">body.properties.managedEnvironmentId</th><td>ManagedEnvironments <code>🆔 cae-demo</code> in resource group <code>📁 rg-tfplan2md-demo</code> of subscription <code>🔑 Production</code></td></tr></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">body.properties.template.containers <code>app</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">image</th><td><code>myregistry.azurecr.io/myapp:latest</code></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">resources.cpu</th><td><code>0.5</code></td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">resources.memory</th><td><code>1Gi</code></td></tr>
+<tr data-change="added" data-depth="1"><th scope="row">resources.memory</th><td><code>1Gi</code></td></tr></tbody>
+<tbody>
 <tr data-change="added"><th scope="row">body.properties.template.scale.maxReplicas</th><td><code>10</code></td></tr>
 <tr data-change="added"><th scope="row">body.properties.template.scale.minReplicas</th><td><code>1</code></td></tr>
 <tr data-change="added"><th scope="row">location</th><td><code>🌍 eastus</code></td></tr>
@@ -487,23 +491,33 @@
 <caption>Attributes</caption>
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody></tbody>
 <tbody>
-<tr data-element="changed" data-depth="0"><th colspan="3">🔄 secret_variable <code>DEPLOY_TOKEN</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr>
-<tr data-element="changed" data-depth="0"><th colspan="3">🔄 variable <code>APP_VERSION</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code>1.0.0</code></del></td><td><ins><code>2.0.0</code></ins></td></tr>
-<tr data-element="removed" data-depth="0"><th colspan="3">❌ variable <code>DEPRECATED_VAR</code></th></tr>
+<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 secret_variable <code>DEPLOY_TOKEN</code></th></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 variable <code>APP_VERSION</code></th></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code>1.0.0</code></del></td><td><ins><code>2.0.0</code></ins></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="removed" data-depth="0"><th scope="rowgroup" colspan="3">❌ variable <code>DEPRECATED_VAR</code></th></tr>
 <tr data-change="removed" data-depth="1"><th scope="row">content_type</th><td>-</td><td>-</td></tr>
 <tr data-change="removed" data-depth="1"><th scope="row">enabled</th><td><del><code>✅ true</code></del></td><td>-</td></tr>
 <tr data-change="removed" data-depth="1"><th scope="row">expires</th><td>-</td><td>-</td></tr>
-<tr data-change="removed" data-depth="1"><th scope="row">value</th><td><del><code>old-value</code></del></td><td>-</td></tr>
-<tr data-element="changed" data-depth="0"><th colspan="3">🔄 variable <code>ENVIRONMENT</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code>staging</code></del></td><td><ins><code>production</code></ins></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="3">➕ variable <code>NEW_FEATURE_FLAG</code></th></tr>
+<tr data-change="removed" data-depth="1"><th scope="row">value</th><td><del><code>old-value</code></del></td><td>-</td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 variable <code>ENVIRONMENT</code></th></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code>staging</code></del></td><td><ins><code>production</code></ins></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="3">➕ variable <code>NEW_FEATURE_FLAG</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">content_type</th><td>-</td><td>-</td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">enabled</th><td>-</td><td><ins><code>✅ true</code></ins></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">expires</th><td>-</td><td>-</td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">value</th><td>-</td><td><ins><code>enabled</code></ins></td></tr></tbody></table></div></details></article>
+<tr data-change="added" data-depth="1"><th scope="row">value</th><td>-</td><td><ins><code>enabled</code></ins></td></tr></tbody>
+<tbody></tbody></table></div></details></article>
 <article class="resource" id="r-ephemeral-vault_kv_secret_v2-app_secret" data-action="open" data-address="ephemeral.vault_kv_secret_v2.app_secret">
 <details>
 <summary>
@@ -625,8 +639,9 @@
 <tr data-change="added"><th scope="row">azure_firewall_name</th><td><code>fw-demo</code></td></tr>
 <tr data-change="added"><th scope="row">name</th><td><code>🆔 public-egress</code></td></tr>
 <tr data-change="added"><th scope="row">priority</th><td><code>110</code></td></tr>
-<tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="2">rule <code>allow-http</code></th></tr>
+<tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">rule <code>allow-http</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td><code>Allow outbound HTTP</code></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_addresses</th><td>
 <ul class="collection">
@@ -639,8 +654,10 @@
 <li><code>TCP</code></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>
 <ul class="collection">
-<li><code>🌐 10.1.1.0/24</code></li></ul></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="2">rule <code>allow-https</code></th></tr>
+<li><code>🌐 10.1.1.0/24</code></li></ul></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">rule <code>allow-https</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td><code>Allow outbound HTTPS</code></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_addresses</th><td>
 <ul class="collection">
@@ -653,7 +670,8 @@
 <li><code>TCP</code></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>
 <ul class="collection">
-<li><code>🌐 10.1.1.0/24</code></li></ul></td></tr></tbody></table></div></details></article>
+<li><code>🌐 10.1.1.0/24</code></li></ul></td></tr></tbody>
+<tbody></tbody></table></div></details></article>
 <article class="resource" id="r-module-network-azurerm_virtual_network-branch" data-action="update" data-address="module.network.azurerm_virtual_network.branch">
 <details>
 <summary>
@@ -682,8 +700,9 @@
 <caption>Attributes</caption>
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody></tbody>
 <tbody>
-<tr data-element="changed" data-depth="0"><th colspan="3">🔄 rule <code>allow-api</code></th></tr>
+<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 rule <code>allow-api</code></th></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_addresses</th><td>
 <ul class="collection">
 <li><del><code>🌐 10.1.2.0/24</code></del></li></ul></td><td>
@@ -694,15 +713,19 @@
 <li><code>🔌 8443</code></li></ul></td><td>
 <ul class="collection">
 <li><code>🔌 8443</code></li>
-<li><ins><code>🔌 9443</code></ins></li></ul></td></tr>
-<tr data-element="changed" data-depth="0"><th colspan="3">🔄 rule <code>allow-dns</code></th></tr>
+<li><ins><code>🔌 9443</code></ins></li></ul></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 rule <code>allow-dns</code></th></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li></ul></td><td>
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li>
-<li><ins><code>🌐 10.1.2.0/24</code></ins></li></ul></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="3">➕ rule <code>allow-icmp-ping</code></th></tr>
+<li><ins><code>🌐 10.1.2.0/24</code></ins></li></ul></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="3">➕ rule <code>allow-icmp-ping</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td>-</td><td><ins><code>ICMP ping for network diagnostics</code></ins></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_addresses</th><td>-</td><td>
 <ul class="collection">
@@ -715,8 +738,10 @@
 <li><ins><code>ICMP</code></ins></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>-</td><td>
 <ul class="collection">
-<li><ins><code>🌐 10.1.1.0/24</code></ins></li></ul></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="3">➕ rule <code>allow-log-ingest</code></th></tr>
+<li><ins><code>🌐 10.1.1.0/24</code></ins></li></ul></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="3">➕ rule <code>allow-log-ingest</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td>-</td><td><ins><code>Log ingestion</code></ins></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_addresses</th><td>-</td><td>
 <ul class="collection">
@@ -729,8 +754,10 @@
 <li><ins><code>TCP</code></ins></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>-</td><td>
 <ul class="collection">
-<li><ins><code>🌐 10.1.4.0/24</code></ins></li></ul></td></tr>
-<tr data-element="removed" data-depth="0"><th colspan="3">❌ rule <code>allow-web</code></th></tr>
+<li><ins><code>🌐 10.1.4.0/24</code></ins></li></ul></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="removed" data-depth="0"><th scope="rowgroup" colspan="3">❌ rule <code>allow-web</code></th></tr>
 <tr data-change="removed" data-depth="1"><th scope="row">description</th><td><del><code>Legacy HTTP</code></del></td><td>-</td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_addresses</th><td>
 <ul class="collection">
@@ -743,8 +770,10 @@
 <li><del><code>TCP</code></del></li></ul></td><td>-</td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>
 <ul class="collection">
-<li><del><code>🌐 10.1.1.0/24</code></del></li></ul></td><td>-</td></tr>
-<tr data-element="added" data-depth="0"><th colspan="3">➕ rule <code>allow-web-secure</code></th></tr>
+<li><del><code>🌐 10.1.1.0/24</code></del></li></ul></td><td>-</td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="3">➕ rule <code>allow-web-secure</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td>-</td><td><ins><code>Secure web</code></ins></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">destination_addresses</th><td>-</td><td>
 <ul class="collection">
@@ -757,7 +786,8 @@
 <li><ins><code>TCP</code></ins></li></ul></td></tr>
 <tr data-change="changed" data-depth="1"><th scope="row">source_addresses</th><td>-</td><td>
 <ul class="collection">
-<li><ins><code>🌐 10.1.1.0/24</code></ins></li></ul></td></tr></tbody></table></div></details></article>
+<li><ins><code>🌐 10.1.1.0/24</code></ins></li></ul></td></tr></tbody>
+<tbody></tbody></table></div></details></article>
 <article class="resource" id="r-module-network-azurerm_network_security_group-app" data-action="replace" data-address="module.network.azurerm_network_security_group.app">
 <details>
 <summary>
@@ -842,8 +872,9 @@
 <tr data-change="added"><th scope="row">azure_firewall_name</th><td><code>fw-hub</code></td></tr>
 <tr data-change="added"><th scope="row">name</th><td><code>🆔 app-web-access</code></td></tr>
 <tr data-change="added"><th scope="row">priority</th><td><code>200</code></td></tr>
-<tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="2">rule <code>allow-azure-services</code></th></tr>
+<tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">rule <code>allow-azure-services</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td><code>Azure platform services</code></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><code>🔌 443</code></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].type</th><td><code>Https</code></td></tr>
@@ -859,8 +890,10 @@
 <li><code>*.windows.net</code></li>
 <li><code>*.microsoftonline.com</code></li>
 <li><code>*.azurecr.io</code></li>
-<li><code>*.blob.core.windows.net</code></li></ul></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="2">rule <code>allow-github</code></th></tr>
+<li><code>*.blob.core.windows.net</code></li></ul></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">rule <code>allow-github</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td><code>GitHub access for CI/CD</code></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><code>🔌 443</code></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].type</th><td><code>Https</code></td></tr>
@@ -871,8 +904,10 @@
 <ul class="collection">
 <li><code>github.com</code></li>
 <li><code>*.github.io</code></li>
-<li><code>api.github.com</code></li></ul></td></tr>
-<tr data-element="added" data-depth="0"><th colspan="2">rule <code>allow-monitoring</code></th></tr>
+<li><code>api.github.com</code></li></ul></td></tr></tbody>
+<tbody></tbody>
+<tbody>
+<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">rule <code>allow-monitoring</code></th></tr>
 <tr data-change="added" data-depth="1"><th scope="row">description</th><td><code>Monitoring endpoints</code></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].port</th><td><code>🔌 443</code></td></tr>
 <tr data-change="added" data-depth="1"><th scope="row">protocols[0].type</th><td><code>Https</code></td></tr>
@@ -882,7 +917,8 @@
 <tr data-change="changed" data-depth="1"><th scope="row">target_fqdns</th><td>
 <ul class="collection">
 <li><code>*.applicationinsights.azure.com</code></li>
-<li><code>*.monitor.azure.com</code></li></ul></td></tr></tbody></table></div></details></article></section>
+<li><code>*.monitor.azure.com</code></li></ul></td></tr></tbody>
+<tbody></tbody></table></div></details></article></section>
 <section class="module" id="m-module-security" aria-labelledby="mh-module-security">
 <h3 id="mh-module-security">📦 Module <code>module.security</code></h3>
 <article class="resource" id="r-module-security-azurerm_role_assignment-rg_reader" data-action="create" data-address="module.security.azurerm_role_assignment.rg_reader">

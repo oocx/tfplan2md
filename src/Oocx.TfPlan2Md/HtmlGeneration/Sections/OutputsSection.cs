@@ -29,7 +29,11 @@ internal static class OutputsSection
 
         var html = context.Writer;
         var headingId = context.Ids.Create("outputs", outputs[0].ModuleAddress.Length == 0 ? "root" : outputs[0].ModuleAddress);
-        html.Start("section", "outputs").Attribute("aria-labelledby", headingId);
+
+        var module = outputs[0].ModuleAddress;
+
+        // Module output sections sit under their module heading; their names say which module, so landmarks stay unique.
+        html.Start("section", "outputs").Attribute("aria-label", module.Length == 0 ? "Outputs" : "Outputs of " + module);
         html.Heading(headingLevel, headingId, "📤\u00A0Outputs");
         html.Start("table").Start("thead").Start("tr");
         foreach (var header in new[] { "Change", "Name", "Description", "Sensitive", "Value" })

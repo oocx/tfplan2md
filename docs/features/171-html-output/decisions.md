@@ -151,6 +151,27 @@ was checked, what remains uncertain, and one suggested next step.
   `scripts/validate-snapshot-changes.sh` passes. Demo re-uploaded as artifact 6.
   **Next:** the maintainer decides on alpha.1 (§1.4); review #4 (Antigravity) after the next step or before the
   pre-release if commits arrive.
+- **2026-12-20** — The alpha.1 parity gaps are closed, in five commits. `5107536a` raises the native ARM64
+  image limit to 1,800,000 bytes: c4414bd3 measured 1,779,288, over the 1.x limit of 1,760,000. The linker maps of
+  static `linux-musl-x64` builds of `origin/main` and c4414bd3 show legitimate growth. Uncompressed size went from
+  5,470,632 to 5,636,520 bytes; with LZMA from 1,894,176 to 1,945,660. HtmlGeneration adds 66 KB, the code moved
+  into Reporting 37 KB net, and frozen data (the stylesheet) 91 KB. No Brotli, JsonSerializer or run-time regex
+  engine was found (ADR-015). `5e5ce106` formats HTML values like the markdown report: semantic icons, readable
+  Azure resource IDs, resolved names with a per-resource "🆔 Identifiers" legend, and provider summary lines.
+  Reporting gains `DisplayValue` and `IValueDisplayFormatter`; the bridge `MarkdownValueDisplayFormatter` runs the
+  markdown formatters and reads their output back into parts. A value it cannot read back exactly stays raw.
+  The summary details leave out the changed attribute names, which can name elements of a sensitive block (R7).
+  `8b2370da` shows Terraform 1.15 action invocation details from a neutral `ActionInvocationDetails`, which the
+  markdown renderer now reads too. `9c7546ae` shows the debug "Common solutions" from one shared list; a test pins
+  the markdown text of every error type. `23ac592a` checks R8: the demo is 97,075 bytes (budget 300 KB) and a
+  generated 1,000-resource plan is 1,550,305 bytes (4 MB). At 5e5ce106 the ARM64 image measured 1,788,840 bytes.
+  **Checked:** `scripts/test-2x.sh --all` 3,861 passed, no markdown snapshot change;
+  `scripts/validate-snapshot-changes.sh` passes. The demo was re-uploaded as artifact 6.
+  **Not done:** html-validate needs the maintainer's OK to download it from npm, and nothing offline validates
+  HTML5. Drift values do not resolve GUIDs to names (markdown resolves them through `DriftIdentityFormatter`).
+  Provider views still fall back to generic rows with the notice, as §3.7 step 2 plans.
+  **Next:** review #4 (Antigravity `gemini-4-neon`, base `c4414bd3`) before alpha.1, because the new value bridge
+  and summary lines touch R7. Then run html-validate on the demo. Then the maintainer decides on alpha.1 (§1.4).
 
 ## 4. Maintainer decisions
 

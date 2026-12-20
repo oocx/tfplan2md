@@ -40,6 +40,21 @@ internal static class ReportHeaderSection
     }
 
     /// <summary>
+    /// Returns the verdict line for a plan with nothing that needs attention.
+    /// </summary>
+    /// <param name="model">The report model.</param>
+    /// <returns>The verdict line.</returns>
+    private static string ClearVerdict(ReportModel model)
+    {
+        if (model.Summary.Total > 0 || model.HasDrift)
+        {
+            return "✅\u00A0No plan errors, destroys, replacements or critical and high findings.";
+        }
+
+        return model.GlobalOutputs.Count == 0 ? "✅\u00A0No changes." : "✅\u00A0No resource changes; only outputs change.";
+    }
+
+    /// <summary>
     /// Writes the verdict banner.
     /// </summary>
     /// <param name="context">The report context.</param>
@@ -50,9 +65,7 @@ internal static class ReportHeaderSection
         html.Start("section", "verdict").Attribute("aria-label", "Verdict").Attribute("data-verdict", items.Count == 0 ? "clear" : "attention");
         if (items.Count == 0)
         {
-            html.Element("p", context.Model.Summary.Total == 0 && !context.Model.HasDrift
-                ? "✅\u00A0No changes."
-                : "✅\u00A0No plan errors, destroys, replacements or critical and high findings.");
+            html.Element("p", ClearVerdict(context.Model));
         }
         else
         {

@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
@@ -17,22 +14,15 @@ namespace JsonEmbedGenerator;
 /// stylesheet and generates it as a constant together with its CSP hash.
 /// </summary>
 /// <remarks>
-/// The stylesheet starts with the fixed <c>@layer</c> order statement, followed by the files in that layer order:
-/// <c>css/&lt;layer&gt;.css</c> for each layer and every file in <c>css/components/</c> (by name) for the components
-/// layer. Comments and insignificant whitespace are removed. Doing this at build time keeps CSS tooling out of the
-/// build (R10) and makes the hash a constant, so the CSP needs no hashing at runtime.
+/// <see cref="StylesheetBundler"/> does the ordering and checks, <see cref="CssMinifier"/> the minification; this class
+/// only connects them to Roslyn. Doing this at build time keeps CSS tooling out of the build (R10) and makes the hash a
+/// constant, so the CSP needs no hashing at runtime.
 /// Related feature: docs/features/171-html-output/architecture.md (§3.5.2, Source and build).
 /// </remarks>
 [Generator]
 [SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Source generation and Roslyn pipeline orchestration inherently couple compiler and text APIs.")]
 public sealed class HtmlStylesheetSourceGenerator : IIncrementalGenerator
 {
-    /// <summary>
-    /// The cascade layers in order (architecture §3.5.2). Each has a file of its name, except <c>components</c>, which
-    /// is a folder of one file per component.
-    /// </summary>
-    private static readonly string[] Layers = ["reset", "tokens", "base", "layout", "components", "state", "utilities", "print"];
-
     /// <summary>
     /// Diagnostic for a CSS file whose place in the layer order cannot be derived from its path.
     /// </summary>
@@ -83,49 +73,40 @@ public sealed class HtmlStylesheetSourceGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// Orders, combines and minifies the CSS files and adds the generated source, or reports why it cannot.
+    /// Checks, combines and minifies the CSS files and adds the generated source, or reports why a file cannot be
+    /// embedded.
     /// </summary>
     /// <param name="context">The source production context.</param>
     /// <param name="files">All CSS files marked for embedding.</param>
     private static void Generate(SourceProductionContext context, ImmutableArray<CssFile> files)
     {
-        var ordered = new List<(int Layer, string Name, string Text)>();
+        var valid = new List<(string Path, string Text)>();
         foreach (var file in files)
         {
             var location = Location.Create(file.Path, default, default);
-            if (file.Text is null)
+            var problem = file.Text is null ? (StylesheetBundler.Problem?)null : StylesheetBundler.Check(file.Path, file.Text);
+            var descriptor = problem switch
             {
-                context.ReportDiagnostic(Diagnostic.Create(UnreadableDiagnostic, location, file.Path));
+                null => UnreadableDiagnostic,
+                StylesheetBundler.Problem.UnknownLayer => UnknownLayerDiagnostic,
+                StylesheetBundler.Problem.StyleEndTag => StyleEndTagDiagnostic,
+                _ => null,
+            };
+
+            if (descriptor is not null)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(descriptor, location, file.Path));
                 continue;
             }
 
-            var layer = LayerOf(file.Path);
-            if (layer < 0)
-            {
-                context.ReportDiagnostic(Diagnostic.Create(UnknownLayerDiagnostic, location, file.Path));
-                continue;
-            }
-
-            if (file.Text.IndexOf("</style", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                context.ReportDiagnostic(Diagnostic.Create(StyleEndTagDiagnostic, location, file.Path));
-                continue;
-            }
-
-            ordered.Add((layer, Path.GetFileName(file.Path), file.Text));
+            valid.Add((file.Path, file.Text!));
         }
 
-        var css = new StringBuilder("@layer ").Append(string.Join(",", Layers)).Append(';');
-        foreach (var file in ordered.OrderBy(static f => f.Layer).ThenBy(static f => f.Name, StringComparer.Ordinal))
+        var stylesheet = StylesheetBundler.Combine(valid);
+        if (StylesheetBundler.ContainsStyleEndTag(stylesheet))
         {
-            css.Append(CssMinifier.Minify(file.Text));
-        }
-
-        var stylesheet = css.ToString();
-        string hash;
-        using (var sha256 = SHA256.Create())
-        {
-            hash = Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(stylesheet)));
+            context.ReportDiagnostic(Diagnostic.Create(StyleEndTagDiagnostic, Location.None, "(combined stylesheet)"));
+            return;
         }
 
         var source = new StringBuilder();
@@ -135,28 +116,9 @@ public sealed class HtmlStylesheetSourceGenerator : IIncrementalGenerator
         source.AppendLine("internal static class EmbeddedStylesheet");
         source.AppendLine("{");
         source.AppendLine($"    internal const string Css = {ToLiteral(stylesheet)};");
-        source.AppendLine($"    internal const string Sha256 = \"{hash}\";");
+        source.AppendLine($"    internal const string Sha256 = \"{StylesheetBundler.Hash(stylesheet)}\";");
         source.AppendLine("}");
         context.AddSource("EmbeddedStylesheet.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
-    }
-
-    /// <summary>
-    /// Finds the layer of a CSS file from its path.
-    /// </summary>
-    /// <param name="path">The file path.</param>
-    /// <returns>The index into <see cref="Layers"/>, or -1 when the path fits no layer.</returns>
-    private static int LayerOf(string path)
-    {
-        var directory = Path.GetFileName(Path.GetDirectoryName(path) ?? string.Empty);
-        if (string.Equals(directory, "components", StringComparison.Ordinal))
-        {
-            return Array.IndexOf(Layers, "components");
-        }
-
-        var name = Path.GetFileNameWithoutExtension(path);
-        return string.Equals(directory, "css", StringComparison.Ordinal) && !string.Equals(name, "components", StringComparison.Ordinal)
-            ? Array.IndexOf(Layers, name)
-            : -1;
     }
 
     /// <summary>

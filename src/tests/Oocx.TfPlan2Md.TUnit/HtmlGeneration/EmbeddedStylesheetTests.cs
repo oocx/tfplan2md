@@ -36,6 +36,13 @@ public class EmbeddedStylesheetTests
     }
 
     [Test]
+    public void TopLevelBlocks_BracesAndSemicolonsInStrings_AreSkipped()
+    {
+        TopLevelBlocks("@layer base{a::after{content:\"} ; {\"}}@layer state{b::after{content:'\\';'}}")
+            .Should().Equal("@layer base", "@layer state");
+    }
+
+    [Test]
     public void Css_HasNoCommentsOrLineBreaks()
     {
         EmbeddedStylesheet.Css.Should().NotContain("/*").And.NotContain("\n");
@@ -60,7 +67,7 @@ public class EmbeddedStylesheetTests
     /// Splits CSS into its top-level blocks and returns each block's prelude (the text before its <c>{</c>). Fails on
     /// a top-level statement that is not a block, because only the order statement may be one.
     /// </summary>
-    /// <param name="css">Minified CSS without strings that contain braces.</param>
+    /// <param name="css">Minified CSS; braces and semicolons inside strings are skipped.</param>
     /// <returns>The preludes in order.</returns>
     private static List<string> TopLevelBlocks(string css)
     {
@@ -71,6 +78,9 @@ public class EmbeddedStylesheetTests
         {
             switch (css[i])
             {
+                case '"' or '\'':
+                    i = EndOfString(css, i);
+                    break;
                 case '{':
                     if (depth++ == 0)
                     {
@@ -93,5 +103,22 @@ public class EmbeddedStylesheetTests
         depth.Should().Be(0, because: "braces are balanced");
         css[start..].Should().BeEmpty(because: "nothing follows the last block");
         return preludes;
+    }
+
+    /// <summary>
+    /// Finds the closing quote of a CSS string, skipping escaped characters.
+    /// </summary>
+    /// <param name="css">The CSS text.</param>
+    /// <param name="start">The index of the opening quote.</param>
+    /// <returns>The index of the closing quote, or the last index when the string is unterminated.</returns>
+    private static int EndOfString(string css, int start)
+    {
+        var i = start + 1;
+        while (i < css.Length && css[i] != css[start])
+        {
+            i += css[i] == '\\' ? 2 : 1;
+        }
+
+        return Math.Min(i, css.Length - 1);
     }
 }

@@ -25,6 +25,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The stylesheet bundling of the source generator, compiled in so tests call it without Roslyn (feature 171). -->
+    <Compile Include="..\..\tools\JsonEmbedGenerator\StylesheetBundler.cs" Link="HtmlGeneration\Linked\StylesheetBundler.cs" />
+    <Compile Include="..\..\tools\JsonEmbedGenerator\CssMinifier.cs" Link="HtmlGeneration\Linked\CssMinifier.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="TestData\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

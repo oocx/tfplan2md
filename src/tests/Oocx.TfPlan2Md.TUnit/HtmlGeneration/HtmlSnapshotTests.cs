@@ -55,12 +55,26 @@ public partial class HtmlSnapshotTests
             "html/action-invocations.html",
             Render(Path.Combine("TestData", "tf114", "actions-mixed-deferred-and-immediate-plan.json"), mappingPath: null));
 
-    /// <summary>Covers invoke actions and lifecycle actions without a resource change, with status and diagnostics.</summary>
+    /// <summary>Covers lifecycle actions whose resource does not change.</summary>
     [Test]
     public void OtherActions_MatchesSnapshot()
         => SnapshotTestAssertions.AssertMatchesSnapshot(
             "html/other-actions.html",
             Render(Path.Combine("TestData", "tf114", "actions-orphan-lifecycle-plan.json"), mappingPath: null));
+
+    /// <summary>Covers invoke actions, which run outside any resource change.</summary>
+    [Test]
+    public void InvokeActions_MatchesSnapshot()
+        => SnapshotTestAssertions.AssertMatchesSnapshot(
+            "html/invoke-actions.html",
+            Render(Path.Combine("TestData", "tf114", "actions-invoke-only-plan.json"), mappingPath: null));
+
+    /// <summary>Covers the status of an action invocation with its diagnostics.</summary>
+    [Test]
+    public void ActionStatus_MatchesSnapshot()
+        => SnapshotTestAssertions.AssertMatchesSnapshot(
+            "html/action-status.html",
+            Render(Path.Combine("TestData", "tf114", "actions-with-diagnostics-plan.json"), mappingPath: null));
 
     /// <summary>Covers masked values in attributes, collections, nested blocks, large values, drift and outputs.</summary>
     [Test]

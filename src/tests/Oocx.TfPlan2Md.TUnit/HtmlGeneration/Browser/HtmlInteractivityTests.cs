@@ -10,6 +10,8 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 /// Related feature: docs/features/171-html-output/specification.md (§2.5), architecture.md (§3.5.1, §3.6).
 /// </summary>
 [Category("Browser")]
+[Timeout(BrowserLimit.TestTimeout)]
+[ParallelLimiter<BrowserLimit>]
 public class HtmlInteractivityTests
 {
     /// <summary>The resources of the demo, merged children included.</summary>
@@ -19,9 +21,9 @@ public class HtmlInteractivityTests
     private const string Cards = ".changes article.resource";
 
     [Test]
-    public async Task ActionFilter_HidesCardsNavigatorEntriesAndTally_AndTheLiveCountFollows()
+    public async Task ActionFilter_HidesCardsNavigatorEntriesAndTally_AndTheLiveCountFollows(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1400);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1400, cancellationToken: cancellationToken);
         var page = report.Page;
         (await BrowserProbes.ShownCountAsync(page)).Should().Be(DemoResources);
 
@@ -37,9 +39,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task ShowAll_ResetsTheFilters()
+    public async Task ShowAll_ResetsTheFilters(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("button[popovertarget=filters]").ClickAsync();
         await page.Locator("#fa-update").UncheckAsync();
@@ -52,9 +54,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task FindingsFilter_ShowsOnlyResourcesWithFindings()
+    public async Task FindingsFilter_ShowsOnlyResourcesWithFindings(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("button[popovertarget=filters]").ClickAsync();
         await page.Locator("#ff").CheckAsync();
@@ -64,9 +66,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task ModuleProviderAndTypeFilters_HideTheirResources()
+    public async Task ModuleProviderAndTypeFilters_HideTheirResources(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("button[popovertarget=filters]").ClickAsync();
         var moduleSlot = await page.Locator("section.module:has(#mh-module-network)").GetAttributeAsync("data-fm");
@@ -83,9 +85,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task Verdict_IsNeverFiltered()
+    public async Task Verdict_IsNeverFiltered(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("button[popovertarget=filters]").ClickAsync();
         foreach (var checkbox in await page.Locator("#filters input[type=checkbox][checked]").AllAsync())
@@ -98,9 +100,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task ExpandAllAndCollapseAll_OverrideEveryCard()
+    public async Task ExpandAllAndCollapseAll_OverrideEveryCard(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         var closedAddress = page.Locator("#r-azurerm_storage_account-data > details > div > p").First;
         var openAddress = page.Locator("#r-azurerm_storage_account-logs > details > div > p").First;
@@ -115,9 +117,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task ChangedOnly_HidesUnchangedRows()
+    public async Task ChangedOnly_HidesUnchangedRows(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.DemoWithUnchanged, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.DemoWithUnchanged, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("button[popovertarget=view]").ClickAsync();
         await page.Locator("#xs-open").CheckAsync();
@@ -131,17 +133,17 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task ChangedOnly_IsOfferedOnlyWhenThereAreUnchangedRows()
+    public async Task ChangedOnly_IsOfferedOnlyWhenThereAreUnchangedRows(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
 
         (await report.Page.Locator("#xc").CountAsync()).Should().Be(0);
     }
 
     [Test]
-    public async Task DiffLayout_SideBySide_PutsRemovedLinesLeftOfAddedLines()
+    public async Task DiffLayout_SideBySide_PutsRemovedLinesLeftOfAddedLines(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: "r-module-security-azurerm_key_vault_secret-audit_policy");
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: "r-module-security-azurerm_key_vault_secret-audit_policy", cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("#r-module-security-azurerm_key_vault_secret-audit_policy > details > summary").ClickAsync();
         await page.Locator("#lv-module-security-azurerm_key_vault_secret-audit_policy-0 > summary").ClickAsync();
@@ -163,9 +165,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task FullView_OpensTheLargeValueAsAModalDialog_AndCloses()
+    public async Task FullView_OpensTheLargeValueAsAModalDialog_AndCloses(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: "r-module-security-azurerm_key_vault_secret-audit_policy");
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: "r-module-security-azurerm_key_vault_secret-audit_policy", cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("#r-module-security-azurerm_key_vault_secret-audit_policy > details > summary").ClickAsync();
         await page.Locator("#lv-module-security-azurerm_key_vault_secret-audit_policy-0 > summary").ClickAsync();
@@ -183,9 +185,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task IdentityChip_OpensAPopoverWithTheId()
+    public async Task IdentityChip_OpensAPopoverWithTheId(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: "r-azurerm_subscription-demo");
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: "r-azurerm_subscription-demo", cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("#r-azurerm_subscription-demo > details > summary").ClickAsync();
         var chip = page.Locator("#r-azurerm_subscription-demo td button[popovertarget]").First;
@@ -204,9 +206,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task FullIdButton_ShowsTheRawResourceId()
+    public async Task FullIdButton_ShowsTheRawResourceId(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("button[popovertarget=view]").ClickAsync();
         await page.Locator("#xs-open").CheckAsync();
@@ -221,9 +223,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task ThemeRadios_OverrideTheColorScheme()
+    public async Task ThemeRadios_OverrideTheColorScheme(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EmulateMediaAsync(new PageEmulateMediaOptions { ColorScheme = ColorScheme.Light });
         var light = await BrowserProbes.ComputedStyleAsync(page, "body", "background-color");
@@ -236,9 +238,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task Print_OpensEverySectionAndShowsFilteredResources()
+    public async Task Print_OpensEverySectionAndShowsFilteredResources(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("button[popovertarget=filters]").ClickAsync();
         await page.Locator("#fa-update").UncheckAsync();
@@ -251,9 +253,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task FindInPage_OpensTheClosedSectionsAroundTheMatch()
+    public async Task FindInPage_OpensTheClosedSectionsAroundTheMatch(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: ":~:text=log%20old%20activity");
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: ":~:text=log%20old%20activity", cancellationToken: cancellationToken);
         var page = report.Page;
 
         await Expect(page.Locator("#r-module-security-azurerm_key_vault_secret-audit_policy > details")).ToHaveAttributeAsync("open", string.Empty);
@@ -261,18 +263,18 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task ScrollSpy_HighlightsTheNavigatorLinkOfTheSectionInView()
+    public async Task ScrollSpy_HighlightsTheNavigatorLinkOfTheSectionInView(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1400, fragment: "r-module-security-azurerm_key_vault-main");
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1400, fragment: "r-module-security-azurerm_key_vault-main", cancellationToken: cancellationToken);
         var page = report.Page;
 
         await Expect(page.Locator(".navigator a[href='#r-module-security-azurerm_key_vault-main']")).ToHaveCSSAsync("font-weight", "600");
     }
 
     [Test]
-    public async Task Toolbar_StaysInViewWhileScrolling()
+    public async Task Toolbar_StaysInViewWhileScrolling(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: "r-module-security-azurerm_role_assignment-obsolete");
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, fragment: "r-module-security-azurerm_role_assignment-obsolete", cancellationToken: cancellationToken);
         var page = report.Page;
 
         var box = await page.Locator(".toolbar").BoundingBoxAsync();
@@ -281,9 +283,9 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task WithoutScripts_SearchAndKeyboardHelpStayHidden_AndNoCopyButtons()
+    public async Task WithoutScripts_SearchAndKeyboardHelpStayHidden_AndNoCopyButtons(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
 
         (await page.Locator("#search").IsVisibleAsync()).Should().BeFalse();

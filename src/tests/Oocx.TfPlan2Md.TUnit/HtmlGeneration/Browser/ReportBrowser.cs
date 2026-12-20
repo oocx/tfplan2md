@@ -41,10 +41,11 @@ internal static class ReportBrowser
     /// <param name="scripts">Whether scripts run.</param>
     /// <param name="width">The viewport width; the navigator shows from 1,280 px.</param>
     /// <param name="fragment">The URL fragment to open, without <c>#</c>, or <c>null</c>.</param>
+    /// <param name="cancellationToken">The test's timeout token: waits for the shared browser end when it fires.</param>
     /// <returns>The open page.</returns>
-    internal static async Task<ReportPage> OpenAsync(string report, bool scripts, int width = 1100, string? fragment = null)
+    internal static async Task<ReportPage> OpenAsync(string report, bool scripts, int width = 1100, string? fragment = null, CancellationToken cancellationToken = default)
     {
-        var browser = await GetBrowserAsync();
+        var browser = await GetBrowserAsync(cancellationToken);
         var path = await ReportPathAsync(report);
         var context = await browser.NewContextAsync(new BrowserNewContextOptions
         {
@@ -92,10 +93,11 @@ internal static class ReportBrowser
     /// <summary>
     /// Starts Chromium on first use, installing it when Playwright has none.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the wait for another test's launch.</param>
     /// <returns>The shared browser.</returns>
-    private static async Task<IBrowser> GetBrowserAsync()
+    private static async Task<IBrowser> GetBrowserAsync(CancellationToken cancellationToken)
     {
-        await Gate.WaitAsync();
+        await Gate.WaitAsync(cancellationToken);
         try
         {
             if (_browser is null)

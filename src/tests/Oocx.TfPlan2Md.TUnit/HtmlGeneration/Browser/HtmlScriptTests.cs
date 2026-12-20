@@ -11,12 +11,14 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 /// Related feature: docs/features/171-html-output/specification.md (§2.5), architecture.md (§3.4, §3.6).
 /// </summary>
 [Category("Browser")]
+[Timeout(BrowserLimit.TestTimeout)]
+[ParallelLimiter<BrowserLimit>]
 public class HtmlScriptTests
 {
     [Test]
-    public async Task Search_FiltersCardsNavigatorAndLiveCount()
+    public async Task Search_FiltersCardsNavigatorAndLiveCount(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, width: 1400);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, width: 1400, cancellationToken: cancellationToken);
         var page = report.Page;
         var search = page.Locator("#search");
         (await search.IsVisibleAsync()).Should().BeTrue(because: "the script shows the search field");
@@ -34,9 +36,9 @@ public class HtmlScriptTests
     }
 
     [Test]
-    public async Task Search_KeepsTheParentOfAMatchingChild()
+    public async Task Search_KeepsTheParentOfAMatchingChild(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, cancellationToken: cancellationToken);
         var page = report.Page;
 
         await page.Locator("#search").FillAsync("azurerm_subnet.db");
@@ -49,9 +51,9 @@ public class HtmlScriptTests
     }
 
     [Test]
-    public async Task Search_TreatsTheQueryAsText()
+    public async Task Search_TreatsTheQueryAsText(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, cancellationToken: cancellationToken);
         var page = report.Page;
 
         await page.Locator("#search").FillAsync("<img src=x>.*(");
@@ -61,9 +63,9 @@ public class HtmlScriptTests
     }
 
     [Test]
-    public async Task CopyButton_CopiesTheAddress()
+    public async Task CopyButton_CopiesTheAddress(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, fragment: "r-azurerm_storage_account-logs");
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, fragment: "r-azurerm_storage_account-logs", cancellationToken: cancellationToken);
         var page = report.Page;
         await report.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         var button = page.Locator("#r-azurerm_storage_account-logs [data-copy-button]").First;
@@ -75,9 +77,9 @@ public class HtmlScriptTests
     }
 
     [Test]
-    public async Task CopyButton_FallsBackToTheSelection_WhenTheClipboardApiIsRefused()
+    public async Task CopyButton_FallsBackToTheSelection_WhenTheClipboardApiIsRefused(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, fragment: "r-azurerm_storage_account-logs");
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, fragment: "r-azurerm_storage_account-logs", cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => { navigator.clipboard.writeText = () => Promise.reject(new DOMException('refused', 'NotAllowedError')); }");
         var button = page.Locator("#r-azurerm_storage_account-logs [data-copy-button]").First;
@@ -90,9 +92,9 @@ public class HtmlScriptTests
     }
 
     [Test]
-    public async Task Keyboard_JAndKMoveBetweenVisibleResources_AndEToggles()
+    public async Task Keyboard_JAndKMoveBetweenVisibleResources_AndEToggles(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, cancellationToken: cancellationToken);
         var page = report.Page;
         var focusedCard = "() => document.activeElement.closest('article.resource')?.id";
 
@@ -113,9 +115,9 @@ public class HtmlScriptTests
     }
 
     [Test]
-    public async Task Keyboard_SkipsResourcesHiddenByAFilter()
+    public async Task Keyboard_SkipsResourcesHiddenByAFilter(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.Locator("button[popovertarget=filters]").ClickAsync();
         await page.Locator("#fa-create").UncheckAsync();

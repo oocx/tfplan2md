@@ -1,8 +1,8 @@
 using AwesomeAssertions;
-using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+using Oocx.TfPlan2Md.Reporting.Drift;
 using TUnit.Core;
 
-namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Drift;
+namespace Oocx.TfPlan2Md.Tests.Reporting.Drift;
 
 /// <summary>
 /// Tests combining drift ignore rules from several sources (I12).

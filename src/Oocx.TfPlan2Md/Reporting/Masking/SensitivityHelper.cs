@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.Parsing;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Masking;
 
 /// <summary>
 /// Provides centralized sensitivity detection for Terraform plan attribute paths.
@@ -11,7 +11,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// Extracted from <c>ReportModelBuilder.ResourceChanges</c> to enable direct unit testing and
 /// reuse across provider-specific renderers (e.g., AzApi body rendering).
 /// Terraform marks sensitive values via <c>before_sensitive</c> / <c>after_sensitive</c> metadata
-/// which is flattened into key-value dictionaries by <see cref="JsonFlattener"/>.
+/// which is flattened into key-value dictionaries by <c>JsonFlattener</c>.
 /// Related issue: docs/issues/098-sensitive-info-exposure/analysis.md.
 /// </remarks>
 internal static class SensitivityHelper

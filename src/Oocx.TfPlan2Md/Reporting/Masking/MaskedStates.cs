@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Masking;
 
 /// <summary>
 /// Masks the states of one resource change and hands out its sensitive-value tokens, so equal raw values of the

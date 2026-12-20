@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+namespace Oocx.TfPlan2Md.Reporting.Drift;
 
 /// <summary>
 /// Compares raw JSON values of an inline collection element and its managed child. The comparison is lenient where

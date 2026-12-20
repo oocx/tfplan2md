@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 

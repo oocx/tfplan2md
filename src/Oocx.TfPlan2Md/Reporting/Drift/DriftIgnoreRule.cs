@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+namespace Oocx.TfPlan2Md.Reporting.Drift;
 
 /// <summary>
 /// One user-defined drift ignore rule of the form <c>&lt;resource type&gt;.&lt;attribute path&gt;</c>. A rule selects by

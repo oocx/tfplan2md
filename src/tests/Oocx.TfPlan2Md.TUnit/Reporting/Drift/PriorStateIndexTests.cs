@@ -1,10 +1,10 @@
 using System.Text.Json;
 using AwesomeAssertions;
-using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting.Drift;
 using TUnit.Core;
 
-namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Drift;
+namespace Oocx.TfPlan2Md.Tests.Reporting.Drift;
 
 /// <summary>
 /// Tests indexing the refreshed <c>prior_state</c> (C16 and malformed state edge cases).

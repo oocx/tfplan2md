@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+namespace Oocx.TfPlan2Md.Reporting.Drift;
 
 /// <summary>
 /// One managed resource of the refreshed <c>prior_state</c>.

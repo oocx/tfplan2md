@@ -2,7 +2,7 @@ using System;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Masking;
 
 /// <summary>
 /// Opaque placeholders that stand in for sensitive values inside a masked state (<see cref="SensitiveStateMasker"/>) and

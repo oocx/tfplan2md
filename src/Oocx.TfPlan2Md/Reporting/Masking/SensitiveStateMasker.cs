@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Masking;
 
 /// <summary>
 /// Replaces the values of a Terraform state that are marked sensitive with <see cref="SensitiveValueTokens"/>, so code

@@ -1,8 +1,9 @@
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Reporting.Masking;
 using TUnit.Core;
 
-namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
+namespace Oocx.TfPlan2Md.Tests.Reporting.Masking;
 
 /// <summary>
 /// Unit tests for <see cref="SensitivityHelper"/> covering hierarchical sensitivity edge cases.

@@ -1,9 +1,9 @@
 using System.Text.Json;
 using AwesomeAssertions;
-using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+using Oocx.TfPlan2Md.Reporting.Drift;
 using TUnit.Core;
 
-namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Drift;
+namespace Oocx.TfPlan2Md.Tests.Reporting.Drift;
 
 /// <summary>
 /// Tests the lenient JSON comparison between an inline element and its managed child.

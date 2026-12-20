@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
-using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting.Drift;
 
 namespace Oocx.TfPlan2Md.CLI;
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+namespace Oocx.TfPlan2Md.Reporting.Drift;
 
 /// <summary>
 /// The kind of one attribute path segment.

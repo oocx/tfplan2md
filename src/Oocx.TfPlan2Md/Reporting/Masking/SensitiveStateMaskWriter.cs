@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Masking;
 
 /// <summary>
 /// Writes one masked state for <see cref="SensitiveStateMasker"/>.

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+namespace Oocx.TfPlan2Md.Reporting.Drift;
 
 /// <summary>
 /// The drift ignore rules in effect, in note order: command-line rules first, then each file's rules in file order.

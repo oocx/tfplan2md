@@ -142,6 +142,15 @@ was checked, what remains uncertain, and one suggested next step.
   output before posting it. A built-in option for the link (for example `--report-link <url>`)
   would be a new CLI feature for the specification. Whether a URL can open the preview expanded
   is not known: nothing in the CLI or API shows one, and the browser was not available to try.
+- **2026-12-20** — The maintainer asked to hide the navigator in narrow layouts (`0024992c`): below 80rem the
+  report starts right under the verdict. Review #3 (Codex) returned REWORK with 2 Blockers and 5 Majors, fixed in
+  `8520c8d0` except the navigator Major, which the maintainer's decision overrides (see
+  [reviews.md](reviews.md)). Azure DevOps secrets without a Terraform sensitivity mark now go through
+  `IAttributeSecretPolicy` (Reporting) implemented by `AzureDevOpsSecretPolicy`; later provider views must keep
+  that rule or replace it. **Checked:** `scripts/test-2x.sh --all` 3,830 passed, no markdown snapshot change;
+  `scripts/validate-snapshot-changes.sh` passes. Demo re-uploaded as artifact 6.
+  **Next:** the maintainer decides on alpha.1 (§1.4); review #4 (Antigravity) after the next step or before the
+  pre-release if commits arrive.
 
 ## 4. Maintainer decisions
 

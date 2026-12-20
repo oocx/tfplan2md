@@ -16,3 +16,10 @@ in the handoff section of [decisions.md](decisions.md).
 - **Summary:** Compared three architecture proposals and the PR Artifacts preview. The maintainer approved the 2.x workflow, the 2.0 specification and the architecture.
 - **Artifacts Produced:** specification.md, workflow.md, architecture.md, decisions.md, reviews.md, release-notes.md
 - **Problems Encountered:** None
+
+## Gate outcomes
+
+| Date | Gate | Version | Result |
+|---|---|---|---|
+| 2026-12-20 | Maintainer UAT in the PR Artifacts preview (artifact 6) | alpha.1 content, `7b43ca33` | Passed ("artifact looks good"). Full CI skipped by the maintainer ("ci not required yet"); alpha.1 not published. |
+| 2026-12-20 | Maintainer UAT in the PR Artifacts preview (artifact 6): hover popovers, Expand all, copy button | alpha.2 content, `534708bb` | Passed ("Looks good"). Full CI not yet run; alpha.2 not published. |

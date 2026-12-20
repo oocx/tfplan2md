@@ -172,6 +172,18 @@ was checked, what remains uncertain, and one suggested next step.
   Provider views still fall back to generic rows with the notice, as §3.7 step 2 plans.
   **Next:** review #4 (Antigravity `gemini-4-neon`, base `c4414bd3`) before alpha.1, because the new value bridge
   and summary lines touch R7. Then run html-validate on the demo. Then the maintainer decides on alpha.1 (§1.4).
+- **2026-12-20** — html-validate 11.29.0 (approved by the maintainer: "Yes, allow npm") found two rule
+  violations in the reports of the demo and every TestData plan, fixed in `4f8cde9e`: named-element header cells
+  without `scope` (now one `<tbody>` per top-level element with `scope="rowgroup"`) and module output sections
+  that all had the landmark name "📤 Outputs" (now "Outputs of <module>"). `e2f1053f` runs the same check in PR
+  Validation (pinned `npx html-validate@11.29.0`, `.htmlvalidate.json` with the recommended rules); the step's
+  script passed locally on 169 reports. CI did not run it yet: `eb7ad5ad` (another session) skips PR Validation on
+  draft PRs. The last full run, at `b55085c1`, was green except "Check formatting", which failed to check out
+  (the runner could not reach github.com); `dotnet format --verify-no-changes` passes locally.
+  **Review #4 focus:** `MarkdownValueDisplayFormatter` and `MarkupDisplayParser`, the bridge that reads markdown
+  formatter output back into display parts. Check whether any path can put a masked or provider-secret value, or
+  a name from a sensitive block, into HTML (R7). Say whether the bridge should be replaced by native structured
+  formatters (`IValueFormatter` returning `DisplayValue`) before beta.
 
 ## 4. Maintainer decisions
 

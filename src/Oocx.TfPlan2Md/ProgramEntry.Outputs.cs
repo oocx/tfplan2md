@@ -37,14 +37,15 @@ internal static partial class ProgramEntry
             {
                 Console.WriteLine(content);
             }
+        }
 
-            // Emit Azure DevOps pipeline variable for downstream steps (only when writing markdown to a file).
-            // Related feature: docs/features/109-azdo-has-changes-variable/analysis.md.
-            if (job is { Format: OutputFormat.Markdown, Path: not null } && options.RenderTarget == RenderTarget.AzureDevOps)
-            {
-                var hasChangesValue = model.HasActionableChanges ? "true" : "false";
-                Console.WriteLine($"##vso[task.setvariable variable=tfplan2md_haschanges]{hasChangesValue}");
-            }
+        // Emit Azure DevOps pipeline variable for downstream steps, once per run and for any format (171 §2.4), but
+        // only when every report goes to a file, so the line never ends up inside a report written to stdout.
+        // Related feature: docs/features/109-azdo-has-changes-variable/analysis.md.
+        if (options.RenderTarget == RenderTarget.AzureDevOps && options.OutputJobs.All(job => job.Path is not null))
+        {
+            var hasChangesValue = model.HasActionableChanges ? "true" : "false";
+            Console.WriteLine($"##vso[task.setvariable variable=tfplan2md_haschanges]{hasChangesValue}");
         }
     }
 

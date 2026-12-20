@@ -25,7 +25,40 @@ public class HtmlOutputProgramTests
 
         exitCode.Should().Be(0);
         File.ReadAllText(html).Should().StartWith("<!DOCTYPE html>").And.Contain("<title>Plan &lt;1&gt;</title>");
-        stdOut.Should().NotContain("##vso", because: "the Azure DevOps variable belongs to the markdown output");
+        stdOut.Should().Be("##vso[task.setvariable variable=tfplan2md_haschanges]true" + Environment.NewLine, because: "the Azure DevOps variable is format-independent (171 specification §2.4)");
+    }
+
+    [Test]
+    public async Task Run_FormatHtmlWithoutOutputFile_WritesHtmlToStdoutWithoutVariable()
+    {
+        var (exitCode, stdOut, _) = await ProgramMainTests.RunMainAsync([Plan, "--format", "html"]);
+
+        exitCode.Should().Be(0);
+        stdOut.Should().StartWith("<!DOCTYPE html>").And.NotContain("##vso");
+    }
+
+    [Test]
+    public async Task Run_MarkdownToStdoutAndHtmlFile_KeepsTheVariableOutOfTheMarkdown()
+    {
+        using var directory = new TemporaryDirectory();
+        var html = directory.PathOf("report.html");
+
+        var (exitCode, stdOut, _) = await ProgramMainTests.RunMainAsync([Plan, "--html-output", html]);
+
+        exitCode.Should().Be(0);
+        stdOut.Should().Contain("# Terraform Plan Report").And.NotContain("##vso");
+        File.ReadAllText(html).Should().StartWith("<!DOCTYPE html>");
+    }
+
+    [Test]
+    public async Task Run_BothOutputsToFiles_EmitsTheVariableOnce()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var (exitCode, stdOut, _) = await ProgramMainTests.RunMainAsync([Plan, "-o", directory.PathOf("c.md"), "--html-output", directory.PathOf("r.html")]);
+
+        exitCode.Should().Be(0);
+        stdOut.Should().Be("##vso[task.setvariable variable=tfplan2md_haschanges]true" + Environment.NewLine);
     }
 
     [Test]

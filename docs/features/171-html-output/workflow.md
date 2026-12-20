@@ -15,9 +15,12 @@ Section numbers are shared by the four documents of this work item: [specificati
   convention from the prototype note), and `release-notes.md` (rewritten per pre-release).
 - No `state.json` stages and no per-change role hand-offs on the branch. `work-protocol.md`
   only records pre-releases and gate outcomes.
-- **Open a draft PR to `main` on day one.** PR Validation then runs on every push to the
-  branch with zero workflow changes, and the PR is the single place to watch CI and attach
-  UAT HTML artifacts.
+- **Open a draft PR to `main` on day one.** The PR is the single place to attach UAT HTML
+  artifacts and, when it is asked for, to watch CI. PR Validation and UAT artifact validation
+  skip draft PRs (decision 2026-12-20, §4), so pushes to the branch start no CI runs. To run
+  the full CI, mark the PR ready for review (`gh pr ready 722 -R oocx/tfplan2md`); return it to
+  draft with `gh pr ready 722 -R oocx/tfplan2md --undo` once CI is green. CodeQL (GitHub's
+  default setup) still runs on every push.
 
 ### 1.2 Iteration loop (per change)
 
@@ -31,9 +34,9 @@ Maintainer + one session (any model), short cycles, same as the prototype:
    rendering/snapshot tests, `RenderTargets`, markdown end-to-end and Docker tests, markdownlint
    and the HtmlRenderer/ScreenshotGenerator dev-tool tests. It runs Architecture, CLI,
    Parsing, Platforms, Providers' model tests, the shared `Reporting` tests (they move there
-   with the code) and all HTML tests. The full suite still runs in CI on the draft PR on every
-   push. Red markdown tests there do not block the next change, but they must be fixed before
-   a pre-release. Run the full suite locally after a step that moves shared model code.
+   with the code) and all HTML tests. CI does not run on the draft PR (§1.1), so run the full suite
+   locally (`scripts/test-2x.sh --all`) before each push. Red markdown tests do not block the
+   next change, but they must be fixed before a pre-release.
 3. Regenerate the HTML demo (`artifacts/comprehensive-demo.html`) and show it.
 4. Commit. Tick the checklist item.
 
@@ -74,8 +77,8 @@ version with `-` is marked as GitHub pre-release, and Docker gets only
 
 Per pre-release (automate as `scripts/prerelease-2x.sh`):
 
-1. Rebase the branch onto `origin/main`; **full** test run, markdown tests included; CI green
-   on the draft PR.
+1. Rebase the branch onto `origin/main`; **full** test run, markdown tests included; mark the
+   PR ready for review so CI runs (§1.1), wait for it to be green, then return it to draft.
 2. A review (§1.5) if commits arrived since the last one.
 3. Maintainer UAT: attach the comprehensive-demo HTML to the draft PR as a PR Artifact,
    pinned to the head commit (`gh pr-artifact publish <pr> artifacts/comprehensive-demo.html`).
@@ -152,4 +155,6 @@ Periodic, not per change. Reviewers alternate between the two CLIs available on 
 
 Back to the normal workflow for the last mile: spec approval of the final specification,
 Code Reviewer, UAT, Release Manager. Set `<Version>2.0.0</Version>` (the "pre-set version"
-path in `ci.yml` tags it without Versionize), rebase-merge, retrospective.
+path in `ci.yml` tags it without Versionize), rebase-merge, retrospective. Before the merge,
+decide whether the draft-PR CI skip in `pr-validation.yml` and `uat-validate.yml` stays for
+1.x-style work or is reverted.

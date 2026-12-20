@@ -205,6 +205,50 @@ was checked, what remains uncertain, and one suggested next step.
   **alpha.1 verdict:** ready to publish from the code side. The maintainer should look at the demo (artifact 6) and
   mark the PR ready for review, so the full CI runs, before tagging (§1.4). Review #4 is done; review #5 (Codex)
   follows the next step, not before alpha.1.
+- **2026-12-20** — §3.7 step 3 (alpha.2, interactivity) is done, in six commits. `021a8240` adds every row of §2.5
+  as CSS and declarative HTML, plus the script for search, copy and keyboard. `74ad6b8a` adds the browser and unit
+  tests and the snapshot updates. `76816acc` adds the CI changes, `15ffcbc3` the demo, `1b26d5a1` the browser-test
+  limit and `1d411e04` the architecture. Architecture §3.5.1 now describes each technique as built.
+  - **Built:** a sticky toolbar with action counts and a live "N of M resources shown". A Filters popover covers
+    actions, findings only, modules, providers and resource types, and has a reset. A View popover covers
+    expand/collapse all, changed attributes only, inline or side-by-side diff and theme.
+  - **Built:** scroll-spy, identity and full-ID popovers, and a "Full view" modal for large values. Changed words are
+    marked, and side by side puts removed and added lines in two columns. Print shows everything.
+  - **Built:** `report.js`, embedded with its SHA-256 in `script-src`. It adds search, copy buttons (with a selection
+    fallback) and `j`/`k`/`e`/`/`. Without it the report is complete; copyable values are `user-select: all`.
+  - **Deviations from the decision table (maintainer, please confirm):**
+    1. The live count uses CSS counters without anchor positioning. A counter cannot leave a size container, and
+       `main` and the cards are `inline-size` containers. A flat, visually hidden tally list placed before the
+       toolbar is counted instead.
+    2. Hover popovers (`interestfor`) are not used yet; popovers open on click or keyboard.
+    3. "Changed attributes only" is offered only when the report has unchanged rows (`--show-unchanged-values`);
+       the model drops them otherwise.
+    4. Open-ended filters use numbered facet slots (48 modules, 16 providers, 64 types; the last slot is "N other
+       …"), because the CSP is static and CSS cannot name plan values.
+  - **New test dependency:** `Microsoft.Playwright` 1.57.0, in the test project only, the version the screenshot
+    tool already uses (R10 counts runtime packages). The Browser category has 18 scripts-off and 7 scripts-on
+    tests; any network request or script error fails a test. CI installs Chromium before the tests. html-validate's
+    `wcag/h32` is off, because the filter form exists only for its reset button.
+  - **Reproduce:** `tfplan2md examples/comprehensive-demo/plan.json --principal-mapping
+    examples/comprehensive-demo/demo-principals.json --code-analysis-results "examples/static-analysis/*.sarif"
+    --format html --output report.html`, then open it in a current Chromium browser.
+  - **Checked:**
+    - `scripts/test-2x.sh --all`: 3,910 of 3,910 passed, twice. One earlier run hit the 10 s assembly timeout in 18
+      browser tests, which `1b26d5a1` fixes.
+    - `scripts/validate-snapshot-changes.sh`: no markdown snapshot change.
+    - html-validate 11.29.0 passed on 171 reports: the demo, the demo with unchanged values, and every TestData plan.
+    - `dotnet format --verify-no-changes` passes.
+    - Size: the demo is 136,559 bytes (budget 300 KB), and the 1,000-resource size test passes.
+    - Demo re-uploaded as artifact 6.
+  - **Not checked:** the PR Artifacts preview, which only the maintainer can view. In particular,
+    `navigator.clipboard.writeText` in the null-origin frame was never probed. The copy button falls back to
+    selecting the text and `execCommand('copy')`, then shows "Ctrl+C". The ARM64 size gate did not run (CI is off
+    for the draft PR).
+  - **Review #5 focus:**
+    1. The script's rules (no storage, cookies, origin or HTML parsing) and its CSP hash.
+    2. Whether any filter can hide the verdict or remove content.
+    3. That popovers, the tally and the dialog add no copy of a sensitive value (R7, R8).
+    4. Id uniqueness of the toolbar, popover and dialog ids.
 
 ## 4. Maintainer decisions
 

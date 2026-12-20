@@ -24,6 +24,8 @@
 #   0  APPROVED (--self-test: the reviewer CLI answered with a parseable verdict)
 #   1  REWORK, already routed back to the Developer (only after a real verdict);
 #      with --report-only: REWORK, nothing routed
+#   4  invalid arguments (unknown flag, missing value, --base not an ancestor of
+#      HEAD, unwritable report path); no review ran
 #   2  reviewer CLI unavailable, or failed / returned no parseable verdict twice;
 #      caller should fall back to an isolated Code Reviewer subagent
 #   3  reviewer CLI rejected its arguments — this script is misconfigured. Fix it; do not
@@ -46,23 +48,23 @@ REPORT_ONLY=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --reviewer)
-            [ $# -ge 2 ] || die "--reviewer needs claude, gemini, or codex"
+            require_option_value --reviewer $# "${2:-}"
             REVIEWER="$2"
             shift 2 ;;
         --orchestrator)
-            [ $# -ge 2 ] || die "--orchestrator needs claude or gemini"
+            require_option_value --orchestrator $# "${2:-}"
             ORCHESTRATOR="$2"
             shift 2 ;;
         --base)
-            [ $# -ge 2 ] && [ -n "$2" ] || die "--base needs a git ref"
+            require_option_value --base $# "${2:-}"
             BASE="$2"
             shift 2 ;;
         --model)
-            [ $# -ge 2 ] && [ -n "$2" ] || die "--model needs a model id"
+            require_option_value --model $# "${2:-}"
             MODEL_ARG="$2"
             shift 2 ;;
         --report)
-            [ $# -ge 2 ] && [ -n "$2" ] || die "--report needs a file path"
+            require_option_value --report $# "${2:-}"
             REPORT_ARG="$2"
             shift 2 ;;
         --report-only)
@@ -75,12 +77,12 @@ while [ $# -gt 0 ]; do
             MODE="print-command"
             shift ;;
         -h|--help)
-            sed -n '2,30p' "$0"
+            sed -n '2,32p' "$0"
             exit 0 ;;
         -*)
-            die "unknown argument: $1" ;;
+            usage_die "unknown argument: $1" ;;
         *)
-            [ -z "$WORK_ITEM_ARG" ] || die "unexpected extra argument: $1"
+            [ -z "$WORK_ITEM_ARG" ] || usage_die "unexpected extra argument: $1"
             WORK_ITEM_ARG="$1"
             shift ;;
     esac
@@ -91,9 +93,9 @@ if [ -z "$REVIEWER" ]; then
 fi
 
 if [ "$MODE" = "review" ]; then
-    DIR="${WORK_ITEM_ARG:-$(work_item_dir)}"
+    DIR="${WORK_ITEM_ARG:-$(work_item_dir)}" || usage_die "no work item for this branch; pass its directory"
     [ -d "$DIR" ] || DIR="$REPO_ROOT/$DIR"
-    [ -d "$DIR" ] || die "work item directory not found: ${WORK_ITEM_ARG:-}"
+    [ -d "$DIR" ] || usage_die "work item directory not found: ${WORK_ITEM_ARG:-}"
     DIR="$(cd "$DIR" && pwd -P)"
     # Read and advance the state of the work item under review, not whatever
     # the current branch resolves to.
@@ -111,16 +113,17 @@ fi
 
 case "$REVIEWER" in
     claude|gemini) ;;
-    *) die "unsupported reviewer '$REVIEWER' (expected claude, gemini, or codex)" ;;
+    *) usage_die "unsupported reviewer '$REVIEWER' (expected claude, gemini, or codex)" ;;
 esac
 
 ROLE_FILE="$ROLES_DIR/code-reviewer.md"
 SCHEMA="$REPO_ROOT/.agents/codex-review-schema.json"
 REPORT="${REPORT_ARG:-${DIR:-.}/code-review.md}"
 
+[ "$MODE" != "review" ] || check_report_writable "$REPORT"
+
 if [ -n "$BASE" ]; then
-    git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE^{commit}" >/dev/null \
-        || die "--base is not a commit: $BASE"
+    check_review_base "$BASE"
 else
     BASE="origin/main"
     git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE" >/dev/null || BASE="main"

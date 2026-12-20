@@ -127,6 +127,12 @@ Periodic, not per change. Reviewers alternate between the two CLIs available on 
       --report docs/features/171-html-output/reviews/02-gemini.md docs/features/171-html-output
   ```
 
+  An explicit `--base` must be an ancestor of HEAD. After a rebase the last reviewed SHA is
+  gone from the branch, and the scripts refuse it (exit 4) instead of silently reviewing a
+  wider range. Pass the rebased commit with the same subject (`reviews.md` records the subject
+  next to the SHA), found with `git log --format='%h %s' origin/main..HEAD`. Exit 4 always
+  means "called wrongly, no review ran"; only exit 1 means REWORK.
+
   `.agents/tiers.json` still says `gpt-5.6-sol` for `deep.codex`; that one-line fix belongs on
   `main`, because 1.x uses the same file, and is left to the maintainer. The scripts always pass
   `-m`, so they never fall back to the local Codex default (currently `gpt-6.3-astra` in

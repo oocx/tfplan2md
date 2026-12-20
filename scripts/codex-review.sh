@@ -17,6 +17,8 @@
 #   0  APPROVED
 #   1  REWORK, already routed back to the Developer (only after a real verdict);
 #      with --report-only: REWORK, nothing routed
+#   4  invalid arguments (unknown flag, missing value, --base not an ancestor of
+#      HEAD, unwritable report path); no review ran
 #   2  codex unavailable, or failed / returned no parseable verdict twice;
 #      caller should fall back to a Claude reviewer
 set -euo pipefail
@@ -35,35 +37,35 @@ BASE="" MODEL="" REPORT="" REPORT_ONLY=0 WORK_ITEM_ARG=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --base)
-            [ $# -ge 2 ] && [ -n "$2" ] || die "--base needs a git ref"
+            require_option_value --base $# "${2:-}"
             BASE="$2"; shift 2 ;;
         --model)
-            [ $# -ge 2 ] && [ -n "$2" ] || die "--model needs a model id"
+            require_option_value --model $# "${2:-}"
             MODEL="$2"; shift 2 ;;
         --report)
-            [ $# -ge 2 ] && [ -n "$2" ] || die "--report needs a file path"
+            require_option_value --report $# "${2:-}"
             REPORT="$2"; shift 2 ;;
         --report-only)
             REPORT_ONLY=1; shift ;;
         -h|--help)
-            sed -n '2,24p' "$0"; exit 0 ;;
+            sed -n '2,26p' "$0"; exit 0 ;;
         -*)
-            die "unknown argument: $1" ;;
+            usage_die "unknown argument: $1" ;;
         *)
-            [ -z "$WORK_ITEM_ARG" ] || die "unexpected extra argument: $1"
+            [ -z "$WORK_ITEM_ARG" ] || usage_die "unexpected extra argument: $1"
             WORK_ITEM_ARG="$1"; shift ;;
     esac
 done
 
-DIR="${WORK_ITEM_ARG:-$(work_item_dir)}"
+DIR="${WORK_ITEM_ARG:-$(work_item_dir)}" || usage_die "no work item for this branch; pass its directory"
 [ -d "$DIR" ] || DIR="$REPO_ROOT/$DIR"
-[ -d "$DIR" ] || die "work item directory not found: ${WORK_ITEM_ARG:-}"
+[ -d "$DIR" ] || usage_die "work item directory not found: ${WORK_ITEM_ARG:-}"
 DIR="$(cd "$DIR" && pwd -P)"
 REPORT="${REPORT:-$DIR/code-review.md}"
+check_report_writable "$REPORT"
 
 if [ -n "$BASE" ]; then
-    git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE^{commit}" >/dev/null \
-        || die "--base is not a commit: $BASE"
+    check_review_base "$BASE"
 else
     BASE="origin/main"
     git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE" >/dev/null || BASE="main"

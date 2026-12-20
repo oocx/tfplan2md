@@ -176,7 +176,13 @@ mapfile -t margv < <("$REPO_ROOT/scripts/code-review.sh" --print-command --revie
 case " ${margv[*]} " in *" --model m-claude "*) ok "--model reaches the claude argv" ;;
     *) bad "--model reaches the claude argv" "argv: ${margv[*]}" ;; esac
 "$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer gemini --base no-such-ref-xyz >/dev/null 2>&1
-assert_eq "an unknown --base is refused" "1" "$?"
+assert_eq "an unknown --base exits 4 (usage), never 1 (REWORK)" "4" "$?"
+"$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer gemini --model --report-only >/dev/null 2>&1
+assert_eq "a flag given as an option value exits 4" "4" "$?"
+"$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer gemini --model >/dev/null 2>&1
+assert_eq "a missing option value exits 4" "4" "$?"
+"$REPO_ROOT/scripts/code-review.sh" --print-command --bogus >/dev/null 2>&1
+assert_eq "an unknown flag exits 4" "4" "$?"
 
 # A capturing agy stub: argv to <stub>.argv, the prompt to <stub>.prompt, and a
 # REWORK answer from a fixture written by jq (no hand-escaped nested JSON).
@@ -244,7 +250,34 @@ assert_eq "codex --report writes the report where asked" "1" "$(grep -c '^# Code
 assert_eq "codex without --model still passes -m from tiers.json" "$(jq -r .tiers.deep.codex "$REPO_ROOT/.agents/tiers.json")" \
     "$(grep -A1 -x -- -m "$SANDBOX/codex-cap.argv" | tail -1)"
 (cd "$W" && PATH="$SANDBOX/bin-cap:$PATH" scripts/codex-review.sh --bogus "$WI" >/dev/null 2>&1)
-assert_eq "codex-review.sh refuses an unknown flag" "1" "$?"
+assert_eq "codex-review.sh refuses an unknown flag with exit 4" "4" "$?"
+(cd "$W" && PATH="$SANDBOX/bin-cap:$PATH" scripts/codex-review.sh --model --report-only "$WI" >/dev/null 2>&1)
+assert_eq "codex-review.sh refuses a flag given as --model's value" "4" "$?"
+
+# After a rebase the last reviewed SHA still resolves but is no longer an
+# ancestor: a three-dot diff would silently widen the range to its merge base.
+# commit-tree makes the diverged commit without touching the sandbox worktree.
+DIVERGED="$(git -C "$W" commit-tree -p "$REVIEWED~1" -m "side commit" "$REVIEWED~1^{tree}")"
+rm -f "$cap.prompt" "$SANDBOX/codex-cap.prompt"
+(cd "$W" && GEMINI_REVIEW_BIN="$cap" scripts/code-review.sh --reviewer gemini --report-only --base "$DIVERGED" "$WI2" >/dev/null 2>&1)
+assert_eq "a --base that is not an ancestor of HEAD exits 4" "4" "$?"
+assert_eq "a diverged --base runs no reviewer" "no" "$([ -e "$cap.prompt" ] && echo yes || echo no)"
+(cd "$W" && PATH="$SANDBOX/bin-cap:$PATH" scripts/codex-review.sh --report-only --base "$DIVERGED" "$WI" >/dev/null 2>&1)
+assert_eq "codex: a --base that is not an ancestor of HEAD exits 4" "4" "$?"
+assert_eq "codex: a diverged --base runs no reviewer" "no" "$([ -e "$SANDBOX/codex-cap.prompt" ] && echo yes || echo no)"
+
+# An unwritable report path is refused before the reviewer runs, not reported as REWORK.
+mkdir -p "$SANDBOX/ro" && chmod 555 "$SANDBOX/ro"
+(cd "$W" && GEMINI_REVIEW_BIN="$cap" scripts/code-review.sh --reviewer gemini --report-only --report "$SANDBOX/ro/r.md" "$WI2" >/dev/null 2>&1)
+assert_eq "an unwritable --report exits 4" "4" "$?"
+assert_eq "an unwritable --report runs no reviewer" "no" "$([ -e "$cap.prompt" ] && echo yes || echo no)"
+(cd "$W" && PATH="$SANDBOX/bin-cap:$PATH" scripts/codex-review.sh --report-only --report "$SANDBOX/ro/r.md" "$WI" >/dev/null 2>&1)
+assert_eq "codex: an unwritable --report exits 4" "4" "$?"
+jq -n '{verdict:"REWORK", summary:"s", findings:[]}' > "$SANDBOX/rework.json"
+(cd "$W" && scripts/review-report.sh --report-only --result "$SANDBOX/rework.json" --report "$SANDBOX/ro/r.md" \
+    --reviewer t --base main --via t >/dev/null 2>&1)
+assert_eq "review-report.sh: a failed report write exits 4, not 1" "4" "$?"
+chmod 755 "$SANDBOX/ro"
 
 # --- the report is lint-clean whatever markdown the reviewer writes ----------
 # Reviewer prose put a list straight after a sentence (MD032) in 160's reports.

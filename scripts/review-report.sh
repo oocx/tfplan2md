@@ -21,6 +21,7 @@
 # Exit codes:
 #   0  APPROVED
 #   1  REWORK (an APPROVED verdict with a Blocker finding counts as REWORK)
+#   4  invalid arguments, or the report could not be written
 set -euo pipefail
 # shellcheck source=scripts/workflow-lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/workflow-lib.sh"
@@ -39,11 +40,11 @@ while [ $# -gt 0 ]; do
         --title)    TITLE="$2"; shift 2 ;;
         --report-only) REPORT_ONLY=1; shift ;;
         -h|--help)  sed -n '2,20p' "$0"; exit 0 ;;
-        *) die "unknown argument: $1" ;;
+        *) usage_die "unknown argument: $1" ;;
     esac
 done
 [ -f "$RESULT" ] && [ -n "$REPORT" ] && [ -n "$REVIEWER" ] && [ -n "$BASE" ] \
-    || die "--result, --report, --reviewer and --base are required"
+    || usage_die "--result, --report, --reviewer and --base are required"
 
 VERDICT="$(jq -r '.verdict' "$RESULT")"
 BLOCKERS="$(jq '[(.findings // [])[] | select(.severity == "Blocker")] | length' "$RESULT")"
@@ -182,8 +183,10 @@ render() {
 
 # A blank line inside a list item (from a multi-paragraph detail) followed by
 # the next item is still a valid list; collapse any run the pieces produced.
-mkdir -p "$(dirname "$REPORT")"
-render | cat -s > "$REPORT"
+# A write failure must not exit 1, which callers read as REWORK.
+if ! { mkdir -p "$(dirname "$REPORT")" && render | cat -s > "$REPORT"; }; then
+    usage_die "could not write the report to $REPORT"
+fi
 
 echo "Wrote ${REPORT#"$REPO_ROOT"/}"
 SEVERITIES="$(jq -r '"Findings: " + ([(.findings // [])[] | .severity] | group_by(.) | map("\(length) \(.[0])") | join(", ") // "none")' "$RESULT")"

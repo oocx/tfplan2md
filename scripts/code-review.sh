@@ -8,13 +8,22 @@
 #   - Explicit `--reviewer codex` delegates to scripts/codex-review.sh
 #
 # Usage:
-#   scripts/code-review.sh [--reviewer claude|gemini|codex] [--orchestrator claude|gemini] [work-item-dir]
+#   scripts/code-review.sh [--reviewer claude|gemini|codex] [--orchestrator claude|gemini]
+#                          [--base <ref>] [--model <id>] [--report-only] [--report <file>] [work-item-dir]
 #   scripts/code-review.sh --self-test [--reviewer ...]       one tiny prompt through the real invocation
 #   scripts/code-review.sh --print-command [--reviewer ...]   print the reviewer argv, one per line (no network)
 #
+#   --base <ref>     review <ref>...HEAD instead of origin/main...HEAD
+#   --model <id>     reviewer model (claude --model / agy --model / codex -m), instead of
+#                    .agents/tiers.json → tiers.deep.<reviewer> or *_REVIEW_MODEL
+#   --report-only    write the report and print the verdict; never read or change
+#                    state.json or work-protocol.md, never route REWORK (2.x branch)
+#   --report <file>  where to write the report (default: <work-item-dir>/code-review.md)
+#
 # Exit codes:
 #   0  APPROVED (--self-test: the reviewer CLI answered with a parseable verdict)
-#   1  REWORK, already routed back to the Developer (only after a real verdict)
+#   1  REWORK, already routed back to the Developer (only after a real verdict);
+#      with --report-only: REWORK, nothing routed
 #   2  reviewer CLI unavailable, or failed / returned no parseable verdict twice;
 #      caller should fall back to an isolated Code Reviewer subagent
 #   3  reviewer CLI rejected its arguments — this script is misconfigured. Fix it; do not
@@ -29,6 +38,10 @@ REVIEWER=""
 ORCHESTRATOR="${WORKFLOW_HARNESS:-claude}"
 WORK_ITEM_ARG=""
 MODE="review"
+BASE=""
+MODEL_ARG=""
+REPORT_ARG=""
+REPORT_ONLY=0
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -40,6 +53,21 @@ while [ $# -gt 0 ]; do
             [ $# -ge 2 ] || die "--orchestrator needs claude or gemini"
             ORCHESTRATOR="$2"
             shift 2 ;;
+        --base)
+            [ $# -ge 2 ] && [ -n "$2" ] || die "--base needs a git ref"
+            BASE="$2"
+            shift 2 ;;
+        --model)
+            [ $# -ge 2 ] && [ -n "$2" ] || die "--model needs a model id"
+            MODEL_ARG="$2"
+            shift 2 ;;
+        --report)
+            [ $# -ge 2 ] && [ -n "$2" ] || die "--report needs a file path"
+            REPORT_ARG="$2"
+            shift 2 ;;
+        --report-only)
+            REPORT_ONLY=1
+            shift ;;
         --self-test)
             MODE="self-test"
             shift ;;
@@ -47,7 +75,7 @@ while [ $# -gt 0 ]; do
             MODE="print-command"
             shift ;;
         -h|--help)
-            sed -n '2,20p' "$0"
+            sed -n '2,30p' "$0"
             exit 0 ;;
         -*)
             die "unknown argument: $1" ;;
@@ -72,7 +100,12 @@ if [ "$MODE" = "review" ]; then
     export WORK_ITEM_OVERRIDE="$DIR"
 
     if [ "$REVIEWER" = "codex" ]; then
-        exec "$REPO_ROOT/scripts/codex-review.sh" "$DIR"
+        CODEX_ARGS=()
+        [ -z "$BASE" ] || CODEX_ARGS+=(--base "$BASE")
+        [ -z "$MODEL_ARG" ] || CODEX_ARGS+=(--model "$MODEL_ARG")
+        [ -z "$REPORT_ARG" ] || CODEX_ARGS+=(--report "$REPORT_ARG")
+        [ "$REPORT_ONLY" -eq 0 ] || CODEX_ARGS+=(--report-only)
+        exec "$REPO_ROOT/scripts/codex-review.sh" ${CODEX_ARGS[@]+"${CODEX_ARGS[@]}"} "$DIR"
     fi
 fi
 
@@ -83,14 +116,20 @@ esac
 
 ROLE_FILE="$ROLES_DIR/code-reviewer.md"
 SCHEMA="$REPO_ROOT/.agents/codex-review-schema.json"
-REPORT="${DIR:-.}/code-review.md"
+REPORT="${REPORT_ARG:-${DIR:-.}/code-review.md}"
 
-BASE="origin/main"
-git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE" >/dev/null || BASE="main"
+if [ -n "$BASE" ]; then
+    git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE^{commit}" >/dev/null \
+        || die "--base is not a commit: $BASE"
+else
+    BASE="origin/main"
+    git -C "$REPO_ROOT" rev-parse --verify --quiet "$BASE" >/dev/null || BASE="main"
+fi
 
 # Outside a work item (self-test, print-command) there is no state.json to
 # read escalation from, so use the role's declared effort or its tier default.
-if [ "$MODE" = "review" ]; then
+# A --report-only review never reads state.json either.
+if [ "$MODE" = "review" ] && [ "$REPORT_ONLY" -eq 0 ]; then
     EFFORT="$(resolve_effort code-reviewer "$REVIEWER")"
 else
     EFFORT="$(role_effort code-reviewer)"
@@ -103,10 +142,10 @@ FALLBACK_NOTE="Record 'reviewer: same-family-fallback' in work-protocol.md AND a
 
 # GEMINI_REVIEW_BIN / the PATH decide which Gemini CLI runs; tests point it at a stub.
 if [ "$REVIEWER" = "claude" ]; then
-    MODEL="${CLAUDE_REVIEW_MODEL:-$(jq -r '.tiers.deep.claude' "$TIERS_JSON")}"
+    MODEL="${MODEL_ARG:-${CLAUDE_REVIEW_MODEL:-$(jq -r '.tiers.deep.claude' "$TIERS_JSON")}}"
     REVIEWER_BIN="claude"
 else
-    MODEL="${GEMINI_REVIEW_MODEL:-$(jq -r '.tiers.deep.gemini' "$TIERS_JSON")}"
+    MODEL="${MODEL_ARG:-${GEMINI_REVIEW_MODEL:-$(jq -r '.tiers.deep.gemini' "$TIERS_JSON")}}"
     REVIEWER_BIN="${GEMINI_REVIEW_BIN:-}"
     if [ -z "$REVIEWER_BIN" ]; then
         if command -v gemini >/dev/null 2>&1; then REVIEWER_BIN="gemini"; else REVIEWER_BIN="agy"; fi
@@ -185,19 +224,46 @@ Review the changes on this branch (git diff $BASE...HEAD). The diff is included
 at the end of this prompt; a very large one is cut, and the files left out are
 listed there.
 
+EOF
+    # The staged workflow's evidence rules do not hold for a --report-only review
+    # of the long-lived 2.x branch: no state.json, design.md or CI-less stage.
+    if [ "$REPORT_ONLY" -eq 1 ]; then
+        cat <<EOF
+The work item is at ${DIR#"$REPO_ROOT"/}. It does not use the staged workflow:
+there is no state.json, design.md or per-stage work-protocol evidence, so never
+report their absence. Read its specification.md and architecture.md (and
+decisions.md for recent decisions) before reading the diff, and review against
+intent. Review only the commits in the range above, not the whole branch.
+CI runs on the draft pull request and is not part of this review, so never
+report missing CI as a finding.
+
+EOF
+    else
+        cat <<EOF
 The work item is at ${DIR#"$REPO_ROOT"/}. Read its specification (or analysis)
 and design.md (for features) before reading the diff, and review against intent.
 
+EOF
+    fi
+    cat <<EOF
 You are running in a read-only review pass: do not modify files or edit src/.
 Read and search files with your built-in file-reading and search tools; you
 should not need the shell. If you do use it, run single, read-only commands only
 (git diff/log/show/status/grep/ls-files/rev-parse/blame, ls, cat, head, tail,
 wc, grep). Pipes, redirects, '&&', ';', 'cd' and every other command are
 denied, and a denied command ends the review without a verdict.
+EOF
+    if [ "$REPORT_ONLY" -eq 1 ]; then
+        echo "Verify by reading the code."
+    else
+        cat <<EOF
 Verify by reading the code, and by checking the evidence the Developer recorded
 in work-protocol.md. If that evidence is missing, that is itself a finding.
 No pull request or CI run exists yet: CI belongs to the Release Manager, so
 never report missing CI as a finding.
+EOF
+    fi
+    cat <<EOF
 
 Respond ONLY with a valid JSON object matching the required review schema.
 
@@ -292,5 +358,8 @@ if [ "$MODE" = "self-test" ]; then
     exit 0
 fi
 
+REPORT_ARGS=()
+[ "$REPORT_ONLY" -eq 0 ] || REPORT_ARGS+=(--report-only)
 "$REPO_ROOT/scripts/review-report.sh" --result "$RESULT" --report "$REPORT" --raw "$RAW_RESULT" \
-    --reviewer "$REVIEWER ($MODEL)" --base "$BASE" --via "$REVIEWER via $REVIEWER_BIN ($MODEL)"
+    --reviewer "$REVIEWER ($MODEL)" --base "$BASE" --via "$REVIEWER via $REVIEWER_BIN ($MODEL)" \
+    --title "$(basename "$DIR")" ${REPORT_ARGS[@]+"${REPORT_ARGS[@]}"}

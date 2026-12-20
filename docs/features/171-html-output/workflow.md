@@ -114,13 +114,23 @@ Periodic, not per change. Reviewers alternate between the two CLIs available on 
   review, so the reviewer is never the author.
 - Findings are fixed on the branch as ordinary commits. There is no REWORK routing through
   `state.json`.
-- **Script changes needed (first commit on the branch):** both review scripts hard-code
-  `BASE=origin/main` and route REWORK through `state.json`. Add `--base <ref>`, a
-  `--report-only` mode that writes the report and verdict without touching workflow state,
-  and `--model <id>` for the Astra escalation. `.agents/tiers.json` still says `gpt-5.6-sol`
-  for `deep.codex` and needs `gpt-6.2-sol`. That one-line fix belongs on `main`, because 1.x
-  uses the same file. The scripts always pass `-m`, so they never fall back to the local
-  Codex default (currently `gpt-6.3-astra` in `~/.codex/config.toml`).
+- **Script flags (added in step 0):** both review scripts take `--base <ref>` (review
+  `<ref>...HEAD` instead of `origin/main...HEAD`), `--report-only` (write the report and print
+  the verdict, never read or change `state.json`/`work-protocol.md`, never route REWORK; exit 1
+  still means REWORK) and `--model <id>` (codex `-m`, agy/claude `--model`), plus `--report <file>`
+  for the report path. A 2.x review always passes the model explicitly:
+
+  ```bash
+  scripts/codex-review.sh --report-only --model gpt-6.2-sol --base <last-reviewed-sha> \
+      --report docs/features/171-html-output/reviews/01-codex.md docs/features/171-html-output
+  scripts/code-review.sh --reviewer gemini --report-only --model gemini-4-neon --base <last-reviewed-sha> \
+      --report docs/features/171-html-output/reviews/02-gemini.md docs/features/171-html-output
+  ```
+
+  `.agents/tiers.json` still says `gpt-5.6-sol` for `deep.codex`; that one-line fix belongs on
+  `main`, because 1.x uses the same file, and is left to the maintainer. The scripts always pass
+  `-m`, so they never fall back to the local Codex default (currently `gpt-6.3-astra` in
+  `~/.codex/config.toml`).
 
 ### 1.6 Coexistence with 1.x
 

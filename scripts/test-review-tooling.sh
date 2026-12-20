@@ -163,6 +163,89 @@ assert_eq "an empty codex answer routes no rework" "code-reviewer {}" \
 assert_eq "a review without usage figures records the cost as unavailable" "1" \
     "$(grep -c '^- \*\*Cost:\*\* unavailable (reviewer CLI reported no usage)$' "$W/$WI/work-protocol.md")"
 
+# --- 2.x review flags: --base, --model, --report-only, --report --------------
+# The 2.x branch has no state.json: a review covers <last-reviewed>..HEAD, writes
+# its report under reviews/, and must never read or advance workflow state.
+mapfile -t margv < <(GEMINI_REVIEW_BIN=agy "$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer gemini --model m-explicit)
+case " ${margv[*]} " in *" --model m-explicit "*) ok "--model reaches the agy argv" ;;
+    *) bad "--model reaches the agy argv" "argv: ${margv[*]}" ;; esac
+mapfile -t margv < <(GEMINI_REVIEW_MODEL=m-env GEMINI_REVIEW_BIN=agy "$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer gemini --model m-explicit)
+case " ${margv[*]} " in *" --model m-explicit "*) ok "--model wins over GEMINI_REVIEW_MODEL" ;;
+    *) bad "--model wins over GEMINI_REVIEW_MODEL" "argv: ${margv[*]}" ;; esac
+mapfile -t margv < <("$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer claude --model m-claude)
+case " ${margv[*]} " in *" --model m-claude "*) ok "--model reaches the claude argv" ;;
+    *) bad "--model reaches the claude argv" "argv: ${margv[*]}" ;; esac
+"$REPO_ROOT/scripts/code-review.sh" --print-command --reviewer gemini --base no-such-ref-xyz >/dev/null 2>&1
+assert_eq "an unknown --base is refused" "1" "$?"
+
+# A capturing agy stub: argv to <stub>.argv, the prompt to <stub>.prompt, and a
+# REWORK answer from a fixture written by jq (no hand-escaped nested JSON).
+cap="$SANDBOX/agy-capture"
+jq -n '{status:"SUCCESS", response: ({verdict:"REWORK", summary:"s",
+    findings:[{severity:"Major", title:"t", detail:"d"}]} | tojson)}' > "$cap.answer"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" > "%s.argv"\ncat > "%s.prompt"\ncat "%s.answer"\n' \
+    "$cap" "$cap" "$cap" > "$cap"
+chmod +x "$cap"
+
+WI2="docs/features/901-y"
+mkdir -p "$W/$WI2"
+echo "# Spec" > "$W/$WI2/specification.md"
+git -C "$W" add -A && git -C "$W" commit -qm "2.x item"
+REVIEWED="$(git -C "$W" rev-parse HEAD)"
+echo change > "$W/after-review.txt"
+git -C "$W" add -A && git -C "$W" commit -qm "after review"
+
+out="$(cd "$W" && GEMINI_REVIEW_BIN="$cap" scripts/code-review.sh --reviewer gemini --report-only \
+    --base "$REVIEWED" --model m-2x --report "$WI2/reviews/01-gemini.md" "$WI2" 2>&1)"
+assert_eq "--report-only REWORK exits 1" "1" "$?"
+case "$out" in *"REWORK not routed"*) ok "--report-only says the REWORK was not routed" ;;
+    *) bad "--report-only says the REWORK was not routed" "$out" ;; esac
+assert_eq "--report-only needs no state.json and creates none" "no" "$([ -e "$W/$WI2/state.json" ] && echo yes || echo no)"
+assert_eq "--report writes the report where asked" "1" "$(grep -c '^# Code Review: 901-y$' "$W/$WI2/reviews/01-gemini.md" 2>/dev/null || echo 0)"
+assert_eq "--report-only leaves no code-review.md behind" "no" "$([ -e "$W/$WI2/code-review.md" ] && echo yes || echo no)"
+assert_eq "--model reaches the reviewer CLI" "m-2x" "$(grep -A1 -x -- --model "$cap.argv" | tail -1)"
+assert_eq "--base sets the range in the prompt" "1" "$(grep -cF "git diff $REVIEWED...HEAD" "$cap.prompt")"
+case "$(cat "$cap.prompt")" in *"+change"*) ok "--base embeds only the commits after it" ;;
+    *) bad "--base embeds only the commits after it" "after-review.txt missing from prompt" ;; esac
+case "$(cat "$cap.prompt")" in *"+# Spec"*) bad "--base leaves out commits before it" "specification.md was embedded" ;;
+    *) ok "--base leaves out commits before it" ;; esac
+case "$(cat "$cap.prompt")" in *"evidence the Developer recorded"*) bad "--report-only drops the staged evidence rules" "$(grep -n Developer "$cap.prompt")" ;;
+    *) ok "--report-only drops the staged evidence rules" ;; esac
+
+# Without the flags, the staged prompt and the default range are unchanged.
+(cd "$W" && GEMINI_REVIEW_BIN="$cap" scripts/code-review.sh --reviewer gemini "$WI" >/dev/null 2>&1)
+assert_eq "without --base the range stays main...HEAD" "1" "$(grep -cF 'git diff main...HEAD' "$cap.prompt")"
+assert_eq "without --report-only the staged evidence rules stay" "1" "$(grep -cF 'evidence the Developer recorded' "$cap.prompt")"
+jq '.stage = "code-reviewer" | .attempts = {}' "$W/$WI/state.json" > "$SANDBOX/st" && mv "$SANDBOX/st" "$W/$WI/state.json"
+
+# codex: flags pass through code-review.sh, -m is always given, nothing is routed.
+mkdir -p "$SANDBOX/bin-cap"
+printf '#!/usr/bin/env bash
+printf "%%s\\n" "$@" > "%s"
+while [ $# -gt 0 ]; do [ "$1" = --output-last-message ] && out="$2"; shift; done
+cat > "%s"
+echo %s > "$out"
+' \
+    "$SANDBOX/codex-cap.argv" "$SANDBOX/codex-cap.prompt" \
+    "'{\"verdict\":\"REWORK\",\"summary\":\"s\",\"verification\":null,\"spec_compliance\":null,\"probed\":null,\"findings\":[{\"severity\":\"Major\",\"title\":\"t\",\"detail\":\"d\",\"file\":null,\"line\":null}]}'" \
+    > "$SANDBOX/bin-cap/codex"
+chmod +x "$SANDBOX/bin-cap/codex"
+wp_before="$(cat "$W/$WI/work-protocol.md")"
+(cd "$W" && PATH="$SANDBOX/bin-cap:$PATH" scripts/code-review.sh --reviewer codex --report-only \
+    --base "$REVIEWED" --model gpt-x --report "$WI/reviews/01-codex.md" "$WI" >/dev/null 2>&1)
+assert_eq "codex --report-only REWORK exits 1" "1" "$?"
+assert_eq "codex --report-only routes no rework" "code-reviewer {}" \
+    "$(jq -r '"\(.stage) \(.attempts | tojson)"' "$W/$WI/state.json")"
+assert_eq "codex --report-only adds no work-protocol entry" "$wp_before" "$(cat "$W/$WI/work-protocol.md")"
+assert_eq "codex --model is passed as -m" "gpt-x" "$(grep -A1 -x -- -m "$SANDBOX/codex-cap.argv" | tail -1)"
+assert_eq "codex --base sets the range in the prompt" "1" "$(grep -cF "git diff $REVIEWED...HEAD" "$SANDBOX/codex-cap.prompt")"
+assert_eq "codex --report writes the report where asked" "1" "$(grep -c '^# Code Review: 900-x$' "$W/$WI/reviews/01-codex.md" 2>/dev/null || echo 0)"
+(cd "$W" && PATH="$SANDBOX/bin-cap:$PATH" scripts/codex-review.sh --report-only "$WI" >/dev/null 2>&1)
+assert_eq "codex without --model still passes -m from tiers.json" "$(jq -r .tiers.deep.codex "$REPO_ROOT/.agents/tiers.json")" \
+    "$(grep -A1 -x -- -m "$SANDBOX/codex-cap.argv" | tail -1)"
+(cd "$W" && PATH="$SANDBOX/bin-cap:$PATH" scripts/codex-review.sh --bogus "$WI" >/dev/null 2>&1)
+assert_eq "codex-review.sh refuses an unknown flag" "1" "$?"
+
 # --- the report is lint-clean whatever markdown the reviewer writes ----------
 # Reviewer prose put a list straight after a sentence (MD032) in 160's reports.
 jq -n '{verdict:"APPROVED", summary:"Reviewed it: a > b & c.\nFindings:\n* first\n*   second\nAfter the list.",
@@ -194,13 +277,14 @@ else
 fi
 
 # --- the embedded diff is capped, whole files first ---------------------------
+PRE_SIZES="$(git -C "$W" rev-parse HEAD)"
 head -c 6000 /dev/zero | tr '\0' 'x' | fold -w 80 > "$W/big.txt"
 echo small > "$W/small.txt"
 git -C "$W" add -A && git -C "$W" commit -qm sizes
-out="$(cd "$W" && REVIEW_DIFF_MAX_BYTES=3000 scripts/review-diff.sh main)"
+out="$(cd "$W" && REVIEW_DIFF_MAX_BYTES=3000 scripts/review-diff.sh "$PRE_SIZES")"
 case "$out" in *"+small"*"## Diff truncated"*"- big.txt"*) ok "an oversized file is listed, not embedded, and smaller files still are" ;;
     *) bad "an oversized file is listed, not embedded, and smaller files still are" "$(printf '%s' "$out" | tail -8)" ;; esac
-case "$(cd "$W" && scripts/review-diff.sh main)" in *"Diff truncated"*) bad "a diff under the cap is embedded whole" ;;
+case "$(cd "$W" && scripts/review-diff.sh "$PRE_SIZES")" in *"Diff truncated"*) bad "a diff under the cap is embedded whole" ;;
     *) ok "a diff under the cap is embedded whole" ;; esac
 
 # Pin the harness: the doctor exits 1 for any missing tool too, so assert on the

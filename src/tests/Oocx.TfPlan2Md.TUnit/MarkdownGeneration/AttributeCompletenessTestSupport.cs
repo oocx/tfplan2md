@@ -182,10 +182,33 @@ internal static partial class AttributeCompletenessTestSupport
         bool showUnchangedValues,
         bool showSensitive = false,
         bool ignoreAzureIdCaseChanges = true)
+        => FindUnexpectedMissingLeaves(
+            planName,
+            plan,
+            model,
+            MapResourceBlocksByAddress(model, markdown),
+            mappings,
+            showUnchangedValues,
+            showSensitive,
+            ignoreAzureIdCaseChanges);
+
+    /// <summary>
+    /// Checks all planned resource changes in <paramref name="plan"/> against the rendered text of each resource,
+    /// keyed by address. Any output format can use it: the markdown overload cuts its blocks from the
+    /// <c>## Resource Changes</c> section; the HTML sweep takes the text of each <c>article[data-address]</c>.
+    /// </summary>
+    internal static List<MissingLeafFailure> FindUnexpectedMissingLeaves(
+        string planName,
+        TerraformPlan plan,
+        ReportModel model,
+        IReadOnlyDictionary<string, string> resourceBlocksByAddress,
+        AzureMappingFileResult? mappings,
+        bool showUnchangedValues,
+        bool showSensitive = false,
+        bool ignoreAzureIdCaseChanges = true)
     {
         var failures = new List<MissingLeafFailure>();
         var (renderedAddresses, mergedCompositeAddresses) = CollectRenderedAndMergedAddresses(model);
-        var resourceBlocksByAddress = MapResourceBlocksByAddress(model, markdown);
         var normalizedCache = new Dictionary<string, (string RawDecoded, string Normalized, string Collapsed)>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var rc in plan.ResourceChanges)

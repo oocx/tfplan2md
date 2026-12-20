@@ -1,0 +1,90 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Oocx.TfPlan2Md.HtmlGeneration;
+using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
+
+namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
+
+/// <summary>
+/// Renders plans as HTML through the production CLI pipeline and cuts the report into per-resource text, so the
+/// markdown invariants (attribute completeness, no secrets) run against the HTML report too.
+/// Related feature: docs/features/171-html-output/specification.md (R7, §2.4).
+/// </summary>
+internal static partial class HtmlTestSupport
+{
+    /// <summary>
+    /// Renders a plan to the model and the HTML report with the CLI defaults plus <paramref name="extraArgs"/>.
+    /// </summary>
+    /// <param name="plan">The parsed plan.</param>
+    /// <param name="mappingPath">An optional principal mapping file.</param>
+    /// <param name="extraArgs">Further CLI arguments.</param>
+    /// <returns>The model and the HTML document.</returns>
+    internal static (ReportModel Model, string Html) Render(TerraformPlan plan, string? mappingPath, params string[] extraArgs)
+    {
+        var (model, _, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(plan, mappingPath, extraArgs);
+        return (model, new HtmlReportRenderer().Render(model));
+    }
+
+    /// <summary>
+    /// Maps every <c>article.resource</c> address to the markup of its article, nested child articles included,
+    /// with tags removed and entities left encoded for the completeness sweep to decode.
+    /// </summary>
+    /// <param name="html">The HTML document.</param>
+    /// <returns>The text of each resource, by address.</returns>
+    internal static Dictionary<string, string> ResourceTextByAddress(string html)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (Match match in ArticleStartRegex().Matches(html))
+        {
+            var end = FindArticleEnd(html, match.Index + match.Length);
+            var block = html[match.Index..end];
+            var text = BlockTagRegex().Replace(InlineTagRegex().Replace(block, string.Empty), "\n");
+            result[WebUtility.HtmlDecode(match.Groups[1].Value)] = text;
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Returns the index just after the <c>&lt;/article&gt;</c> that closes the article opened before
+    /// <paramref name="start"/>.
+    /// </summary>
+    private static int FindArticleEnd(string html, int start)
+    {
+        var depth = 1;
+        var index = start;
+        while (depth > 0)
+        {
+            var open = html.IndexOf("<article", index, StringComparison.Ordinal);
+            var close = html.IndexOf("</article>", index, StringComparison.Ordinal);
+            if (close < 0)
+            {
+                throw new InvalidOperationException("An <article> is not closed.");
+            }
+
+            if (open >= 0 && open < close)
+            {
+                depth++;
+                index = open + "<article".Length;
+            }
+            else
+            {
+                depth--;
+                index = close + "</article>".Length;
+            }
+        }
+
+        return index;
+    }
+
+    [GeneratedRegex("<article class=\"resource\"[^>]*? data-address=\"([^\"]*)\"[^>]*>", RegexOptions.None, 1000)]
+    private static partial Regex ArticleStartRegex();
+
+    [GeneratedRegex("</?(?:span|code|del|ins|small|strong|em|b|a|time)\\b[^>]*>", RegexOptions.None, 1000)]
+    private static partial Regex InlineTagRegex();
+
+    [GeneratedRegex("<[^>]+>", RegexOptions.None, 1000)]
+    private static partial Regex BlockTagRegex();
+}

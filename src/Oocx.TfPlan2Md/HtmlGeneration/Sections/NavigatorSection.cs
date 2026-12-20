@@ -33,7 +33,9 @@ internal static class NavigatorSection
             html.Start("li");
             html.Start("details").Attribute("open");
             html.Start("summary");
-            html.Link(context.ModuleId(module), ModuleLabel(module.ModuleAddress));
+            html.Start("a").Attribute("href", "#" + context.ModuleId(module));
+            WriteBreakableAddress(html, ModuleLabel(module.ModuleAddress));
+            html.End();
             WriteCounts(html, module.Changes);
             html.End();
             html.Start("ol");
@@ -42,7 +44,9 @@ internal static class NavigatorSection
                 html.Start("li").Attribute("data-action", change.Action);
                 html.Start("a").Attribute("href", "#" + context.ResourceId(change));
                 html.Element("span", ActionLabels.Icon(change.Action)).Text(" ");
-                html.Text(change.ModuleRelativeHeadingScope);
+                html.Start("span");
+                WriteBreakableAddress(html, change.ModuleRelativeHeadingScope);
+                html.End();
                 html.End();
                 html.End();
             }
@@ -54,6 +58,26 @@ internal static class NavigatorSection
 
         html.End();
         html.End();
+    }
+
+    /// <summary>
+    /// Writes an address with a line-break opportunity after each dot, so a long address in the narrow navigator wraps
+    /// between its parts instead of inside a name.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="address">The address.</param>
+    private static void WriteBreakableAddress(HtmlWriter html, string address)
+    {
+        var parts = address.Split('.');
+        for (var index = 0; index < parts.Length; index++)
+        {
+            if (index > 0)
+            {
+                html.Text(".").Void("wbr");
+            }
+
+            html.Text(parts[index]);
+        }
     }
 
     /// <summary>

@@ -4,7 +4,6 @@
     :scope {
       padding: var(--gap);
       font-size: 0.875rem;
-      border-inline-end: 1px solid var(--border);
     }
 
     h2 {
@@ -26,7 +25,12 @@
       padding-block: 0.15rem;
     }
 
+    summary > a {
+      overflow-wrap: break-word;
+    }
+
     summary > span {
+      white-space: nowrap;
       margin-inline-start: 0.4rem;
       color: var(--fg-muted);
     }
@@ -42,7 +46,7 @@
       border-radius: 0.25rem;
       color: var(--fg);
       text-decoration: none;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
 
     li li a:hover {

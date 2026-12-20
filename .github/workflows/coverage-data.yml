@@ -53,6 +53,10 @@ jobs:
       - name: Build
         run: dotnet build src/tfplan2md.slnx --no-restore --configuration Release
 
+      # The Browser test category needs Playwright's Chromium (171 alpha.2).
+      - name: Install Playwright Chromium
+        run: pwsh src/tests/Oocx.TfPlan2Md.TUnit/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+
       - name: Test (with coverage)
         run: |
           chmod +x scripts/test-with-timeout.sh

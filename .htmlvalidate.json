@@ -1,3 +1,6 @@
 {
-  "extends": ["html-validate:recommended"]
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "wcag/h32": "off"
+  }
 }

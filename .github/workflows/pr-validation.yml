@@ -301,6 +301,12 @@ jobs:
       - name: Build
         run: dotnet build src/tfplan2md.slnx --no-restore --configuration Release
 
+      # 171 alpha.2: the Browser category drives the HTML report in Playwright's
+      # Chromium (scripts off and on). Installing it here keeps the download out
+      # of the test timeout; the test fixture installs it on demand elsewhere.
+      - name: Install Playwright Chromium
+        run: pwsh src/tests/Oocx.TfPlan2Md.TUnit/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+
       # The Docker category (the container tests and the markdownlint-in-Docker
       # tests) runs in the docker-tests job, so this job never waits for the
       # image build. Coverage is therefore measured without that category, the
@@ -458,7 +464,9 @@ jobs:
         run: npx markdownlint-cli2 artifacts/comprehensive-demo.md
 
       # 171 architecture §3.6: the HTML report must be valid HTML. Validates the demo and the report of every TestData plan
-      # with html-validate's recommended rules (.htmlvalidate.json); the version is pinned.
+      # with html-validate's recommended rules (.htmlvalidate.json); the version is pinned. wcag/h32 (a form needs a
+      # submit button) is off: the report's filter form exists only for its reset button and never submits (the CSP
+      # has form-action 'none').
       - name: Validate HTML reports
         run: |
           set -euo pipefail

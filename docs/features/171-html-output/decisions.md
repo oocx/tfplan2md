@@ -71,6 +71,25 @@ was checked, what remains uncertain, and one suggested next step.
   (`website/src/_data/docsPage.js`) waits for beta.
   **Next:** review #2 (Antigravity `gemini-4-neon`) on `0b56581d..HEAD`, then §3.7 step 2
   (alpha.1).
+- **2026-12-20** — Review #2 (Antigravity `gemini-4-neon`, `0b56581d..cbc052c7`) returned
+  APPROVED with 2 Major, 3 Minor and 2 Suggestion findings; all but one suggestion are fixed:
+  `4996873d` rejects empty, NUL-containing and repeated output paths at parse time (they used to
+  escape as "Unexpected error"). `8e51501d` makes the `##vso` HAS_CHANGES variable format-independent
+  as §2.4 says, which supersedes the step 1 decision above: it is written once per run when the
+  render target is Azure DevOps and every report goes to a file, so `--format html -o` emits it and
+  it never lands inside a report on stdout. `25fc8f7d` moves ordering, checks and hashing into a
+  Roslyn-free `StylesheetBundler` that the test project compiles in (linked, no new reference), and
+  tests the `</style` and unknown-layer guards, `components/` ordering and the minifier's string,
+  `calc()` and combinator handling; the generator also checks the combined text. `4cc06d0d`
+  replaces supplementary-plane noncharacters with U+FFFD and moves encoding to `HtmlEncoder`. The
+  rules table in `docs/architecture-rules.md` now lists Reporting/HtmlGeneration for
+  `MarkdownGeneration`.
+  **Not done:** the suggestion to skip generation when no CSS file exists; `ReportAssets` needs the
+  class, and with no files it still gets a valid (order-statement-only) stylesheet.
+  **Checked:** `scripts/test-2x.sh` 2,036 passed; `scripts/test-2x.sh --all` 3,804 passed with no
+  snapshot change. The first reviewer attempt returned no verdict (it tried to run Bash); the
+  script's retry produced the report.
+  **Next:** §3.7 step 2 (alpha.1). Review #3 is Codex.
 
 ## 4. Maintainer decisions
 

@@ -212,8 +212,9 @@ tfplan2md/
 │
 ├── HtmlGeneration/              # Self-contained HTML report (feature 171, 2.0 pre-release)
 │   ├── HtmlWriter.cs            # Encode-by-default writer; TrustedRaw only for Assets
+│   ├── HtmlEncoder.cs           # Text/attribute encoding, token resolution, U+FFFD for disallowed characters
 │   ├── HtmlReportRenderer.cs    # Document frame with CSP meta tag
-│   └── Assets/                  # css/ layer files, combined with their CSP hash at build time
+│   └── Assets/                  # css/ layer files, combined with their CSP hash at build time (StylesheetBundler)
 │
 ├── Parsing/                     # Terraform plan JSON parsing
 │   ├── TerraformPlan.cs         # Domain models (records)

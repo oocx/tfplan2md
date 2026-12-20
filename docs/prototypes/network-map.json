@@ -1,0 +1,19 @@
+{
+  "networks": [
+    { "id": "10.0.0.0/16", "displayName": "Shared services", "owner": "Core infrastructure" },
+    { "id": "10.0.1.0/24", "displayName": "Build agents", "owner": "Developer experience" },
+    { "id": "10.1.0.0/16", "displayName": "Commerce spoke", "owner": "Commerce" },
+    { "id": "10.1.1.0/24", "displayName": "Checkout apps", "owner": "Checkout" },
+    { "id": "10.1.2.0/24", "displayName": "Orders DB · old", "owner": "Data platform", "description": "Scheduled for retirement. Check for new references to this range during the migration." },
+    { "id": "10.1.20.0/24", "displayName": "Orders DB · new", "owner": "Data platform", "description": "Reserved for the database migration." },
+    { "id": "10.1.3.0/24", "displayName": "Web front ends", "owner": "Storefront" },
+    { "id": "10.1.4.0/24", "displayName": "Telemetry agents", "owner": "Observability" },
+    { "id": "10.1.5.0/24", "displayName": "Log collectors", "owner": "Observability" },
+    { "id": "10.2.0.0/16", "displayName": "Branch sites", "owner": "Corporate IT" },
+    { "id": "10.2.2.0/24", "displayName": "Branch API", "owner": "Retail integration", "description": "Back end for the in-store checkout service." }
+  ],
+  "ipAddresses": [
+    { "id": "10.1.1.4", "displayName": "Checkout VIP", "owner": "Checkout", "description": "Private service address for the checkout API." },
+    { "id": "168.63.129.16", "displayName": "Azure platform IP" }
+  ]
+}

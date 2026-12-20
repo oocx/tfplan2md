@@ -16,6 +16,40 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 public class HtmlScriptTests
 {
     [Test]
+    public async Task ExpandAll_SetsEachCardsOpenState_AndEachCardCanStillBeToggled(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, cancellationToken: cancellationToken);
+        var page = report.Page;
+        const string Cards = "() => Array.from(document.querySelectorAll('.changes article.resource > details'))";
+        var rendered = await page.EvaluateAsync<bool[]>(Cards + ".map(d => d.open)");
+        rendered.Should().Contain(false).And.Contain(true);
+        var card = page.Locator("#r-azurerm_storage_account-data > details");
+        var content = page.Locator("#r-azurerm_storage_account-data > details > div > p").First;
+        (await content.IsVisibleAsync()).Should().BeFalse();
+
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#xs-open").ClickAsync();
+
+        (await page.EvaluateAsync<bool[]>(Cards + ".map(d => d.open)")).Should().AllSatisfy(open => open.Should().BeTrue());
+        (await content.IsVisibleAsync()).Should().BeTrue();
+        await page.Keyboard.PressAsync("Escape");
+        await page.Locator("#r-azurerm_storage_account-data > details > summary").ClickAsync();
+        (await card.EvaluateAsync<bool>("d => d.open")).Should().BeFalse();
+        (await content.IsVisibleAsync()).Should().BeFalse(because: "the card's own toggle works after Expand all, and what it shows matches its state");
+
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#xs-closed").ClickAsync();
+        (await page.EvaluateAsync<bool[]>(Cards + ".map(d => d.open)")).Should().AllSatisfy(open => open.Should().BeFalse());
+        await page.Keyboard.PressAsync("Escape");
+        await page.Locator("#r-azurerm_storage_account-data > details > summary").ClickAsync();
+        (await content.IsVisibleAsync()).Should().BeTrue(because: "the card's own toggle works after Collapse all");
+
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#xs-default").ClickAsync();
+        (await page.EvaluateAsync<bool[]>(Cards + ".map(d => d.open)")).Should().Equal(rendered, because: "As rendered restores each card's written state");
+    }
+
+    [Test]
     public async Task Search_FiltersCardsNavigatorAndLiveCount(CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, width: 1400, cancellationToken: cancellationToken);

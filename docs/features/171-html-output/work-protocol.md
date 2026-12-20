@@ -11,6 +11,7 @@ in the handoff section of [decisions.md](decisions.md).
 ## Agent Work Log
 
 ### Maintainer + Claude (Opus 5.5)
+
 - **Date:** 2026-12-20
 - **Summary:** Compared three architecture proposals and the PR Artifacts preview. The maintainer approved the 2.x workflow, the 2.0 specification and the architecture.
 - **Artifacts Produced:** specification.md, workflow.md, architecture.md, decisions.md, reviews.md, release-notes.md

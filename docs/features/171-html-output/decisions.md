@@ -13,6 +13,23 @@ was checked, what remains uncertain, and one suggested next step.
   this folder. The branch and the draft PR exist. **Next:** §3.7 step 0, which covers the
   PR Artifacts probe page, the review-script changes (`--base`, `--report-only`, `--model`)
   and `scripts/test-2x.sh`.
+- **2026-12-20** — §3.7 step 0 is done, in three commits: `41e16711` adds `--base`,
+  `--report-only`, `--model` and `--report` to both review scripts (workflow.md §1.5 shows the
+  2.x commands). `7ac6658c` adds `scripts/test-2x.sh`: 1,799 of 3,705 TUnit tests run, in 7.7 s
+  against 53.9 s for `--all`. `6198f8bb` adds the probe. The probe results and the resulting
+  JS/CSS split are [below](#pr-artifacts-probe-results-37-step-0).
+  **Reproduce:** `python3 -I docs/features/171-html-output/probe/make-variants.py`, then
+  `dotnet run docs/features/171-html-output/probe/check-probe.cs` (local, writes
+  `.tmp/171-probe/local-results.md`), then
+  `gh pr-artifact publish 722 -R oocx/tfplan2md .tmp/171-probe/<file>`.
+  **Not checked in the preview:** the dialog was not clicked there; JS detected `commandfor`,
+  and the click worked locally. The exclusive `<details name>` group was also not checked
+  there. The clipboard API was not probed; probe it with the alpha.2 JS features.
+  `.agents/tiers.json` still says `gpt-5.6-sol` (a fix for `main`, left to the maintainer).
+  **Next:** review #1 (Codex `gpt-6.2-sol`, `--report-only --base 2787fe09`, see
+  [reviews.md](reviews.md)), then §3.7 step 1, the snapshot-neutral seams: `OutputFormat`, CLI
+  options, output jobs, `HtmlWriter`, asset embedding with build-time CSP hashes, an empty
+  `HtmlGeneration`, boundary tests, and moving the first format-neutral stages into `Reporting`.
 
 ## 4. Maintainer decisions
 
@@ -34,6 +51,74 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-20 | — | Periodic reviews alternate between Codex (`gpt-6.2-sol`) and Antigravity (`gemini-4-neon`), starting with Codex. `gpt-6.3-astra` only for really difficult reviews or decisions (§1.5). |
 | 2026-12-20 | — | Implementation runs in one Opus session (high effort for first-of-a-kind steps, medium otherwise). Sonnet subagents take repetitive work that has a reference to copy, and mechanical tasks (§1.3). |
 | 2026-12-20 | — | The PR Artifacts preview is enabled on the `oocx` account and is used for probing and UAT (§0, §1.4, §3.7 step 0). |
+| 2026-12-20 | — | JS/CSS split after the PR Artifacts probe (§3.7 step 0, results below): CSS-first and complete without JS stay (R5), although scripts do run in the preview. Live filtered counts are CSS-only (counters + anchor positioning), with no JS fallback. Hover popovers use `interestfor`. JS covers search, clipboard and keyboard only, never uses `localStorage`/cookies (they fail in the null-origin sandbox), and has to tolerate being blocked. The report keeps its own hashed CSP meta, which works inside the preview's CSP. |
+
+## PR Artifacts probe results (§3.7 step 0)
+
+**2026-12-20.** The probe is `probe/pr-artifacts-probe.html`, with variants from
+`probe/make-variants.py`. It was uploaded to draft PR #722 with
+`gh pr-artifact publish` and viewed by the maintainer in the Artifacts tab (Edge 159 /
+Chromium 159, Windows). Local check: `probe/check-probe.cs`, headless Chromium 143, scripts
+on and off.
+
+**Upload.** All five variants returned `PUT …/pulls/722/artifacts/<name>` → `201 Created`.
+The 1, 3 and 4 MiB variants (4,194,304 bytes; 4.55 s for the PUT) behave like the small
+ones. Reading them back with `gh pr-artifact view --json body` gives bytes identical to the
+files, so the API does not sanitise or truncate. 4.75 MB (the third-party failure) was not
+retried.
+
+**The preview frame** (from the probe's diagnostics):
+
+- It is served from `https://viewscreen.githubusercontent.com/view/embedded_html?url=client://sandbox`,
+  framed in `github.com`.
+- It is sandboxed with scripts allowed but without `allow-same-origin`: `origin` is
+  `null`, and `localStorage` and `document.cookie` throw `SecurityError`.
+- GitHub applies a CSP by header (the page had no CSP meta). It blocked `img-src` for the
+  `<img>` and the CSS `url()`, and `connect-src` for `fetch()`, even with no CSP of ours. It
+  also blocked a `connect-src` beacon to
+  `viewscreen.githubusercontent.com/stats/timing/local/sandbox/`.
+- The document in the frame is 47,853 bytes serialised; locally it is 23,480. The viewer
+  adds about 24 KB of its own markup to the document.
+
+**Results.** "Preview" is the maintainer's view in Edge 159. "Local" is headless Chromium
+143, with JS on and off.
+
+| Probe | Preview | Local |
+|---|---|---|
+| Inline `<style>` | PASS | PASS |
+| Inline `<script>` | **PASS — scripts run** (contradicts the third-party report in §0) | PASS / `<noscript>` shown |
+| `:has()` checkbox filters | PASS, toggling works | PASS (4 → 6 → 4 rows) |
+| CSS counter of filtered rows, moved to the top by anchor positioning | PASS (shows 4, counter in the slot) | PASS (4, then 6) |
+| `popover` + anchor positioning (click) | PASS | PASS |
+| Hover popover (`interestfor`) | PASS | PASS |
+| `<dialog>` + `commandfor` | supported (JS detection); click not reported | PASS (opens and closes) |
+| `::details-content` closed content, expand-all | PASS | PASS (0 → 3) |
+| `<details name>` exclusive group | not reported | PASS |
+| `localStorage` | **FAIL** (sandbox without `allow-same-origin`) | PASS |
+| Remote `<img>`, CSS `url()`, `fetch()` | **blocked** (GitHub's CSP) | loaded from `file://` (no sandbox); blocked by our CSP in the CSP variant |
+| `hidden="until-found"` / find in closed `<details>` | PASS (Ctrl+F) | `beforematch` supported |
+| `light-dark()`, `interpolate-size`, `scroll-target-group`, `:target-current`, `content-visibility`, container queries, nesting, `@scope`, `@layer`, `:open`, `user-select: all` | all PASS | all PASS |
+| CSP variant (our `default-src 'none'` + `sha256` style/script) | style, script and `:has()` PASS inside the preview | PASS; remote requests blocked by our CSP |
+| 1 / 3 / 4 MiB bodies | all render | all render, end marker visible |
+
+**Resulting JS/CSS split** (recorded in §4 above):
+
+- CSS and declarative HTML do every interaction in §3.5. Each one worked in the preview,
+  so none needs a JS fallback. That includes live counts: the "fallback" in specification
+  §2.5 is dropped.
+- JS stays an enhancement for text search, clipboard and keyboard shortcuts. Scripts run in
+  the preview today, but R5 holds: the report is complete with scripts blocked, because
+  the preview is still in preview, and the report is also opened from disk and in Azure
+  DevOps.
+- JS must not rely on `localStorage`, `sessionStorage`, cookies or the origin, and must
+  catch their `SecurityError`. This matters for review state (Q3, deferred) and any
+  remembered UI state.
+- No network, ever. The preview enforces it, and the report's own CSP enforces it
+  everywhere else. The report keeps its hashed CSP meta, which coexists with GitHub's header
+  CSP.
+- Size: 4 MiB is accepted and renders, so the R8 budget (≤ 4 MB for 1,000 resources)
+  stands. The clipboard API in the null-origin frame is still to be probed with the alpha.2
+  JS features.
 
 ## Sources
 

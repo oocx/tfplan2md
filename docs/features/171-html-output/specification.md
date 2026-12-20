@@ -21,8 +21,12 @@ before relying on it):
 | Artifacts can be pinned to a commit; stale ones get an "Outdated" badge | Embed plan/commit metadata; docs show how to pin to the PR head. |
 | The preview is enabled per account | The maintainer's `oocx` account has it enabled, so the draft PR can carry test artifacts. Other viewers may not see the tab until they opt in too. |
 
-The sandbox behaviour is a hypothesis until the PR Artifacts probe (§3.7 step 0) has run
-against the `oocx` account.
+The PR Artifacts probe (§3.7 step 0) ran against the `oocx` account on 2026-12-20. Inline
+scripts **did** run in the preview. The frame is sandboxed without `allow-same-origin`, so
+`localStorage` and cookies fail. GitHub's own CSP blocks every remote request, and a 4 MiB
+body uploads and renders. R5 stays as it is: the report must still work without scripts
+(opened from disk with scripts blocked, Azure DevOps, a future preview change). Results and
+the resulting JS/CSS split are in [decisions.md](decisions.md#pr-artifacts-probe-results-37-step-0).
 
 Azure DevOps has no equivalent; there the HTML is a pipeline artifact (or a build-results tab
 via an extension — out of scope).
@@ -95,7 +99,7 @@ scripts. §3.5 lists the techniques.
 | Verdict banner (destroys, replacements, findings, plan errors), sticky summary | ✔ | — |
 | Module/resource navigator with change counts, deep link per address, current-section highlight | ✔ (`:target`, scroll-spy) | — |
 | Filter by action, module, provider, type, "has findings" | ✔ (checkboxes + `:has()`) | — |
-| Live counts of the filtered set | ✔ if CSS counters work (to verify in step 0) | fallback |
+| Live counts of the filtered set | ✔ (CSS counters + anchor positioning, verified in step 0) | — |
 | Expand/collapse all; "changed only ↔ all attributes" | ✔ (toggle + `::details-content`) | — |
 | Inline ↔ side-by-side diff for large values (one table, two layouts), word-level highlight | ✔ | — |
 | Identity chips: name shown, full GUID/ID in a popover | ✔ (`popover` + anchor positioning) | — |

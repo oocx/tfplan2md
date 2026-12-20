@@ -3,7 +3,7 @@
   body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "header" "nav" "main";
+    grid-template-areas: "header" "main";
     max-inline-size: 96rem;
     margin-inline: auto;
   }
@@ -12,12 +12,11 @@
     grid-area: header;
   }
 
-  /* Stacked above the report, the navigator scrolls on its own so it never pushes the report far down. */
+  /* The navigator shows only beside the report. In a narrow page, such as the default PR Artifacts preview (about
+     1,000px), stacking it above the report would push the report a long scroll down. The report itself still lists
+     every resource under its module heading. */
   body > nav {
-    grid-area: nav;
-    max-block-size: 50dvh;
-    overflow: auto;
-    border-block-end: 1px solid var(--border);
+    display: none;
   }
 
   main {
@@ -27,8 +26,7 @@
     padding: var(--gap);
   }
 
-  /* Side by side only when the report is wide, such as the expanded PR Artifacts preview: in the default preview
-     (about 1,000px) a sidebar leaves the report too narrow. */
+  /* Side by side only when the page is wide, such as the expanded PR Artifacts preview. */
   @media (width >= 80rem) {
     body {
       grid-template-columns: minmax(19rem, 26rem) minmax(0, 1fr);
@@ -36,11 +34,13 @@
     }
 
     body > nav {
+      display: block;
+      grid-area: nav;
       position: sticky;
       inset-block-start: 0;
       align-self: start;
       max-block-size: 100dvh;
-      border-block-end: none;
+      overflow: auto;
       border-inline-end: 1px solid var(--border);
     }
   }

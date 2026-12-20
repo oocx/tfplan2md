@@ -47,7 +47,7 @@ self-contained file that works offline.
 | R2 | `--html-output <file>` adds an HTML report to a markdown run: one parse, both files. |
 | R3 | **Parity:** every feature of the markdown report (§2.4) is present in HTML with at least the same information and quality. Markdown dialect features (`--render-target`) and the comment-size workarounds do not apply. |
 | R4 | One file, no external references: inline CSS/JS/SVG, system fonts, no `http(s)` `src`/`href`/`url()`, CSP meta tag denying everything except the embedded hashes. |
-| R5 | **Complete without JavaScript, interactive with CSS.** Every fact is in the server-rendered HTML. Interactivity uses declarative HTML and modern CSS wherever possible (§3.5). JavaScript is reserved for what CSS cannot do: text search, clipboard, keyboard shortcuts. |
+| R5 | **Complete without JavaScript, interactive with CSS.** Every fact is in the server-rendered HTML. Interactivity uses declarative HTML and modern CSS wherever possible (§3.5). JavaScript is reserved for what CSS cannot do: text search, clipboard, keyboard shortcuts, and keeping Expand all / Collapse all in step with each section's own toggle (§4, 2026-12-20). |
 | R6 | No network calls from the CLI; all enrichment comes from files already supported (mappings, SARIF, drift-ignore). |
 | R7 | Sensitive values follow the same masking as markdown and never appear anywhere in the file (hidden rows, attributes, scripts, data). `--show-sensitive` combined with any HTML output is rejected with an actionable error (Q1); markdown-only runs keep it. |
 | R8 | Output size: comprehensive demo ≤ 300 KB; a 1,000-resource plan ≤ 4 MB (PR Artifacts limit). |
@@ -92,7 +92,8 @@ Each line is "done" when the HTML shows the same facts and a snapshot test exist
 ### 2.5 Quick wins included in 2.0
 
 Most of these are CSS-only on Chromium, so they also work if the PR Artifacts sandbox blocks
-scripts. §3.5 lists the techniques.
+scripts. §3.5 lists the techniques. Every popover opens on keyboard focus as well as on hover, has an
+accessible name, and is built from shown values only, so it never holds a sensitive value (R7).
 
 | Quick win | HTML + CSS only | JS adds |
 |---|---|---|
@@ -100,9 +101,12 @@ scripts. §3.5 lists the techniques.
 | Module/resource navigator with change counts, deep link per address, current-section highlight | ✔ (`:target`, scroll-spy) | — |
 | Filter by action, module, provider, type, "has findings" | ✔ (checkboxes + `:has()`) | — |
 | Live counts of the filtered set | ✔ (CSS counters + anchor positioning, verified in step 0) | — |
-| Expand/collapse all; "changed only ↔ all attributes" | ✔ (toggle + `::details-content`) | — |
+| Expand/collapse all; "changed only ↔ all attributes" | ✔ (toggle + `::details-content`) | Expand/collapse all set each section's `open`, so its own toggle still works afterwards |
 | Inline ↔ side-by-side diff for large values (one table, two layouts), word-level highlight | ✔ | — |
-| Identity chips: name shown, full GUID/ID in a popover | ✔ (`popover` + anchor positioning) | — |
+| Identity chips: name shown, full GUID/ID in a popover on hover, focus or click; the identifier table stays | ✔ (`popover` + `interestfor` + anchor positioning) | — |
+| Findings on attributes: the attribute row shows the worst severity, and its popover gives each finding's rule, severity and message on hover, focus or click; the findings section stays | ✔ (`interestfor` + `popover="hint"`) | — |
+| Large-value preview: hovering or focusing the "large value" link shows the first lines (or first changed lines) of the value, at most 6 lines of 100 characters; the full value stays in its section and dialog (R8) | ✔ (`interestfor` + `popover="hint"`) | — |
+| Port explanations: a port or port range in a port attribute's value explains its well-known ports (SSH 22, RDP 3389, SQL Server 1433, …) on hover, focus or click, from a built-in table (R6) | ✔ (`interestfor` + `popover="hint"`) | — |
 | Full view of a large value in a dialog | ✔ (`<dialog>` + `commandfor`) | — |
 | Theme toggle (light/dark/auto) and print | ✔ (radio + `:has()`, not persisted) | — |
 | Find in page that opens collapsed sections | ✔ (Ctrl+F with `<details>` / `hidden="until-found"`) | — |

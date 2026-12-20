@@ -88,7 +88,8 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   API; `TrustedRaw` only for embedded assets/SVG. Generated IDs from resource addresses.
 - **Security.** CSP `default-src 'none'; img-src data:; style-src 'sha256-…'; script-src
   'sha256-…'; base-uri 'none'; form-action 'none'`. JS uses `textContent`/`createElement`
-  only. Sentinel-secret test greps the whole output; hostile-input test covers
+  only, and does search, clipboard, keyboard and the Expand all / Collapse all state; the last is a
+  deliberate exception (§4, 2026-12-20), because CSS cannot set `open`. Sentinel-secret test greps the whole output; hostile-input test covers
   `</script>`, quotes, `javascript:`, U+2028.
 - **Composition.** `CompositionRoot` composes HTML services only when HTML is requested; the
   workflow renders requested outputs sequentially from one model and publishes both before
@@ -105,9 +106,12 @@ The renderer writes state as real form controls and attributes (`data-action`,
 |---|---|
 | Facet filters | Checkboxes in a `<form>` in the toolbar; `body:has(#fa-delete:not(:checked)) [data-action=delete] { display: none }`. The CSP is static, so open-ended values (modules, providers, resource types) get numbered slots (`data-fm`/`data-fp`/`data-ft`: 48, 16 and 64), and the stylesheet generator writes one rule per slot into the `state` layer; the last slot of each holds "N other …". A filter marks what it leaves out with the registered, non-inherited `--filtered: 1`, and `display: if(style(--filtered: 1): …)` turns the mark into display. A filtered card with merged children becomes `display: contents` and hides only its own parts (a `@container resource style(--filtered: 1)` query), so its matching children stay as cards of their own; the navigator does the same. Screen only: print shows everything |
 | Filtered counts | CSS counters skip `display: none` elements. The counter runs over a flat, visually hidden "tally" list (one `aria-hidden` item per card, merged children included and not nested, with the card's facet attributes) placed before the toolbar, and the toolbar shows it with `::before { content: counter(shown) }`. Counters cannot reach out of size containers (`main` and the cards are `inline-size` containers), which rules out counting the cards themselves; with the tally in document order no anchor positioning is needed |
-| Expand all / changed-only | A toggle plus `:has()`, which overrides `::details-content` visibility; `interpolate-size: allow-keywords` for animation |
+| Expand all / changed-only | A toggle plus `:has()`, which overrides `::details-content` visibility; `interpolate-size: allow-keywords` for animation. This override is the no-script fallback for Expand all / Collapse all: the script sets or clears `open` on every resource card instead (a click on the checked option applies it again, "As rendered" restores each card's written state) and marks the root `data-script`, which turns the override off, so each card's own toggle still works and its exposed state matches what is shown (§4, 2026-12-20) |
 | Exclusive sections, tabs | `<details name="…">`, or radio groups with `:has()` |
-| Identity and value popovers | `popover` + `popovertarget` on a button around the chip, positioned by the implicit invoker anchor and `position-area` with fallbacks. A shortened Azure resource ID gets a 🔗 button with the full ID. Hover (`interestfor`) is not used yet |
+| Identity and value popovers | `popover` on a button around the chip, positioned by the implicit invoker anchor and `position-area` with fallbacks. A shortened Azure resource ID gets a 🔗 button with the full ID. Every invoker (`ValuePopovers.Invoker`) has `interestfor` (opens on hover and keyboard focus) and `popovertarget` with `popovertargetaction="show"` (opens on click or tap; with the default toggle, a click after hovering closed the popover again). Invokers carry an `aria-label`; popovers carry `aria-label` and `role` `group` (identity, full ID: they hold a copyable value) or `tooltip` (text only) |
+| Findings on attributes | The row header's severity marker is an invoker; its `popover="hint"` sits in the same `<th>` and lists rule, severity, tool and message of each finding on the attribute, worst first. Hidden in print, where the findings table has the same facts |
+| Large-value preview | The "large value, shown below" link has `interestfor` (a click still follows the link). The preview is a `popover="hint"` written after the large-value section: the first lines, or for a change the first changed lines, at most 6 lines cut to 100 text elements. It is the only extra copy of a large value and is bounded whatever the value's size (R8, `HtmlHoverContentTests`) |
+| Port explanations | `WellKnownPorts`, a static table compiled into the binary (R6), explains about 60 common ports. A value of an attribute whose last path segment has the word `port` or `ports` (`from_port`, `destination_port_ranges`, `targetPort`) is an invoker when it is a port, a range or a list that holds a well-known port; a range lists the first five and counts the rest. One `popover="hint"` per distinct value, written once at the end of the document (`PortPopovers`). A masked value is never looked at (R7) |
 | Large-value dialog | The large value sits inside a `<dialog>` that CSS shows in place while it is closed; a `command="show-modal"` / `commandfor` button opens the same element as a modal, so the value is written once (R8) |
 | Diff layout switch | One diff, written once: unchanged lines, then each run of changed lines as a hunk of `<del>`/`<ins>` lines with the changed words in `<mark>`. A radio sets `--diff: split` and a style container query lays each hunk out as a two-column grid. Content is never duplicated, which keeps R8. |
 | Theme | `color-scheme` + `light-dark()`; a three-way radio overrides `prefers-color-scheme` |
@@ -122,8 +126,8 @@ with scripts disabled.
 
 The script (`Assets/js/report.js`, embedded with its SHA-256 in `script-src` like the
 stylesheet) adds only search (it hides misses with `data-search="miss"`), copy buttons
-(`navigator.clipboard`, falling back to selecting the text and `execCommand('copy')`) and the
-`j`/`k`/`e`/`/` keys. It reads and writes text with `textContent` and `createElement`, and uses
+(`navigator.clipboard`, falling back to selecting the text and `execCommand('copy')`), the
+`j`/`k`/`e`/`/` keys, and the Expand all / Collapse all state described above. It reads and writes text with `textContent` and `createElement`, and uses
 no storage, cookies or origin. Without it the search field and key help stay `hidden`, and
 copyable values are `user-select: all`.
 

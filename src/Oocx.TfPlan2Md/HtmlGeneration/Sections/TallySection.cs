@@ -15,8 +15,9 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 internal static class TallySection
 {
     /// <summary>
-    /// Writes the tally: a visually hidden list with one entry per resource, nested like the navigator, that carries
-    /// the same filter attributes as the resource cards.
+    /// Writes the tally: a visually hidden list with one entry per resource, in navigator order, that carries the same
+    /// filter attributes as the resource cards. Merged children follow their parent as entries of their own, so a
+    /// child is counted when it matches the filters, whether its parent matches or not.
     /// </summary>
     /// <param name="context">The report context.</param>
     internal static void Write(HtmlReportContext context)
@@ -26,34 +27,28 @@ internal static class TallySection
         foreach (var module in context.Model.ModuleChanges)
         {
             html.Start("li").Attribute("data-fm", HtmlWriterExtensions.Number(context.Facets.ModuleSlot(module)));
+            html.Start("ol");
             WriteEntries(context, module.Changes);
-            html.End();
+            html.End().End();
         }
 
         html.End();
     }
 
     /// <summary>
-    /// Writes the tally entries of a list of resources and, nested, their merged children.
+    /// Writes the tally entries of a list of resources, each followed by the entries of its merged children.
     /// </summary>
     /// <param name="context">The report context.</param>
     /// <param name="changes">The resources.</param>
     private static void WriteEntries(HtmlReportContext context, IReadOnlyList<ResourceChangeModel> changes)
     {
         var html = context.Writer;
-        html.Start("ol");
         foreach (var change in changes)
         {
             html.Start("li").Attribute("data-action", change.Action);
             ResourceFacetKeys.WriteAttributes(html, context.Facets, change);
-            if (change.MergedChildResources.Count > 0)
-            {
-                WriteEntries(context, change.MergedChildResources);
-            }
-
             html.End();
+            WriteEntries(context, change.MergedChildResources);
         }
-
-        html.End();
     }
 }

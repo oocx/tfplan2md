@@ -90,14 +90,16 @@
       content: "  ";
     }
 
+    /* The markers sit on the line tint, so the light theme uses darker shades than the action colours to keep
+       4.5:1 (architecture §3.5.2). */
     del::before {
       content: "- ";
-      color: var(--delete);
+      color: light-dark(oklch(0.44 0.17 25), var(--delete));
     }
 
     ins::before {
       content: "+ ";
-      color: var(--create);
+      color: light-dark(oklch(0.4 0.11 150), var(--create));
     }
 
     mark {

@@ -39,6 +39,32 @@ public class HtmlInteractivityTests
     }
 
     [Test]
+    [Arguments("action")]
+    [Arguments("type")]
+    public async Task Filters_KeepAMatchingChildOfAFilteredParent(string filter, CancellationToken cancellationToken)
+    {
+        // The demo nests the replaced subnet db in the card of the created virtual network spoke.
+        const string Parent = "#r-module-network-azurerm_virtual_network-spoke";
+        const string Child = "#r-module-network-azurerm_subnet-db";
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1400, cancellationToken: cancellationToken);
+        var page = report.Page;
+        var attribute = filter == "action" ? "[data-action=create]" : $"[data-ft=\"{await page.Locator(Parent).GetAttributeAsync("data-ft")}\"]";
+        var checkbox = filter == "action" ? "#fa-create" : "#ft-" + await page.Locator(Parent).GetAttributeAsync("data-ft");
+        var filteredOut = await page.Locator(Cards + attribute).CountAsync();
+
+        await page.Locator("button[popovertarget=filters]").ClickAsync();
+        await page.Locator(checkbox).UncheckAsync();
+        await page.Keyboard.PressAsync("Escape");
+
+        (await page.Locator(Child + " > details > summary").IsVisibleAsync()).Should().BeTrue();
+        (await page.Locator(".navigator a[href=\"" + Child + "\"]").IsVisibleAsync()).Should().BeTrue();
+        (await page.Locator(Parent + " > details > summary").IsVisibleAsync()).Should().BeFalse();
+        (await page.Locator(".navigator a[href=\"" + Parent + "\"]").IsVisibleAsync()).Should().BeFalse();
+        (await BrowserProbes.VisibleCountAsync(page, Child)).Should().Be(1);
+        (await BrowserProbes.ShownCountAsync(page)).Should().Be(DemoResources - filteredOut, because: "the child is counted and its parent is not");
+    }
+
+    [Test]
     public async Task ShowAll_ResetsTheFilters(CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
@@ -250,6 +276,43 @@ public class HtmlInteractivityTests
 
         (await page.Locator("#r-azurerm_storage_account-data > details > div > p").First.IsVisibleAsync()).Should().BeTrue();
         (await page.Locator(".toolbar").IsVisibleAsync()).Should().BeFalse();
+    }
+
+    [Test]
+    public async Task Print_KeepsUnchangedRowsAndFullResourceIds(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.DemoWithUnchanged, scripts: false, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#xc").CheckAsync();
+        await page.Keyboard.PressAsync("Escape");
+        (await BrowserProbes.VisibleCountAsync(page, "tr[data-change=unchanged]")).Should().Be(0);
+
+        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
+
+        (await BrowserProbes.VisibleCountAsync(page, "tr[data-change=unchanged]")).Should().Be(await page.Locator("tr[data-change=unchanged]").CountAsync());
+        var fullIds = page.Locator("[popover][data-print]");
+        (await fullIds.CountAsync()).Should().BeGreaterThan(0);
+        (await BrowserProbes.VisibleCountAsync(page, "[popover][data-print]")).Should().Be(await fullIds.CountAsync());
+        (await fullIds.First.InnerTextAsync()).Should().Contain("/subscriptions/");
+        (await BrowserProbes.VisibleCountAsync(page, "[popover]:not([data-print])")).Should().Be(0);
+    }
+
+    [Test]
+    [Arguments("xt-light")]
+    [Arguments("xt-dark")]
+    public async Task DiffMarkers_HaveEnoughContrast(string theme, CancellationToken cancellationToken)
+    {
+        const string Value = "#lv-module-security-azurerm_key_vault_secret-audit_policy-0";
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#" + theme).CheckAsync();
+
+        (await BrowserProbes.ContrastAsync(page, Value + " ins", "::before")).Should().BeGreaterThanOrEqualTo(4.5);
+        (await BrowserProbes.ContrastAsync(page, Value + " del", "::before")).Should().BeGreaterThanOrEqualTo(4.5);
+        (await BrowserProbes.ContrastAsync(page, Value + " ins mark")).Should().BeGreaterThanOrEqualTo(4.5);
+        (await BrowserProbes.ContrastAsync(page, Value + " del mark")).Should().BeGreaterThanOrEqualTo(4.5);
     }
 
     [Test]

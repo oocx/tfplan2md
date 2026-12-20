@@ -63,4 +63,42 @@ internal static class BrowserProbes
         => page.EvaluateAsync<string>(
             "([selector, property]) => getComputedStyle(document.querySelector(selector)).getPropertyValue(property)",
             new[] { selector, property });
+
+    /// <summary>
+    /// Measures the WCAG contrast ratio of an element's text (or a pseudo-element's) against the background it is
+    /// drawn on: the background colours of the element and its ancestors, composited in a canvas.
+    /// </summary>
+    /// <param name="page">The report page.</param>
+    /// <param name="selector">A CSS selector; the first match is measured.</param>
+    /// <param name="pseudo">A pseudo-element such as <c>::before</c>, or <c>null</c>.</param>
+    /// <returns>The contrast ratio, from 1 to 21.</returns>
+    internal static Task<double> ContrastAsync(IPage page, string selector, string? pseudo = null)
+        => page.EvaluateAsync<double>(
+            """
+            ([selector, pseudo]) => {
+              const element = document.querySelector(selector);
+              const canvas = document.createElement("canvas");
+              canvas.width = 1;
+              canvas.height = 1;
+              const context = canvas.getContext("2d", { willReadFrequently: true });
+              const paint = color => { context.fillStyle = color; context.fillRect(0, 0, 1, 1); };
+              const read = () => Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+              const layers = [];
+              for (let node = element; node; node = node.parentElement) {
+                layers.unshift(getComputedStyle(node).backgroundColor);
+              }
+              paint("white");
+              layers.forEach(paint);
+              const background = read();
+              paint(getComputedStyle(element, pseudo || null).color);
+              const text = read();
+              const luminance = rgb => {
+                const [r, g, b] = rgb.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              };
+              const [light, dark] = [luminance(background), luminance(text)].sort((a, b) => b - a);
+              return (light + 0.05) / (dark + 0.05);
+            }
+            """,
+            new[] { selector, pseudo });
 }

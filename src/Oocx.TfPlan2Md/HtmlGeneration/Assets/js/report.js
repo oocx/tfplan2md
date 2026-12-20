@@ -30,17 +30,7 @@
   function applySearch() {
     var query = search.value.trim().toLowerCase();
     var hits = haystacks.map(function (text) { return query === "" || text.indexOf(query) >= 0; });
-    // A parent card stays visible when one of its merged children matches, so the child is not hidden with it.
-    articles.forEach(function (article, index) {
-      if (!hits[index]) {
-        return;
-      }
-      var parent = article.parentElement ? article.parentElement.closest("article.resource") : null;
-      while (parent) {
-        hits[articles.indexOf(parent)] = true;
-        parent = parent.parentElement ? parent.parentElement.closest("article.resource") : null;
-      }
-    });
+    // A missed parent keeps its matching merged children: the stylesheet shows them as cards of their own.
     [articles].concat(mirrors).forEach(function (list) {
       list.forEach(function (element, index) {
         if (hits[index]) {

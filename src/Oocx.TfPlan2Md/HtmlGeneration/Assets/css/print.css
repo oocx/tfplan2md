@@ -1,13 +1,28 @@
-/* Print: open every <details>, hide the navigator and the controls, print one column, and show every resource,
-   whatever the filters (171 architecture §3.5.2, R11). The filter rules apply on screen only. */
+/* Print: open every <details>, hide the navigator and the controls, print one column, and show every resource and
+   attribute row, whatever the filters (171 architecture §3.5.2, R11). The filter rules apply on screen only. */
 @layer print {
   @media print {
     body {
       display: block;
     }
 
-    body > nav, .toolbar, .large-value button, td button:not(:has(code)), [popover] {
+    body > nav, .toolbar, .large-value button, td button:not(:has(code)), [popover]:not([data-print]) {
       display: none;
+    }
+
+    /* A full resource ID exists only in its popover: print it in place, after the resource's values. */
+    [popover][data-print] {
+      display: block;
+      position: static;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      background: none;
+      color: inherit;
+      max-inline-size: none;
+      overflow-wrap: anywhere;
     }
 
     details::details-content {

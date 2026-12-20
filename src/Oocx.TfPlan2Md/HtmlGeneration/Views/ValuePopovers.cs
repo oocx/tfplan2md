@@ -42,7 +42,8 @@ internal sealed class ValuePopovers(ElementIds ids)
 
         foreach (var (value, id) in frame.ResourceIds)
         {
-            html.Start("div", "value-popover").Attribute("popover").Attribute("id", id);
+            // The only copy of the full ID in the report, so print shows it (data-print).
+            html.Start("div", "value-popover").Attribute("popover").Attribute("id", id).Attribute("data-print");
             html.Start("p").Text("Full ID ").Start("code").Attribute("data-copy").Text(value).End().End();
             html.End();
         }

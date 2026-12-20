@@ -105,27 +105,29 @@ internal static class StylesheetBundler
     }
 
     /// <summary>
-    /// Generates the facet filter rules, in the state layer: an unchecked checkbox <c>#fm-3</c> hides every element
-    /// with <c>data-fm="3"</c>. Screen only, so a printed report is always complete.
+    /// Generates the facet filter rules, in the state layer. An unchecked module checkbox <c>#fm-3</c> hides every
+    /// element with <c>data-fm="3"</c> (a module section, its navigator and tally entries). An unchecked provider or
+    /// type checkbox marks the resources with that slot as filtered (<c>--filtered: 1</c>); state.css hides a filtered
+    /// resource but keeps its merged children that match. Screen only, so a printed report is always complete.
     /// </summary>
     /// <returns>One minified <c>@layer state</c> block.</returns>
     internal static string FacetRules()
     {
         var css = new StringBuilder("@layer state{@media screen{");
-        var first = true;
         foreach (var (prefix, slots) in FacetSlots)
         {
             for (var slot = 0; slot < slots; slot++)
             {
                 var number = slot.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                css.Append(first ? string.Empty : ",")
+                css.Append(slot == 0 ? string.Empty : ",")
                     .Append("body:has(#").Append(prefix).Append('-').Append(number).Append(":not(:checked)) [data-")
                     .Append(prefix).Append("=\"").Append(number).Append("\"]");
-                first = false;
             }
+
+            css.Append(string.Equals(prefix, "fm", StringComparison.Ordinal) ? "{display:none}" : "{--filtered:1}");
         }
 
-        return css.Append("{display:none}}}").ToString();
+        return css.Append("}}").ToString();
     }
 
     /// <summary>

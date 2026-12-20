@@ -36,18 +36,20 @@ public class HtmlScriptTests
     }
 
     [Test]
-    public async Task Search_KeepsTheParentOfAMatchingChild(CancellationToken cancellationToken)
+    public async Task Search_ShowsAMatchingChildAsACardOfItsOwn(CancellationToken cancellationToken)
     {
+        // Default preview width: the navigator is hidden, so the card itself has to show.
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, cancellationToken: cancellationToken);
         var page = report.Page;
 
         await page.Locator("#search").FillAsync("azurerm_subnet.db");
 
-        (await page.Locator("#r-module-network-azurerm_subnet-db").GetAttributeAsync("data-search")).Should().BeNull();
-        (await page.Locator("#r-module-network-azurerm_virtual_network-spoke").GetAttributeAsync("data-search")).Should().BeNull(because: "the parent of a match stays");
-        (await page.Locator("#r-module-network-azurerm_virtual_network-spoke").IsVisibleAsync()).Should().BeTrue();
-        (await page.Locator("#r-module-network-azurerm_subnet-app").GetAttributeAsync("data-search")).Should().Be("miss");
-        (await BrowserProbes.ShownCountAsync(page)).Should().Be(2);
+        (await page.Locator("#r-module-network-azurerm_subnet-db > details > summary").IsVisibleAsync()).Should().BeTrue(because: "the match shows although its parent card starts closed");
+        await page.Locator("#r-module-network-azurerm_subnet-db > details > summary").ClickAsync();
+        (await page.Locator("#r-module-network-azurerm_subnet-db > details > div > p").First.IsVisibleAsync()).Should().BeTrue();
+        (await page.Locator("#r-module-network-azurerm_virtual_network-spoke > details > summary").IsVisibleAsync()).Should().BeFalse(because: "the parent does not match");
+        (await page.Locator("#r-module-network-azurerm_subnet-app > details > summary").IsVisibleAsync()).Should().BeFalse();
+        (await BrowserProbes.ShownCountAsync(page)).Should().Be(1);
     }
 
     [Test]

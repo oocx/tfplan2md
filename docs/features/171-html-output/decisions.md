@@ -22,12 +22,18 @@ was checked, what remains uncertain, and one suggested next step.
   `dotnet run docs/features/171-html-output/probe/check-probe.cs` (local, writes
   `.tmp/171-probe/local-results.md`), then
   `gh pr-artifact publish 722 -R oocx/tfplan2md .tmp/171-probe/<file>`.
-  **Not checked in the preview:** the dialog was not clicked there; JS detected `commandfor`,
-  and the click worked locally. The exclusive `<details name>` group was also not checked
-  there. The clipboard API was not probed; probe it with the alpha.2 JS features.
+  **Not probed:** the clipboard API; probe it with the alpha.2 JS features. (The maintainer
+  later confirmed the dialog and the exclusive `<details name>` group in the preview.)
   `.agents/tiers.json` still says `gpt-5.6-sol` (a fix for `main`, left to the maintainer).
-  **Next:** review #1 (Codex `gpt-6.2-sol`, `--report-only --base 2787fe09`, see
-  [reviews.md](reviews.md)), then §3.7 step 1, the snapshot-neutral seams: `OutputFormat`, CLI
+- **2026-12-20** — Review #1 (Codex `gpt-6.2-sol`, `2787fe09..bfb6d1e0`) returned REWORK
+  with 1 Blocker and 3 Majors, all fixed on the branch: the review scripts refuse a `--base`
+  that is not an ancestor of HEAD, and exit 4 (not 1, which means REWORK) for usage errors and
+  unwritable report paths; `test-2x.sh` no longer skips the two provider classes that mix
+  model and markdown tests (now 1,860 tests); the probe counts a remote request as blocked
+  only when a CSP violation event names it, and its section 8 labels are no longer hidden.
+  The preview conclusion stands: its diagnostics listed a CSP violation for each of the three
+  remote URLs.
+  **Next:** §3.7 step 1, the snapshot-neutral seams: `OutputFormat`, CLI
   options, output jobs, `HtmlWriter`, asset embedding with build-time CSP hashes, an empty
   `HtmlGeneration`, boundary tests, and moving the first format-neutral stages into `Reporting`.
 
@@ -91,9 +97,9 @@ retried.
 | CSS counter of filtered rows, moved to the top by anchor positioning | PASS (shows 4, counter in the slot) | PASS (4, then 6) |
 | `popover` + anchor positioning (click) | PASS | PASS |
 | Hover popover (`interestfor`) | PASS | PASS |
-| `<dialog>` + `commandfor` | supported (JS detection); click not reported | PASS (opens and closes) |
+| `<dialog>` + `commandfor` | PASS (click opens it) | PASS (opens and closes) |
 | `::details-content` closed content, expand-all | PASS | PASS (0 → 3) |
-| `<details name>` exclusive group | not reported | PASS |
+| `<details name>` exclusive group | PASS | PASS |
 | `localStorage` | **FAIL** (sandbox without `allow-same-origin`) | PASS |
 | Remote `<img>`, CSS `url()`, `fetch()` | **blocked** (GitHub's CSP) | loaded from `file://` (no sandbox); blocked by our CSP in the CSP variant |
 | `hidden="until-found"` / find in closed `<details>` | PASS (Ctrl+F) | `beforematch` supported |

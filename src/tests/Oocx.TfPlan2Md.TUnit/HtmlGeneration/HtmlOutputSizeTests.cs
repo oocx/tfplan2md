@@ -45,7 +45,7 @@ public class HtmlOutputSizeTests
 
     /// <summary>
     /// Builds a plan with <paramref name="count"/> changed resources in ten modules: storage accounts created with tags,
-    /// virtual machines updated in place, network security groups with rule blocks replaced, role assignments created and
+    /// virtual machines updated in place (with a changed multiline script), network security groups with rule blocks replaced, role assignments created and
     /// key vaults destroyed.
     /// </summary>
     /// <param name="count">The number of resources.</param>
@@ -136,8 +136,18 @@ public class HtmlOutputSizeTests
         ["admin_username"] = "azureuser",
         ["computer_name"] = "vm-" + name,
         ["disable_password_authentication"] = true,
+        ["custom_script"] = CustomScript(name, size),
         ["tags"] = Tags(name),
     };
+
+    /// <summary>
+    /// Builds a 40-line script with two lines that name the size, so an update changes a multiline large value: the
+    /// line diff, the word highlight and the hover preview all count towards the budget.
+    /// </summary>
+    private static string CustomScript(string name, string size)
+        => string.Join('\n', Enumerable.Range(0, 40).Select(line => line % 20 == 5
+            ? $"echo 'configure {name} for size {size} with extended diagnostics, monitoring and log forwarding'"
+            : $"echo 'step {line.ToString(CultureInfo.InvariantCulture)} of the provisioning script for {name}: install packages and apply settings'"));
 
     private static JsonObject SecurityGroup(string name, int port)
     {

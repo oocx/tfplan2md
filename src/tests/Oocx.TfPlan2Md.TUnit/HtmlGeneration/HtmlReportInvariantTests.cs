@@ -147,7 +147,7 @@ public partial class HtmlReportInvariantTests
     }
 
     /// <summary>
-    /// Lists duplicate ids and in-page links whose target does not exist.
+    /// Lists duplicate ids, and in-page links, labels, popover invokers and dialog commands whose target does not exist.
     /// </summary>
     private static IEnumerable<string> IdProblems(string html)
     {
@@ -166,6 +166,14 @@ public partial class HtmlReportInvariantTests
         foreach (var reference in AriaLabelledByRegex().Matches(html).Select(match => match.Groups[1].Value).Where(reference => !known.Contains(reference)).Distinct(StringComparer.Ordinal))
         {
             yield return $"aria-labelledby '{reference}' has no target";
+        }
+
+        foreach (var reference in IdReferenceRegex().Matches(html)
+            .Select(match => (Attribute: match.Groups[1].Value, Target: WebUtility.HtmlDecode(match.Groups[2].Value)))
+            .Where(reference => !known.Contains(reference.Target))
+            .Distinct())
+        {
+            yield return $"{reference.Attribute} '{reference.Target}' has no target";
         }
     }
 
@@ -286,4 +294,7 @@ public partial class HtmlReportInvariantTests
 
     [GeneratedRegex("aria-labelledby=\"([^\"]*)\"", RegexOptions.None, 1000)]
     private static partial Regex AriaLabelledByRegex();
+
+    [GeneratedRegex("\\s(interestfor|popovertarget|commandfor)=\"([^\"]*)\"", RegexOptions.None, 1000)]
+    private static partial Regex IdReferenceRegex();
 }

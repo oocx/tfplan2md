@@ -16,12 +16,14 @@ internal static class IdentityLegendView
     /// <summary>
     /// Writes the legend, or nothing when the resource shows no resolved name.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context, whose popovers for the resource are written after the legend.</param>
     /// <param name="legend">The identifiers in order of first use.</param>
-    internal static void Write(HtmlWriter html, IReadOnlyList<DisplayIdentity> legend)
+    internal static void Write(HtmlReportContext context, IReadOnlyList<DisplayIdentity> legend)
     {
+        var html = context.Writer;
         if (legend.Count == 0)
         {
+            context.Popovers.End(html);
             return;
         }
 
@@ -48,5 +50,6 @@ internal static class IdentityLegendView
         html.End();
         html.End();
         html.End();
+        context.Popovers.End(html);
     }
 }

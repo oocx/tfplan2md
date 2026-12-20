@@ -94,4 +94,11 @@ internal static class HtmlWriterExtensions
         6 => "h6",
         _ => throw new ArgumentOutOfRangeException(nameof(level), level, "Heading levels are 1 to 6."),
     };
+
+    /// <summary>
+    /// Formats a number for an attribute or id.
+    /// </summary>
+    /// <param name="value">The number.</param>
+    /// <returns>The invariant digits.</returns>
+    internal static string Number(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

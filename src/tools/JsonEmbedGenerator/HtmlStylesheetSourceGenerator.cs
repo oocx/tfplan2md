@@ -117,16 +117,34 @@ public sealed class HtmlStylesheetSourceGenerator : IIncrementalGenerator
         source.AppendLine("{");
         source.AppendLine($"    internal const string Css = {ToLiteral(stylesheet)};");
         source.AppendLine($"    internal const string Sha256 = \"{StylesheetBundler.Hash(stylesheet)}\";");
+        foreach (var (prefix, slots) in StylesheetBundler.FacetSlots)
+        {
+            source.AppendLine($"    internal const int {FacetConstantName(prefix)} = {slots.ToString(CultureInfo.InvariantCulture)};");
+        }
+
         source.AppendLine("}");
         context.AddSource("EmbeddedStylesheet.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
     }
+
+    /// <summary>
+    /// Names the generated constant that holds the number of slots of a facet.
+    /// </summary>
+    /// <param name="prefix">The facet's id prefix.</param>
+    /// <returns>The constant name.</returns>
+    private static string FacetConstantName(string prefix) => prefix switch
+    {
+        "fm" => "ModuleSlots",
+        "fp" => "ProviderSlots",
+        "ft" => "TypeSlots",
+        _ => "Slots_" + prefix,
+    };
 
     /// <summary>
     /// Formats text as a C# string literal, escaping everything outside printable ASCII.
     /// </summary>
     /// <param name="text">The text.</param>
     /// <returns>The literal, quotes included.</returns>
-    private static string ToLiteral(string text)
+    internal static string ToLiteral(string text)
     {
         var builder = new StringBuilder("\"");
         foreach (var c in text)

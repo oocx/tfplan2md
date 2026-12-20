@@ -69,7 +69,8 @@ internal static class ValueView
     /// <param name="value">The value.</param>
     /// <param name="isSensitive">Whether the value is masked; a masked value never shows display parts.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c> for none.</param>
-    internal static void WriteValue(HtmlWriter html, DisplayValue? display, string? value, bool isSensitive, string? edit = null)
+    /// <param name="popovers">The resource's popovers, which turn resolved names into buttons; <c>null</c> for plain parts.</param>
+    internal static void WriteValue(HtmlWriter html, DisplayValue? display, string? value, bool isSensitive, string? edit = null, ValuePopovers? popovers = null)
     {
         if (display is null || isSensitive)
         {
@@ -82,11 +83,21 @@ internal static class ValueView
             html.Start(edit);
         }
 
-        WriteParts(html, display);
+        if (popovers is null)
+        {
+            WriteParts(html, display);
+        }
+        else
+        {
+            popovers.WriteParts(html, display);
+        }
+
         if (edit is not null)
         {
             html.End();
         }
+
+        popovers?.WriteFullValueButton(html, value, display);
     }
 
     /// <summary>
@@ -117,12 +128,14 @@ internal static class ValueView
     /// <param name="beforeSide">Whether to write the value before the change.</param>
     /// <param name="withMarkers">Whether to mark removed and added elements (two-sided tables).</param>
     /// <param name="display">Formats a visible element from the element and its text, or <c>null</c> to show elements as they are.</param>
+    /// <param name="popovers">The resource's popovers, or <c>null</c>.</param>
     internal static void WriteCollection(
         HtmlWriter html,
         AttributeChangeModel attribute,
         bool beforeSide,
         bool withMarkers,
-        Func<CollectionElementModel, string, DisplayValue?>? display = null)
+        Func<CollectionElementModel, string, DisplayValue?>? display = null,
+        ValuePopovers? popovers = null)
     {
         var collection = attribute.Collection!;
         if (TryWriteWholeState(html, attribute, beforeSide))
@@ -142,7 +155,7 @@ internal static class ValueView
                 _ => null,
             };
             var text = CollectionElementText.Of(element, quoteAmbiguous);
-            WriteValue(html, element.IsMasked || display is null ? null : display(element, text), text, element.IsMasked, edit);
+            WriteValue(html, element.IsMasked || display is null ? null : display(element, text), text, element.IsMasked, edit, popovers);
             html.End();
         }
 

@@ -51,6 +51,7 @@
     <ProjectReference Include="../tools/JsonEmbedGenerator/JsonEmbedGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot" />
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="EmbedAsJson" />
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="EmbedAsCss" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="EmbedAsJs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -67,6 +68,8 @@
   <ItemGroup>
     <!-- The HTML report stylesheet, combined in layer order with its CSP hash at build time (feature 171, architecture §3.5.2). -->
     <AdditionalFiles Include="HtmlGeneration/Assets/css/**/*.css" EmbedAsCss="true" />
+    <!-- The HTML report script (search, clipboard, keyboard), embedded with its CSP hash at build time (feature 171, architecture §3.4). -->
+    <AdditionalFiles Include="HtmlGeneration/Assets/js/report.js" EmbedAsJs="true" />
   </ItemGroup>
 
   <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile" DependsOnTargets="SetSourceRevisionId">

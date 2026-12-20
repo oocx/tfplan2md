@@ -29,6 +29,7 @@ internal static class ResourceView
         using var values = context.Values.BeginResource(change);
         var id = context.ResourceId(change);
         html.Start("article", "resource").Attribute("id", id).Attribute("data-action", change.Action).Attribute("data-address", change.Address);
+        context.BeginResource(change, id);
         html.Start("details");
         if (IsOpen(context.Model.DetailsDisplayMode, change))
         {
@@ -40,7 +41,7 @@ internal static class ResourceView
         html.End();
 
         html.Start("div");
-        html.Start("p").Text("Address ").Code(change.Address).End();
+        html.Start("p").Text("Address ").Start("code").Attribute("data-copy").Text(change.Address).End().End();
         if (context.SpecialisedResourceTypes.Contains(change.Type))
         {
             html.Start("p", "note").Attribute("role", "note").Attribute("data-tone", "notice")
@@ -50,7 +51,7 @@ internal static class ResourceView
         ResourceNotes.Write(html, change);
         AttributeTableView.Write(context, change);
         LargeValueView.WriteAll(context, change);
-        IdentityLegendView.Write(html, values.Legend);
+        IdentityLegendView.Write(context, values.Legend);
         ChildResourcesView.Write(context, change, headingLevel);
         FindingsSection.WriteResourceFindings(html, change);
         ResourceNotes.WriteActions(html, change);

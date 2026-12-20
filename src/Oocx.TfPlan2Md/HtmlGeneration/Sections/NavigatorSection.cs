@@ -30,13 +30,13 @@ internal static class NavigatorSection
         html.Start("ol");
         foreach (var module in modules)
         {
-            html.Start("li");
+            html.Start("li").Attribute("data-fm", HtmlWriterExtensions.Number(context.Facets.ModuleSlot(module)));
             html.Start("details").Attribute("open");
             html.Start("summary");
             html.Start("a").Attribute("href", "#" + context.ModuleId(module));
             WriteBreakableAddress(html, ModuleLabel(module.ModuleAddress));
             html.End();
-            WriteCounts(html, module.Changes.SelectMany(WithMergedChildren).ToList());
+            NavigatorCounts.Write(html, module.Changes.SelectMany(ResourceFacetKeys.WithMergedChildren).ToList());
             html.End();
             WriteEntries(context, module.Changes);
             html.End();
@@ -59,6 +59,7 @@ internal static class NavigatorSection
         foreach (var change in changes)
         {
             html.Start("li").Attribute("data-action", change.Action);
+            ResourceFacetKeys.WriteAttributes(html, context.Facets, change);
             html.Start("a").Attribute("href", "#" + context.ResourceId(change));
             html.Element("span", ActionLabels.Icon(change.Action)).Text(" ");
             html.Start("span");
@@ -75,14 +76,6 @@ internal static class NavigatorSection
 
         html.End();
     }
-
-    /// <summary>
-    /// Returns a resource followed by the child resources merged into it, recursively.
-    /// </summary>
-    /// <param name="change">The resource.</param>
-    /// <returns>The resource and its merged children.</returns>
-    private static IEnumerable<ResourceChangeModel> WithMergedChildren(ResourceChangeModel change)
-        => change.MergedChildResources.SelectMany(WithMergedChildren).Prepend(change);
 
     /// <summary>
     /// Writes an address with a line-break opportunity after each dot, so a long address in the narrow navigator wraps
@@ -111,42 +104,4 @@ internal static class NavigatorSection
     /// <returns>The label.</returns>
     internal static string ModuleLabel(string moduleAddress)
         => string.IsNullOrWhiteSpace(moduleAddress) ? "root" : moduleAddress;
-
-    /// <summary>
-    /// Writes the change counts of a module as icon and number per action.
-    /// </summary>
-    /// <param name="html">The writer.</param>
-    /// <param name="changes">The module's resources.</param>
-    private static void WriteCounts(HtmlWriter html, IReadOnlyList<ResourceChangeModel> changes)
-    {
-        var counts = changes
-            .GroupBy(change => change.Action, StringComparer.Ordinal)
-            .Select(group => (Action: group.Key, Count: group.Count()))
-            .OrderBy(entry => ActionOrder(entry.Action))
-            .ToList();
-        html.Start("span");
-        foreach (var (action, count) in counts)
-        {
-            html.Start("span").Attribute("data-action", action).Attribute("title", ActionLabels.Word(action));
-            html.Text(ActionLabels.Icon(action).Length == 0 ? "⏺️" : ActionLabels.Icon(action)).Text("\u00A0").Count(count);
-            html.End();
-        }
-
-        html.End();
-    }
-
-    /// <summary>
-    /// Returns the display order of an action: the riskiest first.
-    /// </summary>
-    /// <param name="action">The action.</param>
-    /// <returns>The sort key.</returns>
-    private static int ActionOrder(string action) => action switch
-    {
-        TerraformActions.Delete => 0,
-        TerraformActions.Replace => 1,
-        TerraformActions.Update => 2,
-        TerraformActions.Create => 3,
-        TerraformActions.Forget => 4,
-        _ => 5,
-    };
 }

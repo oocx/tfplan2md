@@ -1,0 +1,179 @@
+// tfplan2md HTML report script: search, copy to clipboard and keyboard navigation (171 architecture §3.4, §3.5.1).
+//
+// The report is complete without this script (R5): the server renders every fact, and CSS does the filters, toggles,
+// popovers and dialogs. The script only adds what CSS cannot do, and it may be blocked at any time, so nothing else
+// depends on it. Rules: build elements with createElement and set text with textContent only; keep no state outside
+// the page (no storage, cookies or origin checks: the PR Artifacts preview runs in a null-origin sandbox); make no
+// network request (the CSP blocks them anyway). The build embeds this file with its CSP hash and drops lines that
+// hold only a comment, so use line comments only.
+(function () {
+  "use strict";
+
+  var articles = Array.prototype.slice.call(document.querySelectorAll(".changes article.resource"));
+  if (articles.length === 0) {
+    return;
+  }
+
+  // The navigator and the tally list the resources in the same order as the cards (depth first, merged children
+  // after their parent). Each search result is applied to all three, so the live count and the navigator follow.
+  var mirrors = [".navigator li[data-action]", ".tally li[data-action]"]
+    .map(function (selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); })
+    .filter(function (list) { return list.length === articles.length; });
+
+  // Search over each card's address and summary line.
+  var search = document.getElementById("search");
+  var haystacks = articles.map(function (article) {
+    var summary = article.querySelector(":scope > details > summary");
+    return ((article.getAttribute("data-address") || "") + " " + (summary ? summary.textContent : "")).toLowerCase();
+  });
+
+  function applySearch() {
+    var query = search.value.trim().toLowerCase();
+    var hits = haystacks.map(function (text) { return query === "" || text.indexOf(query) >= 0; });
+    // A parent card stays visible when one of its merged children matches, so the child is not hidden with it.
+    articles.forEach(function (article, index) {
+      if (!hits[index]) {
+        return;
+      }
+      var parent = article.parentElement ? article.parentElement.closest("article.resource") : null;
+      while (parent) {
+        hits[articles.indexOf(parent)] = true;
+        parent = parent.parentElement ? parent.parentElement.closest("article.resource") : null;
+      }
+    });
+    [articles].concat(mirrors).forEach(function (list) {
+      list.forEach(function (element, index) {
+        if (hits[index]) {
+          element.removeAttribute("data-search");
+        } else {
+          element.setAttribute("data-search", "miss");
+        }
+      });
+    });
+  }
+
+  if (search) {
+    search.parentElement.hidden = false;
+    search.addEventListener("input", applySearch);
+    search.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && search.value !== "") {
+        search.value = "";
+        applySearch();
+        event.preventDefault();
+      }
+    });
+  }
+
+  var help = document.getElementById("keys");
+  if (help) {
+    help.hidden = false;
+  }
+
+  // Copy: a button after every value marked data-copy (addresses and full IDs). Without the script, one click selects
+  // the whole value (user-select: all). The Clipboard API may be refused in a sandboxed frame; then the value is
+  // selected and copied with the copy command, and if that fails too, the button asks for Ctrl+C.
+  function selectText(element) {
+    var range = document.createRange();
+    range.selectNodeContents(element);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  function copyBySelection(element) {
+    selectText(element);
+    try {
+      return document.execCommand("copy");
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function showResult(button, text) {
+    button.textContent = text;
+    window.setTimeout(function () { button.textContent = "📋"; }, 1500);
+  }
+
+  function copy(button, element) {
+    var text = element.textContent;
+    var fallback = function () {
+      showResult(button, copyBySelection(element) ? "✓" : "Ctrl+C");
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showResult(button, "✓"); }, fallback);
+        return;
+      }
+    } catch (error) {
+      // The API exists but refuses synchronously: use the selection instead.
+    }
+    fallback();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("code[data-copy]"), function (element) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "📋";
+    button.setAttribute("aria-label", "Copy " + element.textContent);
+    button.setAttribute("data-copy-button", "");
+    button.addEventListener("click", function () { copy(button, element); });
+    element.after(button);
+  });
+
+  // Keyboard: j / k move to the next or previous visible resource, e opens or closes it, / goes to the search field.
+  function visibleArticles() {
+    return articles.filter(function (article) { return article.checkVisibility(); });
+  }
+
+  function currentArticle() {
+    var focused = document.activeElement;
+    var article = focused && focused.closest ? focused.closest("article.resource") : null;
+    if (article) {
+      return article;
+    }
+    var hash = window.location.hash.slice(1);
+    var target = hash ? document.getElementById(hash) : null;
+    return target && target.matches("article.resource") ? target : null;
+  }
+
+  function move(step) {
+    var list = visibleArticles();
+    if (list.length === 0) {
+      return;
+    }
+    var index = list.indexOf(currentArticle());
+    var next = index < 0 ? (step > 0 ? 0 : list.length - 1) : Math.min(Math.max(index + step, 0), list.length - 1);
+    var summary = list[next].querySelector(":scope > details > summary");
+    if (summary) {
+      summary.focus({ preventScroll: true });
+    }
+    list[next].scrollIntoView({ block: "start" });
+  }
+
+  function isTyping(target) {
+    return target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) {
+      return;
+    }
+    if (document.querySelector("dialog:modal")) {
+      return;
+    }
+    if (event.key === "j" || event.key === "k") {
+      move(event.key === "j" ? 1 : -1);
+      event.preventDefault();
+    } else if (event.key === "e") {
+      var article = currentArticle();
+      var details = article ? article.querySelector(":scope > details") : null;
+      if (details) {
+        details.open = !details.open;
+        event.preventDefault();
+      }
+    } else if (event.key === "/" && search) {
+      search.focus();
+      event.preventDefault();
+    }
+  });
+})();

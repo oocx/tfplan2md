@@ -1,11 +1,12 @@
-/* Print: open every <details>, hide the navigator, and print one column (171 architecture §3.5.2, R11). */
+/* Print: open every <details>, hide the navigator and the controls, print one column, and show every resource,
+   whatever the filters (171 architecture §3.5.2, R11). The filter rules apply on screen only. */
 @layer print {
   @media print {
     body {
       display: block;
     }
 
-    body > nav {
+    body > nav, .toolbar, .large-value button, td button:not(:has(code)), [popover] {
       display: none;
     }
 
@@ -14,7 +15,13 @@
       block-size: auto;
     }
 
-    article, tr, pre {
+    pre {
+      max-block-size: none;
+      overflow: visible;
+      white-space: pre-wrap;
+    }
+
+    article, tr {
       break-inside: avoid;
     }
   }

@@ -1,7 +1,68 @@
-/* State: filter and toggle rules that must win over components without !important. The filters come with alpha.2;
-   for now only the deep-link target is highlighted (171 architecture §3.5.1). */
+/* State: the rules that react to the toolbar's controls and the script's search, above the components so they win
+   without !important (171 architecture §3.5.1). The filter rules apply on screen only, so a printed report is always
+   complete. Hidden content stays in the document; the verdict banner is never filtered. The module, provider and type
+   filters are generated into this layer by the build (StylesheetBundler.FacetRules). */
 @layer state {
+  :root {
+    scroll-padding-block-start: 4.5rem;
+  }
+
   :target {
-    scroll-margin-block-start: 1rem;
+    scroll-margin-block-start: 4.5rem;
+  }
+
+  /* Theme: the radios override prefers-color-scheme; nothing is remembered. */
+  :root:has(#xt-light:checked) {
+    color-scheme: light;
+  }
+
+  :root:has(#xt-dark:checked) {
+    color-scheme: dark;
+  }
+
+  /* Diff layout: one custom property that the large-value component reads with a style query. */
+  body:has(#xd-split:checked) {
+    --diff: split;
+  }
+
+  /* Sections: expand or collapse every resource card, whatever its own state. */
+  body:has(#xs-open:checked) .resource > details {
+    &::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+
+    & > summary {
+      list-style-type: disclosure-open;
+    }
+  }
+
+  body:has(#xs-closed:checked) .resource > details {
+    &::details-content {
+      content-visibility: hidden;
+      block-size: 0;
+    }
+
+    & > summary {
+      list-style-type: disclosure-closed;
+    }
+  }
+
+  body:has(#xc:checked) .attr-table tr[data-change="unchanged"] {
+    display: none;
+  }
+
+  @media screen {
+    body:has(#fa-create:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="create"],
+    body:has(#fa-update:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="update"],
+    body:has(#fa-replace:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="replace"],
+    body:has(#fa-delete:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="delete"],
+    body:has(#fa-forget:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="forget"],
+    body:has(#fa-read:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="read"],
+    body:has(#fa-other:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action]:not([data-action="create"], [data-action="update"], [data-action="replace"], [data-action="delete"], [data-action="forget"], [data-action="read"]),
+    body:has(#ff:checked) :is(.resource, .navigator li, .tally li)[data-action]:not([data-findings]),
+    [data-search="miss"] {
+      display: none;
+    }
   }
 }

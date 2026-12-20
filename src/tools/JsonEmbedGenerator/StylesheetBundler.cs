@@ -24,6 +24,13 @@ internal static class StylesheetBundler
     /// </summary>
     internal static readonly string[] Layers = ["reset", "tokens", "base", "layout", "components", "state", "utilities", "print"];
 
+    /// <summary>
+    /// The facet filters whose values come from the plan (modules, providers, resource types), as an id prefix and a
+    /// number of slots. The CSP allows only this build-time stylesheet, so it cannot name plan values; the report gives
+    /// each value a slot number instead, and the last slot takes every value beyond the others.
+    /// </summary>
+    internal static readonly (string Prefix, int Slots)[] FacetSlots = [("fm", 48), ("fp", 16), ("ft", 64)];
+
     /// <summary>The text that would end the <c>&lt;style&gt;</c> element the stylesheet is embedded in.</summary>
     private const string StyleEndTag = "</style";
 
@@ -76,12 +83,49 @@ internal static class StylesheetBundler
     internal static string Combine(IEnumerable<(string Path, string Text)> files)
     {
         var css = new StringBuilder("@layer " + string.Join(",", Layers) + ";");
+        var stateLayer = Array.IndexOf(Layers, "state");
+        var facetsWritten = false;
         foreach (var file in files.OrderBy(static f => LayerOf(f.Path)).ThenBy(static f => Path.GetFileName(f.Path), StringComparer.Ordinal))
         {
+            if (!facetsWritten && LayerOf(file.Path) > stateLayer)
+            {
+                css.Append(FacetRules());
+                facetsWritten = true;
+            }
+
             css.Append(CssMinifier.Minify(file.Text));
         }
 
+        if (!facetsWritten)
+        {
+            css.Append(FacetRules());
+        }
+
         return css.ToString();
+    }
+
+    /// <summary>
+    /// Generates the facet filter rules, in the state layer: an unchecked checkbox <c>#fm-3</c> hides every element
+    /// with <c>data-fm="3"</c>. Screen only, so a printed report is always complete.
+    /// </summary>
+    /// <returns>One minified <c>@layer state</c> block.</returns>
+    internal static string FacetRules()
+    {
+        var css = new StringBuilder("@layer state{@media screen{");
+        var first = true;
+        foreach (var (prefix, slots) in FacetSlots)
+        {
+            for (var slot = 0; slot < slots; slot++)
+            {
+                var number = slot.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                css.Append(first ? string.Empty : ",")
+                    .Append("body:has(#").Append(prefix).Append('-').Append(number).Append(":not(:checked)) [data-")
+                    .Append(prefix).Append("=\"").Append(number).Append("\"]");
+                first = false;
+            }
+        }
+
+        return css.Append("{display:none}}}").ToString();
     }
 
     /// <summary>

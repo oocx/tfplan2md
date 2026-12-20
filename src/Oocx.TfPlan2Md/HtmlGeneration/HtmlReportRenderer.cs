@@ -68,6 +68,7 @@ internal sealed class HtmlReportRenderer
         html.Start("body");
 
         ReportBody.Write(new HtmlReportContext(html, model, _specialisedResourceTypes, new HtmlValues(_valueFormatter, _secretPolicy)), title, diagnostics);
+        ReportAssets.WriteScript(html);
 
         html.End();
         html.End();

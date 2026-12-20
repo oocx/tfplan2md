@@ -1,4 +1,5 @@
-/* The module and resource navigator. Plain links, so it works without scripts. */
+/* The module and resource navigator. Plain links, so it works without scripts. The link of the section in view is
+   highlighted (scroll-spy: scroll-target-group and :target-current, 171 architecture §3.5.1). */
 @layer components {
   @scope (.navigator) {
     :scope {
@@ -9,6 +10,16 @@
     h2 {
       margin-block-start: 0;
       font-size: 1rem;
+    }
+
+    :scope > ol {
+      scroll-target-group: auto;
+    }
+
+    a:target-current {
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--bg-inset);
     }
 
     ol {

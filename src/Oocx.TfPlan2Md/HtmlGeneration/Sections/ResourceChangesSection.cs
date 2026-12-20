@@ -29,7 +29,8 @@ internal static class ResourceChangesSection
         {
             var id = context.ModuleId(module);
             var headingId = context.ModuleHeadingId(module);
-            html.Start("section", "module").Attribute("id", id).Attribute("aria-labelledby", headingId);
+            html.Start("section", "module").Attribute("id", id).Attribute("aria-labelledby", headingId)
+                .Attribute("data-fm", HtmlWriterExtensions.Number(context.Facets.ModuleSlot(module)));
             html.Start("h3").Attribute("id", headingId).Text("📦\u00A0Module ");
             if (string.IsNullOrWhiteSpace(module.ModuleAddress))
             {

@@ -10,6 +10,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration;
 /// written later.
 /// Related feature: docs/features/171-html-output/architecture.md (§3.3, §3.4).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "The report-wide state every section reads: model, writer, ids, values, facets and popovers (docs/features/171-html-output/).")]
 internal sealed class HtmlReportContext
 {
     /// <summary>The fixed ids of the report's sections, reserved before any id is derived from an address.</summary>
@@ -34,6 +35,9 @@ internal sealed class HtmlReportContext
     /// <summary>The id of each large value, by attribute row.</summary>
     private readonly Dictionary<AttributeChangeModel, string> _largeValueIds = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>The popovers, created on first use.</summary>
+    private Views.ValuePopovers? _popovers;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportContext"/> class and assigns the module and resource ids.
     /// </summary>
@@ -55,10 +59,14 @@ internal sealed class HtmlReportContext
         Values = values;
         Model = model;
         SpecialisedResourceTypes = specialisedResourceTypes;
+        // The toolbar's fixed ids (Sections.ToolbarIds) need no reservation: every derived id starts with a prefix of its
+        // own (r-, m-, mh-, lv-, lvd-, idp-, rid-) that no toolbar id uses.
         foreach (var fixedId in FixedIds)
         {
             Ids.Reserve(fixedId);
         }
+
+        Facets = new ReportFacets(model);
 
         foreach (var module in model.ModuleChanges)
         {
@@ -86,6 +94,24 @@ internal sealed class HtmlReportContext
 
     /// <summary>Gets the resource types that have a provider view in the markdown report, which HTML does not have yet.</summary>
     internal IReadOnlySet<string> SpecialisedResourceTypes { get; }
+
+    /// <summary>Gets the identity and full-ID popovers of the resource being written.</summary>
+    internal Views.ValuePopovers Popovers => _popovers ??= new Views.ValuePopovers(Ids);
+
+    /// <summary>Gets the filter values of the report and the slot of each module, provider and type.</summary>
+    internal ReportFacets Facets { get; }
+
+    /// <summary>
+    /// Writes the filter attributes of a resource card and starts collecting its popovers, which
+    /// <see cref="Views.IdentityLegendView"/> writes after the legend.
+    /// </summary>
+    /// <param name="change">The resource change whose article start tag is open.</param>
+    /// <param name="id">The article's id.</param>
+    internal void BeginResource(ResourceChangeModel change, string id)
+    {
+        ResourceFacetKeys.WriteAttributes(Writer, Facets, change);
+        Popovers.Begin(id);
+    }
 
     /// <summary>
     /// Returns the id of a resource's article.

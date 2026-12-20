@@ -21,6 +21,7 @@ internal static class ReportBody
         ReportHeaderSection.Write(context, title);
         NavigatorSection.Write(context);
         context.Writer.Start("main");
+        ToolbarSection.Write(context);
         SummarySection.Write(context);
         ResourceChangesSection.Write(context);
         FindingsSection.WriteOtherFindings(context);

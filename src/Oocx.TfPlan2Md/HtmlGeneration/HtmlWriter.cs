@@ -1,5 +1,4 @@
 using System.Text;
-using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration;
 
@@ -92,7 +91,7 @@ internal sealed class HtmlWriter
         ArgumentNullException.ThrowIfNull(value);
         ValidateAttribute(name, value);
         _html.Append(' ').Append(name).Append("=\"");
-        Encode(value, attribute: true);
+        HtmlEncoder.Append(_html, value, attribute: true);
         _html.Append('"');
         return this;
     }
@@ -120,7 +119,7 @@ internal sealed class HtmlWriter
     {
         ArgumentNullException.ThrowIfNull(text);
         CloseStartTag();
-        Encode(text, attribute: false);
+        HtmlEncoder.Append(_html, text, attribute: false);
         return this;
     }
 
@@ -265,52 +264,6 @@ internal sealed class HtmlWriter
         {
             _html.Append('>');
             _startTagPending = false;
-        }
-    }
-
-    /// <summary>
-    /// Appends text with sensitive-value tokens resolved and the characters that HTML gives meaning encoded. Characters
-    /// HTML does not allow at all (controls, lone surrogates, noncharacters) become U+FFFD, so the output always parses
-    /// and validates; a value made of them cannot be shown faithfully in HTML anyway.
-    /// </summary>
-    /// <param name="value">The text to append.</param>
-    /// <param name="attribute">Whether the text is a double-quoted attribute value, which also needs <c>"</c> encoded.</param>
-    private void Encode(string value, bool attribute)
-    {
-        var text = SensitiveValueTokens.Resolve(value)!;
-        for (var i = 0; i < text.Length; i++)
-        {
-            var c = text[i];
-            switch (c)
-            {
-                case '&':
-                    _html.Append("&amp;");
-                    break;
-                case '<':
-                    _html.Append("&lt;");
-                    break;
-                case '>':
-                    _html.Append("&gt;");
-                    break;
-                case '"' when attribute:
-                    _html.Append("&quot;");
-                    break;
-                case '\t' or '\n' or '\r':
-                    _html.Append(c);
-                    break;
-                case < ' ' or (>= '\u007F' and <= '\u009F') or (>= '\uFDD0' and <= '\uFDEF') or '\uFFFE' or '\uFFFF':
-                    _html.Append('\uFFFD');
-                    break;
-                case >= '\uD800' and <= '\uDBFF' when i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]):
-                    _html.Append(c).Append(text[++i]);
-                    break;
-                case >= '\uD800' and <= '\uDFFF':
-                    _html.Append('\uFFFD');
-                    break;
-                default:
-                    _html.Append(c);
-                    break;
-            }
         }
     }
 }

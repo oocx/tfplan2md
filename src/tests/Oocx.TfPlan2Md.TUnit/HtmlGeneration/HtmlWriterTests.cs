@@ -40,9 +40,9 @@ public class HtmlWriterTests
     [Test]
     public void Text_CharactersHtmlDoesNotAllow_BecomeReplacementCharacters()
     {
-        var html = new HtmlWriter().Start("p").Text("a\0b\u0001c\u007Fd\u0085e\uFFFEf\uD800g\uDC00h\t\n\r😀 \u2028").End().Finish();
+        var html = new HtmlWriter().Start("p").Text("a\0b\u0001c\u007Fd\u0085e\uFFFEf\uD800g\uDC00h\t\n\r😀 \u2028\U0001FFFEi\U0010FFFF").End().Finish();
 
-        html.Should().Be("<p>a\uFFFDb\uFFFDc\uFFFDd\uFFFDe\uFFFDf\uFFFDg\uFFFDh\t\n\r😀 \u2028</p>");
+        html.Should().Be("<p>a\uFFFDb\uFFFDc\uFFFDd\uFFFDe\uFFFDf\uFFFDg\uFFFDh\t\n\r😀 \u2028\uFFFDi\uFFFD</p>");
     }
 
     [Test]

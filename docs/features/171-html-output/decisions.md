@@ -249,6 +249,28 @@ was checked, what remains uncertain, and one suggested next step.
     2. Whether any filter can hide the verdict or remove content.
     3. That popovers, the tally and the dialog add no copy of a sensitive value (R7, R8).
     4. Id uniqueness of the toolbar, popover and dialog ids.
+- **2026-12-20** — Review #5 (Codex `gpt-6.2-sol`, `2698de3b..59c5914a`) returned REWORK with 2 Blocker and 5 Major.
+  Six are fixed in three commits ([reviews.md](reviews.md)): `27e6a7d8` (word diff), `12f8cd1c` (filters, search,
+  print, contrast) and `80fca7e3` (html-validate). `228b54a7` regenerates the demo, which is 137,564 bytes; it was
+  re-uploaded as artifact 6.
+  - **Filters (changed):** a filtered parent card no longer hides its matching merged children. It becomes
+    `display: contents` and hides only its own parts, using a registered `--filtered` property, `if()` and a
+    container style query. The tally is flat.
+  - **Open for the maintainer:** Expand all / Collapse all against each card's own toggle; reviews.md gives the
+    options.
+  - **Checked:**
+    - `scripts/test-2x.sh --all`: 3,917 of 3,917 passed.
+    - html-validate passed on 171 reports.
+    - `scripts/validate-snapshot-changes.sh`: the only snapshot change is the HTML demo, marked.
+  - **alpha.2 verdict:** ready from the code side, except two things the maintainer has to do or decide:
+    1. View artifact 6 in the PR Artifacts preview. This covers the clipboard in the null-origin frame: the copy
+       button shows ✓, or "Ctrl+C" when both the Clipboard API and `execCommand` fail. It also covers the
+       filters, popovers, dialog and theme in Edge.
+    2. Decide on the open Expand all item.
+
+    Then mark the PR ready for review, so the full CI runs, including the new Playwright install step, the
+    html-validate step and the ARM64 size gate.
+  - **Next:** §3.7 step 4 (provider views), with review #6 (Antigravity) after it.
 
 ## 4. Maintainer decisions
 

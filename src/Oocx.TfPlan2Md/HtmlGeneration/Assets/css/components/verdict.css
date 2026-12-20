@@ -1,0 +1,27 @@
+/* The verdict banner: what to look at before applying. Never filterable (171 architecture §3.5.1). */
+@layer components {
+  @scope (.verdict) {
+    :scope {
+      --tone: var(--create);
+      padding: 0.6rem 0.9rem;
+      border: 1px solid var(--border);
+      border-inline-start: 0.3rem solid var(--tone);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    :scope[data-verdict="attention"] {
+      --tone: var(--delete);
+    }
+
+    p {
+      margin: 0;
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 0.25rem 0 0;
+    }
+  }
+}

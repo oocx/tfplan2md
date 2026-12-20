@@ -1,0 +1,16 @@
+/* Sections about the plan beyond its resource changes: other actions, plan inputs and the refactoring summary. */
+@layer components {
+  @scope (.plan-context) {
+    summary > h2 {
+      display: inline;
+    }
+
+    table {
+      inline-size: 100%;
+    }
+
+    tbody th {
+      font-weight: 400;
+    }
+  }
+}

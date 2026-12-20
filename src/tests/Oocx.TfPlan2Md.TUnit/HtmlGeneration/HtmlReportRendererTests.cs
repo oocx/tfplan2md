@@ -3,6 +3,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.HtmlGeneration;
+using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
+using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
@@ -17,7 +20,7 @@ public partial class HtmlReportRendererTests
     [Test]
     public void Render_WritesACompleteDocumentFrame()
     {
-        var html = new HtmlReportRenderer().Render(reportTitle: null);
+        var html = RenderDemo();
 
         html.Should().StartWith("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\"")
             .And.EndWith("</main></body></html>")
@@ -28,7 +31,7 @@ public partial class HtmlReportRendererTests
     [Test]
     public void Render_CspAllowsExactlyTheEmbeddedStylesheet()
     {
-        var html = new HtmlReportRenderer().Render(reportTitle: null);
+        var html = RenderDemo();
 
         var csp = CspRegex().Match(html);
         csp.Success.Should().BeTrue();
@@ -41,20 +44,34 @@ public partial class HtmlReportRendererTests
     [Test]
     public void Render_HasNoExternalReferencesOrScripts()
     {
-        var html = new HtmlReportRenderer().Render(reportTitle: null);
+        var html = RenderDemo();
 
-        html.Should().NotContainAny(["http:", "https:", "<link", "<script", " src=", " style=", "url("]);
+        html.Should().NotContainAny(["<link", "<script", "<iframe", "<img", " src=", " style=", "url("]);
         EventAttributeRegex().IsMatch(html).Should().BeFalse();
+        ExternalHrefRegex().IsMatch(html).Should().BeFalse(because: "links only point inside the document");
     }
 
     [Test]
     public void Render_HostileTitle_IsEncoded()
     {
-        var html = new HtmlReportRenderer().Render("</title><script>alert(1)</script>");
+        var html = Render(Path.Combine("TestData", "minimal-plan.json"), "--report-title", "</title><script>alert(1)</script>");
 
         html.Should().Contain("<title>&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;</title>")
             .And.NotContain("<script");
     }
+
+    private static string RenderDemo()
+        => Render(DemoPaths.DemoPlanPath);
+
+    private static string Render(string planPath, params string[] args)
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(planPath));
+        var (model, _, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(plan, mappingPath: null, args);
+        return new HtmlReportRenderer().Render(model);
+    }
+
+    [GeneratedRegex("href=\"(?!#)", RegexOptions.None, 1000)]
+    private static partial Regex ExternalHrefRegex();
 
     [GeneratedRegex("<meta http-equiv=\"Content-Security-Policy\" content=\"([^\"]*)\">", RegexOptions.None, 1000)]
     private static partial Regex CspRegex();

@@ -1,0 +1,16 @@
+/* Tag badges of a created or destroyed resource. */
+@layer components {
+  @scope (.tags) {
+    :scope {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      list-style: none;
+      padding: 0;
+    }
+
+    code::before {
+      content: "🏷️\00A0";
+    }
+  }
+}

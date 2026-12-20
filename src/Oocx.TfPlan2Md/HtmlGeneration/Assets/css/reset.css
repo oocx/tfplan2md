@@ -1,10 +1,24 @@
-/* Reset: box sizing and the default body margin. Placeholder until alpha.1 (171 architecture §3.5.2). */
+/* Reset: box sizing, margins, and table and media defaults (171 architecture §3.5.2). */
 @layer reset {
   *, *::before, *::after {
     box-sizing: border-box;
   }
 
-  body {
+  body, h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, pre {
     margin: 0;
+  }
+
+  ul, ol {
+    padding-inline-start: 1.25rem;
+  }
+
+  table {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  img, svg {
+    display: block;
+    max-inline-size: 100%;
   }
 }

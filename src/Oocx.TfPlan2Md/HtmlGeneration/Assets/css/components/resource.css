@@ -1,0 +1,72 @@
+/* A resource: a collapsible card whose left edge carries the action colour next to the action icon and word. Its
+   rules stop at nested child resources. */
+@layer components {
+  @scope (.resource) to (.resource) {
+    :scope {
+      --action: var(--border);
+      container-type: inline-size;
+      margin-block: 0 0.6rem;
+      border: 1px solid var(--border);
+      border-inline-start: 0.3rem solid var(--action);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    :scope[data-action="create"] { --action: var(--create); }
+    :scope[data-action="update"] { --action: var(--update); }
+    :scope[data-action="replace"] { --action: var(--replace); }
+    :scope[data-action="delete"] { --action: var(--delete); }
+    :scope[data-action="read"] { --action: var(--read); }
+
+    :scope:target {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    :scope > details > summary {
+      padding: 0.5rem 0.75rem;
+      line-height: 1.7;
+    }
+
+    :scope > details[open] > summary {
+      border-block-end: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    summary > :is(h4, h5, h6) {
+      display: inline;
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 400;
+    }
+
+    summary strong {
+      font-weight: 600;
+    }
+
+    summary > span {
+      color: var(--fg-muted);
+    }
+
+    summary small {
+      display: inline-block;
+      margin-inline-start: 0.25rem;
+      padding: 0 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    :scope > details > div {
+      padding: 0.75rem;
+    }
+
+    :scope > details > div > p:first-child {
+      color: var(--fg-muted);
+      font-size: 0.875rem;
+    }
+  }
+}

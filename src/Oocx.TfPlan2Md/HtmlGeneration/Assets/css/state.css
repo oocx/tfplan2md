@@ -1,3 +1,7 @@
-/* State: filter and toggle rules that must win over components without !important. Filled in alpha.2. */
+/* State: filter and toggle rules that must win over components without !important. The filters come with alpha.2;
+   for now only the deep-link target is highlighted (171 architecture §3.5.1). */
 @layer state {
+  :target {
+    scroll-margin-block-start: 1rem;
+  }
 }

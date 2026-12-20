@@ -1,9 +1,40 @@
-/* Layout: page regions; <main> is a size container (171 architecture §3.5.2). */
+/* Layout: header, navigator and main as page regions; <main> is a size container (171 architecture §3.5.2). */
 @layer layout {
-  main {
-    container-type: inline-size;
-    max-inline-size: 80rem;
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "nav" "main";
+    max-inline-size: 96rem;
     margin-inline: auto;
-    padding: 1rem;
+  }
+
+  body > header {
+    grid-area: header;
+  }
+
+  body > nav {
+    grid-area: nav;
+  }
+
+  main {
+    grid-area: main;
+    container-type: inline-size;
+    min-inline-size: 0;
+    padding: var(--gap);
+  }
+
+  @media (width >= 64rem) {
+    body {
+      grid-template-columns: 19rem minmax(0, 1fr);
+      grid-template-areas: "header header" "nav main";
+    }
+
+    body > nav {
+      position: sticky;
+      inset-block-start: 0;
+      align-self: start;
+      max-block-size: 100dvh;
+      overflow: auto;
+    }
   }
 }

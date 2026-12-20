@@ -27,7 +27,7 @@ internal static partial class ProgramEntry
         foreach (var job in options.OutputJobs)
         {
             var content = job.Format == OutputFormat.Html
-                ? services.HtmlRenderer!.Render(model.ReportTitle)
+                ? services.HtmlRenderer!.Render(model, services.DiagnosticContext?.CreateSnapshot())
                 : RenderMarkdown(options, services, model);
 
             if (job.Path is not null)

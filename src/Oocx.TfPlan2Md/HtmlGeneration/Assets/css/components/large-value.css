@@ -1,0 +1,41 @@
+/* A large value with its line diff: removed lines in <del>, added lines in <ins>, each marked - or + so colour is
+   never the only signal. */
+@layer components {
+  @scope (.large-value) {
+    :scope {
+      margin-block: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    summary {
+      padding: 0.4rem 0.75rem;
+      font-weight: 600;
+    }
+
+    pre {
+      margin: 0;
+      border-radius: 0 0 var(--radius) var(--radius);
+      max-block-size: 40rem;
+    }
+
+    :is(del, ins, span) {
+      display: block;
+      text-decoration: none;
+    }
+
+    span::before {
+      content: "  ";
+    }
+
+    del::before {
+      content: "- ";
+      color: var(--delete);
+    }
+
+    ins::before {
+      content: "+ ";
+      color: var(--create);
+    }
+  }
+}

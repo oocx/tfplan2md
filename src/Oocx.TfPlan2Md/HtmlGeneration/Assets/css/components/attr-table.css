@@ -1,0 +1,79 @@
+/* The attribute table: one row per attribute, removed and added values marked with <del> and <ins>. In a narrow
+   column the table becomes stacked rows (171 architecture §3.5.2). */
+@layer components {
+  @scope (.attr-table) {
+    :scope {
+      inline-size: 100%;
+      table-layout: auto;
+    }
+
+    tbody th {
+      font-weight: 400;
+      overflow-wrap: anywhere;
+      inline-size: 30%;
+    }
+
+    th small {
+      margin-inline-start: 0.35rem;
+      font-size: 0.8125rem;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    tr[data-change="unchanged"] :is(th, td) {
+      color: var(--fg-muted);
+    }
+
+    tr[data-element] th {
+      padding-block-start: 0.6rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+    }
+
+    tr[data-depth="1"] > th { padding-inline-start: 1.6rem; }
+    tr[data-depth="2"] > th { padding-inline-start: 2.6rem; }
+    tr[data-depth="3"] > th { padding-inline-start: 3.6rem; }
+    tr[data-depth="4"] > th { padding-inline-start: 4.6rem; }
+
+    code[data-kind="sensitive"], code[data-kind="unknown"] {
+      font-style: italic;
+      color: var(--fg-muted);
+    }
+
+    @container (width < 36rem) {
+      thead {
+        display: none;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        border-block-end: 1px solid var(--border);
+      }
+
+      th, td {
+        border: none;
+        inline-size: auto;
+        padding-block: 0.15rem;
+      }
+
+      tbody th {
+        font-weight: 600;
+      }
+
+      tr[data-depth] > th {
+        padding-inline-start: 0.6rem;
+      }
+
+      :scope[data-sides="2"] td:nth-of-type(1)::before {
+        content: "Before: ";
+        color: var(--fg-muted);
+      }
+
+      :scope[data-sides="2"] td:nth-of-type(2)::before {
+        content: "After: ";
+        color: var(--fg-muted);
+      }
+    }
+  }
+}

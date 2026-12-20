@@ -1,0 +1,104 @@
+using Oocx.TfPlan2Md.Reporting;
+
+namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
+
+/// <summary>
+/// Writes the module and resource navigator: one entry per module with its change counts, and a deep link per resource.
+/// </summary>
+/// <remarks>
+/// The navigator is plain links, so it works without scripts; the current-section highlight follows from
+/// <c>:target</c> in CSS. Live filtering and scroll-spy are alpha.2.
+/// Related feature: docs/features/171-html-output/specification.md (§2.5 module/resource navigator).
+/// </remarks>
+internal static class NavigatorSection
+{
+    /// <summary>
+    /// Writes the navigator, or nothing when the plan has no resource changes.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    internal static void Write(HtmlReportContext context)
+    {
+        var modules = context.Model.ModuleChanges;
+        if (modules.Count == 0)
+        {
+            return;
+        }
+
+        var html = context.Writer;
+        html.Start("nav", "navigator").Attribute("aria-labelledby", "navigator-heading");
+        html.Heading(2, "navigator-heading", "Resources");
+        html.Start("ol");
+        foreach (var module in modules)
+        {
+            html.Start("li");
+            html.Start("details").Attribute("open");
+            html.Start("summary");
+            html.Link(context.ModuleId(module), ModuleLabel(module.ModuleAddress));
+            WriteCounts(html, module.Changes);
+            html.End();
+            html.Start("ol");
+            foreach (var change in module.Changes)
+            {
+                html.Start("li").Attribute("data-action", change.Action);
+                html.Start("a").Attribute("href", "#" + context.ResourceId(change));
+                html.Element("span", ActionLabels.Icon(change.Action)).Text(" ");
+                html.Text(change.ModuleRelativeHeadingScope);
+                html.End();
+                html.End();
+            }
+
+            html.End();
+            html.End();
+            html.End();
+        }
+
+        html.End();
+        html.End();
+    }
+
+    /// <summary>
+    /// Returns the label of a module: <c>root</c> or its address.
+    /// </summary>
+    /// <param name="moduleAddress">The module address, empty for the root module.</param>
+    /// <returns>The label.</returns>
+    internal static string ModuleLabel(string moduleAddress)
+        => string.IsNullOrWhiteSpace(moduleAddress) ? "root" : moduleAddress;
+
+    /// <summary>
+    /// Writes the change counts of a module as icon and number per action.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="changes">The module's resources.</param>
+    private static void WriteCounts(HtmlWriter html, IReadOnlyList<ResourceChangeModel> changes)
+    {
+        var counts = changes
+            .GroupBy(change => change.Action, StringComparer.Ordinal)
+            .Select(group => (Action: group.Key, Count: group.Count()))
+            .OrderBy(entry => ActionOrder(entry.Action))
+            .ToList();
+        html.Start("span");
+        foreach (var (action, count) in counts)
+        {
+            html.Start("span").Attribute("data-action", action).Attribute("title", ActionLabels.Word(action));
+            html.Text(ActionLabels.Icon(action).Length == 0 ? "⏺️" : ActionLabels.Icon(action)).Text("\u00A0").Count(count);
+            html.End();
+        }
+
+        html.End();
+    }
+
+    /// <summary>
+    /// Returns the display order of an action: the riskiest first.
+    /// </summary>
+    /// <param name="action">The action.</param>
+    /// <returns>The sort key.</returns>
+    private static int ActionOrder(string action) => action switch
+    {
+        TerraformActions.Delete => 0,
+        TerraformActions.Replace => 1,
+        TerraformActions.Update => 2,
+        TerraformActions.Create => 3,
+        TerraformActions.Forget => 4,
+        _ => 5,
+    };
+}

@@ -1,0 +1,16 @@
+/* A note about a resource or the report: an icon, text, and a tinted edge. */
+@layer components {
+  @scope (.note) {
+    :scope {
+      padding: 0.4rem 0.75rem;
+      border-inline-start: 0.25rem solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: var(--note-bg);
+    }
+
+    :scope[data-tone="warning"], :scope[data-tone="notice"] {
+      border-inline-start-color: var(--update);
+      background: var(--warn-bg);
+    }
+  }
+}

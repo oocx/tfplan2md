@@ -1,0 +1,52 @@
+/* The module and resource navigator. Plain links, so it works without scripts. */
+@layer components {
+  @scope (.navigator) {
+    :scope {
+      padding: var(--gap);
+      font-size: 0.875rem;
+      border-inline-end: 1px solid var(--border);
+    }
+
+    h2 {
+      margin-block-start: 0;
+      font-size: 1rem;
+    }
+
+    ol {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    ol ol {
+      padding-inline-start: 1rem;
+    }
+
+    summary {
+      padding-block: 0.15rem;
+    }
+
+    summary > span {
+      margin-inline-start: 0.4rem;
+      color: var(--fg-muted);
+    }
+
+    summary > span > span + span {
+      margin-inline-start: 0.35rem;
+    }
+
+    li li a {
+      display: grid;
+      grid-template-columns: 1.5em minmax(0, 1fr);
+      padding: 0.1rem 0.3rem;
+      border-radius: 0.25rem;
+      color: var(--fg);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    li li a:hover {
+      background: var(--bg-inset);
+    }
+  }
+}

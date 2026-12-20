@@ -1,0 +1,15 @@
+/* The report header: title, metadata line and verdict. */
+@layer components {
+  @scope (.report-header) {
+    :scope {
+      padding: var(--gap);
+      border-block-end: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    p {
+      margin-block: 0.35rem 0.75rem;
+      color: var(--fg-muted);
+    }
+  }
+}

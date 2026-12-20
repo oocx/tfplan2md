@@ -1,3 +1,21 @@
-/* Print: open every <details> and hide controls. Filled in alpha.1. */
+/* Print: open every <details>, hide the navigator, and print one column (171 architecture §3.5.2, R11). */
 @layer print {
+  @media print {
+    body {
+      display: block;
+    }
+
+    body > nav {
+      display: none;
+    }
+
+    details::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+
+    article, tr, pre {
+      break-inside: avoid;
+    }
+  }
 }

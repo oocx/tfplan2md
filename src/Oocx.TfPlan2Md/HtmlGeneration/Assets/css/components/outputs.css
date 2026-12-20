@@ -1,0 +1,12 @@
+/* An outputs table. */
+@layer components {
+  @scope (.outputs) {
+    table {
+      inline-size: 100%;
+    }
+
+    tbody th {
+      font-weight: 400;
+    }
+  }
+}

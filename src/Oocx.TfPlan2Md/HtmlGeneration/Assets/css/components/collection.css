@@ -1,0 +1,10 @@
+/* A primitive collection value: one element per line. */
+@layer components {
+  @scope (.collection) {
+    :scope {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+  }
+}

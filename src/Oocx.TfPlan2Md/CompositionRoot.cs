@@ -331,10 +331,13 @@ internal sealed class CompositionRoot(CliOptions options)
     /// of the HTML side.
     /// Related feature: docs/features/171-html-output/architecture.md (§3.4, Composition).
     /// </summary>
+    /// <param name="providerContributionSet">The provider contributions, which name the resource types with a markdown provider view.</param>
     /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
-    internal HtmlReportRenderer? CreateHtmlReportRenderer()
+    internal HtmlReportRenderer? CreateHtmlReportRenderer(ProviderContributionSet providerContributionSet)
     {
-        return options.OutputJobs.Any(job => job.Format == OutputFormat.Html) ? new HtmlReportRenderer() : null;
+        return options.OutputJobs.Any(job => job.Format == OutputFormat.Html)
+            ? new HtmlReportRenderer(providerContributionSet.CreateResourceRendererRegistry().ResourceTypes)
+            : null;
     }
 
     /// <summary>
@@ -437,7 +440,7 @@ internal sealed class CompositionRoot(CliOptions options)
             DiagnosticContext: diagnosticContext,
             CodeAnalysisInput: codeAnalysisInput,
             Identity: providerRegistry.Identity,
-            HtmlRenderer: CreateHtmlReportRenderer());
+            HtmlRenderer: CreateHtmlReportRenderer(providerContributionSet));
     }
 }
 

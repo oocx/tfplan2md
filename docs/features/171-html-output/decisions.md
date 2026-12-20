@@ -36,6 +36,41 @@ was checked, what remains uncertain, and one suggested next step.
   **Next:** §3.7 step 1, the snapshot-neutral seams: `OutputFormat`, CLI
   options, output jobs, `HtmlWriter`, asset embedding with build-time CSP hashes, an empty
   `HtmlGeneration`, boundary tests, and moving the first format-neutral stages into `Reporting`.
+- **2026-12-20** — §3.7 step 1 is done, in five commits (snapshot-neutral):
+  `eb201f36` starts `Reporting` with code that has no markdown dependency: `Reporting.Drift`
+  (drift ignore rules, path tokenizer, value comparer, prior state index) and `Reporting.Masking`
+  (`SensitiveStateMasker`, `SensitiveValueTokens`, `MaskedStates`, `SensitivityHelper`).
+  `951ed6dc` adds `HtmlWriter`: encode-by-default `Text()`/`Attribute()`, no
+  string-concatenation API, refuses `script`/`style`/`link`/`iframe`/… elements, `on*`, `style`
+  and URL attributes (only `#` links), resolves sensitive-value tokens before encoding, and
+  replaces characters HTML does not allow with U+FFFD. `a5bd713b` adds
+  `HtmlStylesheetSourceGenerator` (in the `JsonEmbedGenerator` analyzer project): it combines
+  `HtmlGeneration/Assets/css/` as §3.5.2 describes (order statement, then the layer files, then
+  `components/*` by name), strips comments and whitespace, and generates the CSS and its sha256 as
+  constants; `ReportAssets` holds the CSP. `235131fe` adds `--format markdown|html` and
+  `--html-output` with `CliOptions.OutputJobs` (replaces `OutputFile`), the §2.3 rejections at
+  parse time, `ProgramEntry.WriteOutputs` (all files before exit code 10) and the minimal
+  `HtmlReportRenderer` document. `c9eaaacf` adds the §3.3 boundary tests as rules 16–19 in
+  `docs/architecture-rules.md`; the `TrustedRaw` rule reads the IL with Mono.Cecil, because
+  NetArchTest sees only type dependencies.
+  **Reproduce:** `tfplan2md examples/comprehensive-demo/plan.json -o comment.md
+  --html-output report.html --render-target github`.
+  **Checked:** `scripts/test-2x.sh` 2,008 passed; `scripts/test-2x.sh --all` 3,776 passed with no
+  snapshot change; a test shows the markdown file is byte-identical with and without
+  `--html-output`; each new boundary rule failed on a deliberate violation, then passed.
+  **Not checked:** `html-validate` (not installed locally; PR Validation gets it later), and the
+  NativeAOT size delta (CI measures it).
+  **Decisions made in passing:** `--format html` writes HTML to stdout without `-o`; the
+  `##vso` variable stays tied to a markdown file, so `--format html` emits none; the HTML title
+  defaults to the markdown report's "Terraform Plan Report"; `HtmlGeneration ↛ MarkdownGeneration`
+  is enforced from now on, not only at beta (§3.7 step 5), because it already holds.
+  **Remains:** the review model (`ReportModel` and the `ReportModelBuilder` stages) is still in
+  `MarkdownGeneration` and carries markdown strings, so it moves with alpha.1;
+  `HtmlReportRenderer.Render` takes only the title until then. No component CSS file exists yet,
+  so the `components/` ordering is untested. The website's CLI option list
+  (`website/src/_data/docsPage.js`) waits for beta.
+  **Next:** review #2 (Antigravity `gemini-4-neon`) on `0b56581d..HEAD`, then §3.7 step 2
+  (alpha.1).
 
 ## 4. Maintainer decisions
 

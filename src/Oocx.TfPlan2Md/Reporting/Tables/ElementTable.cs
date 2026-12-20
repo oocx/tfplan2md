@@ -9,7 +9,9 @@ namespace Oocx.TfPlan2Md.Reporting.Tables;
 /// </summary>
 /// <param name="Header">The column header.</param>
 /// <param name="Attributes">The attributes of the element shown in the column.</param>
-internal sealed record ElementColumn(string Header, IReadOnlyList<string> Attributes);
+/// <param name="FormatAs">The attribute name whose formatting the values take, as in the markdown rule tables, or
+/// <c>null</c> to format each value by its own attribute.</param>
+internal sealed record ElementColumn(string Header, IReadOnlyList<string> Attributes, string? FormatAs = null);
 
 /// <summary>
 /// The change of one element (a rule) between the two states.
@@ -147,14 +149,70 @@ internal static class ElementTableBuilder
             return null;
         }
 
+        return Build(change, elements, columns, read);
+    }
+
+    /// <summary>
+    /// Builds the table of a list whose elements the model does not hold as named elements, such as the inline
+    /// security rules of an NSG, which parent-child grouping takes: the elements are matched by their <c>name</c> in the
+    /// masked state, as the markdown view matches them, and rows belong to an element by their name-keyed path
+    /// (<c>security_rule["allow-https"].access</c>).
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="listName">The list at the root of the resource.</param>
+    /// <param name="columns">The columns.</param>
+    /// <returns>The table, or <c>null</c> when the list is empty or two elements share a name.</returns>
+    internal static ElementTable? BuildByName(ResourceChangeModel change, string listName, IReadOnlyList<ElementColumn> columns)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var before = Names(Navigate(change.MaskedBeforeJson, listName));
+        var after = Names(Navigate(change.MaskedAfterJson, listName));
+        if ((before.Count == 0 && after.Count == 0) || before.ContainsValue(-1) || after.ContainsValue(-1))
+        {
+            return null;
+        }
+
+        var elements = after.Keys.Concat(before.Keys.Where(name => !after.ContainsKey(name)))
+            .Select(name => new NamedElementModel(
+                $"{listName}[\"{name}\"]",
+                listName,
+                listName,
+                name,
+                null,
+                before.ContainsKey(name),
+                after.ContainsKey(name),
+                before.TryGetValue(name, out var b) ? $"{listName}[{b.ToString(System.Globalization.CultureInfo.InvariantCulture)}]" : null,
+                after.TryGetValue(name, out var a) ? $"{listName}[{a.ToString(System.Globalization.CultureInfo.InvariantCulture)}]" : null))
+            .ToList();
+        return Build(change, elements, columns, ReadValues);
+    }
+
+    /// <summary>
+    /// Builds the table of the given elements.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="elements">The elements.</param>
+    /// <param name="columns">The columns.</param>
+    /// <param name="read">Reads the values of an attribute from an element object.</param>
+    /// <returns>The table.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the named elements, the attribute rows and the masked state into one table.")]
+    private static ElementTable Build(
+        ResourceChangeModel change,
+        List<NamedElementModel> elements,
+        IReadOnlyList<ElementColumn> columns,
+        Func<JsonElement?, string, IReadOnlyList<string>> read)
+    {
         var claimed = new HashSet<AttributeChangeModel>(ReferenceEqualityComparer.Instance);
         var rows = new List<ElementRow>(elements.Count);
         foreach (var element in elements)
         {
-            var elementRows = change.AttributeChanges.Where(row => string.Equals(row.ElementPath, element.Path, StringComparison.Ordinal)).ToList();
+            var elementRows = change.AttributeChanges.Concat(change.MergedInlineAttributeChanges)
+                .Select(row => (Row: row, Relative: RelativeTo(row, element)))
+                .Where(item => item.Relative is not null && !item.Row.IsLarge)
+                .ToList();
 
             // The name is the row header.
-            claimed.UnionWith(elementRows.Where(row => !row.IsLarge && string.Equals(row.RelativeName, NameAttribute, StringComparison.Ordinal)));
+            claimed.UnionWith(elementRows.Where(item => string.Equals(item.Relative, NameAttribute, StringComparison.Ordinal)).Select(item => item.Row));
             var before = element.ExistsBefore ? Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null;
             var after = element.ExistsAfter ? Navigate(change.MaskedAfterJson, element.AfterSourcePath) : null;
             var cells = new List<ElementCell>(columns.Count);
@@ -163,7 +221,7 @@ internal static class ElementTableBuilder
                 var parts = new List<ElementCellPart>(column.Attributes.Count);
                 foreach (var attribute in column.Attributes)
                 {
-                    var owned = elementRows.Where(row => !row.IsLarge && BelongsTo(row.RelativeName, attribute)).ToList();
+                    var owned = elementRows.Where(item => BelongsTo(item.Relative!, attribute)).Select(item => item.Row).ToList();
                     claimed.UnionWith(owned);
                     var unknown = owned.Select(row => row.After).FirstOrDefault(text => text?.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal) == true);
                     parts.Add(new ElementCellPart(attribute, read(before, attribute), unknown is null ? read(after, attribute) : [], unknown));
@@ -189,7 +247,8 @@ internal static class ElementTableBuilder
 
     /// <summary>
     /// Reads the values of an attribute: each element of an array, or a scalar as one value. Objects and arrays inside
-    /// an array are written as JSON.
+    /// an array are written as JSON. Empty strings are left out: providers write them for unset attributes, such as the
+    /// singular prefix of an NSG rule that uses the plural list.
     /// </summary>
     /// <param name="element">The element object, or <c>null</c>.</param>
     /// <param name="attribute">The attribute.</param>
@@ -203,10 +262,10 @@ internal static class ElementTableBuilder
 
         if (value.ValueKind == JsonValueKind.Array)
         {
-            return value.EnumerateArray().Select(Scalar).OfType<string>().ToList();
+            return value.EnumerateArray().Select(Scalar).Where(text => !string.IsNullOrEmpty(text)).OfType<string>().ToList();
         }
 
-        return Scalar(value) is { } scalar ? [scalar] : [];
+        return Scalar(value) is { Length: > 0 } scalar ? [scalar] : [];
     }
 
     /// <summary>
@@ -300,13 +359,59 @@ internal static class ElementTableBuilder
             && relativeName[attribute.Length] is '[' or '.');
 
     /// <summary>
+    /// Returns a row's path relative to an element: by the row's element, or by the element's name-keyed path.
+    /// </summary>
+    /// <param name="row">The row.</param>
+    /// <param name="element">The element.</param>
+    /// <returns>The relative path, or <c>null</c> when the row is not the element's.</returns>
+    private static string? RelativeTo(AttributeChangeModel row, NamedElementModel element)
+    {
+        if (string.Equals(row.ElementPath, element.Path, StringComparison.Ordinal))
+        {
+            return row.RelativeName;
+        }
+
+        return row.ElementPath is null && row.Name.Length > element.Path.Length + 1
+            && row.Name.StartsWith(element.Path, StringComparison.Ordinal) && row.Name[element.Path.Length] == '.'
+            ? row.Name[(element.Path.Length + 1)..]
+            : null;
+    }
+
+    /// <summary>
+    /// Returns the index of each element of a list by its <c>name</c>; a name used twice maps to <c>-1</c>.
+    /// </summary>
+    /// <param name="list">The list.</param>
+    /// <returns>The indexes by name.</returns>
+    private static Dictionary<string, int> Names(JsonElement? list)
+    {
+        var names = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (list is not { ValueKind: JsonValueKind.Array } array)
+        {
+            return names;
+        }
+
+        var index = 0;
+        foreach (var element in array.EnumerateArray())
+        {
+            if (ReadValues(element, NameAttribute) is [var name])
+            {
+                names[name] = names.ContainsKey(name) ? -1 : index;
+            }
+
+            index++;
+        }
+
+        return names;
+    }
+
+    /// <summary>
     /// Returns whether a row of the element or of an element inside it changed.
     /// </summary>
     /// <param name="change">The resource.</param>
     /// <param name="element">The element.</param>
     /// <returns><c>true</c> when such a row changed.</returns>
     private static bool HasChangedRow(ResourceChangeModel change, NamedElementModel element)
-        => change.AttributeChanges.Any(row => !row.IsUnchanged
-            && row.ElementPath is { } path
+        => change.AttributeChanges.Concat(change.MergedInlineAttributeChanges).Any(row => !row.IsUnchanged
+            && ((row.ElementPath ?? row.Name) is { } path)
             && (string.Equals(path, element.Path, StringComparison.Ordinal) || path.StartsWith(element.Path, StringComparison.Ordinal)));
 }

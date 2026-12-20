@@ -29,7 +29,8 @@ internal static class AttributeTableView
         var table = view is null ? new AttributeTableContext(change, context) : new AttributeTableContext(change, context) { Claimed = view.Claimed };
         var rows = view is null ? change.AttributeChanges : change.AttributeChanges.Where(row => !view.Claimed.Contains(row)).ToList();
         var elements = view is null ? change.NamedElements : ElementsWithRows(change.NamedElements, rows);
-        var hasRows = rows.Count > 0 || change.MergedInlineAttributeChanges.Count > 0;
+        var inlineRows = view is null ? change.MergedInlineAttributeChanges : change.MergedInlineAttributeChanges.Where(row => !view.Claimed.Contains(row)).ToList();
+        var hasRows = rows.Count > 0 || inlineRows.Count > 0;
         if (hasRows)
         {
             StartTable(html, table, "Attributes");
@@ -43,7 +44,7 @@ internal static class AttributeTableView
                 AttributeRowView.WriteRows(html, table, rows.Where(row => !table.IsTag(row)));
             }
 
-            AttributeRowView.WriteRows(html, table, change.MergedInlineAttributeChanges);
+            AttributeRowView.WriteRows(html, table, inlineRows);
             html.End().End();
         }
         else if (view is null && change.Action is not (TerraformActions.Create or TerraformActions.Delete) && change.ChildResourceGroups.Count == 0 && change.MergedChildResources.Count == 0)

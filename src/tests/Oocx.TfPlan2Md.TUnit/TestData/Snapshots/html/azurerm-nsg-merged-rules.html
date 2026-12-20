@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="clear">
+<p>✅ No plan errors, destroys, replacements or critical and high findings.</p></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span><span data-action="create" title="Add">➕ 1</span></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_network_security_group-spoke"><span>➕</span> <span>azurerm_network_security_group.<wbr>spoke</span></a></li></ol></details></li>
+<li data-fm="1">
+<details open>
+<summary><a href="#m-module-hub">module.<wbr>hub</a><span><span data-action="update" title="Change">🔄 1</span><span data-action="no-op" title="No change">⏺️ 1</span></span></summary>
+<ol>
+<li data-action="no-op" data-fp="0" data-ft="0"><a href="#r-module-hub-azurerm_network_security_group-hub"><span></span> <span>azurerm_network_security_group.<wbr>hub</span></a>
+<ol>
+<li data-action="update" data-fp="0" data-ft="1"><a href="#r-module-hub-azurerm_network_security_rule-hub_allow_api"><span>🔄</span> <span>azurerm_network_security_rule.<wbr>hub_allow_api</span></a></li></ol></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li></ol></li>
+<li data-fm="1">
+<ol>
+<li data-action="no-op" data-fp="0" data-ft="0"></li>
+<li data-action="update" data-fp="0" data-ft="1"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="update" title="Change">🔄 1</span> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 3 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (1)</label>
+<label><input type="checkbox" id="fa-other" checked> ⏺️ No change or other (1)</label></fieldset>
+<fieldset><legend>Module</legend>
+<label><input type="checkbox" id="fm-0" checked> <code>root</code> (1)</label>
+<label><input type="checkbox" id="fm-1" checked> <code>module.hub</code> (2)</label></fieldset>
+<fieldset><legend>Resource type</legend>
+<label><input type="checkbox" id="ft-0" checked> <code>azurerm_network_security_group</code> (2)</label>
+<label><input type="checkbox" id="ft-1" checked> <code>azurerm_network_security_rule</code> (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_network_security_group</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_network_security_rule</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>2</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azurerm_network_security_group-spoke" data-action="create" data-address="azurerm_network_security_group.spoke" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_network_security_group</span> <code>spoke</code></h4><span> — <code>🆔 nsg-spoke-web</code> in <code>📁 rg-network</code> <code>🌍 westeurope</code> | ➕ 1 security rules</span></summary>
+<div>
+<p>Address <code data-copy>azurerm_network_security_group.spoke</code></p>
+<table class="attr-table" data-sides="1">
+<caption>Attributes</caption>
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">location</th><td><code>🌍 westeurope</code></td></tr>
+<tr data-change="added"><th scope="row">name</th><td><code>🆔 nsg-spoke-web</code></td></tr>
+<tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-network</code></td></tr>
+<tr data-change="changed"><th scope="row">security_rule["allow-spoke-cidrs"].source_application_security_group_ids</th><td>
+<ul class="collection">
+<li>ApplicationSecurityGroups <code>🆔 asg-spoke</code> in resource group <code>📁 rg-network</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code> <button type="button" interestfor="rid-r-azurerm_network_security_group-spoke-0" popovertarget="rid-r-azurerm_network_security_group-spoke-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></li></ul></td></tr></tbody></table>
+<ul class="tags" aria-label="Tags">
+<li><code>env: prod</code></li></ul>
+<section class="rule-table" aria-label="Security Rules of azurerm_network_security_group.spoke" tabindex="0">
+<table>
+<caption>Security Rules</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Priority</th><th scope="col">Direction</th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col">Source Addresses</th><th scope="col">Source Ports</th><th scope="col">Destination Addresses</th><th scope="col">Destination Ports</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>🆔 allow-spoke-cidrs</code></th><td>
+<ul class="collection">
+<li><code>100</code></li></ul></td><td>
+<ul class="collection">
+<li><code>⬇️ Inbound</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✅ Allow</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🔗 Tcp</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.1.0.0/24</code></li>
+<li><code>🌐 10.2.0.0/24</code></li>
+<li><code>🌐 10.3.0.0/24</code></li>
+<li><code>🌐 10.4.0.0/24</code></li>
+<li><code>🌐 10.5.0.0/24</code></li>
+<li><code>CorpNetPublic</code></li>
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.10.0.0/24</code></li>
+<li><code>🌐 10.11.0.0/24</code></li>
+<li><code>Storage.WestEurope</code></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></li>
+<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li>
+<li><button type="button" interestfor="pt-8443" popovertarget="pt-8443" popovertargetaction="show" aria-label="8443, explain port"><code>🔌 8443</code></button></li></ul></td><td>
+<ul class="collection">
+<li><code>Allow multi-CIDR spoke web ingress</code></li></ul></td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-r-azurerm_network_security_group-spoke-0" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/applicationSecurityGroups/asg-spoke</code></p></div></div></details></article></section>
+<section class="module" id="m-module-hub" aria-labelledby="mh-module-hub" data-fm="1">
+<h3 id="mh-module-hub">📦 Module <code>module.hub</code></h3>
+<article class="resource" id="r-module-hub-azurerm_network_security_group-hub" data-action="no-op" data-address="module.hub.azurerm_network_security_group.hub" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>No change</strong> <span>azurerm_network_security_group</span> <code>hub</code></h4><span> — <code>🆔 nsg-hub-api</code> in <code>📁 rg-network</code> <code>🌍 westeurope</code> | 🔄 1 security rules</span></summary>
+<div>
+<p>Address <code data-copy>module.hub.azurerm_network_security_group.hub</code></p>
+<section class="children" aria-label="Child resources of module.hub.azurerm_network_security_group.hub">
+<h5>Child resources (1)</h5>
+<article class="resource" id="r-module-hub-azurerm_network_security_rule-hub_allow_api" data-action="update" data-address="module.hub.azurerm_network_security_rule.hub_allow_api" data-fp="0" data-ft="1">
+<details>
+<summary>
+<h6><strong>🔄 Change</strong> <span>azurerm_network_security_rule</span> <code>hub_allow_api</code></h6><span> — <code>🆔 allow-api</code> in <code>📁 rg-network</code></span> <small>2 🔧 changed</small></summary>
+<div>
+<p>Address <code data-copy>module.hub.azurerm_network_security_rule.hub_allow_api</code></p>
+<table class="attr-table" data-sides="2">
+<caption>Attributes</caption>
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row">destination_address_prefixes</th><td>
+<ul class="collection">
+<li><code>🌐 10.30.1.0/24</code></li>
+<li><code>🌐 10.30.2.0/24</code></li>
+<li><code>🌐 10.30.3.0/24</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.30.1.0/24</code></li>
+<li><code>🌐 10.30.2.0/24</code></li>
+<li><code>🌐 10.30.3.0/24</code></li>
+<li><ins><code>🌐 10.30.4.0/24</code></ins></li></ul></td></tr>
+<tr data-change="changed"><th scope="row">source_address_prefixes</th><td>
+<ul class="collection">
+<li><code>🌐 10.20.1.0/24</code></li>
+<li><code>🌐 10.20.2.0/24</code></li>
+<li><code>🌐 10.20.3.0/24</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.20.1.0/24</code></li>
+<li><code>🌐 10.20.2.0/24</code></li>
+<li><code>🌐 10.20.3.0/24</code></li>
+<li><ins><code>🌐 10.20.4.0/24</code></ins></li></ul></td></tr></tbody></table></div></details></article></section></div></details></article></section></section></main>
+<div class="value-popover" popover="hint" id="pt-80" role="tooltip" aria-label="Port 80">
+<p><strong>80</strong> HTTP: unencrypted web traffic</p></div>
+<div class="value-popover" popover="hint" id="pt-443" role="tooltip" aria-label="Port 443">
+<p><strong>443</strong> HTTPS: web traffic over TLS</p></div>
+<div class="value-popover" popover="hint" id="pt-8443" role="tooltip" aria-label="Port 8443">
+<p><strong>8443</strong> HTTPS, common alternative port</p></div>
+<script>/* script */</script></body></html>

@@ -17,12 +17,6 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes a provider rule table with the shared value, popover and port views (docs/features/171-html-output/).")]
 internal static class ElementTableView
 {
-    /// <summary>The attribute names whose values format like another attribute's, as in the markdown rule tables.</summary>
-    private static readonly Dictionary<string, string> FormatAliases = new(StringComparer.Ordinal)
-    {
-        ["protocols"] = "protocol",
-    };
-
     /// <summary>
     /// Writes a table.
     /// </summary>
@@ -41,7 +35,7 @@ internal static class ElementTableView
             return;
         }
 
-        html.Start("section", "rule-table").Attribute("aria-label", caption).Attribute("tabindex", "0");
+        html.Start("section", "rule-table").Attribute("aria-label", caption + " of " + change.Address).Attribute("tabindex", "0");
         html.Start("table");
         html.Element("caption", caption);
         html.Start("thead").Start("tr");
@@ -92,12 +86,8 @@ internal static class ElementTableView
     /// <param name="twoSided">Whether the table compares two sides.</param>
     internal static void WriteCell(HtmlReportContext context, ResourceChangeModel change, ElementRow row, ElementCell cell, bool twoSided)
     {
-        var items = new List<(string Attribute, string Value, string? Edit, bool Unknown)>();
         var useBefore = row.Change is ElementRowChange.Removed || (!twoSided && change.Action is TerraformActions.Delete or TerraformActions.Forget);
-        foreach (var part in cell.Parts)
-        {
-            AddItems(items, part, useBefore, compare: twoSided && row.Change == ElementRowChange.Changed && part.IsChanged);
-        }
+        var items = CellItems(cell, useBefore, compare: twoSided && row.Change == ElementRowChange.Changed && cell.IsChanged);
 
         if (items.Count == 0)
         {
@@ -115,7 +105,7 @@ internal static class ElementTableView
             }
             else
             {
-                WriteItem(context, change, FormatName(attribute), value, edit);
+                WriteItem(context, change, cell.Column.FormatAs ?? attribute, value, edit);
             }
 
             context.Writer.End();
@@ -125,34 +115,33 @@ internal static class ElementTableView
     }
 
     /// <summary>
-    /// Adds the values of one attribute of a cell: one side, or the removed values then the after values with the
-    /// added ones marked.
+    /// Returns the values of a cell: one side, or the removed values then the after values with the added ones marked.
+    /// The comparison covers the whole cell, so a value that moves between the attributes of one column (an NSG rule's
+    /// <c>source_port_range</c> to <c>source_port_ranges</c>) stays unmarked.
     /// </summary>
-    /// <param name="items">The cell's values.</param>
-    /// <param name="part">The attribute's values.</param>
+    /// <param name="cell">The cell.</param>
     /// <param name="useBefore">Whether a one-sided cell shows the before side.</param>
     /// <param name="compare">Whether to mark removed and added values.</param>
-    private static void AddItems(List<(string Attribute, string Value, string? Edit, bool Unknown)> items, ElementCellPart part, bool useBefore, bool compare)
+    /// <returns>The values with their attribute, wrapping element and whether they are known only after apply.</returns>
+    private static List<(string Attribute, string Value, string? Edit, bool Unknown)> CellItems(ElementCell cell, bool useBefore, bool compare)
     {
+        var before = cell.Parts.SelectMany(part => part.Before.Select(value => (part.Attribute, Value: value))).ToList();
+        var after = cell.Parts.SelectMany(part => part.After.Select(value => (part.Attribute, Value: value))).ToList();
+        var unknown = useBefore ? [] : cell.Parts.Where(part => part.UnknownAfter is not null).Select(part => (part.Attribute, Value: part.UnknownAfter!)).ToList();
+        var items = new List<(string Attribute, string Value, string? Edit, bool Unknown)>();
         if (!compare)
         {
-            items.AddRange((useBefore ? part.Before : part.After).Select(value => (part.Attribute, value, (string?)null, false)));
-            if (!useBefore && part.UnknownAfter is { } unknownText)
-            {
-                items.Add((part.Attribute, unknownText, null, true));
-            }
-
-            return;
+            items.AddRange((useBefore ? before : after).Select(item => (item.Attribute, item.Value, (string?)null, false)));
+            items.AddRange(unknown.Select(item => (item.Attribute, item.Value, (string?)null, true)));
+            return items;
         }
 
-        var remaining = part.After.ToList();
-        items.AddRange(part.Before.Where(value => !remaining.Remove(value)).Select(value => (part.Attribute, value, (string?)"del", false)));
-        var kept = part.Before.ToList();
-        items.AddRange(part.After.Select(value => (part.Attribute, value, kept.Remove(value) ? null : (string?)"ins", false)));
-        if (part.UnknownAfter is { } unknown)
-        {
-            items.Add((part.Attribute, unknown, "ins", true));
-        }
+        var remaining = after.ConvertAll(item => item.Value);
+        items.AddRange(before.Where(item => !remaining.Remove(item.Value)).Select(item => (item.Attribute, item.Value, (string?)"del", false)));
+        var kept = before.ConvertAll(item => item.Value);
+        items.AddRange(after.Select(item => (item.Attribute, item.Value, kept.Remove(item.Value) ? null : (string?)"ins", false)));
+        items.AddRange(unknown.Select(item => (item.Attribute, item.Value, (string?)"ins", true)));
+        return items;
     }
 
     /// <summary>
@@ -200,15 +189,6 @@ internal static class ElementTableView
         ElementRowChange.Changed => $"{ActionIcons.Update}\u00A0changed",
         _ => $"{ActionIcons.Unchanged}\u00A0unchanged",
     };
-
-    /// <summary>
-    /// Returns the attribute name that selects the formatting of an element attribute: the attribute itself, as the
-    /// markdown rule tables format it, or its singular for a list of protocols.
-    /// </summary>
-    /// <param name="attribute">The attribute, relative to the element.</param>
-    /// <returns>The attribute name.</returns>
-    private static string FormatName(string attribute)
-        => FormatAliases.TryGetValue(attribute, out var alias) ? alias : attribute;
 
     /// <summary>
     /// Writes a column header.

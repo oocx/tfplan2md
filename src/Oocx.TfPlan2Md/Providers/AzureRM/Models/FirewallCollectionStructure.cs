@@ -27,7 +27,7 @@ internal static class FirewallCollectionStructure
     /// <summary>The columns of a network rule collection's rule table.</summary>
     internal static readonly IReadOnlyList<ElementColumn> NetworkColumns =
     [
-        new("Protocols", ["protocols"]),
+        new("Protocols", ["protocols"], FormatAs: "protocol"),
         new("Source Addresses", ["source_addresses"]),
         new("Destination Addresses", ["destination_addresses"]),
         new("Destination Ports", ["destination_ports"]),

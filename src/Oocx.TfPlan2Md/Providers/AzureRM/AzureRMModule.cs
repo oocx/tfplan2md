@@ -91,7 +91,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
     /// </summary>
     /// <returns>The views.</returns>
     public IEnumerable<HtmlGeneration.Views.IHtmlResourceView> CreateHtmlResourceViews()
-        => [Html.FirewallRuleCollectionHtmlView.Network, Html.FirewallRuleCollectionHtmlView.Application];
+        => [Html.FirewallRuleCollectionHtmlView.Network, Html.FirewallRuleCollectionHtmlView.Application, Html.NetworkSecurityGroupHtmlView.Instance];
 
     /// <summary>
     /// Registers AzureRM-specific C# resource renderers.

@@ -24,4 +24,21 @@ public partial class HtmlSnapshotTests
             .And.NotContain("Specialised view not yet available", because: "firewall rule collections have an HTML view");
         SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-firewall-network-rules.html", html);
     }
+
+    /// <summary>
+    /// Covers the NSG view: inline security rules on create, update and delete as rule tables, and a group with
+    /// separate rule resources merged into it, which keeps the generic view; no specialised-view notice.
+    /// </summary>
+    [Test]
+    public void NetworkSecurityGroups_MatchesSnapshot()
+    {
+        var inline = Render(Path.Combine("TestData", "nsg-rule-changes.json"), mappingPath: null);
+        var merged = Render(Path.Combine("TestData", "nsg-multi-address-prefixes-plan.json"), mappingPath: null);
+
+        inline.Should().Contain("aria-label=\"Security Rules of azurerm_network_security_group.app\"", because: "inline rules are shown as a rule table")
+            .And.NotContain("Specialised view not yet available", because: "security groups have an HTML view");
+        merged.Should().NotContain("Specialised view not yet available", because: "merged rule resources keep the generic view, as in markdown");
+        SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-nsg-rules.html", inline);
+        SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-nsg-merged-rules.html", merged);
+    }
 }

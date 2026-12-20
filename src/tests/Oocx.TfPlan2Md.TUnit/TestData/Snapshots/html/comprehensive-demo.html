@@ -785,7 +785,7 @@
 <tbody>
 <tr data-change="added"><th scope="row">azure_firewall_name</th><td><code>fw-demo</code></td></tr>
 <tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr></tbody></table>
-<section class="rule-table" aria-label="Network Rules" tabindex="0">
+<section class="rule-table" aria-label="Network Rules of module.network.azurerm_firewall_network_rule_collection.new_public" tabindex="0">
 <table>
 <caption>Network Rules</caption>
 <thead>
@@ -839,7 +839,7 @@
 <div><dt>Collection</dt><dd><code>🆔 network-rules</code></dd></div>
 <div><dt>Priority</dt><dd><code>120</code></dd></div>
 <div><dt>Action</dt><dd><code>✅ Allow</code></dd></div></dl>
-<section class="rule-table" aria-label="Rule Changes" tabindex="0">
+<section class="rule-table" aria-label="Rule Changes of module.network.azurerm_firewall_network_rule_collection.network_rules" tabindex="0">
 <table>
 <caption>Rule Changes</caption>
 <thead>
@@ -920,51 +920,85 @@
 <h4><strong>♻️ Replace</strong> <span>azurerm_network_security_group</span> <code>app</code></h4><span> — <code>🆔 nsg-app</code> in <code>📁 rg-tfplan2md-demo</code> <code>🌍 eastus</code> | ➕ 3 security rules | ❌ 1 security rules</span> <small>38 🔧 changed</small></summary>
 <div>
 <p>Address <code data-copy>module.network.azurerm_network_security_group.app</code></p>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <p class="note" role="note">♻️ Replacement forced by <code>security_rule</code></p>
-<table class="attr-table" data-sides="2">
-<caption>Attributes</caption>
+<section class="rule-table" aria-label="Security Rules of module.network.azurerm_network_security_group.app" tabindex="0">
+<table>
+<caption>Security Rules</caption>
 <thead>
-<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tr><th scope="col">Change</th><th scope="col">Name</th><th scope="col">Priority</th><th scope="col">Direction</th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col">Source Addresses</th><th scope="col">Source Ports</th><th scope="col">Destination Addresses</th><th scope="col">Destination Ports</th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].access</th><td><del><code>Allow</code></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].destination_address_prefix</th><td><del><code>✳️</code></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].destination_port_range</th><td><del><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].direction</th><td><del><code>Inbound</code></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].name</th><td><del><code>allow-http</code></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].priority</th><td><del><code>100</code></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].protocol</th><td><del><code>Tcp</code></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].source_address_prefix</th><td><del><code>✳️</code></del></td><td>-</td></tr>
-<tr data-change="removed"><th scope="row">security_rule["allow-http"].source_port_range</th><td><del><code>✳️</code></del></td><td>-</td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].access</th><td>-</td><td><ins><code>Allow</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].destination_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].destination_port_range</th><td>-</td><td><ins><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].direction</th><td>-</td><td><ins><code>Inbound</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].name</th><td>-</td><td><ins><code>allow-https</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].priority</th><td>-</td><td><ins><code>100</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].protocol</th><td>-</td><td><ins><code>Tcp</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].source_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-https"].source_port_range</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].access</th><td>-</td><td><ins><code>Allow</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].description</th><td>-</td><td><ins><code>Allow outbound HTTPS</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].destination_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].destination_port_range</th><td>-</td><td><ins><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].direction</th><td>-</td><td><ins><code>Outbound</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].name</th><td>-</td><td><ins><code>allow-outbound-https</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].priority</th><td>-</td><td><ins><code>300</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].protocol</th><td>-</td><td><ins><code>Tcp</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].source_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["allow-outbound-https"].source_port_range</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].access</th><td>-</td><td><ins><code>Deny</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].description</th><td>-</td><td><ins><code>Block RDP from internet</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].destination_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].destination_port_range</th><td>-</td><td><ins><button type="button" interestfor="pt-3389" popovertarget="pt-3389" popovertargetaction="show" aria-label="3389, explain port"><code>🔌 3389</code></button></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].direction</th><td>-</td><td><ins><code>Inbound</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].name</th><td>-</td><td><ins><code>deny-rdp</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].priority</th><td>-</td><td><ins><code>200</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].protocol</th><td>-</td><td><ins><code>Tcp</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].source_address_prefix</th><td>-</td><td><ins><code>✳️</code></ins></td></tr>
-<tr data-change="added"><th scope="row">security_rule["deny-rdp"].source_port_range</th><td>-</td><td><ins><code>✳️</code></ins></td></tr></tbody></table></div></details></article>
+<tr data-change="added"><td>➕ added</td><th scope="row"><code>🆔 allow-https</code></th><td>
+<ul class="collection">
+<li><code>100</code></li></ul></td><td>
+<ul class="collection">
+<li><code>⬇️ Inbound</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✅ Allow</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🔗 Tcp</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li></ul></td><td>-</td></tr>
+<tr data-change="added"><td>➕ added</td><th scope="row"><code>🆔 deny-rdp</code></th><td>
+<ul class="collection">
+<li><code>200</code></li></ul></td><td>
+<ul class="collection">
+<li><code>⬇️ Inbound</code></li></ul></td><td>
+<ul class="collection">
+<li><code>⛔ Deny</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🔗 Tcp</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-3389" popovertarget="pt-3389" popovertargetaction="show" aria-label="3389, explain port"><code>🔌 3389</code></button></li></ul></td><td>
+<ul class="collection">
+<li><code>Block RDP from internet</code></li></ul></td></tr>
+<tr data-change="added"><td>➕ added</td><th scope="row"><code>🆔 allow-outbound-https</code></th><td>
+<ul class="collection">
+<li><code>300</code></li></ul></td><td>
+<ul class="collection">
+<li><code>⬆️ Outbound</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✅ Allow</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🔗 Tcp</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li></ul></td><td>
+<ul class="collection">
+<li><code>Allow outbound HTTPS</code></li></ul></td></tr>
+<tr data-change="removed"><td>❌ removed</td><th scope="row"><code>🆔 allow-http</code></th><td>
+<ul class="collection">
+<li><code>100</code></li></ul></td><td>
+<ul class="collection">
+<li><code>⬇️ Inbound</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✅ Allow</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🔗 Tcp</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✳️</code></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></li></ul></td><td>-</td></tr></tbody></table></section></div></details></article>
 <article class="resource" id="r-module-network-azurerm_virtual_network-decom" data-action="delete" data-address="module.network.azurerm_virtual_network.decom" data-fp="3" data-ft="24">
 <details>
 <summary>
@@ -998,7 +1032,7 @@
 <tbody>
 <tr data-change="added"><th scope="row">azure_firewall_name</th><td><code>fw-hub</code></td></tr>
 <tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr></tbody></table>
-<section class="rule-table" aria-label="Application Rules" tabindex="0">
+<section class="rule-table" aria-label="Application Rules of module.network.azurerm_firewall_application_rule_collection.web_access" tabindex="0">
 <table>
 <caption>Application Rules</caption>
 <thead>

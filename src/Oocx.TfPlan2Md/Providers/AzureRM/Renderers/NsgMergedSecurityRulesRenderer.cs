@@ -3,6 +3,7 @@ using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
+using Oocx.TfPlan2Md.Providers.AzureRM.Models;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Models;
 
@@ -22,9 +23,5 @@ internal static class NsgMergedSecurityRulesRenderer
     /// <param name="change">The resource change being rendered.</param>
     /// <returns>The merged security-rules group when present; otherwise, <c>null</c>.</returns>
     public static ChildResourceGroup? GetMergedSecurityRulesGroup(ResourceChangeModel change)
-    {
-        return change.ChildResourceGroups.FirstOrDefault(group =>
-            string.Equals(group.Label, "Security Rules", StringComparison.OrdinalIgnoreCase)
-            && group.HasExternalResources);
-    }
+        => NetworkSecurityGroupStructure.MergedSecurityRulesGroup(change);
 }

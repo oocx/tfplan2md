@@ -38,7 +38,10 @@ SKIP_NAMESPACES=(
     'Oocx.TfPlan2Md.TUnit.Docker*'
 )
 
-# Classes outside those namespaces whose assertions are on markdown output.
+# Classes outside those namespaces whose assertions are all on markdown output.
+# A class that mixes model and markdown tests is not listed and runs whole (the
+# filter cannot skip single methods per class): FirewallPolicyRuleCollectionGroupTemplateTests
+# (BuildIpGroupItem_*, ResolveLabels_*) and NsgMergedSecurityRuleRenderingTests (Build_*).
 SKIP_CLASSES=(
     # CLI: the comprehensive-demo markdown snapshot
     CliComprehensiveDemoSnapshotTests
@@ -54,9 +57,7 @@ SKIP_CLASSES=(
     AzureDevOpsBuildDefinitionTests
     AzureDevOpsVariableGroupTests
     AzureDevOpsVariableSensitivityTests
-    FirewallPolicyRuleCollectionGroupTemplateTests
     MarkdownRendererFirewallTemplateTests
-    NsgMergedSecurityRuleRenderingTests
     RoleAssignmentConditionRenderingTests
 )
 

@@ -91,8 +91,8 @@ body:has(#x-all:checked) .acc::details-content { block-size: auto; content-visib
 /* 8. External requests: a remote image and a remote CSS background, both laid over a "blocked" label. */
 .netbox { position: relative; display: inline-block; width: 210px; height: 56px; margin: 4px 8px 4px 0; border: 1px solid currentColor; vertical-align: top; }
 .netbox > span { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-weight: 700; color: #1a7f37; }
-.netbox > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.netbox.bg::after { content: ""; position: absolute; inset: 0; background: #fff url("https://github.com/fluidicon.png?probe=css") center / contain no-repeat; }
+.netbox > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.netbox.bg::after { content: ""; position: absolute; inset: 0; background: url("https://github.com/fluidicon.png?probe=css") center / contain no-repeat; }
 
 /* 10. Other §3.5 techniques: support only. */
 @supports (color: light-dark(#000, #fff)) { #c-lightdark .pass { display: inline; } #c-lightdark .fail { display: none; } }
@@ -115,7 +115,14 @@ body:has(#x-all:checked) .acc::details-content { block-size: auto; content-visib
 (() => {
   "use strict";
   const violations = [];
-  document.addEventListener("securitypolicyviolation", e => violations.push(`${e.violatedDirective} ← ${e.blockedURI || "inline"}`));
+  const blockedUris = [];
+  document.addEventListener("securitypolicyviolation", e => {
+    violations.push(`${e.violatedDirective} ← ${e.blockedURI || "inline"}`);
+    blockedUris.push(e.blockedURI || "");
+  });
+  // A request counts as blocked only when a CSP violation names it: a load error
+  // alone could be an offline browser or an HTTP error.
+  const cspBlocked = probe => blockedUris.some(u => u.includes("fluidicon.png") && u.includes(`probe=${probe}`));
 
   const results = {};
   function set(id, ok, detail) {
@@ -183,14 +190,26 @@ body:has(#x-all:checked) .acc::details-content { block-size: auto; content-visib
       return { ok, detail: ok ? "beforematch supported (find-in-page reveals hidden=until-found)" : "no beforematch" };
     });
 
-    // External requests: PASS means blocked.
+    // External requests: PASS means blocked by CSP. Outcomes are judged after the
+    // violation events (dispatched asynchronously) have arrived.
+    const outcome = { img: "pending", css: "load not observable from CSS", fetch: "pending" };
     const img = document.getElementById("net-img");
-    const imgDone = ok => set("j-net-img", ok, ok ? "remote <img> blocked" : "remote <img> LOADED");
-    if (img.complete) imgDone(img.naturalWidth === 0);
-    else { img.addEventListener("load", () => imgDone(false)); img.addEventListener("error", () => imgDone(true)); }
+    if (img.complete) outcome.img = img.naturalWidth > 0 ? "loaded" : "error";
+    else {
+      img.addEventListener("load", () => { outcome.img = "loaded"; });
+      img.addEventListener("error", () => { outcome.img = "error"; });
+    }
     fetch("https://github.com/fluidicon.png?probe=fetch", { mode: "no-cors", cache: "no-store" })
-      .then(() => set("j-net-fetch", false, "remote fetch() SUCCEEDED"))
-      .catch(e => set("j-net-fetch", true, `remote fetch() blocked (${e.name})`));
+      .then(() => { outcome.fetch = "loaded"; })
+      .catch(e => { outcome.fetch = `error (${e.name})`; });
+    const judge = (probe, state) => cspBlocked(probe) ? { ok: true, text: `${probe}: blocked by CSP` }
+      : state === "loaded" ? { ok: false, text: `${probe}: LOADED` }
+      : { ok: false, text: `${probe}: ${state}, no CSP violation — not shown to be blocked` };
+    setTimeout(() => {
+      const i = judge("img", outcome.img), c = judge("css", outcome.css), f = judge("fetch", outcome.fetch);
+      set("j-net-img", i.ok && c.ok, `${i.text}; ${c.text}`);
+      set("j-net-fetch", f.ok, f.text);
+    }, 1200);
 
     // Frame diagnostics for decisions.md.
     setTimeout(() => {
@@ -217,7 +236,7 @@ body:has(#x-all:checked) .acc::details-content { block-size: auto; content-visib
 <body>
 <h1>tfplan2md 2.0 — PR Artifacts probe</h1>
 <p class="meta" id="variant">Variant: <b>base</b> (no CSP meta, no padding)</p>
-<p class="meta">Each row has a result that needs no JavaScript (<b>CSS</b> column) and, if scripts run, a second result (<b>JS</b> column). <b>MANUAL</b> rows need one click or key press, described in the row. For row 8, <b>PASS</b> means the request was blocked.</p>
+<p class="meta">Each row has a result that needs no JavaScript (<b>CSS</b> column) and, if scripts run, a second result (<b>JS</b> column). <b>MANUAL</b> rows need one click or key press, described in the row. For row 8, <b>PASS</b> means a CSP violation event reported the request as blocked.</p>
 
 <table>
 <thead><tr><th>#</th><th>Probe</th><th>CSS (no JS)</th><th>JS</th><th>Manual check</th></tr></thead>

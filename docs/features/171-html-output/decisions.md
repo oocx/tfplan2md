@@ -90,6 +90,28 @@ was checked, what remains uncertain, and one suggested next step.
   snapshot change. The first reviewer attempt returned no verdict (it tried to run Bash); the
   script's retry produced the report.
   **Next:** §3.7 step 2 (alpha.1). Review #3 is Codex.
+- **2026-12-20** — §3.7 step 2 (alpha.1) is **partly done**, in three commits: `3dad003c` moves
+  the review model into `Reporting`; the next commit moves `TerraformActions`, the line diff and
+  collection element text there, and keeps merged child resources on the parent model; the
+  `feat(html)` commit renders the static report (frame, verdict, summary, navigator, generic
+  resource view with tree rows, large values, tags and children, outputs, drift, findings, plan
+  context, debug) with real layered, scoped CSS. Provider-specific resources show generic rows
+  and a "specialised view not yet available" notice.
+  **Reproduce:** `dotnet run --project src/Oocx.TfPlan2Md -- --principal-mapping
+  examples/comprehensive-demo/demo-principals.json --code-analysis-results
+  "examples/static-analysis/*.sarif" --format html --output .tmp/171/demo.html
+  examples/comprehensive-demo/plan.json` (about 89 KB).
+  **Checked:** `scripts/test-2x.sh` 2,036 passed; `--all` 3,804 passed with no snapshot change;
+  full-page screenshots of the demo looked right. The existing HTML tests now render the demo.
+  **Not done (alpha.1 is not ready):** HTML snapshot tests per section; the completeness sweep
+  against HTML (plan: overload `FindUnexpectedMissingLeaves` to take per-address text from
+  `article[data-address]`); a self-containment and sentinel-secret test over all TestData plans;
+  unit tests for `LineDiff` and `ElementIds`; the demo HTML in `generate-demo-artifacts.sh`, the
+  PR Artifacts preview check and the R8 size check. **Known gaps:** semantic icons, Azure ID
+  formatting and GUID/display-name resolution are not applied (raw values in `<code>`);
+  Terraform 1.15 action invocations show only a count; provider summary lines and the debug
+  "Common Solutions" hints are missing; tints use literal alpha; html-validate was not run.
+  **Next:** finish the tests above, then review #3 (Codex `gpt-6.2-sol`, `--base ae12e38d`).
 
 ## 4. Maintainer decisions
 

@@ -1,0 +1,139 @@
+# Feature 171: HTML output (tfplan2md 2.0) — development workflow
+
+**Status:** Approved by the maintainer 2026-12-20 · Work item 171 · Branch `feature/171-html-output`
+
+Section numbers are shared by the four documents of this work item: [specification.md](specification.md) (§0, §2), [workflow.md](workflow.md) (§1), [architecture.md](architecture.md) (§3) and [decisions.md](decisions.md) (§4).
+
+## 1. Development workflow for 2.x pre-releases
+
+### 1.1 Branch and work item
+
+- **One work item, one long-lived branch:** `feature/NNN-html-output`, folder
+  `docs/features/NNN-html-output/` (reserve `NNN` with the `next-issue-number` skill).
+- The folder holds `specification.md` (§2 of this file), `architecture.md` (§3), a
+  `decisions.md` log (dated, append-only, superseding entries reference the old one — the
+  convention from the prototype note), and `release-notes.md` (rewritten per pre-release).
+- No `state.json` stages and no per-change role hand-offs on the branch. `work-protocol.md`
+  only records pre-releases and gate outcomes.
+- **Open a draft PR to `main` on day one.** PR Validation then runs on every push to the
+  branch with zero workflow changes, and the PR is the single place to watch CI and attach
+  UAT HTML artifacts.
+
+### 1.2 Iteration loop (per change)
+
+Maintainer + one session (any model), short cycles, same as the prototype:
+
+1. Pick one item from the parity checklist (§2.4) or quick-win list (§2.5).
+2. Implement with tests. Rules that stay in force: conventional commits, docs updated with
+   code, markdown snapshot changes only with `SNAPSHOT_UPDATE_OK` and a reason.
+   **Local runs skip the markdown-specific tests** (`scripts/test-2x.sh`, a
+   `--treenode-filter` wrapper around `test-with-timeout.sh`): it skips `MarkdownGeneration`
+   rendering/snapshot tests, `RenderTargets`, markdown end-to-end and Docker tests, markdownlint
+   and the HtmlRenderer/ScreenshotGenerator dev-tool tests. It runs Architecture, CLI,
+   Parsing, Platforms, Providers' model tests, the shared `Reporting` tests (they move there
+   with the code) and all HTML tests. The full suite still runs in CI on the draft PR on every
+   push. Red markdown tests there do not block the next change, but they must be fixed before
+   a pre-release. Run the full suite locally after a step that moves shared model code.
+3. Regenerate the HTML demo (`artifacts/comprehensive-demo.html`) and show it.
+4. Commit. Tick the checklist item.
+
+Dropped on the branch: Requirements Engineer/Architect hand-offs, per-change Code Reviewer,
+per-change UAT, Release Manager, retrospective.
+
+### 1.3 Models and effort for implementation
+
+One Opus session does the work itself. It hands only well-defined, repetitive tasks to Sonnet
+subagents. There is no separate "advisor" and "developer": a cold-started developer agent
+would have to re-learn what the session already knows. The alternating cross-family reviews
+(§1.5) provide the second opinion.
+
+| Work | Model / effort | Where it runs |
+|---|---|---|
+| First-of-a-kind design: the PR Artifacts probe (§3.7 step 0), extracting the shared model, `HtmlWriter` and the security rules, the first provider view model + HTML view, the CSS structure, hard bugs | Opus, **high** | Main session |
+| Normal implementation following an established pattern: parity checklist items, sections, generic views, tests | Opus, **medium** | Main session |
+| Repetitive work with a reference to copy (e.g. "NSG HTML view, built like the firewall view, these tests must pass"), snapshot/test scaffolding, CSS for one component | Sonnet | Subagent with a precise brief; parallel only when the subagents touch different files |
+| Mechanical work: regenerating demos, scanning test or CI output, renaming across files | Sonnet (or Haiku) | Subagent |
+| Reviews | Codex `gpt-6.2-sol` / Antigravity `gemini-4-neon`, alternating; `gpt-6.3-astra` only for hard cases | Review scripts (§1.5) |
+
+- **Why Opus, not Sonnet, for the early steps:** they carry hidden rules. Masking happens
+  before rendering, every attribute is shown even without a special view, markdown output stays
+  byte-identical while code moves, and nothing is fetched from the network. Missing one of
+  these produces code that looks right but is subtly wrong, which costs more to undo than the
+  savings. Once the first provider view exists as a pattern, the remaining provider views go to
+  Sonnet.
+- **One session per delivery step**, not one endless session. This document plus a short
+  handoff section in `decisions.md` lets each new session start cheaply.
+- Raise effort to high only for first-of-a-kind steps, then go back to medium.
+- Fable stays out of the normal loop. It is the Claude-side escalation, used as rarely as Astra.
+
+### 1.4 Pre-release (when the maintainer decides)
+
+The existing pipeline already supports this: a pushed `v*` tag triggers `release.yml`, a
+version with `-` is marked as GitHub pre-release, and Docker gets only
+`oocx/tfplan2md:<version>` (no `latest`, `major`, `minor`). Versionize does not run off `main`.
+
+Per pre-release (automate as `scripts/prerelease-2x.sh`):
+
+1. Rebase the branch onto `origin/main`; **full** test run, markdown tests included; CI green
+   on the draft PR.
+2. A review (§1.5) if commits arrived since the last one.
+3. Maintainer UAT: attach the comprehensive-demo HTML to the draft PR as a PR Artifact,
+   pinned to the head commit (`gh pr-artifact publish <pr> artifacts/comprehensive-demo.html`).
+   Check it in the Artifacts tab preview and in Chrome/Edge opened from disk, with
+   scripts enabled and disabled.
+4. Set `<Version>2.0.0-alpha.N</Version>`, update `release-notes.md`, commit
+   `chore(release): 2.0.0-alpha.N [skip ci]`, tag `v2.0.0-alpha.N`, push branch and tag.
+
+Naming: `alpha.N` while parity is incomplete → `beta.N` once parity is complete →
+`rc.N` once scope is frozen → `2.0.0`.
+
+**To verify before alpha.1** (pipeline paths never exercised for a non-`main` tag):
+release-note discovery (`gh release list` may pick an interleaved 1.x release as "previous"),
+website deploy skip (already gated on `is_prerelease`), Homebrew/winget publishing for
+pre-releases, and SLSA provenance for tags not on `main`.
+
+### 1.5 Reviews by other model families
+
+Periodic, not per change. Reviewers alternate between the two CLIs available on WSL:
+
+| Review # | Reviewer | CLI | Model (`.agents/tiers.json` → `deep`) |
+|---|---|---|---|
+| 1, 3, 5, … | Codex | `codex` via `scripts/codex-review.sh` | `gpt-6.2-sol` |
+| 2, 4, 6, … | Antigravity | `agy` via `scripts/code-review.sh --reviewer gemini` | `gemini-4-neon` |
+
+- **When:** after each completed delivery step (§3.7) and before every pre-release if there
+  are unreviewed commits. The maintainer can ask for one at any time.
+- **Scope:** only the commits since the previous review (`<last-reviewed-sha>..HEAD`), not the
+  whole branch diff against `main`.
+- **Log:** `docs/features/NNN-html-output/reviews.md`, one row per review (number, date,
+  reviewer and model, range, verdict, link to the report). The last row says who is next.
+- **Escalation:** for a really difficult review or architecture decision, use Codex with
+  `gpt-6.3-astra` instead of Sol. It uses up the 5-hour Codex quota quickly, so only use it
+  when the maintainer asks for it or the reason is noted in `reviews.md`.
+- If the family whose turn it is wrote most of the reviewed changes, swap the order for that
+  review, so the reviewer is never the author.
+- Findings are fixed on the branch as ordinary commits. There is no REWORK routing through
+  `state.json`.
+- **Script changes needed (first commit on the branch):** both review scripts hard-code
+  `BASE=origin/main` and route REWORK through `state.json`. Add `--base <ref>`, a
+  `--report-only` mode that writes the report and verdict without touching workflow state,
+  and `--model <id>` for the Astra escalation. `.agents/tiers.json` still says `gpt-5.6-sol`
+  for `deep.codex` and needs `gpt-6.2-sol`. That one-line fix belongs on `main`, because 1.x
+  uses the same file. The scripts always pass `-m`, so they never fall back to the local
+  Codex default (currently `gpt-6.3-astra` in `~/.codex/config.toml`).
+
+### 1.6 Coexistence with 1.x
+
+- 1.x keeps the full workflow on `main`. The branch rebases onto `main` at least before every
+  pre-release, so 1.x fixes flow into 2.x. (Tags of earlier pre-releases keep their commits
+  alive after a rebase.)
+- **Divergence risk:** 2.x restructures `MarkdownGeneration`, which 1.x keeps changing.
+  Decision (Q4): all 2.x work, including snapshot-neutral refactors, stays on the branch.
+  Reconsider upstreaming the extraction steps if a rebase becomes painful.
+- 1.x security fixes after 2.0: keep a `release/1.x` branch only if needed; not created up front.
+
+### 1.7 Final 2.0
+
+Back to the normal workflow for the last mile: spec approval of the final specification,
+Code Reviewer, UAT, Release Manager. Set `<Version>2.0.0</Version>` (the "pre-set version"
+path in `ci.yml` tags it without Versionize), rebase-merge, retrospective.

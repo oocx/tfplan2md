@@ -1,0 +1,125 @@
+# Feature 171: HTML output (tfplan2md 2.0) — specification
+
+**Status:** Approved by the maintainer 2026-12-20 · Work item 171 · Branch `feature/171-html-output`
+
+Section numbers are shared by the four documents of this work item: [specification.md](specification.md) (§0, §2), [workflow.md](workflow.md) (§1), [architecture.md](architecture.md) (§3) and [decisions.md](decisions.md) (§4).
+
+## 0. What GitHub actually ships (affects every decision below)
+
+The feature that attaches HTML to a pull request is **Pull Request Artifacts** (public preview,
+15 Dec 2026), shown in a PR's *Artifacts* tab. **GitHub Noodles** is a separate, invite-only
+planning workspace announced the same day; it is not the PR attachment mechanism.
+
+What is known from early third-party testing (not GitHub docs — verify against the changelog
+before relying on it):
+
+| Fact | Consequence for tfplan2md |
+|---|---|
+| Upload via `PUT /repos/{o}/{r}/pulls/{n}/artifacts/{name}` (type `embedded_html`) or `gh pr-artifact publish` | tfplan2md writes a file; the pipeline uploads it. tfplan2md itself never calls the API (no-network rule). |
+| Body limit is undocumented; ~4 MB worked, 4.75 MB failed | **Report size is a product requirement**, not a nicety. |
+| HTML opens as source; preview is opt-in, in a sandboxed iframe. In one test **inline scripts did not run** | **The report must be complete and usable with JavaScript disabled.** JS may only enhance. |
+| Artifacts can be pinned to a commit; stale ones get an "Outdated" badge | Embed plan/commit metadata; docs show how to pin to the PR head. |
+| The preview is enabled per account | The maintainer's `oocx` account has it enabled, so the draft PR can carry test artifacts. Other viewers may not see the tab until they opt in too. |
+
+The sandbox behaviour is a hypothesis until the PR Artifacts probe (§3.7 step 0) has run
+against the `oocx` account.
+
+Azure DevOps has no equivalent; there the HTML is a pipeline artifact (or a build-results tab
+via an extension — out of scope).
+
+## 2. Specification for the initial 2.0 release
+
+### 2.1 Goal
+
+A reviewer can decide whether a Terraform plan is safe to apply faster in the HTML report
+than in the markdown comment, using only inputs passed on the command line, in one
+self-contained file that works offline.
+
+### 2.2 Requirements
+
+| ID | Requirement |
+|---|---|
+| R1 | `--format html` writes a complete HTML report to `--output` or stdout. Default stays `markdown`. The file extension never changes the format. |
+| R2 | `--html-output <file>` adds an HTML report to a markdown run: one parse, both files. |
+| R3 | **Parity:** every feature of the markdown report (§2.4) is present in HTML with at least the same information and quality. Markdown dialect features (`--render-target`) and the comment-size workarounds do not apply. |
+| R4 | One file, no external references: inline CSS/JS/SVG, system fonts, no `http(s)` `src`/`href`/`url()`, CSP meta tag denying everything except the embedded hashes. |
+| R5 | **Complete without JavaScript, interactive with CSS.** Every fact is in the server-rendered HTML. Interactivity uses declarative HTML and modern CSS wherever possible (§3.5). JavaScript is reserved for what CSS cannot do: text search, clipboard, keyboard shortcuts. |
+| R6 | No network calls from the CLI; all enrichment comes from files already supported (mappings, SARIF, drift-ignore). |
+| R7 | Sensitive values follow the same masking as markdown and never appear anywhere in the file (hidden rows, attributes, scripts, data). `--show-sensitive` combined with any HTML output is rejected with an actionable error (Q1); markdown-only runs keep it. |
+| R8 | Output size: comprehensive demo ≤ 300 KB; a 1,000-resource plan ≤ 4 MB (PR Artifacts limit). |
+| R9 | Breaking changes for markdown users are allowed in 2.0 (Q2), but only those listed in §2.7. Everything else in markdown output and CLI stays compatible; snapshot changes reference their §2.7 entry. |
+| R10 | Binary stays dependency-free (no new runtime NuGet packages). CI size limit is raised by the measured delta; target ≤ +250 KB packed for 2.0. |
+| R11 | Accessible: semantic headings/tables/`<details>`, keyboard operable, never colour alone (icons + text, as in markdown), light/dark via `color-scheme` and `light-dark()`, print stylesheet expands all. |
+| R12 | **Browser target: the latest stable Chromium-based browsers** (Chrome, Edge, and the Chromium engine of the PR Artifacts preview). Use any feature shipped in current stable Chromium, with no fallbacks or polyfills. Other browsers only have to show the content readably. |
+
+### 2.3 CLI
+
+```
+tfplan2md plan.json --format html -o review.html
+tfplan2md plan.json -o comment.md --html-output review.html --principal-mapping ids.json
+```
+
+- Shared options apply to both formats: `--show-unchanged-values`, `--hide-unchanged-outputs`,
+  `--report-title`, `--hide-metadata`, `--principal-mapping`, `--no-resolve-guids`,
+  `--code-analysis-*`, `--drift*`, `--ignore-azure-id-case-changes`, `--summary-name-attributes`,
+  `--unresolved-guids`, `--debug`.
+- `--details` sets the initial open/closed state of resource sections in HTML.
+- `--render-target` and `--template` are markdown-only. With
+  `--format html` they are rejected (explicit flags) rather than silently ignored. With
+  `--html-output` they apply to the markdown file only; `--template summary` does not shorten
+  the HTML.
+- Rejected combinations, checked before reading stdin: two HTML destinations, the same
+  path for both outputs, an output path equal to the input.
+- Exit codes unchanged; both files are written before exit code 10 (SARIF threshold).
+
+### 2.4 Parity checklist (derived from `docs/features/`)
+
+Each line is "done" when the HTML shows the same facts and a snapshot test exists.
+
+| Area | Features |
+|---|---|
+| Report frame | title (016), metadata line (087), plan status/errors/warnings and Terraform 1.15 actions (130), summary with type breakdown (004), no-op handling, debug section (026) |
+| Structure | module grouping, parent-child grouping (046, 047, 097), imports/moves/forget/deposed (038), refactoring opportunities (118) |
+| Attribute diffs | generic attribute tables and complete-attribute rendering (146, 163), unchanged values (010), large values with inline diff (013), known-after-apply (106), sensitive masking, compact collection diffs (148), name-matched object lists (158), replacement reasons and inline relevant attributes (011, 138), Azure ID case filter (107) |
+| Values | consistent formatting and semantic icons (014, 035), Azure resource ID formatting (015, 042), tag badges, GUID/display-name resolution with legends (043, 086, 098, 147) |
+| Provider views | firewall network/application/policy rules (002, 040), NSG rules (012), role assignments incl. ABAC conditions (005, 008, 159), AzApi body/outputs/doc links (028, 033, 034, 111), Azure AD/MsGraph incl. group members and app role assignments (036, 124), Azure DevOps variable groups, build definitions, user entitlements (027, 096, 123) |
+| Other sections | outputs (100), drift and drift noise reduction (145, 166), static analysis findings and tool column (037, 039), AzDO `HAS_CHANGES` variable (116 — CLI behaviour, format-independent) |
+
+### 2.5 Quick wins included in 2.0
+
+Most of these are CSS-only on Chromium, so they also work if the PR Artifacts sandbox blocks
+scripts. §3.5 lists the techniques.
+
+| Quick win | HTML + CSS only | JS adds |
+|---|---|---|
+| Verdict banner (destroys, replacements, findings, plan errors), sticky summary | ✔ | — |
+| Module/resource navigator with change counts, deep link per address, current-section highlight | ✔ (`:target`, scroll-spy) | — |
+| Filter by action, module, provider, type, "has findings" | ✔ (checkboxes + `:has()`) | — |
+| Live counts of the filtered set | ✔ if CSS counters work (to verify in step 0) | fallback |
+| Expand/collapse all; "changed only ↔ all attributes" | ✔ (toggle + `::details-content`) | — |
+| Inline ↔ side-by-side diff for large values (one table, two layouts), word-level highlight | ✔ | — |
+| Identity chips: name shown, full GUID/ID in a popover | ✔ (`popover` + anchor positioning) | — |
+| Full view of a large value in a dialog | ✔ (`<dialog>` + `commandfor`) | — |
+| Theme toggle (light/dark/auto) and print | ✔ (radio + `:has()`, not persisted) | — |
+| Find in page that opens collapsed sections | ✔ (Ctrl+F with `<details>` / `hidden="until-found"`) | — |
+| Search box with filtering over addresses and summaries | — | ✔ |
+| Copy address / resource ID | select all with one click (`user-select: all`) | clipboard button |
+| Keyboard navigation (`j`/`k`, `/`, `e`) | Tab order and anchors | ✔ |
+
+### 2.6 Deferred to 2.x (after 2.0)
+
+Mark-as-reviewed with progress and saved review state (Q3), dependency graph / blast radius (C#-laid-out SVG), forced-replacement cause chain diagram,
+firewall/NSG rule matrix and packet trace, role-assignment scope tree, `--context <file>`
+(owners, notes, CIDR labels — the `network-map.json` experiment), `--previous-plan`
+comparison, risk rules, cost adapter, the prototype's analysis ideas (count index-shift,
+missing `moved {}`, fingerprinting, payload decoding). Each becomes its own pre-release item.
+
+### 2.7 Breaking changes in 2.0
+
+Allowed (Q2), each listed here with migration guidance for the release notes. Candidates, to
+be confirmed one by one:
+
+| Change | Migration |
+|---|---|
+| Remove the deprecated `--large-value-format` option (today it only throws a deprecation error) | Use `--render-target` |
+| *(add further cleanups here as they are decided)* | |

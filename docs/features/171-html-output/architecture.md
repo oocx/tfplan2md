@@ -1,0 +1,151 @@
+# Feature 171: HTML output (tfplan2md 2.0) — architecture
+
+**Status:** Approved by the maintainer 2026-12-20 · Work item 171 · Branch `feature/171-html-output`
+
+Section numbers are shared by the four documents of this work item: [specification.md](specification.md) (§0, §2), [workflow.md](workflow.md) (§1), [architecture.md](architecture.md) (§3) and [decisions.md](decisions.md) (§4).
+
+## 3. Architecture
+
+### 3.1 Where the three proposals agree (adopted)
+
+All three, independently, and the 2026-12-16 decision ("Option C") converge on:
+
+- **One CLI, one parse and analysis pass, two independent renderers.** HTML is an
+  `OutputFormat`, not a `RenderTarget` (render targets stay markdown dialects).
+- **Server-rendered HTML** from a hand-written, encode-by-default `HtmlWriter`; JS only
+  enhances. No Razor, Markdig, Scriban, JS framework, graph library or web font.
+- **Masking before rendering**; neither renderer sees raw state.
+- **CSS-first:** interactivity is declarative HTML plus modern CSS for current Chromium (§3.5).
+  The JS asset stays small and only covers search, clipboard and keyboard.
+- **Assets** are plain `.css`/`.js` files in the repo, embedded as UTF-8 bytes by a
+  generalised `JsonEmbedGenerator`, which also emits CSP `sha256` hashes at build time
+  (no runtime crypto — it would pull OpenSSL into the scratch image).
+- **NetArchTest boundaries**, size gate kept, Playwright for behaviour, no-JS and
+  no-network tests.
+
+### 3.2 Where they differ, and the choice
+
+| Question | Gemini | `.tmp` | Codex | **Choice** |
+|---|---|---|---|---|
+| Provider custom views | Format-neutral `SemanticSection` IR (5 closed block types) rendered by both formats | `IHtmlResourceView` per type + generic view + **markdown→HTML bridge** for unmigrated types | Providers contribute typed facts; HTML views "claim" fields; generic rows otherwise | **Codex/.tmp hybrid:** providers produce **format-neutral view models** (data only); each format has its own small renderer per view model; unclaimed fields always fall through to the generic HTML rows. No bridge, no universal section IR. |
+| Order of work | Extract `Reporting` fully first (phases 0–2) before any HTML | HTML first on existing model, neutral namespace later | Extract a safe read model first, then a static slice | **Strangler:** HTML renderer starts on today's `ReportModel`; each pre-rendered markdown field is replaced by a structured value *when HTML first needs it*. Boundary `HtmlGeneration ↛ MarkdownGeneration` enforced by 2.0 final, not day one. |
+| JSON data island | Full scrubbed model (search, graphs, identities) | Index only, no values | None unless needed; `data-*` attributes | **None in 2.0.** `data-*` attributes on rendered elements drive filtering. An index (never values) is added when the graph arrives. |
+| Diagram layout | Vanilla JS layered DAG | C# layout → static SVG | Deterministic C# layouts | **C# → static SVG** (visible with scripts blocked — matters for PR Artifacts). Deferred past 2.0 anyway. |
+| Review state | `localStorage` keyed by plan hash | `localStorage`, export to markdown checklist | No storage | **Deferred past 2.0** (Q3) |
+| `--show-sensitive` + HTML | Allowed, warning banner | Same as markdown | Rejected in first release | **Rejected** (Q1) |
+
+**Why no markdown→HTML bridge:** it is a throw-away 300-line markdown parser, produces
+markdown-quality HTML for exactly the views that matter most (firewall, NSG, roles), and the
+repo rule is one implementation per job. Pre-releases may ship with gaps flagged in the report
+instead.
+
+**Why no universal section IR (yet):** forcing today's markdown custom renderers through a
+neutral block tree while keeping snapshots byte-identical is the most expensive part of the
+Gemini plan and an abstraction nobody needs before the second format exists. The view-model
+split shares what is expensive (matching, diffing, provider knowledge) and duplicates only
+what is cheap (layout). If the HTML views turn out to be mostly the same tables, extract the
+common blocks then.
+
+### 3.3 Building blocks
+
+```mermaid
+flowchart LR
+    CLI --> Parsing
+    CLI --> CodeAnalysis
+    Parsing --> Analysis["Analysis<br/>(ReportModelBuilder stages, masking,<br/>identity, drift, matching)"]
+    CodeAnalysis --> Analysis
+    Providers -. "view-model factories,<br/>filters, identity kinds" .-> Analysis
+    Analysis --> Model[("Review model<br/>structured values, no markup")]
+    Model --> MD["MarkdownGeneration<br/>+ RenderTargets"]
+    Model --> HTML["HtmlGeneration"]
+    Providers -. "markdown views" .-> MD
+    Providers -. "HTML views (opt-in)" .-> HTML
+```
+
+| Namespace | Owns | May depend on |
+|---|---|---|
+| `Reporting` (new, grown by moving code out of `MarkdownGeneration`) | Review model, stages, masking, identity resolution, drift, structured values (`DisplayValue`, `ResolvedIdentity`) | Parsing, CodeAnalysis, Platforms (neutral parts) |
+| `MarkdownGeneration` | Existing renderers, `MarkdownWriter`, PUA identity markers (ADR-014), target rewrites | Reporting, RenderTargets |
+| `HtmlGeneration` (new) | `HtmlReportRenderer`, `HtmlWriter`, sections, generic resource view, diff view, asset registry, (later) diagrams | Reporting only |
+| `Providers.*` | View-model factories (neutral), `Markdown/` and `Html/` view folders per provider | Reporting; their own format folders may use the matching writer |
+
+New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Providers}`,
+`HtmlGeneration ↛ {MarkdownGeneration, Parsing}`, `MarkdownGeneration ↛ HtmlGeneration`,
+`HtmlWriter.TrustedRaw` callable only from `HtmlGeneration.Assets`.
+
+### 3.4 Key mechanisms
+
+- **Structured values.** `IValueFormatter` gains a structured result (`DisplayValue`: text,
+  icon, kind, full value, identity reference). Markdown calls its existing string path;
+  HTML renders the parts. Migrated formatter by formatter.
+- **Identities.** HTML collects typed identity occurrences per section and writes the legend
+  directly; no PUA markers in HTML. Same precedence and ambiguity rules (feature 147).
+- **Completeness by construction (ADR-013).** Each resource starts from the complete set of
+  eligible field rows. A provider HTML view claims a field only by rendering it in full;
+  unclaimed fields render generically. The attribute-completeness invariant test runs against
+  both formats.
+- **`HtmlWriter`.** `Text()` and attribute setters always encode; no string-concatenation
+  API; `TrustedRaw` only for embedded assets/SVG. Generated IDs from resource addresses.
+- **Security.** CSP `default-src 'none'; img-src data:; style-src 'sha256-…'; script-src
+  'sha256-…'; base-uri 'none'; form-action 'none'`. JS uses `textContent`/`createElement`
+  only. Sentinel-secret test greps the whole output; hostile-input test covers
+  `</script>`, quotes, `javascript:`, U+2028.
+- **Composition.** `CompositionRoot` composes HTML services only when HTML is requested; the
+  workflow renders requested outputs sequentially from one model and publishes both before
+  returning the exit code.
+
+### 3.5 CSS-first interactivity (Chromium only)
+
+The renderer writes state as real form controls and attributes (`data-action`,
+`data-module`, …) and CSS reacts to them. There is no client-side state model.
+
+| Need | Technique |
+|---|---|
+| Facet filters | Checkboxes in a `<form>` in the toolbar; `body:has(#f-delete:not(:checked)) [data-action=delete] { display: none }` |
+| Filtered counts | CSS counters skip `display: none` elements; the counter is shown at the end of the list and placed at the top with anchor positioning (verify in step 0) |
+| Expand all / changed-only | A toggle plus `:has()`, which overrides `::details-content` visibility; `interpolate-size: allow-keywords` for animation |
+| Exclusive sections, tabs | `<details name="…">`, or radio groups with `:has()` |
+| Identity and value popovers | `popover` + `popovertarget`, positioned with `anchor-name` / `position-anchor` / `position-area`; interest invokers for hover where shipped |
+| Large-value dialog | `<dialog>` with `command="show-modal"` / `commandfor` invoker buttons |
+| Diff layout switch | One structured diff table, re-laid out by CSS grid under a radio toggle. Content is never duplicated, which keeps R8. |
+| Theme | `color-scheme` + `light-dark()`; a three-way radio overrides `prefers-color-scheme` |
+| Navigation | `:target` highlight, `scroll-margin-top` under the sticky header, scroll-spy via `scroll-target-group` / `:target-current` |
+| Large plans | `content-visibility: auto` + `contain-intrinsic-size` on resource cards |
+| Layout | Container queries, nesting, `@layer`, `@scope` per component |
+
+Rules: a control that is not native (`<input>`, `<button>`, `<details>`, `<dialog>`) needs
+an accessible name and keyboard focus. Hidden-by-filter content stays in the DOM (it is not
+removed), and the verdict banner is never filterable. Each technique gets a Playwright test
+with scripts disabled.
+
+### 3.6 Tests and gates on the branch
+
+| Gate | Mechanism |
+|---|---|
+| Markdown unchanged | Existing snapshot suite (byte-identical) |
+| HTML structure | HTML snapshot tests per section/view (normalised), same tooling as markdown snapshots |
+| Completeness | Attribute-completeness invariant extended to HTML |
+| Self-containment & leaks | Output parsing test: no external URLs, no `<link>`, no event attributes, CSP hashes match, no sentinel secrets |
+| Validity | `html-validate` on the demo outputs in PR Validation (Node already present for markdownlint) |
+| Behaviour | Playwright, **Chromium only** (it exists for screenshots). The primary run has scripts disabled: filters, toggles, popovers, dialogs, deep links. A second run with scripts covers search, copy and keyboard. Any network request fails the test. |
+| Size | Binary gate raised by measured delta per pre-release; demo HTML size asserted (R8) |
+
+### 3.7 Delivery order on the branch
+
+0. **PR Artifacts probe:** a hand-written probe page tests inline script, `:has()` filters,
+   CSS counters, `popover`, anchor positioning, `commandfor`, `::details-content`,
+   `localStorage`, an external request (must fail), and bodies of 1, 3 and 4 MB. Upload it with
+   `gh pr-artifact publish` to the draft PR on the `oocx` account and record the results in
+   `decisions.md`. They decide the JS/CSS split. In the same step, add the review-script
+   changes (§1.5) and `scripts/test-2x.sh`.
+1. **Seams (snapshot-neutral):** `OutputFormat`, CLI options, output jobs, `HtmlWriter`,
+   asset embedding + CSP hashes, empty `HtmlGeneration`, boundary tests. Start moving
+   format-neutral stages into `Reporting`.
+2. **alpha.1 — static report:** frame, summary, verdict, module navigator, generic resource
+   view (all attribute features of §2.4), outputs, drift, findings, debug. Provider views
+   fall back to generic rows, flagged as "specialised view not yet available".
+3. **alpha.2 — interactivity:** quick wins (§2.5), CSS first.
+4. **alpha.3+ — provider views:** one provider per step (AzureRM firewall/NSG/roles, AzApi,
+   Azure AD/MsGraph, Azure DevOps), each with neutral view model + HTML view.
+5. **beta:** parity checklist complete, size budgets set, `HtmlGeneration ↛ MarkdownGeneration`
+   enforced, docs/website/README updated.

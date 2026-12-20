@@ -25,8 +25,10 @@
     --diff: split;
   }
 
-  /* Sections: expand or collapse every resource card, whatever its own state. */
-  body:has(#xs-open:checked) .resource > details {
+  /* Sections, without the script: expand or collapse every resource card, whatever its own state. The script sets
+     data-script on the root and sets or clears each card's open attribute instead, so a card's own toggle keeps
+     working and its exposed state matches what is shown (171 decisions §4, review #5). */
+  :root:not([data-script]) body:has(#xs-open:checked) .resource > details {
     &::details-content {
       content-visibility: visible;
       block-size: auto;
@@ -37,7 +39,7 @@
     }
   }
 
-  body:has(#xs-closed:checked) .resource > details {
+  :root:not([data-script]) body:has(#xs-closed:checked) .resource > details {
     &::details-content {
       content-visibility: hidden;
       block-size: 0;

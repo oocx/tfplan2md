@@ -1,4 +1,5 @@
 using System.Globalization;
+using Oocx.TfPlan2Md.HtmlGeneration.Views;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 
@@ -28,9 +29,18 @@ internal static class PlanContextSection
         var html = context.Writer;
         html.Start("section", "plan-context").Attribute("aria-labelledby", "other-actions-heading");
         html.Heading(2, "other-actions-heading", "🎬\u00A0Other actions");
-        html.Start("p", "note").Attribute("role", "note").Attribute("data-tone", "notice")
-            .Text($"🚧\u00A0{count.ToString(CultureInfo.InvariantCulture)} Terraform action invocations attach to no resource change; their details are not yet available in the HTML report (see the markdown report).")
-            .End();
+        if (other!.InvokeActions.Count > 0)
+        {
+            html.Element("h3", "Invoke actions");
+            ActionInvocationView.WriteAll(html, other.InvokeActions);
+        }
+
+        if (other.LifecycleOrphanActions.Count > 0)
+        {
+            html.Element("h3", "Lifecycle actions without a matching resource change");
+            ActionInvocationView.WriteAll(html, other.LifecycleOrphanActions);
+        }
+
         html.End();
     }
 

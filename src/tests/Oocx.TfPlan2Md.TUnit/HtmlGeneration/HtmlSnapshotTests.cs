@@ -46,6 +46,22 @@ public partial class HtmlSnapshotTests
             "html/drift.html",
             Render(Path.Combine("TestData", "drift-noise-reduction-plan.json"), mappingPath: null));
 
+    /// <summary>
+    /// Covers Terraform 1.15 action invocations: lifecycle actions on a resource, deferred ones, and config values.
+    /// </summary>
+    [Test]
+    public void ActionInvocations_MatchesSnapshot()
+        => SnapshotTestAssertions.AssertMatchesSnapshot(
+            "html/action-invocations.html",
+            Render(Path.Combine("TestData", "tf114", "actions-mixed-deferred-and-immediate-plan.json"), mappingPath: null));
+
+    /// <summary>Covers invoke actions and lifecycle actions without a resource change, with status and diagnostics.</summary>
+    [Test]
+    public void OtherActions_MatchesSnapshot()
+        => SnapshotTestAssertions.AssertMatchesSnapshot(
+            "html/other-actions.html",
+            Render(Path.Combine("TestData", "tf114", "actions-orphan-lifecycle-plan.json"), mappingPath: null));
+
     /// <summary>Covers masked values in attributes, collections, nested blocks, large values, drift and outputs.</summary>
     [Test]
     public void SensitiveValues_MatchesSnapshot()

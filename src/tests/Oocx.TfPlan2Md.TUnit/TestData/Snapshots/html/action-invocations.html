@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="clear">
+<p>✅ No plan errors, destroys, replacements or critical and high findings.</p></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li>
+<details open>
+<summary><a href="#m-root">root</a><span><span data-action="create" title="Add">➕ 1</span></span></summary>
+<ol>
+<li data-action="create"><a href="#r-example_resource-a"><span>➕</span> <span>example_resource.<wbr>a</span></a></li></ol></details></li></ol></nav>
+<main>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>example_resource</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>1</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-example_resource-a" data-action="create" data-address="example_resource.a">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>example_resource</span> <code>a</code></h4><span> — <code>🆔 created</code></span></summary>
+<div>
+<p>Address <code>example_resource.a</code></p>
+<table class="attr-table" data-sides="1">
+<caption>Attributes</caption>
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">name</th><td><code>🆔 created</code></td></tr></tbody></table>
+<section class="resource-actions">
+<p>🎬 Actions (2)</p>
+<ul class="actions">
+<li data-deferred="false">
+<p><strong><code>example_action.immediate</code></strong> — example_action (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>before_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_resource.a</code></td></tr>
+<tr><th scope="row">Actions list index</th><td>0</td></tr></tbody></table></li>
+<li data-deferred="true">
+<p><strong>⏳ <code>example_action.deferred</code></strong> — example_action (registry.terraform.io/example/example)</p>
+<p class="note" role="note" data-tone="notice">⏳ Deferred — will run on a subsequent apply.</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_resource.a</code></td></tr>
+<tr><th scope="row">Actions list index</th><td>1</td></tr>
+<tr><th scope="row">Deferred</th><td>Yes</td></tr></tbody></table></li></ul></section></div></details></article></section></section></main></body></html>

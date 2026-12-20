@@ -83,6 +83,20 @@ public partial class HtmlReportInvariantTests
             """;
     }
 
+    /// <summary>A sensitive action config value shows only its placeholder; an unknown one says so (R7).</summary>
+    [Test]
+    public void SensitiveActionConfig_NeverReachesHtml()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "tf114", "actions-sensitive-config-plan.json")));
+
+        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null);
+
+        html.Should().NotContain("secret-value");
+        html.Should().Contain("<th scope=\"row\"><code>api_key</code></th><td><code data-kind=\"sensitive\">(sensitive)</code></td>");
+        html.Should().Contain("<th scope=\"row\"><code>retries</code></th><td><code data-kind=\"unknown\">(known after apply)</code></td>");
+        html.Should().Contain("<code>https://example.com</code>");
+    }
+
     [Test]
     public void AllTestDataPlans_SensitiveValuesNeverReachHtml()
     {

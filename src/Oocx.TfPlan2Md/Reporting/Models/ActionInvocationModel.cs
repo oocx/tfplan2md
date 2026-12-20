@@ -21,4 +21,10 @@ internal sealed class ActionInvocationModel
     /// <c>deferred_action_invocations[]</c>. Drives the deferred badge.
     /// </summary>
     public bool IsDeferred { get; init; }
+
+    /// <summary>
+    /// Gets the invocation's details without markup and with sensitive config values masked, for reports that do not
+    /// read the plan.
+    /// </summary>
+    public ActionInvocationDetails? Details { get; init; }
 }

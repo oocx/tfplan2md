@@ -46,7 +46,10 @@ internal static class ResourceNotes
     {
         if (change.Actions.Count > 0)
         {
-            Note(html, $"🎬\u00A0{change.Actions.Count.ToString(CultureInfo.InvariantCulture)} Terraform action invocations are attached to this resource; their details are not yet available in the HTML report (see the markdown report).");
+            html.Start("section", "resource-actions");
+            html.Element("p", $"🎬\u00A0Actions ({change.Actions.Count.ToString(CultureInfo.InvariantCulture)})");
+            ActionInvocationView.WriteAll(html, change.Actions);
+            html.End();
         }
     }
 

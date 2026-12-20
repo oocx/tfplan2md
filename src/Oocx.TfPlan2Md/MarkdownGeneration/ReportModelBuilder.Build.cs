@@ -70,7 +70,7 @@ internal partial class ReportModelBuilder
         var driftModels = BuildResourceDrift(plan, _configurationReferenceIndex, displayChanges);
         var relevantAttributes = BuildRelevantAttributes(plan);
         var uncorrelatedRelevantAttributes = BuildInlineRelevantAttributeAnnotations(allChanges, relevantAttributes);
-        var otherActions = BuildActionInvocations(plan, allChanges);
+        var otherActions = BuildActionInvocations(plan, allChanges, _showSensitive);
 
         var metadata = _metadataProvider.GetMetadata();
         return (_reportAssemblyStage ?? CreateReportAssemblyStage()).Build(

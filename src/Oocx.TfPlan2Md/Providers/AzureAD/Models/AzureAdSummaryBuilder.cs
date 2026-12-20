@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
+using Oocx.TfPlan2Md.Reporting;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -197,7 +198,7 @@ internal static partial class AzureAdSummaryBuilder
     {
         var iconValue = memberType is null ? displayName : memberType;
         var icon = ResolveIcon(model, attributeName, iconValue, iconProviderRegistry);
-        var marker = AzureSummaryMarkers.ForPrincipal(model.ValueFormatterRegistry?.Identity, principalMapper, principalId);
+        var marker = AzureSummaryMarkers.ForPrincipal(ResourceValueFormatters.Get(model)?.Identity, principalMapper, principalId);
         if (marker is not null && !string.Equals(attributeName, ResourceObjectIdAttribute, StringComparison.Ordinal))
         {
             icon = AzureSummaryMarkers.KindIcon(principalMapper, principalId, icon);

@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Helpers;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 

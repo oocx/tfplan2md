@@ -3,6 +3,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
@@ -92,7 +93,7 @@ public class NamedListModelTests
 
         var row = change.AttributeChanges.Single(r => r.Name == "pool[\"a\"].ips");
         row.SourcePath.Should().Be("pool[1].ips");
-        row.Collection!.After.Count(e => e.Status == Oocx.TfPlan2Md.MarkdownGeneration.Models.CollectionElementStatus.Added).Should().Be(1);
+        row.Collection!.After.Count(e => e.Status == Oocx.TfPlan2Md.Reporting.Models.CollectionElementStatus.Added).Should().Be(1);
         change.AttributeChanges.Should().NotContain(r => r.Name == "pool[\"b\"].ips");
     }
 

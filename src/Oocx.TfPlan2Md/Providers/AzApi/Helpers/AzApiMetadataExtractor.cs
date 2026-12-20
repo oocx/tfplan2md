@@ -2,6 +2,7 @@ using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 

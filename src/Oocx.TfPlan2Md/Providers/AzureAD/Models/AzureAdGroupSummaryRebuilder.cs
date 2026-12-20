@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
 

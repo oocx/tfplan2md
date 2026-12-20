@@ -1,4 +1,5 @@
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 
@@ -43,7 +44,7 @@ internal static class SummaryLineIdentity
     /// <param name="value">The attribute value.</param>
     /// <returns>The name, or <c>null</c> when the cell does not show a resolved name or resolution is off.</returns>
     internal static IdentityName? Resolve(ResourceChangeModel model, string attributePath, string? value)
-        => model.ValueFormatterRegistry?.TryResolveName(CreateContext(model, attributePath, value));
+        => ResourceValueFormatters.Get(model)?.TryResolveName(CreateContext(model, attributePath, value));
 
     /// <summary>
     /// Formats an ID as the name its table cell shows.
@@ -64,7 +65,7 @@ internal static class SummaryLineIdentity
     /// <param name="value">The attribute value.</param>
     /// <returns>The marker, or <c>null</c> when the ID is not ambiguous or resolution is off.</returns>
     internal static string? AmbiguityMarker(ResourceChangeModel model, string attributePath, string? value)
-        => model.ValueFormatterRegistry?.TryGetIdentityMarker(CreateContext(model, attributePath, value));
+        => ResourceValueFormatters.Get(model)?.TryGetIdentityMarker(CreateContext(model, attributePath, value));
 
     /// <summary>
     /// Creates the resolution context of the attribute's table cell.

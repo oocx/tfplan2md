@@ -3,6 +3,7 @@ using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.RenderTargets;
 using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
+using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md;

@@ -4,6 +4,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 

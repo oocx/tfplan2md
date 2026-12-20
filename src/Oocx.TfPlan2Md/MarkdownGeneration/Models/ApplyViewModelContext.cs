@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Models;
 

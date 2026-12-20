@@ -7,6 +7,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Drift;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;

@@ -9,7 +9,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 /// <summary>
 /// Builder tests covering Terraform 1.14+ action-invocation distribution across the
 /// per-resource <c>Actions</c> list, the invoke-mode bucket, and the lifecycle-orphan
-/// bucket of <see cref="Oocx.TfPlan2Md.MarkdownGeneration.Models.OtherActionsModel"/>.
+/// bucket of <see cref="Oocx.TfPlan2Md.Reporting.Models.OtherActionsModel"/>.
 /// Related feature: docs/features/122-terraform-1-15-support/adr-003-inline-action-rendering.md (Task 9).
 /// </summary>
 public class ReportModelBuilderActionsTests

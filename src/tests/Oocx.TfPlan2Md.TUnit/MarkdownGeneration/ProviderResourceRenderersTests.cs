@@ -7,6 +7,7 @@ using Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
 using Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 using Oocx.TfPlan2Md.Providers.MsGraph.Renderers;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;

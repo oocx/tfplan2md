@@ -1,5 +1,6 @@
 using System;
 using System.Text.Json;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 

@@ -11,6 +11,7 @@ using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.Providers.AzureAD;
 using Oocx.TfPlan2Md.Providers.AzureAD.Models;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Providers.AzureAD;

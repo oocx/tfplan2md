@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzureAD.Models;
 using Oocx.TfPlan2Md.Providers.AzureAD.Renderers;
 using Oocx.TfPlan2Md.Providers.AzureRM;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD;
 

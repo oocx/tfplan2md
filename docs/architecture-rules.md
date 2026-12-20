@@ -44,7 +44,7 @@ The tfplan2md codebase is organized into 10 architectural layers, each with spec
 | **CodeAnalysis** | `Oocx.TfPlan2Md.CodeAnalysis` | SARIF parsing, security findings integration | Parsing | MarkdownGeneration |
 | **Diagnostics** | `Oocx.TfPlan2Md.Diagnostics` | Error reporting, diagnostic context | None | All domain layers |
 | **RenderTargets** | `Oocx.TfPlan2Md.RenderTargets` | Output target configuration (GitHub, Azure DevOps) | None | All domain layers |
-| **Reporting** | `Oocx.TfPlan2Md.Reporting.*` | Format-neutral review model shared by both renderers (so far: drift ignore rules, sensitive-value masking) | Parsing, CodeAnalysis, Platforms (neutral parts) | MarkdownGeneration, HtmlGeneration, Providers |
+| **Reporting** | `Oocx.TfPlan2Md.Reporting.*` | Format-neutral review model shared by both renderers: the report, resource, attribute, drift and findings models, drift ignore rules, sensitive-value masking. The builder stages still live in `MarkdownGeneration` and move later (feature 171) | Parsing, CodeAnalysis, Platforms (neutral parts) | MarkdownGeneration, HtmlGeneration, Providers |
 | **HtmlGeneration** | `Oocx.TfPlan2Md.HtmlGeneration.*` | Self-contained HTML report: `HtmlWriter`, embedded assets, CSP | Reporting | MarkdownGeneration, Parsing |
 
 *Known exemptions exist - see [Known Exemptions](#known-exemptions) section.

@@ -5,6 +5,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Providers.MsGraph.Renderers;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Providers.MsGraph;

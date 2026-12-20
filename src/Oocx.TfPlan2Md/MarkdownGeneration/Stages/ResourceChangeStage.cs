@@ -3,12 +3,16 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Helpers;
 using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -262,9 +266,10 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             SummaryDisplayIdentity = summaryDisplayIdentity?.Value,
             UsesGenericDisplayIdentityPolicy = !ResourceSummaryMappings.IsExplicitlyMapped(resourceChange.Type),
             ResourceChange = resourceChange,
-            NamedElements = namedElements,
-            ValueFormatterRegistry = _valueFormatterRegistry
+            NamedElements = namedElements
         };
+
+        ResourceValueFormatters.Bind(model, _valueFormatterRegistry);
 
         if (nestedReferencesByAddress.TryGetValue(normalizedAddress, out var nestedReferences))
         {

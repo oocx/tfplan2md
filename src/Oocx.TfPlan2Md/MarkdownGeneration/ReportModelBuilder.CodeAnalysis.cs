@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.CodeAnalysis;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -506,9 +509,10 @@ internal partial class ReportModelBuilder
             AttributeChanges = [],
             BeforeJson = null,
             AfterJson = null,
-            ReplacePaths = null,
-            ValueFormatterRegistry = _valueFormatterRegistry
+            ReplacePaths = null
         };
+
+        ResourceValueFormatters.Bind(model, _valueFormatterRegistry);
 
         FinalizeResourceChangeModel(model);
         allChanges.Add(model);

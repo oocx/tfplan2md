@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--CSP-->
+<title>tfplan2md 2.0 — PR Artifacts probe</title>
+<!--
+  Hand-written probe for docs/features/171-html-output/architecture.md §3.7 step 0.
+  Rules this file follows, so its CSP variant behaves like the real report:
+  exactly one style element and one script element, no style="" attributes, no on* attributes.
+  make-variants.py derives the CSP and size variants from this file.
+-->
+<style>
+:root { color-scheme: light dark; font: 14px/1.45 system-ui, sans-serif; interpolate-size: allow-keywords; }
+body { margin: 0 auto; max-width: 1000px; padding: 12px 16px 48px; }
+h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+code { font-size: .92em; }
+.meta { margin: 0; color: color-mix(in srgb, currentColor 70%, transparent); }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: 3px 6px; text-align: left; vertical-align: top; }
+th { background: color-mix(in srgb, currentColor 8%, transparent); }
+td.res { white-space: nowrap; }
+.res b { display: none; padding: 0 .45em; border-radius: 3px; color: #fff; }
+.res .fail { background: #cf222e; }
+.res .fail:not([hidden]) { display: inline; }
+.res .pass { background: #1a7f37; }
+.res .na, .res .man { display: inline; background: #6e7781; }
+.res .na[hidden], .res .man[hidden] { display: none; }
+section.fx { position: relative; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 6px; padding: 6px 10px; margin: 8px 0; }
+section.fx > h3 { font-size: .95rem; margin: 0 0 4px; }
+.hint { font-size: .9em; color: color-mix(in srgb, currentColor 70%, transparent); }
+.status { font-weight: 700; }
+
+/* JS-written results: data-js="pass|fail" on the cell. */
+[data-js] .na { display: none; }
+[data-js="pass"] .pass { display: inline; }
+[data-js="pass"] .fail { display: none; }
+[data-js="fail"] .fail { display: inline; }
+
+/* 0. The inline style element is applied at all. */
+#c-css .pass { display: inline; }
+#c-css .fail { display: none; }
+
+/* 2. :has() with checkbox state, the filter mechanism. */
+body:has(#fx-has:not(:checked)) #c-has .pass { display: inline; }
+body:has(#fx-has:not(:checked)) #c-has .fail { display: none; }
+#fx-has { display: none; }
+.items { margin: 4px 0; padding-left: 1.2em; counter-reset: vis; }
+.items > li { counter-increment: vis; }
+body:has(#f-create:not(:checked)) .items > [data-action="create"],
+body:has(#f-update:not(:checked)) .items > [data-action="update"],
+body:has(#f-delete:not(:checked)) .items > [data-action="delete"],
+body:has(#f-replace:not(:checked)) .items > [data-action="replace"] { display: none; }
+
+/* 3. CSS counter of the filtered set, shown at the list end, moved to the top by anchor positioning. */
+.cnt-slot { anchor-name: --cnt; display: inline-block; min-width: 3.5em; height: 1.45em; border: 1px dashed currentColor; vertical-align: middle; }
+.count { position: absolute; position-anchor: --cnt; top: anchor(top); left: anchor(left); width: anchor-size(width); text-align: center; font-weight: 700; }
+.count::after { content: counter(vis); }
+@supports (anchor-name: --a) and (position-area: bottom) {
+  #c-anchor .pass { display: inline; }
+  #c-anchor .fail { display: none; }
+}
+
+/* 4. popover, positioned with anchor positioning. */
+@supports selector(:popover-open) {
+  #c-popover .pass { display: inline; }
+  #c-popover .fail { display: none; }
+}
+#pop-btn { anchor-name: --popbtn; }
+#pop1 { position-anchor: --popbtn; position-area: bottom span-right; inset: auto; margin: 0; padding: 6px 10px; border: 2px solid #1a7f37; }
+#hint-btn { anchor-name: --hintbtn; }
+#pop2 { position-anchor: --hintbtn; position-area: top span-right; inset: auto; margin: 0; padding: 4px 8px; border: 2px solid #1a7f37; }
+
+/* 5. <dialog> opened by commandfor/command. */
+#dlg1 { border: 2px solid #1a7f37; padding: 10px 14px; }
+#dlg1::backdrop { background: rgb(0 0 0 / .35); }
+
+/* 6. ::details-content: a closed <details> forced open, and an expand-all toggle. */
+@supports selector(::details-content) {
+  #c-details .pass { display: inline; }
+  #c-details .fail { display: none; }
+}
+.forced::details-content { content-visibility: visible; }
+.acc::details-content { block-size: 0; overflow: clip; transition: block-size .25s, content-visibility .25s allow-discrete; }
+.acc[open]::details-content,
+body:has(#x-all:checked) .acc::details-content { block-size: auto; content-visibility: visible; }
+.acc { margin: 2px 0; }
+
+/* 8. External requests: a remote image and a remote CSS background, both laid over a "blocked" label. */
+.netbox { position: relative; display: inline-block; width: 210px; height: 56px; margin: 4px 8px 4px 0; border: 1px solid currentColor; vertical-align: top; }
+.netbox > span { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-weight: 700; color: #1a7f37; }
+.netbox > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.netbox.bg::after { content: ""; position: absolute; inset: 0; background: #fff url("https://github.com/fluidicon.png?probe=css") center / contain no-repeat; }
+
+/* 10. Other §3.5 techniques: support only. */
+@supports (color: light-dark(#000, #fff)) { #c-lightdark .pass { display: inline; } #c-lightdark .fail { display: none; } }
+@supports (interpolate-size: allow-keywords) { #c-interp .pass { display: inline; } #c-interp .fail { display: none; } }
+@supports (scroll-target-group: auto) { #c-scrollspy .pass { display: inline; } #c-scrollspy .fail { display: none; } }
+@supports selector(:target-current) { #c-targetcur .pass { display: inline; } #c-targetcur .fail { display: none; } }
+@supports (content-visibility: auto) and (contain-intrinsic-size: auto 100px) { #c-cv .pass { display: inline; } #c-cv .fail { display: none; } }
+@supports (container-type: inline-size) { #c-cq .pass { display: inline; } #c-cq .fail { display: none; } }
+#c-nest { & .pass { display: inline; } & .fail { display: none; } }
+@scope (#c-scope) { :scope > b.pass { display: inline; } :scope > b.fail:not([hidden]) { display: none; } }
+@supports selector(:open) { #c-open .pass { display: inline; } #c-open .fail { display: none; } }
+@supports (user-select: all) { #c-usel .pass { display: inline; } #c-usel .fail { display: none; } }
+#target-demo:target { outline: 3px solid #1a7f37; scroll-margin-top: 40px; }
+/* Layered normal rules lose to unlayered ones, so this check needs !important. */
+@layer probe { #c-layer .pass { display: inline !important; } #c-layer .fail { display: none !important; } }
+
+.end { margin-top: 2rem; padding: 8px; border: 2px solid #1a7f37; font-weight: 700; }
+</style>
+<script>
+(() => {
+  "use strict";
+  const violations = [];
+  document.addEventListener("securitypolicyviolation", e => violations.push(`${e.violatedDirective} ← ${e.blockedURI || "inline"}`));
+
+  const results = {};
+  function set(id, ok, detail) {
+    results[id] = { ok, detail: detail || "" };
+    const cell = document.getElementById(id);
+    if (!cell) return;
+    cell.dataset.js = ok ? "pass" : "fail";
+    if (detail) {
+      const small = document.createElement("small");
+      small.textContent = " " + detail;
+      cell.append(small);
+    }
+  }
+  function attempt(id, fn) {
+    try { const r = fn(); set(id, r === true || (r && r.ok), r && r.detail); }
+    catch (e) { set(id, false, `${e.name}: ${e.message}`); }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const proto = HTMLButtonElement.prototype;
+    set("j-script", true, "inline script ran");
+    attempt("j-css", () => getComputedStyle(document.querySelector("#c-css .pass")).display !== "none");
+    attempt("j-has", () => {
+      const supported = CSS.supports("selector(:has(a))");
+      const hiddenByFilter = [...document.querySelectorAll('.items > [data-action="delete"]')]
+        .every(li => getComputedStyle(li).display === "none");
+      return { ok: supported && hiddenByFilter, detail: `supports=${supported}, delete rows hidden=${hiddenByFilter}` };
+    });
+    attempt("j-anchor", () => {
+      const slot = document.querySelector(".cnt-slot").getBoundingClientRect();
+      const count = document.querySelector(".count").getBoundingClientRect();
+      const ok = Math.abs(slot.top - count.top) < 3 && Math.abs(slot.left - count.left) < 3;
+      return { ok, detail: `counter at (${Math.round(count.left)},${Math.round(count.top)}), slot at (${Math.round(slot.left)},${Math.round(slot.top)})` };
+    });
+    attempt("j-popover", () => {
+      const btn = document.getElementById("pop-btn"), pop = document.getElementById("pop1");
+      pop.showPopover();
+      const b = btn.getBoundingClientRect(), p = pop.getBoundingClientRect();
+      pop.hidePopover();
+      const anchored = Math.abs(p.top - b.bottom) < 3 && Math.abs(p.left - b.left) < 3;
+      return { ok: anchored, detail: anchored ? "opens anchored under its button" : `opened at (${Math.round(p.left)},${Math.round(p.top)}), button bottom-left (${Math.round(b.left)},${Math.round(b.bottom)})` };
+    });
+    attempt("j-interest", () => {
+      const ok = "interestForElement" in proto;
+      return { ok, detail: ok ? "interestfor supported" : "interestfor not supported (hover popovers need JS or click)" };
+    });
+    attempt("j-dialog", () => {
+      const ok = "commandForElement" in proto && "command" in proto;
+      return { ok, detail: ok ? "commandfor/command supported" : "commandfor not supported" };
+    });
+    attempt("j-details", () => {
+      const p = document.querySelector(".forced p");
+      const ok = CSS.supports("selector(::details-content)") && p.getBoundingClientRect().height > 0;
+      return { ok, detail: ok ? "closed <details> content shown" : "closed <details> content not shown" };
+    });
+    attempt("j-storage", () => {
+      const k = "tfplan2md-probe", v = String(Date.now());
+      localStorage.setItem(k, v);
+      const ok = localStorage.getItem(k) === v;
+      localStorage.removeItem(k);
+      return { ok, detail: "localStorage read/write works" };
+    });
+    attempt("j-untilfound", () => {
+      const ok = "onbeforematch" in document.body;
+      return { ok, detail: ok ? "beforematch supported (find-in-page reveals hidden=until-found)" : "no beforematch" };
+    });
+
+    // External requests: PASS means blocked.
+    const img = document.getElementById("net-img");
+    const imgDone = ok => set("j-net-img", ok, ok ? "remote <img> blocked" : "remote <img> LOADED");
+    if (img.complete) imgDone(img.naturalWidth === 0);
+    else { img.addEventListener("load", () => imgDone(false)); img.addEventListener("error", () => imgDone(true)); }
+    fetch("https://github.com/fluidicon.png?probe=fetch", { mode: "no-cors", cache: "no-store" })
+      .then(() => set("j-net-fetch", false, "remote fetch() SUCCEEDED"))
+      .catch(e => set("j-net-fetch", true, `remote fetch() blocked (${e.name})`));
+
+    // Frame diagnostics for decisions.md.
+    setTimeout(() => {
+      const diag = {};
+      const put = (k, f) => { try { diag[k] = f(); } catch (e) { diag[k] = `${e.name}: ${e.message}`; } };
+      put("location", () => location.href.slice(0, 120));
+      put("origin", () => self.origin);
+      put("framed", () => window.top !== window.self);
+      put("referrer", () => document.referrer || "(none)");
+      put("cookie access", () => (document.cookie, "ok"));
+      put("userAgent", () => navigator.userAgent);
+      put("brands", () => (navigator.userAgentData && navigator.userAgentData.brands || []).map(b => `${b.brand} ${b.version}`).join(", "));
+      put("CSP meta", () => (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || "(none)");
+      put("CSP violations", () => violations.length ? violations.join(" | ") : "(none)");
+      put("document bytes (UTF-8)", () => new TextEncoder().encode(document.documentElement.outerHTML).length);
+      put("results", () => Object.entries(results).map(([k, r]) => `${k}=${r.ok ? "PASS" : "FAIL"}`).join(" "));
+      document.getElementById("diag").textContent = Object.entries(diag).map(([k, v]) => `${k}: ${v}`).join("\n");
+      document.documentElement.dataset.probeDone = "1";
+    }, 1500);
+  });
+})();
+</script>
+</head>
+<body>
+<h1>tfplan2md 2.0 — PR Artifacts probe</h1>
+<p class="meta" id="variant">Variant: <b>base</b> (no CSP meta, no padding)</p>
+<p class="meta">Each row has a result that needs no JavaScript (<b>CSS</b> column) and, if scripts run, a second result (<b>JS</b> column). <b>MANUAL</b> rows need one click or key press, described in the row. For row 8, <b>PASS</b> means the request was blocked.</p>
+
+<table>
+<thead><tr><th>#</th><th>Probe</th><th>CSS (no JS)</th><th>JS</th><th>Manual check</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Inline <code>&lt;style&gt;</code> applied</td>
+  <td class="res" id="c-css"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+  <td class="res" id="j-css"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>—</td></tr>
+<tr><td>1</td><td>Inline <code>&lt;script&gt;</code> runs</td>
+  <td class="res"><b class="man">n/a</b></td>
+  <td class="res" id="j-script"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">did not run</b></td>
+  <td><noscript><b>&lt;noscript&gt; shown: scripting is disabled here.</b></noscript></td></tr>
+<tr><td>2</td><td><code>:has()</code> + checkbox filters</td>
+  <td class="res" id="c-has"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+  <td class="res" id="j-has"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>Section 2: toggling a checkbox shows/hides its rows.</td></tr>
+<tr><td>3</td><td>CSS counter of filtered rows, moved to the top by anchor positioning</td>
+  <td class="res" id="c-anchor"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+  <td class="res" id="j-anchor"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>Section 2: the dashed box shows <b>4</b>; it follows the checkboxes.</td></tr>
+<tr><td>4a</td><td><code>popover</code> + anchor positioning</td>
+  <td class="res" id="c-popover"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+  <td class="res" id="j-popover"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>Section 4: click the button; a green box opens right under it.</td></tr>
+<tr><td>4b</td><td>Hover popover (<code>interestfor</code>)</td>
+  <td class="res"><b class="man">MANUAL</b></td>
+  <td class="res" id="j-interest"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>Section 4: hover the second button; a box opens above it.</td></tr>
+<tr><td>5</td><td><code>&lt;dialog&gt;</code> + <code>commandfor</code></td>
+  <td class="res"><b class="man">MANUAL</b></td>
+  <td class="res" id="j-dialog"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>Section 5: click; a modal dialog saying PASS opens.</td></tr>
+<tr><td>6</td><td><code>::details-content</code> expand-all</td>
+  <td class="res" id="c-details"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+  <td class="res" id="j-details"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>Section 6: the closed box shows its text; "Expand all" opens three.</td></tr>
+<tr><td>7</td><td><code>localStorage</code></td>
+  <td class="res"><b class="man">n/a</b></td>
+  <td class="res" id="j-storage"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>—</td></tr>
+<tr><td>8a</td><td>Remote <code>&lt;img&gt;</code> / CSS <code>url()</code> blocked</td>
+  <td class="res"><b class="man">MANUAL</b></td>
+  <td class="res" id="j-net-img"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>Section 8: both boxes still read "blocked" (no GitHub logo).</td></tr>
+<tr><td>8b</td><td>Remote <code>fetch()</code> blocked</td>
+  <td class="res"><b class="man">n/a</b></td>
+  <td class="res" id="j-net-fetch"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>—</td></tr>
+<tr><td>9</td><td><code>hidden="until-found"</code> + find in page</td>
+  <td class="res"><b class="man">MANUAL</b></td>
+  <td class="res" id="j-untilfound"><b class="pass" hidden>PASS</b><b class="fail" hidden>FAIL</b><b class="na">no JS</b></td>
+  <td>Ctrl+F <code>quokkazebra</code>: section 9 reveals a PASS line. Ctrl+F <code>wombatheron</code>: a closed details opens.</td></tr>
+</tbody>
+</table>
+
+<h2>10. Other §3.5 techniques (support only, no JS)</h2>
+<table>
+<tbody>
+<tr><td><code>light-dark()</code></td><td class="res" id="c-lightdark"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+    <td><code>interpolate-size</code></td><td class="res" id="c-interp"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+    <td><code>scroll-target-group</code></td><td class="res" id="c-scrollspy"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td></tr>
+<tr><td><code>:target-current</code></td><td class="res" id="c-targetcur"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+    <td><code>content-visibility</code></td><td class="res" id="c-cv"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+    <td>container queries</td><td class="res" id="c-cq"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td></tr>
+<tr><td>CSS nesting</td><td class="res" id="c-nest"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+    <td><code>@scope</code></td><td class="res" id="c-scope"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+    <td><code>@layer</code></td><td class="res" id="c-layer"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td></tr>
+<tr><td><code>:open</code></td><td class="res" id="c-open"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+    <td><code>user-select: all</code></td><td class="res" id="c-usel"><b class="pass" hidden>PASS</b><b class="fail">FAIL</b></td>
+    <td><a href="#target-demo">Deep link</a> → <code>:target</code></td><td><span id="target-demo">outlined green after the click</span></td></tr>
+</tbody>
+</table>
+
+<h2>Fixtures</h2>
+
+<section class="fx" id="s2">
+  <h3>2–3. Filters and filtered count</h3>
+  <input type="checkbox" id="fx-has" aria-hidden="true" tabindex="-1">
+  <form id="filters" aria-label="Filter by action">
+    <label><input type="checkbox" id="f-create" checked> create</label>
+    <label><input type="checkbox" id="f-update" checked> update</label>
+    <label><input type="checkbox" id="f-delete"> delete</label>
+    <label><input type="checkbox" id="f-replace" checked> replace</label>
+  </form>
+  <p>Visible resources: <span class="cnt-slot" aria-hidden="true"></span>
+    <span class="hint">Expected <b>4</b> now (delete is unchecked). Check "delete" → 6; then uncheck "create" → 4.</span></p>
+  <ul class="items" id="items">
+    <li data-action="create">azurerm_resource_group.main — create</li>
+    <li data-action="create">azurerm_storage_account.logs — create</li>
+    <li data-action="update">azurerm_key_vault.main — update</li>
+    <li data-action="delete">azurerm_virtual_network.old — delete</li>
+    <li data-action="delete">azurerm_subnet.old — delete</li>
+    <li data-action="replace">azurerm_linux_virtual_machine.app — replace</li>
+  </ul>
+  <span class="count" id="count" role="status"></span>
+  <p class="hint">The number is a CSS counter generated after the list. If anchor positioning fails, it appears down here instead of in the dashed box.</p>
+</section>
+
+<section class="fx" id="s4">
+  <h3>4. Popovers</h3>
+  <button type="button" id="pop-btn" popovertarget="pop1">Open popover (click)</button>
+  <div id="pop1" popover><b>PASS</b>: popover open. It should touch the bottom-left corner of its button.</div>
+  &nbsp;
+  <button type="button" id="hint-btn" interestfor="pop2">Hover popover (hover or focus)</button>
+  <div id="pop2" popover="hint"><b>PASS</b>: hover popover open (interestfor).</div>
+</section>
+
+<section class="fx" id="s5">
+  <h3>5. Dialog with command invokers</h3>
+  <button type="button" commandfor="dlg1" command="show-modal" id="dlg-open">Open dialog (click)</button>
+  <dialog id="dlg1" aria-labelledby="dlg1-title">
+    <p id="dlg1-title"><b>PASS</b>: modal dialog opened by <code>commandfor</code>, without JavaScript.</p>
+    <button type="button" commandfor="dlg1" command="close" id="dlg-close">Close (command="close")</button>
+  </dialog>
+</section>
+
+<section class="fx" id="s6">
+  <h3>6. Details</h3>
+  <details class="forced"><summary>This &lt;details&gt; is closed</summary><p class="status">PASS: <code>::details-content</code> shows a closed details' content.</p></details>
+  <p><label><input type="checkbox" id="x-all"> Expand all (CSS only)</label></p>
+  <details class="acc"><summary>Resource A</summary><p>Content A</p></details>
+  <details class="acc"><summary>Resource B</summary><p>Content B</p></details>
+  <details class="acc"><summary>Resource C</summary><p>Content C</p></details>
+  <p class="hint">Exclusive group (<code>&lt;details name&gt;</code>): opening one closes the other.</p>
+  <details name="ex" id="ex1"><summary>Exclusive 1</summary><p>One</p></details>
+  <details name="ex" id="ex2"><summary>Exclusive 2</summary><p>Two</p></details>
+</section>
+
+<section class="fx" id="s8">
+  <h3>8. External requests (must be blocked)</h3>
+  <span class="netbox"><span>&lt;img&gt;: blocked = PASS</span><img id="net-img" src="https://github.com/fluidicon.png?probe=img" alt=""></span>
+  <span class="netbox bg"><span>CSS url(): blocked = PASS</span></span>
+  <p class="hint">A GitHub logo covering a box means that request reached github.com: FAIL.</p>
+</section>
+
+<section class="fx" id="s9">
+  <h3>9. Find in page</h3>
+  <div hidden="until-found" id="uf"><p class="status">PASS: the word quokkazebra was found and revealed this hidden="until-found" block.</p></div>
+  <details id="uf-details"><summary>Closed details for find-in-page</summary><p>PASS: wombatheron found inside a closed details.</p></details>
+</section>
+
+<h2>Diagnostics (written by JS)</h2>
+<pre id="diag">Scripts did not run.</pre>
+
+<!--PADDING-->
+<p class="end" id="end">END OF DOCUMENT: the whole file was delivered.</p>
+</body>
+</html>

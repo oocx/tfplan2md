@@ -14,7 +14,8 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 internal static class PlanContextSection
 {
     /// <summary>
-    /// Writes a note about the actions that attach to no rendered resource. Their details come with a later pre-release.
+    /// Writes the actions that attach to no rendered resource: invoke actions and lifecycle actions of unchanged
+    /// resources, with their details.
     /// </summary>
     /// <param name="context">The report context.</param>
     internal static void WriteOtherActions(HtmlReportContext context)

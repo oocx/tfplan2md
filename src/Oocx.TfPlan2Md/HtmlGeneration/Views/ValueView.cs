@@ -11,8 +11,8 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// </summary>
 /// <remarks>
 /// Values are written as text; sensitive-value tokens become <c>(sensitive)</c> inside <see cref="HtmlWriter.Text"/>.
-/// The semantic icons, Azure resource ID formatting and GUID name resolution of the markdown report are not applied
-/// yet; they come when the value formatters return structured values (§3.4).
+/// Semantic icons, readable Azure resource IDs and resolved names come as a <see cref="Reporting.Values.DisplayValue"/>
+/// from the value formatter; a value without one is shown as it is (§3.4).
 /// Related feature: docs/features/010 (unchanged values), 106 (known after apply), 148 (compact collection diffs),
 /// docs/features/171-html-output/architecture.md (§3.4 structured values, §3.5.2 markup).
 /// </remarks>

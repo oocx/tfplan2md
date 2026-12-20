@@ -8,8 +8,9 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// flags and the number of changed attributes.
 /// </summary>
 /// <remarks>
-/// The facts come from the masked attribute rows, so a sensitive value is never shown here. Provider-specific summary
-/// lines (role assignments, firewall rules, …) come with the provider views (§3.7 step 4).
+/// The details after the name are the provider's summary line, as the markdown report writes it, without the changed
+/// attribute names (R7); without one, the facts come from the masked attribute rows, so a sensitive value is never
+/// shown here.
 /// Related feature: docs/features/011 and 024 (resource summaries), 038/057 (import, move, deposed).
 /// </remarks>
 internal static class ResourceSummaryLine

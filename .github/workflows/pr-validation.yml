@@ -467,7 +467,7 @@ jobs:
           $tfplan2md --principal-mapping examples/comprehensive-demo/demo-principals.json \
             --code-analysis-results "examples/static-analysis/*.sarif" \
             --format html --output artifacts/html-validate/comprehensive-demo.html examples/comprehensive-demo/plan.json > /dev/null
-          for plan in src/tests/Oocx.TfPlan2Md.TUnit/TestData/*.json src/tests/Oocx.TfPlan2Md.TUnit/TestData/tf114/*.json; do
+          for plan in src/tests/Oocx.TfPlan2Md.TUnit/TestData/*.json src/tests/Oocx.TfPlan2Md.TUnit/TestData/tf114/*.json src/tests/Oocx.TfPlan2Md.TUnit/TestData/Html/*.json; do
             # Invalid plans are test inputs for parse errors; they produce no report.
             $tfplan2md --format html --output "artifacts/html-validate/$(basename "$plan" .json).html" "$plan" > /dev/null 2>&1 || true
           done

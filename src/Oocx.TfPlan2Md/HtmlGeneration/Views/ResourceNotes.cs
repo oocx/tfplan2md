@@ -38,7 +38,7 @@ internal static class ResourceNotes
     }
 
     /// <summary>
-    /// Writes a note about lifecycle actions attached to the resource. Their details come with a later pre-release.
+    /// Writes the lifecycle actions attached to the resource, with their details.
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="change">The resource.</param>

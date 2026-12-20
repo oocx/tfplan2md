@@ -31,8 +31,7 @@ internal static class AttributeTableView
             var tree = change.NamedElements.Count > 0 ? NamedElementTree.Build(change, context.Model.ShowUnchangedValues) : null;
             if (tree is not null)
             {
-                NamedRowsView.WriteTreeItems(html, table, tree.Items, depth: 0);
-                NamedRowsView.WriteRowsMissingFromTree(html, table, tree);
+                NamedRowsView.WriteTree(html, table, tree);
             }
             else
             {

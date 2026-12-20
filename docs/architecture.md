@@ -203,7 +203,17 @@ tfplan2md/
 │   ├── CliParser.cs             # Argument parsing
 │   ├── CliOptions.cs            # Parsed CLI options (record)
 │   ├── CliParseException.cs     # Invalid argument errors
+│   ├── OutputJobs.cs            # OutputFormat, output jobs, rejected output combinations (feature 171)
 │   └── HelpTextProvider.cs      # Usage documentation
+│
+├── Reporting/                   # Format-neutral review model shared by both renderers (feature 171, growing)
+│   ├── Drift/                   # Drift ignore rules, path tokenizer, value comparer, prior state index
+│   └── Masking/                 # Sensitive-value masking and tokens (SensitiveStateMasker, SensitiveValueTokens)
+│
+├── HtmlGeneration/              # Self-contained HTML report (feature 171, 2.0 pre-release)
+│   ├── HtmlWriter.cs            # Encode-by-default writer; TrustedRaw only for Assets
+│   ├── HtmlReportRenderer.cs    # Document frame with CSP meta tag
+│   └── Assets/                  # css/ layer files, combined with their CSP hash at build time
 │
 ├── Parsing/                     # Terraform plan JSON parsing
 │   ├── TerraformPlan.cs         # Domain models (records)

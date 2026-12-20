@@ -5,6 +5,7 @@
 using Oocx.TfPlan2Md.CLI;
 using Oocx.TfPlan2Md.CodeAnalysis;
 using Oocx.TfPlan2Md.Diagnostics;
+using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
@@ -326,6 +327,17 @@ internal sealed class CompositionRoot(CliOptions options)
     }
 
     /// <summary>
+    /// Creates the HTML report renderer, only when an HTML output is requested, so markdown-only runs compose nothing
+    /// of the HTML side.
+    /// Related feature: docs/features/171-html-output/architecture.md (§3.4, Composition).
+    /// </summary>
+    /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
+    internal HtmlReportRenderer? CreateHtmlReportRenderer()
+    {
+        return options.OutputJobs.Any(job => job.Format == OutputFormat.Html) ? new HtmlReportRenderer() : null;
+    }
+
+    /// <summary>
     /// Creates code analysis input from CLI options.
     /// Loads SARIF results and parses severity thresholds.
     /// </summary>
@@ -424,7 +436,8 @@ internal sealed class CompositionRoot(CliOptions options)
             Renderer: renderer,
             DiagnosticContext: diagnosticContext,
             CodeAnalysisInput: codeAnalysisInput,
-            Identity: providerRegistry.Identity);
+            Identity: providerRegistry.Identity,
+            HtmlRenderer: CreateHtmlReportRenderer());
     }
 }
 
@@ -438,6 +451,7 @@ internal sealed record ApplicationServices(
     MarkdownRenderer Renderer,
     DiagnosticContext? DiagnosticContext,
     CodeAnalysisInput? CodeAnalysisInput,
-    MarkdownGeneration.Identity.IdentityServices? Identity = null);
+    MarkdownGeneration.Identity.IdentityServices? Identity = null,
+    HtmlReportRenderer? HtmlRenderer = null);
 
 #pragma warning restore CA1506

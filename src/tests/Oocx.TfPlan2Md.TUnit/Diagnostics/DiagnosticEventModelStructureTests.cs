@@ -45,7 +45,7 @@ public class DiagnosticEventModelStructureTests
             .BeNull();
 #pragma warning restore S3011
 
-        var programEntrySource = await File.ReadAllTextAsync(GetRepositoryFilePath("src", "Oocx.TfPlan2Md", "ProgramEntry.cs"));
+        var programEntrySource = await File.ReadAllTextAsync(GetRepositoryFilePath("src", "Oocx.TfPlan2Md", "ProgramEntry.Outputs.cs"));
 
         programEntrySource.Should().Contain("DiagnosticMarkdownFormatter.Format");
         programEntrySource.Should().NotContain("GenerateMarkdownSection", because: "ProgramEntry should assemble debug output via the dedicated formatter");

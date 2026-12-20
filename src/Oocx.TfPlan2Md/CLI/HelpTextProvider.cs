@@ -21,6 +21,8 @@ public static class HelpTextProvider
         var options = new (string Option, string Description)[]
         {
             ("-o, --output <file>", "Write output to a file instead of stdout."),
+            ("--format <markdown|html>", "Output format (default: markdown). html writes a self-contained HTML report."),
+            ("--html-output <file>", "Also write the HTML report to this file, next to the markdown output."),
             ("-t, --template <name>", "Use a built-in template by name (default or summary)."),
             ("--report-title <title>", "Override the report title (level-1 heading) with a custom value."),
             ("-p, --principal-mapping <file>", "Map principal IDs to names using a JSON file."),
@@ -39,7 +41,7 @@ public static class HelpTextProvider
             ("--hide-unchanged-outputs", "Opt in to hide outputs whose Terraform action is no-op."),
             ("--ignore-azure-id-case-changes", "Suppress attribute changes where before/after values differ only in casing (default: on). Use --no-ignore-azure-id-case-changes to disable."),
             ("--hide-metadata", "Hide tfplan2md version/commit/timestamp metadata in the header."),
-            ("--show-sensitive", "Show sensitive values unmasked."),
+            ("--show-sensitive", "Show sensitive values unmasked (markdown only; rejected with HTML output)."),
             ("--debug", "Append diagnostic information to the report."),
             ("-h, --help", "Display this help message."),
             ("-v, --version", "Display version information."),
@@ -70,6 +72,9 @@ public static class HelpTextProvider
             string.Empty,
             "# Bitbucket-friendly rendering",
             "tfplan2md plan.json --render-target bitbucket",
+            string.Empty,
+            "# Markdown comment plus HTML report",
+            "tfplan2md plan.json --output plan.md --html-output plan.html",
             string.Empty,
             "# With output file and built-in summary template",
             "tfplan2md plan.json --output plan.md --template summary"

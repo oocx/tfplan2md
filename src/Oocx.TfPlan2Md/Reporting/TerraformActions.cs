@@ -1,5 +1,5 @@
 using Oocx.TfPlan2Md.Reporting;
-namespace Oocx.TfPlan2Md.MarkdownGeneration;
+namespace Oocx.TfPlan2Md.Reporting;
 
 /// <summary>
 /// Canonical Terraform action names and their display symbols.

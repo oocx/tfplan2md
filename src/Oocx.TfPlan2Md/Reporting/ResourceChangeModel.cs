@@ -337,6 +337,22 @@ public partial class ResourceChangeModel
     internal IReadOnlyList<Models.NamedElementModel> NamedElements { get; set; } = [];
 
     /// <summary>
+    /// Gets or sets the attribute rows of inline children that parent-child grouping moved out of
+    /// <see cref="AttributeChanges"/> into a child table. The markdown child table shows them pre-formatted; the HTML
+    /// report renders the rows themselves, so no attribute is lost (ADR-013).
+    /// Related feature: docs/features/171-html-output/architecture.md (§3.4 completeness by construction).
+    /// </summary>
+    internal IReadOnlyList<AttributeChangeModel> MergedInlineAttributeChanges { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the separate child resources that parent-child grouping merged into this parent and removed from
+    /// the module's resource list. The HTML report renders them as nested resources.
+    /// Related feature: docs/features/068-parent-child-resource-grouping/specification.md,
+    /// docs/features/171-html-output/architecture.md (§3.4 completeness by construction).
+    /// </summary>
+    internal IReadOnlyList<ResourceChangeModel> MergedChildResources { get; set; } = [];
+
+    /// <summary>
     /// Gets or sets the configuration references of nested blocks with constant names, keyed by name-keyed attribute
     /// path (for example <c>network_rule_collection["c"].rule["r"].destination_ip_groups</c>).
     /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 11).

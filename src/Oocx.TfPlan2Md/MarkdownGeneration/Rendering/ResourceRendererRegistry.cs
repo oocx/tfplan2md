@@ -32,6 +32,12 @@ internal sealed class ResourceRendererRegistry
     }
 
     /// <summary>
+    /// Gets the resource types that have a provider renderer. The HTML report flags these until their HTML view exists.
+    /// Related feature: docs/features/171-html-output/architecture.md (§3.7 step 2).
+    /// </summary>
+    internal IReadOnlySet<string> ResourceTypes => new HashSet<string>(_renderers.Keys, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Resolves a renderer for a Terraform resource type.
     /// </summary>
     /// <param name="resourceType">Terraform resource type, for example <c>azurerm_resource_group</c>.</param>

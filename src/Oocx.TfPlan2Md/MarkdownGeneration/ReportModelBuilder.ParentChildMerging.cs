@@ -45,6 +45,7 @@ internal partial class ReportModelBuilder
 
             var groups = new List<ChildResourceGroup>();
             var inlineAttributeNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var removedBefore = removedChildren.ToHashSet();
 
             foreach (var relationship in relationships)
             {
@@ -69,6 +70,9 @@ internal partial class ReportModelBuilder
 
                 groups.Add(CreateChildResourceGroup(relationship, allInlineRows, inlineRows, allSeparateRows, separateRows));
             }
+
+            // The HTML report renders merged children as nested resources (171 architecture §3.4).
+            parent.MergedChildResources = allChanges.Where(child => removedChildren.Contains(child) && !removedBefore.Contains(child)).ToList();
 
             if (groups.Count == 0)
             {
@@ -208,6 +212,9 @@ internal partial class ReportModelBuilder
         }
 
         var originalCount = changes.Count;
+
+        // The HTML report renders these rows itself instead of the pre-formatted child table (171 architecture §3.4).
+        parent.MergedInlineAttributeChanges = changes.Where(attr => IsInlineAttributeName(attr.Name, inlineAttributeNames)).ToList();
         changes.RemoveAll(attr => IsInlineAttributeName(attr.Name, inlineAttributeNames));
 
         return changes.Count != originalCount;

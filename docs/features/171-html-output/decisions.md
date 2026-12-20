@@ -130,6 +130,18 @@ was checked, what remains uncertain, and one suggested next step.
   remain. Two more snapshots cover the debug section (mapping loaded, mapping not found).
   **Next:** the maintainer looks at artifact 6, then review #3 (Codex `gpt-6.2-sol`,
   `--base ae12e38d`) before alpha.1.
+- **2026-12-20** — Maintainer feedback on artifact 6. (1) The default preview is about
+  1,000px wide, so the navigator now sits beside the report only from 80rem (the expanded
+  preview), in a `minmax(19rem, 26rem)` column; below that it stacks above the report and scrolls
+  on its own. Names wrap after dots (`c58f22ce`). (2) "Show preview by default" (gear icon) is not
+  part of the artifact: the REST response and `gh pr-artifact publish`/`edit` have no such field
+  or flag, so it looks like a viewer preference that the uploader cannot set. (3) A summary
+  comment can link to the report without a new feature: publishing by name keeps the artifact
+  number, so the pipeline can publish the HTML, read the URL with
+  `gh pr-artifact view <pr> <number> --json url`, and append a link to the `--template summary`
+  output before posting it. A built-in option for the link (for example `--report-link <url>`)
+  would be a new CLI feature for the specification. Whether a URL can open the preview expanded
+  is not known: nothing in the CLI or API shows one, and the browser was not available to try.
 
 ## 4. Maintainer decisions
 

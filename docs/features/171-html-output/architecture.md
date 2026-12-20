@@ -103,13 +103,13 @@ The renderer writes state as real form controls and attributes (`data-action`,
 
 | Need | Technique |
 |---|---|
-| Facet filters | Checkboxes in a `<form>` in the toolbar; `body:has(#f-delete:not(:checked)) [data-action=delete] { display: none }` |
-| Filtered counts | CSS counters skip `display: none` elements; the counter is shown at the end of the list and placed at the top with anchor positioning (verify in step 0) |
+| Facet filters | Checkboxes in a `<form>` in the toolbar; `body:has(#fa-delete:not(:checked)) [data-action=delete] { display: none }`. The CSP is static, so open-ended values (modules, providers, resource types) get numbered slots (`data-fm`/`data-fp`/`data-ft`: 48, 16 and 64), and the stylesheet generator writes one rule per slot into the `state` layer; the last slot of each holds "N other …". Screen only: print shows everything |
+| Filtered counts | CSS counters skip `display: none` elements. The counter runs over a flat, visually hidden "tally" list (one `aria-hidden` item per card, with the card's facet attributes) placed before the toolbar, and the toolbar shows it with `::before { content: counter(shown) }`. Counters cannot reach out of size containers (`main` and the cards are `inline-size` containers), which rules out counting the cards themselves; with the tally in document order no anchor positioning is needed |
 | Expand all / changed-only | A toggle plus `:has()`, which overrides `::details-content` visibility; `interpolate-size: allow-keywords` for animation |
 | Exclusive sections, tabs | `<details name="…">`, or radio groups with `:has()` |
-| Identity and value popovers | `popover` + `popovertarget`, positioned with `anchor-name` / `position-anchor` / `position-area`; interest invokers for hover where shipped |
-| Large-value dialog | `<dialog>` with `command="show-modal"` / `commandfor` invoker buttons |
-| Diff layout switch | One structured diff table, re-laid out by CSS grid under a radio toggle. Content is never duplicated, which keeps R8. |
+| Identity and value popovers | `popover` + `popovertarget` on a button around the chip, positioned by the implicit invoker anchor and `position-area` with fallbacks. A shortened Azure resource ID gets a 🔗 button with the full ID. Hover (`interestfor`) is not used yet |
+| Large-value dialog | The large value sits inside a `<dialog>` that CSS shows in place while it is closed; a `command="show-modal"` / `commandfor` button opens the same element as a modal, so the value is written once (R8) |
+| Diff layout switch | One diff, written once: unchanged lines, then each run of changed lines as a hunk of `<del>`/`<ins>` lines with the changed words in `<mark>`. A radio sets `--diff: split` and a style container query lays each hunk out as a two-column grid. Content is never duplicated, which keeps R8. |
 | Theme | `color-scheme` + `light-dark()`; a three-way radio overrides `prefers-color-scheme` |
 | Navigation | `:target` highlight, `scroll-margin-top` under the sticky header, scroll-spy via `scroll-target-group` / `:target-current` |
 | Large plans | `content-visibility: auto` + `contain-intrinsic-size` on resource cards |
@@ -119,6 +119,13 @@ Rules: a control that is not native (`<input>`, `<button>`, `<details>`, `<dialo
 an accessible name and keyboard focus. Hidden-by-filter content stays in the DOM (it is not
 removed), and the verdict banner is never filterable. Each technique gets a Playwright test
 with scripts disabled.
+
+The script (`Assets/js/report.js`, embedded with its SHA-256 in `script-src` like the
+stylesheet) adds only search (it hides misses with `data-search="miss"`), copy buttons
+(`navigator.clipboard`, falling back to selecting the text and `execCommand('copy')`) and the
+`j`/`k`/`e`/`/` keys. It reads and writes text with `textContent` and `createElement`, and uses
+no storage, cookies or origin. Without it the search field and key help stay `hidden`, and
+copyable values are `user-select: all`.
 
 #### 3.5.2 CSS architecture and visual style
 

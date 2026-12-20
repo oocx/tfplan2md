@@ -11,6 +11,7 @@ Add one row per review. Put the full report in `reviews/NN-<reviewer>.md`.
 | 3 | 2026-12-20 | Codex (`gpt-6.2-sol`) | `ae12e38d..0024992c` | REWORK (2 Blocker, 5 Major), fixed on the branch except one Major declined by the maintainer | [reviews/03-codex.md](reviews/03-codex.md) |
 | 4 | 2026-12-20 | Antigravity (`gemini-4-neon`) | `c4414bd3..1dafbfb5` | APPROVED (4 Major, 4 Minor, 2 Suggestion), fixed on the branch except the bridge replacement, planned before beta | [reviews/04-gemini.md](reviews/04-gemini.md) |
 | 5 | 2026-12-20 | Codex (`gpt-6.2-sol`) | `2698de3b..59c5914a` | REWORK (2 Blocker, 5 Major), fixed on the branch except one Major left to the maintainer | [reviews/05-codex.md](reviews/05-codex.md) |
+| 6 | 2026-12-20 | Antigravity (`gemini-4-neon`) | `59c5914a..9fc1ad61` | APPROVED (1 Major, 4 Minor, 1 Suggestion), fixed on the branch except one part of a Minor | [reviews/06-gemini.md](reviews/06-gemini.md) |
 
 **Review #3 fixes** (`8520c8d0`): Azure DevOps provider secrets are hidden in the HTML rows (sentinel
 test), the clear verdict names output and action changes, every id goes through one allocator (whole-document
@@ -44,6 +45,20 @@ layout, because stacked above the report it pushed the report a long scroll down
 all are CSS overrides of `::details-content`. While one is selected, a card's own toggle changes its `open` state
 (and what assistive technology announces) but not what is shown, until "As rendered" is chosen again. CSS cannot set
 `open`. A fix needs either the script (set `open` on every card when the mode changes, with the CSS override kept for
-the no-script case), which goes beyond "search, clipboard and keyboard only", or dropping the two modes.
+the no-script case), which goes beyond "search, clipboard and keyboard only", or dropping the two modes. **Decided** by the maintainer: the script sets `open` on every card, with the CSS override as the
+no-script fallback (`6c3c844a`, decisions §4).
 
-**Next review:** #6, Antigravity (`gemini-4-neon`), from `59c5914a` (after a rebase, pass the rebased commit with the subject "docs(171): hand off alpha.2 interactivity before review #5").
+**Review #6 fixes:**
+
+- `e02c8519`: a large value with no changed lines (unchanged, or equal once JSON is indented) previews its first
+  lines instead of an empty box (Major). Upper-case port attribute names (`PORT`, `HTTP_PORT`, `WEBSITES_PORT`) are
+  recognised. Print hides the script's copy buttons. Expand all also applies on a radio `change` without a click,
+  and the browser test covers a click on the checked option (Suggestion).
+- `8f0395bf`: the id invariant also resolves `interestfor`, `popovertarget` and `commandfor` targets in every
+  TestData report. The 1,000-resource size plan gives each updated virtual machine a changed 40-line script, so
+  line diffs, word highlights and previews count towards the 4 MB budget.
+
+**Declined:** the early stop in `WordDiff.Compare` before tokenizing. Tokenizing is linear in the line length, and the
+65,536-cell cap already bounds the quadratic part; a token count cannot be bounded from the length without tokenizing.
+
+**Next review:** #7, Codex (`gpt-6.2-sol`), from `9fc1ad61` (after a rebase, pass the rebased commit with the subject "docs(171): hand off finished alpha.2 before review #6").

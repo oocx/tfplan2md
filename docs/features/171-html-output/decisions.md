@@ -313,6 +313,26 @@ was checked, what remains uncertain, and one suggested next step.
   - **Review #6 focus:** R7 for the new popovers (finding messages, port values, previews); whether the preview
     keeps R8 on plans with many large values; whether an `aria-label` on the invoker hides the value from assistive
     technology; and the script's Expand all against the R5 exception.
+- **2026-12-20** — Review #6 (Antigravity `gemini-4-neon`, `59c5914a..9fc1ad61`) returned APPROVED with 1 Major,
+  4 Minor and 1 Suggestion. All are fixed in `e02c8519` and `8f0395bf`, except the `WordDiff` early stop, which is
+  declined with a reason ([reviews.md](reviews.md)). The review found no R7 gap in the new popovers. `afc1b72d` regenerates
+  the demo (147,321 bytes; re-uploaded as artifact 6).
+  - **Checked:**
+    - `scripts/test-2x.sh --all`: 3,959 of 3,959 passed.
+    - html-validate passed on 171 reports.
+    - The id invariant now resolves every `interestfor`, `popovertarget` and `commandfor` target in every TestData
+      report.
+    - The 1,000-resource size test, now with a changed 40-line script on every updated VM, stays within 4 MB.
+  - **alpha.2 verdict:** ready for the maintainer's preview check. The code side is complete: the three decisions
+    are built, and reviews #5 and #6 are fixed. In artifact 6 (PR Artifacts tab, Edge), please check:
+    1. Hover and focus on an identity chip, the ⚠️ marker on `min_tls_version` (storage account `logs`), a "large
+       value, shown below" link, and a port such as `🔌 8080` (container app) or `🔌 80` and `🔌 443` in the network rules.
+    2. View → Expand all, then close one card with its own toggle.
+    3. The copy button in the null-origin frame (✓, or "Ctrl+C" when both clipboard paths fail).
+
+    Then mark the PR ready for review, so the full CI runs, including the Playwright install, html-validate and the
+    ARM64 size gate.
+  - **Next:** §3.7 step 4 (provider views). Review #7 (Codex) comes after it, from `9fc1ad61`.
 
 ## 4. Maintainer decisions
 

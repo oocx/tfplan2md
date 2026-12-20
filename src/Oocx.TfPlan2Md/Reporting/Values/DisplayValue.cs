@@ -25,7 +25,19 @@ internal sealed record DisplayPart(DisplayPartKind Kind, string Text);
 /// <param name="Name">The name shown in the report.</param>
 /// <param name="Id">The identifier as written in the plan.</param>
 /// <param name="Source">Where the name came from, such as <c>mapping: users</c> or <c>built-in</c>.</param>
-internal sealed record DisplayIdentity(string Name, string Id, string Source);
+internal sealed record DisplayIdentity(string Name, string Id, string Source)
+{
+    /// <summary>
+    /// Returns whether two identities are the same legend row: IDs compare without case, as GUIDs do (feature 147).
+    /// </summary>
+    /// <param name="left">One identity.</param>
+    /// <param name="right">The other identity.</param>
+    /// <returns><c>true</c> for the same row.</returns>
+    internal static bool SameRow(DisplayIdentity left, DisplayIdentity right)
+        => string.Equals(left.Id, right.Id, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(left.Name, right.Name, StringComparison.Ordinal)
+            && string.Equals(left.Source, right.Source, StringComparison.Ordinal);
+}
 
 /// <summary>
 /// An attribute value as the report shows it: icons, readable Azure resource IDs and resolved names, without markup.

@@ -27,7 +27,7 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSe
     {
         var legend = new List<DisplayIdentity>();
         _legends.Push(legend);
-        return new ResourceValueScope(this, legend, formatter?.BeginResource(change));
+        return new ResourceValueScope(this, legend, formatter?.BeginResource(change, ShownValues.Of(change, row => IsMasked(change, row))));
     }
 
     /// <summary>
@@ -65,7 +65,7 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSe
     /// </summary>
     /// <param name="value">The text.</param>
     /// <returns><c>true</c> for a placeholder.</returns>
-    private static bool IsPlaceholder(string value)
+    internal static bool IsPlaceholder(string value)
         => value.StartsWith("(known after apply", StringComparison.Ordinal) || value.StartsWith("(sensitive", StringComparison.Ordinal);
 
     /// <summary>
@@ -77,7 +77,7 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSe
     {
         if (display is not null && _legends.TryPeek(out var legend))
         {
-            legend.AddRange(display.Identities.Where(identity => !legend.Contains(identity)));
+            legend.AddRange(display.Identities.Where(identity => !legend.Exists(known => DisplayIdentity.SameRow(known, identity))));
         }
 
         return display;

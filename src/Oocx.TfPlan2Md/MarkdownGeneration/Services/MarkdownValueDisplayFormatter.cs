@@ -22,28 +22,35 @@ internal sealed class MarkdownValueDisplayFormatter(
     IconProviderRegistry? icons,
     ResourceRendererRegistry? renderers = null) : IValueDisplayFormatter
 {
+    /// <summary>The innermost resource being formatted; each one knows the resource around it.</summary>
+    private ResourceDisplayScope? _resource;
+
     /// <summary>Gets the identity markers, or <c>null</c> when names are not resolved.</summary>
     private IdentityMarkerTable? Markers => values.Identity is { Enabled: true } identity ? identity.Markers : null;
 
     /// <inheritdoc/>
-    public IDisposable BeginResource(ResourceChangeModel change)
+    public IDisposable BeginResource(ResourceChangeModel change, IReadOnlyList<KeyValuePair<string, string>> shownValues)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return values.Identity?.BeginResource(change.Type, change.Address) ?? EmptyScope.Instance;
+        ArgumentNullException.ThrowIfNull(shownValues);
+        var resource = new ResourceDisplayScope(this, change, Markers, values.Identity?.BeginResource(change.Type, change.Address), _resource);
+        _resource = resource;
+        resource.DecideCollisions(shownValues);
+        return resource;
     }
 
     /// <inheritdoc/>
     public DisplayValue? Format(ResourceChangeModel change, string attributePath, string value)
     {
         ArgumentNullException.ThrowIfNull(change);
-        if (string.IsNullOrWhiteSpace(value) || !MarkupDisplayParser.CanReadBack(value))
+        var resource = _resource;
+        var markup = resource is null ? FormatMarkup(change, attributePath, value) : resource.Markup(attributePath, value);
+        if (markup is null)
         {
-            // A value with markup characters is shown as it is: its formatted text could not be read back exactly.
             return null;
         }
 
-        var markup = MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(attributePath, value, change.ProviderName, null, values, icons);
-        var display = MarkupDisplayParser.Parse(markup, Markers);
+        var display = resource is null ? ResourceDisplayScope.ReadOutside(markup, Markers) : resource.Read(markup);
 
         // A value that only gained a code span is shown as it is.
         return display is { Parts: [{ Kind: DisplayPartKind.Code } only], Identities.Count: 0 } && string.Equals(only.Text, value, StringComparison.Ordinal)
@@ -55,21 +62,38 @@ internal sealed class MarkdownValueDisplayFormatter(
     public DisplayValue? SummaryDetails(ResourceChangeModel change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return SummaryDetailsBuilder.Build(renderers, change, values, icons) is { } details ? MarkupDisplayParser.Parse(details, Markers) : null;
+        if (SummaryDetailsBuilder.Build(renderers, change, values, icons) is not { } details)
+        {
+            return null;
+        }
+
+        return _resource is { } resource ? resource.Read(details) : ResourceDisplayScope.ReadOutside(details, Markers);
     }
 
     /// <summary>
-    /// A scope that does nothing, for runs without name resolution.
+    /// Formats a value with the markdown formatters.
     /// </summary>
-    private sealed class EmptyScope : IDisposable
+    /// <param name="change">The resource.</param>
+    /// <param name="attributePath">The attribute path.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The markup with identity markers, or <c>null</c> when the value is shown as it is.</returns>
+    internal string? FormatMarkup(ResourceChangeModel change, string attributePath, string value)
     {
-        /// <summary>The shared instance.</summary>
-        internal static readonly EmptyScope Instance = new();
+        // A value with markup characters is shown as it is: its formatted text could not be read back exactly.
+        return string.IsNullOrWhiteSpace(value) || !MarkupDisplayParser.CanReadBack(value)
+            ? null
+            : MarkdownHelpers.FormatAttributeValueTableWithRegistryResource(attributePath, value, change.ProviderName, null, values, icons);
+    }
 
-        /// <inheritdoc/>
-        public void Dispose()
+    /// <summary>
+    /// Ends a resource.
+    /// </summary>
+    /// <param name="resource">The resource, the innermost one.</param>
+    internal void End(ResourceDisplayScope resource)
+    {
+        if (ReferenceEquals(_resource, resource))
         {
-            // Nothing to end.
+            _resource = resource.Outer;
         }
     }
 }

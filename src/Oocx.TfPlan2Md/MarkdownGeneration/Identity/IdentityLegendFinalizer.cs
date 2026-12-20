@@ -26,34 +26,13 @@ internal static class IdentityLegendFinalizer
     /// <returns>The finalized text.</returns>
     internal static string Finalize(string text, IdentityMarkerTable table)
     {
-        var entries = new List<IdentityMarkerEntry>();
-        foreach (var (_, index) in IdentityMarkers.Find(text))
-        {
-            if (table.TryGet(index, out var entry))
-            {
-                entries.Add(entry);
-            }
-        }
-
+        var entries = IdentityCollisions.Entries(text, table);
         var rows = entries
             .SelectMany(entry => entry.Rows)
             .DistinctBy(row => (row.Id.ToLowerInvariant(), row.Name, row.Source))
             .ToList();
 
-        var colliding = entries
-            .Where(entry => entry.CollisionName is not null && entry.Rows.Count > 0)
-            .GroupBy(entry => entry.CollisionName!, System.StringComparer.OrdinalIgnoreCase)
-            .Where(group => group.Select(entry => entry.Rows[0].Id.ToLowerInvariant()).Distinct(System.StringComparer.Ordinal).Count() > 1)
-            .Select(group => group.Key)
-            .ToHashSet(System.StringComparer.OrdinalIgnoreCase);
-
-        var result = IdentityMarkers.Replace(text, index =>
-            table.TryGet(index, out var entry)
-                && entry.SuffixId is not null
-                && entry.CollisionName is not null
-                && colliding.Contains(entry.CollisionName)
-                ? $" ({entry.SuffixId})"
-                : string.Empty);
+        var result = IdentityCollisions.Resolve(text, table, IdentityCollisions.CollidingNames(entries));
 
         return rows.Count == 0 ? IdentityMarkers.RemoveAnchors(result) : InsertLegend(result, IdentityLegendRenderer.Render(rows));
     }

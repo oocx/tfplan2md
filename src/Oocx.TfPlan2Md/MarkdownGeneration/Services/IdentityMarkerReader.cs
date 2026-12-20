@@ -33,7 +33,7 @@ internal static class IdentityMarkerReader
             foreach (var row in entry.Rows)
             {
                 var identity = new DisplayIdentity(row.Name, row.Id, row.Source);
-                if (!identities.Contains(identity))
+                if (!identities.Exists(known => DisplayIdentity.SameRow(known, identity)))
                 {
                     identities.Add(identity);
                 }
@@ -41,5 +41,24 @@ internal static class IdentityMarkerReader
         }
 
         return identities;
+    }
+
+    /// <summary>
+    /// Reads formatter markup back into parts, with each identity marker replaced by a collision rule.
+    /// </summary>
+    /// <param name="markup">The markup.</param>
+    /// <param name="markers">The identity markers of the run, or <c>null</c>.</param>
+    /// <param name="colliding">The colliding names of the scope.</param>
+    /// <returns>The display value, or <c>null</c> when the markup cannot be read back.</returns>
+    internal static DisplayValue? Read(string markup, IdentityMarkerTable? markers, HashSet<string> colliding)
+    {
+        if (markers is null)
+        {
+            return MarkupDisplayParser.Parse(markup, null);
+        }
+
+        var identities = Identities(markup, markers);
+        var resolved = IdentityCollisions.Resolve(markup, markers, colliding);
+        return MarkupDisplayParser.Parse(resolved, null) is { } display ? display with { Identities = identities } : null;
     }
 }

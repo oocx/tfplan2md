@@ -55,14 +55,5 @@ internal sealed record AttributeTableContext(ResourceChangeModel Change, HtmlRep
     /// <param name="text">The element text.</param>
     /// <returns>The display value, or <c>null</c> when the element is shown as it is.</returns>
     private DisplayValue? ElementValue(AttributeChangeModel row, CollectionElementModel element, string text)
-    {
-        if (element.Status == CollectionElementStatus.Unknown)
-        {
-            return Report.Values.Format(Change, row.SourcePath, element.Value);
-        }
-
-        return string.IsNullOrWhiteSpace(element.Value)
-            ? null
-            : Report.Values.Format(Change, $"{row.SourcePath}[{element.Index.ToString(System.Globalization.CultureInfo.InvariantCulture)}]", text);
-    }
+        => ShownValues.ElementValue(row, element, text) is { } shown ? Report.Values.Format(Change, shown.Key, shown.Value) : null;
 }

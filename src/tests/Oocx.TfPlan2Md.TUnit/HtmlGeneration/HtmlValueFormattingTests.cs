@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
+using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 
@@ -75,6 +76,68 @@ public class HtmlValueFormattingTests
     {
         // The API operation summary puts its display name between the resource name and the em dash.
         Article("azurerm_api_management_api_operation.get_profile").Should().Contain("<span> — <code>Get Profile</code> | ");
+    }
+
+    [Test]
+    public void SameNameIds_ShowTheirIds_InACollection()
+    {
+        // Feature 147: two different IDs with the same name in one resource each show their ID after the name.
+        const string first = "7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c";
+        const string second = "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d";
+        const string kept = "9e9e9e9e-9e9e-4e9e-8e9e-9e9e9e9e9e9e";
+        var mapping = $$"""{"users":{"{{first}}":"John Smith","{{second}}":"John Smith","{{kept}}":"Kim Lee"} }""";
+        var before = $$"""{"url":"identity/conditionalAccess/policies","body":{"conditions":{"users":{"excludeUsers":["{{kept}}","{{first}}"]} } } }""";
+        var after = $$"""{"url":"identity/conditionalAccess/policies","body":{"conditions":{"users":{"excludeUsers":["{{kept}}","{{second}}"]} } } }""";
+
+        var html = RenderWithMapping(mapping, Res(["update"], before, after, address: "msgraph_resource.p", type: "msgraph_resource", provider: "registry.terraform.io/microsoft/msgraph"));
+
+        html.Should().Contain($"<del><code>👤\u00A0John Smith ({first})</code></del>");
+        html.Should().Contain($"<ins><code>👤\u00A0John Smith ({second})</code></ins>");
+        html.Should().Contain("<code>👤\u00A0Kim Lee</code>");
+        html.Should().Contain("🆔\u00A0Identifiers (3)");
+    }
+
+    [Test]
+    public void SameNameIds_ShowTheirIds_BeforeAndAfter()
+    {
+        // The first value is written before the second is seen, so the collision is decided for the whole resource.
+        const string first = "7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c";
+        const string second = "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d";
+        var mapping = $$"""{"users":{"{{first}}":"John Smith","{{second}}":"John Smith"} }""";
+        var resource = Res(["update"], $$"""{"name":"x","owner_reference":"{{first}}"}""", $$"""{"name":"x","owner_reference":"{{second}}"}""", address: "azurerm_example.x", type: "azurerm_example", provider: "registry.terraform.io/hashicorp/azurerm");
+
+        var html = RenderWithMapping(mapping, resource);
+
+        html.Should().Contain($"John Smith ({first})");
+        html.Should().Contain($"John Smith ({second})");
+    }
+
+    [Test]
+    public void LegendRows_CompareIdsWithoutCase()
+    {
+        const string id = "7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c";
+        var mapping = $$"""{"users":{"{{id}}":"John Smith"} }""";
+        var resource = Res(["update"], $$"""{"name":"x","owner_reference":"{{id}}"}""", $$"""{"name":"x","owner_reference":"{{id.ToUpperInvariant()}}"}""", address: "azurerm_example.x", type: "azurerm_example", provider: "registry.terraform.io/hashicorp/azurerm");
+
+        var html = RenderWithMapping(mapping, resource);
+
+        html.Should().Contain("🆔\u00A0Identifiers (1)");
+        html.Should().NotContain("John Smith (");
+    }
+
+    private static string RenderWithMapping(string mappingJson, Resource resource)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"tfplan2md-171-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, mappingJson);
+        try
+        {
+            var plan = new TerraformPlanParser().Parse(PlanJson([resource]));
+            return HtmlTestSupport.Render(plan, path).Html;
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     private static string Article(string address)

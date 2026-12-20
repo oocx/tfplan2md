@@ -13,8 +13,10 @@ internal interface IValueDisplayFormatter
     /// Starts formatting the values of one resource, so that resolved names follow the resource's own rules.
     /// </summary>
     /// <param name="change">The resource.</param>
+    /// <param name="shownValues">The attribute values the report shows for the resource (path and value), never a
+    /// masked one; same-name collisions are decided on them, as the markdown report decides them on its text.</param>
     /// <returns>A scope that ends the resource when disposed.</returns>
-    IDisposable BeginResource(ResourceChangeModel change);
+    IDisposable BeginResource(ResourceChangeModel change, IReadOnlyList<KeyValuePair<string, string>> shownValues);
 
     /// <summary>
     /// Formats one visible value of an attribute. Never call it with a masked value.

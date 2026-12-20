@@ -47,8 +47,8 @@ internal static class ResourceView
         }
 
         ResourceNotes.Write(html, change);
-        AttributeTableView.Write(context, change, id);
-        LargeValueView.WriteAll(html, change, id);
+        AttributeTableView.Write(context, change);
+        LargeValueView.WriteAll(context, change);
         ChildResourcesView.Write(context, change, headingLevel);
         FindingsSection.WriteResourceFindings(html, change);
         ResourceNotes.WriteActions(html, change);

@@ -66,8 +66,7 @@ public partial class HtmlReportRendererTests
     private static string Render(string planPath, params string[] args)
     {
         var plan = new TerraformPlanParser().Parse(File.ReadAllText(planPath));
-        var (model, _, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(plan, mappingPath: null, args);
-        return new HtmlReportRenderer().Render(model);
+        return HtmlTestSupport.Render(plan, mappingPath: null, args).Html;
     }
 
     [GeneratedRegex("href=\"(?!#)", RegexOptions.None, 1000)]

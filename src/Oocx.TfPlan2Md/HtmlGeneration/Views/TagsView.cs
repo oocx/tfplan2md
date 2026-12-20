@@ -1,4 +1,5 @@
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Helpers;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -28,9 +29,10 @@ internal static class TagsView
         {
             var value = table.Change.Action is TerraformActions.Delete or TerraformActions.Forget ? tag.Before : tag.After;
             html.Start("li").Start("code");
-            if (tag.IsSensitive)
+            if (table.IsMasked(tag))
             {
                 html.Attribute("data-kind", "sensitive");
+                value = string.IsNullOrEmpty(value) ? value : CollectionElementText.SensitivePlaceholder;
             }
 
             html.Text(TagKey(tag.Name) + ": " + (value ?? string.Empty)).End().End();

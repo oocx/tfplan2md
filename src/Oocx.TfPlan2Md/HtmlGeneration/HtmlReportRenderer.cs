@@ -2,6 +2,7 @@ using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.HtmlGeneration.Assets;
 using Oocx.TfPlan2Md.HtmlGeneration.Sections;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration;
 
@@ -24,6 +25,9 @@ internal sealed class HtmlReportRenderer
     /// <summary>The resource types that have a provider view in the markdown report.</summary>
     private readonly IReadOnlySet<string> _specialisedResourceTypes;
 
+    /// <summary>The provider rules for values that stay hidden without a Terraform sensitivity mark.</summary>
+    private readonly IAttributeSecretPolicy? _secretPolicy;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportRenderer"/> class.
     /// </summary>
@@ -31,9 +35,11 @@ internal sealed class HtmlReportRenderer
     /// The resource types that have a provider view in the markdown report; their resources are flagged until the HTML
     /// view exists. <c>null</c> for none.
     /// </param>
-    internal HtmlReportRenderer(IReadOnlySet<string>? specialisedResourceTypes = null)
+    /// <param name="secretPolicy">The provider rules for values that stay hidden without a Terraform sensitivity mark.</param>
+    internal HtmlReportRenderer(IReadOnlySet<string>? specialisedResourceTypes = null, IAttributeSecretPolicy? secretPolicy = null)
     {
         _specialisedResourceTypes = specialisedResourceTypes ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        _secretPolicy = secretPolicy;
     }
 
     /// <summary>
@@ -52,7 +58,7 @@ internal sealed class HtmlReportRenderer
         WriteHead(html, title);
         html.Start("body");
 
-        ReportBody.Write(new HtmlReportContext(html, model, _specialisedResourceTypes), title, diagnostics);
+        ReportBody.Write(new HtmlReportContext(html, model, _specialisedResourceTypes, _secretPolicy), title, diagnostics);
 
         html.End();
         html.End();

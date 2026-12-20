@@ -34,6 +34,56 @@ public partial class HtmlReportInvariantTests
     }
 
     [Test]
+    public void AllTestDataPlans_IdsAreUniqueAndEveryLinkResolves()
+    {
+        var failures = new List<string>();
+        foreach (var (_, planName, plan, mappingPath) in AttributeCompletenessTestSupport.LoadValidTestPlans())
+        {
+            var (_, html) = HtmlTestSupport.Render(plan, mappingPath);
+            failures.AddRange(IdProblems(html).Select(problem => $"{planName}: {problem}"));
+        }
+
+        string.Join('\n', failures).Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Addresses chosen so that ids derived by appending to another id would collide: a large value of
+    /// <c>terraform_data.example</c> and the resource <c>terraform_data.example-lv0</c>.
+    /// </summary>
+    [Test]
+    public void AddressesThatLookLikeDerivedIds_GetDistinctIds()
+    {
+        var large = new string('x', 400);
+        var planJson = $$"""
+            {
+              "format_version": "1.2",
+              "terraform_version": "1.14.0",
+              "resource_changes": [
+                {{Resource("terraform_data.example", "example", large)}},
+                {{Resource("terraform_data.example-lv0", "example-lv0", "short")}},
+                {{Resource("terraform_data.example-lv-0", "example-lv-0", "short")}}
+              ]
+            }
+            """;
+
+        var (_, html) = HtmlTestSupport.Render(new TerraformPlanParser().Parse(planJson), mappingPath: null);
+
+        html.Should().Contain("class=\"large-value\"", because: "the first resource has a large value");
+        IdProblems(html).Should().BeEmpty();
+
+        static string Resource(string address, string name, string input) => $$"""
+            {
+              "address": "{{address}}",
+              "mode": "managed",
+              "type": "terraform_data",
+              "name": "{{name}}",
+              "provider_name": "terraform.io/builtin/terraform",
+              "change": { "actions": ["create"], "before": null, "after": { "input": "{{input}}" }, "after_unknown": {}, "before_sensitive": false, "after_sensitive": {} }
+            }
+            """;
+    }
+
+    [Test]
     public void AllTestDataPlans_SensitiveValuesNeverReachHtml()
     {
         var failures = new List<string>();
@@ -62,6 +112,46 @@ public partial class HtmlReportInvariantTests
 
         html.Should().NotContain("SENTINEL-171").And.Contain("(sensitive");
         SelfContainmentProblems(html).Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Azure DevOps secrets that Terraform does not mark sensitive stay hidden, as in the markdown provider views:
+    /// <c>secret_variable</c> values, <c>is_secret</c> variables on either side of a change (large ones included) and
+    /// <c>secret_value</c>; plain variable values still show.
+    /// </summary>
+    [Test]
+    public void AzureDevOpsProviderSecrets_NeverReachHtml()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "Html", "azdo-provider-secrets-plan.json")));
+
+        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null);
+
+        html.Should().NotContain("SENTINEL-171-AZDO")
+            .And.Contain("visible-plain")
+            .And.Contain("visible-build-value");
+    }
+
+    /// <summary>
+    /// Lists duplicate ids and in-page links whose target does not exist.
+    /// </summary>
+    private static IEnumerable<string> IdProblems(string html)
+    {
+        var ids = IdRegex().Matches(html).Select(match => WebUtility.HtmlDecode(match.Groups[1].Value)).ToList();
+        foreach (var duplicate in ids.GroupBy(id => id, StringComparer.Ordinal).Where(group => group.Count() > 1))
+        {
+            yield return $"id '{duplicate.Key}' is used {duplicate.Count()} times";
+        }
+
+        var known = ids.ToHashSet(StringComparer.Ordinal);
+        foreach (var target in InternalHrefRegex().Matches(html).Select(match => WebUtility.HtmlDecode(match.Groups[1].Value)).Where(target => !known.Contains(target)).Distinct(StringComparer.Ordinal))
+        {
+            yield return $"link to '#{target}' has no target";
+        }
+
+        foreach (var reference in AriaLabelledByRegex().Matches(html).Select(match => match.Groups[1].Value).Where(reference => !known.Contains(reference)).Distinct(StringComparer.Ordinal))
+        {
+            yield return $"aria-labelledby '{reference}' has no target";
+        }
     }
 
     /// <summary>
@@ -154,4 +244,13 @@ public partial class HtmlReportInvariantTests
 
     [GeneratedRegex("href=\"(?!#)[^\"]*\"", RegexOptions.None, 1000)]
     private static partial Regex ExternalHrefRegex();
+
+    [GeneratedRegex("\\sid=\"([^\"]*)\"", RegexOptions.None, 1000)]
+    private static partial Regex IdRegex();
+
+    [GeneratedRegex("href=\"#([^\"]*)\"", RegexOptions.None, 1000)]
+    private static partial Regex InternalHrefRegex();
+
+    [GeneratedRegex("aria-labelledby=\"([^\"]*)\"", RegexOptions.None, 1000)]
+    private static partial Regex AriaLabelledByRegex();
 }

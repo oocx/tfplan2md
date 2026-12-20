@@ -28,8 +28,9 @@ internal static class ResourceChangesSection
         foreach (var module in modules)
         {
             var id = context.ModuleId(module);
-            html.Start("section", "module").Attribute("id", id).Attribute("aria-labelledby", id + "-heading");
-            html.Start("h3").Attribute("id", id + "-heading").Text("📦\u00A0Module ");
+            var headingId = context.ModuleHeadingId(module);
+            html.Start("section", "module").Attribute("id", id).Attribute("aria-labelledby", headingId);
+            html.Start("h3").Attribute("id", headingId).Text("📦\u00A0Module ");
             if (string.IsNullOrWhiteSpace(module.ModuleAddress))
             {
                 html.Text("root");

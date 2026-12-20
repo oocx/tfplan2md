@@ -41,6 +41,12 @@ internal sealed class ElementIds
     }
 
     /// <summary>
+    /// Reserves a fixed id, so no created id can take it.
+    /// </summary>
+    /// <param name="id">The fixed id.</param>
+    internal void Reserve(string id) => _used.Add(id);
+
+    /// <summary>
     /// Replaces every character that is not safe in an id with <c>-</c>.
     /// </summary>
     /// <param name="key">The key.</param>

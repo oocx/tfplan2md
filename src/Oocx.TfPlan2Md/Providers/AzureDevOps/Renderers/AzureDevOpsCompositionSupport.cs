@@ -216,7 +216,7 @@ internal static class AzureDevOpsCompositionSupport
     /// <param name="attributePath">The flattened variable path.</param>
     /// <param name="secretVariableNames">Names of variables marked as secret on either side.</param>
     /// <returns><c>true</c> when the referenced variable is secret; otherwise <c>false</c>.</returns>
-    private static bool IsSecretVariableAttribute(
+    internal static bool IsSecretVariableAttribute(
         ResourceChangeModel change,
         string attributePath,
         IReadOnlySet<string> secretVariableNames)

@@ -333,10 +333,11 @@ internal sealed class CompositionRoot(CliOptions options)
     /// </summary>
     /// <param name="providerContributionSet">The provider contributions, which name the resource types with a markdown provider view.</param>
     /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
+    /// <remarks>The Azure DevOps secret rules keep provider-defined secrets out of the generic HTML rows (R7).</remarks>
     internal HtmlReportRenderer? CreateHtmlReportRenderer(ProviderContributionSet providerContributionSet)
     {
         return options.OutputJobs.Any(job => job.Format == OutputFormat.Html)
-            ? new HtmlReportRenderer(providerContributionSet.CreateResourceRendererRegistry().ResourceTypes)
+            ? new HtmlReportRenderer(providerContributionSet.CreateResourceRendererRegistry().ResourceTypes, new AzureDevOpsSecretPolicy())
             : null;
     }
 

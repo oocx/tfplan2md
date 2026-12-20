@@ -39,8 +39,8 @@
 <tr><th scope="row">Total</th><td>3</td><td></td></tr></tfoot></table></section>
 <section class="changes" aria-labelledby="changes-heading">
 <h2 id="changes-heading">Resource changes</h2>
-<section class="module" id="m-root" aria-labelledby="m-root-heading">
-<h3 id="m-root-heading">📦 Module root</h3>
+<section class="module" id="m-root" aria-labelledby="mh-root">
+<h3 id="mh-root">📦 Module root</h3>
 <article class="resource" id="r-azurerm_key_vault_secret-created" data-action="create" data-address="azurerm_key_vault_secret.created">
 <details>
 <summary>
@@ -82,6 +82,7 @@
 <h4><strong>🔄 Change</strong> <span>azapi_resource</span> <code>app</code></h4><span> — <code>app</code></span> <small>2 🔧 changed</small></summary>
 <div>
 <p>Address <code>azapi_resource.app</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="2">
 <caption>Attributes</caption>
 <thead>
@@ -95,7 +96,9 @@
 <details data-drift="scalar">
 <summary>🌀 1 <code>azurerm_key_vault_secret</code> resource — <code>value</code>: <code>(sensitive)</code> → <code>(sensitive)</code></summary>
 <ul>
-<li><code>azurerm_key_vault_secret.drifted</code></li></ul></details></section>
+<li><code>azurerm_key_vault_secret.drifted</code></li></ul></details>
+<details data-drift="collection">
+<summary>🌀 <code>azurerm_storage_account</code> <code>azurerm_storage_account.drifted_list</code> — 1 changed collection</summary><dl><dt><code>ip_rules</code></dt><dd>Before: <code data-kind="sensitive">(sensitive)</code>After: <code data-kind="sensitive">(sensitive)</code></dd></dl></details></section>
 <section class="outputs" aria-labelledby="outputs-root">
 <h2 id="outputs-root">📤 Outputs</h2>
 <table>

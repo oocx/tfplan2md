@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Diagnostics;
-using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 using Oocx.TfPlan2Md.Tests.TestData;
@@ -28,7 +27,8 @@ public partial class HtmlSnapshotTests
 
         var html = Render(DemoPaths.DemoPlanPath, DemoPaths.DemoPrincipalsPath, "--code-analysis-results", sarif);
 
-        html.Should().Contain("<section class=\"findings\"", because: "the snapshot covers code analysis findings");
+        html.Should().Contain("<section class=\"findings\"", because: "the snapshot covers code analysis findings")
+            .And.Contain("Specialised view not yet available", because: "provider resources fall back to generic rows with a notice");
         SnapshotTestAssertions.AssertMatchesSnapshot("html/comprehensive-demo.html", html);
     }
 
@@ -90,8 +90,8 @@ public partial class HtmlSnapshotTests
     private static string RenderWithDiagnostics(DiagnosticContext diagnostics)
     {
         var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "minimal-plan.json")));
-        var (model, _, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(plan, mappingPath: null, "--hide-metadata");
-        var html = Normalize(new HtmlReportRenderer().Render(model, diagnostics.CreateSnapshot()));
+        var (model, renderer) = HtmlTestSupport.Compose(plan, mappingPath: null, "--hide-metadata");
+        var html = Normalize(renderer.Render(model, diagnostics.CreateSnapshot()));
         var start = html.IndexOf("<section class=\"debug\"", StringComparison.Ordinal);
         start.Should().BeGreaterThan(-1);
         return html[start..html.IndexOf("</main>", start, StringComparison.Ordinal)] + "\n";

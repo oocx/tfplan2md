@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Oocx.TfPlan2Md.CLI;
 using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Reporting;
-using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 
@@ -15,7 +15,8 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 internal static partial class HtmlTestSupport
 {
     /// <summary>
-    /// Renders a plan to the model and the HTML report with the CLI defaults plus <paramref name="extraArgs"/>.
+    /// Renders a plan to the model and the HTML report with the CLI defaults plus <paramref name="extraArgs"/>, through
+    /// the production composition, so the renderer has the same provider rules as in a real run.
     /// </summary>
     /// <param name="plan">The parsed plan.</param>
     /// <param name="mappingPath">An optional principal mapping file.</param>
@@ -23,8 +24,30 @@ internal static partial class HtmlTestSupport
     /// <returns>The model and the HTML document.</returns>
     internal static (ReportModel Model, string Html) Render(TerraformPlan plan, string? mappingPath, params string[] extraArgs)
     {
-        var (model, _, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(plan, mappingPath, extraArgs);
-        return (model, new HtmlReportRenderer().Render(model));
+        var (model, renderer) = Compose(plan, mappingPath, extraArgs);
+        return (model, renderer.Render(model));
+    }
+
+    /// <summary>
+    /// Builds the model of a plan and composes the HTML renderer as <c>--format html</c> does.
+    /// </summary>
+    /// <param name="plan">The parsed plan.</param>
+    /// <param name="mappingPath">An optional principal mapping file.</param>
+    /// <param name="extraArgs">Further CLI arguments.</param>
+    /// <returns>The model and the production HTML renderer.</returns>
+    internal static (ReportModel Model, HtmlReportRenderer Renderer) Compose(TerraformPlan plan, string? mappingPath, params string[] extraArgs)
+    {
+        var args = new List<string>(extraArgs) { "--format", "html", "--output", "report.html" };
+        if (mappingPath is not null)
+        {
+            args.Add("--principal-mapping");
+            args.Add(mappingPath);
+        }
+
+        args.Add("plan.json");
+        var services = new CompositionRoot(CliParser.Parse([.. args])).ComposeServices();
+        var model = services.ModelBuilder.Build(plan);
+        return (model, services.HtmlRenderer ?? throw new InvalidOperationException("--format html composed no HTML renderer."));
     }
 
     /// <summary>

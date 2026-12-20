@@ -1,4 +1,3 @@
-using System.Globalization;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Diff;
 
@@ -17,39 +16,17 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 internal static class LargeValueView
 {
     /// <summary>
-    /// Returns the id of a large value's element.
-    /// </summary>
-    /// <param name="resourceId">The id of the resource's article.</param>
-    /// <param name="change">The resource.</param>
-    /// <param name="row">The large attribute row.</param>
-    /// <returns>The id.</returns>
-    internal static string Id(string resourceId, ResourceChangeModel change, AttributeChangeModel row)
-        => resourceId + "-lv" + LargeRows(change).IndexOf(row).ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>
     /// Writes every large value of a resource.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context, which knows the large rows and their ids.</param>
     /// <param name="change">The resource.</param>
-    /// <param name="resourceId">The id of the resource's article.</param>
-    internal static void WriteAll(HtmlWriter html, ResourceChangeModel change, string resourceId)
+    internal static void WriteAll(HtmlReportContext context, ResourceChangeModel change)
     {
-        var rows = LargeRows(change);
-        for (var index = 0; index < rows.Count; index++)
+        foreach (var row in context.LargeRows(change))
         {
-            Write(html, change, rows[index], resourceId + "-lv" + index.ToString(CultureInfo.InvariantCulture));
+            Write(context.Writer, change, row, context.LargeValueId(row));
         }
     }
-
-    /// <summary>
-    /// Returns the large rows of a resource in display order.
-    /// </summary>
-    /// <param name="change">The resource.</param>
-    /// <returns>The rows.</returns>
-    private static List<AttributeChangeModel> LargeRows(ResourceChangeModel change)
-        => change.AttributeChanges.Concat(change.MergedInlineAttributeChanges).Concat(change.SecondaryAttributeChanges)
-            .Where(row => row.IsLarge && !row.IsSensitive)
-            .ToList();
 
     /// <summary>
     /// Writes one large value.

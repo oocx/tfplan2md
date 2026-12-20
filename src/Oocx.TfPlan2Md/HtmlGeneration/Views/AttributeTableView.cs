@@ -20,11 +20,10 @@ internal static class AttributeTableView
     /// </summary>
     /// <param name="context">The report context.</param>
     /// <param name="change">The resource.</param>
-    /// <param name="resourceId">The id of the resource's article.</param>
-    internal static void Write(HtmlReportContext context, ResourceChangeModel change, string resourceId)
+    internal static void Write(HtmlReportContext context, ResourceChangeModel change)
     {
         var html = context.Writer;
-        var table = new AttributeTableContext(change, resourceId);
+        var table = new AttributeTableContext(change, context);
         var hasRows = change.AttributeChanges.Count > 0 || change.MergedInlineAttributeChanges.Count > 0;
         if (hasRows)
         {

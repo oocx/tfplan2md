@@ -36,22 +36,9 @@ internal static class NavigatorSection
             html.Start("a").Attribute("href", "#" + context.ModuleId(module));
             WriteBreakableAddress(html, ModuleLabel(module.ModuleAddress));
             html.End();
-            WriteCounts(html, module.Changes);
+            WriteCounts(html, module.Changes.SelectMany(WithMergedChildren).ToList());
             html.End();
-            html.Start("ol");
-            foreach (var change in module.Changes)
-            {
-                html.Start("li").Attribute("data-action", change.Action);
-                html.Start("a").Attribute("href", "#" + context.ResourceId(change));
-                html.Element("span", ActionLabels.Icon(change.Action)).Text(" ");
-                html.Start("span");
-                WriteBreakableAddress(html, change.ModuleRelativeHeadingScope);
-                html.End();
-                html.End();
-                html.End();
-            }
-
-            html.End();
+            WriteEntries(context, module.Changes);
             html.End();
             html.End();
         }
@@ -59,6 +46,43 @@ internal static class NavigatorSection
         html.End();
         html.End();
     }
+
+    /// <summary>
+    /// Writes one link per resource, with the child resources merged into a resource nested below it.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="changes">The resources.</param>
+    private static void WriteEntries(HtmlReportContext context, IReadOnlyList<ResourceChangeModel> changes)
+    {
+        var html = context.Writer;
+        html.Start("ol");
+        foreach (var change in changes)
+        {
+            html.Start("li").Attribute("data-action", change.Action);
+            html.Start("a").Attribute("href", "#" + context.ResourceId(change));
+            html.Element("span", ActionLabels.Icon(change.Action)).Text(" ");
+            html.Start("span");
+            WriteBreakableAddress(html, change.ModuleRelativeHeadingScope);
+            html.End();
+            html.End();
+            if (change.MergedChildResources.Count > 0)
+            {
+                WriteEntries(context, change.MergedChildResources);
+            }
+
+            html.End();
+        }
+
+        html.End();
+    }
+
+    /// <summary>
+    /// Returns a resource followed by the child resources merged into it, recursively.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <returns>The resource and its merged children.</returns>
+    private static IEnumerable<ResourceChangeModel> WithMergedChildren(ResourceChangeModel change)
+        => change.MergedChildResources.SelectMany(WithMergedChildren).Prepend(change);
 
     /// <summary>
     /// Writes an address with a line-break opportunity after each dot, so a long address in the narrow navigator wraps

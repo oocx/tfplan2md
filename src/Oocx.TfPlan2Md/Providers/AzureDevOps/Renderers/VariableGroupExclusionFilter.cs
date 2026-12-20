@@ -104,7 +104,7 @@ internal static class VariableGroupExclusionFilter
     /// <param name="beforeState">Before JSON payload.</param>
     /// <param name="afterState">After JSON payload.</param>
     /// <returns>Case-insensitive set of secret variable names.</returns>
-    private static HashSet<string> CollectSecretVariableNames(object? beforeState, object? afterState)
+    internal static HashSet<string> CollectSecretVariableNames(object? beforeState, object? afterState)
     {
         var secretNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         AddSecrets(beforeState, secretNames);

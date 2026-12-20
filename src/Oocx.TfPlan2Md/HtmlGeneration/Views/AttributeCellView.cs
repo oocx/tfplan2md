@@ -1,4 +1,5 @@
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Helpers;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -21,16 +22,21 @@ internal static class AttributeCellView
     internal static void Write(HtmlWriter html, AttributeTableContext table, AttributeChangeModel row, bool beforeSide, string? edit)
     {
         html.Start("td");
-        if (row.IsLarge && !row.IsSensitive)
+        var value = beforeSide ? row.Before : row.After;
+        if (!row.IsSensitive && table.IsMasked(row))
         {
-            var value = beforeSide ? row.Before : row.After;
+            // A provider secret without a Terraform mark: its text is the raw value, so only the placeholder is shown.
+            ValueView.WriteScalar(html, string.IsNullOrEmpty(value) ? value : CollectionElementText.SensitivePlaceholder, isSensitive: true, edit);
+        }
+        else if (row.IsLarge && !row.IsSensitive)
+        {
             if (string.IsNullOrEmpty(value))
             {
                 html.Text("-");
             }
             else
             {
-                html.Link(LargeValueView.Id(table.ResourceId, table.Change, row), "large value, shown below");
+                html.Link(table.Report.LargeValueId(row), "large value, shown below");
             }
         }
         else if (row.Collection is not null)
@@ -39,7 +45,8 @@ internal static class AttributeCellView
         }
         else
         {
-            ValueView.WriteScalar(html, beforeSide ? row.Before : row.After, row.IsSensitive, edit);
+            // A Terraform-sensitive row already holds the masked text.
+            ValueView.WriteScalar(html, value, row.IsSensitive, edit);
         }
 
         html.End();

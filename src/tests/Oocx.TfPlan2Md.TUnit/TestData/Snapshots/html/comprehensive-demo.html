@@ -20,7 +20,7 @@
 <ol>
 <li>
 <details open>
-<summary><a href="#m-root">root</a><span><span data-action="delete" title="Destroy">❌ 1</span><span data-action="update" title="Change">🔄 2</span><span data-action="create" title="Add">➕ 12</span><span data-action="no-op" title="No change">⏺️ 1</span><span data-action="open" title="No change">⏺️ 1</span></span></summary>
+<summary><a href="#m-root">root</a><span><span data-action="delete" title="Destroy">❌ 1</span><span data-action="update" title="Change">🔄 2</span><span data-action="create" title="Add">➕ 13</span><span data-action="no-op" title="No change">⏺️ 1</span><span data-action="open" title="No change">⏺️ 1</span></span></summary>
 <ol>
 <li data-action="create"><a href="#r-azurerm_resource_group-core"><span>➕</span> <span>azurerm_resource_group.<wbr>core</span></a></li>
 <li data-action="create"><a href="#r-azurerm_storage_account-logs"><span>➕</span> <span>azurerm_storage_account.<wbr>logs</span></a></li>
@@ -33,7 +33,9 @@
 <li data-action="no-op"><a href="#r-azurerm_virtual_network-migrated"><span></span> <span>azurerm_virtual_network.<wbr>migrated</span></a></li>
 <li data-action="create"><a href="#r-azapi_resource-container_app"><span>➕</span> <span>azapi_resource.<wbr>container_app</span></a></li>
 <li data-action="create"><a href="#r-azuread_user-platform_admin"><span>➕</span> <span>azuread_user.<wbr>platform_admin</span></a></li>
-<li data-action="create"><a href="#r-azuread_group-platform_engineers"><span>➕</span> <span>azuread_group.<wbr>platform_engineers</span></a></li>
+<li data-action="create"><a href="#r-azuread_group-platform_engineers"><span>➕</span> <span>azuread_group.<wbr>platform_engineers</span></a>
+<ol>
+<li data-action="create"><a href="#r-azuread_group_member-platform_admin_member"><span>➕</span> <span>azuread_group_member.<wbr>platform_admin_member</span></a></li></ol></li>
 <li data-action="create"><a href="#r-azuread_service_principal-deployment_spn"><span>➕</span> <span>azuread_service_principal.<wbr>deployment_spn</span></a></li>
 <li data-action="create"><a href="#r-azuread_invitation-external_consultant"><span>➕</span> <span>azuread_invitation.<wbr>external_consultant</span></a></li>
 <li data-action="create"><a href="#r-azuread_group_without_members-readonly_group"><span>➕</span> <span>azuread_group_without_members.<wbr>readonly_group</span></a></li>
@@ -41,10 +43,13 @@
 <li data-action="open"><a href="#r-ephemeral-vault_kv_secret_v2-app_secret"><span></span> <span>ephemeral.<wbr>vault_kv_secret_v2.<wbr>app_secret</span></a></li></ol></details></li>
 <li>
 <details open>
-<summary><a href="#m-module-network">module.<wbr>network</a><span><span data-action="delete" title="Destroy">❌ 1</span><span data-action="replace" title="Replace">♻️ 1</span><span data-action="update" title="Change">🔄 2</span><span data-action="create" title="Add">➕ 5</span></span></summary>
+<summary><a href="#m-module-network">module.<wbr>network</a><span><span data-action="delete" title="Destroy">❌ 1</span><span data-action="replace" title="Replace">♻️ 2</span><span data-action="update" title="Change">🔄 2</span><span data-action="create" title="Add">➕ 6</span></span></summary>
 <ol>
 <li data-action="create"><a href="#r-module-network-azurerm_virtual_network-hub"><span>➕</span> <span>azurerm_virtual_network.<wbr>hub</span></a></li>
-<li data-action="create"><a href="#r-module-network-azurerm_virtual_network-spoke"><span>➕</span> <span>azurerm_virtual_network.<wbr>spoke</span></a></li>
+<li data-action="create"><a href="#r-module-network-azurerm_virtual_network-spoke"><span>➕</span> <span>azurerm_virtual_network.<wbr>spoke</span></a>
+<ol>
+<li data-action="create"><a href="#r-module-network-azurerm_subnet-app"><span>➕</span> <span>azurerm_subnet.<wbr>app</span></a></li>
+<li data-action="replace"><a href="#r-module-network-azurerm_subnet-db"><span>♻️</span> <span>azurerm_subnet.<wbr>db</span></a></li></ol></li>
 <li data-action="create"><a href="#r-module-network-azurerm_private_dns_a_record-app"><span>➕</span> <span>azurerm_private_dns_a_record.<wbr>app</span></a></li>
 <li data-action="create"><a href="#r-module-network-azurerm_firewall_network_rule_collection-new_public"><span>➕</span> <span>azurerm_firewall_network_rule_collection.<wbr>new_public</span></a></li>
 <li data-action="update"><a href="#r-module-network-azurerm_virtual_network-branch"><span>🔄</span> <span>azurerm_virtual_network.<wbr>branch</span></a></li>
@@ -152,8 +157,8 @@
 <p>Tools used: Checkov 3.2.490, tflint 0.60.0, tflint-errors 0.60.0, Trivy 0.50.0</p></section>
 <section class="changes" aria-labelledby="changes-heading">
 <h2 id="changes-heading">Resource changes</h2>
-<section class="module" id="m-root" aria-labelledby="m-root-heading">
-<h3 id="m-root-heading">📦 Module root</h3>
+<section class="module" id="m-root" aria-labelledby="mh-root">
+<h3 id="mh-root">📦 Module root</h3>
 <article class="resource" id="r-azurerm_resource_group-core" data-action="create" data-address="azurerm_resource_group.core">
 <details>
 <summary>
@@ -244,10 +249,10 @@
 <tr data-change="added"><th scope="row">api_name</th><td><code>users</code></td></tr>
 <tr data-change="added"><th scope="row">display_name</th><td><code>Get Profile</code></td></tr>
 <tr data-change="added"><th scope="row">operation_id</th><td><code>get-profile</code></td></tr>
-<tr data-change="added"><th scope="row">policy_content</th><td><a href="#r-azurerm_api_management_api_operation-get_profile-lv0">large value, shown below</a></td></tr>
-<tr data-change="added"><th scope="row">policy_xml</th><td><a href="#r-azurerm_api_management_api_operation-get_profile-lv1">large value, shown below</a></td></tr>
+<tr data-change="added"><th scope="row">policy_content</th><td><a href="#lv-azurerm_api_management_api_operation-get_profile-0">large value, shown below</a></td></tr>
+<tr data-change="added"><th scope="row">policy_xml</th><td><a href="#lv-azurerm_api_management_api_operation-get_profile-1">large value, shown below</a></td></tr>
 <tr data-change="added"><th scope="row">resource_group_name</th><td><code>rg-tfplan2md-demo</code></td></tr></tbody></table>
-<details class="large-value" id="r-azurerm_api_management_api_operation-get_profile-lv0">
+<details class="large-value" id="lv-azurerm_api_management_api_operation-get_profile-0">
 <summary>policy_content — 15 lines</summary>
 <pre><code><span>{</span>
 <span>  "properties": {</span>
@@ -265,7 +270,7 @@
 <span>  }</span>
 <span>}</span>
 </code></pre></details>
-<details class="large-value" id="r-azurerm_api_management_api_operation-get_profile-lv1">
+<details class="large-value" id="lv-azurerm_api_management_api_operation-get_profile-1">
 <summary>policy_xml — 1 line</summary>
 <pre><code><span>&lt;policies&gt;&lt;inbound&gt;&lt;base /&gt;&lt;set-header name='x-test' exists-action='override' value='true' /&gt;&lt;/inbound&gt;&lt;backend&gt;&lt;base /&gt;&lt;/backend&gt;&lt;/policies&gt;</span>
 </code></pre></details></div></details></article>
@@ -328,6 +333,7 @@
 <h4><strong>➕ Add</strong> <span>azapi_resource</span> <code>container_app</code></h4><span> — <code>ca-tfplan2md-demo</code> <code>eastus</code></span></summary>
 <div>
 <p>Address <code>azapi_resource.container_app</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -357,6 +363,7 @@
 <h4><strong>➕ Add</strong> <span>azuread_user</span> <code>platform_admin</code></h4><span> — <code>Platform Admin</code></span></summary>
 <div>
 <p>Address <code>azuread_user.platform_admin</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -371,6 +378,7 @@
 <h4><strong>➕ Add</strong> <span>azuread_group</span> <code>platform_engineers</code></h4><span> — <code>Platform Engineers</code></span></summary>
 <div>
 <p>Address <code>azuread_group.platform_engineers</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -394,6 +402,7 @@
 <h6><strong>➕ Add</strong> <span>azuread_group_member</span> <code>platform_admin_member</code></h6></summary>
 <div>
 <p>Address <code>azuread_group_member.platform_admin_member</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -407,6 +416,7 @@
 <h4><strong>➕ Add</strong> <span>azuread_service_principal</span> <code>deployment_spn</code></h4><span> — <code>tfplan2md-deployment</code></span></summary>
 <div>
 <p>Address <code>azuread_service_principal.deployment_spn</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -421,6 +431,7 @@
 <h4><strong>➕ Add</strong> <span>azuread_invitation</span> <code>external_consultant</code></h4></summary>
 <div>
 <p>Address <code>azuread_invitation.external_consultant</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -434,6 +445,7 @@
 <h4><strong>➕ Add</strong> <span>azuread_group_without_members</span> <code>readonly_group</code></h4><span> — <code>Read-Only Auditors</code></span></summary>
 <div>
 <p>Address <code>azuread_group_without_members.readonly_group</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -448,6 +460,7 @@
 <h4><strong>🔄 Change</strong> <span>azuredevops_variable_group</span> <code>pipeline_vars</code></h4><span> — <code>deploy-pipeline-vars</code></span> <small>13 🔧 changed</small></summary>
 <div>
 <p>Address <code>azuredevops_variable_group.pipeline_vars</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="2">
 <caption>Attributes</caption>
 <thead>
@@ -476,8 +489,8 @@
 <div>
 <p>Address <code>ephemeral.vault_kv_secret_v2.app_secret</code></p>
 <p>No attribute changes.</p></div></details></article></section>
-<section class="module" id="m-module-network" aria-labelledby="m-module-network-heading">
-<h3 id="m-module-network-heading">📦 Module <code>module.network</code></h3>
+<section class="module" id="m-module-network" aria-labelledby="mh-module-network">
+<h3 id="mh-module-network">📦 Module <code>module.network</code></h3>
 <article class="resource" id="r-module-network-azurerm_virtual_network-hub" data-action="create" data-address="module.network.azurerm_virtual_network.hub">
 <details open>
 <summary>
@@ -580,6 +593,7 @@
 <h4><strong>➕ Add</strong> <span>azurerm_firewall_network_rule_collection</span> <code>new_public</code></h4><span> — <code>public-egress</code> in <code>rg-tfplan2md-demo</code></span></summary>
 <div>
 <p>Address <code>module.network.azurerm_firewall_network_rule_collection.new_public</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -641,6 +655,7 @@
 <h4><strong>🔄 Change</strong> <span>azurerm_firewall_network_rule_collection</span> <code>network_rules</code></h4><span> — <code>network-rules</code></span> <small>27 🔧 changed</small></summary>
 <div>
 <p>Address <code>module.network.azurerm_firewall_network_rule_collection.network_rules</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="2">
 <caption>Attributes</caption>
 <thead>
@@ -727,6 +742,7 @@
 <h4><strong>♻️ Replace</strong> <span>azurerm_network_security_group</span> <code>app</code></h4><span> — <code>nsg-app</code></span> <small>38 🔧 changed</small></summary>
 <div>
 <p>Address <code>module.network.azurerm_network_security_group.app</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <p class="note" role="note">♻️ Replacement forced by <code>security_rule</code></p>
 <table class="attr-table" data-sides="2">
 <caption>Attributes</caption>
@@ -794,6 +810,7 @@
 <h4><strong>➕ Add</strong> <span>azurerm_firewall_application_rule_collection</span> <code>web_access</code></h4><span> — <code>app-web-access</code> in <code>rg-tfplan2md-demo</code></span></summary>
 <div>
 <p>Address <code>module.network.azurerm_firewall_application_rule_collection.web_access</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -844,14 +861,15 @@
 <ul class="collection">
 <li><code>*.applicationinsights.azure.com</code></li>
 <li><code>*.monitor.azure.com</code></li></ul></td></tr></tbody></table></div></details></article></section>
-<section class="module" id="m-module-security" aria-labelledby="m-module-security-heading">
-<h3 id="m-module-security-heading">📦 Module <code>module.security</code></h3>
+<section class="module" id="m-module-security" aria-labelledby="mh-module-security">
+<h3 id="mh-module-security">📦 Module <code>module.security</code></h3>
 <article class="resource" id="r-module-security-azurerm_role_assignment-rg_reader" data-action="create" data-address="module.security.azurerm_role_assignment.rg_reader">
 <details>
 <summary>
 <h4><strong>➕ Add</strong> <span>azurerm_role_assignment</span> <code>rg_reader</code></h4></summary>
 <div>
 <p>Address <code>module.security.azurerm_role_assignment.rg_reader</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -868,6 +886,7 @@
 <h4><strong>➕ Add</strong> <span>azurerm_role_assignment</span> <code>storage_reader</code></h4></summary>
 <div>
 <p>Address <code>module.security.azurerm_role_assignment.storage_reader</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -970,8 +989,8 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">value</th><td><a href="#r-module-security-azurerm_key_vault_secret-audit_policy-lv0">large value, shown below</a></td><td><a href="#r-module-security-azurerm_key_vault_secret-audit_policy-lv0">large value, shown below</a></td></tr></tbody></table>
-<details class="large-value" id="r-module-security-azurerm_key_vault_secret-audit_policy-lv0">
+<tr data-change="changed"><th scope="row">value</th><td><a href="#lv-module-security-azurerm_key_vault_secret-audit_policy-0">large value, shown below</a></td><td><a href="#lv-module-security-azurerm_key_vault_secret-audit_policy-0">large value, shown below</a></td></tr></tbody></table>
+<details class="large-value" id="lv-module-security-azurerm_key_vault_secret-audit_policy-0">
 <summary>value — 4 lines, 2 changes</summary>
 <pre><code><span>line1: allow</span>
 <del>line2: log old activity</del>
@@ -1011,6 +1030,7 @@
 <h4><strong>❌ Destroy</strong> <span>azurerm_role_assignment</span> <code>obsolete</code></h4></summary>
 <div>
 <p>Address <code>module.security.azurerm_role_assignment.obsolete</code></p>
+<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -1021,8 +1041,8 @@
 <tr data-change="removed"><th scope="row">role_definition_id</th><td><code>/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7</code></td></tr>
 <tr data-change="removed"><th scope="row">role_definition_name</th><td><code>Reader</code></td></tr>
 <tr data-change="removed"><th scope="row">scope</th><td><code>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-old</code></td></tr></tbody></table></div></details></article></section>
-<section class="module" id="m-module-network-module-monitoring" aria-labelledby="m-module-network-module-monitoring-heading">
-<h3 id="m-module-network-module-monitoring-heading">📦 Module <code>module.network.module.monitoring</code></h3>
+<section class="module" id="m-module-network-module-monitoring" aria-labelledby="mh-module-network-module-monitoring">
+<h3 id="mh-module-network-module-monitoring">📦 Module <code>module.network.module.monitoring</code></h3>
 <article class="resource" id="r-module-network-module-monitoring-azurerm_log_analytics_workspace-core" data-action="create" data-address="module.network.module.monitoring.azurerm_log_analytics_workspace.core">
 <details>
 <summary>

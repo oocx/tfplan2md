@@ -20,6 +20,9 @@ internal static class ValueView
     /// <summary>The prefix of the values that are known only after apply.</summary>
     private const string KnownAfterApplyPrefix = "(known after apply";
 
+    /// <summary>The text of a value that is known only after apply.</summary>
+    private const string KnownAfterApply = "(known after apply)";
+
     /// <summary>
     /// Writes a scalar value, or <c>-</c> when there is none.
     /// </summary>
@@ -67,21 +70,9 @@ internal static class ValueView
     internal static void WriteCollection(HtmlWriter html, AttributeChangeModel attribute, bool beforeSide, bool withMarkers)
     {
         var collection = attribute.Collection!;
-        switch (beforeSide ? collection.BeforeState : collection.AfterState)
+        if (TryWriteWholeState(html, attribute, beforeSide))
         {
-            case CollectionState.Masked:
-            case CollectionState.Unknown:
-                WriteScalar(html, beforeSide ? attribute.Before : attribute.After, attribute.IsSensitive);
-                return;
-            case CollectionState.Absent:
-                html.Text("-");
-                return;
-            case CollectionState.Null:
-                html.Code("null");
-                return;
-            case CollectionState.Empty:
-                html.Code("[]");
-                return;
+            return;
         }
 
         var quoteAmbiguous = collection.HasMixedKinds;
@@ -105,5 +96,40 @@ internal static class ValueView
         }
 
         html.End();
+    }
+
+    /// <summary>
+    /// Writes a side whose collection has no elements to list: masked, unknown, absent, null or empty.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="attribute">The attribute row with its collection.</param>
+    /// <param name="beforeSide">Whether to write the value before the change.</param>
+    /// <returns><c>true</c> when the side was written; <c>false</c> when it has elements to list.</returns>
+    private static bool TryWriteWholeState(HtmlWriter html, AttributeChangeModel attribute, bool beforeSide)
+    {
+        var collection = attribute.Collection!;
+        var text = beforeSide ? attribute.Before : attribute.After;
+        switch (beforeSide ? collection.BeforeState : collection.AfterState)
+        {
+            case CollectionState.Masked:
+                // The row text keeps the visible elements of a partly masked collection; a collection without row
+                // text, such as a drifted one, shows the placeholder.
+                WriteScalar(html, string.IsNullOrEmpty(text) ? CollectionElementText.SensitivePlaceholder : text, isSensitive: true);
+                return true;
+            case CollectionState.Unknown:
+                WriteScalar(html, string.IsNullOrEmpty(text) ? KnownAfterApply : text, isSensitive: false);
+                return true;
+            case CollectionState.Absent:
+                html.Text("-");
+                return true;
+            case CollectionState.Null:
+                html.Code("null");
+                return true;
+            case CollectionState.Empty:
+                html.Code("[]");
+                return true;
+            default:
+                return false;
+        }
     }
 }

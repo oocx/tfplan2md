@@ -333,6 +333,78 @@ was checked, what remains uncertain, and one suggested next step.
     Then mark the PR ready for review, so the full CI runs, including the Playwright install, html-validate and the
     ARM64 size gate.
   - **Next:** §3.7 step 4 (provider views). Review #7 (Codex) comes after it, from `9fc1ad61`.
+- **2026-12-20** — §3.7 step 4, AzureRM: survey and design only, with no code yet. The session stopped at 76 % of the
+  5-hour usage window, before implementation, to leave a pushed point. This entry is the plan the next session
+  carries out.
+  - **Scope found:** five markdown views are registered in `AzureRMModule.RegisterResourceRenderers`, which is also the
+    list behind the 🚧 notice: `azurerm_role_assignment`, `azurerm_network_security_group`,
+    `azurerm_firewall_network_rule_collection`, `azurerm_firewall_application_rule_collection` and
+    `azurerm_firewall_policy_rule_collection_group`. Everything else in `Providers/AzureRM` is a factory or a
+    parent-child row extractor (DNS records, routes, subnets, APIM, PIM, role management policy). The generic HTML
+    view already handles these through `ChildResourcesView`, so they are not part of this step.
+  - **What HTML shows today:** the generic view already groups name-matched rules (`rule`, `security_rule`, the
+    policy group's collections and their rules) as `rowgroup`s, with collection diffs, port popovers and identity
+    popovers. Compared with markdown, it lacks:
+    1. The compact one-row-per-rule tables, which show unchanged columns of a changed rule. The model drops
+       unchanged rows unless `--show-unchanged-values` is set (`ResourceChangeStage`), so those cells must come from
+       the masked state (`change.MaskedResourceChange()`).
+    2. The collection header bar (Collection, Priority, Action).
+    3. The policy group's collection headings (`🔄 Network rule collection C-to-D — priority 170 → 175, ✅ Allow`)
+       and "No rule changes."
+    4. The NSG note "N security rules unchanged."
+    5. For role assignments, the ordered attribute table, the description paragraph and the ABAC condition section
+       (verdict, warnings, changes, summary table, raw condition with referenced IDs). The card also has to open
+       when the condition has warnings.
+
+    The summary line of a role assignment is already at parity (`SummaryDetails`).
+  - **Design:**
+    1. **Extension point (HtmlGeneration, no Providers dependency):** an `IHtmlResourceView` interface (`ResourceType`;
+       `Prepare(context, change)` returns `null` to fall back, or parts with the set of claimed
+       `AttributeChangeModel`s, a before-table writer, an after-table writer and an optional `Open`). Providers add it
+       through a new optional capability, `IHtmlResourceViewProvider`, which `ProviderContributionSet` collects.
+       `CompositionRoot.CreateHtmlReportRenderer` passes the views, and the notice set becomes the markdown renderer
+       types minus the HTML view types.
+       `ResourceView` calls the view. `AttributeTableView` leaves out claimed rows. It also leaves out named elements
+       whose subtree has no unclaimed row, because otherwise an empty `➕ rule x` group would remain. It suppresses
+       "No attribute changes." when the view wrote something.
+    2. **Neutral element table (`Reporting`):** columns are `(Header, Attributes[])`, which is the shape of
+       `FirewallPolicyRuleColumn` today. Rows come from `change.NamedElements` for one list path (and parent path).
+       The change kind comes from `ExistsBefore`/`ExistsAfter` plus any changed cell or row. Cell tokens are read from
+       the masked state at `BeforeSourcePath`/`AfterSourcePath`. A row is claimed when its `ElementPath` is the
+       element and its `RelativeName` is a column attribute or lies under one (`protocols[0].port` belongs to
+       `protocols`). Large rows are never claimed. A cell whose row is `(known after apply)` shows that row's text.
+       Any other element row stays generic, which keeps ADR-013 by construction.
+    3. **Move inline structure out of the markdown renderers into neutral AzureRM models (markdown byte-identical):**
+       - `FirewallCollectionRendererSupport.GetChangedHeaderAttributes`, `ShouldExcludePath`,
+         `TryResolveSingleSideHeading` and `GetVisibleChanges`.
+       - The neutral half of `FirewallPolicyRuleCells` (`Columns`, `ReadValues`, `ApplicationProtocol`, `Scalar`,
+         `ParsePriority`). `ItemText`, `FormatItems` and `BuildIpGroupItem` stay on the markdown side.
+       - `NsgMergedSecurityRulesRenderer.GetMergedSecurityRulesGroup` and `RoleAssignmentRenderer.IsConditionPath`.
+
+       The column sets for network rules, application rules and NSG rules become neutral column lists. The markdown
+       factories keep their own matching and string formatting for now. Moving them onto the element table is a
+       follow-up that the markdown snapshots guard.
+    4. **HTML views (`Providers/AzureRM/Html/`):** one shared rule-table writer. It writes a `<table>` inside a
+       focusable, labelled scroll region, `<tr data-change>`, and a Change column with icon and text. Each cell is an
+       item list, `del`/`ins` against the other side, formatted by `context.Values.Format(change, attribute, item)`
+       and `ValueView.WriteValue` (port and identity popovers). A sensitive token is never formatted. On top of it:
+       the header bar as a `<dl>` (claims unchanged `name`/`priority`/`action`, while changed ones stay generic as in
+       markdown), the policy group's collection sections with headings, the NSG view (inline `security_rule`; the
+       merged-children case is the generic view plus `ChildResourcesView`, as in markdown) and the role assignment
+       view. One new component file, `components/rule-table.css`, with `@scope (.rule-table)`.
+    5. **Role assignment condition:** `ConditionSectionModel` holds markdown text (`ConditionCellFormatter`,
+       `ConditionChangeList`). Give it structured parts (text, code, identity) built from the same data, instead of
+       running it through `MarkdownValueDisplayFormatter`. If that is too large for one session, ship the other four
+       views first and leave `azurerm_role_assignment` with the notice.
+  - **Tests to add:** an HTML snapshot per view, from the unit-test TestData plans `firewall-rule-changes.json`,
+    `firewall-policy-rule-collection-group-plan.json`, `nsg-rule-changes.json`, `azurerm-nsg-inline-rules-plan.json`,
+    `nsg-with-separate-rule-updates.json`, `role-assignments.json` and `role-assignment-condition-*-plan.json`. Also a
+    scripts-off Playwright test for the rule table: scroll region focus, a port popover in a cell, and "changed only"
+    hiding unchanged rule rows. The completeness, sentinel-secret, id, html-validate, contrast and R8 checks are
+    unchanged. The demo snapshot's "Specialised view not yet available" assertion has to move to a non-AzureRM type.
+  - **Checked:** nothing was built. The branch tip is unchanged apart from this entry.
+  - **Next:** implement points 1–4 in that order (infrastructure, then network and application collections, then
+    NSG, then the policy group), then point 5. Then review #7 (Codex, from `9fc1ad61`).
 
 ## 4. Maintainer decisions
 

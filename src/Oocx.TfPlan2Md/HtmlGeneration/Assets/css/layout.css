@@ -1,0 +1,9 @@
+/* Layout: page regions; <main> is a size container (171 architecture §3.5.2). */
+@layer layout {
+  main {
+    container-type: inline-size;
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    padding: 1rem;
+  }
+}

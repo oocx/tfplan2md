@@ -1,0 +1,10 @@
+/* Design tokens: colours in oklch() with light-dark(), system fonts only (171 architecture §3.5.2). */
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    --fg: light-dark(oklch(0.25 0 0), oklch(0.93 0 0));
+    --bg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+    --font-text: system-ui, sans-serif;
+    --font-code: ui-monospace, monospace;
+  }
+}

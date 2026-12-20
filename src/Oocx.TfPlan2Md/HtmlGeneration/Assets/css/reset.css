@@ -1,0 +1,10 @@
+/* Reset: box sizing and the default body margin. Placeholder until alpha.1 (171 architecture §3.5.2). */
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+  }
+}

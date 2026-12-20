@@ -50,6 +50,7 @@
     <InternalsVisibleTo Include="Oocx.TfPlan2Md.TUnit" />
     <ProjectReference Include="../tools/JsonEmbedGenerator/JsonEmbedGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot" />
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="EmbedAsJson" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="EmbedAsCss" />
   </ItemGroup>
 
   <ItemGroup>
@@ -61,6 +62,11 @@
     <AdditionalFiles Include="Providers/Shared/Icons/azure-common-icons.json" EmbedAsJson="true" />
     <AdditionalFiles Include="Providers/AzureAD/Icons/azuread-icons.json" EmbedAsJson="true" />
     <AdditionalFiles Include="Providers/AzureDevOps/Icons/azuredevops-icons.json" EmbedAsJson="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The HTML report stylesheet, combined in layer order with its CSP hash at build time (feature 171, architecture §3.5.2). -->
+    <AdditionalFiles Include="HtmlGeneration/Assets/css/**/*.css" EmbedAsCss="true" />
   </ItemGroup>
 
   <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile" DependsOnTargets="SetSourceRevisionId">

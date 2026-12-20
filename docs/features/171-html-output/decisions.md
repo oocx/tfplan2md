@@ -112,6 +112,24 @@ was checked, what remains uncertain, and one suggested next step.
   Terraform 1.15 action invocations show only a count; provider summary lines and the debug
   "Common Solutions" hints are missing; tints use literal alpha; html-validate was not run.
   **Next:** finish the tests above, then review #3 (Codex `gpt-6.2-sol`, `--base ae12e38d`).
+- **2026-12-20** — §3.7 step 2 (alpha.1) tests and demo are done. `test(html)` runs the
+  attribute-completeness sweep against the HTML of every valid TestData plan (the sweep now takes
+  per-address text, so both formats share it), checks every report is self-contained (no
+  `<script>`/`<link>`/`src`/`style` attribute/event handler, `href` only `#…`, one stylesheet whose
+  hash is in the CSP) and leaks no sensitive value, and adds `html-sensitive-sentinel-plan.json`
+  (sensitive scalar, tag, list element, nested block, azapi body, drift and outputs). Four HTML
+  snapshots (demo, outputs, drift, masked values) put block elements on their own lines and replace
+  the stylesheet and its hash with placeholders. `LineDiff` and `ElementIds` have unit tests.
+  `scripts/generate-demo-artifacts.sh` writes `artifacts/comprehensive-demo.html` and fails over
+  300 KB (R8); the demo is 89,045 bytes. The verdict now says "only outputs change" when no
+  resource changes.
+  **Checked:** `scripts/test-2x.sh --all` 3,824 passed, no markdown snapshot change. The demo is
+  [PR artifact 6](https://github.com/oocx/tfplan2md/pull/722/artifacts/6); the uploaded body equals
+  the local file. **Not checked:** how artifact 6 looks in the preview (the browser was not
+  available); local Playwright screenshots looked right. The known gaps of the previous entry
+  remain. Two more snapshots cover the debug section (mapping loaded, mapping not found).
+  **Next:** the maintainer looks at artifact 6, then review #3 (Codex `gpt-6.2-sol`,
+  `--base ae12e38d`) before alpha.1.
 
 ## 4. Maintainer decisions
 

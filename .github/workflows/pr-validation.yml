@@ -457,6 +457,23 @@ jobs:
       - name: Lint comprehensive demo markdown
         run: npx markdownlint-cli2 artifacts/comprehensive-demo.md
 
+      # 171 architecture §3.6: the HTML report must be valid HTML. Validates the demo and the report of every TestData plan
+      # with html-validate's recommended rules (.htmlvalidate.json); the version is pinned.
+      - name: Validate HTML reports
+        run: |
+          set -euo pipefail
+          tfplan2md="dotnet src/Oocx.TfPlan2Md/bin/Release/net11.0/tfplan2md.dll"
+          mkdir -p artifacts/html-validate
+          $tfplan2md --principal-mapping examples/comprehensive-demo/demo-principals.json \
+            --code-analysis-results "examples/static-analysis/*.sarif" \
+            --format html --output artifacts/html-validate/comprehensive-demo.html examples/comprehensive-demo/plan.json > /dev/null
+          for plan in src/tests/Oocx.TfPlan2Md.TUnit/TestData/*.json src/tests/Oocx.TfPlan2Md.TUnit/TestData/tf114/*.json; do
+            # Invalid plans are test inputs for parse errors; they produce no report.
+            $tfplan2md --format html --output "artifacts/html-validate/$(basename "$plan" .json).html" "$plan" > /dev/null 2>&1 || true
+          done
+          echo "Validating $(ls artifacts/html-validate/*.html | wc -l) HTML reports"
+          npx --yes html-validate@11.29.0 artifacts/html-validate/*.html
+
       - name: Check for vulnerable packages
         run: |
           dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerability-report.txt

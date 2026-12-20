@@ -94,7 +94,9 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   workflow renders requested outputs sequentially from one model and publishes both before
   returning the exit code.
 
-### 3.5 CSS-first interactivity (Chromium only)
+### 3.5 CSS-first interactivity and CSS architecture (Chromium only)
+
+#### 3.5.1 Interactivity techniques
 
 The renderer writes state as real form controls and attributes (`data-action`,
 `data-module`, …) and CSS reacts to them. There is no client-side state model.
@@ -111,12 +113,100 @@ The renderer writes state as real form controls and attributes (`data-action`,
 | Theme | `color-scheme` + `light-dark()`; a three-way radio overrides `prefers-color-scheme` |
 | Navigation | `:target` highlight, `scroll-margin-top` under the sticky header, scroll-spy via `scroll-target-group` / `:target-current` |
 | Large plans | `content-visibility: auto` + `contain-intrinsic-size` on resource cards |
-| Layout | Container queries, nesting, `@layer`, `@scope` per component |
+| Layout | Container queries, nesting, `@layer`, `@scope` per component (§3.5.2) |
 
 Rules: a control that is not native (`<input>`, `<button>`, `<details>`, `<dialog>`) needs
 an accessible name and keyboard focus. Hidden-by-filter content stays in the DOM (it is not
 removed), and the verdict banner is never filterable. Each technique gets a Playwright test
 with scripts disabled.
+
+#### 3.5.2 CSS architecture and visual style
+
+**Approach.** Semantic elements carry most of the styling. Only a component's root element
+gets a class (`.resource`, `.attr-diff`, `.summary`), each component is styled inside its own
+`@scope`, and state comes from what the HTML already carries: `[open]`, `:checked`,
+`aria-current`, `[data-action=delete]`. There are no BEM-style modifier classes (`@scope`
+already prevents the leaks BEM naming guards against) and no utility classes (they need a
+build tool, against R10, and lengthen every element's markup, against R8).
+
+**Markup.** `<header>` holds the summary banner, `<nav>` the table of contents, `<main>` the
+report and `<search>` the filter and search form. Each module is a `<section
+aria-labelledby>`, each resource an `<article>`, and collapsible parts use
+`<details>`/`<summary>`. Attribute diffs are real `<table>`s with `<caption>` and
+`<th scope>`, removed and added text uses `<del>`/`<ins>`, values use `<code>`, and metadata
+uses `<dl>`. The report style guide's "Data is Code, Labels are Text" rule carries over:
+values in `<code>`, labels as plain text.
+
+**Cascade layers.** The stylesheet starts with one fixed order:
+
+```css
+@layer reset, tokens, base, layout, components, state, utilities, print;
+```
+
+- `state` sits above `components`, so filter rules
+  (`body:has(#f-delete:not(:checked)) …`) win without `!important`.
+- `print` comes last. It opens every `<details>` (through `::details-content`) and hides the
+  toolbar and other controls.
+- No rule sits outside a layer, because unlayered CSS beats every layer. A test checks the
+  combined stylesheet for this.
+
+**Scope.** One `@scope` per component. A component that can contain itself or another
+component sets a lower boundary, so its rules stop there:
+
+```css
+@layer components {
+  @scope (.module) to (.module) {     /* stops at nested child modules */
+    :scope > header { position: sticky; }
+  }
+  @scope (.attr-diff) {
+    del { background: var(--del-bg); }  /* plain element selectors, no leakage */
+  }
+}
+```
+
+**Container queries.**
+
+- *Size:* `container-type: inline-size` on `<main>` and on each resource. In a narrow
+  column, the three-column diff table (attribute, before, after) becomes stacked rows. This
+  also covers the PR Artifacts iframe, whose width the report does not control.
+- *Style:* the diff-layout and theme toggles set one custom property each (for example
+  `--diff: inline`), and components read it with `@container style(--diff: inline)`. This
+  keeps `:has()` checks out of the component files.
+- *Scroll state:* `@container scroll-state(stuck: top)` gives the sticky header its shadow
+  only once it is stuck.
+
+**Tokens.** Colours are custom properties in `oklch()` with `light-dark()` and
+`color-scheme`. Tints are derived with relative colour syntax
+(`oklch(from var(--create) l c h / .15)`), not picked by hand. Animated values are
+registered with `@property`. The action colours (create, update, replace, delete, read) use
+the same meanings as the markdown emoji and always come with an icon or text, so colour is
+never the only signal. A Playwright test checks text contrast of at least 4.5:1 in both
+themes (R11).
+
+**Motion and type.** `@starting-style` with `transition-behavior: allow-discrete` animates
+popovers and dialogs as they open, and `interpolate-size` animates `<details>`. All motion
+sits inside `prefers-reduced-motion: no-preference`. Fonts are `system-ui` and
+`ui-monospace` only (web fonts cost size and would need a network request, against R4/R6),
+with `tabular-nums` for counts and `text-wrap: pretty` for prose. Spacing uses logical
+properties (`margin-inline`, `padding-block`).
+
+**Visual style.** A neutral look that sits comfortably inside GitHub's PR Artifacts preview,
+built from the report's own tokens; no Primer CSS is copied. The report's tokens are kept
+separate from the website's, because the report must be self-contained. The website may
+copy the values.
+
+**Source and build.** Plain CSS under `HtmlGeneration/Assets/css/`: `reset.css`,
+`tokens.css`, `base.css`, `layout.css`, one file per component in `components/` (named after
+its root class), `state.css`, `utilities.css` and `print.css`. Native nesting means no
+preprocessor. The build writes the `@layer` order statement first, appends the files in
+layer order, strips comments and whitespace, embeds the result as one `<style>` element and
+puts its hash in the CSP (§3.4). There is no PostCSS or Lightning CSS (R10). Stylelint may
+run in PR Validation next to `html-validate`, never in the .NET build.
+
+**Beyond Baseline.** Style queries, `scroll-state()`, anchor positioning, `interestfor`,
+`::details-content` and `scroll-target-group` are Chromium-only today, which R12 allows.
+`@layer`, `@scope`, size container queries, nesting, `:has()`, `light-dark()`,
+`@starting-style` and `popover` are Baseline.
 
 ### 3.6 Tests and gates on the branch
 
@@ -127,6 +217,7 @@ with scripts disabled.
 | Completeness | Attribute-completeness invariant extended to HTML |
 | Self-containment & leaks | Output parsing test: no external URLs, no `<link>`, no event attributes, CSP hashes match, no sentinel secrets |
 | Validity | `html-validate` on the demo outputs in PR Validation (Node already present for markdownlint) |
+| Stylesheet | Every rule of the combined stylesheet sits inside an `@layer`; text contrast ≥ 4.5:1 in light and dark themes (§3.5.2) |
 | Behaviour | Playwright, **Chromium only** (it exists for screenshots). The primary run has scripts disabled: filters, toggles, popovers, dialogs, deep links. A second run with scripts covers search, copy and keyboard. Any network request fails the test. |
 | Size | Binary gate raised by measured delta per pre-release; demo HTML size asserted (R8) |
 

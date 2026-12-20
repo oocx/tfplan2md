@@ -59,6 +59,24 @@ public class HtmlValueFormattingTests
         html.Should().Contain("<span> — <code>🆔\u00A0vg-updated</code></span>");
     }
 
+    [Test]
+    public void SummaryLine_LeavesOutChangedAttributeNames_WhenChildCountsFollow()
+    {
+        // Merged child counts are appended after the changed attributes; the names must still be left out (R7).
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "azurerm-vnet-separate-subnets-plan.json")));
+        var html = HtmlTestSupport.Render(plan, mappingPath: null).Html;
+
+        html.Should().NotContain("🔧\u00A0address_space");
+        html.Should().Contain("<code>🌐\u00A010.1.0.0/16</code> | ➕\u00A01 subnets | 🔄\u00A01 subnets | ❌\u00A01 subnets</span>");
+    }
+
+    [Test]
+    public void SummaryLine_KeepsProviderTextBeforeTheDash()
+    {
+        // The API operation summary puts its display name between the resource name and the em dash.
+        Article("azurerm_api_management_api_operation.get_profile").Should().Contain("<span> — <code>Get Profile</code> | ");
+    }
+
     private static string Article(string address)
     {
         var html = DemoHtml.Value;

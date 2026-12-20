@@ -213,32 +213,52 @@ internal static class ResourceSummaryHtmlBuilder
     internal static string? BuildDetailsHtml(ResourceChangeModel model)
     {
         const string separatorText = " — ";
+        const string segmentSeparator = " | ";
         var summary = model.SummaryHtml;
-        var nameEnd = summary?.IndexOf("</b>", StringComparison.Ordinal) ?? -1;
-        var separator = nameEnd < 0 ? -1 : summary!.IndexOf(separatorText, nameEnd, StringComparison.Ordinal);
-        if (separator < 0)
+        if (string.IsNullOrEmpty(summary))
         {
             return null;
         }
 
-        var details = summary![(separator + separatorText.Length)..];
-        var refactoring = BuildRefactoringContext(model);
-        if (refactoring.Length > 0 && details.StartsWith(refactoring, StringComparison.Ordinal))
+        // The prefix (action, type, name, deposed key) is written by the HTML report itself; text a provider adds
+        // between it and the em dash, such as an API operation's display name, stays part of the details.
+        var prefix = BuildSummaryPrefix(model);
+        var nameEnd = summary.StartsWith(prefix, StringComparison.Ordinal) ? prefix.Length : EndOfName(summary);
+        if (nameEnd < 0)
         {
-            details = details[refactoring.Length..].TrimStart();
-            details = details.StartsWith("| ", StringComparison.Ordinal) ? details[2..] : details;
+            return null;
         }
 
-        // The changed attributes can name elements of a block Terraform marks sensitive, such as an Azure DevOps
-        // variable; the HTML report never shows them (R7) and writes its own count of changed attributes.
-        var changed = model.ChangedAttributesSummary;
-        if (!string.IsNullOrEmpty(changed) && details.EndsWith(changed, StringComparison.Ordinal))
+        var separator = summary.IndexOf(separatorText, nameEnd, StringComparison.Ordinal);
+        var lead = (separator < 0 ? summary[nameEnd..] : summary[nameEnd..separator]).Trim();
+        var segments = new List<string>();
+        if (lead.Length > 0)
         {
-            details = details[..^changed.Length].TrimEnd();
-            details = details.EndsWith(" |", StringComparison.Ordinal) ? details[..^2] : details;
+            segments.Add(lead);
         }
 
-        return details.Length == 0 ? null : details;
+        if (separator >= 0)
+        {
+            // The import, move and forget marks are written by the HTML report itself. The changed attributes can name
+            // elements of a block Terraform marks sensitive, such as an Azure DevOps variable; the HTML report never
+            // shows them (R7) and writes its own count. Both are whole segments, wherever merged child counts put them.
+            var refactoring = BuildRefactoringContext(model).Split(segmentSeparator, StringSplitOptions.RemoveEmptyEntries);
+            var changed = model.ChangedAttributesSummary;
+            segments.AddRange(summary[(separator + separatorText.Length)..]
+                .Split(segmentSeparator)
+                .Select(segment => segment.Trim())
+                .Where(segment => segment.Length > 0
+                    && !string.Equals(segment, changed, StringComparison.Ordinal)
+                    && !refactoring.Contains(segment, StringComparer.Ordinal)));
+        }
+
+        return segments.Count == 0 ? null : string.Join(segmentSeparator, segments);
+
+        static int EndOfName(string summary)
+        {
+            var end = summary.IndexOf("</b>", StringComparison.Ordinal);
+            return end < 0 ? -1 : end + "</b>".Length;
+        }
     }
 
     /// <summary>

@@ -10,11 +10,14 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// </summary>
 /// <remarks>
 /// Completeness by construction (ADR-013): the view starts from every row in the model, including the inline child
-/// rows and child resources that parent-child grouping moved into the markdown child tables. Resource types with a
-/// markdown provider view get a note that their specialised HTML view is not yet available.
+/// rows and child resources that parent-child grouping moved into the markdown child tables. A provider view
+/// (<see cref="IHtmlResourceView"/>) adds its parts above and below the attribute table and takes the rows it writes
+/// out of it. Resource types with a markdown provider view but no HTML view get a note that their specialised HTML
+/// view is not yet available.
 /// Related feature: docs/features/146 and 163 (generic attribute tables), docs/features/171-html-output/architecture.md
 /// (§3.4 completeness by construction, §3.7 step 2).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "The resource card composes every part of a resource (docs/features/171-html-output/).")]
 internal static class ResourceView
 {
     /// <summary>
@@ -23,15 +26,17 @@ internal static class ResourceView
     /// <param name="context">The report context.</param>
     /// <param name="change">The resource.</param>
     /// <param name="headingLevel">The level of the resource heading.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "The resource card composes every part of a resource.")]
     internal static void Write(HtmlReportContext context, ResourceChangeModel change, int headingLevel)
     {
         var html = context.Writer;
         using var values = context.Values.BeginResource(change);
         var id = context.ResourceId(change);
+        var parts = context.Views.TryGetValue(change.Type, out var view) ? view.Prepare(context, change) : null;
         html.Start("article", "resource").Attribute("id", id).Attribute("data-action", change.Action).Attribute("data-address", change.Address);
         context.BeginResource(change, id);
         html.Start("details");
-        if (IsOpen(context.Model.DetailsDisplayMode, change))
+        if (parts?.Open ?? IsOpen(context.Model.DetailsDisplayMode, change))
         {
             html.Attribute("open");
         }
@@ -42,14 +47,16 @@ internal static class ResourceView
 
         html.Start("div");
         html.Start("p").Text("Address ").Start("code").Attribute("data-copy").Text(change.Address).End().End();
-        if (context.SpecialisedResourceTypes.Contains(change.Type))
+        if (parts is null && context.SpecialisedResourceTypes.Contains(change.Type))
         {
             html.Start("p", "note").Attribute("role", "note").Attribute("data-tone", "notice")
                 .Text("🚧\u00A0Specialised view not yet available in the HTML report; all attributes are shown as generic rows.").End();
         }
 
         ResourceNotes.Write(html, change);
-        AttributeTableView.Write(context, change);
+        parts?.WriteBeforeTable?.Invoke(context);
+        AttributeTableView.Write(context, change, parts);
+        parts?.WriteAfterTable?.Invoke(context);
         LargeValueView.WriteAll(context, change);
         IdentityLegendView.Write(context, values.Legend);
         ChildResourcesView.Write(context, change, headingLevel);

@@ -51,6 +51,7 @@ internal sealed class HtmlReportContext
     /// <param name="model">The masked review model.</param>
     /// <param name="specialisedResourceTypes">The resource types that have a provider view in the markdown report.</param>
     /// <param name="values">The value formatting and provider secret rules.</param>
+    /// <param name="views">The provider HTML views, by resource type; <c>null</c> for none.</param>
     /// <remarks>
     /// Every id the document uses is reserved or created here, through one <see cref="ElementIds"/>, so an id derived
     /// from one address can never equal an id derived from another.
@@ -59,9 +60,11 @@ internal sealed class HtmlReportContext
         HtmlWriter writer,
         ReportModel model,
         IReadOnlySet<string> specialisedResourceTypes,
-        HtmlValues values)
+        HtmlValues values,
+        IReadOnlyDictionary<string, Views.IHtmlResourceView>? views = null)
     {
         Writer = writer;
+        Views = views ?? new Dictionary<string, Views.IHtmlResourceView>(StringComparer.OrdinalIgnoreCase);
         Values = values;
         Model = model;
         SpecialisedResourceTypes = specialisedResourceTypes;
@@ -97,6 +100,9 @@ internal sealed class HtmlReportContext
 
     /// <summary>Gets the element id generator.</summary>
     internal ElementIds Ids { get; } = new();
+
+    /// <summary>Gets the provider HTML views, by resource type.</summary>
+    internal IReadOnlyDictionary<string, Views.IHtmlResourceView> Views { get; }
 
     /// <summary>Gets the resource types that have a provider view in the markdown report, which HTML does not have yet.</summary>
     internal IReadOnlySet<string> SpecialisedResourceTypes { get; }

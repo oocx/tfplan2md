@@ -331,7 +331,7 @@ internal sealed class CompositionRoot(CliOptions options)
     /// of the HTML side.
     /// Related feature: docs/features/171-html-output/architecture.md (§3.4, Composition).
     /// </summary>
-    /// <param name="providerContributionSet">The provider contributions, which name the resource types with a markdown provider view.</param>
+    /// <param name="providerContributionSet">The provider contributions: the HTML views, and the resource types with a markdown provider view.</param>
     /// <param name="valueFormatterRegistry">The value formatters, which the HTML report shares with the markdown report.</param>
     /// <param name="iconProviderRegistry">The icon providers.</param>
     /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
@@ -347,10 +347,17 @@ internal sealed class CompositionRoot(CliOptions options)
         }
 
         var renderers = providerContributionSet.CreateResourceRendererRegistry();
+        var views = providerContributionSet.Providers
+            .OfType<IHtmlResourceViewProvider>()
+            .SelectMany(provider => provider.CreateHtmlResourceViews())
+            .ToList();
+        var pending = new HashSet<string>(renderers.ResourceTypes, StringComparer.OrdinalIgnoreCase);
+        pending.ExceptWith(views.Select(view => view.ResourceType));
         return new HtmlReportRenderer(
-            renderers.ResourceTypes,
+            pending,
             new AzureDevOpsSecretPolicy(),
-            new MarkdownValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers));
+            new MarkdownValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers),
+            views);
     }
 
     /// <summary>

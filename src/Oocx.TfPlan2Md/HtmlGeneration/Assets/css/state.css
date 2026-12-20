@@ -52,7 +52,7 @@
 
   /* Changed attributes only: screen only, so print keeps every row. */
   @media screen {
-    body:has(#xc:checked) .attr-table tr[data-change="unchanged"] {
+    body:has(#xc:checked) :is(.attr-table, .rule-table) tr[data-change="unchanged"] {
       display: none;
     }
   }

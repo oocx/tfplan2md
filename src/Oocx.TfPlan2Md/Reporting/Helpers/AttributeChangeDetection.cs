@@ -2,7 +2,7 @@ using System;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Reporting;
 
-namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Helpers;
 
 /// <summary>
 /// Change detection for attribute changes whose displayed values may be masked. Custom views that move changed

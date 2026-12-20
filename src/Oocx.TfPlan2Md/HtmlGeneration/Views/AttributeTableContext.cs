@@ -11,6 +11,9 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// <param name="Report">The report context.</param>
 internal sealed record AttributeTableContext(ResourceChangeModel Change, HtmlReportContext Report)
 {
+    /// <summary>Gets the rows a provider view writes itself, which the generic table leaves out; empty for none.</summary>
+    internal IReadOnlySet<AttributeChangeModel> Claimed { get; init; } = new HashSet<AttributeChangeModel>(ReferenceEqualityComparer.Instance);
+
     /// <summary>Gets a value indicating whether the table shows before and after.</summary>
     internal bool TwoSided { get; } = Change.Action is not (TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget);
 

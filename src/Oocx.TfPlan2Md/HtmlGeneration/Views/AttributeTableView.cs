@@ -13,6 +13,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// Related feature: docs/features/146, 163 (complete attribute tables), 010 (unchanged values), 158 (name-matched
 /// object lists), 024 (tag badges), docs/features/171-html-output/architecture.md (§3.5.2 markup).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "The generic attribute table: rows, named elements, provider claims, tags and secondary rows (docs/features/171-html-output/).")]
 internal static class AttributeTableView
 {
     /// <summary>
@@ -20,28 +21,32 @@ internal static class AttributeTableView
     /// </summary>
     /// <param name="context">The report context.</param>
     /// <param name="change">The resource.</param>
-    internal static void Write(HtmlReportContext context, ResourceChangeModel change)
+    /// <param name="view">The parts of the resource's provider view, whose claimed rows are left out; <c>null</c> for none.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes every generic part of the attribute table.")]
+    internal static void Write(HtmlReportContext context, ResourceChangeModel change, HtmlResourceViewParts? view = null)
     {
         var html = context.Writer;
-        var table = new AttributeTableContext(change, context);
-        var hasRows = change.AttributeChanges.Count > 0 || change.MergedInlineAttributeChanges.Count > 0;
+        var table = view is null ? new AttributeTableContext(change, context) : new AttributeTableContext(change, context) { Claimed = view.Claimed };
+        var rows = view is null ? change.AttributeChanges : change.AttributeChanges.Where(row => !view.Claimed.Contains(row)).ToList();
+        var elements = view is null ? change.NamedElements : ElementsWithRows(change.NamedElements, rows);
+        var hasRows = rows.Count > 0 || change.MergedInlineAttributeChanges.Count > 0;
         if (hasRows)
         {
             StartTable(html, table, "Attributes");
-            var tree = change.NamedElements.Count > 0 ? NamedElementTree.Build(change, context.Model.ShowUnchangedValues) : null;
+            var tree = elements.Count > 0 ? NamedElementTree.Build(rows, elements, context.Model.ShowUnchangedValues) : null;
             if (tree is not null)
             {
                 NamedRowsView.WriteTree(html, table, tree);
             }
             else
             {
-                AttributeRowView.WriteRows(html, table, change.AttributeChanges.Where(row => !table.IsTag(row)));
+                AttributeRowView.WriteRows(html, table, rows.Where(row => !table.IsTag(row)));
             }
 
             AttributeRowView.WriteRows(html, table, change.MergedInlineAttributeChanges);
             html.End().End();
         }
-        else if (change.Action is not (TerraformActions.Create or TerraformActions.Delete) && change.ChildResourceGroups.Count == 0 && change.MergedChildResources.Count == 0)
+        else if (view is null && change.Action is not (TerraformActions.Create or TerraformActions.Delete) && change.ChildResourceGroups.Count == 0 && change.MergedChildResources.Count == 0)
         {
             html.Element("p", "No attribute changes.");
         }
@@ -54,6 +59,29 @@ internal static class AttributeTableView
         }
 
         TagsView.Write(html, table);
+    }
+
+    /// <summary>
+    /// Returns the named elements that still hold a row once a provider view took its rows: the elements of the rows and
+    /// the elements around them. An element whose rows the view wrote would otherwise remain as an empty group.
+    /// </summary>
+    /// <param name="elements">The named elements of the resource.</param>
+    /// <param name="rows">The rows left for the generic table.</param>
+    /// <returns>The elements to keep.</returns>
+    private static List<NamedElementModel> ElementsWithRows(IReadOnlyList<NamedElementModel> elements, IReadOnlyList<AttributeChangeModel> rows)
+    {
+        var byPath = elements.ToDictionary(element => element.Path, StringComparer.Ordinal);
+        var keep = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var path in rows.Select(row => row.ElementPath).OfType<string>())
+        {
+            var current = path;
+            while (current is not null && byPath.TryGetValue(current, out var element) && keep.Add(current))
+            {
+                current = element.ParentPath;
+            }
+        }
+
+        return elements.Where(element => keep.Contains(element.Path)).ToList();
     }
 
     /// <summary>

@@ -1,0 +1,43 @@
+/* A provider rule table: one row per named element (a firewall or NSG rule), one column per attribute group. Wide
+   tables scroll inside their focusable region instead of widening the card (171 architecture §3.3, §3.5.2). */
+@layer components {
+  @scope (.rule-table) {
+    :scope {
+      max-inline-size: 100%;
+      overflow-x: auto;
+      margin-block: 0.5rem 1rem;
+    }
+
+    table {
+      inline-size: 100%;
+      table-layout: auto;
+    }
+
+    caption {
+      text-align: start;
+      font-weight: 600;
+    }
+
+    th, td {
+      vertical-align: top;
+    }
+
+    tbody th {
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    td:first-child {
+      white-space: nowrap;
+    }
+
+    tr[data-change="unchanged"] :is(th, td) {
+      color: var(--fg-muted);
+    }
+
+    code[data-kind="sensitive"], code[data-kind="unknown"] {
+      font-style: italic;
+      color: var(--fg-muted);
+    }
+  }
+}

@@ -1,0 +1,24 @@
+/* The header of a rule collection: its name, priority and action as a definition list (171 architecture §3.3). */
+@layer components {
+  @scope (.rule-header) {
+    :scope {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+      margin-block: 0.25rem 0.75rem;
+    }
+
+    div {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    dt {
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+}

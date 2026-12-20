@@ -14,8 +14,9 @@ namespace Oocx.TfPlan2Md.HtmlGeneration;
 /// <remarks>
 /// alpha.1 (§3.7 step 2) renders the static report from the masked <see cref="ReportModel"/>: the header with the
 /// verdict, the summary, the module navigator, every resource in the generic view, outputs, drift, findings, the plan
-/// context sections and the debug section. Resource types that have a provider view in the markdown report show their
-/// generic rows with a "specialised view not yet available" note until their HTML view exists (§3.7 step 4).
+/// context sections and the debug section. Provider HTML views (§3.7 step 4) write their parts into the generic card;
+/// resource types with a markdown provider view but no HTML view yet show their generic rows with a "specialised view
+/// not yet available" note.
 /// Related feature: docs/features/171-html-output/architecture.md (§3.3, §3.4, §3.7 step 2).
 /// </remarks>
 internal sealed class HtmlReportRenderer
@@ -25,6 +26,9 @@ internal sealed class HtmlReportRenderer
 
     /// <summary>The resource types that have a provider view in the markdown report.</summary>
     private readonly IReadOnlySet<string> _specialisedResourceTypes;
+
+    /// <summary>The provider HTML views, by resource type.</summary>
+    private readonly IReadOnlyDictionary<string, Views.IHtmlResourceView> _views;
 
     /// <summary>The provider rules for values that stay hidden without a Terraform sensitivity mark.</summary>
     private readonly IAttributeSecretPolicy? _secretPolicy;
@@ -41,11 +45,14 @@ internal sealed class HtmlReportRenderer
     /// </param>
     /// <param name="secretPolicy">The provider rules for values that stay hidden without a Terraform sensitivity mark.</param>
     /// <param name="valueFormatter">The formatter of icons, Azure resource IDs and resolved names, or <c>null</c> to show values as they are.</param>
+    /// <param name="views">The provider HTML views; <c>null</c> for none.</param>
     internal HtmlReportRenderer(
         IReadOnlySet<string>? specialisedResourceTypes = null,
         IAttributeSecretPolicy? secretPolicy = null,
-        IValueDisplayFormatter? valueFormatter = null)
+        IValueDisplayFormatter? valueFormatter = null,
+        IEnumerable<Views.IHtmlResourceView>? views = null)
     {
+        _views = (views ?? []).ToDictionary(view => view.ResourceType, StringComparer.OrdinalIgnoreCase);
         _specialisedResourceTypes = specialisedResourceTypes ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         _secretPolicy = secretPolicy;
         _valueFormatter = valueFormatter;
@@ -67,7 +74,7 @@ internal sealed class HtmlReportRenderer
         WriteHead(html, title);
         html.Start("body");
 
-        ReportBody.Write(new HtmlReportContext(html, model, _specialisedResourceTypes, new HtmlValues(_valueFormatter, _secretPolicy)), title, diagnostics);
+        ReportBody.Write(new HtmlReportContext(html, model, _specialisedResourceTypes, new HtmlValues(_valueFormatter, _secretPolicy), _views), title, diagnostics);
         ReportAssets.WriteScript(html);
 
         html.End();

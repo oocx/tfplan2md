@@ -116,7 +116,7 @@ internal static class NamedRowsView
     {
         var shown = new HashSet<AttributeChangeModel>(); // Rows compare by reference.
         Collect(tree.Items, shown);
-        return [.. table.Change.AttributeChanges.Where(row => !shown.Contains(row) && !table.IsTag(row) && !IsHiddenUnchanged(row, table))];
+        return [.. table.Change.AttributeChanges.Where(row => !shown.Contains(row) && !table.Claimed.Contains(row) && !table.IsTag(row) && !IsHiddenUnchanged(row, table))];
 
         static void Collect(IReadOnlyList<NamedTreeItem> items, HashSet<AttributeChangeModel> shown)
         {

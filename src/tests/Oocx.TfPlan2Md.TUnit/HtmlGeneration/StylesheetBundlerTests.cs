@@ -50,7 +50,8 @@ public class StylesheetBundlerTests
         ]);
 
         css.Should().Be("@layer reset,tokens,base,layout,components,state,utilities,print;"
-            + "@layer reset{}@layer components{.attr-diff{}}@layer components{.summary{}}@layer state{}@layer print{}");
+            + "@layer reset{}@layer components{.attr-diff{}}@layer components{.summary{}}@layer state{}"
+            + StylesheetBundler.FacetRules() + "@layer print{}");
     }
 
     [Test]

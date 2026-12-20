@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.TestData;
@@ -11,7 +12,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 /// resolved names with an identifier legend, and provider summary lines.
 /// Related feature: docs/features/171-html-output/specification.md (§2.4, values and provider views).
 /// </summary>
-public class HtmlValueFormattingTests
+public partial class HtmlValueFormattingTests
 {
     private static readonly Lazy<string> DemoHtml = new(() =>
     {
@@ -24,7 +25,9 @@ public class HtmlValueFormattingTests
     {
         var resource = Article("module.security.azurerm_role_assignment.rg_reader");
 
-        resource.Should().Contain("<th scope=\"row\">principal_id</th><td><code>👤\u00A0Jane Doe</code></td>");
+        resource.Should().MatchRegex("<th scope=\"row\">principal_id</th><td><button type=\"button\" popovertarget=\"(idp-[^\"]+)\" aria-label=\"👤\u00A0Jane Doe, show ID\"><code>👤\u00A0Jane Doe</code></button></td>");
+        var popover = ChipPopoverRegex().Match(resource).Groups[1].Value;
+        resource.Should().Contain($"<div class=\"value-popover\" popover id=\"{popover}\"><p><strong>Jane Doe</strong></p><p>ID <code data-copy>00000000-0000-0000-0000-000000000001</code></p><p>Source: mapping: users</p></div>");
         resource.Should().Contain("<summary>🆔\u00A0Identifiers (3)</summary>");
         resource.Should().Contain("<tr><td>Jane Doe</td><td><code>00000000-0000-0000-0000-000000000001</code></td><td>mapping: users</td></tr>");
     }
@@ -32,7 +35,7 @@ public class HtmlValueFormattingTests
     [Test]
     public void AzureScope_IsReadable()
         => Article("module.security.azurerm_role_assignment.rg_reader")
-            .Should().Contain("<td><code>📁\u00A0rg-tfplan2md-demo</code> in subscription <code>🔑\u00A0Production</code></td>");
+            .Should().MatchRegex("<td><code>📁\u00A0rg-tfplan2md-demo</code> in subscription <button type=\"button\" popovertarget=\"idp-[^\"]+\" aria-label=\"🔑\u00A0Production, show ID\"><code>🔑\u00A0Production</code></button> <button type=\"button\" popovertarget=\"rid-[^\"]+\" aria-label=\"Show full ID\">🔗</button></td>");
 
     [Test]
     public void RoleAssignment_SummaryLineShowsPrincipalRoleAndScope()
@@ -161,4 +164,7 @@ public class HtmlValueFormattingTests
         var end = html.IndexOf("</article>", start, StringComparison.Ordinal);
         return html[start..end];
     }
+
+    [GeneratedRegex("principal_id</th><td><button type=\"button\" popovertarget=\"([^\"]+)\"", RegexOptions.None, 1000)]
+    private static partial Regex ChipPopoverRegex();
 }

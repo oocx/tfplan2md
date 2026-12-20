@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Terraform Plan Report</title>
@@ -24,4 +24,5 @@
 <tr data-action="create"><td>➕ Add</td><th scope="row"><code>empty_string</code></th><td>Empty string output</td><td>No</td><td>-</td></tr>
 <tr data-action="create"><td>➕ Add</td><th scope="row"><code>null_value</code></th><td>Null output value</td><td>No</td><td>-</td></tr>
 <tr data-action="create"><td>➕ Add</td><th scope="row"><code>sensitive_computed</code></th><td>Sensitive AND computed output</td><td>🔒 Yes</td><td><code data-kind="sensitive">(sensitive value)</code></td></tr>
-<tr data-action="update"><td>🔄 Change</td><th scope="row"><code>string_to_number</code></th><td>Output changing type</td><td>No</td><td><code>123</code></td></tr></tbody></table></section></main></body></html>
+<tr data-action="update"><td>🔄 Change</td><th scope="row"><code>string_to_number</code></th><td>Output changing type</td><td>No</td><td><code>123</code></td></tr></tbody></table></section></main>
+<script>/* script */</script></body></html>

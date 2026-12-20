@@ -1,0 +1,194 @@
+using Microsoft.Playwright;
+using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Tests.TestData;
+using TUnit.Core;
+
+namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
+
+/// <summary>
+/// Opens rendered HTML reports in headless Chromium for the behaviour tests (171 architecture §3.6): one browser per
+/// test session, the report files written once, and a fresh browser context per test with scripts on or off.
+/// </summary>
+/// <remarks>
+/// Every request other than the report file itself is aborted and recorded; <see cref="ReportPage.DisposeAsync"/>
+/// fails the test when there was one, so no behaviour test can pass while the report reaches the network (R4). The
+/// Chromium build is the one Playwright installs; the first use installs it when it is missing.
+/// </remarks>
+internal static class ReportBrowser
+{
+    /// <summary>Guards the lazy start of Playwright and the browser.</summary>
+    private static readonly SemaphoreSlim Gate = new(1, 1);
+
+    /// <summary>The report files by name, written on first use.</summary>
+    private static readonly Dictionary<string, string> Reports = new(StringComparer.Ordinal);
+
+    /// <summary>The Playwright driver, or <c>null</c> before the first use.</summary>
+    private static IPlaywright? _playwright;
+
+    /// <summary>The shared browser, or <c>null</c> before the first use.</summary>
+    private static IBrowser? _browser;
+
+    /// <summary>The report of the comprehensive demo, rendered like <c>artifacts/comprehensive-demo.html</c>.</summary>
+    internal const string Demo = "demo";
+
+    /// <summary>The comprehensive demo with <c>--show-unchanged-values</c>, which has unchanged rows.</summary>
+    internal const string DemoWithUnchanged = "demo-unchanged";
+
+    /// <summary>
+    /// Opens a report in a new browser context.
+    /// </summary>
+    /// <param name="report"><see cref="Demo"/> or <see cref="DemoWithUnchanged"/>.</param>
+    /// <param name="scripts">Whether scripts run.</param>
+    /// <param name="width">The viewport width; the navigator shows from 1,280 px.</param>
+    /// <param name="fragment">The URL fragment to open, without <c>#</c>, or <c>null</c>.</param>
+    /// <returns>The open page.</returns>
+    internal static async Task<ReportPage> OpenAsync(string report, bool scripts, int width = 1100, string? fragment = null)
+    {
+        var browser = await GetBrowserAsync();
+        var path = await ReportPathAsync(report);
+        var context = await browser.NewContextAsync(new BrowserNewContextOptions
+        {
+            JavaScriptEnabled = scripts,
+            ReducedMotion = ReducedMotion.Reduce,
+            ViewportSize = new ViewportSize { Width = width, Height = 900 },
+        });
+        var page = await context.NewPageAsync();
+        var result = new ReportPage(context, page);
+        var fileUrl = new Uri(path).AbsoluteUri;
+        await context.RouteAsync("**/*", async route =>
+        {
+            var url = route.Request.Url;
+            if (url.StartsWith(fileUrl, StringComparison.Ordinal))
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            result.BlockedRequests.Add(url);
+            await route.AbortAsync();
+        });
+        page.PageError += (_, error) => result.ScriptErrors.Add(error);
+        await page.GotoAsync(fragment is null ? fileUrl : fileUrl + "#" + fragment);
+        return result;
+    }
+
+    /// <summary>
+    /// Closes the browser at the end of the test session.
+    /// </summary>
+    /// <returns>A task.</returns>
+    [After(TestSession)]
+    public static async Task CloseAsync()
+    {
+        if (_browser is not null)
+        {
+            await _browser.CloseAsync();
+            _browser = null;
+        }
+
+        _playwright?.Dispose();
+        _playwright = null;
+    }
+
+    /// <summary>
+    /// Starts Chromium on first use, installing it when Playwright has none.
+    /// </summary>
+    /// <returns>The shared browser.</returns>
+    private static async Task<IBrowser> GetBrowserAsync()
+    {
+        await Gate.WaitAsync();
+        try
+        {
+            if (_browser is null)
+            {
+                _playwright = await Playwright.CreateAsync();
+                var options = new BrowserTypeLaunchOptions { Headless = true };
+                try
+                {
+                    _browser = await _playwright.Chromium.LaunchAsync(options);
+                }
+                catch (PlaywrightException)
+                {
+                    // No Chromium yet (a fresh CI runner): install it once, then launch again.
+                    var exitCode = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+                    if (exitCode != 0)
+                    {
+                        throw new InvalidOperationException($"Playwright could not install Chromium (exit code {exitCode}).");
+                    }
+
+                    _browser = await _playwright.Chromium.LaunchAsync(options);
+                }
+            }
+
+            return _browser;
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Renders a report into a temporary file on first use.
+    /// </summary>
+    /// <param name="report">The report name.</param>
+    /// <returns>The file path.</returns>
+    private static async Task<string> ReportPathAsync(string report)
+    {
+        await Gate.WaitAsync();
+        try
+        {
+            if (!Reports.TryGetValue(report, out var path))
+            {
+                var sarif = Path.Combine(DemoPaths.RepositoryRoot, "examples", "static-analysis", "*.sarif");
+                string[] args = report == DemoWithUnchanged
+                    ? ["--code-analysis-results", sarif, "--show-unchanged-values"]
+                    : ["--code-analysis-results", sarif];
+                var plan = new TerraformPlanParser().Parse(await File.ReadAllTextAsync(DemoPaths.DemoPlanPath));
+                var (_, html) = HtmlTestSupport.Render(plan, DemoPaths.DemoPrincipalsPath, args);
+                var directory = Path.Combine(Path.GetTempPath(), "tfplan2md-html-behaviour-" + Environment.ProcessId);
+                Directory.CreateDirectory(directory);
+                path = Path.Combine(directory, report + ".html");
+                await File.WriteAllTextAsync(path, html);
+                Reports[report] = path;
+            }
+
+            return path;
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+}
+
+/// <summary>
+/// An open report page and what it did that a test must not let pass.
+/// </summary>
+/// <param name="Context">The browser context.</param>
+/// <param name="Page">The page.</param>
+internal sealed record ReportPage(IBrowserContext Context, IPage Page) : IAsyncDisposable
+{
+    /// <summary>Gets the requests other than the report file, which were aborted.</summary>
+    internal List<string> BlockedRequests { get; } = [];
+
+    /// <summary>Gets the uncaught script errors.</summary>
+    internal List<string> ScriptErrors { get; } = [];
+
+    /// <summary>
+    /// Closes the context, then fails when the page made a network request or a script failed.
+    /// </summary>
+    /// <returns>A task.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        await Context.CloseAsync();
+        if (BlockedRequests.Count > 0)
+        {
+            throw new InvalidOperationException("The report made network requests: " + string.Join(", ", BlockedRequests));
+        }
+
+        if (ScriptErrors.Count > 0)
+        {
+            throw new InvalidOperationException("The report script failed: " + string.Join(" | ", ScriptErrors));
+        }
+    }
+}

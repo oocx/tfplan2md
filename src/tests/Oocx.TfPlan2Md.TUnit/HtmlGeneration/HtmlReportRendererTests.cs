@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.HtmlGeneration;
+using Oocx.TfPlan2Md.HtmlGeneration.Assets;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 using Oocx.TfPlan2Md.Tests.TestData;
@@ -23,13 +24,13 @@ public partial class HtmlReportRendererTests
         var html = RenderDemo();
 
         html.Should().StartWith("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\"")
-            .And.EndWith("</main></body></html>")
+            .And.EndWith("</script></body></html>")
             .And.Contain("<title>Terraform Plan Report</title>")
             .And.Contain("<h1>Terraform Plan Report</h1>");
     }
 
     [Test]
-    public void Render_CspAllowsExactlyTheEmbeddedStylesheet()
+    public void Render_CspAllowsExactlyTheEmbeddedStylesheetAndScript()
     {
         var html = RenderDemo();
 
@@ -38,15 +39,19 @@ public partial class HtmlReportRendererTests
         var styles = StyleRegex().Matches(html);
         styles.Should().ContainSingle();
         var hash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(styles[0].Groups[1].Value)));
-        csp.Groups[1].Value.Should().Be($"default-src 'none'; img-src data:; style-src 'sha256-{hash}'; script-src 'none'; base-uri 'none'; form-action 'none'");
+        var scripts = ScriptRegex().Matches(html);
+        scripts.Should().ContainSingle();
+        var scriptHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(scripts[0].Groups[1].Value)));
+        csp.Groups[1].Value.Should().Be($"default-src 'none'; img-src data:; style-src 'sha256-{hash}'; script-src 'sha256-{scriptHash}'; base-uri 'none'; form-action 'none'");
     }
 
     [Test]
-    public void Render_HasNoExternalReferencesOrScripts()
+    public void Render_HasNoExternalReferencesAndOnlyTheEmbeddedScript()
     {
         var html = RenderDemo();
 
-        html.Should().NotContainAny(["<link", "<script", "<iframe", "<img", " src=", " style=", "url("]);
+        html.Should().NotContainAny(["<link", "<iframe", "<img", " src=", " style=", "url("]);
+        ScriptRegex().Matches(html).Should().ContainSingle().Which.Groups[1].Value.Should().Be(EmbeddedScript.Js);
         EventAttributeRegex().IsMatch(html).Should().BeFalse();
         ExternalHrefRegex().IsMatch(html).Should().BeFalse(because: "links only point inside the document");
     }
@@ -57,7 +62,8 @@ public partial class HtmlReportRendererTests
         var html = Render(Path.Combine("TestData", "minimal-plan.json"), "--report-title", "</title><script>alert(1)</script>");
 
         html.Should().Contain("<title>&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;</title>")
-            .And.NotContain("<script");
+            .And.NotContain("<script>alert");
+        ScriptRegex().Matches(html).Should().ContainSingle(because: "the only script is the embedded one");
     }
 
     private static string RenderDemo()
@@ -68,6 +74,9 @@ public partial class HtmlReportRendererTests
         var plan = new TerraformPlanParser().Parse(File.ReadAllText(planPath));
         return HtmlTestSupport.Render(plan, mappingPath: null, args).Html;
     }
+
+    [GeneratedRegex("<script>(.*?)</script>", RegexOptions.Singleline, 1000)]
+    private static partial Regex ScriptRegex();
 
     [GeneratedRegex("href=\"(?!#)", RegexOptions.None, 1000)]
     private static partial Regex ExternalHrefRegex();

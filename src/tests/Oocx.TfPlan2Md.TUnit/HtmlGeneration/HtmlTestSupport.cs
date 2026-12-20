@@ -105,7 +105,7 @@ internal static partial class HtmlTestSupport
     [GeneratedRegex("<article class=\"resource\"[^>]*? data-address=\"([^\"]*)\"[^>]*>", RegexOptions.None, 1000)]
     private static partial Regex ArticleStartRegex();
 
-    [GeneratedRegex("</?(?:span|code|del|ins|small|strong|em|b|a|time)\\b[^>]*>", RegexOptions.None, 1000)]
+    [GeneratedRegex("</?(?:span|code|del|ins|small|strong|em|b|a|time|button|mark)\\b[^>]*>", RegexOptions.None, 1000)]
     private static partial Regex InlineTagRegex();
 
     [GeneratedRegex("<[^>]+>", RegexOptions.None, 1000)]

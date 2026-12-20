@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.HtmlGeneration.Assets;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 using TUnit.Core;
@@ -173,7 +174,7 @@ public partial class HtmlReportInvariantTests
     /// </summary>
     private static IEnumerable<string> SelfContainmentProblems(string html)
     {
-        string[] forbiddenTokens = ["<link", "<script", "<iframe", "<img", "<object", "<embed", "<base", " src=", " style=", "url(", "@import"];
+        string[] forbiddenTokens = ["<link", "<iframe", "<img", "<object", "<embed", "<base", " src=", " style=", "url(", "@import"];
         foreach (var forbidden in forbiddenTokens.Where(token => html.Contains(token, StringComparison.OrdinalIgnoreCase)))
         {
             yield return $"contains '{forbidden}'";
@@ -202,6 +203,21 @@ public partial class HtmlReportInvariantTests
         if (!csp.Groups[1].Value.Contains($"style-src 'sha256-{hash}'", StringComparison.Ordinal))
         {
             yield return "the CSP does not allow the embedded stylesheet";
+        }
+
+        // Exactly one script, the embedded one, allowed by its hash and nothing else (R4, §3.4).
+        var scripts = ScriptRegex().Matches(html);
+        if (scripts.Count != 1 || html.Split("<script", StringSplitOptions.None).Length != 2
+            || !string.Equals(scripts[0].Groups[1].Value, EmbeddedScript.Js, StringComparison.Ordinal))
+        {
+            yield return $"has {scripts.Count} script elements, or one that is not the embedded script";
+            yield break;
+        }
+
+        var scriptHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(EmbeddedScript.Js)));
+        if (!csp.Groups[1].Value.Contains($"script-src 'sha256-{scriptHash}'", StringComparison.Ordinal))
+        {
+            yield return "the CSP does not allow the embedded script";
         }
     }
 
@@ -249,6 +265,9 @@ public partial class HtmlReportInvariantTests
 
     [GeneratedRegex("<meta http-equiv=\"Content-Security-Policy\" content=\"([^\"]*)\">", RegexOptions.None, 1000)]
     private static partial Regex CspRegex();
+
+    [GeneratedRegex("<script>(.*?)</script>", RegexOptions.Singleline, 1000)]
+    private static partial Regex ScriptRegex();
 
     [GeneratedRegex("<style>(.*?)</style>", RegexOptions.Singleline, 1000)]
     private static partial Regex StyleRegex();

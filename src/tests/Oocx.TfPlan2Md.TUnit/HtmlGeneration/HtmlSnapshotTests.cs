@@ -142,7 +142,7 @@ public partial class HtmlSnapshotTests
     /// </summary>
     private static string Normalize(string html)
     {
-        var withoutStyles = StyleRegex().Replace(html, "<style>/* stylesheet */</style>");
+        var withoutStyles = ScriptRegex().Replace(StyleRegex().Replace(html, "<style>/* stylesheet */</style>"), "<script>/* script */</script>");
         var withoutHash = HashRegex().Replace(withoutStyles, "'sha256-…'");
         return BlockStartRegex().Replace(withoutHash, "\n$0") + "\n";
     }
@@ -150,9 +150,12 @@ public partial class HtmlSnapshotTests
     [GeneratedRegex("<style>.*?</style>", RegexOptions.Singleline, 1000)]
     private static partial Regex StyleRegex();
 
+    [GeneratedRegex("<script>.*?</script>", RegexOptions.Singleline, 1000)]
+    private static partial Regex ScriptRegex();
+
     [GeneratedRegex("'sha256-[A-Za-z0-9+/=]+'", RegexOptions.None, 1000)]
     private static partial Regex HashRegex();
 
-    [GeneratedRegex("<(?:head|body|header|nav|main|section|article|details|summary|div|p|h[1-6]|table|caption|thead|tbody|tr|ul|ol|li|pre|meta|title|style)\\b", RegexOptions.None, 1000)]
+    [GeneratedRegex("<(?:head|body|header|nav|main|section|article|details|summary|div|p|h[1-6]|table|caption|thead|tbody|tr|ul|ol|li|pre|meta|title|style|search|form|fieldset|label|dialog|script)\\b", RegexOptions.None, 1000)]
     private static partial Regex BlockStartRegex();
 }

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Terraform Plan Report</title>
@@ -14,12 +14,41 @@
 <nav class="navigator" aria-labelledby="navigator-heading">
 <h2 id="navigator-heading">Resources</h2>
 <ol>
-<li>
+<li data-fm="0">
 <details open>
 <summary><a href="#m-root">root</a><span><span data-action="create" title="Add">➕ 1</span></span></summary>
 <ol>
-<li data-action="create"><a href="#r-example_resource-a"><span>➕</span> <span>example_resource.<wbr>a</span></a></li></ol></details></li></ol></nav>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-example_resource-a"><span>➕</span> <span>example_resource.<wbr>a</span></a></li></ol></details></li></ol></nav>
 <main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 1 resource shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
 <section class="summary" aria-labelledby="summary-heading">
 <h2 id="summary-heading">Summary</h2>
 <table class="counts">
@@ -33,14 +62,14 @@
 <tr><th scope="row">Total</th><td>1</td><td></td></tr></tfoot></table></section>
 <section class="changes" aria-labelledby="changes-heading">
 <h2 id="changes-heading">Resource changes</h2>
-<section class="module" id="m-root" aria-labelledby="mh-root">
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
 <h3 id="mh-root">📦 Module root</h3>
-<article class="resource" id="r-example_resource-a" data-action="create" data-address="example_resource.a">
+<article class="resource" id="r-example_resource-a" data-action="create" data-address="example_resource.a" data-fp="0" data-ft="0">
 <details>
 <summary>
 <h4><strong>➕ Add</strong> <span>example_resource</span> <code>a</code></h4><span> — <code>🆔 created</code></span></summary>
 <div>
-<p>Address <code>example_resource.a</code></p>
+<p>Address <code data-copy>example_resource.a</code></p>
 <table class="attr-table" data-sides="1">
 <caption>Attributes</caption>
 <thead>
@@ -69,4 +98,5 @@
 <tr><th scope="row">Trigger</th><td>after_create</td></tr>
 <tr><th scope="row">Triggered by</th><td><code>example_resource.a</code></td></tr>
 <tr><th scope="row">Actions list index</th><td>1</td></tr>
-<tr><th scope="row">Deferred</th><td>Yes</td></tr></tbody></table></li></ul></section></div></details></article></section></section></main></body></html>
+<tr><th scope="row">Deferred</th><td>Yes</td></tr></tbody></table></li></ul></section></div></details></article></section></section></main>
+<script>/* script */</script></body></html>

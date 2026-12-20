@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -19,7 +20,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 /// docs/features/163-complete-attribute-rendering/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Composes RoleAssignment view model and ABAC condition section onto DefaultResourceRenderer.")]
-internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
+internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer, ISummaryDetailsSource
 {
     /// <summary>Mapper used for principal display name resolution.</summary>
     private readonly IPrincipalMapper _principalMapper;
@@ -126,6 +127,28 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
         });
 
         composedRenderer.Render(writer, change, context);
+    }
+
+    /// <inheritdoc/>
+    public string? BuildSummaryDetails(ResourceChangeModel change, ValueFormatterRegistry values, IconProviderRegistry? icons)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        if (change.MaskedResourceChange() is not { } masked)
+        {
+            return null;
+        }
+
+        var viewModel = RoleAssignmentViewModelFactory.Build(
+            masked,
+            change.Action,
+            change.AttributeChanges,
+            _principalMapper,
+            _scopeFormatter,
+            _roleDefinitionResolver,
+            excludeCondition: RoleAssignmentConditionInput.Create(change).HasCondition,
+            valueFormatterRegistry: values,
+            iconProviderRegistry: icons);
+        return string.IsNullOrWhiteSpace(viewModel.SummaryText) ? null : viewModel.SummaryText;
     }
 
     /// <summary>

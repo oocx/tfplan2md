@@ -1,4 +1,5 @@
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -22,7 +23,11 @@ internal static class ResourceSummaryLine
     /// <param name="html">The writer.</param>
     /// <param name="change">The resource.</param>
     /// <param name="headingLevel">The heading level.</param>
-    internal static void Write(HtmlWriter html, ResourceChangeModel change, int headingLevel)
+    /// <param name="details">
+    /// The details the markdown summary line shows after the name, such as a role assignment's principal, role and scope;
+    /// <c>null</c> to show the name, resource group and location of the attribute rows.
+    /// </param>
+    internal static void Write(HtmlWriter html, ResourceChangeModel change, int headingLevel, DisplayValue? details = null)
     {
         html.Start(HtmlWriterExtensions.HeadingName(headingLevel));
         html.Element("strong", ActionLabels.Label(change.Action)).Text(" ");
@@ -34,9 +39,20 @@ internal static class ResourceSummaryLine
         }
 
         html.End();
-        WriteFacts(html, change);
+        if (details is not null)
+        {
+            html.Start("span").Text(" — ");
+            ValueView.WriteParts(html, details);
+            html.End();
+        }
+        else
+        {
+            WriteFacts(html, change);
+        }
+
         WriteFlags(html, change);
         WriteChangedCount(html, change);
+
         if (change.CodeAnalysisFindings.Count > 0)
         {
             var worst = change.CodeAnalysisFindings.MinBy(finding => finding.SeverityRank)!;

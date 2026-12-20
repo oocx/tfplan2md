@@ -1,6 +1,7 @@
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Helpers;
 using Oocx.TfPlan2Md.Reporting.Models;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -61,13 +62,67 @@ internal static class ValueView
     }
 
     /// <summary>
+    /// Writes a value with its display parts when it has them: icons, readable Azure resource IDs and resolved names.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="display">The display value, or <c>null</c> to write <paramref name="value"/> as it is.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="isSensitive">Whether the value is masked; a masked value never shows display parts.</param>
+    /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c> for none.</param>
+    internal static void WriteValue(HtmlWriter html, DisplayValue? display, string? value, bool isSensitive, string? edit = null)
+    {
+        if (display is null || isSensitive)
+        {
+            WriteScalar(html, value, isSensitive, edit);
+            return;
+        }
+
+        if (edit is not null)
+        {
+            html.Start(edit);
+        }
+
+        WriteParts(html, display);
+        if (edit is not null)
+        {
+            html.End();
+        }
+    }
+
+    /// <summary>
+    /// Writes the parts of a display value: code parts as code, text parts as text.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="display">The display value.</param>
+    internal static void WriteParts(HtmlWriter html, DisplayValue display)
+    {
+        foreach (var part in display.Parts)
+        {
+            if (part.Kind == DisplayPartKind.Code)
+            {
+                html.Code(part.Text);
+            }
+            else
+            {
+                html.Text(part.Text);
+            }
+        }
+    }
+
+    /// <summary>
     /// Writes one side of a primitive collection.
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="attribute">The attribute row with its collection.</param>
     /// <param name="beforeSide">Whether to write the value before the change.</param>
     /// <param name="withMarkers">Whether to mark removed and added elements (two-sided tables).</param>
-    internal static void WriteCollection(HtmlWriter html, AttributeChangeModel attribute, bool beforeSide, bool withMarkers)
+    /// <param name="display">Formats a visible element from the element and its text, or <c>null</c> to show elements as they are.</param>
+    internal static void WriteCollection(
+        HtmlWriter html,
+        AttributeChangeModel attribute,
+        bool beforeSide,
+        bool withMarkers,
+        Func<CollectionElementModel, string, DisplayValue?>? display = null)
     {
         var collection = attribute.Collection!;
         if (TryWriteWholeState(html, attribute, beforeSide))
@@ -86,7 +141,8 @@ internal static class ValueView
                 CollectionElementStatus.Added => "ins",
                 _ => null,
             };
-            WriteScalar(html, CollectionElementText.Of(element, quoteAmbiguous), element.IsMasked, edit);
+            var text = CollectionElementText.Of(element, quoteAmbiguous);
+            WriteValue(html, element.IsMasked || display is null ? null : display(element, text), text, element.IsMasked, edit);
             html.End();
         }
 

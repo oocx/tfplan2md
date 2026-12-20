@@ -1,4 +1,6 @@
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -28,4 +30,39 @@ internal sealed record AttributeTableContext(ResourceChangeModel Change, HtmlRep
     /// <param name="row">The row.</param>
     /// <returns><c>true</c> when Terraform or a provider hides the value.</returns>
     internal bool IsMasked(AttributeChangeModel row) => Report.IsMasked(Change, row);
+
+    /// <summary>
+    /// Formats a visible scalar value of a row.
+    /// </summary>
+    /// <param name="row">The row.</param>
+    /// <param name="value">The value of one side.</param>
+    /// <returns>The display value, or <c>null</c> when the value is shown as it is.</returns>
+    internal DisplayValue? Display(AttributeChangeModel row, string? value) => Report.Values.Format(Change, row.SourcePath, value);
+
+    /// <summary>
+    /// Returns the formatter of a row's visible collection elements, with the attribute paths the markdown report uses.
+    /// </summary>
+    /// <param name="row">The row with a collection.</param>
+    /// <returns>The element formatter.</returns>
+    internal Func<CollectionElementModel, string, DisplayValue?> ElementDisplay(AttributeChangeModel row)
+        => (element, text) => ElementValue(row, element, text);
+
+    /// <summary>
+    /// Formats one visible collection element.
+    /// </summary>
+    /// <param name="row">The row with a collection.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="text">The element text.</param>
+    /// <returns>The display value, or <c>null</c> when the element is shown as it is.</returns>
+    private DisplayValue? ElementValue(AttributeChangeModel row, CollectionElementModel element, string text)
+    {
+        if (element.Status == CollectionElementStatus.Unknown)
+        {
+            return Report.Values.Format(Change, row.SourcePath, element.Value);
+        }
+
+        return string.IsNullOrWhiteSpace(element.Value)
+            ? null
+            : Report.Values.Format(Change, $"{row.SourcePath}[{element.Index.ToString(System.Globalization.CultureInfo.InvariantCulture)}]", text);
+    }
 }

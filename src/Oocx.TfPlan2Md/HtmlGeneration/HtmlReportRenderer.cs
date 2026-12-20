@@ -3,6 +3,7 @@ using Oocx.TfPlan2Md.HtmlGeneration.Assets;
 using Oocx.TfPlan2Md.HtmlGeneration.Sections;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration;
 
@@ -28,6 +29,9 @@ internal sealed class HtmlReportRenderer
     /// <summary>The provider rules for values that stay hidden without a Terraform sensitivity mark.</summary>
     private readonly IAttributeSecretPolicy? _secretPolicy;
 
+    /// <summary>The formatter of icons, Azure resource IDs and resolved names, or <c>null</c>.</summary>
+    private readonly IValueDisplayFormatter? _valueFormatter;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportRenderer"/> class.
     /// </summary>
@@ -36,10 +40,15 @@ internal sealed class HtmlReportRenderer
     /// view exists. <c>null</c> for none.
     /// </param>
     /// <param name="secretPolicy">The provider rules for values that stay hidden without a Terraform sensitivity mark.</param>
-    internal HtmlReportRenderer(IReadOnlySet<string>? specialisedResourceTypes = null, IAttributeSecretPolicy? secretPolicy = null)
+    /// <param name="valueFormatter">The formatter of icons, Azure resource IDs and resolved names, or <c>null</c> to show values as they are.</param>
+    internal HtmlReportRenderer(
+        IReadOnlySet<string>? specialisedResourceTypes = null,
+        IAttributeSecretPolicy? secretPolicy = null,
+        IValueDisplayFormatter? valueFormatter = null)
     {
         _specialisedResourceTypes = specialisedResourceTypes ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         _secretPolicy = secretPolicy;
+        _valueFormatter = valueFormatter;
     }
 
     /// <summary>
@@ -58,7 +67,7 @@ internal sealed class HtmlReportRenderer
         WriteHead(html, title);
         html.Start("body");
 
-        ReportBody.Write(new HtmlReportContext(html, model, _specialisedResourceTypes, _secretPolicy), title, diagnostics);
+        ReportBody.Write(new HtmlReportContext(html, model, _specialisedResourceTypes, new HtmlValues(_valueFormatter, _secretPolicy)), title, diagnostics);
 
         html.End();
         html.End();

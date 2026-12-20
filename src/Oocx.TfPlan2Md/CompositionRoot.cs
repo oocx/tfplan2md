@@ -332,13 +332,25 @@ internal sealed class CompositionRoot(CliOptions options)
     /// Related feature: docs/features/171-html-output/architecture.md (§3.4, Composition).
     /// </summary>
     /// <param name="providerContributionSet">The provider contributions, which name the resource types with a markdown provider view.</param>
+    /// <param name="valueFormatterRegistry">The value formatters, which the HTML report shares with the markdown report.</param>
+    /// <param name="iconProviderRegistry">The icon providers.</param>
     /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
     /// <remarks>The Azure DevOps secret rules keep provider-defined secrets out of the generic HTML rows (R7).</remarks>
-    internal HtmlReportRenderer? CreateHtmlReportRenderer(ProviderContributionSet providerContributionSet)
+    internal HtmlReportRenderer? CreateHtmlReportRenderer(
+        ProviderContributionSet providerContributionSet,
+        ValueFormatterRegistry valueFormatterRegistry,
+        IconProviderRegistry iconProviderRegistry)
     {
-        return options.OutputJobs.Any(job => job.Format == OutputFormat.Html)
-            ? new HtmlReportRenderer(providerContributionSet.CreateResourceRendererRegistry().ResourceTypes, new AzureDevOpsSecretPolicy())
-            : null;
+        if (!options.OutputJobs.Any(job => job.Format == OutputFormat.Html))
+        {
+            return null;
+        }
+
+        var renderers = providerContributionSet.CreateResourceRendererRegistry();
+        return new HtmlReportRenderer(
+            renderers.ResourceTypes,
+            new AzureDevOpsSecretPolicy(),
+            new MarkdownValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers));
     }
 
     /// <summary>
@@ -441,7 +453,7 @@ internal sealed class CompositionRoot(CliOptions options)
             DiagnosticContext: diagnosticContext,
             CodeAnalysisInput: codeAnalysisInput,
             Identity: providerRegistry.Identity,
-            HtmlRenderer: CreateHtmlReportRenderer(providerContributionSet));
+            HtmlRenderer: CreateHtmlReportRenderer(providerContributionSet, valueFormatterRegistry, iconProviderRegistry));
     }
 }
 

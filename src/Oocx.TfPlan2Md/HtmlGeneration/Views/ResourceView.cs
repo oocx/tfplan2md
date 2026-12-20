@@ -26,6 +26,7 @@ internal static class ResourceView
     internal static void Write(HtmlReportContext context, ResourceChangeModel change, int headingLevel)
     {
         var html = context.Writer;
+        using var values = context.Values.BeginResource(change);
         var id = context.ResourceId(change);
         html.Start("article", "resource").Attribute("id", id).Attribute("data-action", change.Action).Attribute("data-address", change.Address);
         html.Start("details");
@@ -35,7 +36,7 @@ internal static class ResourceView
         }
 
         html.Start("summary");
-        ResourceSummaryLine.Write(html, change, headingLevel);
+        ResourceSummaryLine.Write(html, change, headingLevel, context.Values.SummaryDetails(change));
         html.End();
 
         html.Start("div");
@@ -49,6 +50,7 @@ internal static class ResourceView
         ResourceNotes.Write(html, change);
         AttributeTableView.Write(context, change);
         LargeValueView.WriteAll(context, change);
+        IdentityLegendView.Write(html, values.Legend);
         ChildResourcesView.Write(context, change, headingLevel);
         FindingsSection.WriteResourceFindings(html, change);
         ResourceNotes.WriteActions(html, change);

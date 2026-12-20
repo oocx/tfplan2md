@@ -41,12 +41,12 @@ internal static class AttributeCellView
         }
         else if (row.Collection is not null)
         {
-            ValueView.WriteCollection(html, row, beforeSide, withMarkers: table.TwoSided);
+            ValueView.WriteCollection(html, row, beforeSide, withMarkers: table.TwoSided, table.ElementDisplay(row));
         }
         else
         {
             // A Terraform-sensitive row already holds the masked text.
-            ValueView.WriteScalar(html, value, row.IsSensitive, edit);
+            ValueView.WriteValue(html, row.IsSensitive ? null : table.Display(row, value), value, row.IsSensitive, edit);
         }
 
         html.End();

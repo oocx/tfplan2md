@@ -1,5 +1,4 @@
 using Oocx.TfPlan2Md.Reporting;
-using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration;
 
@@ -35,26 +34,27 @@ internal sealed class HtmlReportContext
     /// <summary>The id of each large value, by attribute row.</summary>
     private readonly Dictionary<AttributeChangeModel, string> _largeValueIds = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The provider rules for values that stay hidden without a Terraform sensitivity mark, or <c>null</c>.</summary>
-    private readonly IAttributeSecretPolicy? _secretPolicy;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportContext"/> class and assigns the module and resource ids.
     /// </summary>
     /// <param name="writer">The document writer.</param>
     /// <param name="model">The masked review model.</param>
     /// <param name="specialisedResourceTypes">The resource types that have a provider view in the markdown report.</param>
-    /// <param name="secretPolicy">The provider rules for values that stay hidden without a Terraform sensitivity mark.</param>
+    /// <param name="values">The value formatting and provider secret rules.</param>
     /// <remarks>
     /// Every id the document uses is reserved or created here, through one <see cref="ElementIds"/>, so an id derived
     /// from one address can never equal an id derived from another.
     /// </remarks>
-    internal HtmlReportContext(HtmlWriter writer, ReportModel model, IReadOnlySet<string> specialisedResourceTypes, IAttributeSecretPolicy? secretPolicy = null)
+    internal HtmlReportContext(
+        HtmlWriter writer,
+        ReportModel model,
+        IReadOnlySet<string> specialisedResourceTypes,
+        HtmlValues values)
     {
         Writer = writer;
+        Values = values;
         Model = model;
         SpecialisedResourceTypes = specialisedResourceTypes;
-        _secretPolicy = secretPolicy;
         foreach (var fixedId in FixedIds)
         {
             Ids.Reserve(fixedId);
@@ -77,6 +77,9 @@ internal sealed class HtmlReportContext
 
     /// <summary>Gets the masked review model.</summary>
     internal ReportModel Model { get; }
+
+    /// <summary>Gets the value formatting and identifier legends.</summary>
+    internal HtmlValues Values { get; }
 
     /// <summary>Gets the element id generator.</summary>
     internal ElementIds Ids { get; } = new();
@@ -113,7 +116,7 @@ internal sealed class HtmlReportContext
     /// <param name="row">The attribute row.</param>
     /// <returns><c>true</c> when the value is hidden.</returns>
     internal bool IsMasked(ResourceChangeModel change, AttributeChangeModel row)
-        => row.IsSensitive || (_secretPolicy?.IsSecret(change, row) ?? false);
+        => Values.IsMasked(change, row);
 
     /// <summary>
     /// Returns the large rows of a resource in display order. A hidden value is never large: its row shows

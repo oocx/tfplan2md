@@ -204,6 +204,44 @@ internal static class ResourceSummaryHtmlBuilder
     }
 
     /// <summary>
+    /// Returns the details of a summary line after the resource name, without the import, move and forget marks and
+    /// without the changed attributes.
+    /// </summary>
+    /// <param name="model">The resource, with its summary line built.</param>
+    /// <returns>The details as summary HTML, or <c>null</c> when the line has none.</returns>
+    /// <remarks>The HTML report shows these details and writes the refactoring marks itself (feature 171, §2.4).</remarks>
+    internal static string? BuildDetailsHtml(ResourceChangeModel model)
+    {
+        const string separatorText = " — ";
+        var summary = model.SummaryHtml;
+        var nameEnd = summary?.IndexOf("</b>", StringComparison.Ordinal) ?? -1;
+        var separator = nameEnd < 0 ? -1 : summary!.IndexOf(separatorText, nameEnd, StringComparison.Ordinal);
+        if (separator < 0)
+        {
+            return null;
+        }
+
+        var details = summary![(separator + separatorText.Length)..];
+        var refactoring = BuildRefactoringContext(model);
+        if (refactoring.Length > 0 && details.StartsWith(refactoring, StringComparison.Ordinal))
+        {
+            details = details[refactoring.Length..].TrimStart();
+            details = details.StartsWith("| ", StringComparison.Ordinal) ? details[2..] : details;
+        }
+
+        // The changed attributes can name elements of a block Terraform marks sensitive, such as an Azure DevOps
+        // variable; the HTML report never shows them (R7) and writes its own count of changed attributes.
+        var changed = model.ChangedAttributesSummary;
+        if (!string.IsNullOrEmpty(changed) && details.EndsWith(changed, StringComparison.Ordinal))
+        {
+            details = details[..^changed.Length].TrimEnd();
+            details = details.EndsWith(" |", StringComparison.Ordinal) ? details[..^2] : details;
+        }
+
+        return details.Length == 0 ? null : details;
+    }
+
+    /// <summary>
     /// Builds the refactoring annotation for summary lines when import, moved, or forget metadata is present.
     /// Related feature: docs/features/057-terraform-import-moved-blocks/specification.md.
     /// </summary>

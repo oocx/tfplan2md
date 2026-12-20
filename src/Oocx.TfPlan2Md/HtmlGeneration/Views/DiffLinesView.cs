@@ -54,6 +54,11 @@ internal static class DiffLinesView
     {
         var removed = hunk.Where(line => line.Change == LineChange.Removed).Select(line => line.Text).ToList();
         var added = hunk.Where(line => line.Change == LineChange.Added).Select(line => line.Text).ToList();
+
+        // Each pair is compared once; the comparison gives both sides.
+        var comparisons = Enumerable.Range(0, Math.Min(removed.Count, added.Count))
+            .Select(index => WordDiff.Compare(removed[index], added[index]))
+            .ToList();
         html.Start("span").Attribute("data-hunk");
         var removedIndex = 0;
         var addedIndex = 0;
@@ -61,10 +66,9 @@ internal static class DiffLinesView
         {
             var isRemoved = line.Change == LineChange.Removed;
             var pairIndex = isRemoved ? removedIndex++ : addedIndex++;
-            var others = isRemoved ? added : removed;
-            var partner = pairIndex < others.Count ? others[pairIndex] : null;
+            var comparison = pairIndex < comparisons.Count ? comparisons[pairIndex] : null;
             html.Start(isRemoved ? "del" : "ins");
-            WriteWords(html, line.Text, partner);
+            WriteWords(html, line.Text, isRemoved ? comparison?.Removed : comparison?.Added);
             html.Text("\n").End();
         }
 
@@ -76,27 +80,26 @@ internal static class DiffLinesView
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="line">The line.</param>
-    /// <param name="partner">The paired line on the other side, or <c>null</c> when it has none.</param>
-    private static void WriteWords(HtmlWriter html, string line, string? partner)
+    /// <param name="tokens">The line's side of the comparison with its partner, or <c>null</c> to write it plain.</param>
+    private static void WriteWords(HtmlWriter html, string line, TokenLine? tokens)
     {
-        var common = partner is null ? null : WordDiff.CommonTokens(line, partner);
-        if (common is null)
+        if (tokens is null)
         {
             html.Text(line);
             return;
         }
 
-        var (tokens, shared) = common.Value;
+        var (parts, shared) = (tokens.Tokens, tokens.Shared);
         var index = 0;
-        while (index < tokens.Length)
+        while (index < parts.Length)
         {
             var end = index;
-            while (end < tokens.Length && shared[end] == shared[index])
+            while (end < parts.Length && shared[end] == shared[index])
             {
                 end++;
             }
 
-            var text = string.Concat(tokens[index..end]);
+            var text = string.Concat(parts[index..end]);
             if (shared[index])
             {
                 html.Text(text);

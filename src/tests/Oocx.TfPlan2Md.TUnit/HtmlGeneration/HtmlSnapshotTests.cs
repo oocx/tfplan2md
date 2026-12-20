@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.Diagnostics;
+using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 using Oocx.TfPlan2Md.Tests.TestData;
@@ -50,6 +52,50 @@ public partial class HtmlSnapshotTests
         => SnapshotTestAssertions.AssertMatchesSnapshot(
             "html/sensitive-values.html",
             Render(Path.Combine("TestData", "html-sensitive-sentinel-plan.json"), mappingPath: null));
+
+    /// <summary>Covers the debug section: mapping counts, failed resolutions and template sources.</summary>
+    [Test]
+    public void Debug_LoadedMapping_MatchesSnapshot()
+    {
+        var diagnostics = new DiagnosticContext();
+        diagnostics.RecordPrincipalMappingFileProvided("principals.json");
+        diagnostics.RecordPrincipalMappingPathStatus(fileExists: true, directoryExists: true);
+        diagnostics.RecordPrincipalMappingLoadedSuccessfully();
+        diagnostics.RecordPrincipalTypeCount("users", 2);
+        diagnostics.RecordPrincipalEntityCounts(1, 0, 0, 3, 0, 0, 0, 0);
+        diagnostics.RecordFailedResolution(new FailedResolution(FailedResolutionType.Principal, "00000000-0000-0000-0000-00000000000f", "azurerm_role_assignment.x", "Not in mapping file"));
+        diagnostics.RecordTemplateResolution(new TemplateResolution("azurerm_role_assignment", "built-in"));
+
+        SnapshotTestAssertions.AssertMatchesSnapshot("html/debug-loaded.html", RenderWithDiagnostics(diagnostics));
+    }
+
+    /// <summary>Covers the debug section when the mapping file fails to load.</summary>
+    [Test]
+    public void Debug_MappingNotFound_MatchesSnapshot()
+    {
+        var diagnostics = new DiagnosticContext();
+        diagnostics.RecordPrincipalMappingFileProvided("missing.json");
+        diagnostics.RecordPrincipalMappingPathStatus(fileExists: false, directoryExists: true);
+        diagnostics.RecordPrincipalMappingLoadFailure(PrincipalLoadError.FileNotFound, "File not found", "<missing.json>");
+
+        var html = RenderWithDiagnostics(diagnostics);
+
+        html.Should().Contain("&lt;missing.json&gt;");
+        SnapshotTestAssertions.AssertMatchesSnapshot("html/debug-not-found.html", html);
+    }
+
+    /// <summary>
+    /// Renders the minimal plan with diagnostics and returns only the normalised debug section.
+    /// </summary>
+    private static string RenderWithDiagnostics(DiagnosticContext diagnostics)
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "minimal-plan.json")));
+        var (model, _, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(plan, mappingPath: null, "--hide-metadata");
+        var html = Normalize(new HtmlReportRenderer().Render(model, diagnostics.CreateSnapshot()));
+        var start = html.IndexOf("<section class=\"debug\"", StringComparison.Ordinal);
+        start.Should().BeGreaterThan(-1);
+        return html[start..html.IndexOf("</main>", start, StringComparison.Ordinal)] + "\n";
+    }
 
     /// <summary>
     /// Renders a plan without metadata and normalises it for a readable, stable snapshot.

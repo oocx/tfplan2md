@@ -184,6 +184,27 @@ was checked, what remains uncertain, and one suggested next step.
   formatter output back into display parts. Check whether any path can put a masked or provider-secret value, or
   a name from a sensitive block, into HTML (R7). Say whether the bridge should be replaced by native structured
   formatters (`IValueFormatter` returning `DisplayValue`) before beta.
+- **2026-12-20** — Review #4 (Antigravity `gemini-4-neon`, `c4414bd3..1dafbfb5`) returned APPROVED with 4 Major,
+  4 Minor and 2 Suggestion; all are fixed in five commits ([reviews.md](reviews.md)) except the bridge replacement.
+  The review found no active R7 leak. Behind merged child counts, the changed-attribute names were left in the
+  summary details, a latent gap (`676cc01c`). Same-name identities now show their IDs: `BeginResource` receives the
+  values the report shows, never a masked one, and the bridge decides collisions per resource with the markdown rule
+  (`IdentityCollisions`, `3b9a544b`). The demo is 97,678 bytes.
+  **Checked:** `scripts/test-2x.sh --all` 3,869 passed, no markdown snapshot change;
+  `scripts/validate-snapshot-changes.sh` passes; the html-validate step's script passes locally on 170 reports;
+  `dotnet format --verify-no-changes` passes. CI skips the draft PR (`eb7ad5ad`), so the full CI run, including the
+  new html-validate step and the ARM64 size gate, first runs when the PR is marked ready for review.
+  **Bridge verdict:** the reviewer and I agree. Replace `MarkdownValueDisplayFormatter`, `MarkupDisplayParser` and
+  `BuildDetailsHtml` before beta. The value formatters (about 11) and the summary builders should return
+  `DisplayValue` and structured summary details, with a small markdown serializer for the markdown report. Each fix
+  in this review was a round-trip bug, the class the bridge creates. For alpha.1 the bridge is safe: masked values
+  never reach it, it shows a value raw when it cannot read it back, and the R7 tests cover every TestData plan.
+  **Still open (not alpha.1 blockers):** drift values do not resolve GUIDs to names (markdown uses
+  `DriftIdentityFormatter`); outputs are not formatted; provider views fall back to generic rows with the notice
+  (§3.7 step 4).
+  **alpha.1 verdict:** ready to publish from the code side. The maintainer should look at the demo (artifact 6) and
+  mark the PR ready for review, so the full CI runs, before tagging (§1.4). Review #4 is done; review #5 (Codex)
+  follows the next step, not before alpha.1.
 
 ## 4. Maintainer decisions
 

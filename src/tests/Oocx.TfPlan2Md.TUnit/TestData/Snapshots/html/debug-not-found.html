@@ -9,4 +9,12 @@
 <li>Directory exists: ✅</li>
 <li>Error type: FileNotFound</li>
 <li>Error message: File not found</li>
-<li>Details: &lt;missing.json&gt;</li></ul></details></section>
+<li>Details: &lt;missing.json&gt;</li></ul>
+<h4>Common solutions</h4>
+<ol>
+<li>Verify the file path is correct</li>
+<li>If using Docker, ensure the file is mounted:
+<pre><code>docker run -v $(pwd):/data oocx/tfplan2md \
+  --principal-mapping /data/principals.json \
+  /data/plan.json</code></pre></li>
+<li>Check the file exists on your host system</li></ol></details></section>

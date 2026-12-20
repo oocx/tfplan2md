@@ -38,6 +38,8 @@ internal static class DebugPrincipalMappingView
         AddCount(facts, report.AzdoRepositoryCount, "azdo repository", "azdo repositories");
         AddFailureFacts(facts, report);
         WriteList(html, facts);
+        DebugSolutionsView.Write(html, report.PrincipalMappingErrorType);
+
 
         if (report.FailedResolutions.Count > 0)
         {

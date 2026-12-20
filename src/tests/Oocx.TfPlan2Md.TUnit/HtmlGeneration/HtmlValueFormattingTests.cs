@@ -125,6 +125,19 @@ public class HtmlValueFormattingTests
         html.Should().NotContain("John Smith (");
     }
 
+    [Test]
+    public void RoleAssignmentSummary_KeepsNamesWithMarkupCharacters()
+    {
+        // The markdown summary escapes names for markdown; the HTML summary reads them back exactly.
+        const string principal = "7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c";
+        var mapping = $$"""{"groups":{"{{principal}}":"Ops | Sec \\ <Admins>"} }""";
+        var after = $$"""{"scope":"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo","role_definition_name":"Reader","principal_id":"{{principal}}","principal_type":"Group"}""";
+
+        var html = RenderWithMapping(mapping, Res(["create"], null, after, address: "azurerm_role_assignment.ops", type: "azurerm_role_assignment", provider: "registry.terraform.io/hashicorp/azurerm"));
+
+        html.Should().Contain("Ops | Sec \\ &lt;Admins&gt;</code> → <code>🛡️\u00A0Reader</code>");
+    }
+
     private static string RenderWithMapping(string mappingJson, Resource resource)
     {
         var path = Path.Combine(Path.GetTempPath(), $"tfplan2md-171-{Guid.NewGuid():N}.json");

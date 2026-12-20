@@ -138,17 +138,14 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer, ISumma
             return null;
         }
 
-        var viewModel = RoleAssignmentViewModelFactory.Build(
+        var summary = RoleAssignmentViewModelFactory.BuildSummaryDetails(
             masked,
             change.Action,
-            change.AttributeChanges,
             _principalMapper,
             _scopeFormatter,
             _roleDefinitionResolver,
-            excludeCondition: RoleAssignmentConditionInput.Create(change).HasCondition,
-            valueFormatterRegistry: values,
-            iconProviderRegistry: icons);
-        return string.IsNullOrWhiteSpace(viewModel.SummaryText) ? null : viewModel.SummaryText;
+            values?.Identity);
+        return string.IsNullOrWhiteSpace(summary) ? null : summary;
     }
 
     /// <summary>

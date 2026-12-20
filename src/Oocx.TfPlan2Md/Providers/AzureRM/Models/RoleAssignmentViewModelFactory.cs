@@ -92,6 +92,39 @@ internal static class RoleAssignmentViewModelFactory
     ];
 
     /// <summary>
+    /// Builds only the summary details of a role assignment, for the HTML report: names are HTML-encoded inside their
+    /// <c>&lt;code&gt;</c> elements, so the report reads them back exactly (171 review #4).
+    /// </summary>
+    /// <param name="change">The resource change, masked.</param>
+    /// <param name="action">The Terraform action string.</param>
+    /// <param name="principalMapper">Mapper for principal name resolution, or <c>null</c>.</param>
+    /// <param name="scopeFormatter">Optional formatter for enriched scope display.</param>
+    /// <param name="roleDefinitionResolver">Optional run-scoped resolver for Azure role definition names.</param>
+    /// <param name="identity">The identity services of the run, or <c>null</c>.</param>
+    /// <returns>The summary details as summary HTML.</returns>
+    internal static string BuildSummaryDetails(
+        ResourceChange change,
+        string action,
+        IPrincipalMapper? principalMapper,
+        EnrichedAzureScopeFormatter? scopeFormatter,
+        IRoleDefinitionResolver? roleDefinitionResolver,
+        MarkdownGeneration.Identity.IdentityServices? identity)
+    {
+        var useBefore = action is DeleteAction or TerraformActions.Forget;
+        var state = (useBefore ? change.Change.Before : change.Change.After) as JsonElement?;
+        var resolver = roleDefinitionResolver ?? AzureRoleDefinitionResolver.CreateBuiltIn();
+        return BuildSummaryText(
+            action,
+            GetScopeInfo(state),
+            GetRoleInfo(state, change.Address, resolver),
+            GetPrincipalInfo(state, principalMapper ?? new NullPrincipalMapper(), change.Address),
+            scopeFormatter,
+            change.Address,
+            identity,
+            static name => System.Net.WebUtility.HtmlEncode(name) ?? string.Empty);
+    }
+
+    /// <summary>
     /// Creates a view model for the provided role assignment change.
     /// </summary>
     /// <param name="change">The resource change containing before/after state.</param>
@@ -270,6 +303,7 @@ internal static class RoleAssignmentViewModelFactory
     /// <param name="scopeFormatter">Optional formatter for display name enrichment.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
     /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
+    /// <param name="escapeName">Escapes a role or principal name inside its code element; markdown escaping by default.</param>
     /// <returns>Formatted summary text for the role assignment.</returns>
     private static string BuildSummaryText(
         string action,
@@ -278,15 +312,17 @@ internal static class RoleAssignmentViewModelFactory
         PrincipalInfo principal,
         EnrichedAzureScopeFormatter? scopeFormatter,
         string resourceAddress,
-        MarkdownGeneration.Identity.IdentityServices? identity)
+        MarkdownGeneration.Identity.IdentityServices? identity,
+        Func<string?, string>? escapeName = null)
     {
+        escapeName ??= EscapeMarkdown;
         var scopeSummary = BuildScopeSummary(scope, scopeFormatter, resourceAddress);
-        var roleSummary = $"<code>🛡️{NonBreakingSpace}{EscapeMarkdown(role.Name)}{AzureSummaryMarkers.ForRole(identity, role.Name, role.Id, role.Source)}</code>";
+        var roleSummary = $"<code>🛡️{NonBreakingSpace}{escapeName(role.Name)}{AzureSummaryMarkers.ForRole(identity, role.Name, role.Id, role.Source)}</code>";
         var principalIcon = GetPrincipalIcon(principal.Type) is { Length: > 0 } icon
             ? $"{icon}{NonBreakingSpace}"
             : string.Empty;
         var principalMarker = principal.Source is null ? null : identity?.NameMarker(principal.Id, principal.Name, principal.Source);
-        var principalSummary = $"<code>{principalIcon}{EscapeMarkdown(principal.Name)}{principalMarker}</code>";
+        var principalSummary = $"<code>{principalIcon}{escapeName(principal.Name)}{principalMarker}</code>";
 
         return action switch
         {

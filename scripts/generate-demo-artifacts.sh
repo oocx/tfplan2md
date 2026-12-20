@@ -61,6 +61,28 @@ fi
 
 log_info "✓ artifacts/comprehensive-demo-simple-diff.md generated successfully"
 
+log_info "Generating artifacts/comprehensive-demo.html (HTML report, for the PR Artifacts preview)..."
+dotnet run --project src/Oocx.TfPlan2Md/Oocx.TfPlan2Md.csproj --no-build -c Release -- \
+  --principal-mapping examples/comprehensive-demo/demo-principals.json \
+  --code-analysis-results "examples/static-analysis/*.sarif" \
+  --format html \
+  --output artifacts/comprehensive-demo.html \
+  examples/comprehensive-demo/plan.json > /dev/null
+
+if ! head -c 15 artifacts/comprehensive-demo.html | grep -q '^<!DOCTYPE html>'; then
+  log_error "Generated artifact is not an HTML document: artifacts/comprehensive-demo.html"
+  exit 1
+fi
+
+# R8 (171 specification): the comprehensive demo HTML report stays within 300 KB.
+html_size=$(wc -c < artifacts/comprehensive-demo.html)
+if (( html_size > 300000 )); then
+  log_error "artifacts/comprehensive-demo.html is ${html_size} bytes, over the 300 KB budget (R8)"
+  exit 1
+fi
+
+log_info "✓ artifacts/comprehensive-demo.html generated successfully (${html_size} bytes)"
+
 log_info "Generating artifacts/role.md (role assignments with principal mapping)..."
 dotnet run --project src/Oocx.TfPlan2Md/Oocx.TfPlan2Md.csproj --no-build -c Release -- \
   --principal-mapping examples/comprehensive-demo/demo-principals.json \

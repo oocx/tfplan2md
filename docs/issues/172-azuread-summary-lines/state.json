@@ -1,0 +1,35 @@
+{
+  "type": "fix",
+  "slug": "172-azuread-summary-lines",
+  "stage": "developer",
+  "status": "running",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "What should a summary line show for an ID that is known only after apply?",
+      "assumed": "The same text as the table cell, with the attribute icon: '👤 (known after apply: azuread_service_principal.app)', or '👤 (known after apply)' when the configuration has no reference.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-22",
+      "visible": true
+    },
+    {
+      "q": "Should the known-after-apply text also cover the other IDs on the three assignment and grant lines (role_id, app_role_id, target and service principal)?",
+      "assumed": "Yes. They share the same code, and otherwise azuread_directory_role_assignment still ends in an arrow when role_id is unknown.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-22",
+      "visible": true
+    },
+    {
+      "q": "Should azuread_group counts also use the kind of members that only the plan names, without a mapping entry?",
+      "assumed": "No. The request covers members that the principal mapping resolves; listed in analysis.md as found nearby.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-22",
+      "visible": true
+    }
+  ]
+}

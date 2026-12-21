@@ -313,7 +313,7 @@ public class HtmlInteractivityTests
     [Arguments(1000)]
     public async Task ShortValues_NeverBreakInsideThemselves(int width, CancellationToken cancellationToken)
     {
-        foreach (var plan in new[] { ReportBrowser.Demo, ReportBrowser.NsgRules, ReportBrowser.PolicyGroups })
+        foreach (var plan in new[] { ReportBrowser.Demo, ReportBrowser.NsgRules, ReportBrowser.PolicyGroups, ReportBrowser.AzApiViews })
         {
             await using var report = await ReportBrowser.OpenAsync(plan, scripts: false, width: width, cancellationToken: cancellationToken);
             var page = report.Page;
@@ -328,6 +328,28 @@ public class HtmlInteractivityTests
             broken.Should().BeEmpty(because: $"no short value breaks inside itself at {width}px in {plan}");
             measured.Should().BeGreaterThan(0, because: "the plan has rule tables to measure");
         }
+    }
+
+    /// <summary>
+    /// The azapi views fit their cards at the preview width and in a narrow window: the page and the list tables need no
+    /// scrolling sideways, and no label runs into its value.
+    /// </summary>
+    /// <param name="width">The viewport width.</param>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    [Arguments(480)]
+    [Arguments(1000)]
+    public async Task AzApiViews_NeedNoSidewaysScrolling(int width, CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.AzApiViews, scripts: false, width: width, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+
+        (await page.EvaluateAsync<int>("() => document.querySelectorAll('.payload .rule-table').length")).Should().BeGreaterThan(2, because: "the plan has list tables to measure");
+        (await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth")).Should().BeTrue();
+        (await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('.payload .rule-table, .payload .attr-table')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.getAttribute('aria-label'))"))
+            .Should().BeEmpty(because: $"every payload table fits at {width}px");
     }
 
     [Test]

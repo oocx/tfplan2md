@@ -31,8 +31,7 @@ internal static class AttributeTableView
         rows = Ordered(rows, view?.RowOrder);
         var elements = view is null ? change.NamedElements : ElementsWithRows(change.NamedElements, rows);
         var inlineRows = view is null ? change.MergedInlineAttributeChanges : change.MergedInlineAttributeChanges.Where(row => !view.Claimed.Contains(row)).ToList();
-        var hasRows = rows.Count > 0 || inlineRows.Count > 0;
-        if (hasRows)
+        if (inlineRows.Count > 0 || rows.Any(row => !table.IsTag(row)))
         {
             StartTable(html, table, "Attributes");
             var tree = elements.Count > 0 ? NamedElementTree.Build(rows, elements, context.Model.ShowUnchangedValues) : null;
@@ -48,7 +47,7 @@ internal static class AttributeTableView
             AttributeRowView.WriteRows(html, table, inlineRows);
             html.End().End();
         }
-        else if (view is null && change.Action is not (TerraformActions.Create or TerraformActions.Delete) && change.ChildResourceGroups.Count == 0 && change.MergedChildResources.Count == 0)
+        else if (view is null && rows.Count == 0 && ExpectsRows(change))
         {
             html.Element("p", "No attribute changes.");
         }
@@ -62,6 +61,14 @@ internal static class AttributeTableView
 
         TagsView.Write(html, table);
     }
+
+    /// <summary>
+    /// Returns whether a resource without attribute rows needs a note: it changes, and no child resource explains how.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <returns><c>true</c> to write the note.</returns>
+    private static bool ExpectsRows(ResourceChangeModel change)
+        => change.Action is not (TerraformActions.Create or TerraformActions.Delete) && change.ChildResourceGroups.Count == 0 && change.MergedChildResources.Count == 0;
 
     /// <summary>
     /// Returns the named elements that still hold a row once a provider view took its rows: the elements of the rows and

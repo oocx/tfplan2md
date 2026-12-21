@@ -135,7 +135,7 @@
         & td[data-label] {
           grid-column: 1 / -1;
           display: grid;
-          grid-template-columns: 9rem 1fr;
+          grid-template-columns: 9rem minmax(0, 1fr);
           column-gap: 0.75rem;
           inline-size: auto;
           min-inline-size: 0;
@@ -143,11 +143,26 @@
           &::before {
             content: attr(data-label);
             grid-row: 1 / span 3;
+            overflow-wrap: anywhere;
             color: var(--fg-muted);
           }
 
           & > * {
             grid-column: 2;
+          }
+        }
+
+        /* A value that never breaks and does not fit beside its label moves below it. */
+        & td[data-label]:has(> ul:only-child) {
+          display: flex;
+          flex-wrap: wrap;
+
+          &::before {
+            flex: 0 0 9rem;
+          }
+
+          & > ul {
+            flex: 1 1 10rem;
           }
         }
 

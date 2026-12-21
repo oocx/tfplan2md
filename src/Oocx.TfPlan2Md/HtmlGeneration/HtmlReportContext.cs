@@ -189,6 +189,21 @@ internal sealed class HtmlReportContext
     {
         var key = string.IsNullOrWhiteSpace(change.Deposed) ? change.Address : change.Address + " deposed " + change.Deposed;
         _resourceIds[change] = Ids.Create("r", key);
+        AssignLargeValueIds(change, key);
+
+        foreach (var child in change.MergedChildResources)
+        {
+            AssignResourceIds(child);
+        }
+    }
+
+    /// <summary>
+    /// Assigns the ids of a resource's large values.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="key">The text the ids are derived from.</param>
+    private void AssignLargeValueIds(ResourceChangeModel change, string key)
+    {
         var largeRows = change.AttributeChanges.Concat(change.MergedInlineAttributeChanges).Concat(change.SecondaryAttributeChanges)
             .Where(row => row.IsLarge && !IsMasked(change, row))
             .ToList();
@@ -196,13 +211,20 @@ internal sealed class HtmlReportContext
         for (var index = 0; index < largeRows.Count; index++)
         {
             var rowKey = key + " " + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            _largeValueIds[largeRows[index]] = Ids.Create("lv", rowKey);
-            _largePreviewIds[largeRows[index]] = Ids.Create("lvp", rowKey);
+            _largeValueIds.TryAdd(largeRows[index], Ids.Create("lv", rowKey));
+            _largePreviewIds.TryAdd(largeRows[index], Ids.Create("lvp", rowKey));
         }
+    }
 
-        foreach (var child in change.MergedChildResources)
-        {
-            AssignResourceIds(child);
-        }
+    /// <summary>
+    /// Registers another form of a resource, such as one with a JSON text attribute expanded into rows, so a provider view
+    /// can write its rows with the shared views: it belongs to the same card, and its large values get ids of their own.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="expanded">Its other form.</param>
+    internal void RegisterExpanded(ResourceChangeModel change, ResourceChangeModel expanded)
+    {
+        _resourceIds[expanded] = ResourceId(change);
+        AssignLargeValueIds(expanded, change.Address + " expanded");
     }
 }

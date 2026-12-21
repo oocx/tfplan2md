@@ -1,0 +1,428 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "planned_values": {
+    "root_module": {}
+  },
+  "resource_changes": [
+    {
+      "address": "azapi_resource.web",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "web",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.Web/sites@2023-12-01",
+          "name": "app-shop-prod",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "kind": "app,linux",
+            "properties": {
+              "httpsOnly": false,
+              "serverFarmId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Web/serverFarms/plan-shop-prod",
+              "siteConfig": {
+                "alwaysOn": true,
+                "http20Enabled": false,
+                "minTlsVersion": "1.0",
+                "linuxFxVersion": "DOTNETCORE|9.0",
+                "cors": {
+                  "allowedOrigins": [
+                    "https://shop.example.com",
+                    "https://old.example.com"
+                  ],
+                  "supportCredentials": false
+                },
+                "appSettings": [
+                  {
+                    "name": "ASPNETCORE_ENVIRONMENT",
+                    "value": "Production"
+                  },
+                  {
+                    "name": "CACHE_SECONDS",
+                    "value": "60"
+                  },
+                  {
+                    "name": "LEGACY_MODE",
+                    "value": "true"
+                  }
+                ]
+              }
+            }
+          },
+          "location": "westeurope",
+          "tags": {
+            "environment": "prod",
+            "owner": "team-shop"
+          },
+          "output": {
+            "properties": {
+              "state": "Running",
+              "defaultHostName": "app-shop-prod.azurewebsites.net"
+            }
+          }
+        },
+        "after": {
+          "type": "Microsoft.Web/sites@2024-04-01",
+          "name": "app-shop-prod",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "kind": "app,linux",
+            "properties": {
+              "httpsOnly": true,
+              "serverFarmId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Web/serverFarms/plan-shop-prod",
+              "siteConfig": {
+                "alwaysOn": true,
+                "http20Enabled": true,
+                "minTlsVersion": "1.3",
+                "linuxFxVersion": "DOTNETCORE|11.0",
+                "cors": {
+                  "allowedOrigins": [
+                    "https://shop.example.com",
+                    "https://admin.example.com"
+                  ],
+                  "supportCredentials": true
+                },
+                "appSettings": [
+                  {
+                    "name": "ASPNETCORE_ENVIRONMENT",
+                    "value": "Production"
+                  },
+                  {
+                    "name": "CACHE_SECONDS",
+                    "value": "300"
+                  },
+                  {
+                    "name": "FEATURE_SEARCH",
+                    "value": "enabled"
+                  }
+                ]
+              }
+            }
+          },
+          "location": "westeurope",
+          "tags": {
+            "environment": "prod",
+            "owner": "team-shop"
+          }
+        },
+        "after_unknown": {
+          "output": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azapi_resource.nsg",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "nsg",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.Network/networkSecurityGroups@2024-05-01",
+          "name": "nsg-shop-prod",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "securityRules": [
+                {
+                  "name": "allow-https",
+                  "properties": {
+                    "priority": 100,
+                    "direction": "Inbound",
+                    "access": "Allow",
+                    "protocol": "Tcp",
+                    "sourceAddressPrefix": "Internet",
+                    "destinationPortRange": "443"
+                  }
+                },
+                {
+                  "name": "allow-probe",
+                  "properties": {
+                    "priority": 110,
+                    "direction": "Inbound",
+                    "access": "Allow",
+                    "protocol": "Tcp",
+                    "sourceAddressPrefix": "AzureLoadBalancer",
+                    "destinationPortRange": "8080"
+                  }
+                },
+                {
+                  "name": "deny-all",
+                  "properties": {
+                    "priority": 4096,
+                    "direction": "Inbound",
+                    "access": "Deny",
+                    "protocol": "Tcp",
+                    "sourceAddressPrefix": "*",
+                    "destinationPortRange": "*"
+                  }
+                }
+              ]
+            }
+          },
+          "location": "westeurope",
+          "tags": {
+            "environment": "prod",
+            "owner": "team-shop"
+          }
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azapi_resource.vnet",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "vnet",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.Network/virtualNetworks@2024-05-01",
+          "name": "vnet-shop-prod",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": "{\"properties\": {\"addressSpace\": {\"addressPrefixes\": [\"10.20.0.0/16\"]}, \"subnets\": [{\"name\": \"snet-app\", \"properties\": {\"addressPrefix\": \"10.20.1.0/24\", \"privateEndpointNetworkPolicies\": \"Disabled\"}}, {\"name\": \"snet-data\", \"properties\": {\"addressPrefix\": \"10.20.2.0/24\", \"privateEndpointNetworkPolicies\": \"Enabled\"}}]}}",
+          "location": "westeurope"
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azapi_resource.policy",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "policy",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.ApiManagement/service/policies@2024-05-01",
+          "name": "policy",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ApiManagement/service/apim-shop",
+          "body": {
+            "properties": {
+              "format": "rawxml",
+              "value": "<policies>\n  <inbound>\n    <base />\n    <rate-limit calls=\"100\" renewal-period=\"60\" />\n    <set-header name=\"X-Shop\" exists-action=\"override\">\n      <value>prod</value>\n    </set-header>\n  </inbound>\n  <backend>\n    <base />\n  </backend>\n  <outbound>\n    <base />\n  </outbound>\n</policies>"
+            }
+          }
+        },
+        "after": {
+          "type": "Microsoft.ApiManagement/service/policies@2024-05-01",
+          "name": "policy",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ApiManagement/service/apim-shop",
+          "body": {
+            "properties": {
+              "format": "rawxml",
+              "value": "<policies>\n  <inbound>\n    <base />\n    <rate-limit calls=\"250\" renewal-period=\"60\" />\n    <set-header name=\"X-Shop\" exists-action=\"override\">\n      <value>prod</value>\n    </set-header>\n  </inbound>\n  <backend>\n    <base />\n  </backend>\n  <outbound>\n    <base />\n  </outbound>\n</policies>"
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azapi_resource.deployer",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "deployer",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.Authorization/roleAssignments@2022-04-01",
+          "name": "0f0e0d0c-0b0a-4909-8807-060504030201",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "roleDefinitionId": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleDefinitions/f58310d9-a9f6-439a-9e8d-f62e7b41a168",
+              "principalId": "11111111-2222-3333-4444-555555555555",
+              "principalType": "ServicePrincipal",
+              "condition": "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe}))",
+              "conditionVersion": "2.0"
+            }
+          }
+        },
+        "after": {
+          "type": "Microsoft.Authorization/roleAssignments@2022-04-01",
+          "name": "0f0e0d0c-0b0a-4909-8807-060504030201",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "roleDefinitionId": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleDefinitions/f58310d9-a9f6-439a-9e8d-f62e7b41a168",
+              "principalId": "11111111-2222-3333-4444-555555555555",
+              "principalType": "ServicePrincipal",
+              "condition": "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe, 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1}))",
+              "conditionVersion": "2.0"
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azapi_resource.account",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "account",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "type": "Microsoft.Automation/automationAccounts@2023-11-01",
+          "name": "aa-shop-prod",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "publicNetworkAccess": true,
+              "sku": {
+                "name": "Basic"
+              }
+            }
+          },
+          "location": "westeurope"
+        },
+        "after": {
+          "type": "Microsoft.Automation/automationAccounts@2023-11-01",
+          "name": "aa-shop-prod",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "publicNetworkAccess": false,
+              "sku": {
+                "name": "Basic"
+              }
+            }
+          },
+          "location": "northeurope",
+          "sensitive_body": {
+            "properties": {
+              "apiKey": "s3cr3t-value"
+            }
+          }
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {
+          "sensitive_body": true
+        },
+        "replace_paths": [
+          [
+            "location"
+          ]
+        ]
+      }
+    },
+    {
+      "address": "azapi_resource.old_vault",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "old_vault",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "type": "Microsoft.KeyVault/vaults@2023-07-01",
+          "name": "kv-shop-old",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "sku": {
+                "family": "A",
+                "name": "standard"
+              },
+              "tenantId": "22222222-3333-4444-5555-666666666666",
+              "enableRbacAuthorization": true,
+              "accessPolicies": []
+            }
+          },
+          "location": "westeurope",
+          "output": {
+            "properties": {
+              "vaultUri": "https://kv-shop-old.vault.azure.net/"
+            }
+          }
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": false
+      }
+    },
+    {
+      "address": "azapi_update_resource.cache_policy",
+      "mode": "managed",
+      "type": "azapi_update_resource",
+      "name": "cache_policy",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.Cache/redis@2024-11-01",
+          "resource_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Cache/redis/redis-shop-prod",
+          "body": {
+            "properties": {
+              "redisConfiguration": {
+                "maxmemory-policy": "allkeys-lru"
+              }
+            }
+          }
+        },
+        "after": {
+          "type": "Microsoft.Cache/redis@2024-11-01",
+          "resource_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Cache/redis/redis-shop-prod",
+          "body": {
+            "properties": {
+              "redisConfiguration": {
+                "maxmemory-policy": "volatile-lru"
+              }
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

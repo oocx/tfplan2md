@@ -35,6 +35,26 @@ public class HtmlAttributeCompletenessTests
         string.Join('\n', failures).Should().BeEmpty();
     }
 
+    /// <summary>
+    /// Every changed value of the plan that covers the AzAPI views is shown: list tables, JSON text bodies, large values,
+    /// conditions and output values included.
+    /// </summary>
+    [Test]
+    public void AzApiViews_RenderAllKnownNonSensitiveLeafValues()
+    {
+        const string planName = "azapi-views-plan.json";
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "Html", planName)));
+        var (model, html) = HtmlTestSupport.Render(plan, mappingPath: null);
+
+        var blocks = HtmlTestSupport.ResourceTextByAddress(html);
+
+        // The JSON text body of the network is one leaf of the plan; the report shows the values in it instead.
+        AttributeCompletenessTestSupport.FindUnexpectedMissingLeaves(planName, plan, model, blocks, mappings: null, showUnchangedValues: false)
+            .Select(f => $"{f.ResourceAddress} | {f.Path}").Should().Equal("azapi_resource.vnet | body");
+        string[] inside = ["10.20.0.0/16", "snet-app", "10.20.1.0/24", "Disabled", "snet-data", "10.20.2.0/24", "Enabled"];
+        blocks["azapi_resource.vnet"].Should().ContainAll(inside);
+    }
+
     [Test]
     public void ResourceTextByAddress_DroppedValue_FailsTheSweep()
     {

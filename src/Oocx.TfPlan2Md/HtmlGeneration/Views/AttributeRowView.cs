@@ -33,7 +33,8 @@ internal static class AttributeRowView
     /// <param name="row">The attribute row.</param>
     /// <param name="label">The attribute name shown in the row header.</param>
     /// <param name="depth">The nesting depth.</param>
-    internal static void WriteRow(HtmlWriter html, AttributeTableContext table, AttributeChangeModel row, string label, int depth)
+    /// <param name="writeLabel">Writes the row header's text instead of <paramref name="label"/>, or <c>null</c>.</param>
+    internal static void WriteRow(HtmlWriter html, AttributeTableContext table, AttributeChangeModel row, string label, int depth, Action<HtmlWriter>? writeLabel = null)
     {
         html.Start("tr").Attribute("data-change", ChangeKind(row));
         if (depth > 0)
@@ -41,7 +42,16 @@ internal static class AttributeRowView
             html.Attribute("data-depth", Depth(depth));
         }
 
-        html.Start("th").Attribute("scope", "row").Text(label);
+        html.Start("th").Attribute("scope", "row");
+        if (writeLabel is null)
+        {
+            html.Text(label);
+        }
+        else
+        {
+            writeLabel(html);
+        }
+
         AttributeMarkers.Write(html, table, row, label);
         html.End();
 

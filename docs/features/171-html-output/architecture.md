@@ -91,6 +91,17 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   only, and does search, clipboard, keyboard and the Expand all / Collapse all state; the last is a
   deliberate exception (§4, 2026-12-20), because CSS cannot set `open`. Sentinel-secret test greps the whole output; hostile-input test covers
   `</script>`, quotes, `javascript:`, U+2028.
+- **Links out of the report.** The only one is the API documentation of an azapi type
+  (feature 033). `HtmlWriter.StartDocumentationLink` accepts only addresses below
+  `https://learn.microsoft.com/`, from the mapping table built into the binary, and adds
+  `target="_blank" rel="noopener noreferrer"`. The reader clicks it; the report requests nothing.
+- **AzApi views.** `AzApiFacts` and `AzApiPayload` (`Providers/AzApi/Models`) are neutral models
+  built from the attribute rows and the masked state. The view shows the unchanged metadata as
+  facts, then the generic table, then one section each for `body`, `sensitive_body`, `output` and
+  `sensitive_output`, with the ABAC condition of a role assignment after the body. Rows
+  that share a path form a group. A list of simple objects becomes a table only when the table
+  shows every row of the list and fits the default preview width. A payload given as JSON text is
+  read as an object first. `sensitive_*` values are always hidden, also without Terraform's mark.
 - **Composition.** `CompositionRoot` composes HTML services only when HTML is requested; the
   workflow renders requested outputs sequentially from one model and publishes both before
   returning the exit code.

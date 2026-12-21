@@ -56,7 +56,7 @@ internal sealed class AzApiResourceRenderer : AzApiRendererBase
         var conditionSection = AzApiConditionSupport.TryBuildConditionSection(
             change, metadata.Type, context, _roleDefinitionResolver, _principalMapper);
 
-        var delegatedMetadata = AzApiCompositionSupport.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
+        var delegatedMetadata = AzApiAttributeOwnership.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
         var filteredMetadata = metadata with
         {
             Name = delegatedMetadata.Contains("name") ? null : metadata.Name,
@@ -64,7 +64,7 @@ internal sealed class AzApiResourceRenderer : AzApiRendererBase
             Location = delegatedMetadata.Contains("location") ? null : metadata.Location
         };
 
-        var renderCustomTags = !AzApiCompositionSupport.IsTwoSidedAction(change.Action)
+        var renderCustomTags = !AzApiAttributeOwnership.IsTwoSidedAction(change.Action)
             || !AzApiCompositionSupport.HasChangedOrLargeUnderPrefix(change, "tags", requireDiffForSmall: true);
 
         bool BaseExcludePath(string path)

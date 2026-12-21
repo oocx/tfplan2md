@@ -10,12 +10,16 @@ namespace Oocx.TfPlan2Md.HtmlGeneration;
 /// <remarks>
 /// The writer also refuses the parts of HTML the report must never contain (R4, R7): elements that load or run
 /// something (<c>script</c>, <c>style</c>, <c>link</c>, <c>iframe</c>, …), event handler attributes, inline
-/// <c>style</c> attributes (the CSP allows only the hashed stylesheet) and URLs other than in-page fragment links.
+/// <c>style</c> attributes (the CSP allows only the hashed stylesheet) and URLs other than in-page fragment links and
+/// documentation links (<see cref="StartDocumentationLink"/>).
 /// Sensitive-value tokens are resolved to <c>(sensitive)</c> before encoding, so no rendering path can forget it.
 /// Related feature: docs/features/171-html-output/architecture.md (§3.4, <c>HtmlWriter</c> and Security).
 /// </remarks>
 internal sealed class HtmlWriter
 {
+    /// <summary>The only place outside the document that a link may point to: the Microsoft documentation.</summary>
+    internal const string DocumentationRoot = "https://learn.microsoft.com/";
+
     /// <summary>The document being written.</summary>
     private readonly StringBuilder _html = new();
 
@@ -121,6 +125,29 @@ internal sealed class HtmlWriter
         CloseStartTag();
         HtmlEncoder.Append(_html, text, attribute: false);
         return this;
+    }
+
+    /// <summary>
+    /// Opens a link to a page of the product documentation, the only link out of the report. The reader follows it by
+    /// clicking; the report itself requests nothing. It opens a new tab, because the report may sit in a frame, and tells
+    /// the target nothing about the report. Close it with <see cref="End"/>.
+    /// </summary>
+    /// <param name="url">The address, from a table built into the binary, never from the plan.</param>
+    /// <returns>This writer.</returns>
+    /// <exception cref="ArgumentException">The address is not below <see cref="DocumentationRoot"/>.</exception>
+    internal HtmlWriter StartDocumentationLink(string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        if (!url.StartsWith(DocumentationRoot, StringComparison.Ordinal))
+        {
+            throw new ArgumentException($"Documentation links must start with {DocumentationRoot}.", nameof(url));
+        }
+
+        Start("a");
+        _html.Append(" href=\"");
+        HtmlEncoder.Append(_html, url, attribute: true);
+        _html.Append('"');
+        return Attribute("target", "_blank").Attribute("rel", "noopener noreferrer");
     }
 
     /// <summary>

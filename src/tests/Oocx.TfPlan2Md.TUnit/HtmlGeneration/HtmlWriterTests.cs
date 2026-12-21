@@ -128,6 +128,27 @@ public class HtmlWriterTests
     }
 
     [Test]
+    public void StartDocumentationLink_MicrosoftDocumentation_OpensANewTabWithoutAReferrer()
+    {
+        var html = new HtmlWriter().StartDocumentationLink("https://learn.microsoft.com/rest/api/x?a=1&b=\"2").Text("docs").End().Finish();
+
+        html.Should().Be("<a href=\"https://learn.microsoft.com/rest/api/x?a=1&amp;b=&quot;2\" target=\"_blank\" rel=\"noopener noreferrer\">docs</a>");
+    }
+
+    [Test]
+    [Arguments("http://learn.microsoft.com/rest")]
+    [Arguments("https://learn.microsoft.com.example.org/")]
+    [Arguments("https://example.org/https://learn.microsoft.com/")]
+    [Arguments("javascript:alert(1)")]
+    [Arguments("")]
+    public void StartDocumentationLink_AnyOtherAddress_Throws(string url)
+    {
+        var link = () => new HtmlWriter().StartDocumentationLink(url);
+
+        link.Should().Throw<ArgumentException>();
+    }
+
+    [Test]
     public void Doctype_NotFirst_Throws()
     {
         var doctype = () => new HtmlWriter().Start("p").Doctype();

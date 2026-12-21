@@ -37,9 +37,7 @@ internal static class AttributeCellView
             }
             else
             {
-                // Hover or focus shows a short preview (LargeValueView writes it); the link goes to the full value.
-                html.Start("a").Attribute("href", "#" + table.Report.LargeValueId(row))
-                    .Attribute("interestfor", table.Report.LargePreviewId(row)).Text("large value, shown below").End();
+                WriteLargeLink(table.Report, row);
             }
         }
         else if (row.Collection is not null)
@@ -54,6 +52,16 @@ internal static class AttributeCellView
 
         html.End();
     }
+
+    /// <summary>
+    /// Writes the link that stands in for a large value: hover or focus shows a short preview (<see cref="LargeValueView"/>
+    /// writes it), and the link goes to the full value.
+    /// </summary>
+    /// <param name="context">The report context, which knows the ids.</param>
+    /// <param name="row">The large attribute row.</param>
+    internal static void WriteLargeLink(HtmlReportContext context, AttributeChangeModel row)
+        => context.Writer.Start("a").Attribute("href", "#" + context.LargeValueId(row))
+            .Attribute("interestfor", context.LargePreviewId(row)).Text("large value, shown below").End();
 
     /// <summary>
     /// Returns the port explanations for a port attribute.

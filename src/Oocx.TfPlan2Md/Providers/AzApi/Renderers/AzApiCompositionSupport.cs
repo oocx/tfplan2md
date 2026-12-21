@@ -5,6 +5,7 @@ using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
+using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Helpers;
 
@@ -19,55 +20,6 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
 internal static class AzApiCompositionSupport
 {
     /// <summary>
-    /// Identifies top-level attributes in <paramref name="managedAttributes"/> that changed on two-sided actions
-    /// or are large, so they flow to <see cref="DefaultResourceRenderer"/> instead of single-sided metadata tables.
-    /// </summary>
-    /// <param name="change">The resource change model.</param>
-    /// <param name="managedAttributes">Attribute names rendered by custom header/metadata sections.</param>
-    /// <returns>Set of attribute names delegated to default attribute/large-value rendering.</returns>
-    internal static HashSet<string> GetDelegatedTopLevelAttributes(
-        ResourceChangeModel change,
-        IReadOnlySet<string> managedAttributes)
-    {
-        var delegated = new HashSet<string>(StringComparer.Ordinal);
-        var isTwoSided = IsTwoSidedAction(change.Action);
-
-        foreach (var attribute in change.AttributeChanges)
-        {
-            if (!managedAttributes.Contains(attribute.Name))
-            {
-                continue;
-            }
-
-            if (attribute.IsLarge || (isTwoSided && AttributeChangeDetection.IsChanged(change, attribute)))
-            {
-                delegated.Add(attribute.Name);
-            }
-        }
-
-        return delegated;
-    }
-
-    /// <summary>
-    /// Determines whether an attribute path equals <paramref name="root"/> or descends from it.
-    /// </summary>
-    /// <param name="path">The attribute path.</param>
-    /// <param name="root">The root attribute name.</param>
-    /// <returns><c>true</c> if matched; otherwise <c>false</c>.</returns>
-    internal static bool MatchesPathPrefix(string path, string root)
-        => string.Equals(path, root, StringComparison.Ordinal)
-           || path.StartsWith(root + ".", StringComparison.Ordinal)
-           || path.StartsWith(root + "[", StringComparison.Ordinal);
-
-    /// <summary>
-    /// Determines whether a resource action renders two-sided Before/After columns.
-    /// </summary>
-    /// <param name="action">Normalized Terraform action name.</param>
-    /// <returns><c>true</c> for update or replace actions; otherwise <c>false</c>.</returns>
-    internal static bool IsTwoSidedAction(string action)
-        => action is TerraformActions.Update or TerraformActions.Replace;
-
-    /// <summary>
     /// Checks whether any flattened attribute under <paramref name="prefix"/> has changes or is large.
     /// </summary>
     /// <param name="change">Resource change model.</param>
@@ -78,7 +30,7 @@ internal static class AzApiCompositionSupport
     {
         foreach (var attribute in change.AttributeChanges)
         {
-            if (!MatchesPathPrefix(attribute.Name, prefix))
+            if (!AzApiAttributeOwnership.MatchesPathPrefix(attribute.Name, prefix))
             {
                 continue;
             }
@@ -127,7 +79,7 @@ internal static class AzApiCompositionSupport
         IReadOnlySet<string> delegatedMetadata,
         bool renderCustomTags)
     {
-        if (MatchesPathPrefix(path, "body") || MatchesPathPrefix(path, "output"))
+        if (AzApiAttributeOwnership.MatchesPathPrefix(path, "body") || AzApiAttributeOwnership.MatchesPathPrefix(path, "output"))
         {
             return true;
         }
@@ -138,7 +90,7 @@ internal static class AzApiCompositionSupport
         }
 
         return renderCustomTags
-            && MatchesPathPrefix(path, "tags")
+            && AzApiAttributeOwnership.MatchesPathPrefix(path, "tags")
             && !IsLargeAttributePath(change, path);
     }
 
@@ -213,7 +165,7 @@ internal static class AzApiCompositionSupport
         ResourceChangeModel change,
         Func<string, bool> baseExcludePath)
     {
-        var isSingleSided = !IsTwoSidedAction(change.Action);
+        var isSingleSided = !AzApiAttributeOwnership.IsTwoSidedAction(change.Action);
         var extraSmall = isSingleSided
             ? GetUnexcludedSmallAttributes(change, baseExcludePath, singleSidedSkipsTagPrefix: true)
             : [];

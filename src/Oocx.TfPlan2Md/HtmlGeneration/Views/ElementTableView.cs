@@ -26,7 +26,8 @@ internal static class ElementTableView
     /// <param name="caption">The caption, which also names the scroll region.</param>
     /// <param name="nameHeader">The header of the element name column.</param>
     /// <param name="alwaysShowChange">Whether the change column is written on create and destroy too, as the markdown NSG table does.</param>
-    internal static void Write(HtmlReportContext context, ResourceChangeModel change, ElementTable table, string caption, string nameHeader, bool alwaysShowChange = false)
+    /// <param name="nameAttribute">The attribute path that selects the formatting of the element names.</param>
+    internal static void Write(HtmlReportContext context, ResourceChangeModel change, ElementTable table, string caption, string nameHeader, bool alwaysShowChange = false, string nameAttribute = ElementTableBuilder.NameAttribute)
     {
         var html = context.Writer;
         var twoSided = change.Action is not (TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget);
@@ -76,7 +77,7 @@ internal static class ElementTableView
             }
 
             html.Start("th").Attribute("scope", "row");
-            WriteItem(context, change, ElementTableBuilder.NameAttribute, row.Element.Name, edit: null);
+            WriteItem(context, change, nameAttribute, row.Element.Name, edit: null);
             WriteMarkers(context, change, row.NameRows);
             html.End();
             foreach (var column in columns)
@@ -125,10 +126,16 @@ internal static class ElementTableView
     internal static bool WriteCell(HtmlReportContext context, ResourceChangeModel change, ElementRow row, ElementCell cell, bool twoSided, RuleCellStyle style = RuleCellStyle.Normal, string? label = null, bool skipEmpty = false)
     {
         cell = Masked(context, change, cell);
+        var large = cell.Parts.Select(part => part.Large).OfType<AttributeChangeModel>().ToList();
+        if (large.Count > 0)
+        {
+            cell = cell with { Parts = cell.Parts.Where(part => part.Large is null).ToList() };
+        }
+
         var useBefore = row.Change is ElementRowChange.Removed || (!twoSided && change.Action is TerraformActions.Delete or TerraformActions.Forget);
         var items = CellItems(cell, useBefore, compare: twoSided && row.Change == ElementRowChange.Changed && cell.IsChanged);
 
-        if (items.Count == 0)
+        if (items.Count == 0 && large.Count == 0)
         {
             if (!skipEmpty)
             {
@@ -138,15 +145,8 @@ internal static class ElementTableView
             return false;
         }
 
-        // Two different resource IDs with the same name in one cell (removed and added after a move to another resource
-        // group, or kept and added) keep their readable form, so the cell shows what differs.
         var displays = items.ConvertAll(item => item.Unknown ? null : Format(context, change, cell, item.Attribute, item.Value));
-        var ambiguous = items.Select((item, index) => (item.Value, Name: ValuePopovers.CompactName(item.Value, displays[index])))
-            .Where(item => item.Name is not null)
-            .GroupBy(item => item.Name!, StringComparer.Ordinal)
-            .Where(group => group.Select(item => item.Value).Distinct(StringComparer.Ordinal).Count() > 1)
-            .Select(group => group.Key)
-            .ToHashSet(StringComparer.Ordinal);
+        var ambiguous = AmbiguousNames(items.ConvertAll(item => item.Value), displays);
 
         context.Writer.Start("ul", "collection");
         if (label is not null)
@@ -156,30 +156,64 @@ internal static class ElementTableView
 
         for (var index = 0; index < items.Count; index++)
         {
-            var (attribute, value, edit, unknown) = items[index];
             context.Writer.Start("li");
-            if (unknown)
-            {
-                ValueView.WriteScalar(context.Writer, value, isSensitive: false, edit, context.Popovers);
-            }
-            else
-            {
-                if (cell.Column.Labelled)
-                {
-                    context.Writer.Text(attribute + ": ");
-                }
+            WriteCellItem(context, cell.Column, items[index], displays[index], ambiguous, style);
+            context.Writer.End();
+        }
 
-                var display = displays[index];
-                var compact = !ambiguous.Contains(ValuePopovers.CompactName(value, display) ?? string.Empty);
-                WriteItem(context, cell.Column.FormatAs ?? attribute, value, display, edit, style == RuleCellStyle.Icons, compact);
-            }
-
+        foreach (var largeRow in large)
+        {
+            context.Writer.Start("li");
+            AttributeCellView.WriteLargeLink(context, largeRow);
             context.Writer.End();
         }
 
         context.Writer.End();
         return true;
     }
+
+    /// <summary>
+    /// Writes one value of a cell.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="column">The column.</param>
+    /// <param name="item">The value with its attribute and how it changed.</param>
+    /// <param name="display">Its formatted form, or <c>null</c>.</param>
+    /// <param name="ambiguous">The resource names that stand for more than one ID in the cell.</param>
+    /// <param name="style">How the values are shown.</param>
+    private static void WriteCellItem(HtmlReportContext context, ElementColumn column, (string Attribute, string Value, string? Edit, bool Unknown) item, Reporting.Values.DisplayValue? display, HashSet<string> ambiguous, RuleCellStyle style)
+    {
+        var (attribute, value, edit, unknown) = item;
+        if (unknown)
+        {
+            ValueView.WriteScalar(context.Writer, value, isSensitive: false, edit, context.Popovers);
+            return;
+        }
+
+        if (column.Labelled)
+        {
+            context.Writer.Text(attribute + ": ");
+        }
+
+        var compact = !ambiguous.Contains(ValuePopovers.CompactName(value, display) ?? string.Empty);
+        WriteItem(context, column.FormatAs ?? attribute, value, display, edit, style == RuleCellStyle.Icons, compact);
+    }
+
+    /// <summary>
+    /// Returns the resource names that stand for more than one ID in a cell. Two different resource IDs with the same name
+    /// in one cell (removed and added after a move to another resource group, or kept and added) keep their readable form,
+    /// so the cell shows what differs.
+    /// </summary>
+    /// <param name="values">The values of the cell.</param>
+    /// <param name="displays">Their formatted forms.</param>
+    /// <returns>The names.</returns>
+    private static HashSet<string> AmbiguousNames(List<string> values, List<Reporting.Values.DisplayValue?> displays)
+        => values.Select((value, index) => (Value: value, Name: ValuePopovers.CompactName(value, displays[index])))
+            .Where(item => item.Name is not null)
+            .GroupBy(item => item.Name!, StringComparer.Ordinal)
+            .Where(group => group.Select(item => item.Value).Distinct(StringComparer.Ordinal).Count() > 1)
+            .Select(group => group.Key)
+            .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
     /// Returns the formatted form of a cell value, or <c>null</c> for a masked value, which is never formatted (R7).

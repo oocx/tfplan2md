@@ -42,14 +42,17 @@ internal enum ElementRowChange
 /// <param name="Rows">The attribute rows the part claims, whose annotations (findings, replacement) the view writes.</param>
 internal sealed record ElementCellPart(string Attribute, IReadOnlyList<string> Before, IReadOnlyList<string> After, IReadOnlyList<string> Unknown, IReadOnlyList<AttributeChangeModel> Rows)
 {
+    /// <summary>Gets the claimed large row of the part, whose value the cell links to instead of showing it; or <c>null</c>.</summary>
+    internal AttributeChangeModel? Large { get; init; }
+
     /// <summary>Gets a value indicating whether the two sides differ.</summary>
     internal bool IsChanged => Unknown.Count > 0 || !Before.SequenceEqual(After, StringComparer.Ordinal);
 
     /// <summary>
-    /// Returns the part with each side that has values replaced by the sensitive placeholder.
+    /// Returns the part with each side that has values replaced by the sensitive placeholder; a masked value is never large.
     /// </summary>
     /// <returns>The masked part.</returns>
-    internal ElementCellPart Masked() => this with { Before = Mask(Before), After = Mask(After) };
+    internal ElementCellPart Masked() => this with { Before = Mask(Before), After = Mask(After), Large = null };
 
     /// <summary>
     /// Masks the values of one side.
@@ -171,42 +174,6 @@ internal static class ElementTableBuilder
     }
 
     /// <summary>
-    /// Builds the table of a list whose elements the model does not hold as named elements, such as the inline
-    /// security rules of an NSG, which parent-child grouping takes: the elements are matched by their <c>name</c> in the
-    /// masked state, as the markdown view matches them, and rows belong to an element by their name-keyed path
-    /// (<c>security_rule["allow-https"].access</c>).
-    /// </summary>
-    /// <param name="change">The resource.</param>
-    /// <param name="listName">The list at the root of the resource.</param>
-    /// <param name="columns">The columns.</param>
-    /// <param name="otherHeader">The header of a last column with the element's other scalar attributes, or <c>null</c> for none.</param>
-    /// <returns>The table, or <c>null</c> when the list is empty or two elements share a name.</returns>
-    internal static ElementTable? BuildByName(ResourceChangeModel change, string listName, IReadOnlyList<ElementColumn> columns, string? otherHeader = null)
-    {
-        ArgumentNullException.ThrowIfNull(change);
-        var before = Names(Navigate(change.MaskedBeforeJson, listName));
-        var after = Names(Navigate(change.MaskedAfterJson, listName));
-        if ((before.Count == 0 && after.Count == 0) || before.ContainsValue(-1) || after.ContainsValue(-1))
-        {
-            return null;
-        }
-
-        var elements = after.Keys.Concat(before.Keys.Where(name => !after.ContainsKey(name)))
-            .Select(name => new NamedElementModel(
-                $"{listName}[\"{name}\"]",
-                listName,
-                listName,
-                name,
-                null,
-                before.ContainsKey(name),
-                after.ContainsKey(name),
-                before.TryGetValue(name, out var b) ? $"{listName}[{b.ToString(System.Globalization.CultureInfo.InvariantCulture)}]" : null,
-                after.TryGetValue(name, out var a) ? $"{listName}[{a.ToString(System.Globalization.CultureInfo.InvariantCulture)}]" : null))
-            .ToList();
-        return Build(change, elements, columns, ReadValues, otherHeader);
-    }
-
-    /// <summary>
     /// Builds the table of the given elements.
     /// </summary>
     /// <param name="change">The resource.</param>
@@ -214,14 +181,17 @@ internal static class ElementTableBuilder
     /// <param name="columns">The columns.</param>
     /// <param name="read">Reads the values of an attribute from an element object.</param>
     /// <param name="otherHeader">The header of the column of other attributes, or <c>null</c> for none.</param>
+    /// <param name="claimLarge">Whether the table claims large rows too: their cells link to the value (<see cref="ElementCellPart.Large"/>),
+    /// and the view writes it below the table.</param>
     /// <returns>The table.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the named elements, the attribute rows and the masked state into one table.")]
-    private static ElementTable Build(
+    internal static ElementTable Build(
         ResourceChangeModel change,
-        List<NamedElementModel> elements,
+        IReadOnlyList<NamedElementModel> elements,
         IReadOnlyList<ElementColumn> columns,
         Func<JsonElement?, string, IReadOnlyList<string>> read,
-        string? otherHeader)
+        string? otherHeader,
+        bool claimLarge = false)
     {
         if (otherHeader is not null && OtherAttributes(change, elements, columns) is { Count: > 0 } other)
         {
@@ -234,7 +204,7 @@ internal static class ElementTableBuilder
         {
             var elementRows = change.AttributeChanges.Concat(change.MergedInlineAttributeChanges)
                 .Select(row => (Row: row, Relative: RelativeTo(row, element)))
-                .Where(item => item.Relative is not null && !item.Row.IsLarge)
+                .Where(item => item.Relative is not null && (claimLarge || !item.Row.IsLarge))
                 .ToList();
 
             // The name is the row header.
@@ -275,6 +245,42 @@ internal static class ElementTableBuilder
     }
 
     /// <summary>
+    /// Builds the table of a list whose elements the model does not hold as named elements, such as the inline
+    /// security rules of an NSG, which parent-child grouping takes: the elements are matched by their <c>name</c> in the
+    /// masked state, as the markdown view matches them, and rows belong to an element by their name-keyed path
+    /// (<c>security_rule["allow-https"].access</c>).
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="listName">The list at the root of the resource.</param>
+    /// <param name="columns">The columns.</param>
+    /// <param name="otherHeader">The header of a last column with the element's other scalar attributes, or <c>null</c> for none.</param>
+    /// <returns>The table, or <c>null</c> when the list is empty or two elements share a name.</returns>
+    internal static ElementTable? BuildByName(ResourceChangeModel change, string listName, IReadOnlyList<ElementColumn> columns, string? otherHeader = null)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var before = Names(Navigate(change.MaskedBeforeJson, listName));
+        var after = Names(Navigate(change.MaskedAfterJson, listName));
+        if ((before.Count == 0 && after.Count == 0) || before.ContainsValue(-1) || after.ContainsValue(-1))
+        {
+            return null;
+        }
+
+        var elements = after.Keys.Concat(before.Keys.Where(name => !after.ContainsKey(name)))
+            .Select(name => new NamedElementModel(
+                $"{listName}[\"{name}\"]",
+                listName,
+                listName,
+                name,
+                null,
+                before.ContainsKey(name),
+                after.ContainsKey(name),
+                before.TryGetValue(name, out var b) ? $"{listName}[{b.ToString(System.Globalization.CultureInfo.InvariantCulture)}]" : null,
+                after.TryGetValue(name, out var a) ? $"{listName}[{a.ToString(System.Globalization.CultureInfo.InvariantCulture)}]" : null))
+            .ToList();
+        return Build(change, elements, columns, ReadValues, otherHeader);
+    }
+
+    /// <summary>
     /// Returns the part of one attribute. The known values come from the masked state; each value known only after apply
     /// keeps its own label from the model. A sensitive row masks both sides, as the generic row does, so a value that
     /// moved between positions cannot show from the side whose position is not marked.
@@ -291,7 +297,7 @@ internal static class ElementTableBuilder
             .Where(text => text.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal))
             .Distinct(StringComparer.Ordinal)
             .ToList();
-        var part = new ElementCellPart(attribute, before, after, unknown, owned);
+        var part = new ElementCellPart(attribute, before, after, unknown, owned) { Large = owned.Find(row => row.IsLarge) };
         return sensitive || owned.Exists(row => row.IsSensitive) ? part.Masked() : part;
     }
 
@@ -497,7 +503,7 @@ internal static class ElementTableBuilder
     /// <param name="elements">The elements.</param>
     /// <param name="columns">The columns.</param>
     /// <returns>The attributes.</returns>
-    private static List<string> OtherAttributes(ResourceChangeModel change, List<NamedElementModel> elements, IReadOnlyList<ElementColumn> columns)
+    private static List<string> OtherAttributes(ResourceChangeModel change, IReadOnlyList<NamedElementModel> elements, IReadOnlyList<ElementColumn> columns)
     {
         var shown = new HashSet<string>(columns.SelectMany(column => column.Attributes), StringComparer.Ordinal) { NameAttribute };
         var other = new SortedSet<string>(StringComparer.Ordinal);

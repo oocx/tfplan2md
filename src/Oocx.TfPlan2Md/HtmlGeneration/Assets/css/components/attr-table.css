@@ -20,6 +20,12 @@
       white-space: nowrap;
     }
 
+    /* The path before a property name (azapi bodies). */
+    th > span {
+      font-weight: 400;
+      color: var(--fg-muted);
+    }
+
     tr[data-change="unchanged"] :is(th, td) {
       color: var(--fg-muted);
     }
@@ -58,6 +64,7 @@
       }
 
       tbody th {
+        inline-size: auto;
         font-weight: 600;
       }
 

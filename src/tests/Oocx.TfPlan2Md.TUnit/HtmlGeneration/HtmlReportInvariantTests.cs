@@ -147,6 +147,46 @@ public partial class HtmlReportInvariantTests
     }
 
     /// <summary>
+    /// The AzAPI views hide every value that Terraform marks sensitive on either side, in objects and in JSON text: body
+    /// paths, list objects that move, large values, output values, a whole resource, metadata, tags and the ABAC condition
+    /// with its version. <c>sensitive_body</c> and <c>sensitive_output</c> stay hidden also without a mark.
+    /// </summary>
+    /// <param name="extraArgs">Further CLI arguments, separated by spaces.</param>
+    [Test]
+    [Arguments("")]
+    [Arguments("--show-unchanged-values")]
+    public void AzApiViewSecrets_NeverReachHtml(string extraArgs)
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "Html", "azapi-view-secrets-plan.json")));
+
+        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null, extraArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+        html.Should().NotContain("SENTINEL-171")
+            .And.Contain("visible-setting", because: "the list table is shown, with the marked cell masked")
+            .And.Contain("visible-item", because: "a positional list table is shown too")
+            .And.Contain("visible-state", because: "the other output values are shown")
+            .And.Contain("Condition (ABAC version (sensitive)):", because: "the condition shows without its version");
+        SelfContainmentProblems(html).Should().BeEmpty();
+        IdProblems(html).Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// The plan that covers the AzAPI views keeps the document rules: unique ids, resolved links, nothing loaded.
+    /// </summary>
+    [Test]
+    public void AzApiViews_AreSelfContainedWithUniqueIds()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "Html", "azapi-views-plan.json")));
+
+        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null);
+
+        SelfContainmentProblems(html).Should().BeEmpty();
+        IdProblems(html).Should().BeEmpty();
+        html.Should().NotContain("s3cr3t-value");
+        DocumentationLinkRegex().Count(html).Should().BeGreaterThan(5, because: "each known type links to its documentation");
+    }
+
+    /// <summary>
     /// A row a provider view claims keeps its annotations (171 review #7): the replacement marker of a rule field is
     /// written in the rule table, once.
     /// </summary>
@@ -228,7 +268,8 @@ public partial class HtmlReportInvariantTests
             yield return "has an event handler attribute";
         }
 
-        var externalHref = ExternalHrefRegex().Match(html);
+        // A documentation link of an azapi resource is the only link out of the report, in exactly the form HtmlWriter writes.
+        var externalHref = ExternalHrefRegex().Match(DocumentationLinkRegex().Replace(html, "<a>"));
         if (externalHref.Success)
         {
             yield return $"links outside the document: {externalHref.Value}";
@@ -317,6 +358,9 @@ public partial class HtmlReportInvariantTests
 
     [GeneratedRegex(@"<[^>]*\son[a-z]+=", RegexOptions.IgnoreCase, 1000)]
     private static partial Regex EventAttributeRegex();
+
+    [GeneratedRegex("<a href=\"https://learn\\.microsoft\\.com/[A-Za-z0-9/._?=-]*\" target=\"_blank\" rel=\"noopener noreferrer\">", RegexOptions.None, 1000)]
+    private static partial Regex DocumentationLinkRegex();
 
     [GeneratedRegex("href=\"(?!#)[^\"]*\"", RegexOptions.None, 1000)]
     private static partial Regex ExternalHrefRegex();

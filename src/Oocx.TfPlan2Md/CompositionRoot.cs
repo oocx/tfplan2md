@@ -20,6 +20,7 @@ using Oocx.TfPlan2Md.Providers.AzureDevOps;
 using Oocx.TfPlan2Md.Providers.AzureRM;
 using Oocx.TfPlan2Md.Providers.MsGraph;
 using Oocx.TfPlan2Md.Reporting.Drift;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md;
 
@@ -335,7 +336,7 @@ internal sealed class CompositionRoot(CliOptions options)
     /// <param name="valueFormatterRegistry">The value formatters, which the HTML report shares with the markdown report.</param>
     /// <param name="iconProviderRegistry">The icon providers.</param>
     /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
-    /// <remarks>The Azure DevOps secret rules keep provider-defined secrets out of the generic HTML rows (R7).</remarks>
+    /// <remarks>The Azure DevOps and AzAPI secret rules keep provider-defined secrets out of the generic HTML rows (R7).</remarks>
     internal HtmlReportRenderer? CreateHtmlReportRenderer(
         ProviderContributionSet providerContributionSet,
         ValueFormatterRegistry valueFormatterRegistry,
@@ -355,7 +356,7 @@ internal sealed class CompositionRoot(CliOptions options)
         pending.ExceptWith(views.Select(view => view.ResourceType));
         return new HtmlReportRenderer(
             pending,
-            new AzureDevOpsSecretPolicy(),
+            new AttributeSecretPolicies([new AzureDevOpsSecretPolicy(), new AzApiSecretPolicy()]),
             new MarkdownValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers),
             views);
     }

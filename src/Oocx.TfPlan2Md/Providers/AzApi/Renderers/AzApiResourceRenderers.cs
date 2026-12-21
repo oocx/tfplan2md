@@ -375,12 +375,12 @@ internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
         var metadata = AzApiMetadataExtractor.Extract(change);
-        var delegated = AzApiCompositionSupport.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
+        var delegated = AzApiAttributeOwnership.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
         var filteredMetadata = delegated.Contains("resource_id") ? metadata with { ResourceId = null } : metadata;
 
         bool BaseExcludePath(string path)
-            => AzApiCompositionSupport.MatchesPathPrefix(path, "body")
-               || AzApiCompositionSupport.MatchesPathPrefix(path, "output")
+            => AzApiAttributeOwnership.MatchesPathPrefix(path, "body")
+               || AzApiAttributeOwnership.MatchesPathPrefix(path, "output")
                || (MetadataAttributes.Contains(path) && !delegated.Contains(path));
 
         var mergePlan = AzApiCompositionSupport.PlanAttributeTableMerge(change, BaseExcludePath);
@@ -432,7 +432,7 @@ internal sealed class AzApiOutputValuesRenderer : AzApiRendererBase
         var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
         {
             RenderAdditionalSection = (w, model, ctx) => RenderOutputValues(w, model, ctx),
-            ExcludePath = (_, _, path) => AzApiCompositionSupport.MatchesPathPrefix(path, "output"),
+            ExcludePath = (_, _, path) => AzApiAttributeOwnership.MatchesPathPrefix(path, "output"),
             SuppressNoChangesMessage = (_, _) => true
         });
 

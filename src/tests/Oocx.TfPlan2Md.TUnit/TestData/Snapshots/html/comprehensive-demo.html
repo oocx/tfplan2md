@@ -483,35 +483,41 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azapi_resource</span> <code>container_app</code></h4><span> — <code>🆔 ca-tfplan2md-demo</code> <code>🌍 eastus</code></span></summary>
 <div>
-<p>Address <code data-copy>azapi_resource.container_app</code></p>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
-<table class="attr-table" data-sides="1">
-<caption>Attributes</caption>
-<thead>
-<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
-<tbody>
-<tr data-change="added"><th scope="row">body.properties.configuration.ingress.external</th><td><code>✅ true</code></td></tr>
-<tr data-change="added"><th scope="row">body.properties.configuration.ingress.targetPort</th><td><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></td></tr>
-<tr data-change="added"><th scope="row">body.properties.configuration.ingress.transport</th><td><code>auto</code></td></tr></tbody>
-<tbody>
-<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">body.properties.configuration.secrets <code>registry-password</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><code data-kind="sensitive">(sensitive)</code></td></tr></tbody>
-<tbody>
-<tr data-change="added"><th scope="row">body.properties.managedEnvironmentId</th><td>ManagedEnvironments <code>🆔 cae-demo</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <button type="button" interestfor="idp-r-azapi_resource-container_app-0" popovertarget="idp-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="Subscription Production, show ID"><code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> Production</code></button> <button type="button" interestfor="rid-r-azapi_resource-container_app-0" popovertarget="rid-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr></tbody>
-<tbody>
-<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="2">body.properties.template.containers <code>app</code></th></tr>
-<tr data-change="added" data-depth="1"><th scope="row">image</th><td><code>myregistry.azurecr.io/myapp:latest</code></td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">resources.cpu</th><td><code>0.5</code></td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">resources.memory</th><td><code>1Gi</code></td></tr></tbody>
-<tbody>
-<tr data-change="added"><th scope="row">body.properties.template.scale.maxReplicas</th><td><code>10</code></td></tr>
-<tr data-change="added"><th scope="row">body.properties.template.scale.minReplicas</th><td><code>1</code></td></tr>
-<tr data-change="added"><th scope="row">location</th><td><code>🌍 eastus</code></td></tr>
-<tr data-change="added"><th scope="row">name</th><td><code>🆔 ca-tfplan2md-demo</code></td></tr>
-<tr data-change="added"><th scope="row">parent_id</th><td><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <button type="button" interestfor="idp-r-azapi_resource-container_app-0" popovertarget="idp-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="Subscription Production, show ID"><code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> Production</code></button> <button type="button" interestfor="rid-r-azapi_resource-container_app-1" popovertarget="rid-r-azapi_resource-container_app-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
-<tr data-change="added"><th scope="row">type</th><td><code>Microsoft.App/containerApps@2023-05-01</code></td></tr></tbody></table>
+<p>Address <code data-copy>azapi_resource.container_app</code></p><dl class="rule-header">
+<div><dt>Type</dt><dd><code>Microsoft.App/containerApps@2023-05-01</code></dd></div>
+<div><dt>Name</dt><dd><code>🆔 ca-tfplan2md-demo</code></dd></div>
+<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <button type="button" interestfor="idp-r-azapi_resource-container_app-0" popovertarget="idp-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="Subscription Production, show ID"><code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> Production</code></button> <button type="button" interestfor="rid-r-azapi_resource-container_app-0" popovertarget="rid-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
+<div><dt>Location</dt><dd><code>🌍 eastus</code></dd></div></dl>
 <ul class="tags" aria-label="Tags">
 <li><code>environment: demo</code></li></ul>
+<section class="payload" aria-label="Body of azapi_resource.container_app">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="1" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row"><span>configuration.<wbr>secrets</span>["registry-password"].<wbr>value</th><td><code data-kind="sensitive">(sensitive)</code></td></tr>
+<tr data-change="added"><th scope="row">managedEnvironmentId</th><td>ManagedEnvironments <code>🆔 cae-demo</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <button type="button" interestfor="idp-r-azapi_resource-container_app-0" popovertarget="idp-r-azapi_resource-container_app-0" popovertargetaction="show" aria-label="Subscription Production, show ID"><code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> Production</code></button> <button type="button" interestfor="rid-r-azapi_resource-container_app-1" popovertarget="rid-r-azapi_resource-container_app-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="added"><th scope="row"><span>template.<wbr>scale.<wbr></span>maxReplicas</th><td><code>10</code></td></tr>
+<tr data-change="added"><th scope="row"><span>template.<wbr>scale.<wbr></span>minReplicas</th><td><code>1</code></td></tr></tbody>
+<tbody>
+<tr data-element="group"><th scope="rowgroup" colspan="2"><span>configuration.<wbr></span>ingress</th></tr>
+<tr data-change="added" data-depth="1"><th scope="row">external</th><td><code>✅ true</code></td></tr>
+<tr data-change="added" data-depth="1"><th scope="row">targetPort</th><td><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></td></tr>
+<tr data-change="added" data-depth="1"><th scope="row">transport</th><td><code>auto</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="template.containers of azapi_resource.container_app" tabindex="0">
+<table>
+<caption>template.containers</caption>
+<thead>
+<tr><th scope="col">name</th><th scope="col">image</th><th scope="col">resources.cpu</th><th scope="col">resources.memory</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>🆔 app</code></th><td data-label="image">
+<ul class="collection">
+<li><code>myregistry.azurecr.io/myapp:latest</code></li></ul></td><td data-label="resources.cpu">
+<ul class="collection">
+<li><code>0.5</code></li></ul></td><td data-label="resources.memory">
+<ul class="collection">
+<li><code>1Gi</code></li></ul></td></tr></tbody></table></section></section>
 <details class="identifiers">
 <summary>🆔 Identifiers (1)</summary>
 <table>
@@ -524,9 +530,9 @@
 <p>ID <code data-copy>12345678-1234-1234-1234-123456789012</code></p>
 <p>Source: mapping: subscriptions</p></div>
 <div class="value-popover" popover id="rid-r-azapi_resource-container_app-0" data-print role="group" aria-label="Full ID">
-<p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo/providers/Microsoft.App/managedEnvironments/cae-demo</code></p></div>
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo</code></p></div>
 <div class="value-popover" popover id="rid-r-azapi_resource-container_app-1" data-print role="group" aria-label="Full ID">
-<p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo</code></p></div></div></details></article>
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo/providers/Microsoft.App/managedEnvironments/cae-demo</code></p></div></div></details></article>
 <article class="resource" id="r-azuread_user-platform_admin" data-action="create" data-address="azuread_user.platform_admin" data-fp="1" data-ft="6">
 <details>
 <summary>

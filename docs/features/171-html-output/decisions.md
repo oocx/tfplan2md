@@ -563,6 +563,80 @@ was checked, what remains uncertain, and one suggested next step.
       rule-like tables.
     - Review #9 (Codex `gpt-6.2-sol`, from `bec63f76`).
 
+- **2026-12-21** — Second round of the maintainer's preview feedback on the rule tables is fixed. Markdown output is
+  unchanged.
+  - **Commits:**
+    - `985ee81b`:
+      - Values known only after apply are compact chips everywhere in HTML: attribute tables, rule tables, collection
+        headings, outputs and action configs. A value without a reference is `⏳ known after apply`. A value with one
+        shows the reference's short name, `⏳ new_a` for `azurerm_ip_group.new_a`. The short name drops the resource
+        type, `data.`, `module.<name>.`, `var.`, `local.` and `each.`. Its button opens a popover (`interestfor`,
+        `data-print`) with `Known after apply: azurerm_ip_group.new_a`, and its accessible name is
+        `new_a, known after apply, show reference`. Without a resource frame, the chip spells the reference out.
+      - The readable Azure ID in HTML drops `in resource group`, `of subscription` and `in subscription`, giving
+        `IpGroups 🆔 ipg-app 📁 rg-hub 🔑 …`. In such a value, every 📁 and 🔑 icon is a `span role="img"` whose name
+        ("Resource group", "Subscription") is its `aria-label` and `title`. A resolved subscription's button reads
+        `Subscription Production, show ID`. This applies to attribute tables, summary lines and the ID popovers
+        (`ScopeParts`).
+      - It also carried a first port layout (one "Protocol / Ports" column), which was never pushed. The maintainer
+        chose option B from four rendered options instead.
+    - `206d5b6f`, option B:
+      - The protocol stands alone. Source ports and destination ports each get their own column beside their addresses,
+        and each pair shares one header (`Source`, `Destination`) through `colspan="2"`.
+      - Cards label the lines `Source ports` and `Destination ports`. Card labels are now 9rem wide, so
+        `Destination ports` fits.
+      - The Change header text is visually hidden but still read by screen readers.
+      - Rule table cells have 0.45rem inline padding, and Description has a minimum width of 11rem (it was 14rem).
+      - Port cells are styled by their card label (`td[data-label$=" ports"]`), not by a style attribute. The attribute
+        pushed the 1,000-resource plan 3.7 KB over its 4 MiB budget.
+    - `9b2c1820`: the regenerated demo artifacts. The markdown ones changed only in their generation header.
+  - **Decisions:** the three decisions of the previous entry are confirmed, together with option B (see §4).
+  - **Checked at `206d5b6f` (`9b2c1820` changes only generated files):**
+    - `scripts/test-2x.sh --all` at `9b2c1820`: 3,979 of 3,980 passed. The one failure was the known load-flaky
+      `ExpandAll_…` (`TargetClosedException`), and `HtmlInteractivityTests` passed 34 of 34 alone. An earlier full run
+      lost its shared browser partway through: 24 browser tests failed with `TargetClosedException`, and none of them
+      failed on an assertion.
+    - The markdown snapshots are unchanged.
+    - Browser tests:
+      - `NsgRuleTable_FitsThePreviewWidth_WithIconsAndAWideDescription`: at 1000 px, no scrolling, `Source` and
+        `Destination` span two columns each, both port columns exist, the Change header is hidden but read, and
+        Description is the widest column.
+      - `NsgRuleCard_NamesItsPortLines_AndItsLabelsFit`: at 480 px, the cards have `Source ports` and
+        `Destination ports` lines, and no label overlaps its value.
+      - `KnownAfterApply_IsAChip_WhosePopoverHoldsTheReference`.
+      - `ShortValues_NeverBreakInsideThemselves` at 480, 760 and 1000 px, and both print cases, pass unchanged.
+    - Measured at 1000 px, every rule table of the NSG, firewall collection and policy group reports fits without
+      scrolling.
+    - html-validate 11.29.0 passed on 172 reports.
+    - `dotnet format --verify-no-changes` passes.
+    - The demo is 148,079 bytes (R8: 300 KB).
+    - PR Artifacts #6–#11 are re-published under the same names.
+    - Not run: CoverageEnforcer and the Docker category.
+  - **Known gaps:**
+    1. With a principal mapping, a known-after-apply identity label (`📍 Corporate egress (known after apply: id of
+       msgraph_resource.named_location[0])`, from `KnownAfterApplyIdentityLabels`) is still the long text. It is a
+       display value, not a placeholder.
+    2. In an NSG rule, a wildcard source address and a wildcard source port are two `✳️` chips side by side under one
+       `Source` header. Only the card labels and the column position tell them apart.
+  - **Please recheck in the preview:**
+    1. #9, the NSG `app`, at the default preview width:
+       - Protocol stands alone.
+       - `Source` and `Destination` each span addresses and ports.
+       - The Change column has no header text.
+       - Nothing scrolls.
+       - Below about 750 px, the cards show `Source ports` and `Destination ports` lines.
+    2. #7, the policy group `a_to_b`:
+       - The new IP groups are `⏳ new_a` and `⏳ new_b` chips, and hovering or focusing one shows the reference.
+       - The ID popovers read `IpGroups 🆔 ipg-app 📁 rg-hub 🔑 …`, and hovering an icon names it.
+    3. #8, the firewall collections:
+       - Ports sit beside the destination under `Destination`.
+    4. #6, the demo:
+       - The role assignment scopes read `📁 rg-tfplan2md-demo 🔑 Production`.
+       - Any `⏳ known after apply` values look right.
+  - **Next:**
+    - The AzApi, Azure AD and Azure DevOps views.
+    - Review #9 (Codex `gpt-6.2-sol`, from `bec63f76`) after the next provider step.
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.
@@ -590,6 +664,9 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-20 | — | Expand all / Collapse all (review #5's open Major): a few lines of script set or clear `open` on every resource card when the option is chosen, so each card can still be toggled afterwards and its exposed state matches what is shown; "As rendered" restores the written state. Without scripts the CSS `::details-content` override stays as the fallback. A deliberate exception to "JS only for search, clipboard and keyboard" (R5, architecture §3.4, §3.5.1). |
 | 2026-12-20 | — | The six alpha.2 deviations from the plan are accepted as built: the live count from a hidden, flat tally list (not anchor positioning); no hover popovers in alpha.2 (superseded by the next row); "Changed attributes only" offered only with `--show-unchanged-values`; numbered filter slots (48 modules, 16 providers, 64 types); `Microsoft.Playwright` as a test-only dependency; html-validate's `wcag/h32` and `no-trailing-whitespace` rules off. |
 | 2026-12-20 | — | Hover popovers (`interestfor`, confirmed in the PR Artifacts preview by the step 0 probe), all working without scripts, opening on keyboard focus, with accessible names and never a sensitive value (R7): the full ID of a resolved name (the identifier table stays); SARIF findings on the attribute row they name, with rule, severity and message (the findings section stays); a bounded preview of a large value (the full-view dialog stays; no second full copy, R8); and short, factual explanations of common network ports from a table compiled into the binary (R6). Markdown output is unchanged. Specification §2.5, architecture §3.5.1. |
+| 2026-12-21 | — | AzureRM rule tables (preview feedback, first round, confirmed in the second): attribute tables keep the readable Azure ID form, and only rule table cells use the compact ID chip; wildcard ports stay visible (`✳️`); a rule's other attributes go into the Description cell, as in markdown; direction and access are merged into one "Access" icon column. |
+| 2026-12-21 | — | Ports in HTML rule tables (option B of four rendered options): the protocol has its own column, and source and destination ports each have their own column beside their addresses, under one shared `Source` / `Destination` header (`colspan`). The Change column has no visible header text, but screen readers still read it. Supersedes the "addresses carry their ports" layout of the first round. |
+| 2026-12-21 | — | HTML shows a value known only after apply as a compact chip: `⏳ known after apply`, or `⏳` plus the short name of the referenced resource, with the whole reference in a hover/focus popover. The readable Azure ID in HTML drops "in resource group" and "of subscription", and the 📁 and 🔑 icons carry their names. Markdown keeps both texts. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

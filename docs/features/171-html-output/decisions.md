@@ -713,6 +713,44 @@ was checked, what remains uncertain, and one suggested next step.
   - **Checked:** `scripts/test-2x.sh --all` 4,023 of 4,024 (`Verdict_IsNeverFiltered`, known flaky); the browser classes alone
     54 of 54; html-validate on 174 reports; the markdown of the 37 azapi plans is unchanged. The demo is 145,007 bytes.
 
+- **2026-12-21** — §3.7 step 4, Azure AD and MsGraph: all eleven resource types have HTML views and no longer show the
+  "specialised view not yet available" notice. Commits `778eddfa` (payload model to neutral namespaces), `c192b550`
+  (views), `2b6ced6b` (review #10 fixes), demos `83f5e47d` and `e9eb098f`.
+  - **Gap check:** summary lines, formatted values, app role names and the identifier legend were already at parity. The
+    built-in data has app role names but no descriptions. Missing were: a member table for `azuread_group` (markdown's
+    joins inline and separate members; HTML showed raw lists), a readable MsGraph body (HTML had long flat paths) and
+    "Provider settings" (HTML showed unchanged settings with a struck-through "Before", which read as a change). The other
+    eight azuread types keep the generic card.
+  - **Review #10:** REWORK, all findings valid and fixed except the file length Minor ([reviews.md](reviews.md)). The
+    Blocker was a lost removed member when another member was known only after apply.
+  - **Checked:** `scripts/test-2x.sh --all` 4,041 of 4,045 after the review fixes; the four failures were Chromium
+    closing (`TargetClosedException`, protocol error), and the browser classes alone passed 57 of 57. html-validate
+    11.29.0 passed on 179 reports, `dotnet format --verify-no-changes` is clean, the demo is 148,729 bytes and the
+    1,000-resource size test passes. Markdown snapshots are unchanged; the demo markdown changed only in its header.
+    Screenshots at 1,000 and 480 px, light and dark. Not run: Docker, NativeAOT, CoverageEnforcer.
+  - **Decided in passing, to confirm:**
+    1. The member table sits above the membership resources' own cards, which stay.
+    2. A mapped member ID that is no GUID shows its name; markdown's member table shows the ID. With `--no-resolve-guids`
+       the row shows name and ID.
+    3. A changed group member list with an element known only after apply stays in the attribute table.
+    4. MsGraph provider settings are facts below the body; a changed setting stays in the attribute table. Graph bodies
+       keep a `properties.` prefix.
+  - **Known gaps** (in markdown too unless said; not fixed because markdown must stay identical):
+    1. `azuread_directory_role_assignment` summary reads `role_definition_id` instead of `role_id` and ends with "→".
+    2. The delegated permission grant summary shows "🎯 (unknown)" (reads `resource_object_id`).
+    3. An app role assignment with a principal known after apply shows "👤 (unknown)".
+    4. The group member count shows members that the mapping resolves as ❓.
+    5. On create, an unknown attribute absent from `after` has no row.
+    6. HTML only: the drift section resolves no names or icons, for any provider.
+    7. At 480 px the identifier legend and the summary's type table overflow slightly (as before this step).
+  - **Please recheck in the preview:**
+    1. #16 `azuread-resources.html`: users with a hidden password, the `platform` group's member table, the hidden member
+       list, app role assignments.
+    2. #17 `msgraph-resources.html`: body tables, `appRoles`, hidden values, Provider settings.
+    3. #18 `msgraph-conditional-access.html`: long role and application lists, a member known after apply.
+    4. #6, the demo.
+  - **Next:** the Azure DevOps views. Review #11 (Codex) from `83f5e47d`.
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.

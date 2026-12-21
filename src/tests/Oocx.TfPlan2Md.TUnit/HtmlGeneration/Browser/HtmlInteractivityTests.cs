@@ -331,6 +331,60 @@ public class HtmlInteractivityTests
     }
 
     /// <summary>
+    /// "Wrap lines" in the full view wraps the long lines of a value without scripts. It shows only in the full view, and
+    /// changes nothing in the card.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task FullView_WrapLines_FitsLongLinesIntoTheDialog(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync("azapi-update-large-values-plan.json", scripts: false, width: 1000, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+        var section = page.Locator(".large-value").First;
+        var wrap = section.GetByLabel("Wrap lines");
+        const string overflows = "e => e.scrollWidth > e.clientWidth";
+        (await wrap.IsVisibleAsync()).Should().BeFalse(because: "the option belongs to the full view");
+
+        await section.Locator("button[command=show-modal]").ClickAsync();
+        (await section.Locator("pre").EvaluateAsync<bool>(overflows)).Should().BeTrue(because: "long lines scroll by default");
+        await wrap.CheckAsync();
+        (await section.Locator("pre").EvaluateAsync<bool>(overflows)).Should().BeFalse(because: "wrapped lines fit");
+        var closeGap = await section.Locator("dialog").EvaluateAsync<double>("e => e.getBoundingClientRect().right - e.querySelector('button').getBoundingClientRect().right");
+        closeGap.Should().BeLessThan(20, because: "Close stays at the right edge");
+
+        await section.Locator("button[command=close]").ClickAsync();
+        (await section.Locator("pre").EvaluateAsync<bool>(overflows)).Should().BeTrue(because: "the card keeps its compact form");
+    }
+
+    /// <summary>
+    /// The facts of a resource are one aligned list: every value starts at the same position, on the line of its label.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task ResourceFacts_ValuesAlignWithTheirLabels(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.AzApiViews, scripts: false, width: 1000, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+
+        var problems = await page.EvaluateAsync<string[]>(
+            """
+            () => [...document.querySelectorAll('.rule-header')].flatMap(list => {
+              const left = list.querySelector('dd').getBoundingClientRect().left;
+              return [...list.children].filter(fact => {
+                const label = fact.querySelector('dt').getBoundingClientRect();
+                const value = fact.querySelector('dd').getBoundingClientRect();
+                return Math.abs(value.left - left) > 0.5 || Math.abs(value.top + value.height / 2 - label.top - label.height / 2) > 3;
+              }).map(fact => fact.textContent);
+            })
+            """);
+        problems.Should().BeEmpty();
+    }
+
+    /// <summary>
     /// The azapi views fit their cards at the preview width and in a narrow window: the page and the list tables need no
     /// scrolling sideways, and no label runs into its value.
     /// </summary>

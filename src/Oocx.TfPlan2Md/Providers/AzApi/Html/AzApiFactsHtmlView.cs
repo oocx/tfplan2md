@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.HtmlGeneration.Views;
 using Oocx.TfPlan2Md.Providers.AzApi.Models;
@@ -32,6 +34,7 @@ internal static class AzApiFactsHtmlView
         }
 
         var html = context.Writer;
+        var typeFact = facts.Fields.FirstOrDefault(fact => string.Equals(fact.Attribute, "type", StringComparison.Ordinal));
         html.Start("dl", "rule-header");
         foreach (var fact in facts.Fields)
         {
@@ -42,13 +45,20 @@ internal static class AzApiFactsHtmlView
                 ElementTableView.WriteMarkers(context, change, [row]);
             }
 
+            // The link belongs to the type; a changed type is in the attribute table, so the link gets a line of its own.
+            if (fact == typeFact && documentationUrl is not null)
+            {
+                WriteDocumentationLink(html.Text(" "), documentationUrl);
+            }
+
             html.End().End();
         }
 
-        if (documentationUrl is not null)
+        if (typeFact is null && documentationUrl is not null)
         {
-            html.Start("div").Element("dt", "Documentation").Start("dd")
-                .StartDocumentationLink(documentationUrl).Text("📚\u00A0API reference").End().End().End();
+            html.Start("div").Element("dt", "Documentation").Start("dd");
+            WriteDocumentationLink(html, documentationUrl);
+            html.End().End();
         }
 
         if (facts.Tags.Count > 0)
@@ -64,6 +74,14 @@ internal static class AzApiFactsHtmlView
 
         html.End();
     }
+
+    /// <summary>
+    /// Writes the link to the API documentation.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="url">The address.</param>
+    private static void WriteDocumentationLink(HtmlWriter html, string url)
+        => html.StartDocumentationLink(url).Text("📚\u00A0API reference").End();
 
     /// <summary>
     /// Writes the value of a fact: masked, known only after apply, or formatted like an attribute value.

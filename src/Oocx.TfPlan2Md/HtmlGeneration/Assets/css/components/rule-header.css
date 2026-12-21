@@ -1,23 +1,32 @@
-/* The header of a rule collection: its name, priority and action as a definition list (171 architecture §3.3). */
+/* The facts of a resource above its tables (a rule collection, an azapi resource): one aligned line per fact, quiet
+   labels in the first column (171 architecture §3.3). */
 @layer components {
   @scope (.rule-header) {
     :scope {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 1.25rem;
-      margin-block: 0.25rem 0.75rem;
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: baseline;
+      gap: 0.3rem 1rem;
+      margin-block: 0.5rem 0.75rem;
     }
 
     div {
-      display: flex;
-      gap: 0.4rem;
+      display: contents;
     }
 
     dt {
-      font-weight: 600;
+      color: var(--fg-muted);
     }
 
-    dd {
+    dd, dd > ul {
+      margin: 0;
+    }
+
+    a {
+      margin-inline-start: 0.5rem;
+    }
+
+    dd > a:first-child {
       margin: 0;
     }
   }

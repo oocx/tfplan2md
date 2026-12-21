@@ -74,6 +74,7 @@ internal static class LargeValueView
         html.Start("button").Attribute("type", "button").Attribute("commandfor", dialogId).Attribute("command", "show-modal")
             .Text("⤢\u00A0Full view").End();
         html.Start("dialog").Attribute("id", dialogId).Attribute("aria-label", row.Name);
+        html.Start("label").Void("input").Attribute("type", "checkbox").Text(" Wrap lines").End();
         html.Start("button").Attribute("type", "button").Attribute("commandfor", dialogId).Attribute("command", "close")
             .Text("✕\u00A0Close").End();
         html.Start("pre").Start("code");

@@ -43,7 +43,7 @@
       opacity: 1;
     }
 
-    dialog:not(:modal) > button {
+    dialog:not(:modal) > :is(label, button) {
       display: none;
     }
 
@@ -57,14 +57,12 @@
       background: var(--bg);
       color: var(--fg);
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
+      grid-template: auto minmax(0, 1fr) / 1fr auto;
+      align-items: center;
       gap: 0.5rem;
 
-      & > button {
-        justify-self: end;
-      }
-
       & pre {
+        grid-column: 1 / -1;
         max-block-size: none;
         block-size: 100%;
         border-radius: var(--radius);
@@ -79,6 +77,18 @@
       margin: 0;
       border-radius: 0 0 var(--radius) var(--radius);
       max-block-size: 40rem;
+    }
+
+    /* "Wrap lines" in the full view: a wrapped line continues below its text, not below its marker. */
+    dialog:modal:has(> label :checked) code > :is(del, ins, span),
+    dialog:modal:has(> label :checked) span[data-hunk] > * {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    dialog:modal:has(> label :checked) :is(del, ins, span:not([data-hunk])) {
+      padding-inline-start: 2ch;
+      text-indent: -2ch;
     }
 
     :is(del, ins, span) {

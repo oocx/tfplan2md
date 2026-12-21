@@ -688,6 +688,21 @@ was checked, what remains uncertain, and one suggested next step.
     4. #6, the demo: the container app.
   - **Next:** the Azure AD and MsGraph views, then Azure DevOps. Review #10 (Antigravity) from `4e77eabb`.
 
+- **2026-12-21** — Maintainer feedback on the AzApi preview:
+  - **Facts above the tables** (azapi resources and firewall rule collections): one aligned line per fact with quiet labels.
+    The API reference is on the line of the type. The values sat too low because the 🔗 button had its box outside table
+    cells; it has none in the facts now. Test: `ResourceFacts_ValuesAlignWithTheirLabels`.
+  - **Full view of a large value:** a "Wrap lines" checkbox, off by default, for that value only, without scripts. Test:
+    `FullView_WrapLines_FitsLongLinesIntoTheDialog`.
+  - **Checked:** `scripts/test-2x.sh --all` 4,023 of 4,024 (`ExpandAll_…`, the known flaky one); the browser classes alone 54 of
+    54; html-validate on 174 reports; the markdown of the 37 azapi plans is unchanged. The demo is 148,813 bytes.
+  - **Open, the maintainer decides:** the rule for `sensitive_body` and `sensitive_output`, which must be the same in HTML and
+    markdown. Read in the azapi provider and Terraform sources (`main`, 2026-12-21): `sensitive_body` is write-only, so
+    Terraform requires it to be null in every plan. `sensitive_output` exists only on `azapi_resource_action`, where the
+    schema marks it sensitive, and Terraform copies that mark into the plan. So a real plan has no unmarked value, and the
+    HTML-only rule (`AzApiSecretPolicy`) guards a case that only hand-made test data has. Proposal: remove the rule and trust
+    Terraform's marks in both formats.
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.

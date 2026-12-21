@@ -138,7 +138,7 @@
 
   /* A value or marker that opens a popover (identity chip, full ID, port, findings): looks like the value, with a
      dotted underline. */
-  :is(td, th) button {
+  :is(td, th, dd) button {
     padding: 0;
     border: none;
     background: none;

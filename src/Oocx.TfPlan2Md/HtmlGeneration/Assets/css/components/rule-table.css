@@ -1,6 +1,6 @@
 /* A provider rule table: one row per named element (a firewall or NSG rule), one column per attribute group. The
-   change, direction, access and TLS columns show icons with accessible names, the protocol and its ports share a
-   column, and the description gets the most room. Below 46rem each rule becomes a card; a table that is still too wide scrolls inside
+   change, direction, access and TLS columns show icons with accessible names, ports have their own column beside
+   their addresses under one header, and the description gets the most room. Below 46rem each rule becomes a card; a table that is still too wide scrolls inside
    its focusable region instead of widening the card (171 architecture §3.3, §3.5.2). */
 @layer components {
   @scope (.rule-table) {
@@ -55,17 +55,20 @@
       cursor: default;
     }
 
-    /* The protocol and its ports on one line; a labelled part, such as an NSG rule's source ports, below them. The
-       width keeps a protocol and its first port together, which the table's min-content sizing would stack. */
-    td[data-style="inline"] {
-      min-inline-size: 9.5rem;
+    /* The ports beside their addresses: a narrow column, close to the addresses, under their shared header. The card
+       label names them, which saves a style attribute on every rule of a large plan. */
+    td[data-label$=" ports"] {
+      padding-inline-start: 0.15rem;
+      white-space: nowrap;
     }
 
-    td[data-style="inline"] > ul:not([data-part]) {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 0.4rem;
-      margin-inline-end: 0.4rem;
+    /* The change column's header is read, not shown. */
+    th > span[data-hidden] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
     /* A labelled part of a merged cell. */
@@ -132,7 +135,7 @@
         & td[data-label] {
           grid-column: 1 / -1;
           display: grid;
-          grid-template-columns: 7.5rem 1fr;
+          grid-template-columns: 9rem 1fr;
           column-gap: 0.75rem;
           inline-size: auto;
           min-inline-size: 0;
@@ -155,28 +158,11 @@
           column-gap: 0.75rem;
 
           &::before {
-            flex: 0 0 7.5rem;
+            flex: 0 0 9rem;
           }
 
           & span[role="img"]::after {
             content: "\00A0" attr(title);
-          }
-        }
-
-        /* The protocol and its ports stay on one line after the label; a labelled part starts a line of its own. */
-        & td[data-style="inline"][data-label] {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: baseline;
-          column-gap: 0.75rem;
-
-          &::before {
-            flex: 0 0 7.5rem;
-          }
-
-          & > ul[data-part] {
-            flex-basis: 100%;
-            padding-inline-start: 8.25rem;
           }
         }
       }

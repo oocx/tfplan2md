@@ -18,9 +18,6 @@ internal enum RuleCellStyle
 
     /// <summary>A text such as a description, which gets the most room.</summary>
     Wide,
-
-    /// <summary>Unlabelled parts on one line (a protocol and its ports); a labelled part on a line of its own.</summary>
-    Inline,
 }
 
 /// <summary>
@@ -37,28 +34,30 @@ internal sealed record RuleTablePart(string Source, string? Label = null);
 /// <param name="Parts">The merged table columns, in order.</param>
 /// <param name="Style">How the values are shown.</param>
 /// <param name="Short">An abbreviated header, with <see cref="Header"/> as its title, or <c>null</c>.</param>
-internal sealed record RuleTableColumn(string Header, IReadOnlyList<RuleTablePart> Parts, RuleCellStyle Style = RuleCellStyle.Normal, string? Short = null);
+/// <param name="CardLabel">The label of the column's line in a rule card when it differs from the header (a ports column
+/// shares its addresses' header), or <c>null</c>.</param>
+internal sealed record RuleTableColumn(string Header, IReadOnlyList<RuleTablePart> Parts, RuleCellStyle Style = RuleCellStyle.Normal, string? Short = null, string? CardLabel = null)
+{
+    /// <summary>Gets the label of the column's line in a rule card.</summary>
+    internal string Label => CardLabel ?? Header;
+}
 
 /// <summary>
 /// Lays out the columns of every HTML rule table (firewall rule collections, firewall policy rule collections, NSG
-/// rules) in the same compact way: icon-only direction, access and TLS inspection, the protocol and its ports in one
-/// column, a narrow priority, and the most room for the description. Markdown keeps its own columns.
+/// rules) in the same compact way: icon-only direction, access and TLS inspection, ports in their own column beside
+/// their addresses under one shared header, a narrow priority, and the most room for the description. Markdown keeps
+/// its own columns.
 /// </summary>
 /// <remarks>
 /// The rules go by the neutral column headers, so a view gets them without its own layout.
 /// Related feature: docs/features/171-html-output/decisions.md (Handoff 2026-12-21, preview feedback 4, and the
-/// second round: ports in their own column, merged with the protocol).
+/// second round: option B, ports in their own columns under the Source and Destination headers).
 /// </remarks>
 internal static class RuleTableLayout
 {
     /// <summary>The header of the column of a rule's other attributes, which the description cell takes, as in markdown.</summary>
     internal const string OtherAttributes = "Other attributes";
 
-    /// <summary>The label of an NSG rule's source ports, which follow the protocol and the destination ports.</summary>
-    private const string SourcePortsLabel = "source ports";
-
-    /// <summary>The headers of the destination port columns: classic firewall and NSG rules, then policy rules.</summary>
-    private static readonly string[] DestinationPorts = ["Destination Ports", "Ports"];
 
     /// <summary>
     /// Returns the shown columns of a table.
@@ -79,7 +78,8 @@ internal static class RuleTableLayout
                 "Direction" => Merge("Access", RuleCellStyle.Icons, header, "Access", null),
                 "Access" => new RuleTableColumn(header, [new(header)], RuleCellStyle.Icons),
                 "TLS inspection" => new RuleTableColumn(header, [new(header)], RuleCellStyle.Icons, "TLS"),
-                "Protocol" or "Protocols" => ProtocolAndPorts(header),
+                "Source Ports" => new RuleTableColumn("Source", [new(header)], CardLabel: "Source ports"),
+                "Destination Ports" or "Ports" => new RuleTableColumn("Destination", [new(header)], CardLabel: "Destination ports"),
                 "Source Addresses" => Merge("Source", RuleCellStyle.Normal, header, "Source IP Groups", null),
                 "Destination Addresses" => Merge("Destination", RuleCellStyle.Normal, header, "Destination IP Groups", null),
                 "Description" => Merge(header, RuleCellStyle.Wide, header, OtherAttributes, null),
@@ -90,26 +90,6 @@ internal static class RuleTableLayout
         return shown;
 
         bool Has(string header) => headers.Contains(header, StringComparer.Ordinal);
-
-        // The protocol and the destination ports on one line (TCP 443, 8080), an NSG rule's source ports on a line
-        // below; without port columns the protocol stays alone.
-        RuleTableColumn ProtocolAndPorts(string protocol)
-        {
-            var ports = Array.Find(DestinationPorts, candidate => Has(candidate) && !used.Contains(candidate));
-            if (ports is null)
-            {
-                return new RuleTableColumn(protocol, [new(protocol)]);
-            }
-
-            used.Add(ports);
-            List<RuleTablePart> parts = [new(protocol), new(ports)];
-            if (Has("Source Ports") && used.Add("Source Ports"))
-            {
-                parts.Add(new("Source Ports", SourcePortsLabel));
-            }
-
-            return new RuleTableColumn(protocol + " / Ports", parts, RuleCellStyle.Inline);
-        }
 
         RuleTableColumn Merge(string name, RuleCellStyle style, string first, string second, string? label)
         {

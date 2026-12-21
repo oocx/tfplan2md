@@ -44,13 +44,22 @@ internal static class ElementTableView
         html.Start("thead").Start("tr");
         if (showChange)
         {
-            Header(html, "Change", null);
+            // The change icons need no visible header; screen readers still hear it.
+            html.Start("th").Attribute("scope", "col").Start("span").Attribute("data-hidden").Text("Change").End().End();
         }
 
-        Header(html, nameHeader, null);
-        foreach (var column in columns)
+        Header(html, nameHeader, null, span: 1);
+        // A ports column shares the header of the addresses beside it (Source, Destination).
+        for (var index = 0; index < columns.Count; index++)
         {
-            Header(html, column.Header, column.Short);
+            var span = 1;
+            while (index + span < columns.Count && string.Equals(columns[index + span].Header, columns[index].Header, StringComparison.Ordinal))
+            {
+                span++;
+            }
+
+            Header(html, columns[index].Header, columns[index].Short, span);
+            index += span - 1;
         }
 
         html.End().End();
@@ -72,7 +81,7 @@ internal static class ElementTableView
             html.End();
             foreach (var column in columns)
             {
-                html.Start("td").Attribute("data-label", column.Header);
+                html.Start("td").Attribute("data-label", column.Label);
                 if (column.Style != RuleCellStyle.Normal)
                 {
                     html.Attribute("data-style", column.Style.ToString().ToLowerInvariant());
@@ -362,9 +371,15 @@ internal static class ElementTableView
     /// <param name="html">The writer.</param>
     /// <param name="text">The header text.</param>
     /// <param name="abbreviation">A short form shown in place of the text, with the text as its title; or <c>null</c>.</param>
-    private static void Header(HtmlWriter html, string text, string? abbreviation)
+    /// <param name="span">The number of columns the header covers: 2 for addresses and their ports.</param>
+    private static void Header(HtmlWriter html, string text, string? abbreviation, int span)
     {
         html.Start("th").Attribute("scope", "col");
+        if (span > 1)
+        {
+            html.Attribute("colspan", HtmlWriterExtensions.Number(span));
+        }
+
         if (abbreviation is null)
         {
             html.Text(text);

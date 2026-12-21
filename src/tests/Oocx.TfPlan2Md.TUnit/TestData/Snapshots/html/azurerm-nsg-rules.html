@@ -88,7 +88,7 @@
 <table>
 <caption>Security Rules</caption>
 <thead>
-<tr><th scope="col">Change</th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol / Ports</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col" colspan="2">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-https</code></th><td data-label="Priority" data-style="narrow">
 <ul class="collection">
@@ -96,17 +96,17 @@
 <ul class="collection">
 <li><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></li></ul>
 <ul class="collection">
-<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol / Ports" data-style="inline">
+<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol">
 <ul class="collection">
-<li><code>🔗 Tcp</code></li></ul>
+<li><code>🔗 Tcp</code></li></ul></td><td data-label="Source">
 <ul class="collection">
-<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li></ul>
-<ul class="collection" data-part="source ports">
-<li><code>✳️</code></li></ul></td><td data-label="Source">
+<li><code>✳️</code></li></ul></td><td data-label="Source ports">
 <ul class="collection">
 <li><code>✳️</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
-<li><code>✳️</code></li></ul></td><td data-label="Description" data-style="wide">
+<li><code>✳️</code></li></ul></td><td data-label="Destination ports">
+<ul class="collection">
+<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li></ul></td><td data-label="Description" data-style="wide">
 <ul class="collection">
 <li><code>Allow HTTPS traffic</code></li></ul></td></tr>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 allow-http</code></th><td data-label="Priority" data-style="narrow">
@@ -115,20 +115,20 @@
 <ul class="collection">
 <li><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></li></ul>
 <ul class="collection">
-<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol / Ports" data-style="inline">
+<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol">
 <ul class="collection">
-<li><code>🔗 Tcp</code></li></ul>
-<ul class="collection">
-<li><del><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></del></li>
-<li><ins><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></ins></li></ul>
-<ul class="collection" data-part="source ports">
-<li><code>✳️</code></li></ul></td><td data-label="Source">
+<li><code>🔗 Tcp</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><ins><code>🌐 10.0.1.0/24</code></ins></li>
 <li><ins><code>🌐 10.0.2.0/24</code></ins></li>
+<li><code>✳️</code></li></ul></td><td data-label="Source ports">
+<ul class="collection">
 <li><code>✳️</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
-<li><code>✳️</code></li></ul></td><td data-label="Description" data-style="wide">
+<li><code>✳️</code></li></ul></td><td data-label="Destination ports">
+<ul class="collection">
+<li><del><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></del></li>
+<li><ins><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></ins></li></ul></td><td data-label="Description" data-style="wide">
 <ul class="collection">
 <li><del><code>Allow HTTP</code></del></li>
 <li><ins><code>Allow alternate HTTP</code></ins></li></ul></td></tr>
@@ -138,17 +138,17 @@
 <ul class="collection">
 <li><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></li></ul>
 <ul class="collection">
-<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol / Ports" data-style="inline">
+<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol">
 <ul class="collection">
-<li><code>🔗 Tcp</code></li></ul>
+<li><code>🔗 Tcp</code></li></ul></td><td data-label="Source">
 <ul class="collection">
-<li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul>
-<ul class="collection" data-part="source ports">
-<li><code>✳️</code></li></ul></td><td data-label="Source">
+<li><code>🌐 10.0.0.0/8</code></li></ul></td><td data-label="Source ports">
 <ul class="collection">
-<li><code>🌐 10.0.0.0/8</code></li></ul></td><td data-label="Destination">
+<li><code>✳️</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
-<li><code>✳️</code></li></ul></td><td data-label="Description" data-style="wide">
+<li><code>✳️</code></li></ul></td><td data-label="Destination ports">
+<ul class="collection">
+<li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul></td><td data-label="Description" data-style="wide">
 <ul class="collection">
 <li><code>Legacy SSH access</code></li></ul></td></tr></tbody></table></section></div></details></article>
 <article class="resource" id="r-azurerm_network_security_group-new" data-action="create" data-address="azurerm_network_security_group.new" data-fp="0" data-ft="0">
@@ -169,7 +169,7 @@
 <table>
 <caption>Security Rules</caption>
 <thead>
-<tr><th scope="col">Change</th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol / Ports</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col" colspan="2">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-web-out</code></th><td data-label="Priority" data-style="narrow">
 <ul class="collection">
@@ -177,17 +177,17 @@
 <ul class="collection">
 <li><span role="img" aria-label="Outbound" title="Outbound">⬆️</span></li></ul>
 <ul class="collection">
-<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol / Ports" data-style="inline">
+<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol">
 <ul class="collection">
-<li><code>🔗 Tcp</code></li></ul>
+<li><code>🔗 Tcp</code></li></ul></td><td data-label="Source">
 <ul class="collection">
-<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li></ul>
-<ul class="collection" data-part="source ports">
-<li><code>✳️</code></li></ul></td><td data-label="Source">
+<li><code>✳️</code></li></ul></td><td data-label="Source ports">
 <ul class="collection">
 <li><code>✳️</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
-<li><code>✳️</code></li></ul></td><td data-label="Description" data-style="wide">
+<li><code>✳️</code></li></ul></td><td data-label="Destination ports">
+<ul class="collection">
+<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li></ul></td><td data-label="Description" data-style="wide">
 <ul class="collection">
 <li><code>Allow outbound HTTPS</code></li></ul></td></tr>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-health</code></th><td data-label="Priority" data-style="narrow">
@@ -196,17 +196,17 @@
 <ul class="collection">
 <li><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></li></ul>
 <ul class="collection">
-<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol / Ports" data-style="inline">
+<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol">
 <ul class="collection">
-<li><code>🔗 Tcp</code></li></ul>
+<li><code>🔗 Tcp</code></li></ul></td><td data-label="Source">
 <ul class="collection">
-<li><code>🔌 15000</code></li></ul>
-<ul class="collection" data-part="source ports">
-<li><code>✳️</code></li></ul></td><td data-label="Source">
+<li><code>🌐 10.0.20.0/24</code></li></ul></td><td data-label="Source ports">
 <ul class="collection">
-<li><code>🌐 10.0.20.0/24</code></li></ul></td><td data-label="Destination">
+<li><code>✳️</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
-<li><code>✳️</code></li></ul></td><td data-label="Description" data-style="wide">
+<li><code>✳️</code></li></ul></td><td data-label="Destination ports">
+<ul class="collection">
+<li><code>🔌 15000</code></li></ul></td><td data-label="Description" data-style="wide">
 <ul class="collection">
 <li><code>Health probes</code></li></ul></td></tr></tbody></table></section></div></details></article>
 <article class="resource" id="r-azurerm_network_security_group-legacy" data-action="delete" data-address="azurerm_network_security_group.legacy" data-fp="0" data-ft="0">
@@ -227,7 +227,7 @@
 <table>
 <caption>Security Rules</caption>
 <thead>
-<tr><th scope="col">Change</th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol / Ports</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col" colspan="2">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 allow-ftp</code></th><td data-label="Priority" data-style="narrow">
 <ul class="collection">
@@ -235,17 +235,17 @@
 <ul class="collection">
 <li><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></li></ul>
 <ul class="collection">
-<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol / Ports" data-style="inline">
+<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol">
 <ul class="collection">
-<li><code>🔗 Tcp</code></li></ul>
+<li><code>🔗 Tcp</code></li></ul></td><td data-label="Source">
 <ul class="collection">
-<li><button type="button" interestfor="pt-21" popovertarget="pt-21" popovertargetaction="show" aria-label="21, explain port"><code>🔌 21</code></button></li></ul>
-<ul class="collection" data-part="source ports">
-<li><code>✳️</code></li></ul></td><td data-label="Source">
+<li><code>✳️</code></li></ul></td><td data-label="Source ports">
 <ul class="collection">
 <li><code>✳️</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
-<li><code>🌐 10.10.5.0/24</code></li></ul></td><td data-label="Description" data-style="wide">
+<li><code>🌐 10.10.5.0/24</code></li></ul></td><td data-label="Destination ports">
+<ul class="collection">
+<li><button type="button" interestfor="pt-21" popovertarget="pt-21" popovertargetaction="show" aria-label="21, explain port"><code>🔌 21</code></button></li></ul></td><td data-label="Description" data-style="wide">
 <ul class="collection">
 <li><code>Deprecated FTP</code></li></ul></td></tr></tbody></table></section></div></details></article></section></section></main>
 <div class="value-popover" popover="hint" id="pt-443" role="tooltip" aria-label="Port 443">

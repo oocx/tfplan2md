@@ -208,33 +208,41 @@ public class HtmlInteractivityTests
     }
 
     /// <summary>
-    /// In an NSG rule card the protocol and its destination ports share the line after the label, and the source ports
-    /// follow on a labelled line of their own, inside the card.
+    /// In an NSG rule card the source and destination ports are lines of their own, and every label fits beside its
+    /// value.
     /// </summary>
     /// <param name="cancellationToken">The test's cancellation token.</param>
     /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    public async Task NsgRuleCard_KeepsProtocolAndPortsTogether_WithSourcePortsBelow(CancellationToken cancellationToken)
+    public async Task NsgRuleCard_NamesItsPortLines_AndItsLabelsFit(CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: 480, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
         var region = page.Locator(".rule-table").First;
-        var cell = region.Locator("td[data-label='Protocol / Ports']:has(ul[data-part])").First;
 
         (await region.Locator("tbody tr").First.EvaluateAsync<string>("e => getComputedStyle(e).display")).Should().Be("grid", because: "each rule is a card");
-        var layout = await cell.EvaluateAsync<double[]>(
+        foreach (var label in new[] { "Source ports", "Destination ports" })
+        {
+            var cell = region.Locator($"td[data-label='{label}']").First;
+            (await cell.EvaluateAsync<string>("e => getComputedStyle(e, '::before').content")).Should().Be($"\"{label}\"");
+        }
+
+        var overlaps = await region.EvaluateAsync<string[]>(
             """
-            td => {
-              const inline = [...td.querySelectorAll(':scope > ul:not([data-part])')].map(ul => ul.getBoundingClientRect());
-              const source = td.querySelector(':scope > ul[data-part]').getBoundingClientRect();
-              return [Math.max(...inline.map(r => r.top)) - Math.min(...inline.map(r => r.top)), source.top - Math.max(...inline.map(r => r.bottom)), td.getBoundingClientRect().right - td.closest('tr').getBoundingClientRect().right];
-            }
+            e => [...e.querySelectorAll('td[data-label]')].filter(td => {
+              const child = td.firstElementChild;
+              if (!child) return false;
+              const probe = document.createElement('span');
+              probe.textContent = td.dataset.label;
+              probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+              td.appendChild(probe);
+              const width = probe.getBoundingClientRect().width;
+              probe.remove();
+              return child.getBoundingClientRect().left < td.getBoundingClientRect().left + width;
+            }).map(td => td.dataset.label)
             """);
-        layout[0].Should().BeLessThan(6, because: "the protocol and its destination ports share one line");
-        layout[1].Should().BeGreaterThanOrEqualTo(-1, because: "the source ports start a line of their own");
-        layout[2].Should().BeLessThanOrEqualTo(1, because: "the cell stays inside its card");
-        (await cell.Locator("ul[data-part]").EvaluateAsync<string>("e => getComputedStyle(e, '::before').content")).Should().Be("\"source ports\"");
+        overlaps.Should().BeEmpty(because: "every card label fits beside its value");
     }
 
     /// <summary>
@@ -262,7 +270,8 @@ public class HtmlInteractivityTests
 
     /// <summary>
     /// In the default preview width an NSG rule table is a table that fits its card: change, direction and access are
-    /// icons with names, the protocol shares a column with its ports, and the description is the widest column.
+    /// icons with names, ports have their own columns under the Source and Destination headers, the change column's header
+    /// is not shown, and the description is the widest column.
     /// </summary>
     /// <param name="cancellationToken">The test's cancellation token.</param>
     /// <returns>A task that completes when the test is done.</returns>
@@ -280,12 +289,12 @@ public class HtmlInteractivityTests
         (await change.GetAttributeAsync("aria-label")).Should().Be("changed", because: "the change icon keeps its word as accessible name");
         (await change.GetAttributeAsync("title")).Should().Be("changed", because: "and as tooltip");
         (await region.Locator("td[data-label=Access] span[role=img][aria-label=Inbound]").CountAsync()).Should().BeGreaterThan(0);
-        var ports = region.Locator("td[data-label='Protocol / Ports']");
-        (await ports.CountAsync()).Should().BeGreaterThan(0, because: "the protocol and its ports share a column");
-        (await ports.Locator("ul[data-part='source ports']").CountAsync()).Should().BeGreaterThan(0, because: "source ports stay visible below the destination ports");
-        (await region.Locator("td[data-label=Source] ul[data-part], td[data-label=Destination] ul[data-part]").CountAsync()).Should().Be(0, because: "addresses no longer carry ports");
-        var spread = await ports.First.EvaluateAsync<double>("td => { const tops = [...td.querySelectorAll(':scope > ul:not([data-part])')].map(ul => ul.getBoundingClientRect().top); return Math.max(...tops) - Math.min(...tops); }");
-        spread.Should().BeLessThan(6, because: "the protocol and its destination ports share one line");
+        (await region.Locator("thead th[colspan='2']").AllTextContentsAsync()).Should().Equal(["Source", "Destination"], because: "ports share the header of their addresses");
+        (await region.Locator("td[data-label='Source ports']").CountAsync()).Should().BeGreaterThan(0, because: "source ports have a column of their own");
+        (await region.Locator("td[data-label='Destination ports']").CountAsync()).Should().BeGreaterThan(0, because: "destination ports have a column of their own");
+        var changeHeader = region.Locator("thead th").First;
+        (await changeHeader.TextContentAsync()).Should().Be("Change", because: "screen readers still hear the change column's header");
+        (await changeHeader.Locator("span").EvaluateAsync<double>("e => e.getBoundingClientRect().width")).Should().BeLessThanOrEqualTo(1, because: "the header text is not shown");
         var widths = await region.EvaluateAsync<double[]>("e => [...e.querySelectorAll('thead th')].map(th => th.getBoundingClientRect().width)");
         var headers = await region.EvaluateAsync<string[]>("e => [...e.querySelectorAll('thead th')].map(th => th.textContent)");
         widths[Array.IndexOf(headers, "Description")].Should().Be(widths.Max(), because: "the description gets the most room");

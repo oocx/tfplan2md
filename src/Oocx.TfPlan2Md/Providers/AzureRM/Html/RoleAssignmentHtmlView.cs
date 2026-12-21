@@ -57,8 +57,8 @@ internal sealed class RoleAssignmentHtmlView(IRoleDefinitionResolver roleResolve
             Claimed = claimed,
             RowOrder = RoleAssignmentViewModelFactory.DesiredOrder,
             Open = section?.HasWarnings == true ? true : null,
-            WriteBeforeTable = description is null ? null : report => report.Writer.Element("p", "description", description),
-            WriteAfterTable = section is null ? null : report => WriteCondition(report, change, section),
+            WriteBeforeTable = description is null ? null : report => WriteDescription(report, change, description, claimed),
+            WriteAfterTable = section is null ? null : report => WriteCondition(report, change, section, claimed),
         };
     }
 
@@ -104,12 +104,15 @@ internal sealed class RoleAssignmentHtmlView(IRoleDefinitionResolver roleResolve
     /// <param name="context">The report context.</param>
     /// <param name="change">The role assignment.</param>
     /// <param name="section">The section.</param>
-    private static void WriteCondition(HtmlReportContext context, ResourceChangeModel change, ConditionSectionModel section)
+    /// <param name="claimed">The claimed rows, whose findings and replacement markers the heading shows.</param>
+    private static void WriteCondition(HtmlReportContext context, ResourceChangeModel change, ConditionSectionModel section, HashSet<AttributeChangeModel> claimed)
     {
         var html = context.Writer;
         html.Start("section", "condition").Attribute("aria-label", "Condition of " + change.Address);
         html.Start("p").Start("strong").Text(section.VersionText is null ? "Condition:" : $"Condition ({section.VersionText}):").End()
-            .Text(" " + section.Verdict).End();
+            .Text(" " + section.Verdict);
+        ElementTableView.WriteMarkers(context, change, claimed.Where(row => row.Name is AzureRoleAssignmentAttributes.Condition or AzureRoleAssignmentAttributes.ConditionVersion));
+        html.End();
         if (section.Warnings.Count > 0)
         {
             html.Start("ul", "condition-warnings");
@@ -149,6 +152,20 @@ internal sealed class RoleAssignmentHtmlView(IRoleDefinitionResolver roleResolve
         }
 
         html.End();
+    }
+
+    /// <summary>
+    /// Writes the description paragraph with the markers of its row.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="change">The role assignment.</param>
+    /// <param name="description">The description.</param>
+    /// <param name="claimed">The claimed rows.</param>
+    private static void WriteDescription(HtmlReportContext context, ResourceChangeModel change, string description, HashSet<AttributeChangeModel> claimed)
+    {
+        context.Writer.Start("p", "description").Text(description);
+        ElementTableView.WriteMarkers(context, change, claimed.Where(row => string.Equals(row.Name, DescriptionAttribute, StringComparison.Ordinal)));
+        context.Writer.End();
     }
 
     /// <summary>

@@ -39,5 +39,19 @@
     article, tr {
       break-inside: avoid;
     }
+
+    /* A rule table has no scroll on paper: it takes the page width, and its cells wrap. */
+    .rule-table {
+      overflow: visible;
+    }
+
+    .rule-table table {
+      table-layout: fixed;
+    }
+
+    .rule-table :is(th, td) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 }

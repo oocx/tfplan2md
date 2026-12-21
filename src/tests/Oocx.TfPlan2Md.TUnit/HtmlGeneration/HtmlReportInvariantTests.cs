@@ -130,6 +130,41 @@ public partial class HtmlReportInvariantTests
     }
 
     /// <summary>
+    /// The AzureRM views mask what the generic rows mask (171 review #7): a rule field that Terraform marks sensitive only
+    /// at the rule's old position stays hidden after the rule moves, and a sensitive ABAC condition version stays out of
+    /// the condition heading while the condition itself shows.
+    /// </summary>
+    [Test]
+    public void AzureRmViewSecrets_NeverReachHtml()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "Html", "azurerm-view-secrets-plan.json")));
+
+        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null);
+
+        html.Should().NotContain("SENTINEL-171-VIEW")
+            .And.Contain("<section class=\"rule-table\"", because: "the rule table is shown, with the field masked")
+            .And.Contain("Condition (ABAC version (sensitive)):", because: "the condition shows without its version");
+    }
+
+    /// <summary>
+    /// A row a provider view claims keeps its annotations (171 review #7): the replacement marker of a rule field is
+    /// written in the rule table, once.
+    /// </summary>
+    [Test]
+    public void ClaimedRuleRows_KeepTheirReplacementMarker()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "Html", "azurerm-rule-markers-plan.json")));
+
+        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null);
+
+        var start = html.IndexOf("<section class=\"rule-table\"", StringComparison.Ordinal);
+        start.Should().BeGreaterThan(0, because: "the collection is shown as a rule table");
+        var table = html[start..html.IndexOf("</section>", start, StringComparison.Ordinal)];
+        table.Should().Contain("forces replacement");
+        html.Split("forces replacement").Length.Should().Be(2, because: "the marker is written once");
+    }
+
+    /// <summary>
     /// Azure DevOps secrets that Terraform does not mark sensitive stay hidden, as in the markdown provider views:
     /// <c>secret_variable</c> values, <c>is_secret</c> variables on either side of a change (large ones included) and
     /// <c>secret_value</c>; plain variable values still show.

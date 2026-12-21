@@ -338,6 +338,19 @@ public class HtmlInteractivityTests
     }
 
     [Test]
+    public async Task Print_FitsAWideRuleTableToThePage(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 480, cancellationToken: cancellationToken);
+        var page = report.Page;
+        var region = page.Locator(".rule-table").First;
+
+        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
+
+        (await region.EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth + 1")).Should().BeTrue(because: "a printed rule table has no hidden columns");
+        (await region.EvaluateAsync<string>("e => getComputedStyle(e).overflowX")).Should().Be("visible");
+    }
+
+    [Test]
     [Arguments("xt-light")]
     [Arguments("xt-dark")]
     public async Task DiffMarkers_HaveEnoughContrast(string theme, CancellationToken cancellationToken)

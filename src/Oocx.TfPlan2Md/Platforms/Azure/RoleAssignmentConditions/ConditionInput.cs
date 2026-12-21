@@ -9,7 +9,8 @@ namespace Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
 /// <param name="Version">The condition version, or <c>null</c> when absent.</param>
 /// <param name="IsSensitive">Whether Terraform marks the condition as sensitive on this side.</param>
 /// <param name="IsUnknown">Whether the condition is known only after apply (after side only).</param>
-internal sealed record ConditionSide(string? Text, string? Version, bool IsSensitive, bool IsUnknown)
+/// <param name="IsVersionSensitive">Whether Terraform marks the condition version as sensitive on this side.</param>
+internal sealed record ConditionSide(string? Text, string? Version, bool IsSensitive, bool IsUnknown, bool IsVersionSensitive = false)
 {
     /// <summary>Gets a side without a condition.</summary>
     internal static ConditionSide Absent { get; } = new(null, null, IsSensitive: false, IsUnknown: false);

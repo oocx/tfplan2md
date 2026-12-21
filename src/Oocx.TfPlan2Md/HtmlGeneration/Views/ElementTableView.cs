@@ -64,11 +64,13 @@ internal static class ElementTableView
 
             html.Start("th").Attribute("scope", "row");
             WriteItem(context, change, ElementTableBuilder.NameAttribute, row.Element.Name, edit: null);
+            WriteMarkers(context, change, row.NameRows);
             html.End();
             foreach (var cell in row.Cells)
             {
                 html.Start("td");
                 WriteCell(context, change, row, cell, twoSided);
+                WriteMarkers(context, change, cell.Parts.SelectMany(part => part.Rows));
                 html.End();
             }
 
@@ -88,6 +90,7 @@ internal static class ElementTableView
     /// <param name="twoSided">Whether the table compares two sides.</param>
     internal static void WriteCell(HtmlReportContext context, ResourceChangeModel change, ElementRow row, ElementCell cell, bool twoSided)
     {
+        cell = Masked(context, change, cell);
         var useBefore = row.Change is ElementRowChange.Removed || (!twoSided && change.Action is TerraformActions.Delete or TerraformActions.Forget);
         var items = CellItems(cell, useBefore, compare: twoSided && row.Change == ElementRowChange.Changed && cell.IsChanged);
 
@@ -122,6 +125,41 @@ internal static class ElementTableView
     }
 
     /// <summary>
+    /// Masks the parts whose claimed rows the report masks (a sensitive row or the secret policy), as the generic table
+    /// masks those rows.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="change">The resource.</param>
+    /// <param name="cell">The cell.</param>
+    /// <returns>The cell with the masked parts replaced by placeholders.</returns>
+    private static ElementCell Masked(HtmlReportContext context, ResourceChangeModel change, ElementCell cell)
+    {
+        if (!cell.Parts.Any(part => part.Rows.Any(row => context.Values.IsMasked(change, row))))
+        {
+            return cell;
+        }
+
+        var parts = cell.Parts.Select(part => part.Rows.Any(row => context.Values.IsMasked(change, row)) ? part.Masked() : part).ToList();
+        return cell with { Parts = parts };
+    }
+
+    /// <summary>
+    /// Writes the annotations of claimed rows that the generic table would have written: a replacement marker and the
+    /// code-analysis findings on the attribute.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="change">The resource.</param>
+    /// <param name="rows">The claimed rows.</param>
+    internal static void WriteMarkers(HtmlReportContext context, ResourceChangeModel change, IEnumerable<AttributeChangeModel> rows)
+    {
+        var table = new AttributeTableContext(change, context);
+        foreach (var row in rows)
+        {
+            AttributeMarkers.Write(context.Writer, table, row, row.Name);
+        }
+    }
+
+    /// <summary>
     /// Returns the values of a cell: one side, or the removed values then the after values with the added ones marked.
     /// The comparison covers the whole cell, so a value that moves between the attributes of one column (an NSG rule's
     /// <c>source_port_range</c> to <c>source_port_ranges</c>) stays unmarked.
@@ -134,7 +172,7 @@ internal static class ElementTableView
     {
         var before = cell.Parts.SelectMany(part => part.Before.Select(value => (part.Attribute, Value: value))).ToList();
         var after = cell.Parts.SelectMany(part => part.After.Select(value => (part.Attribute, Value: value))).ToList();
-        var unknown = useBefore ? [] : cell.Parts.Where(part => part.UnknownAfter is not null).Select(part => (part.Attribute, Value: part.UnknownAfter!)).ToList();
+        var unknown = useBefore ? [] : cell.Parts.SelectMany(part => part.Unknown.Select(value => (part.Attribute, Value: value))).ToList();
         var items = new List<(string Attribute, string Value, string? Edit, bool Unknown)>();
         if (!compare)
         {

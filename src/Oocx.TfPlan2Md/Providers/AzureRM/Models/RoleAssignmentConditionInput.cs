@@ -38,17 +38,19 @@ internal static class RoleAssignmentConditionInput
         => new(
             ReadString(state, AzureRoleAssignmentAttributes.Condition),
             ReadString(state, AzureRoleAssignmentAttributes.ConditionVersion),
-            IsSensitive(sensitive),
-            AfterUnknownHelper.TryGetNode(afterUnknown, AzureRoleAssignmentAttributes.Condition)?.ValueKind == JsonValueKind.True);
+            IsSensitive(sensitive, AzureRoleAssignmentAttributes.Condition),
+            AfterUnknownHelper.TryGetNode(afterUnknown, AzureRoleAssignmentAttributes.Condition)?.ValueKind == JsonValueKind.True,
+            IsSensitive(sensitive, AzureRoleAssignmentAttributes.ConditionVersion));
 
     /// <summary>
-    /// Checks whether the whole resource or the condition attribute is marked sensitive.
+    /// Checks whether the whole resource or one attribute is marked sensitive.
     /// </summary>
     /// <param name="sensitive">The sensitivity tree.</param>
-    /// <returns>Whether the condition is sensitive.</returns>
-    private static bool IsSensitive(object? sensitive)
+    /// <param name="attribute">The attribute: the condition or its version.</param>
+    /// <returns>Whether the attribute is sensitive.</returns>
+    private static bool IsSensitive(object? sensitive, string attribute)
         => AfterUnknownHelper.IsWholeResourceUnknownAfterApply(sensitive)
-            || AfterUnknownHelper.IsAttributeUnknownAfterApply(sensitive, AzureRoleAssignmentAttributes.Condition);
+            || AfterUnknownHelper.IsAttributeUnknownAfterApply(sensitive, attribute);
 
     /// <summary>
     /// Reads a string attribute.

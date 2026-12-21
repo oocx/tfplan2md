@@ -67,20 +67,21 @@ internal sealed class FirewallRuleCollectionHtmlView(
         var state = (change.Action is TerraformActions.Delete or TerraformActions.Forget ? change.MaskedBeforeJson : change.MaskedAfterJson) as JsonElement?;
         var header = HeaderFields
             .Where(field => !changedHeaders.Contains(field.Attribute))
-            .Select(field => (field.Label, field.FormatPath, Value: ElementTableBuilder.ReadValues(state, field.Attribute) is [var first, ..] ? first : null))
+            .Select(field => (field.Attribute, field.Label, field.FormatPath, Value: ElementTableBuilder.ReadValues(state, field.Attribute) is [var first, ..] ? first : null))
             .Where(field => !string.IsNullOrEmpty(field.Value))
             .ToList();
-        var claimed = new HashSet<AttributeChangeModel>(table.Claimed, ReferenceEqualityComparer.Instance);
-        claimed.UnionWith(change.AttributeChanges.Where(row => row.ElementPath is null
+        var headerRows = change.AttributeChanges.Where(row => row.ElementPath is null
             && !row.IsLarge
             && Array.Exists(HeaderFields, field => string.Equals(field.Attribute, row.Name, StringComparison.Ordinal))
-            && !changedHeaders.Contains(row.Name)));
+            && !changedHeaders.Contains(row.Name)).ToList();
+        var claimed = new HashSet<AttributeChangeModel>(table.Claimed, ReferenceEqualityComparer.Instance);
+        claimed.UnionWith(headerRows);
         var heading = FirewallCollectionStructure.Heading(change.Action, createHeading);
 
         return new HtmlResourceViewParts
         {
             Claimed = claimed,
-            WriteBeforeTable = report => WriteHeader(report, change, header),
+            WriteBeforeTable = report => WriteHeader(report, change, header, headerRows),
             WriteAfterTable = report => ElementTableView.Write(report, change, table, heading, "Rule Name"),
         };
     }
@@ -91,7 +92,8 @@ internal sealed class FirewallRuleCollectionHtmlView(
     /// <param name="context">The report context.</param>
     /// <param name="change">The resource.</param>
     /// <param name="fields">The fields to show, with their values.</param>
-    private static void WriteHeader(HtmlReportContext context, ResourceChangeModel change, List<(string Label, string FormatPath, string? Value)> fields)
+    /// <param name="rows">The claimed header rows, whose findings and replacement markers the fields show.</param>
+    private static void WriteHeader(HtmlReportContext context, ResourceChangeModel change, List<(string Attribute, string Label, string FormatPath, string? Value)> fields, List<AttributeChangeModel> rows)
     {
         if (fields.Count == 0)
         {
@@ -100,10 +102,11 @@ internal sealed class FirewallRuleCollectionHtmlView(
 
         var html = context.Writer;
         html.Start("dl", "rule-header");
-        foreach (var (label, formatPath, value) in fields)
+        foreach (var (attribute, label, formatPath, value) in fields)
         {
             html.Start("div").Element("dt", label).Start("dd");
             ElementTableView.WriteItem(context, change, formatPath, value!, edit: null);
+            ElementTableView.WriteMarkers(context, change, rows.Where(row => string.Equals(row.Name, attribute, StringComparison.Ordinal)));
             html.End().End();
         }
 

@@ -1,0 +1,128 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.0",
+  "planned_values": {
+    "root_module": {}
+  },
+  "resource_changes": [
+    {
+      "address": "azurerm_firewall_network_rule_collection.marked",
+      "mode": "managed",
+      "type": "azurerm_firewall_network_rule_collection",
+      "name": "marked",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "name": "net",
+          "azure_firewall_name": "fw",
+          "resource_group_name": "rg",
+          "priority": 100,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "r1",
+              "protocols": [
+                "TCP"
+              ],
+              "source_addresses": [
+                "10.0.0.1"
+              ],
+              "source_ip_groups": [],
+              "destination_addresses": [
+                "10.0.0.2"
+              ],
+              "destination_ip_groups": [],
+              "destination_fqdns": [],
+              "destination_ports": [
+                "80"
+              ],
+              "description": "d"
+            },
+            {
+              "name": "r2",
+              "protocols": [
+                "TCP"
+              ],
+              "source_addresses": [
+                "10.0.0.1"
+              ],
+              "source_ip_groups": [],
+              "destination_addresses": [
+                "10.0.0.2"
+              ],
+              "destination_ip_groups": [],
+              "destination_fqdns": [],
+              "destination_ports": [
+                "443"
+              ],
+              "description": "d"
+            }
+          ]
+        },
+        "after": {
+          "name": "net",
+          "azure_firewall_name": "fw",
+          "resource_group_name": "rg",
+          "priority": 100,
+          "action": "Allow",
+          "rule": [
+            {
+              "name": "r1",
+              "protocols": [
+                "TCP"
+              ],
+              "source_addresses": [
+                "10.0.0.1"
+              ],
+              "source_ip_groups": [],
+              "destination_addresses": [
+                "10.0.0.2"
+              ],
+              "destination_ip_groups": [],
+              "destination_fqdns": [],
+              "destination_ports": [
+                "8080"
+              ],
+              "description": "d"
+            },
+            {
+              "name": "r2",
+              "protocols": [
+                "TCP"
+              ],
+              "source_addresses": [
+                "10.0.0.1"
+              ],
+              "source_ip_groups": [],
+              "destination_addresses": [
+                "10.0.0.2"
+              ],
+              "destination_ip_groups": [],
+              "destination_fqdns": [],
+              "destination_ports": [
+                "443"
+              ],
+              "description": "d"
+            }
+          ]
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": [
+          [
+            "rule",
+            0,
+            "destination_ports"
+          ]
+        ]
+      }
+    }
+  ]
+}

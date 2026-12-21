@@ -79,6 +79,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     {
         var type = FirewallPolicyRuleColumns.TypeOf(element.ListName);
         var table = ElementTableBuilder.Build(change, "rule", element.Path, FirewallPolicyRuleColumns.Columns(type), FirewallRuleValueReader.ReadApplicationValues);
+        table = table is null ? null : WithUnknownLabels(change, table);
         var heading = change.AttributeChanges.Where(row => string.Equals(row.ElementPath, element.Path, StringComparison.Ordinal)
             && !row.IsLarge && HeadingAttributes.Contains(row.RelativeName, StringComparer.Ordinal)).ToList();
         claimed.UnionWith(heading);
@@ -92,7 +93,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
         var changed = !element.ExistsBefore || !element.ExistsAfter || heading.Exists(row => !row.IsUnchanged)
             || table?.Rows.Any(row => row.Change != ElementRowChange.Unchanged) == true
             || change.AttributeChanges.Any(row => !row.IsUnchanged && row.ElementPath?.StartsWith(element.Path, StringComparison.Ordinal) == true);
-        return new Collection(element, type, table, before, after, changed);
+        return new Collection(element, type, table, before, after, changed, heading);
     }
 
     /// <summary>
@@ -122,6 +123,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
 
             html.Text($"{kind} rule collection ").Code(name).End();
             WriteHeadingValues(context, change, collection);
+            ElementTableView.WriteMarkers(context, change, collection.Heading);
             html.End();
             var rows = collection.Table?.Visible(context.Model.ShowUnchangedValues || !twoSided) ?? [];
             if (rows.Count == 0)
@@ -147,12 +149,25 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
         {
             var before = collection.Element.ExistsBefore ? Value(collection.Before, attribute) : null;
             var after = collection.Element.ExistsAfter ? Value(collection.After, attribute) : null;
-            if (before is null && after is null)
+            var unknown = UnknownAfter(collection, attribute);
+            if (before is null && after is null && unknown is null)
             {
                 continue;
             }
 
             html.Text(label);
+            if (unknown is not null)
+            {
+                if (before is not null)
+                {
+                    ElementTableView.WriteItem(context, change, formatAs, before, "del");
+                    html.Text(" → ");
+                }
+
+                ValueView.WriteScalar(html, unknown, isSensitive: false, edit: "ins");
+                continue;
+            }
+
             if (before is not null && after is not null && !string.Equals(before, after, StringComparison.Ordinal))
             {
                 ElementTableView.WriteItem(context, change, formatAs, before, "del");
@@ -164,6 +179,68 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
             ElementTableView.WriteItem(context, change, formatAs, (after ?? before)!, edit: null);
         }
     }
+
+    /// <summary>
+    /// Labels each rule value known only after apply as the markdown view does: one label per unknown item, naming the
+    /// resource the configuration references (<c>(known after apply: azurerm_ip_group.new_a)</c>).
+    /// </summary>
+    /// <param name="change">The rule collection group.</param>
+    /// <param name="table">The rule table of one collection.</param>
+    /// <returns>The table with the labels.</returns>
+    private static ElementTable WithUnknownLabels(ResourceChangeModel change, ElementTable table)
+    {
+        var rows = table.Rows.Select(row => row with
+        {
+            Cells = row.Cells.Select(cell => cell with { Parts = cell.Parts.Select(part => Labelled(change, row.Element, part)).ToList() }).ToList(),
+        }).ToList();
+        return new ElementTable(table.Columns, rows, table.Claimed);
+    }
+
+    /// <summary>
+    /// Returns a part with the labels of its unknown items.
+    /// </summary>
+    /// <param name="change">The rule collection group.</param>
+    /// <param name="rule">The rule.</param>
+    /// <param name="part">The part.</param>
+    /// <returns>The part, relabelled when an item is known only after apply.</returns>
+    private static ElementCellPart Labelled(ResourceChangeModel change, NamedElementModel rule, ElementCellPart part)
+    {
+        if (!rule.ExistsAfter || (part.After is [var only] && ElementTableBuilder.IsMasked(only)))
+        {
+            return part;
+        }
+
+        var path = $"{rule.AfterSourcePath}.{part.Attribute}";
+        change.NestedConfigurationReferences.TryGetValue($"{rule.Path}.{part.Attribute}", out var references);
+        var labels = FirewallPolicyKnownAfterApplyLabels.ApplyUnknown(change.AfterUnknown, path, references, Positional(ElementTableBuilder.Navigate(change.MaskedAfterJson, path)))
+            .OfType<string>()
+            .Where(FirewallPolicyKnownAfterApplyLabels.IsPlaceholder)
+            .ToList();
+        return labels.Count == 0 ? part : part with { Unknown = labels };
+    }
+
+    /// <summary>
+    /// Returns the after values of an attribute by position, with <c>null</c> where an item is not known yet.
+    /// </summary>
+    /// <param name="value">The attribute value.</param>
+    /// <returns>The values.</returns>
+    private static List<string?> Positional(JsonElement? value) => value switch
+    {
+        { ValueKind: JsonValueKind.Array } array => array.EnumerateArray().Select(ElementTableBuilder.Scalar).ToList(),
+        { ValueKind: JsonValueKind.Null or JsonValueKind.Undefined } => [],
+        { } scalar => [ElementTableBuilder.Scalar(scalar)],
+        null => [],
+    };
+
+    /// <summary>
+    /// Returns the model's text of a heading value known only after apply, which the state does not hold.
+    /// </summary>
+    /// <param name="collection">The collection.</param>
+    /// <param name="attribute">The heading attribute.</param>
+    /// <returns>The text, or <c>null</c> when the value is known.</returns>
+    private static string? UnknownAfter(Collection collection, string attribute)
+        => collection.Heading.FirstOrDefault(row => string.Equals(row.RelativeName, attribute, StringComparison.Ordinal)
+            && row.After?.StartsWith("(known after apply", StringComparison.Ordinal) == true)?.After;
 
     /// <summary>
     /// Returns the change icon of a collection.
@@ -195,5 +272,6 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     /// <param name="Before">The collection object before the change.</param>
     /// <param name="After">The collection object after the change.</param>
     /// <param name="Changed">Whether the collection or one of its rules changed.</param>
-    private sealed record Collection(NamedElementModel Element, FirewallPolicyRuleType Type, ElementTable? Table, JsonElement? Before, JsonElement? After, bool Changed);
+    /// <param name="Heading">The claimed name, priority and action rows of the collection.</param>
+    private sealed record Collection(NamedElementModel Element, FirewallPolicyRuleType Type, ElementTable? Table, JsonElement? Before, JsonElement? After, bool Changed, IReadOnlyList<AttributeChangeModel> Heading);
 }

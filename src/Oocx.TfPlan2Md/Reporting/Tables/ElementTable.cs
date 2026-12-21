@@ -38,11 +38,25 @@ internal enum ElementRowChange
 /// <param name="Attribute">The attribute, relative to the element.</param>
 /// <param name="Before">The values before the change; empty when there are none.</param>
 /// <param name="After">The values after the change; empty when there are none.</param>
-/// <param name="UnknownAfter">The model's text of a value known only after apply, or <c>null</c>.</param>
-internal sealed record ElementCellPart(string Attribute, IReadOnlyList<string> Before, IReadOnlyList<string> After, string? UnknownAfter)
+/// <param name="Unknown">The model's texts of the values known only after apply, each with its reference.</param>
+/// <param name="Rows">The attribute rows the part claims, whose annotations (findings, replacement) the view writes.</param>
+internal sealed record ElementCellPart(string Attribute, IReadOnlyList<string> Before, IReadOnlyList<string> After, IReadOnlyList<string> Unknown, IReadOnlyList<AttributeChangeModel> Rows)
 {
     /// <summary>Gets a value indicating whether the two sides differ.</summary>
-    internal bool IsChanged => UnknownAfter is not null || !Before.SequenceEqual(After, StringComparer.Ordinal);
+    internal bool IsChanged => Unknown.Count > 0 || !Before.SequenceEqual(After, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Returns the part with each side that has values replaced by the sensitive placeholder.
+    /// </summary>
+    /// <returns>The masked part.</returns>
+    internal ElementCellPart Masked() => this with { Before = Mask(Before), After = Mask(After) };
+
+    /// <summary>
+    /// Masks the values of one side.
+    /// </summary>
+    /// <param name="values">The values.</param>
+    /// <returns>One placeholder, or no value.</returns>
+    private static IReadOnlyList<string> Mask(IReadOnlyList<string> values) => values.Count > 0 ? [SensitiveValueTokens.Placeholder] : [];
 }
 
 /// <summary>
@@ -62,7 +76,8 @@ internal sealed record ElementCell(ElementColumn Column, IReadOnlyList<ElementCe
 /// <param name="Element">The named element.</param>
 /// <param name="Change">The change of the element.</param>
 /// <param name="Cells">The cells, in column order.</param>
-internal sealed record ElementRow(NamedElementModel Element, ElementRowChange Change, IReadOnlyList<ElementCell> Cells);
+/// <param name="NameRows">The name rows the row header claims.</param>
+internal sealed record ElementRow(NamedElementModel Element, ElementRowChange Change, IReadOnlyList<ElementCell> Cells, IReadOnlyList<AttributeChangeModel> NameRows);
 
 /// <summary>
 /// A format-neutral table of the named elements of one list, such as the rules of a firewall rule collection: one row
@@ -223,7 +238,8 @@ internal static class ElementTableBuilder
                 .ToList();
 
             // The name is the row header.
-            claimed.UnionWith(elementRows.Where(item => string.Equals(item.Relative, NameAttribute, StringComparison.Ordinal)).Select(item => item.Row));
+            var nameRows = elementRows.Where(item => string.Equals(item.Relative, NameAttribute, StringComparison.Ordinal)).Select(item => item.Row).ToList();
+            claimed.UnionWith(nameRows);
             var before = element.ExistsBefore ? Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null;
             var after = element.ExistsAfter ? Navigate(change.MaskedAfterJson, element.AfterSourcePath) : null;
             var cells = new List<ElementCell>(columns.Count);
@@ -234,8 +250,10 @@ internal static class ElementTableBuilder
                 {
                     var owned = elementRows.Where(item => BelongsTo(item.Relative!, attribute)).Select(item => item.Row).ToList();
                     claimed.UnionWith(owned);
-                    var unknown = owned.Select(row => row.After).FirstOrDefault(text => text?.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal) == true);
-                    parts.Add(new ElementCellPart(attribute, read(before, attribute), unknown is null ? read(after, attribute) : [], unknown));
+                    var sensitive = !change.ShowSensitive
+                        && ((element.ExistsBefore && IsSensitiveAt(change.BeforeSensitive, element.BeforeSourcePath + "." + attribute))
+                            || (element.ExistsAfter && IsSensitiveAt(change.AfterSensitive, element.AfterSourcePath + "." + attribute)));
+                    parts.Add(Part(attribute, read(before, attribute), read(after, attribute), owned, sensitive));
                 }
 
                 cells.Add(new ElementCell(column, parts));
@@ -248,12 +266,33 @@ internal static class ElementTableBuilder
                 _ when cells.Exists(cell => cell.IsChanged) || HasChangedRow(change, element) => ElementRowChange.Changed,
                 _ => ElementRowChange.Unchanged,
             };
-            rows.Add(new ElementRow(element, status, cells));
+            rows.Add(new ElementRow(element, status, cells, nameRows));
         }
 
         // Large rows of a claimed attribute stay generic; the cell still shows the value, so nothing is lost.
         var ordered = rows.OrderBy(row => row.Change).ToList();
         return new ElementTable(columns, ordered, claimed);
+    }
+
+    /// <summary>
+    /// Returns the part of one attribute. The known values come from the masked state; each value known only after apply
+    /// keeps its own label from the model. A sensitive row masks both sides, as the generic row does, so a value that
+    /// moved between positions cannot show from the side whose position is not marked.
+    /// </summary>
+    /// <param name="attribute">The attribute.</param>
+    /// <param name="before">The values before the change.</param>
+    /// <param name="after">The known values after the change.</param>
+    /// <param name="owned">The claimed rows of the attribute.</param>
+    /// <param name="sensitive">Whether Terraform marks the attribute sensitive at the element's position on either side.</param>
+    /// <returns>The part.</returns>
+    private static ElementCellPart Part(string attribute, IReadOnlyList<string> before, IReadOnlyList<string> after, List<AttributeChangeModel> owned, bool sensitive)
+    {
+        var unknown = owned.Select(row => row.After).OfType<string>()
+            .Where(text => text.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var part = new ElementCellPart(attribute, before, after, unknown, owned);
+        return sensitive || owned.Exists(row => row.IsSensitive) ? part.Masked() : part;
     }
 
     /// <summary>
@@ -301,6 +340,58 @@ internal static class ElementTableBuilder
     /// <returns><c>true</c> for a sensitive-value token or placeholder.</returns>
     internal static bool IsMasked(string value)
         => SensitiveValueTokens.IsToken(value) || string.Equals(value, SensitiveValueTokens.Placeholder, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Returns whether a sensitivity tree marks a value sensitive: the value itself, any part of it, or a block that
+    /// holds it.
+    /// </summary>
+    /// <param name="tree">The <c>before_sensitive</c> or <c>after_sensitive</c> tree.</param>
+    /// <param name="path">The indexed path of the value, such as <c>network_rule_collection[0].rule[1].description</c>.</param>
+    /// <returns><c>true</c> when the value is sensitive.</returns>
+    internal static bool IsSensitiveAt(object? tree, string path)
+    {
+        if (tree is not JsonElement current)
+        {
+            return false;
+        }
+
+        foreach (var step in path.Split(['.', '[', ']'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (current.ValueKind == JsonValueKind.True)
+            {
+                return true;
+            }
+
+            var next = current.ValueKind switch
+            {
+                JsonValueKind.Object when current.TryGetProperty(step, out var property) => property,
+                JsonValueKind.Array when int.TryParse(step, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index)
+                    && index < current.GetArrayLength() => current[index],
+                _ => (JsonElement?)null,
+            };
+            if (next is not { } found)
+            {
+                return false;
+            }
+
+            current = found;
+        }
+
+        return ContainsTrue(current);
+    }
+
+    /// <summary>
+    /// Returns whether a sensitivity subtree marks anything sensitive.
+    /// </summary>
+    /// <param name="node">The subtree.</param>
+    /// <returns><c>true</c> when the subtree holds <c>true</c>.</returns>
+    private static bool ContainsTrue(JsonElement node) => node.ValueKind switch
+    {
+        JsonValueKind.True => true,
+        JsonValueKind.Array => node.EnumerateArray().Any(ContainsTrue),
+        JsonValueKind.Object => node.EnumerateObject().Any(property => ContainsTrue(property.Value)),
+        _ => false,
+    };
 
     /// <summary>
     /// Returns the JSON value at an indexed path such as <c>network_rule_collection[0].rule[1]</c>.

@@ -446,6 +446,46 @@ was checked, what remains uncertain, and one suggested next step.
   - **Next:** the policy group view, then role assignments, then the Playwright test, the demo upload
     (`gh pr-artifact publish 722 -R oocx/tfplan2md <file>`) and review #7 (Codex, from `9fc1ad61`).
 
+- **2026-12-21** — §3.7 step 4, AzureRM: all five markdown views have an HTML counterpart, and none of them shows the
+  "specialised view not yet available" notice any more. The notice remains for AzApi, Azure AD and Azure DevOps.
+  - **Commits:**
+    - `bfc8a8de`: firewall policy rule collection groups. Each collection gets a heading (kind, name, priority before
+      and after, action) and a rule table, or "No rule changes.". The rule columns moved to the neutral
+      `FirewallPolicyRuleColumns`, which markdown now reads. Collection and NSG rule tables gained an "Other attributes"
+      column for rule fields that have no column. The NSG table shows its Change column on create and delete.
+    - `9c839ca2`: the ABAC condition section now uses structured text (`ConditionText`: fixed wording, plan text and
+      code). The markdown output is unchanged, and the builder takes format-neutral `ConditionSectionOptions`.
+    - `10055c50`: role assignments. Scope, role and principal come first (`HtmlResourceViewParts.RowOrder`). An
+      unchanged description is a paragraph. The condition section shows the verdict, warnings, changes, the summary
+      table, and the raw condition with its referenced IDs. A warning opens the card. Claimed large rows are not
+      repeated below the table.
+    - `08e2b7c4`: scripts-off browser tests for rule tables. They cover the changed-only switch, scrolling inside the
+      focusable region and port popovers.
+    - `8c65869c` and `33c56959`: the regenerated HTML demo and markdown demo artifacts.
+    - `eac18769`: the review #7 fixes (see [reviews.md](reviews.md)).
+  - **Checked at `eac18769`** (`33c56959` changes only generated headers):
+    - `scripts/test-2x.sh --all`: 3,968 of 3,968 passed. Other full runs in this session each had one or two browser
+      tests fail under load (`Verdict_IsNeverFiltered`, `ExpandAll_…`); those tests passed alone and on rerun.
+    - The markdown snapshots are unchanged.
+    - html-validate 11.29.0 passed on 172 reports.
+    - `dotnet format --verify-no-changes` passes.
+    - Not run: CoverageEnforcer and the Docker category.
+    - PR Artifacts: the demo (#6) plus five AzureRM reports (#7–#11).
+  - **Known gaps:**
+    1. An unmapped `principal_id` shows as a bare ID. Markdown adds the type ("💻 … (Service Principal)") from
+       `principal_type`.
+    2. A changed description stays a diff row with no paragraph; markdown shows both.
+    3. The demo plan has no policy group and no ABAC condition, which is why the extra artifacts were published.
+    4. No HTML test yet for an ABAC warning that opens the card, or for a condition update diff.
+    5. Markdown shows a rule field that is sensitive only at a moved rule's old position. That bug predates 171 and
+       needs its own fix.
+    6. At 480 px the code-analysis `table.findings` widens the page. That predates this step.
+  - **Next:**
+    - The AzApi, Azure AD and Azure DevOps views, in the same way.
+    - `MarkdownValueDisplayFormatter` still bridges the generic value formatting and has to go before beta. Role
+      assignments now need it only for the generic rows.
+    - Review #8 (Antigravity, from `8c65869c`).
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.

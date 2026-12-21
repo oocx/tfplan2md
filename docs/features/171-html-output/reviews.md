@@ -12,6 +12,7 @@ Add one row per review. Put the full report in `reviews/NN-<reviewer>.md`.
 | 4 | 2026-12-20 | Antigravity (`gemini-4-neon`) | `c4414bd3..1dafbfb5` | APPROVED (4 Major, 4 Minor, 2 Suggestion), fixed on the branch except the bridge replacement, planned before beta | [reviews/04-gemini.md](reviews/04-gemini.md) |
 | 5 | 2026-12-20 | Codex (`gpt-6.2-sol`) | `2698de3b..59c5914a` | REWORK (2 Blocker, 5 Major), fixed on the branch except one Major left to the maintainer | [reviews/05-codex.md](reviews/05-codex.md) |
 | 6 | 2026-12-20 | Antigravity (`gemini-4-neon`) | `59c5914a..9fc1ad61` | APPROVED (1 Major, 4 Minor, 1 Suggestion), fixed on the branch except one part of a Minor | [reviews/06-gemini.md](reviews/06-gemini.md) |
+| 7 | 2026-12-21 | Codex (`gpt-6.2-sol`) | `9fc1ad61..8c65869c` | REWORK (3 Blocker, 5 Major), fixed on the branch except the UAT plan file, see below | [reviews/07-codex.md](reviews/07-codex.md) |
 
 **Review #3 fixes** (`8520c8d0`): Azure DevOps provider secrets are hidden in the HTML rows (sentinel
 test), the clear verdict names output and action changes, every id goes through one allocator (whole-document
@@ -61,4 +62,26 @@ no-script fallback (`6c3c844a`, decisions §4).
 **Declined:** the early stop in `WordDiff.Compare` before tokenizing. Tokenizing is linear in the line length, and the
 65,536-cell cap already bounds the quadratic part; a token count cannot be bounded from the length without tokenizing.
 
-**Next review:** #7, Codex (`gpt-6.2-sol`), from `9fc1ad61` (after a rebase, pass the rebased commit with the subject "docs(171): hand off finished alpha.2 before review #6").
+**Review #7 fixes** (AzureRM provider views, §3.7 step 4):
+
+- `eac18769`: a rule cell masks both sides when a claimed row is sensitive, when the secret policy masks it, or when
+  Terraform marks the field sensitive at the rule's position on either side, so a moved rule cannot show a value
+  from its unmarked side (Blocker). A sensitive ABAC `condition_version` stays out of the condition heading in both
+  formats without `--show-sensitive` (Blocker). Both are in `AzureRmViewSecrets_NeverReachHtml`. Policy rule cells keep
+  every unknown item with its referenced resource, as markdown does, and an unknown heading priority or action shows
+  its label (Major). Claimed rows keep their replacement markers and finding popovers in rule tables, headers, the
+  description and the condition heading (`ClaimedRuleRows_KeepTheirReplacementMarker`, Major). Printed rule tables
+  take the page width and wrap (`Print_FitsAWideRuleTableToThePage`, Major).
+- `33c56959`: the markdown demo artifacts are regenerated; only their generation header changed (Major).
+- The final verification is recorded in the 2026-12-21 Handoff in [decisions.md](decisions.md) (Major).
+
+**Partly done:** "the UAT materials omit the policy and ABAC views" (Blocker). The demo has neither resource, so five
+more PR Artifacts sit next to the demo on the PR: the policy group, both firewall collections, the NSG and two role
+assignment reports. No `uat-plan.json` was written: 171's UAT is the maintainer's PR Artifacts preview
+([workflow.md](workflow.md), per pre-release step 3), not the markdown UAT plan.
+
+**Found while fixing:** the markdown firewall policy view shows a rule field that Terraform marks sensitive only at
+the rule's old position (`TestData/Html/azurerm-view-secrets-plan.json`). The bug is in markdown and predates 171,
+so it is left for its own fix.
+
+**Next review:** #8, Antigravity (`gemini-4-neon`), from `8c65869c`.

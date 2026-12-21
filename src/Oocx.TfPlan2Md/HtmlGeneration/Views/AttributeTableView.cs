@@ -28,6 +28,7 @@ internal static class AttributeTableView
         var html = context.Writer;
         var table = view is null ? new AttributeTableContext(change, context) : new AttributeTableContext(change, context) { Claimed = view.Claimed };
         var rows = view is null ? change.AttributeChanges : change.AttributeChanges.Where(row => !view.Claimed.Contains(row)).ToList();
+        rows = Ordered(rows, view?.RowOrder);
         var elements = view is null ? change.NamedElements : ElementsWithRows(change.NamedElements, rows);
         var inlineRows = view is null ? change.MergedInlineAttributeChanges : change.MergedInlineAttributeChanges.Where(row => !view.Claimed.Contains(row)).ToList();
         var hasRows = rows.Count > 0 || inlineRows.Count > 0;
@@ -110,4 +111,13 @@ internal static class AttributeTableView
         html.End().End();
         html.Start("tbody");
     }
+
+    /// <summary>
+    /// Returns the rows with the attributes a resource view names first, in its order; the others keep the plan order.
+    /// </summary>
+    /// <param name="rows">The rows.</param>
+    /// <param name="order">The attributes to show first, or <c>null</c> for the plan order.</param>
+    /// <returns>The ordered rows.</returns>
+    private static IReadOnlyList<AttributeChangeModel> Ordered(IReadOnlyList<AttributeChangeModel> rows, IReadOnlyList<string>? order)
+        => order is null ? rows : [.. rows.OrderBy(row => order.Contains(row.Name, StringComparer.Ordinal) ? order.TakeWhile(name => !string.Equals(name, row.Name, StringComparison.Ordinal)).Count() : order.Count)];
 }

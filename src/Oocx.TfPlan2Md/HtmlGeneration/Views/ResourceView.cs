@@ -57,7 +57,10 @@ internal static class ResourceView
         parts?.WriteBeforeTable?.Invoke(context);
         AttributeTableView.Write(context, change, parts);
         parts?.WriteAfterTable?.Invoke(context);
-        LargeValueView.WriteAll(context, change);
+        foreach (var row in context.LargeRows(change).Where(row => parts?.Claimed.Contains(row) != true))
+        {
+            LargeValueView.Write(context, change, row);
+        }
         IdentityLegendView.Write(context, values.Legend);
         ChildResourcesView.Write(context, change, headingLevel);
         FindingsSection.WriteResourceFindings(html, change);

@@ -56,4 +56,22 @@ public partial class HtmlSnapshotTests
             .And.NotContain("Specialised view not yet available", because: "rule collection groups have an HTML view");
         SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-firewall-policy-rule-collection-groups.html", html);
     }
+
+    /// <summary>
+    /// Covers the role assignment view: the description paragraph, scope, role and principal first, and the ABAC
+    /// condition section with its summary table, raw condition and referenced IDs; no specialised-view notice.
+    /// </summary>
+    [Test]
+    public void RoleAssignments_MatchesSnapshot()
+    {
+        var condition = Render(Path.Combine("TestData", "issue-695-condition-plan.json"), mappingPath: null);
+        var assignments = Render(Path.Combine("TestData", "role-assignments.json"), mappingPath: null);
+
+        condition.Should().Contain("<section class=\"condition\"", because: "the condition has its own section")
+            .And.Contain("<p class=\"description\">", because: "the description is a paragraph")
+            .And.NotContain("Specialised view not yet available", because: "role assignments have an HTML view");
+        assignments.Should().NotContain("Specialised view not yet available", because: "role assignments have an HTML view");
+        SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-role-assignment-condition.html", condition);
+        SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-role-assignments.html", assignments);
+    }
 }

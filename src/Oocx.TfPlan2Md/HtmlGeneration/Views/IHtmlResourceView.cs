@@ -41,4 +41,10 @@ internal sealed class HtmlResourceViewParts
 
     /// <summary>Gets whether the card starts open regardless of <c>--details</c>, or <c>null</c> for the default.</summary>
     internal bool? Open { get; init; }
+
+    /// <summary>
+    /// Gets the top-level attributes the attribute table shows first, in this order; the other rows follow in plan
+    /// order. <c>null</c> keeps the plan order.
+    /// </summary>
+    internal IReadOnlyList<string>? RowOrder { get; init; }
 }

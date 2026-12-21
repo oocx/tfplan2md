@@ -78,7 +78,10 @@ internal static class RoleAssignmentViewModelFactory
     /// </summary>
     private const string ServicePrincipalType = "ServicePrincipal";
 
-    private static readonly string[] DesiredOrder =
+    /// <summary>
+    /// The order of the attribute table: scope, role and principal first; the HTML view orders its rows the same way.
+    /// </summary>
+    internal static readonly IReadOnlyList<string> DesiredOrder =
     [
         ScopeAttribute,
         RoleDefinitionIdAttribute,

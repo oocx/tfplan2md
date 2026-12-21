@@ -29,17 +29,16 @@ internal static class LargeValueView
     internal const int PreviewLineLength = 100;
 
     /// <summary>
-    /// Writes every large value of a resource.
+    /// Writes one large value of a resource below its attribute table; the resource view leaves out the large rows a
+    /// provider view shows itself.
     /// </summary>
     /// <param name="context">The report context, which knows the large rows and their ids.</param>
     /// <param name="change">The resource.</param>
-    internal static void WriteAll(HtmlReportContext context, ResourceChangeModel change)
+    /// <param name="row">The large attribute row.</param>
+    internal static void Write(HtmlReportContext context, ResourceChangeModel change, AttributeChangeModel row)
     {
-        foreach (var row in context.LargeRows(change))
-        {
-            var id = context.LargeValueId(row);
-            Write(context.Writer, change, row, id, context.Ids.Create("lvd", id), context.LargePreviewId(row));
-        }
+        var id = context.LargeValueId(row);
+        Write(context.Writer, change, row, id, context.Ids.Create("lvd", id), context.LargePreviewId(row));
     }
 
     /// <summary>

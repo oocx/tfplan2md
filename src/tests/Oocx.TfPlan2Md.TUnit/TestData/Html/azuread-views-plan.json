@@ -1,0 +1,485 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azuread_user.new_hire",
+      "mode": "managed",
+      "type": "azuread_user",
+      "name": "new_hire",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "display_name": "Kim Lee",
+          "user_principal_name": "kim.lee@example.com",
+          "mail": "kim.lee@example.com",
+          "department": "Platform",
+          "password": "SENTINEL-171-AAD-PASSWORD-NEW",
+          "force_password_change": true
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "password": true
+        }
+      }
+    },
+    {
+      "address": "azuread_user.jane",
+      "mode": "managed",
+      "type": "azuread_user",
+      "name": "jane",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "object_id": "44444444-4444-4444-8444-444444444444",
+          "display_name": "Jane Doe",
+          "user_principal_name": "jane.doe@example.com",
+          "job_title": "Engineer",
+          "password": "SENTINEL-171-AAD-PASSWORD-OLD",
+          "other_mails": [
+            "SENTINEL-171-AAD-OTHERMAIL-OLD"
+          ]
+        },
+        "after": {
+          "object_id": "44444444-4444-4444-8444-444444444444",
+          "display_name": "Jane Doe",
+          "user_principal_name": "jane.doe@example.com",
+          "job_title": "Principal Engineer",
+          "password": "SENTINEL-171-AAD-PASSWORD-ROTATED",
+          "other_mails": [
+            "jane@example.org"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "password": true,
+          "other_mails": [
+            true
+          ]
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_user.leaver",
+      "mode": "managed",
+      "type": "azuread_user",
+      "name": "leaver",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "object_id": "40404040-4040-4040-8040-404040404040",
+          "display_name": "Sam Patel",
+          "user_principal_name": "sam.patel@example.com",
+          "employee_id": "SENTINEL-171-AAD-EMPLOYEE"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {
+          "employee_id": true
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group.platform",
+      "mode": "managed",
+      "type": "azuread_group",
+      "name": "platform",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "object_id": "22222222-2222-4222-8222-222222222222",
+          "display_name": "Platform Engineers",
+          "security_enabled": true,
+          "members": [
+            "44444444-4444-4444-8444-444444444444",
+            "40404040-4040-4040-8040-404040404040"
+          ],
+          "description": "Platform team"
+        },
+        "after": {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "object_id": "22222222-2222-4222-8222-222222222222",
+          "display_name": "Platform Engineers",
+          "security_enabled": true,
+          "members": [
+            "44444444-4444-4444-8444-444444444444",
+            "11111111-1111-4111-8111-111111111111"
+          ],
+          "description": "Platform engineering team"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group_member.platform_pipeline",
+      "mode": "managed",
+      "type": "azuread_group_member",
+      "name": "platform_pipeline",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "group_object_id": "22222222-2222-4222-8222-222222222222",
+          "member_object_id": "55555555-5555-4555-8555-555555555555"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group_member.platform_desk",
+      "mode": "managed",
+      "type": "azuread_group_member",
+      "name": "platform_desk",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "group_object_id": "22222222-2222-4222-8222-222222222222",
+          "member_object_id": "23232323-2323-4323-8323-232323232323"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group_member.platform_new_identity",
+      "mode": "managed",
+      "type": "azuread_group_member",
+      "name": "platform_new_identity",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "group_object_id": "22222222-2222-4222-8222-222222222222"
+        },
+        "after_unknown": {
+          "member_object_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group.new_team",
+      "mode": "managed",
+      "type": "azuread_group",
+      "name": "new_team",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "display_name": "Data Platform",
+          "security_enabled": true,
+          "mail_nickname": "data-platform",
+          "members": [
+            "11111111-1111-4111-8111-111111111111"
+          ]
+        },
+        "after_unknown": {
+          "members": [
+            false,
+            true
+          ],
+          "object_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group.hidden_members",
+      "mode": "managed",
+      "type": "azuread_group",
+      "name": "hidden_members",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "object_id": "77777777-7777-4777-8777-777777777777",
+          "display_name": "Privileged Operators",
+          "members": [
+            "SENTINEL-171-AAD-MEMBER-OLD"
+          ]
+        },
+        "after": {
+          "object_id": "77777777-7777-4777-8777-777777777777",
+          "display_name": "Privileged Operators",
+          "members": [
+            "SENTINEL-171-AAD-MEMBER-NEW"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "members": true
+        },
+        "after_sensitive": {
+          "members": true
+        }
+      }
+    },
+    {
+      "address": "azuread_group_without_members.readers",
+      "mode": "managed",
+      "type": "azuread_group_without_members",
+      "name": "readers",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "object_id": "23232323-2323-4323-8323-232323232323",
+          "display_name": "Readers",
+          "mail_nickname": "readers",
+          "assignable_to_role": false
+        },
+        "after": {
+          "display_name": "Readers",
+          "mail_nickname": "readers",
+          "assignable_to_role": true
+        },
+        "after_unknown": {
+          "object_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_service_principal.pipeline",
+      "mode": "managed",
+      "type": "azuread_service_principal",
+      "name": "pipeline",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "object_id": "55555555-5555-4555-8555-555555555555",
+          "display_name": "deploy-pipeline",
+          "client_id": "88888888-8888-4888-8888-888888888888",
+          "app_role_assignment_required": false,
+          "notes": "SENTINEL-171-AAD-NOTES"
+        },
+        "after": {
+          "object_id": "55555555-5555-4555-8555-555555555555",
+          "display_name": "deploy-pipeline",
+          "client_id": "88888888-8888-4888-8888-888888888888",
+          "app_role_assignment_required": true,
+          "notes": "SENTINEL-171-AAD-NOTES"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "notes": true
+        },
+        "after_sensitive": {
+          "notes": true
+        }
+      }
+    },
+    {
+      "address": "azuread_invitation.contractor",
+      "mode": "managed",
+      "type": "azuread_invitation",
+      "name": "contractor",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "user_email_address": "contractor@partner.example",
+          "user_type": "Guest",
+          "redirect_url": "https://myapps.microsoft.com",
+          "redeem_url": "SENTINEL-171-AAD-REDEEM"
+        },
+        "after_unknown": {
+          "user_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {
+          "redeem_url": true
+        }
+      }
+    },
+    {
+      "address": "azuread_app_role_assignment.graph_read",
+      "mode": "managed",
+      "type": "azuread_app_role_assignment",
+      "name": "graph_read",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "app_role_id": "df021288-bdef-4463-88db-98f22de89214",
+          "principal_object_id": "55555555-5555-4555-8555-555555555555",
+          "resource_object_id": "66666666-6666-4666-8666-666666666666"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_app_role_assignment.graph_custom",
+      "mode": "managed",
+      "type": "azuread_app_role_assignment",
+      "name": "graph_custom",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "app_role_id": "99999999-9999-4999-8999-999999999999",
+          "principal_object_id": "23232323-2323-4323-8323-232323232323",
+          "resource_object_id": "66666666-6666-4666-8666-666666666666",
+          "principal_display_name": "Service Desk",
+          "resource_display_name": "Microsoft Graph"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_app_role_assignment.graph_new",
+      "mode": "managed",
+      "type": "azuread_app_role_assignment",
+      "name": "graph_new",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "app_role_id": "df021288-bdef-4463-88db-98f22de89214",
+          "resource_object_id": "66666666-6666-4666-8666-666666666666"
+        },
+        "after_unknown": {
+          "principal_object_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_directory_role_assignment.reader",
+      "mode": "managed",
+      "type": "azuread_directory_role_assignment",
+      "name": "reader",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "role_id": "88d8e3e3-8f55-4a1e-953a-9b9898b8876b",
+          "principal_object_id": "22222222-2222-4222-8222-222222222222"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_service_principal_delegated_permission_grant.grant",
+      "mode": "managed",
+      "type": "azuread_service_principal_delegated_permission_grant",
+      "name": "grant",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "service_principal_object_id": "55555555-5555-4555-8555-555555555555",
+          "resource_service_principal_object_id": "66666666-6666-4666-8666-666666666666",
+          "claim_values": [
+            "User.Read",
+            "openid"
+          ],
+          "user_object_id": "44444444-4444-4444-8444-444444444444"
+        },
+        "after": {
+          "service_principal_object_id": "55555555-5555-4555-8555-555555555555",
+          "resource_service_principal_object_id": "66666666-6666-4666-8666-666666666666",
+          "claim_values": [
+            "User.Read",
+            "openid",
+            "Mail.Read"
+          ],
+          "user_object_id": "44444444-4444-4444-8444-444444444444"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azuread_app_role_assignment.graph_new",
+          "mode": "managed",
+          "type": "azuread_app_role_assignment",
+          "name": "graph_new",
+          "expressions": {
+            "principal_object_id": {
+              "references": [
+                "azuread_service_principal.api.object_id",
+                "azuread_service_principal.api"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

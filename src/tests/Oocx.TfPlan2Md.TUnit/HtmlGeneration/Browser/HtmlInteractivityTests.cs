@@ -385,6 +385,37 @@ public class HtmlInteractivityTests
     }
 
     /// <summary>
+    /// The member table, the Microsoft Graph payloads and the provider settings fit their cards at the preview width and
+    /// in a narrow window.
+    /// </summary>
+    /// <param name="width">The viewport width.</param>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    [Arguments(480)]
+    [Arguments(1000)]
+    public async Task EntraViews_NeedNoSidewaysScrolling(int width, CancellationToken cancellationToken)
+    {
+        foreach (var plan in new[] { "Html/azuread-views-plan.json", "Html/msgraph-views-plan.json" })
+        {
+            await using var report = await ReportBrowser.OpenAsync(plan, scripts: false, width: width, cancellationToken: cancellationToken);
+            var page = report.Page;
+            await page.EvaluateAsync("() => document.querySelectorAll('article details:not(.identifiers)').forEach(d => d.open = true)");
+
+            var problems = await page.EvaluateAsync<string[]>(
+                """
+                () => [...document.querySelectorAll('.member-table, .payload, .rule-header')]
+                    .filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('article').getBoundingClientRect().right + 1)
+                    .map(e => e.getAttribute('aria-label') ?? e.textContent)
+                """);
+            var measured = await page.EvaluateAsync<int>("() => document.querySelectorAll('.member-table, .payload, .rule-header').length");
+
+            problems.Should().BeEmpty(because: $"the views fit at {width}px in {plan}");
+            measured.Should().BeGreaterThan(0);
+        }
+    }
+
+    /// <summary>
     /// The azapi views fit their cards at the preview width and in a narrow window: the page and the list tables need no
     /// scrolling sideways, and no label runs into its value.
     /// </summary>

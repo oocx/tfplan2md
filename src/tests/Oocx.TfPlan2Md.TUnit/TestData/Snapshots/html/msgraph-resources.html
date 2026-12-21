@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 1 resource is destroyed</li>
+<li>♻️ 1 resource is replaced</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span><span data-action="delete" title="Destroy">❌ 1</span><span data-action="replace" title="Replace">♻️ 1</span><span data-action="update" title="Change">🔄 3</span><span data-action="create" title="Add">➕ 2</span></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-msgraph_resource-require_mfa"><span>➕</span> <span>msgraph_resource.<wbr>require_mfa</span></a></li>
+<li data-action="update" data-fp="0" data-ft="0"><a href="#r-msgraph_resource-block_legacy"><span>🔄</span> <span>msgraph_resource.<wbr>block_legacy</span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-msgraph_resource-app"><span>➕</span> <span>msgraph_resource.<wbr>app</span></a></li>
+<li data-action="update" data-fp="0" data-ft="0"><a href="#r-msgraph_resource-hook"><span>🔄</span> <span>msgraph_resource.<wbr>hook</span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-msgraph_resource-old_location"><span>❌</span> <span>msgraph_resource.<wbr>old_location</span></a></li>
+<li data-action="replace" data-fp="0" data-ft="0"><a href="#r-msgraph_resource-sealed"><span>♻️</span> <span>msgraph_resource.<wbr>sealed</span></a></li>
+<li data-action="update" data-fp="0" data-ft="1"><a href="#r-msgraph_update_resource-tenant"><span>🔄</span> <span>msgraph_update_resource.<wbr>tenant</span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="update" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="update" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="replace" data-fp="0" data-ft="0"></li>
+<li data-action="update" data-fp="0" data-ft="1"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 1</span> <span data-action="replace" title="Replace">♻️ 1</span> <span data-action="update" title="Change">🔄 3</span> <span data-action="create" title="Add">➕ 2</span></p>
+<p><strong data-slot="shown"></strong> of 7 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (2)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (3)</label>
+<label><input type="checkbox" id="fa-replace" checked> ♻️ Replace (1)</label>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (1)</label></fieldset>
+<fieldset><legend>Resource type</legend>
+<label><input type="checkbox" id="ft-0" checked> <code>msgraph_resource</code> (6)</label>
+<label><input type="checkbox" id="ft-1" checked> <code>msgraph_update_resource</code> (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>2</td><td>
+<ul>
+<li>2 <code>msgraph_resource</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>3</td><td>
+<ul>
+<li>2 <code>msgraph_resource</code></li>
+<li>1 <code>msgraph_update_resource</code></li></ul></td></tr>
+<tr><th scope="row">♻️ Replace</th><td>1</td><td>
+<ul>
+<li>1 <code>msgraph_resource</code></li></ul></td></tr>
+<tr><th scope="row">❌ Destroy</th><td>1</td><td>
+<ul>
+<li>1 <code>msgraph_resource</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>7</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-msgraph_resource-require_mfa" data-action="create" data-address="msgraph_resource.require_mfa" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>msgraph_resource</span> <code>require_mfa</code></h4><span> — <code>🔐 CA policy</code> <code data-wrap="words">Require MFA for administrators</code> <code>🧪 Report-only</code></span></summary>
+<div>
+<section class="payload" aria-label="Body of msgraph_resource.require_mfa">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="1" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row"><span>conditions.<wbr>applications.<wbr></span>includeApplications</th><td>
+<ul class="collection">
+<li><button type="button" interestfor="idp-r-msgraph_resource-require_mfa-0" popovertarget="idp-r-msgraph_resource-require_mfa-0" popovertargetaction="show" aria-label="All cloud apps, show ID"><code>All cloud apps</code></button></li></ul></td></tr>
+<tr data-change="changed"><th scope="row"><span>conditions.<wbr></span>clientAppTypes</th><td>
+<ul class="collection">
+<li><code>all</code></li></ul></td></tr>
+<tr data-change="added"><th scope="row">displayName</th><td><code data-wrap="words">Require MFA for administrators</code></td></tr>
+<tr data-change="changed"><th scope="row"><span>grantControls.<wbr></span>builtInControls</th><td>
+<ul class="collection">
+<li><code>mfa</code></li></ul></td></tr>
+<tr data-change="added"><th scope="row"><span>grantControls.<wbr></span>operator</th><td><code>OR</code></td></tr>
+<tr data-change="added"><th scope="row">state</th><td><code>enabledForReportingButNotEnforced</code></td></tr></tbody>
+<tbody>
+<tr data-element="group"><th scope="rowgroup" colspan="2"><span>conditions.<wbr></span>users</th></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">excludeGroups</th><td>
+<ul class="collection">
+<li><button type="button" interestfor="idp-r-msgraph_resource-require_mfa-1" popovertarget="idp-r-msgraph_resource-require_mfa-1" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li></ul></td></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">excludeUsers</th><td>
+<ul class="collection">
+<li><button type="button" interestfor="idp-r-msgraph_resource-require_mfa-2" popovertarget="idp-r-msgraph_resource-require_mfa-2" popovertargetaction="show" aria-label="👤 Break Glass Account, show ID"><code>👤 Break Glass Account</code></button></li></ul></td></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">includeRoles</th><td>
+<ul class="collection">
+<li><button type="button" interestfor="idp-r-msgraph_resource-require_mfa-3" popovertarget="idp-r-msgraph_resource-require_mfa-3" popovertargetaction="show" aria-label="🛡️ Global Administrator, show ID"><code>🛡️ Global Administrator</code></button></li>
+<li><button type="button" interestfor="idp-r-msgraph_resource-require_mfa-4" popovertarget="idp-r-msgraph_resource-require_mfa-4" popovertargetaction="show" aria-label="🛡️ Security Administrator, show ID"><code data-wrap="words">🛡️ Security Administrator</code></button></li></ul></td></tr></tbody></table></section>
+<p><strong>Provider settings</strong></p><dl class="rule-header">
+<div><dt>API version</dt><dd><code>v1.0</code></dd></div>
+<div><dt>URL</dt><dd><code>identity/conditionalAccess/policies</code></dd></div>
+<div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl>
+<details class="identifiers">
+<summary>🆔 Identifiers (5)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>All cloud apps</td><td><code>All</code></td><td>built-in keyword</td></tr>
+<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr>
+<tr><td>Break Glass Account</td><td><code>11111111-1111-4111-8111-111111111111</code></td><td>mapping: users</td></tr>
+<tr><td>Global Administrator</td><td><code>62e90394-69f5-4237-9190-012177145e10</code></td><td>built-in</td></tr>
+<tr><td>Security Administrator</td><td><code>194ae4cb-b126-40b2-bd5b-6091b380977d</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-r-msgraph_resource-require_mfa-0" role="group" aria-label="ID of All cloud apps">
+<p><strong>All cloud apps</strong></p>
+<p>ID <code data-copy>All</code></p>
+<p>Source: built-in keyword</p></div>
+<div class="value-popover" popover id="idp-r-msgraph_resource-require_mfa-1" role="group" aria-label="ID of Service Desk">
+<p><strong>Service Desk</strong></p>
+<p>ID <code data-copy>23232323-2323-4323-8323-232323232323</code></p>
+<p>Source: mapping: groups</p></div>
+<div class="value-popover" popover id="idp-r-msgraph_resource-require_mfa-2" role="group" aria-label="ID of Break Glass Account">
+<p><strong>Break Glass Account</strong></p>
+<p>ID <code data-copy>11111111-1111-4111-8111-111111111111</code></p>
+<p>Source: mapping: users</p></div>
+<div class="value-popover" popover id="idp-r-msgraph_resource-require_mfa-3" role="group" aria-label="ID of Global Administrator">
+<p><strong>Global Administrator</strong></p>
+<p>ID <code data-copy>62e90394-69f5-4237-9190-012177145e10</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="idp-r-msgraph_resource-require_mfa-4" role="group" aria-label="ID of Security Administrator">
+<p><strong>Security Administrator</strong></p>
+<p>ID <code data-copy>194ae4cb-b126-40b2-bd5b-6091b380977d</code></p>
+<p>Source: built-in</p></div></div></details></article>
+<article class="resource" id="r-msgraph_resource-block_legacy" data-action="update" data-address="msgraph_resource.block_legacy" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>msgraph_resource</span> <code>block_legacy</code></h4><span> — <code>🔐 CA policy</code> <code data-wrap="words">Block legacy authentication</code> <code>🧪 Report-only → 🟢 On</code></span> <small>2 🔧 changed</small></summary>
+<div>
+<section class="payload" aria-label="Body of msgraph_resource.block_legacy">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="2" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row"><span>conditions.<wbr>users.<wbr></span>excludeGroups</th><td>
+<ul class="collection">
+<li><button type="button" interestfor="idp-r-msgraph_resource-block_legacy-0" popovertarget="idp-r-msgraph_resource-block_legacy-0" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="idp-r-msgraph_resource-block_legacy-0" popovertarget="idp-r-msgraph_resource-block_legacy-0" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li>
+<li><ins><button type="button" interestfor="idp-r-msgraph_resource-block_legacy-1" popovertarget="idp-r-msgraph_resource-block_legacy-1" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></ins></li></ul></td></tr>
+<tr data-change="changed"><th scope="row">state</th><td><del><code>enabledForReportingButNotEnforced</code></del></td><td><ins><code>enabled</code></ins></td></tr></tbody></table></section>
+<p><strong>Provider settings</strong></p><dl class="rule-header">
+<div><dt>API version</dt><dd><code>v1.0</code></dd></div>
+<div><dt>URL</dt><dd><code>identity/conditionalAccess/policies</code></dd></div>
+<div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl>
+<details class="identifiers">
+<summary>🆔 Identifiers (2)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr>
+<tr><td>Platform Engineers</td><td><code>22222222-2222-4222-8222-222222222222</code></td><td>mapping: groups</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-r-msgraph_resource-block_legacy-0" role="group" aria-label="ID of Service Desk">
+<p><strong>Service Desk</strong></p>
+<p>ID <code data-copy>23232323-2323-4323-8323-232323232323</code></p>
+<p>Source: mapping: groups</p></div>
+<div class="value-popover" popover id="idp-r-msgraph_resource-block_legacy-1" role="group" aria-label="ID of Platform Engineers">
+<p><strong>Platform Engineers</strong></p>
+<p>ID <code data-copy>22222222-2222-4222-8222-222222222222</code></p>
+<p>Source: mapping: groups</p></div></div></details></article>
+<article class="resource" id="r-msgraph_resource-app" data-action="create" data-address="msgraph_resource.app" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>msgraph_resource</span> <code>app</code></h4><span> — <code>💻 Application</code> <code>orders-api</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">response_export_values.clientId</th><td><code>appId</code></td></tr></tbody></table>
+<section class="payload" aria-label="Body of msgraph_resource.app">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="1" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">displayName</th><td><code>orders-api</code></td></tr>
+<tr data-change="added"><th scope="row"><span>passwordCredentials</span>[0].<wbr>displayName</th><td><code>ci</code></td></tr>
+<tr data-change="changed"><th scope="row"><span>passwordCredentials</span>[0].<wbr>secretText</th><td><code data-kind="sensitive">(sensitive)</code></td></tr>
+<tr data-change="added"><th scope="row">signInAudience</th><td><code>AzureADMyOrg</code></td></tr></tbody>
+<tbody>
+<tr data-element="group"><th scope="rowgroup" colspan="2">web</th></tr>
+<tr data-change="added" data-depth="1"><th scope="row"><span>implicitGrantSettings.<wbr></span>enableAccessTokenIssuance</th><td><code>❌ false</code></td></tr>
+<tr data-change="added" data-depth="1"><th scope="row"><span>implicitGrantSettings.<wbr></span>enableIdTokenIssuance</th><td><code>❌ false</code></td></tr>
+<tr data-change="changed" data-depth="1"><th scope="row">redirectUris</th><td>
+<ul class="collection">
+<li><code>https://orders.example.com/signin</code></li></ul></td></tr></tbody></table>
+<section class="rule-table" aria-label="appRoles of msgraph_resource.app" tabindex="0">
+<table>
+<caption>appRoles</caption>
+<thead>
+<tr><th scope="col">Index</th><th scope="col">id</th><th scope="col">value</th><th scope="col">displayName</th><th scope="col">isEnabled</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>[0]</code></th><td data-label="id">
+<ul class="collection">
+<li><code>aaaaaaaa-1111-4111-8111-111111111111</code></li></ul></td><td data-label="value">
+<ul class="collection">
+<li><code>Orders.Read</code></li></ul></td><td data-label="displayName">
+<ul class="collection">
+<li><code>Read orders</code></li></ul></td><td data-label="isEnabled">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td></tr>
+<tr data-change="added"><th scope="row"><code>[1]</code></th><td data-label="id">
+<ul class="collection">
+<li><code>aaaaaaaa-2222-4222-8222-222222222222</code></li></ul></td><td data-label="value">
+<ul class="collection">
+<li><code>Orders.Write</code></li></ul></td><td data-label="displayName">
+<ul class="collection">
+<li><code>Write orders</code></li></ul></td><td data-label="isEnabled">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td></tr>
+<tr data-change="added"><th scope="row"><code>[2]</code></th><td data-label="id">
+<ul class="collection">
+<li><code>aaaaaaaa-3333-4333-8333-333333333333</code></li></ul></td><td data-label="value">
+<ul class="collection">
+<li><code>Orders.Admin</code></li></ul></td><td data-label="displayName">
+<ul class="collection">
+<li><code>Administer orders</code></li></ul></td><td data-label="isEnabled">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td></tr></tbody></table></section></section>
+<p><strong>Provider settings</strong></p><dl class="rule-header">
+<div><dt>API version</dt><dd><code>v1.0</code></dd></div>
+<div><dt>URL</dt><dd><code>applications</code></dd></div>
+<div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl></div></details></article>
+<article class="resource" id="r-msgraph_resource-hook" data-action="update" data-address="msgraph_resource.hook" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>msgraph_resource</span> <code>hook</code></h4><span> — <code>subscriptions</code></span> <small>4 🔧 changed</small></summary>
+<div>
+<section class="payload" aria-label="Body of msgraph_resource.hook">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="2" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row">changeType</th><td><del><code>created</code></del></td><td><ins><code>created,updated</code></ins></td></tr>
+<tr data-change="changed"><th scope="row">clientState</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr>
+<tr data-change="changed"><th scope="row">expirationDateTime</th><td><del><code>2027-01-01T00:00:00Z</code></del></td><td><ins><code>2027-06-01T00:00:00Z</code></ins></td></tr>
+<tr data-change="changed"><th scope="row">notificationUrl</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table></section>
+<p><strong>Provider settings</strong></p><dl class="rule-header">
+<div><dt>API version</dt><dd><code>v1.0</code></dd></div>
+<div><dt>URL</dt><dd><code>subscriptions</code></dd></div>
+<div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl></div></details></article>
+<article class="resource" id="r-msgraph_resource-old_location" data-action="delete" data-address="msgraph_resource.old_location" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>msgraph_resource</span> <code>old_location</code></h4><span> — <code>📍 Named location</code> <code>Old office</code></span></summary>
+<div>
+<section class="payload" aria-label="Body of msgraph_resource.old_location">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="1" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="removed"><th scope="row">displayName</th><td><code>Old office</code></td></tr>
+<tr data-change="removed"><th scope="row"><span>ipRanges</span>[0].<wbr>cidrAddress</th><td><code>🌐 198.51.100.0/24</code></td></tr>
+<tr data-change="removed"><th scope="row">isTrusted</th><td><code>✅ true</code></td></tr>
+<tr data-change="changed"><th scope="row">secretNote</th><td><code data-kind="sensitive">(sensitive)</code></td></tr></tbody></table></section>
+<p><strong>Provider settings</strong></p><dl class="rule-header">
+<div><dt>API version</dt><dd><code>v1.0</code></dd></div>
+<div><dt>URL</dt><dd><code>identity/conditionalAccess/namedLocations</code></dd></div>
+<div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl></div></details></article>
+<article class="resource" id="r-msgraph_resource-sealed" data-action="replace" data-address="msgraph_resource.sealed" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>msgraph_resource</span> <code>sealed</code></h4><span> — <code>💻 Application</code></span> <small>2 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row">api_version</th><td><del><code>beta</code></del></td><td><ins><code>v1.0</code></ins></td></tr></tbody></table>
+<section class="payload" aria-label="Body of msgraph_resource.sealed">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="2" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row">tag</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table></section>
+<p><strong>Provider settings</strong></p><dl class="rule-header">
+<div><dt>URL</dt><dd><code>applications</code></dd></div>
+<div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl></div></details></article>
+<article class="resource" id="r-msgraph_update_resource-tenant" data-action="update" data-address="msgraph_update_resource.tenant" data-fp="0" data-ft="1">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>msgraph_update_resource</span> <code>tenant</code></h4><span> — <code>🤝 Cross-tenant partner</code> <code>🏢 33333333-3333-4333-8333-333333333333</code></span> <small>1 🔧 changed</small></summary>
+<div>
+<section class="payload" aria-label="Body of msgraph_update_resource.tenant">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="2" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row"><span>inboundTrust.<wbr></span>isMfaAccepted</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr></tbody></table></section>
+<p><strong>Provider settings</strong></p><dl class="rule-header">
+<div><dt>API version</dt><dd><code>v1.0</code></dd></div>
+<div><dt>URL</dt><dd><code>policies/crossTenantAccessPolicy/partners</code></dd></div>
+<div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl></div></details></article></section></section></main>
+<script>/* script */</script></body></html>

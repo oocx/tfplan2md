@@ -522,7 +522,6 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azuread_user</span> <code>platform_admin</code></h4><span> — <code>👤 Platform Admin</code> (<code>🆔 platform.admin@contoso.com</code>) <code>📧 platform.admin@contoso.com</code></span></summary>
 <div>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -535,20 +534,50 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azuread_group</span> <code>platform_engineers</code></h4><span> — <code>👥 Platform Engineers</code> (<code>🆔 platform-engineers</code>) - Platform engineering team with infrastructure access | <code>3 👤 1 👥 1 💻</code> | ➕ 5 members</span></summary>
 <div>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
 <tr data-change="added"><th scope="row">description</th><td><code data-wrap="words">Platform engineering team with infrastructure access</code></td></tr>
 <tr data-change="added"><th scope="row">display_name</th><td><code>Platform Engineers</code></td></tr>
-<tr data-change="added"><th scope="row">mail_nickname</th><td><code>platform-engineers</code></td></tr>
-<tr data-change="changed"><th scope="row">members</th><td>
-<ul class="collection">
-<li><code>user-100</code></li>
-<li><code>user-101</code></li>
-<li><code>group-200</code></li>
-<li><code>spn-300</code></li></ul></td></tr></tbody></table>
+<tr data-change="added"><th scope="row">mail_nickname</th><td><code>platform-engineers</code></td></tr></tbody></table>
+<section class="member-table" aria-label="Members of azuread_group.platform_engineers">
+<table>
+<caption>Members</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Member</th><th scope="col">Managed by</th></tr></thead>
+<tbody>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-r-azuread_group-platform_engineers-0" popovertarget="idp-r-azuread_group-platform_engineers-0" popovertargetaction="show" aria-label="👤 Platform Admin, show ID"><code>👤 Platform Admin</code></button></th><td><code data-wrap>members</code></td></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-r-azuread_group-platform_engineers-1" popovertarget="idp-r-azuread_group-platform_engineers-1" popovertargetaction="show" aria-label="👤 Alex Rivera, show ID"><code>👤 Alex Rivera</code></button></th><td><code data-wrap>members</code></td></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-r-azuread_group-platform_engineers-2" popovertarget="idp-r-azuread_group-platform_engineers-2" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></th><td><code data-wrap>members</code></td></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-r-azuread_group-platform_engineers-3" popovertarget="idp-r-azuread_group-platform_engineers-3" popovertargetaction="show" aria-label="💻 Terraform Automation, show ID"><code>💻 Terraform Automation</code></button></th><td><code data-wrap>members</code></td></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-r-azuread_group-platform_engineers-0" popovertarget="idp-r-azuread_group-platform_engineers-0" popovertargetaction="show" aria-label="👤 Platform Admin, show ID"><code>👤 Platform Admin</code></button></th><td><code data-wrap>azuread_group_member.platform_admin_member</code></td></tr></tbody></table></section>
+<details class="identifiers">
+<summary>🆔 Identifiers (4)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Platform Admin</td><td><code>user-100</code></td><td>principal mapping</td></tr>
+<tr><td>Alex Rivera</td><td><code>user-101</code></td><td>principal mapping</td></tr>
+<tr><td>Platform Engineers</td><td><code>group-200</code></td><td>principal mapping</td></tr>
+<tr><td>Terraform Automation</td><td><code>spn-300</code></td><td>principal mapping</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-r-azuread_group-platform_engineers-0" role="group" aria-label="ID of Platform Admin">
+<p><strong>Platform Admin</strong></p>
+<p>ID <code data-copy>user-100</code></p>
+<p>Source: principal mapping</p></div>
+<div class="value-popover" popover id="idp-r-azuread_group-platform_engineers-1" role="group" aria-label="ID of Alex Rivera">
+<p><strong>Alex Rivera</strong></p>
+<p>ID <code data-copy>user-101</code></p>
+<p>Source: principal mapping</p></div>
+<div class="value-popover" popover id="idp-r-azuread_group-platform_engineers-2" role="group" aria-label="ID of Platform Engineers">
+<p><strong>Platform Engineers</strong></p>
+<p>ID <code data-copy>group-200</code></p>
+<p>Source: principal mapping</p></div>
+<div class="value-popover" popover id="idp-r-azuread_group-platform_engineers-3" role="group" aria-label="ID of Terraform Automation">
+<p><strong>Terraform Automation</strong></p>
+<p>ID <code data-copy>spn-300</code></p>
+<p>Source: principal mapping</p></div>
 <p class="note" role="note" data-tone="warning">⚠️ Members: this resource has children managed both inline and as separate resources. This configuration will cause conflicts.</p>
 <section class="children" aria-label="Child resources of azuread_group.platform_engineers">
 <h5>Child resources (1)</h5>
@@ -557,7 +586,6 @@
 <summary>
 <h6><strong>➕ Add</strong> <span>azuread_group_member</span> <code>platform_admin_member</code></h6><span> — <code>👥 Platform Engineers</code> → <code>👤 Platform Admin</code></span></summary>
 <div>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -577,7 +605,6 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azuread_service_principal</span> <code>deployment_spn</code></h4><span> — <code>💻 tfplan2md-deployment</code> (<code>🆔 app-deploy-001</code>) Service principal for automated deployments</span></summary>
 <div>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -590,7 +617,6 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azuread_invitation</span> <code>external_consultant</code></h4><span> — <code>📧 consultant@external-partner.com</code> (<code>Guest</code>)</span></summary>
 <div>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -602,7 +628,6 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azuread_group_without_members</span> <code>readonly_group</code></h4><span> — <code>👥 Read-Only Auditors</code> (<code>🆔 readonly-auditors</code>) - Auditor group with read-only access</span></summary>
 <div>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>

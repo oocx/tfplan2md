@@ -73,7 +73,8 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSe
     /// </summary>
     /// <param name="display">The display value.</param>
     /// <returns><paramref name="display"/>.</returns>
-    private DisplayValue? Collect(DisplayValue? display)
+    /// <remarks>Also for a value a provider view resolves itself.</remarks>
+    internal DisplayValue? Collect(DisplayValue? display)
     {
         if (display is not null && _legends.TryPeek(out var legend))
         {

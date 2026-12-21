@@ -29,5 +29,16 @@
     dd > a:first-child {
       margin: 0;
     }
+
+    /* In a narrow card each value sits below its label, so a long unbroken one (a Graph URL) has the whole width. */
+    @container (width < 32rem) {
+      :scope {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      dd {
+        margin-block-end: 0.3rem;
+      }
+    }
   }
 }

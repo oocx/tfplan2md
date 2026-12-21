@@ -52,14 +52,25 @@ internal static class AttributeTableView
             html.Element("p", change.Action is TerraformActions.Create or TerraformActions.Delete ? "No attributes." : "No attribute changes.");
         }
 
-        if (change.SecondaryAttributeChanges.Count > 0)
+        WriteOtherSettings(html, table, view);
+        TagsView.Write(html, table);
+    }
+
+    /// <summary>
+    /// Writes the settings the report set aside from the diff that no provider view shows.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="table">The table context.</param>
+    /// <param name="view">The provider view's parts, or <c>null</c>.</param>
+    private static void WriteOtherSettings(HtmlWriter html, AttributeTableContext table, HtmlResourceViewParts? view)
+    {
+        var secondary = table.Change.SecondaryAttributeChanges.Where(row => view?.Claimed.Contains(row) != true).ToList();
+        if (secondary.Count > 0)
         {
             StartTable(html, table, "Other settings");
-            AttributeRowView.WriteRows(html, table, change.SecondaryAttributeChanges);
+            AttributeRowView.WriteRows(html, table, secondary);
             html.End().End();
         }
-
-        TagsView.Write(html, table);
     }
 
     /// <summary>

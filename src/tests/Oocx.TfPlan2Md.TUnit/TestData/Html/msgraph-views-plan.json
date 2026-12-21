@@ -1,0 +1,372 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "msgraph_resource.require_mfa",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "require_mfa",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/policies",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Require MFA for administrators",
+            "state": "enabledForReportingButNotEnforced",
+            "conditions": {
+              "users": {
+                "includeRoles": [
+                  "62e90394-69f5-4237-9190-012177145e10",
+                  "194ae4cb-b126-40b2-bd5b-6091b380977d"
+                ],
+                "excludeUsers": [
+                  "11111111-1111-4111-8111-111111111111"
+                ],
+                "excludeGroups": [
+                  "23232323-2323-4323-8323-232323232323"
+                ]
+              },
+              "applications": {
+                "includeApplications": [
+                  "All"
+                ]
+              },
+              "clientAppTypes": [
+                "all"
+              ]
+            },
+            "grantControls": {
+              "operator": "OR",
+              "builtInControls": [
+                "mfa"
+              ]
+            }
+          }
+        },
+        "after_unknown": {
+          "id": true,
+          "body": {
+            "conditions": {
+              "locations": true
+            }
+          }
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "msgraph_resource.block_legacy",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "block_legacy",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/policies",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Block legacy authentication",
+            "state": "enabledForReportingButNotEnforced",
+            "conditions": {
+              "users": {
+                "excludeGroups": [
+                  "23232323-2323-4323-8323-232323232323"
+                ],
+                "includeUsers": [
+                  "All"
+                ]
+              },
+              "clientAppTypes": [
+                "exchangeActiveSync",
+                "other"
+              ]
+            },
+            "grantControls": {
+              "operator": "OR",
+              "builtInControls": [
+                "block"
+              ]
+            }
+          }
+        },
+        "after": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/policies",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Block legacy authentication",
+            "state": "enabled",
+            "conditions": {
+              "users": {
+                "excludeGroups": [
+                  "23232323-2323-4323-8323-232323232323",
+                  "22222222-2222-4222-8222-222222222222"
+                ],
+                "includeUsers": [
+                  "All"
+                ]
+              },
+              "clientAppTypes": [
+                "exchangeActiveSync",
+                "other"
+              ]
+            },
+            "grantControls": {
+              "operator": "OR",
+              "builtInControls": [
+                "block"
+              ]
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "msgraph_resource.app",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "app",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "api_version": "v1.0",
+          "url": "applications",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "orders-api",
+            "signInAudience": "AzureADMyOrg",
+            "web": {
+              "redirectUris": [
+                "https://orders.example.com/signin"
+              ],
+              "implicitGrantSettings": {
+                "enableIdTokenIssuance": false,
+                "enableAccessTokenIssuance": false
+              }
+            },
+            "appRoles": [
+              {
+                "id": "aaaaaaaa-1111-4111-8111-111111111111",
+                "value": "Orders.Read",
+                "displayName": "Read orders",
+                "isEnabled": true
+              },
+              {
+                "id": "aaaaaaaa-2222-4222-8222-222222222222",
+                "value": "Orders.Write",
+                "displayName": "Write orders",
+                "isEnabled": true
+              },
+              {
+                "id": "aaaaaaaa-3333-4333-8333-333333333333",
+                "value": "Orders.Admin",
+                "displayName": "Administer orders",
+                "isEnabled": false
+              }
+            ],
+            "passwordCredentials": [
+              {
+                "displayName": "ci",
+                "secretText": "SENTINEL-171-GRAPH-SECRET"
+              }
+            ]
+          },
+          "response_export_values": {
+            "clientId": "appId"
+          }
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": {
+            "passwordCredentials": [
+              {
+                "secretText": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "address": "msgraph_resource.hook",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "hook",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "api_version": "v1.0",
+          "url": "subscriptions",
+          "ignore_missing_property": true,
+          "body": {
+            "changeType": "created",
+            "clientState": "SENTINEL-171-GRAPH-STATE-OLD",
+            "notificationUrl": "SENTINEL-171-GRAPH-URL-OLD",
+            "expirationDateTime": "2027-01-01T00:00:00Z"
+          }
+        },
+        "after": {
+          "api_version": "v1.0",
+          "url": "subscriptions",
+          "ignore_missing_property": true,
+          "body": {
+            "changeType": "created,updated",
+            "clientState": "SENTINEL-171-GRAPH-STATE-NEW",
+            "notificationUrl": "https://hooks.example.com/graph",
+            "expirationDateTime": "2027-06-01T00:00:00Z"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "body": {
+            "clientState": true,
+            "notificationUrl": true
+          }
+        },
+        "after_sensitive": {
+          "body": {
+            "clientState": true
+          }
+        }
+      }
+    },
+    {
+      "address": "msgraph_resource.old_location",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "old_location",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "api_version": "v1.0",
+          "url": "identity/conditionalAccess/namedLocations",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "Old office",
+            "isTrusted": true,
+            "ipRanges": [
+              {
+                "cidrAddress": "198.51.100.0/24"
+              }
+            ],
+            "secretNote": "SENTINEL-171-GRAPH-NOTE"
+          }
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {
+          "body": {
+            "secretNote": true
+          }
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "msgraph_resource.sealed",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "sealed",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "api_version": "beta",
+          "url": "applications",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "legacy-api",
+            "tag": "SENTINEL-171-GRAPH-BODY-OLD"
+          }
+        },
+        "after": {
+          "api_version": "v1.0",
+          "url": "applications",
+          "ignore_missing_property": true,
+          "body": {
+            "displayName": "legacy-api",
+            "tag": "SENTINEL-171-GRAPH-BODY-NEW"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "body": true
+        },
+        "after_sensitive": {
+          "body": true
+        }
+      }
+    },
+    {
+      "address": "msgraph_update_resource.tenant",
+      "mode": "managed",
+      "type": "msgraph_update_resource",
+      "name": "tenant",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "api_version": "v1.0",
+          "url": "policies/crossTenantAccessPolicy/partners",
+          "ignore_missing_property": true,
+          "body": {
+            "tenantId": "33333333-3333-4333-8333-333333333333",
+            "inboundTrust": {
+              "isMfaAccepted": false,
+              "isCompliantDeviceAccepted": false
+            }
+          }
+        },
+        "after": {
+          "api_version": "v1.0",
+          "url": "policies/crossTenantAccessPolicy/partners",
+          "ignore_missing_property": true,
+          "body": {
+            "tenantId": "33333333-3333-4333-8333-333333333333",
+            "inboundTrust": {
+              "isMfaAccepted": true,
+              "isCompliantDeviceAccepted": false
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

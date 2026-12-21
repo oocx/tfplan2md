@@ -95,13 +95,19 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   (feature 033). `HtmlWriter.StartDocumentationLink` accepts only addresses below
   `https://learn.microsoft.com/`, from the mapping table built into the binary, and adds
   `target="_blank" rel="noopener noreferrer"`. The reader clicks it; the report requests nothing.
-- **AzApi views.** `AzApiFacts` and `AzApiPayload` (`Providers/AzApi/Models`) are neutral models
+- **AzApi views.** `AzApiFacts` (`Providers/AzApi/Models`) and `JsonPayload` (`Reporting/Payloads`, written by
+  `HtmlGeneration/Views/JsonPayloadView`, shared with MsGraph) are neutral models
   built from the attribute rows and the masked state. The view shows the unchanged metadata as
   facts, then the generic table, then one section each for `body` and `output`,
   with the ABAC condition of a role assignment after the body. Rows
   that share a path form a group. A list of simple objects becomes a table only when the table
   shows every row of the list and fits the default preview width. A payload given as JSON text is
   read as an object first. Terraform's marks alone decide which values are hidden, as in markdown.
+- **MsGraph and Azure AD views.** `msgraph_resource` and `msgraph_update_resource` show `body` and `output` as payload
+  sections and the settings the report set aside from the diff as "Provider settings" facts. `azuread_group` has one member
+  table (`AzureAdGroupMembers`: the elements of the inline `members` row and the merged `azuread_group_member` resources,
+  which keep their own cards). The other azuread types register a view without parts, because the summary line and the
+  generic table already show what markdown shows.
 - **Composition.** `CompositionRoot` composes HTML services only when HTML is requested; the
   workflow renders requested outputs sequentially from one model and publishes both before
   returning the exit code.

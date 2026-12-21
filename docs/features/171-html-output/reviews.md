@@ -118,3 +118,22 @@ which three views and the review #7 masking fixes use, so it belongs in its own 
 - Major: a list with a large item beside short ones is no table, because the cell would show only the link.
 - Major: the demo is regenerated from the reviewed source.
 - Minor: R4 names the documentation link as the only external `href`.
+
+**Review #10** (Antigravity `gemini-4-neon` from `4e77eabb`: review #9 fixes, AzApi feedback rounds, Azure AD and
+MsGraph views; [report](reviews/10-gemini.md)): REWORK, 1 Blocker, 4 Major, 1 Minor, 1 Suggestion. All were checked
+against the code and are valid.
+
+- Blocker: an `azuread_group` update with a member known only after apply claimed the list but compared nothing, so
+  removed members were lost and added ones read as unchanged. The list now stays in the attribute table with both sides.
+- Major: `.member-table` showed its hidden "Change" header, ignored "Changed attributes only" and printed icons without
+  labels. All three are fixed, with a browser test for the first two.
+- Major: the claimed `members` row lost its findings and replacement marker. The table caption shows them now; child
+  rows are no longer looked up against the group.
+- Major: group headings dropped `properties.` although the rows kept it (Graph bodies, colliding AzApi paths).
+- Major: no verification record for the Azure AD commits and an outdated parity list. The 2026-12-21 Handoff in
+  [decisions.md](decisions.md) and specification §2.4 are updated.
+- Minor: the moved payload tests use the `Reporting` namespace. **Not done:** `AzApiJsonTextExpander.cs` and
+  `JsonPayloadListTableBuilder.cs` stay slightly over 300 lines; both were that long before the move.
+- Suggestion: two member IDs with the same mapped name now show their IDs.
+
+**Next review:** #11, Codex (`gpt-6.2-sol`), from `83f5e47d`.

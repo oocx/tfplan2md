@@ -14,6 +14,7 @@ Add one row per review. Put the full report in `reviews/NN-<reviewer>.md`.
 | 6 | 2026-12-20 | Antigravity (`gemini-4-neon`) | `59c5914a..9fc1ad61` | APPROVED (1 Major, 4 Minor, 1 Suggestion), fixed on the branch except one part of a Minor | [reviews/06-gemini.md](reviews/06-gemini.md) |
 | 7 | 2026-12-21 | Codex (`gpt-6.2-sol`) | `9fc1ad61..8c65869c` | REWORK (3 Blocker, 5 Major), fixed on the branch except the UAT plan file, see below | [reviews/07-codex.md](reviews/07-codex.md) |
 | 8 | 2026-12-21 | Antigravity (`gemini-4-neon`) | `8c65869c..bec63f76` | REWORK (1 Blocker, 3 Major, 2 Minor, 1 Suggestion), fixed on the branch except the file-size Minor, see below | [reviews/08-gemini.md](reviews/08-gemini.md) |
+| 9 | 2026-12-21 | Codex (`gpt-6.2-sol`) | `bec63f76..4e77eabb` | REWORK (3 Blocker, 3 Major, 1 Minor), all fixed on the branch | [reviews/09-codex.md](reviews/09-codex.md) |
 
 **Review #3 fixes** (`8520c8d0`): Azure DevOps provider secrets are hidden in the HTML rows (sentinel
 test), the clear verdict names output and action changes, every id goes through one allocator (whole-document
@@ -105,3 +106,15 @@ so it is left for its own fix.
 which three views and the review #7 masking fixes use, so it belongs in its own refactoring commit before beta.
 
 **Next review:** #9, Codex (`gpt-6.2-sol`), from `bec63f76`.
+
+**Review #9 fixes** (`ddc9a398`, demo in `8d1a0317`):
+
+- Blocker: the name of a list object in an unmarked `sensitive_body` or `sensitive_output` was in the row labels. Reproduced
+  (6 occurrences), then fixed: paths in these payloads use positions. The sentinel plan has two resources for it.
+- Blocker: a JSON property name with consecutive dots could stop the report. Rows whose path does not start with the group's
+  path now keep their whole path. Tests cover dots, brackets and empty names.
+- Blocker: `SNAPSHOT_UPDATE_OK` with its justification is in `ddc9a398`.
+- Major: JSON text payloads keep nested values known only after apply, and show empty objects and lists that change.
+- Major: a list with a large item beside short ones is no table, because the cell would show only the link.
+- Major: the demo is regenerated from the reviewed source.
+- Minor: R4 names the documentation link as the only external `href`.

@@ -789,11 +789,11 @@
 <table>
 <caption>Network Rules</caption>
 <thead>
-<tr><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source Addresses</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
+<tr><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="added"><th scope="row"><code>🆔 allow-http</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -804,7 +804,7 @@
 <li><code>Allow outbound HTTP</code></li></ul></td></tr>
 <tr data-change="added"><th scope="row"><code>🆔 allow-https</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -843,11 +843,11 @@
 <table>
 <caption>Rule Changes</caption>
 <thead>
-<tr><th scope="col">Change</th><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source Addresses</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
+<tr><th scope="col">Change</th><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-web-secure</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -858,7 +858,7 @@
 <li><code>Secure web</code></li></ul></td></tr>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-log-ingest</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.4.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -869,7 +869,7 @@
 <li><code>Log ingestion</code></li></ul></td></tr>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-icmp-ping</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>📡 ICMP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>📡 ICMP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -880,7 +880,7 @@
 <li><code data-wrap="words">ICMP ping for network diagnostics</code></li></ul></td></tr>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 allow-dns</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>📨 UDP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>📨 UDP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li>
 <li><ins><code>🌐 10.1.2.0/24</code></ins></li></ul></td><td data-label="Destination">
@@ -892,7 +892,7 @@
 <li><code>DNS to Azure</code></li></ul></td></tr>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 allow-api</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -905,7 +905,7 @@
 <li><code>API tier</code></li></ul></td></tr>
 <tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 allow-web</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.1.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">

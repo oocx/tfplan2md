@@ -91,11 +91,11 @@
 <table>
 <caption>Rule Changes</caption>
 <thead>
-<tr><th scope="col">Change</th><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source Addresses</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
+<tr><th scope="col">Change</th><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-dns</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>📨 UDP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>📨 UDP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.0.1.0/24</code></li>
 <li><code>🌐 10.0.2.0/24</code></li></ul></td><td data-label="Destination">
@@ -107,7 +107,7 @@
 <li><code data-wrap="words">Allow DNS queries to Azure DNS</code></li></ul></td></tr>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 allow-http</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.0.1.0/24</code></li>
 <li><ins><code>🌐 10.0.3.0/24</code></ins></li></ul></td><td data-label="Destination">
@@ -120,7 +120,7 @@
 <li><ins><code data-wrap="words">Allow HTTP traffic from web and API tiers</code></ins></li></ul></td></tr>
 <tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 allow-ssh-old</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.0.0.0/8</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -149,11 +149,11 @@
 <table>
 <caption>Network Rules</caption>
 <thead>
-<tr><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source Addresses</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
+<tr><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="added"><th scope="row"><code>🆔 allow-sql</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.0.1.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -164,7 +164,7 @@
 <li><code data-wrap="words">Allow SQL Server connections from web tier</code></li></ul></td></tr>
 <tr data-change="added"><th scope="row"><code>🆔 allow-mysql</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.0.1.0/24</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
@@ -193,11 +193,11 @@
 <table>
 <caption>Rules (being deleted)</caption>
 <thead>
-<tr><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source Addresses</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
+<tr><th scope="col">Rule Name</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="removed"><th scope="row"><code>🆔 allow-ftp</code></th><td data-label="Protocols">
 <ul class="collection">
-<li><code>🔗 TCP</code></li></ul></td><td data-label="Source Addresses">
+<li><code>🔗 TCP</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>✳️</code></li></ul></td><td data-label="Destination">
 <ul class="collection">

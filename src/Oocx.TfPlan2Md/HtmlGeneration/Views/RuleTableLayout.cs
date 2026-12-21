@@ -88,7 +88,8 @@ internal static class RuleTableLayout
         {
             if (!Has(second) || used.Contains(second))
             {
-                return new RuleTableColumn(first, [new(first)], style);
+                // Addresses alone still read as "Source" and "Destination"; a direction without access keeps its name.
+                return new RuleTableColumn(first.EndsWith(" Addresses", StringComparison.Ordinal) ? name : first, [new(first)], style);
             }
 
             used.Add(second);

@@ -8,6 +8,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Helpers;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
 
@@ -30,7 +31,7 @@ internal static class AzApiCompositionSupport
     {
         foreach (var attribute in change.AttributeChanges)
         {
-            if (!AzApiAttributeOwnership.MatchesPathPrefix(attribute.Name, prefix))
+            if (!PayloadPaths.MatchesPathPrefix(attribute.Name, prefix))
             {
                 continue;
             }
@@ -79,7 +80,7 @@ internal static class AzApiCompositionSupport
         IReadOnlySet<string> delegatedMetadata,
         bool renderCustomTags)
     {
-        if (AzApiAttributeOwnership.MatchesPathPrefix(path, "body") || AzApiAttributeOwnership.MatchesPathPrefix(path, "output"))
+        if (PayloadPaths.MatchesPathPrefix(path, "body") || PayloadPaths.MatchesPathPrefix(path, "output"))
         {
             return true;
         }
@@ -90,7 +91,7 @@ internal static class AzApiCompositionSupport
         }
 
         return renderCustomTags
-            && AzApiAttributeOwnership.MatchesPathPrefix(path, "tags")
+            && PayloadPaths.MatchesPathPrefix(path, "tags")
             && !IsLargeAttributePath(change, path);
     }
 

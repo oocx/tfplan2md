@@ -1,13 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Oocx.TfPlan2Md.HtmlGeneration;
-using Oocx.TfPlan2Md.HtmlGeneration.Views;
-using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
-using Oocx.TfPlan2Md.Providers.AzApi.Models;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 
-namespace Oocx.TfPlan2Md.Providers.AzApi.Html;
+namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
 /// <summary>
 /// Writes an AzAPI payload: one table of properties, in which rows with a shared path sit below one heading row with that
@@ -20,7 +17,7 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Html;
 /// docs/features/171-html-output/architecture.md (§3.3, §3.5.2).
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes the payload model with the shared row, list table and large value views (docs/features/171-html-output/).")]
-internal static class AzApiPayloadHtmlView
+internal static class JsonPayloadView
 {
     /// <summary>
     /// Writes a payload.
@@ -30,10 +27,10 @@ internal static class AzApiPayloadHtmlView
     /// <param name="heading">Its heading.</param>
     /// <param name="hasOtherSection">Whether another section shows a part of the payload, so a payload without other
     /// changes needs no text.</param>
-    internal static void Write(HtmlReportContext context, AzApiPayload payload, string heading, bool hasOtherSection)
+    internal static void Write(HtmlReportContext context, JsonPayload payload, string heading, bool hasOtherSection)
     {
         var html = context.Writer;
-        if (payload.State != AzApiPayloadState.Shown)
+        if (payload.State != JsonPayloadState.Shown)
         {
             if (EmptyText(payload, hasOtherSection) is { } text)
             {
@@ -78,7 +75,7 @@ internal static class AzApiPayloadHtmlView
     /// <param name="payload">The payload.</param>
     /// <param name="hasOtherSection">Whether another section shows a part of the payload.</param>
     /// <returns>The text, or <c>null</c> to write nothing.</returns>
-    private static string? EmptyText(AzApiPayload payload, bool hasOtherSection)
+    private static string? EmptyText(JsonPayload payload, bool hasOtherSection)
     {
         if (hasOtherSection)
         {
@@ -87,8 +84,8 @@ internal static class AzApiPayloadHtmlView
 
         return payload.State switch
         {
-            AzApiPayloadState.Empty => "empty",
-            AzApiPayloadState.Unchanged => "no changes",
+            JsonPayloadState.Empty => "empty",
+            JsonPayloadState.Unchanged => "no changes",
             _ => string.Equals(payload.Attribute, "body", StringComparison.Ordinal) ? "empty" : null,
         };
     }
@@ -100,7 +97,7 @@ internal static class AzApiPayloadHtmlView
     /// <param name="table">The table context.</param>
     /// <param name="groups">The groups.</param>
     /// <param name="heading">The payload's heading, which names the table.</param>
-    private static void WriteGroups(HtmlWriter html, AttributeTableContext table, IReadOnlyList<AzApiPayloadGroup> groups, string heading)
+    private static void WriteGroups(HtmlWriter html, AttributeTableContext table, IReadOnlyList<JsonPayloadGroup> groups, string heading)
     {
         html.Start("table", "attr-table").Attribute("data-sides", table.TwoSided ? "2" : "1").Attribute("aria-label", heading);
         html.Start("thead").Start("tr");
@@ -176,7 +173,7 @@ internal static class AzApiPayloadHtmlView
         var index = 0;
         while (index < path.Length)
         {
-            if (path[index] == '[' && AzApiPayloadBuilder.End(path, index) is var end and > 0)
+            if (path[index] == '[' && JsonPayloadBuilder.End(path, index) is var end and > 0)
             {
                 if (index > start)
                 {

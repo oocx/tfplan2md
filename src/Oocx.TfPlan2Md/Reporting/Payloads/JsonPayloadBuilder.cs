@@ -2,24 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
-using Oocx.TfPlan2Md.Providers.AzApi.Models;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Tables;
 
-namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Payloads;
 
 /// <summary>
-/// Arranges the attribute rows of an AzAPI payload for review (<see cref="AzApiPayload"/>).
+/// Arranges the attribute rows of an AzAPI payload for review (<see cref="JsonPayload"/>).
 /// </summary>
 /// <remarks>
 /// The paths lose their <c>body.</c> and <c>properties.</c> prefixes, lists of simple objects become tables, and three or
-/// more rows that share a path form a group (<see cref="AzApiGrouping"/>, the rule of the markdown report).
+/// more rows that share a path form a group (<see cref="PathGrouping"/>, the rule of the markdown report).
 /// Related features: docs/features/028-azapi-resource-template, 034-azapi-attribute-grouping,
 /// docs/features/171-html-output/architecture.md (§3.3).
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the attribute rows, list tables and grouping (docs/features/171-html-output/).")]
-internal static class AzApiPayloadBuilder
+internal static class JsonPayloadBuilder
 {
     /// <summary>The prefix that nearly every Azure resource property has.</summary>
     private const string PropertiesPrefix = "properties.";
@@ -27,28 +25,29 @@ internal static class AzApiPayloadBuilder
     /// <summary>
     /// Builds a payload.
     /// </summary>
-    /// <param name="change">The resource, with its JSON text payloads expanded (<see cref="AzApiJsonTextExpander"/>).</param>
+    /// <param name="change">The resource, with its JSON text payloads expanded, where the provider expands them.</param>
     /// <param name="original">The resource as the report holds it, whose rows are claimed.</param>
     /// <param name="attribute">The payload attribute.</param>
     /// <param name="shownElsewhere">Paths below the payload that another section shows, or <c>null</c>.</param>
+    /// <param name="stripPropertiesPrefix">Whether paths leave out the <c>properties.</c> envelope of an Azure Resource Manager body.</param>
     /// <returns>The payload.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the attribute rows, list tables and grouping (docs/features/171-html-output/).")]
-    internal static AzApiPayload Build(ResourceChangeModel change, ResourceChangeModel original, string attribute, IReadOnlySet<string>? shownElsewhere = null)
+    internal static JsonPayload Build(ResourceChangeModel change, ResourceChangeModel original, string attribute, IReadOnlySet<string>? shownElsewhere = null, bool stripPropertiesPrefix = true)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(original);
-        var claimed = original.AttributeChanges.Where(row => AzApiAttributeOwnership.MatchesPathPrefix(row.Name, attribute)).ToList();
-        var rows = change.AttributeChanges.Where(row => AzApiAttributeOwnership.MatchesPathPrefix(row.Name, attribute)
+        var claimed = original.AttributeChanges.Where(row => PayloadPaths.MatchesPathPrefix(row.Name, attribute)).ToList();
+        var rows = change.AttributeChanges.Where(row => PayloadPaths.MatchesPathPrefix(row.Name, attribute)
             && shownElsewhere?.Contains(Relative(row.Name, attribute)) != true).ToList();
-        var tables = AzApiListTableBuilder.Build(change, attribute);
+        var tables = JsonPayloadListTableBuilder.Build(change, attribute);
         var inTables = tables.SelectMany(table => table.Table.Claimed).ToHashSet<AttributeChangeModel>(ReferenceEqualityComparer.Instance);
         var rest = rows.Where(row => !inTables.Contains(row) && !IsNameShownInPath(change, row, rows)).ToList();
-        var stripPrefix = CanStripPropertiesPrefix(rows.Select(row => Relative(row.Name, attribute)));
+        var stripPrefix = stripPropertiesPrefix && CanStripPropertiesPrefix(rows.Select(row => Relative(row.Name, attribute)));
 
-        return new AzApiPayload(
+        return new JsonPayload(
             change,
             attribute,
-            Group(rest.ConvertAll(row => new AzApiPayloadRow(ShortPath(row.Name, attribute, stripPrefix), row))),
+            Group(rest.ConvertAll(row => new JsonPayloadRow(ShortPath(row.Name, attribute, stripPrefix), row))),
             tables.Select(table => table with { Path = ShortPath(table.Path, attribute, stripPrefix) }).ToList(),
             claimed,
             rows.Where(row => row.IsLarge).ToList(),
@@ -65,7 +64,7 @@ internal static class AzApiPayloadBuilder
     private static string ShortPath(string name, string attribute, bool stripPrefix)
     {
         var relative = Relative(name, attribute);
-        return stripPrefix ? AzApiGrouping.RemovePropertiesPrefix(relative) : relative;
+        return stripPrefix ? PathGrouping.RemovePropertiesPrefix(relative) : relative;
     }
 
     /// <summary>
@@ -110,37 +109,37 @@ internal static class AzApiPayloadBuilder
     /// </summary>
     /// <param name="rows">The rows.</param>
     /// <returns>The groups, the rows without a shared path first.</returns>
-    private static List<AzApiPayloadGroup> Group(List<AzApiPayloadRow> rows)
+    private static List<JsonPayloadGroup> Group(List<JsonPayloadRow> rows)
     {
-        var groups = new List<(int First, string Path, List<AzApiPayloadRow> Rows)>();
+        var groups = new List<(int First, string Path, List<JsonPayloadRow> Rows)>();
         var items = rows.Select((row, index) => (Row: row, Index: index, Item: ListItemPath(row.Path)))
             .Where(item => item.Item is not null)
             .GroupBy(item => item.Item!, StringComparer.Ordinal)
-            .Where(group => group.Count() >= AzApiListTableBuilder.GroupThreshold)
+            .Where(group => group.Count() >= JsonPayloadListTableBuilder.GroupThreshold)
             .ToList();
         var grouped = items.SelectMany(group => group.Select(item => item.Index)).ToHashSet();
         groups.AddRange(items.Select(group => (group.First().Index, group.Key, group.Select(item => item.Row).ToList())));
 
         var others = rows.Select((row, index) => (Row: row, Index: index)).Where(item => !grouped.Contains(item.Index)).ToList();
-        foreach (var group in AzApiGrouping.IdentifyGroups(others.ConvertAll(item => new AzApiBodyProperty(WithoutKeys(item.Row.Path), null, IsLarge: false))))
+        foreach (var group in PathGrouping.IdentifyGroups(others.ConvertAll(item => new PathProperty(WithoutKeys(item.Row.Path), null, IsLarge: false))))
         {
             // A property name with a dot makes the prefix differ from the paths; its rows keep their whole path.
             var members = group.MemberIndexes.Select(index => others[index]).Where(item => BelowStart(item.Row.Path, group.Prefix) > 0).ToList();
-            if (members.Count >= AzApiListTableBuilder.GroupThreshold)
+            if (members.Count >= JsonPayloadListTableBuilder.GroupThreshold)
             {
                 groups.Add((members[0].Index, group.Prefix, members.ConvertAll(item => item.Row)));
                 grouped.UnionWith(members.Select(item => item.Index));
             }
         }
 
-        var result = new List<AzApiPayloadGroup>();
+        var result = new List<JsonPayloadGroup>();
         var ungrouped = rows.Where((_, index) => !grouped.Contains(index)).ToList();
         if (ungrouped.Count > 0)
         {
-            result.Add(new AzApiPayloadGroup(null, ungrouped));
+            result.Add(new JsonPayloadGroup(null, ungrouped));
         }
 
-        result.AddRange(groups.OrderBy(group => group.First).Select(group => new AzApiPayloadGroup(
+        result.AddRange(groups.OrderBy(group => group.First).Select(group => new JsonPayloadGroup(
             group.Path,
             group.Rows.ConvertAll(row => row with { Path = Below(row.Path, group.Path) }))));
         return result;
@@ -250,21 +249,21 @@ internal static class AzApiPayloadBuilder
     /// <param name="attribute">The payload attribute.</param>
     /// <param name="hasRows">Whether the payload has rows.</param>
     /// <returns>The state.</returns>
-    private static AzApiPayloadState State(ResourceChangeModel change, string attribute, bool hasRows)
+    private static JsonPayloadState State(ResourceChangeModel change, string attribute, bool hasRows)
     {
         if (hasRows)
         {
-            return AzApiPayloadState.Shown;
+            return JsonPayloadState.Shown;
         }
 
         var before = IsPresent(change.BeforeJson, attribute);
         var after = IsPresent(change.AfterJson, attribute);
         if (!before && !after)
         {
-            return AzApiPayloadState.Absent;
+            return JsonPayloadState.Absent;
         }
 
-        return before && after ? AzApiPayloadState.Unchanged : AzApiPayloadState.Empty;
+        return before && after ? JsonPayloadState.Unchanged : JsonPayloadState.Empty;
     }
 
     /// <summary>

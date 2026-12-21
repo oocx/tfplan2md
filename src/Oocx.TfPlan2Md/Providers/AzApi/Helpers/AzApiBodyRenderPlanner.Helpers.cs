@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 
@@ -12,7 +13,7 @@ internal static partial class AzApiBodyRenderPlanner
 {
     private static AzApiCreateDeleteArrayGroupPlan BuildCreateDeleteArrayGroupPlan(
         string arrayPath,
-        List<AzApiBodyProperty> properties,
+        List<PathProperty> properties,
         HashSet<string> sensitivePaths,
         bool showSensitive)
     {
@@ -22,7 +23,7 @@ internal static partial class AzApiBodyRenderPlanner
         for (var index = 0; index < properties.Count; index++)
         {
             var property = properties[index];
-            var normalizedPath = AzApiGrouping.RemovePropertiesPrefix(property.Path);
+            var normalizedPath = PathGrouping.RemovePropertiesPrefix(property.Path);
 
             if (!TryParseArrayItemPath(normalizedPath, arrayPath, out var itemIndex, out var localPath))
             {
@@ -67,7 +68,7 @@ internal static partial class AzApiBodyRenderPlanner
         for (var index = 0; index < properties.Count; index++)
         {
             var property = properties[index];
-            var normalizedPath = AzApiGrouping.RemovePropertiesPrefix(property.Path);
+            var normalizedPath = PathGrouping.RemovePropertiesPrefix(property.Path);
 
             if (!TryParseArrayItemPath(normalizedPath, arrayPath, out var itemIndex, out var localPath))
             {

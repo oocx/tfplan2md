@@ -1,4 +1,4 @@
-namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
+namespace Oocx.TfPlan2Md.Reporting.Payloads;
 
 /// <summary>
 /// Represents a flattened AzAPI body property.
@@ -7,4 +7,4 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
 /// <param name="Path">Flattened path (dot notation).</param>
 /// <param name="Value">Raw value.</param>
 /// <param name="IsLarge">Whether the serialized value exceeds the large-value threshold.</param>
-internal sealed record AzApiBodyProperty(string Path, object? Value, bool IsLarge);
+internal sealed record PathProperty(string Path, object? Value, bool IsLarge);

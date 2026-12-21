@@ -44,17 +44,6 @@ internal static class AzApiAttributeOwnership
     }
 
     /// <summary>
-    /// Determines whether an attribute path equals <paramref name="root"/> or descends from it.
-    /// </summary>
-    /// <param name="path">The attribute path.</param>
-    /// <param name="root">The root attribute name.</param>
-    /// <returns><c>true</c> if matched; otherwise <c>false</c>.</returns>
-    internal static bool MatchesPathPrefix(string path, string root)
-        => string.Equals(path, root, StringComparison.Ordinal)
-           || path.StartsWith(root + ".", StringComparison.Ordinal)
-           || path.StartsWith(root + "[", StringComparison.Ordinal);
-
-    /// <summary>
     /// Determines whether a resource action renders two-sided Before/After columns.
     /// </summary>
     /// <param name="action">Normalized Terraform action name.</param>

@@ -5,7 +5,6 @@ using Oocx.TfPlan2Md.HtmlGeneration.Views;
 using Oocx.TfPlan2Md.Providers.AzApi.Models;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
-using Oocx.TfPlan2Md.Reporting.Tables;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Html;
 
@@ -39,7 +38,7 @@ internal static class AzApiFactsHtmlView
         foreach (var fact in facts.Fields)
         {
             html.Start("div").Element("dt", fact.Label).Start("dd");
-            WriteValue(context, change, fact);
+            FactValueView.Write(context, change, fact.Attribute, fact.Value, fact.Row);
             if (fact.Row is { } row)
             {
                 ElementTableView.WriteMarkers(context, change, [row]);
@@ -82,26 +81,4 @@ internal static class AzApiFactsHtmlView
     /// <param name="url">The address.</param>
     private static void WriteDocumentationLink(HtmlWriter html, string url)
         => html.StartDocumentationLink(url).Text("📚\u00A0API reference").End();
-
-    /// <summary>
-    /// Writes the value of a fact: masked, known only after apply, or formatted like an attribute value.
-    /// </summary>
-    /// <param name="context">The report context.</param>
-    /// <param name="change">The resource.</param>
-    /// <param name="fact">The fact.</param>
-    private static void WriteValue(HtmlReportContext context, ResourceChangeModel change, AzApiFact fact)
-    {
-        if (ElementTableBuilder.IsMasked(fact.Value) || (fact.Row is { } row && context.IsMasked(change, row)))
-        {
-            ValueView.WriteScalar(context.Writer, SensitiveValueTokens.Placeholder, isSensitive: true);
-        }
-        else if (KnownAfterApplyChip.Is(fact.Value))
-        {
-            ValueView.WriteScalar(context.Writer, fact.Value, isSensitive: false, popovers: context.Popovers);
-        }
-        else
-        {
-            ElementTableView.WriteItem(context, change, fact.Attribute, fact.Value, edit: null);
-        }
-    }
 }

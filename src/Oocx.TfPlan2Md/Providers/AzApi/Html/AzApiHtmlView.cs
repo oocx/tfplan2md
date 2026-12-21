@@ -9,6 +9,7 @@ using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 using Oocx.TfPlan2Md.Providers.AzApi.Models;
 using Oocx.TfPlan2Md.Providers.Shared.Html;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Html;
 
@@ -18,7 +19,7 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Html;
 /// of a role assignment and the output values.
 /// </summary>
 /// <remarks>
-/// Every part reads a format-neutral model (<see cref="AzApiFacts"/>, <see cref="AzApiPayload"/>,
+/// Every part reads a format-neutral model (<see cref="AzApiFacts"/>, <see cref="JsonPayload"/>,
 /// <see cref="ConditionSectionModel"/>) and claims only the rows it shows (ADR-013). A warning about the condition opens
 /// the card.
 /// Related features: docs/features/028-azapi-resource-template, 033-azure-api-doc-mapping, 034-azapi-attribute-grouping,
@@ -83,7 +84,7 @@ internal sealed class AzApiHtmlView(
 
         var type = facts.Count > 0 ? AzApiMetadataExtractor.Extract(change).Type : null;
         var condition = Condition(context, change, type);
-        var sections = payloads.Select(payload => (payload.Heading, Payload: AzApiPayloadBuilder.Build(
+        var sections = payloads.Select(payload => (payload.Heading, Payload: JsonPayloadBuilder.Build(
             expanded,
             change,
             payload.Attribute,
@@ -101,7 +102,7 @@ internal sealed class AzApiHtmlView(
             {
                 foreach (var (heading, payload) in sections)
                 {
-                    AzApiPayloadHtmlView.Write(report, payload, heading, hasOtherSection: payload.Attribute == Body && condition is not null);
+                    JsonPayloadView.Write(report, payload, heading, hasOtherSection: payload.Attribute == Body && condition is not null);
                     if (payload.Attribute == Body && condition is not null)
                     {
                         ConditionSectionHtmlView.Write(report, expanded, condition, ConditionRows(expanded));

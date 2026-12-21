@@ -6,6 +6,7 @@ using System.Text.Json;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 using Oocx.TfPlan2Md.Reporting.Tables;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
@@ -22,9 +23,6 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Rebuilds a resource model from its parsed state (docs/features/171-html-output/).")]
 internal static class AzApiJsonTextExpander
 {
-    /// <summary>The longest value on one line that is not large, as in the attribute tables of the report.</summary>
-    private const int LargeValueLength = 100;
-
     /// <summary>The text of a value known only after apply, as the report model writes it.</summary>
     private const string KnownAfterApply = "(known after apply)";
 
@@ -50,7 +48,7 @@ internal static class AzApiJsonTextExpander
 
         before = Parsed(before, expanded);
         after = Parsed(after, expanded);
-        var rows = change.AttributeChanges.Where(row => !expanded.Any(payload => AzApiAttributeOwnership.MatchesPathPrefix(row.Name, payload))).ToList();
+        var rows = change.AttributeChanges.Where(row => !expanded.Any(payload => PayloadPaths.MatchesPathPrefix(row.Name, payload))).ToList();
         foreach (var payload in payloads.Where(expanded.Contains))
         {
             rows.AddRange(Rows(change, before, after, payload, ignoreAzureIdCaseChanges, includeUnchanged));
@@ -213,7 +211,7 @@ internal static class AzApiJsonTextExpander
                 Before = Mask(oldValue, masked),
                 After = Mask(newValue, masked),
                 IsSensitive = masked,
-                IsLarge = !masked && (IsLarge(oldValue) || IsLarge(newValue)),
+                IsLarge = !masked && (PayloadPaths.IsLarge(oldValue) || PayloadPaths.IsLarge(newValue)),
                 IsUnchanged = equal,
             };
         }
@@ -296,15 +294,6 @@ internal static class AzApiJsonTextExpander
     /// <returns><c>true</c> to leave the row out.</returns>
     private static bool IsReplacedByContent(string path, string? value, Dictionary<string, string?> others)
         => value is "{}" or "[]" && others.Keys.Any(other => other.Length > path.Length && other.StartsWith(path, StringComparison.Ordinal) && other[path.Length] is '.' or '[');
-
-    /// <summary>
-    /// Returns whether a value is shown below the table: it has several lines, or is long and not an Azure resource ID,
-    /// which the report shows in its short readable form.
-    /// </summary>
-    /// <param name="value">The value.</param>
-    /// <returns><c>true</c> for a large value.</returns>
-    internal static bool IsLarge(string? value)
-        => value is not null && (value.AsSpan().ContainsAny('\n', '\r') || (value.Length > LargeValueLength && !AzureScopeParser.IsAzureResourceId(value)));
 
     /// <summary>
     /// Returns a top-level property of a state.

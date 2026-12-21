@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 
@@ -32,13 +33,13 @@ internal static partial class AzApiBodyRenderPlanner
 
             foreach (var path in emptySensitiveContainerPaths)
             {
-                flattened.Add(new AzApiBodyProperty(path, null, IsLarge: false));
+                flattened.Add(new PathProperty(path, null, IsLarge: false));
             }
         }
 
         var smallProperties = flattened.Where(property => !property.IsLarge).ToList();
         var largeProperties = flattened.Where(property => property.IsLarge).ToList();
-        var groups = AzApiGrouping.IdentifyGroups(smallProperties);
+        var groups = PathGrouping.IdentifyGroups(smallProperties);
         var groupedIndexes = groups.SelectMany(group => group.MemberIndexes).ToHashSet();
 
         var tableProperties = smallProperties
@@ -56,7 +57,7 @@ internal static partial class AzApiBodyRenderPlanner
                 .Select(index => smallProperties[index])
                 .ToList();
 
-            if (group.Kind == AzApiGroupKind.Array)
+            if (group.Kind == PathGroupKind.Array)
             {
                 arrayGroups.Add(BuildCreateDeleteArrayGroupPlan(group.Prefix, groupProperties, sensitivePaths, showSensitive));
                 continue;
@@ -65,7 +66,7 @@ internal static partial class AzApiBodyRenderPlanner
             prefixGroups.Add(new AzApiCreateDeletePrefixGroupPlan(
                 group.Prefix,
                 groupProperties.ConvertAll(property => new AzApiCreateDeletePropertyPlan(
-                    AzApiGrouping.RemoveNestedPrefix(property.Path, group.Prefix),
+                    PathGrouping.RemoveNestedPrefix(property.Path, group.Prefix),
                     property.Value,
                     IsSensitive(property.Path, sensitivePaths, showSensitive),
                     property.IsLarge))));
@@ -112,27 +113,27 @@ internal static partial class AzApiBodyRenderPlanner
 
         var pathToIndex = smallAll
             .Select((property, index) => new { property.Path, index })
-            .GroupBy(item => AzApiGrouping.RemovePropertiesPrefix(item.Path), StringComparer.Ordinal)
+            .GroupBy(item => PathGrouping.RemovePropertiesPrefix(item.Path), StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().index, StringComparer.Ordinal);
 
         HashSet<int> changedIndexesInAll = [];
         foreach (var property in smallChanged)
         {
-            var normalized = AzApiGrouping.RemovePropertiesPrefix(property.Path);
+            var normalized = PathGrouping.RemovePropertiesPrefix(property.Path);
             if (pathToIndex.TryGetValue(normalized, out var index))
             {
                 changedIndexesInAll.Add(index);
             }
         }
 
-        List<AzApiBodyProperty> groupingSource = [];
+        List<PathProperty> groupingSource = [];
         foreach (var property in smallAll)
         {
-            groupingSource.Add(new AzApiBodyProperty(property.Path, property.After, property.IsLarge));
+            groupingSource.Add(new PathProperty(property.Path, property.After, property.IsLarge));
         }
 
-        var groups = AzApiGrouping.IdentifyGroups(groupingSource);
-        List<AzApiGroup> groupsToRender = [];
+        var groups = PathGrouping.IdentifyGroups(groupingSource);
+        List<PathGroup> groupsToRender = [];
         HashSet<int> groupedIndexes = [];
 
         foreach (var group in groups)
@@ -164,7 +165,7 @@ internal static partial class AzApiBodyRenderPlanner
                 .Select(index => smallAll[index])
                 .ToList();
 
-            if (group.Kind == AzApiGroupKind.Array)
+            if (group.Kind == PathGroupKind.Array)
             {
                 HashSet<int> localChanged = [];
                 for (var index = 0; index < group.MemberIndexes.Count; index++)
@@ -182,7 +183,7 @@ internal static partial class AzApiBodyRenderPlanner
             prefixGroups.Add(new AzApiUpdatePrefixGroupPlan(
                 group.Prefix,
                 groupProperties.ConvertAll(property => new AzApiUpdatePropertyPlan(
-                    AzApiGrouping.RemoveNestedPrefix(property.Path, group.Prefix),
+                    PathGrouping.RemoveNestedPrefix(property.Path, group.Prefix),
                     property.Before,
                     property.After,
                     property.IsSensitive,
@@ -203,12 +204,12 @@ internal static partial class AzApiBodyRenderPlanner
     /// <param name="showSensitive">Whether sensitive values may be shown.</param>
     /// <returns>A property plan.</returns>
     private static AzApiCreateDeletePropertyPlan CreatePropertyPlan(
-        AzApiBodyProperty property,
+        PathProperty property,
         HashSet<string> sensitivePaths,
         bool showSensitive)
     {
         return new AzApiCreateDeletePropertyPlan(
-            AzApiGrouping.RemovePropertiesPrefix(property.Path),
+            PathGrouping.RemovePropertiesPrefix(property.Path),
             property.Value,
             IsSensitive(property.Path, sensitivePaths, showSensitive),
             property.IsLarge);
@@ -222,7 +223,7 @@ internal static partial class AzApiBodyRenderPlanner
     private static AzApiUpdatePropertyPlan CreateUpdatePropertyPlan(AzApiComparisonProperty property)
     {
         return new AzApiUpdatePropertyPlan(
-            AzApiGrouping.RemovePropertiesPrefix(property.Path),
+            PathGrouping.RemovePropertiesPrefix(property.Path),
             property.Before,
             property.After,
             property.IsSensitive,

@@ -1,14 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
-using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
 
-namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Payloads;
 
 /// <summary>
 /// Grouping logic for flattened AzAPI body properties.
 /// Related feature: docs/features/034-azapi-attribute-grouping/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Grouping logic requires path parsing and candidate selection helpers for parity with historical behavior.")]
-internal static class AzApiGrouping
+internal static class PathGrouping
 {
     private const int GroupThreshold = 3;
 
@@ -17,11 +16,11 @@ internal static class AzApiGrouping
     /// </summary>
     /// <param name="properties">Flattened properties.</param>
     /// <returns>Groups ordered by first appearance.</returns>
-    internal static IReadOnlyList<AzApiGroup> IdentifyGroups(IReadOnlyList<AzApiBodyProperty> properties)
+    internal static IReadOnlyList<PathGroup> IdentifyGroups(IReadOnlyList<PathProperty> properties)
     {
         var pathInfos = ExtractPathInfos(properties);
         var arrayCandidates = BuildArrayCandidates(pathInfos);
-        var arrayGroups = SelectByThreshold(arrayCandidates, AzApiGroupKind.Array);
+        var arrayGroups = SelectByThreshold(arrayCandidates, PathGroupKind.Array);
 
         var claimedIndexes = arrayGroups.SelectMany(group => group.MemberIndexes).ToHashSet();
         var prefixCandidates = BuildPrefixCandidates(pathInfos, claimedIndexes);
@@ -64,7 +63,7 @@ internal static class AzApiGrouping
         return normalizedPath;
     }
 
-    private static List<PathInfo> ExtractPathInfos(IReadOnlyList<AzApiBodyProperty> properties)
+    private static List<PathInfo> ExtractPathInfos(IReadOnlyList<PathProperty> properties)
     {
         List<PathInfo> result = [];
 
@@ -132,17 +131,17 @@ internal static class AzApiGrouping
             .ToList();
     }
 
-    private static List<AzApiGroup> SelectByThreshold(IReadOnlyList<GroupCandidate> candidates, AzApiGroupKind kind)
+    private static List<PathGroup> SelectByThreshold(IReadOnlyList<GroupCandidate> candidates, PathGroupKind kind)
     {
         return candidates
             .Where(candidate => candidate.MemberIndexes.Count >= GroupThreshold)
-            .Select(candidate => new AzApiGroup(candidate.Path, kind, candidate.MemberIndexes))
+            .Select(candidate => new PathGroup(candidate.Path, kind, candidate.MemberIndexes))
             .ToList();
     }
 
-    private static List<AzApiGroup> SelectLongestPrefixes(List<GroupCandidate> candidates)
+    private static List<PathGroup> SelectLongestPrefixes(List<GroupCandidate> candidates)
     {
-        var thresholdGroups = SelectByThreshold(candidates, AzApiGroupKind.Prefix);
+        var thresholdGroups = SelectByThreshold(candidates, PathGroupKind.Prefix);
         var qualified = thresholdGroups
             .ConvertAll(group => new { Group = group, SegmentCount = group.Prefix.Split('.').Length });
 

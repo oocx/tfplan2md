@@ -4,6 +4,7 @@ using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 using Oocx.TfPlan2Md.Providers.AzApi.Models;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 using Oocx.TfPlan2Md.Tests.HtmlGeneration;
 using TUnit.Core;
 
@@ -14,7 +15,7 @@ namespace Oocx.TfPlan2Md.Tests.Providers.AzApi;
 /// JSON text is read.
 /// Related feature: docs/features/171-html-output/architecture.md (§3.3 provider views).
 /// </summary>
-public class AzApiPayloadBuilderTests
+public class JsonPayloadBuilderTests
 {
     [Test]
     public void Build_ListOfSimpleObjects_IsATableWithoutThePropertiesPrefix()
@@ -37,7 +38,7 @@ public class AzApiPayloadBuilderTests
     {
         var change = Change(body);
 
-        var payload = AzApiPayloadBuilder.Build(change, change, "body");
+        var payload = JsonPayloadBuilder.Build(change, change, "body");
 
         payload.Tables.Should().BeEmpty(because: reason);
         var shown = payload.Groups.SelectMany(group => group.Rows).Select(row => row.Row).ToList();
@@ -69,7 +70,7 @@ public class AzApiPayloadBuilderTests
         var change = Change(JsonSerializer.Serialize(body));
 
         var expanded = AzApiJsonTextExpander.Expand(change, ["body", "output"], ignoreAzureIdCaseChanges: true, includeUnchanged: false);
-        var payload = AzApiPayloadBuilder.Build(expanded, change, "body");
+        var payload = JsonPayloadBuilder.Build(expanded, change, "body");
 
         expanded.AttributeChanges.Select(row => row.Name).Should().Contain("body.properties.a").And.NotContain("body");
         payload.Claimed.Should().ContainSingle(row => row.Name == "body", because: "the report's own row is the one shown");
@@ -93,7 +94,7 @@ public class AzApiPayloadBuilderTests
     [Arguments("a[0", 1, -1)]
     [Arguments("a[\"x", 1, -1)]
     public void End_BracketedKey_ReturnsThePositionAfterIt(string path, int open, int expected)
-        => AzApiPayloadBuilder.End(path, open).Should().Be(expected);
+        => JsonPayloadBuilder.End(path, open).Should().Be(expected);
 
     [Test]
     [Arguments("""{ "a..b": { "x": 1, "y": 2, "z": 3 } }""")]
@@ -106,7 +107,7 @@ public class AzApiPayloadBuilderTests
         var change = Change(JsonSerializer.Serialize(body));
         var expanded = AzApiJsonTextExpander.Expand(change, ["body"], ignoreAzureIdCaseChanges: true, includeUnchanged: false);
 
-        var payload = AzApiPayloadBuilder.Build(expanded, change, "body");
+        var payload = JsonPayloadBuilder.Build(expanded, change, "body");
 
         payload.Groups.SelectMany(group => group.Rows).Should().HaveCount(expanded.AttributeChanges.Count(row => row.Name.StartsWith("body.", StringComparison.Ordinal)))
             .And.HaveCountGreaterThan(2).And.OnlyContain(row => row.Path.Length > 0);
@@ -123,7 +124,7 @@ public class AzApiPayloadBuilderTests
         var change = Change(body);
         var expanded = AzApiJsonTextExpander.Expand(change, ["body"], ignoreAzureIdCaseChanges: true, includeUnchanged: false);
 
-        AzApiPayloadBuilder.Build(expanded, change, "body").Tables.Should().BeEmpty();
+        JsonPayloadBuilder.Build(expanded, change, "body").Tables.Should().BeEmpty();
         HtmlTestSupport.Render(Plan(body), mappingPath: null).Html.Should().Contain("<code>short-one</code>").And.Contain(large);
     }
 
@@ -156,10 +157,10 @@ public class AzApiPayloadBuilderTests
     }
 
     /// <summary>Builds the body payload of a created resource.</summary>
-    private static AzApiPayload Body(string body)
+    private static JsonPayload Body(string body)
     {
         var change = Change(body);
-        return AzApiPayloadBuilder.Build(change, change, "body");
+        return JsonPayloadBuilder.Build(change, change, "body");
     }
 
     /// <summary>Builds the model of a created <c>azapi_resource</c>.</summary>

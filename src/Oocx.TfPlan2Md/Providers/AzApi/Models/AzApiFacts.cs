@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 using Oocx.TfPlan2Md.Reporting.Tables;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Models;
@@ -60,7 +61,7 @@ internal sealed record AzApiFacts(IReadOnlyList<AzApiFact> Fields, IReadOnlyList
     /// <param name="change">The resource.</param>
     /// <returns>The tags.</returns>
     private static List<KeyValuePair<string, string>> UnchangedTags(ResourceChangeModel change)
-        => change.AttributeChanges.Any(row => AzApiAttributeOwnership.MatchesPathPrefix(row.Name, "tags"))
+        => change.AttributeChanges.Any(row => PayloadPaths.MatchesPathPrefix(row.Name, "tags"))
             ? []
             : AzApiMetadataExtractor.Extract(change).Tags?.ToList() ?? [];
 

@@ -4,12 +4,11 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Platforms.Azure;
-using Oocx.TfPlan2Md.Providers.AzApi.Models;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Models;
 using Oocx.TfPlan2Md.Reporting.Tables;
 
-namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
+namespace Oocx.TfPlan2Md.Reporting.Payloads;
 
 /// <summary>
 /// Finds the lists of simple objects in a payload (<c>siteConfig.appSettings</c>, <c>securityRules</c>) that read best as
@@ -22,7 +21,7 @@ namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 /// Related features: docs/features/034-azapi-attribute-grouping (array grouping), docs/features/171-html-output/architecture.md (§3.3).
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the masked state, the named elements and the element table (docs/features/171-html-output/).")]
-internal static class AzApiListTableBuilder
+internal static class JsonPayloadListTableBuilder
 {
     /// <summary>The fewest values a list needs for its own table, the threshold of the markdown grouping (feature 034).</summary>
     internal const int GroupThreshold = 3;
@@ -45,25 +44,25 @@ internal static class AzApiListTableBuilder
     /// <param name="change">The resource, with an object payload.</param>
     /// <param name="payload">The payload attribute.</param>
     /// <returns>The tables, in document order.</returns>
-    internal static IReadOnlyList<AzApiPayloadTable> Build(ResourceChangeModel change, string payload)
+    internal static IReadOnlyList<JsonPayloadTable> Build(ResourceChangeModel change, string payload)
     {
         ArgumentNullException.ThrowIfNull(change);
         var named = change.NamedElements
-            .Where(element => element.ParentPath is null && AzApiAttributeOwnership.MatchesPathPrefix(element.ListPath, payload))
+            .Where(element => element.ParentPath is null && PayloadPaths.MatchesPathPrefix(element.ListPath, payload))
             .GroupBy(element => element.ListPath, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToList(), StringComparer.Ordinal);
         var paths = new List<string>();
         CollectLists(ElementTableBuilder.Navigate(change.MaskedAfterJson, payload), payload, paths);
         CollectLists(ElementTableBuilder.Navigate(change.MaskedBeforeJson, payload), payload, paths);
 
-        var tables = new List<AzApiPayloadTable>();
+        var tables = new List<JsonPayloadTable>();
         foreach (var path in paths.Distinct(StringComparer.Ordinal))
         {
             var byName = named.TryGetValue(path, out var elements);
             elements ??= ByPosition(change, path);
             if (elements.Count > 0 && Table(change, elements, byName) is { } table)
             {
-                tables.Add(new AzApiPayloadTable(path, table, byName));
+                tables.Add(new JsonPayloadTable(path, table, byName));
             }
         }
 
@@ -233,7 +232,7 @@ internal static class AzApiListTableBuilder
     /// <returns>The columns.</returns>
     private static List<ElementColumn> Columns(List<string> attributes)
     {
-        var shortNames = attributes.ConvertAll(AzApiGrouping.RemovePropertiesPrefix);
+        var shortNames = attributes.ConvertAll(PathGrouping.RemovePropertiesPrefix);
         var ambiguous = shortNames.Distinct(StringComparer.Ordinal).Count() < shortNames.Count;
         return attributes.Select((attribute, index) => new ElementColumn(ambiguous ? attribute : shortNames[index], [attribute])).ToList();
     }
@@ -274,7 +273,7 @@ internal static class AzApiListTableBuilder
     private static List<string> Shorten(IReadOnlyList<string> values)
         => values.Select(value =>
         {
-            if (!AzApiJsonTextExpander.IsLarge(value))
+            if (!PayloadPaths.IsLarge(value))
             {
                 return value;
             }
@@ -344,7 +343,7 @@ internal static class AzApiListTableBuilder
     /// <param name="row">The row.</param>
     /// <param name="element">The object.</param>
     /// <returns><c>true</c> when the row is the object or lies in it.</returns>
-    private static bool IsInside(AttributeChangeModel row, NamedElementModel element) => AzApiAttributeOwnership.MatchesPathPrefix(row.Name, element.Path);
+    private static bool IsInside(AttributeChangeModel row, NamedElementModel element) => PayloadPaths.MatchesPathPrefix(row.Name, element.Path);
 
     /// <summary>
     /// Returns the path of a row relative to its list object.

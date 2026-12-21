@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
 
@@ -358,6 +359,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
 /// Renders <c>azapi_update_resource</c> resources by composing metadata, body, and output sections onto
 /// <see cref="DefaultResourceRenderer"/>.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Composes metadata, body and output sections from the shared AzAPI helpers.")]
 internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
 {
     /// <summary>Metadata attributes managed in the pre-table header when small and unchanged.</summary>
@@ -379,8 +381,8 @@ internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
         var filteredMetadata = delegated.Contains("resource_id") ? metadata with { ResourceId = null } : metadata;
 
         bool BaseExcludePath(string path)
-            => AzApiAttributeOwnership.MatchesPathPrefix(path, "body")
-               || AzApiAttributeOwnership.MatchesPathPrefix(path, "output")
+            => PayloadPaths.MatchesPathPrefix(path, "body")
+               || PayloadPaths.MatchesPathPrefix(path, "output")
                || (MetadataAttributes.Contains(path) && !delegated.Contains(path));
 
         var mergePlan = AzApiCompositionSupport.PlanAttributeTableMerge(change, BaseExcludePath);
@@ -432,7 +434,7 @@ internal sealed class AzApiOutputValuesRenderer : AzApiRendererBase
         var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
         {
             RenderAdditionalSection = (w, model, ctx) => RenderOutputValues(w, model, ctx),
-            ExcludePath = (_, _, path) => AzApiAttributeOwnership.MatchesPathPrefix(path, "output"),
+            ExcludePath = (_, _, path) => PayloadPaths.MatchesPathPrefix(path, "output"),
             SuppressNoChangesMessage = (_, _) => true
         });
 

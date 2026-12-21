@@ -154,7 +154,10 @@ internal static class AzApiListTableBuilder
 
         var table = ElementTableBuilder.Build(change, elements, Columns(attributes), ReadValues, otherHeader: null, claimLarge: true);
         table = new ElementTable(table.Columns, table.Rows.Select(ShortenContext).ToList(), table.Claimed);
-        return rows.TrueForAll(table.Claimed.Contains) && RowCharacters(table) <= MaxRowCharacters ? table : null;
+
+        // A cell links to one large value; a list with a large item beside others would lose the others.
+        var hidesValues = table.Rows.SelectMany(row => row.Cells).SelectMany(cell => cell.Parts).Any(part => part.Large is not null && part.Rows.Count > 1);
+        return !hidesValues && rows.TrueForAll(table.Claimed.Contains) && RowCharacters(table) <= MaxRowCharacters ? table : null;
     }
 
     /// <summary>

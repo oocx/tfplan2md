@@ -6,6 +6,7 @@ using System.Text.Json;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Tables;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 
@@ -23,6 +24,9 @@ internal static class AzApiJsonTextExpander
 {
     /// <summary>The longest value on one line that is not large, as in the attribute tables of the report.</summary>
     private const int LargeValueLength = 100;
+
+    /// <summary>The text of a value known only after apply, as the report model writes it.</summary>
+    private const string KnownAfterApply = "(known after apply)";
 
     /// <summary>
     /// Returns the resource with its JSON text payloads expanded.
@@ -77,8 +81,8 @@ internal static class AzApiJsonTextExpander
     }
 
     /// <summary>
-    /// Returns whether a payload is JSON text on a side and readable on the other one. A payload known only after apply
-    /// keeps its row, which says so.
+    /// Returns whether a payload is JSON text on a side and readable on the other one. A payload known only after
+    /// apply keeps its row, which says so.
     /// </summary>
     /// <param name="change">The resource.</param>
     /// <param name="before">The state before the change.</param>
@@ -97,6 +101,50 @@ internal static class AzApiJsonTextExpander
         return sides.Exists(side => side.ValueKind == JsonValueKind.String)
             && sides.TrueForAll(side => side.ValueKind == JsonValueKind.Object || (side.ValueKind == JsonValueKind.String && TryParse(side) is not null));
     }
+
+    /// <summary>
+    /// Adds the values that are known only after apply, by the marks of Terraform's <c>after_unknown</c>: they are missing
+    /// in the planned state and would read as removed.
+    /// </summary>
+    /// <param name="mark">The mark at a path.</param>
+    /// <param name="path">The path; empty for the payload itself.</param>
+    /// <param name="values">The planned values, which get the unknown ones.</param>
+    private static void AddUnknown(JsonElement? mark, string path, Dictionary<string, string?> values)
+    {
+        switch (mark)
+        {
+            case { ValueKind: JsonValueKind.True } when path.Length > 0:
+                values[path] = KnownAfterApply;
+                break;
+            case { ValueKind: JsonValueKind.Object } obj:
+                foreach (var property in obj.EnumerateObject())
+                {
+                    AddUnknown(property.Value, Child(path, property.Name), values);
+                }
+
+                break;
+            case { ValueKind: JsonValueKind.Array } array:
+                var index = 0;
+                foreach (var item in array.EnumerateArray())
+                {
+                    AddUnknown(item, Item(path, index++), values);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>Returns the path of a property.</summary>
+    /// <param name="path">The path of the object; empty for the payload itself.</param>
+    /// <param name="name">The property.</param>
+    /// <returns>The path.</returns>
+    private static string Child(string path, string name) => path.Length == 0 ? name : path + "." + name;
+
+    /// <summary>Returns the path of a list item.</summary>
+    /// <param name="path">The path of the list.</param>
+    /// <param name="index">The position.</param>
+    /// <returns>The path.</returns>
+    private static string Item(string path, int index) => path + "[" + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + "]";
 
     /// <summary>
     /// Returns a state with the named payloads parsed from their JSON text.
@@ -143,6 +191,7 @@ internal static class AzApiJsonTextExpander
     {
         var oldValues = Leaves(before, payload);
         var newValues = Leaves(after, payload);
+        AddUnknown(Property(change.AfterUnknown as JsonElement?, payload), string.Empty, newValues);
         var marks = new[] { change.BeforeSensitive, change.AfterSensitive }
             .Select(sensitive => AzApiSensitivityHelper.Flatten(AzApiMetadataExtractor.AttributeSensitivity(sensitive, payload))).ToList();
         var oneSided = change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget;
@@ -151,7 +200,7 @@ internal static class AzApiJsonTextExpander
             var oldValue = oldValues.GetValueOrDefault(path);
             var newValue = newValues.GetValueOrDefault(path);
             var equal = AreEqual(oldValue, newValue, ignoreAzureIdCaseChanges);
-            if (equal && !oneSided && !includeUnchanged)
+            if ((equal && !oneSided && !includeUnchanged) || IsReplacedByContent(path, oldValue, newValues) || IsReplacedByContent(path, newValue, oldValues))
             {
                 continue;
             }
@@ -200,14 +249,53 @@ internal static class AzApiJsonTextExpander
         var leaves = new Dictionary<string, string?>(StringComparer.Ordinal);
         if (Property(state, payload) is { ValueKind: JsonValueKind.Object } root)
         {
-            foreach (var property in AzApiBodyFlattener.Flatten(root))
-            {
-                leaves[property.Path] = property.Value?.ToString();
-            }
+            CollectLeaves(root, string.Empty, leaves);
         }
 
         return leaves;
     }
+
+    /// <summary>
+    /// Collects the values below a node. An empty object or list is a value too (<c>{}</c>, <c>[]</c>), so a change
+    /// between them, or their removal, has a row.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <param name="path">Its path; empty for the payload itself.</param>
+    /// <param name="leaves">The values found so far.</param>
+    private static void CollectLeaves(JsonElement node, string path, Dictionary<string, string?> leaves)
+    {
+        var count = leaves.Count;
+        if (node.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in node.EnumerateObject())
+            {
+                CollectLeaves(property.Value, Child(path, property.Name), leaves);
+            }
+        }
+        else if (node.ValueKind == JsonValueKind.Array)
+        {
+            var index = 0;
+            foreach (var item in node.EnumerateArray())
+            {
+                CollectLeaves(item, Item(path, index++), leaves);
+            }
+        }
+
+        if (leaves.Count == count && path.Length > 0)
+        {
+            leaves[path] = ElementTableBuilder.Scalar(node);
+        }
+    }
+
+    /// <summary>
+    /// Returns whether an empty object or list got content, or lost it: the rows of the content say so.
+    /// </summary>
+    /// <param name="path">The path of the value.</param>
+    /// <param name="value">The value on one side.</param>
+    /// <param name="others">The values on the other side.</param>
+    /// <returns><c>true</c> to leave the row out.</returns>
+    private static bool IsReplacedByContent(string path, string? value, Dictionary<string, string?> others)
+        => value is "{}" or "[]" && others.Keys.Any(other => other.Length > path.Length && other.StartsWith(path, StringComparison.Ordinal) && other[path.Length] is '.' or '[');
 
     /// <summary>
     /// Returns whether a value is shown below the table: it has several lines, or is long and not an Azure resource ID,

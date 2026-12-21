@@ -46,7 +46,7 @@ self-contained file that works offline.
 | R1 | `--format html` writes a complete HTML report to `--output` or stdout. Default stays `markdown`. The file extension never changes the format. |
 | R2 | `--html-output <file>` adds an HTML report to a markdown run: one parse, both files. |
 | R3 | **Parity:** every feature of the markdown report (§2.4) is present in HTML with at least the same information and quality. Markdown dialect features (`--render-target`) and the comment-size workarounds do not apply. |
-| R4 | One file, no external references: inline CSS/JS/SVG, system fonts, no `http(s)` `src`/`href`/`url()`, CSP meta tag denying everything except the embedded hashes. |
+| R4 | One file, no external references: inline CSS/JS/SVG, system fonts, no `http(s)` `src`/`url()`, and no `http(s)` `href` except the API documentation of an azapi type (a fixed `https://learn.microsoft.com/` address the reader may click; the report requests nothing), CSP meta tag denying everything except the embedded hashes. |
 | R5 | **Complete without JavaScript, interactive with CSS.** Every fact is in the server-rendered HTML. Interactivity uses declarative HTML and modern CSS wherever possible (§3.5). JavaScript is reserved for what CSS cannot do: text search, clipboard, keyboard shortcuts, and keeping Expand all / Collapse all in step with each section's own toggle (§4, 2026-12-20). |
 | R6 | No network calls from the CLI; all enrichment comes from files already supported (mappings, SARIF, drift-ignore). |
 | R7 | Sensitive values follow the same masking as markdown and never appear anywhere in the file (hidden rows, attributes, scripts, data). `--show-sensitive` combined with any HTML output is rejected with an actionable error (Q1); markdown-only runs keep it. |

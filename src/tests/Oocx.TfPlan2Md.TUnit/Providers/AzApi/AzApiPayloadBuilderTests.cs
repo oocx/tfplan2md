@@ -95,6 +95,78 @@ public class AzApiPayloadBuilderTests
     public void End_BracketedKey_ReturnsThePositionAfterIt(string path, int open, int expected)
         => AzApiPayloadBuilder.End(path, open).Should().Be(expected);
 
+    /// <summary>The name of a list object in a payload that is always hidden is one of its values, so paths use positions.</summary>
+    [Test]
+    public void Build_HiddenPayload_PathsUsePositionsInsteadOfNames()
+    {
+        var change = Change("""{ "list": [{ "name": "secret-name", "a": 1, "b": 2 }] }""");
+
+        var payload = AzApiPayloadBuilder.Build(change, change, "body", allowTables: false);
+
+        payload.Tables.Should().BeEmpty();
+        payload.Groups.Select(group => group.Path + " " + string.Join(' ', group.Rows.Select(row => row.Path))).Should().AllSatisfy(text => text.Should().NotContain("secret-name").And.Contain("list[0]"));
+    }
+
+    [Test]
+    [Arguments("""{ "a..b": { "x": 1, "y": 2, "z": 3 } }""")]
+    [Arguments("""{ "a.": { "x": 1, "y": 2, "z": 3 } }""")]
+    [Arguments("""{ ".": { "x": 1, "y": 2, "z": 3 }, "": { "x": 1, "y": 2, "z": 3 } }""")]
+    [Arguments("""{ "a[b": { "x": 1, "y": 2, "z": 3 }, "c]": { "x": 1, "y": 2, "z": 3 } }""")]
+    [Arguments("""{ "properties": { "..": { "x": 1, "y": 2, "z": 3 } } }""")]
+    public void Build_PropertyNamesWithPathCharacters_KeepEveryRow(string body)
+    {
+        var change = Change(JsonSerializer.Serialize(body));
+        var expanded = AzApiJsonTextExpander.Expand(change, ["body"], ignoreAzureIdCaseChanges: true, includeUnchanged: false);
+
+        var payload = AzApiPayloadBuilder.Build(expanded, change, "body");
+
+        payload.Groups.SelectMany(group => group.Rows).Should().HaveCount(expanded.AttributeChanges.Count(row => row.Name.StartsWith("body.", StringComparison.Ordinal)))
+            .And.HaveCountGreaterThan(2).And.OnlyContain(row => row.Path.Length > 0);
+        HtmlTestSupport.Render(Plan(JsonSerializer.Serialize(body)), mappingPath: null).Html.Should().Contain("aria-label=\"Body of azapi_resource.x\"");
+    }
+
+    /// <summary>A cell links to one large value, so a list with a large and a short item stays in the rows.</summary>
+    [Test]
+    public void Build_ListItemWithALargeAndAShortValue_IsNoTable()
+    {
+        var large = new string('x', 300);
+
+        var body = JsonSerializer.Serialize($$"""{ "list": [{ "name": "a", "values": ["{{large}}", "short-one"], "k": 1 }] }""");
+        var change = Change(body);
+        var expanded = AzApiJsonTextExpander.Expand(change, ["body"], ignoreAzureIdCaseChanges: true, includeUnchanged: false);
+
+        AzApiPayloadBuilder.Build(expanded, change, "body").Tables.Should().BeEmpty();
+        HtmlTestSupport.Render(Plan(body), mappingPath: null).Html.Should().Contain("<code>short-one</code>").And.Contain(large);
+    }
+
+    /// <summary>JSON text that becomes an object with a value known only after apply says so, instead of showing it removed.</summary>
+    [Test]
+    public void Expand_ObjectWithANestedUnknownValue_KeepsTheUnknownRow()
+    {
+        var plan = Plan(
+            """{ "properties": { "b": 1 } }""",
+            before: JsonSerializer.Serialize("""{ "properties": { "a": "known-before", "b": 1 } }"""),
+            unknown: """{ "body": { "properties": { "a": true } } }""");
+
+        var html = HtmlTestSupport.Render(plan, mappingPath: null).Html;
+
+        html.Should().Contain("<del><code>known-before</code></del>").And.Contain("<code data-kind=\"unknown\">⏳\u00A0known after apply</code>");
+    }
+
+    [Test]
+    [Arguments("""{ "p": {} }""", """{ "p": [] }""", "body.p {} []")]
+    [Arguments("""{ "p": [], "q": 1 }""", """{ "q": 1 }""", "body.p [] ")]
+    [Arguments("""{ "p": {} }""", """{ "p": { "x": 1 } }""", "body.p.x  1")]
+    [Arguments("""{ "p": { "x": 1 } }""", """{ "p": {} }""", "body.p.x 1 ")]
+    public void Expand_EmptyObjectsAndLists_HaveARowWhenTheyChange(string before, string after, string expected)
+    {
+        var change = HtmlTestSupport.Render(Plan(JsonSerializer.Serialize(after), before: JsonSerializer.Serialize(before)), mappingPath: null).Model.Changes.Single();
+
+        var expanded = AzApiJsonTextExpander.Expand(change, ["body"], ignoreAzureIdCaseChanges: true, includeUnchanged: false);
+
+        expanded.AttributeChanges.Where(row => row.Name.StartsWith("body", StringComparison.Ordinal)).Select(row => $"{row.Name} {row.Before} {row.After}").Should().Equal(expected);
+    }
+
     /// <summary>Builds the body payload of a created resource.</summary>
     private static AzApiPayload Body(string body)
     {
@@ -104,8 +176,11 @@ public class AzApiPayloadBuilderTests
 
     /// <summary>Builds the model of a created <c>azapi_resource</c>.</summary>
     private static ResourceChangeModel Change(string body)
-    {
-        var plan = new TerraformPlanParser().Parse($$"""
+        => HtmlTestSupport.Render(Plan(body), mappingPath: null).Model.Changes.Single();
+
+    /// <summary>Builds the plan of an <c>azapi_resource</c> that is created, or updated when it has a body before.</summary>
+    private static TerraformPlan Plan(string body, string? before = null, string unknown = "{}")
+        => new TerraformPlanParser().Parse($$"""
             {
               "format_version": "1.2",
               "terraform_version": "1.14.0",
@@ -116,11 +191,16 @@ public class AzApiPayloadBuilderTests
                   "type": "azapi_resource",
                   "name": "x",
                   "provider_name": "registry.terraform.io/azure/azapi",
-                  "change": { "actions": ["create"], "before": null, "after": { "type": "Microsoft.Web/sites@2024-04-01", "name": "x", "body": {{body}} }, "after_unknown": {}, "before_sensitive": false, "after_sensitive": {} }
+                  "change": {
+                    "actions": ["{{(before is null ? "create" : "update")}}"],
+                    "before": {{(before is null ? "null" : $$"""{ "type": "Microsoft.Web/sites@2024-04-01", "name": "x", "body": {{before}} }""")}},
+                    "after": { "type": "Microsoft.Web/sites@2024-04-01", "name": "x", "body": {{body}} },
+                    "after_unknown": {{unknown}},
+                    "before_sensitive": {},
+                    "after_sensitive": {}
+                  }
                 }
               ]
             }
             """);
-        return HtmlTestSupport.Render(plan, mappingPath: null).Model.Changes.Single();
-    }
 }

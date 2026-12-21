@@ -30,8 +30,8 @@ internal static class AzApiPayloadBuilder
     /// <param name="change">The resource, with its JSON text payloads expanded (<see cref="AzApiJsonTextExpander"/>).</param>
     /// <param name="original">The resource as the report holds it, whose rows are claimed.</param>
     /// <param name="attribute">The payload attribute.</param>
-    /// <param name="allowTables">Whether lists may become tables; not for a payload whose values are always hidden, because
-    /// a table also shows unchanged values.</param>
+    /// <param name="allowTables">Whether lists may become tables and list objects are named in paths; not for a payload whose
+    /// values are always hidden: a table also shows unchanged values, and the name of an object is one of its values.</param>
     /// <param name="shownElsewhere">Paths below the payload that another section shows, or <c>null</c>.</param>
     /// <returns>The payload.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the attribute rows, list tables and grouping (docs/features/171-html-output/).")]
@@ -44,17 +44,19 @@ internal static class AzApiPayloadBuilder
             && shownElsewhere?.Contains(Relative(row.Name, attribute)) != true).ToList();
         var tables = allowTables ? AzApiListTableBuilder.Build(change, attribute) : [];
         var inTables = tables.SelectMany(table => table.Table.Claimed).ToHashSet<AttributeChangeModel>(ReferenceEqualityComparer.Instance);
-        var rest = rows.Where(row => !inTables.Contains(row) && !IsNameShownInPath(change, row, rows)).ToList();
-        var stripPrefix = CanStripPropertiesPrefix(rows.Select(row => Relative(row.Name, attribute)));
+        var rest = rows.Where(row => !inTables.Contains(row) && !(allowTables && IsNameShownInPath(change, row, rows))).ToList();
+        var stripPrefix = CanStripPropertiesPrefix(rows.Select(row => Relative(PathOf(row), attribute)));
 
         return new AzApiPayload(
             change,
             attribute,
-            Group(rest.ConvertAll(row => new AzApiPayloadRow(ShortPath(row.Name, attribute, stripPrefix), row))),
+            Group(rest.ConvertAll(row => new AzApiPayloadRow(ShortPath(PathOf(row), attribute, stripPrefix), row))),
             tables.Select(table => table with { Path = ShortPath(table.Path, attribute, stripPrefix) }).ToList(),
             claimed,
             rows.Where(row => row.IsLarge).ToList(),
             State(change, attribute, rows.Count > 0));
+
+        string PathOf(AttributeChangeModel row) => allowTables ? row.Name : row.SourcePath;
     }
 
     /// <summary>
@@ -126,8 +128,13 @@ internal static class AzApiPayloadBuilder
         var others = rows.Select((row, index) => (Row: row, Index: index)).Where(item => !grouped.Contains(item.Index)).ToList();
         foreach (var group in AzApiGrouping.IdentifyGroups(others.ConvertAll(item => new AzApiBodyProperty(WithoutKeys(item.Row.Path), null, IsLarge: false))))
         {
-            groups.Add((others[group.FirstIndex].Index, group.Prefix, group.MemberIndexes.Select(index => others[index].Row).ToList()));
-            grouped.UnionWith(group.MemberIndexes.Select(index => others[index].Index));
+            // A property name with a dot makes the prefix differ from the paths; its rows keep their whole path.
+            var members = group.MemberIndexes.Select(index => others[index]).Where(item => BelowStart(item.Row.Path, group.Prefix) > 0).ToList();
+            if (members.Count >= AzApiListTableBuilder.GroupThreshold)
+            {
+                groups.Add((members[0].Index, group.Prefix, members.ConvertAll(item => item.Row)));
+                grouped.UnionWith(members.Select(item => item.Index));
+            }
         }
 
         var result = new List<AzApiPayloadGroup>();
@@ -144,16 +151,35 @@ internal static class AzApiPayloadBuilder
     }
 
     /// <summary>
-    /// Returns a path below a group's path. The prefix <c>properties.</c> may still be on the path but not on the group's.
+    /// Returns a path below a group's path.
     /// </summary>
     /// <param name="path">The path.</param>
     /// <param name="group">The group's path.</param>
     /// <returns>The rest of the path.</returns>
     private static string Below(string path, string group)
     {
-        var start = path.StartsWith(group, StringComparison.Ordinal) ? group.Length : PropertiesPrefix.Length + group.Length;
-        var rest = path[start..].TrimStart('.');
-        return rest.Length == 0 ? path : rest;
+        var start = BelowStart(path, group);
+        return start < 0 ? path : path[start..].TrimStart('.');
+    }
+
+    /// <summary>
+    /// Returns where the rest of a path begins below a group's path. The prefix <c>properties.</c> may still be on the path
+    /// but not on the group's.
+    /// </summary>
+    /// <param name="path">The path.</param>
+    /// <param name="group">The group's path.</param>
+    /// <returns>The position of the separator after the group's path, or -1 when the path is not below it.</returns>
+    private static int BelowStart(string path, string group)
+    {
+        foreach (var prefix in new[] { group, PropertiesPrefix + group })
+        {
+            if (path.Length > prefix.Length + 1 && path.StartsWith(prefix, StringComparison.Ordinal) && path[prefix.Length] is '.' or '[')
+            {
+                return prefix.Length;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>

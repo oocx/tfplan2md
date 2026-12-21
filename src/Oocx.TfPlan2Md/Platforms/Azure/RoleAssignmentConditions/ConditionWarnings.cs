@@ -22,7 +22,7 @@ internal enum ConditionWarningSeverity
 /// </summary>
 /// <param name="Severity">The severity.</param>
 /// <param name="Text">The warning text as escaped markdown.</param>
-internal sealed record ConditionWarning(ConditionWarningSeverity Severity, string Text);
+internal sealed record ConditionWarning(ConditionWarningSeverity Severity, ConditionText Text);
 
 /// <summary>
 /// Raises the condition warnings of spec W2, W3 and W5, in the order of design section 4:
@@ -31,11 +31,11 @@ internal sealed record ConditionWarning(ConditionWarningSeverity Severity, strin
 /// </summary>
 internal static class ConditionWarnings
 {
-    /// <summary>Action label of the write clause.</summary>
-    internal const string AssignRoles = "`Assign roles`";
+    /// <summary>Gets the action label of the write clause.</summary>
+    internal static ConditionText AssignRoles { get; } = ConditionText.Code("Assign roles");
 
-    /// <summary>Action label of the delete clause.</summary>
-    internal const string RemoveRoles = "`Remove roles`";
+    /// <summary>Gets the action label of the delete clause.</summary>
+    internal static ConditionText RemoveRoles { get; } = ConditionText.Code("Remove roles");
 
     /// <summary>Dimensions in the order W2c lists them.</summary>
     private static readonly ConstraintDimension[] Dimensions = [ConstraintDimension.Roles, ConstraintDimension.PrincipalTypes, ConstraintDimension.Principals];
@@ -45,7 +45,7 @@ internal static class ConditionWarnings
     /// </summary>
     internal static ConditionWarning ConditionRemoved { get; } = new(
         ConditionWarningSeverity.High,
-        "The condition is removed. After this change, the role assignment is not constrained by a condition.");
+        ConditionText.Literal("The condition is removed. After this change, the role assignment is not constrained by a condition."));
 
     /// <summary>
     /// Raises the delegation warnings W2a–W2d for a recognised condition.
@@ -58,18 +58,18 @@ internal static class ConditionWarnings
         List<ConditionWarning> warnings = [];
         if (condition.Write is null)
         {
-            warnings.Add(new(ConditionWarningSeverity.High, $"{AssignRoles} is not restricted by this condition. Any role may be assigned to any principal."));
+            warnings.Add(new(ConditionWarningSeverity.High, AssignRoles + " is not restricted by this condition. Any role may be assigned to any principal."));
         }
         else
         {
             warnings.AddRange(PrivilegedRoles(condition.Write.Roles).Select(role => new ConditionWarning(
                 ConditionWarningSeverity.High,
-                $"{AssignRoles} allows the privileged role 🛡️{MarkdownHelpers.NonBreakingSpace}{role}. The delegate can grant this role and escalate privileges.")));
+                AssignRoles + $" allows the privileged role 🛡️{MarkdownHelpers.NonBreakingSpace}{role}. The delegate can grant this role and escalate privileges.")));
         }
 
         if (condition.Delete is null)
         {
-            warnings.Add(new(ConditionWarningSeverity.Medium, $"{RemoveRoles} is not restricted by this condition. Any role assignment at this scope may be removed."));
+            warnings.Add(new(ConditionWarningSeverity.Medium, RemoveRoles + " is not restricted by this condition. Any role assignment at this scope may be removed."));
         }
 
         if (condition is { Write: { } write, Delete: { } delete })
@@ -82,9 +82,9 @@ internal static class ConditionWarnings
                 {
                     warnings.Add(new(
                         ConditionWarningSeverity.Low,
-                        $"{AssignRoles} and {RemoveRoles} allow different {ConditionCellFormatter.Label(dimension)}: "
-                        + $"{AssignRoles} allows {ConditionCellFormatter.FormatCell(writeSet, dimension, references)}; "
-                        + $"{RemoveRoles} allows {ConditionCellFormatter.FormatCell(deleteSet, dimension, references)}."));
+                        AssignRoles + " and " + RemoveRoles + $" allow different {ConditionCellFormatter.Label(dimension)}: "
+                        + AssignRoles + " allows " + ConditionCellFormatter.FormatCell(writeSet, dimension, references) + "; "
+                        + RemoveRoles + " allows " + ConditionCellFormatter.FormatCell(deleteSet, dimension, references) + "."));
                 }
             }
         }

@@ -15,7 +15,7 @@ internal sealed record ConditionSectionModel(
     string? VersionText,
     string Verdict,
     IReadOnlyList<ConditionWarning> Warnings,
-    IReadOnlyList<string> Changes,
+    IReadOnlyList<ConditionText> Changes,
     ConditionSummaryTable? Table,
     ConditionRawView? RawView)
 {
@@ -37,7 +37,7 @@ internal sealed record ConditionSummaryTable(string? Label, IReadOnlyList<Condit
 /// <param name="Roles">The allowed roles cell.</param>
 /// <param name="PrincipalTypes">The allowed principal types cell.</param>
 /// <param name="Principals">The allowed principals cell.</param>
-internal sealed record ConditionSummaryRow(string Action, string Roles, string PrincipalTypes, string Principals);
+internal sealed record ConditionSummaryRow(ConditionText Action, ConditionText Roles, ConditionText PrincipalTypes, ConditionText Principals);
 
 /// <summary>
 /// The collapsed raw view (P3, P4).
@@ -52,4 +52,12 @@ internal sealed record ConditionRawView(string? Before, string? After, IReadOnly
 /// </summary>
 /// <param name="Id">The GUID.</param>
 /// <param name="ResolvedAs">The escaped resolved name, or <c>not resolved</c>.</param>
-internal sealed record ConditionReferenceRow(string Id, string ResolvedAs);
+internal sealed record ConditionReferenceRow(string Id, ConditionText ResolvedAs);
+
+/// <summary>
+/// The options of the condition section, the same for each output format.
+/// </summary>
+/// <param name="ShowSensitive">Whether sensitive values are shown (<c>--show-sensitive</c>).</param>
+/// <param name="ShowUnchangedValues">Whether an unchanged condition is shown (<c>--show-unchanged-values</c>).</param>
+/// <param name="Identity">The identity services that resolve other IDs, or <c>null</c>.</param>
+internal sealed record ConditionSectionOptions(bool ShowSensitive, bool ShowUnchangedValues, MarkdownGeneration.Identity.IdentityServices? Identity);

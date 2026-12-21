@@ -37,6 +37,25 @@ internal static class ConditionSectionBuilder
         IRenderContext context,
         IRoleDefinitionResolver roleResolver,
         IPrincipalMapper principalMapper)
+        => Build(
+            input,
+            new ConditionSectionOptions(context.ShowSensitive, context.ShowUnchangedValues, context.ValueFormatterRegistry?.Identity),
+            roleResolver,
+            principalMapper);
+
+    /// <summary>
+    /// Builds the section model for any output format.
+    /// </summary>
+    /// <param name="input">The condition of the resource change.</param>
+    /// <param name="context">The sensitivity and unchanged-value options and the identity services.</param>
+    /// <param name="roleResolver">Role resolver for R1.</param>
+    /// <param name="principalMapper">Principal mapper for R2.</param>
+    /// <returns>The model, or <c>null</c> when no section is shown (P6, P8).</returns>
+    internal static ConditionSectionModel? Build(
+        ConditionInput input,
+        ConditionSectionOptions context,
+        IRoleDefinitionResolver roleResolver,
+        IPrincipalMapper principalMapper)
     {
         var isCreate = input.Action == TerraformActions.Create;
         var isDelete = input.Action is TerraformActions.Delete or TerraformActions.Forget;
@@ -60,7 +79,7 @@ internal static class ConditionSectionBuilder
             roleResolver,
             principalMapper,
             input.ResourceAddress,
-            context.ValueFormatterRegistry?.Identity);
+            context.Identity);
         var beforeCondition = Recognize(before);
         var afterCondition = Recognize(after);
 
@@ -86,7 +105,7 @@ internal static class ConditionSectionBuilder
     /// <param name="afterCondition">The recognised after condition, or <c>null</c>.</param>
     /// <param name="versionText">The heading version text.</param>
     /// <param name="references">The resolved references.</param>
-    /// <param name="context">The render context.</param>
+    /// <param name="context">The options.</param>
     /// <returns>The model, or <c>null</c> for an unchanged condition without <c>--show-unchanged-values</c>.</returns>
     private static ConditionSectionModel? BuildUpdate(
         ConditionSide before,
@@ -95,7 +114,7 @@ internal static class ConditionSectionBuilder
         DelegationCondition? afterCondition,
         string? versionText,
         ConditionReferences references,
-        IRenderContext context)
+        ConditionSectionOptions context)
     {
         var unchangedTable = afterCondition is null ? null : ConditionSummaryTableBuilder.Build(afterCondition, null, references);
         if (before.HasText && after.HasText && string.Equals(before.Text, after.Text, StringComparison.Ordinal))
@@ -157,9 +176,9 @@ internal static class ConditionSectionBuilder
     /// </summary>
     /// <param name="before">The before side.</param>
     /// <param name="after">The after side.</param>
-    /// <param name="context">The render context.</param>
+    /// <param name="context">The options.</param>
     /// <returns>The verdict, or <c>null</c> when the condition can be shown.</returns>
-    private static string? MaskedVerdict(ConditionSide before, ConditionSide after, IRenderContext context)
+    private static string? MaskedVerdict(ConditionSide before, ConditionSide after, ConditionSectionOptions context)
     {
         if ((before.IsSensitive || after.IsSensitive) && !context.ShowSensitive)
         {

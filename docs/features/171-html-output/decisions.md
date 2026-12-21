@@ -705,6 +705,14 @@ was checked, what remains uncertain, and one suggested next step.
     Checked: `scripts/test-2x.sh --all` 4,010 of 4,023, all 13 failures browser tests; the browser classes alone 54 of 54;
     html-validate on 174 reports; the markdown of the 37 azapi plans is unchanged.
 
+- **2026-12-21** — Maintainer feedback on the cards:
+  - The address line (with its copy button) and the "Attributes" caption are removed from every card. The module heading has
+    the module path and the card header has the type, name and instance key, so no information is lost. The table keeps the
+    name for screen readers (`aria-label`). Copy buttons remain on full IDs.
+  - A card that would now be empty says "No attributes." Test: `CardHeaders_IdentifyEveryInstance`.
+  - **Checked:** `scripts/test-2x.sh --all` 4,023 of 4,024 (`Verdict_IsNeverFiltered`, known flaky); the browser classes alone
+    54 of 54; html-validate on 174 reports; the markdown of the 37 azapi plans is unchanged. The demo is 145,007 bytes.
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.

@@ -33,7 +33,7 @@ internal static class AttributeTableView
         var inlineRows = view is null ? change.MergedInlineAttributeChanges : change.MergedInlineAttributeChanges.Where(row => !view.Claimed.Contains(row)).ToList();
         if (inlineRows.Count > 0 || rows.Any(row => !table.IsTag(row)))
         {
-            StartTable(html, table, "Attributes");
+            StartTable(html, table, caption: null);
             var tree = elements.Count > 0 ? NamedElementTree.Build(rows, elements, context.Model.ShowUnchangedValues) : null;
             if (tree is not null)
             {
@@ -47,9 +47,9 @@ internal static class AttributeTableView
             AttributeRowView.WriteRows(html, table, inlineRows);
             html.End().End();
         }
-        else if (view is null && rows.Count == 0 && ExpectsRows(change))
+        else if (view is not { WriteBeforeTable: not null } and not { WriteAfterTable: not null } && rows.Count == 0 && ExpectsRows(change))
         {
-            html.Element("p", "No attribute changes.");
+            html.Element("p", change.Action is TerraformActions.Create or TerraformActions.Delete ? "No attributes." : "No attribute changes.");
         }
 
         if (change.SecondaryAttributeChanges.Count > 0)
@@ -63,12 +63,13 @@ internal static class AttributeTableView
     }
 
     /// <summary>
-    /// Returns whether a resource without attribute rows needs a note: it changes, and no child resource explains how.
+    /// Returns whether a resource without attribute rows needs a note, so its card is not empty: no child resource
+    /// explains the change.
     /// </summary>
     /// <param name="change">The resource.</param>
     /// <returns><c>true</c> to write the note.</returns>
     private static bool ExpectsRows(ResourceChangeModel change)
-        => change.Action is not (TerraformActions.Create or TerraformActions.Delete) && change.ChildResourceGroups.Count == 0 && change.MergedChildResources.Count == 0;
+        => change.ChildResourceGroups.Count == 0 && change.MergedChildResources.Count == 0;
 
     /// <summary>
     /// Returns the named elements that still hold a row once a provider view took its rows: the elements of the rows and
@@ -98,11 +99,19 @@ internal static class AttributeTableView
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="table">The table context.</param>
-    /// <param name="caption">The caption.</param>
-    private static void StartTable(HtmlWriter html, AttributeTableContext table, string caption)
+    /// <param name="caption">The caption, or <c>null</c> for the main table, whose place in the card says what it is.</param>
+    private static void StartTable(HtmlWriter html, AttributeTableContext table, string? caption)
     {
         html.Start("table", "attr-table").Attribute("data-sides", table.TwoSided ? "2" : "1");
-        html.Element("caption", caption);
+        if (caption is null)
+        {
+            html.Attribute("aria-label", "Attributes");
+        }
+        else
+        {
+            html.Element("caption", caption);
+        }
+
         html.Start("thead").Start("tr");
         html.Start("th").Attribute("scope", "col").Text("Attribute").End();
         if (table.TwoSided)

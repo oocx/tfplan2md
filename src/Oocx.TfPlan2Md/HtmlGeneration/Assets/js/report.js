@@ -84,7 +84,7 @@
     help.hidden = false;
   }
 
-  // Copy: a button after every value marked data-copy (addresses and full IDs). Without the script, one click selects
+  // Copy: a button after every value marked data-copy (full IDs and other long values). Without the script, one click selects
   // the whole value (user-select: all). The Clipboard API may be refused in a sandboxed frame; then the value is
   // selected and copied with the copy command, and if that fails too, the button asks for Ctrl+C.
   function selectText(element) {

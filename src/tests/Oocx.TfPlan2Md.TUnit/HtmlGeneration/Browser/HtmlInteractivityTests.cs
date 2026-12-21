@@ -130,16 +130,16 @@ public class HtmlInteractivityTests
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
         var page = report.Page;
-        var closedAddress = page.Locator("#r-azurerm_storage_account-data > details > div > p").First;
-        var openAddress = page.Locator("#r-azurerm_storage_account-logs > details > div > p").First;
-        (await closedAddress.IsVisibleAsync()).Should().BeFalse();
+        var closedTable = page.Locator("#r-azurerm_storage_account-data > details > div > table").First;
+        var openTable = page.Locator("#r-azurerm_storage_account-logs > details > div > table").First;
+        (await closedTable.IsVisibleAsync()).Should().BeFalse();
 
         await page.Locator("button[popovertarget=view]").ClickAsync();
         await page.Locator("#xs-open").CheckAsync();
-        (await closedAddress.IsVisibleAsync()).Should().BeTrue();
+        (await closedTable.IsVisibleAsync()).Should().BeTrue();
 
         await page.Locator("#xs-closed").CheckAsync();
-        (await openAddress.IsVisibleAsync()).Should().BeFalse();
+        (await openTable.IsVisibleAsync()).Should().BeFalse();
     }
 
     [Test]
@@ -522,7 +522,7 @@ public class HtmlInteractivityTests
 
         await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
 
-        (await page.Locator("#r-azurerm_storage_account-data > details > div > p").First.IsVisibleAsync()).Should().BeTrue();
+        (await page.Locator("#r-azurerm_storage_account-data > details > div > table").First.IsVisibleAsync()).Should().BeTrue();
         (await page.Locator(".toolbar").IsVisibleAsync()).Should().BeFalse();
     }
 

@@ -63,10 +63,5 @@
     :scope > details > div {
       padding: 0.75rem;
     }
-
-    :scope > details > div > p:first-child {
-      color: var(--fg-muted);
-      font-size: 0.875rem;
-    }
   }
 }

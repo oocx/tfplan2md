@@ -171,6 +171,29 @@ public partial class HtmlReportInvariantTests
     }
 
     /// <summary>
+    /// The card header and the module heading identify every instance, so the card needs no address line; a card without
+    /// attributes is not empty.
+    /// </summary>
+    [Test]
+    public void CardHeaders_IdentifyEveryInstance()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "sibling-resource-headings-plan.json")));
+
+        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null);
+
+        html.Should().Contain("app_nsg[0]</code></h").And.Contain("app_nsg[1]</code></h")
+            .And.Contain("complex_app[\"blue\"]</code></h")
+            .And.Contain("module.network</code>")
+            .And.NotContain("<p>Address ");
+        var minimal = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "minimal-plan.json")));
+        var (_, minimalHtml) = HtmlTestSupport.Render(minimal, mappingPath: null);
+        minimalHtml.Should().Contain("No attributes.");
+        var bare = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "outputs-with-azure-ids-plan.json")));
+        var (_, bareHtml) = HtmlTestSupport.Render(bare, mappingPath: null);
+        bareHtml.Should().NotContain("<div></div></details>", because: "a provider view without content gets the note too");
+    }
+
+    /// <summary>
     /// The plan that covers the AzAPI views keeps the document rules: unique ids, resolved links, nothing loaded.
     /// </summary>
     [Test]

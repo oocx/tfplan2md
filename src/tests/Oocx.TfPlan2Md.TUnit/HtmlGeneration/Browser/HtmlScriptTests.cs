@@ -24,7 +24,7 @@ public class HtmlScriptTests
         var rendered = await page.EvaluateAsync<bool[]>(Cards + ".map(d => d.open)");
         rendered.Should().Contain(false).And.Contain(true);
         var card = page.Locator("#r-azurerm_storage_account-data > details");
-        var content = page.Locator("#r-azurerm_storage_account-data > details > div > p").First;
+        var content = page.Locator("#r-azurerm_storage_account-data > details > div > table").First;
         (await content.IsVisibleAsync()).Should().BeFalse();
 
         await page.Locator("button[popovertarget=view]").ClickAsync();
@@ -84,7 +84,7 @@ public class HtmlScriptTests
 
         (await page.Locator("#r-module-network-azurerm_subnet-db > details > summary").IsVisibleAsync()).Should().BeTrue(because: "the match shows although its parent card starts closed");
         await page.Locator("#r-module-network-azurerm_subnet-db > details > summary").ClickAsync();
-        (await page.Locator("#r-module-network-azurerm_subnet-db > details > div > p").First.IsVisibleAsync()).Should().BeTrue();
+        (await page.Locator("#r-module-network-azurerm_subnet-db > details > div > table").First.IsVisibleAsync()).Should().BeTrue();
         (await page.Locator("#r-module-network-azurerm_virtual_network-spoke > details > summary").IsVisibleAsync()).Should().BeFalse(because: "the parent does not match");
         (await page.Locator("#r-module-network-azurerm_subnet-app > details > summary").IsVisibleAsync()).Should().BeFalse();
         (await BrowserProbes.ShownCountAsync(page)).Should().Be(1);
@@ -102,33 +102,49 @@ public class HtmlScriptTests
         (await page.Locator("img").CountAsync()).Should().Be(0);
     }
 
-    [Test]
-    public async Task CopyButton_CopiesTheAddress(CancellationToken cancellationToken)
+    /// <summary>The full ID that the first 🔗 button of the demo's container app shows.</summary>
+    private const string ContainerAppParentId = "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-tfplan2md-demo";
+
+    /// <summary>
+    /// Opens the container app and its first full ID, and returns the copy button beside the ID.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The copy button.</returns>
+    private static async Task<Microsoft.Playwright.ILocator> OpenFullIdAsync(Microsoft.Playwright.IPage page)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, fragment: "r-azurerm_storage_account-logs", cancellationToken: cancellationToken);
+        await page.EvaluateAsync("() => { document.querySelector('#r-azapi_resource-container_app > details').open = true; }");
+        var show = page.Locator("#r-azapi_resource-container_app button[aria-label='Show full ID']").First;
+        await show.ClickAsync();
+        return page.Locator("#" + await show.GetAttributeAsync("popovertarget") + " [data-copy-button]");
+    }
+
+    [Test]
+    public async Task CopyButton_CopiesTheFullId(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, fragment: "r-azapi_resource-container_app", cancellationToken: cancellationToken);
         var page = report.Page;
         await report.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        var button = page.Locator("#r-azurerm_storage_account-logs [data-copy-button]").First;
+        var button = await OpenFullIdAsync(page);
 
         await button.ClickAsync();
 
         await Microsoft.Playwright.Assertions.Expect(button).ToHaveTextAsync("✓");
-        (await page.EvaluateAsync<string>("() => navigator.clipboard.readText()")).Should().Be("azurerm_storage_account.logs");
+        (await page.EvaluateAsync<string>("() => navigator.clipboard.readText()")).Should().Be(ContainerAppParentId);
     }
 
     [Test]
     public async Task CopyButton_FallsBackToTheSelection_WhenTheClipboardApiIsRefused(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, fragment: "r-azurerm_storage_account-logs", cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, fragment: "r-azapi_resource-container_app", cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => { navigator.clipboard.writeText = () => Promise.reject(new DOMException('refused', 'NotAllowedError')); }");
-        var button = page.Locator("#r-azurerm_storage_account-logs [data-copy-button]").First;
+        var button = await OpenFullIdAsync(page);
 
         await button.ClickAsync();
 
         await Microsoft.Playwright.Assertions.Expect(button).Not.ToHaveTextAsync("📋");
         (await button.InnerTextAsync()).Should().BeOneOf("✓", "Ctrl+C");
-        (await page.EvaluateAsync<string>("() => window.getSelection().toString()")).Should().Be("azurerm_storage_account.logs");
+        (await page.EvaluateAsync<string>("() => window.getSelection().toString()")).Should().Be(ContainerAppParentId);
     }
 
     [Test]

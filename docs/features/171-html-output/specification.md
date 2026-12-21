@@ -111,7 +111,7 @@ accessible name, and is built from shown values only, so it never holds a sensit
 | Theme toggle (light/dark/auto) and print | ✔ (radio + `:has()`, not persisted) | — |
 | Find in page that opens collapsed sections | ✔ (Ctrl+F with `<details>` / `hidden="until-found"`) | — |
 | Search box with filtering over addresses and summaries | — | ✔ |
-| Copy address / resource ID | select all with one click (`user-select: all`) | clipboard button |
+| Copy resource ID | select all with one click (`user-select: all`) | clipboard button |
 | Keyboard navigation (`j`/`k`, `/`, `e`) | Tab order and anchors | ✔ |
 
 ### 2.6 Deferred to 2.x (after 2.0)

@@ -46,7 +46,6 @@ internal static class ResourceView
         html.End();
 
         html.Start("div");
-        html.Start("p").Text("Address ").StartCode(change.Address).Attribute("data-copy").Text(change.Address).End().End();
         if (parts is null && context.SpecialisedResourceTypes.Contains(change.Type))
         {
             html.Start("p", "note").Attribute("role", "note").Attribute("data-tone", "notice")

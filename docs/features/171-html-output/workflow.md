@@ -45,6 +45,9 @@ per-change UAT, Release Manager, retrospective.
 
 ### 1.3 Models and effort for implementation
 
+Claude models are Opus 5.6 (`claude-opus-5-6`) and Sonnet 5.6 (`claude-sonnet-5-6`), since
+2026-12-21 (§4).
+
 One Opus session does the work itself. It hands only well-defined, repetitive tasks to Sonnet
 subagents. There is no separate "advisor" and "developer": a cold-started developer agent
 would have to re-learn what the session already knows. The alternating cross-family reviews

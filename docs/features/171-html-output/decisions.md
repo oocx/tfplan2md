@@ -667,6 +667,8 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-21 | — | AzureRM rule tables (preview feedback, first round, confirmed in the second): attribute tables keep the readable Azure ID form, and only rule table cells use the compact ID chip; wildcard ports stay visible (`✳️`); a rule's other attributes go into the Description cell, as in markdown; direction and access are merged into one "Access" icon column. |
 | 2026-12-21 | — | Ports in HTML rule tables (option B of four rendered options): the protocol has its own column, and source and destination ports each have their own column beside their addresses, under one shared `Source` / `Destination` header (`colspan`). The Change column has no visible header text, but screen readers still read it. Supersedes the "addresses carry their ports" layout of the first round. |
 | 2026-12-21 | — | HTML shows a value known only after apply as a compact chip: `⏳ known after apply`, or `⏳` plus the short name of the referenced resource, with the whole reference in a hover/focus popover. The readable Azure ID in HTML drops "in resource group" and "of subscription", and the 📁 and 🔑 icons carry their names. Markdown keeps both texts. |
+| 2026-12-21 | — | The AzureRM HTML views are approved in the PR Artifacts preview after two feedback rounds. Step 4 continues with one provider per session: AzApi, then Azure AD/MsGraph, then Azure DevOps. |
+| 2026-12-21 | — | Claude work on the branch uses Opus 5.6 and Sonnet 5.6 instead of the 5.5 versions. The split between Opus and Sonnet (§1.3) is unchanged. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

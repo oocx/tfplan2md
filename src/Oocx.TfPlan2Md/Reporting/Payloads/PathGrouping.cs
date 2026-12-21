@@ -15,10 +15,11 @@ internal static class PathGrouping
     /// Identifies grouped prefixes from flattened properties.
     /// </summary>
     /// <param name="properties">Flattened properties.</param>
+    /// <param name="stripPropertiesPrefix">Whether group paths leave out <c>properties.</c>.</param>
     /// <returns>Groups ordered by first appearance.</returns>
-    internal static IReadOnlyList<PathGroup> IdentifyGroups(IReadOnlyList<PathProperty> properties)
+    internal static IReadOnlyList<PathGroup> IdentifyGroups(IReadOnlyList<PathProperty> properties, bool stripPropertiesPrefix = true)
     {
-        var pathInfos = ExtractPathInfos(properties);
+        var pathInfos = ExtractPathInfos(properties, stripPropertiesPrefix);
         var arrayCandidates = BuildArrayCandidates(pathInfos);
         var arrayGroups = SelectByThreshold(arrayCandidates, PathGroupKind.Array);
 
@@ -63,13 +64,13 @@ internal static class PathGrouping
         return normalizedPath;
     }
 
-    private static List<PathInfo> ExtractPathInfos(IReadOnlyList<PathProperty> properties)
+    private static List<PathInfo> ExtractPathInfos(IReadOnlyList<PathProperty> properties, bool stripPropertiesPrefix)
     {
         List<PathInfo> result = [];
 
         for (var index = 0; index < properties.Count; index++)
         {
-            var path = RemovePropertiesPrefix(properties[index].Path);
+            var path = stripPropertiesPrefix ? RemovePropertiesPrefix(properties[index].Path) : properties[index].Path;
             var segments = path.Split('.', StringSplitOptions.RemoveEmptyEntries).ToList();
             result.Add(new PathInfo(index, path, segments));
         }

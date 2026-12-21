@@ -50,7 +50,7 @@
     }
 
     /* Paper has no tooltips: an icon-only value prints its name. */
-    .rule-table span[role="img"]::after {
+    :is(.rule-table, .member-table) span[role="img"]::after {
       content: "\00A0" attr(title);
     }
 

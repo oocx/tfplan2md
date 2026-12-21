@@ -2,13 +2,12 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
-using Oocx.TfPlan2Md.Providers.AzApi.Models;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Payloads;
 using Oocx.TfPlan2Md.Tests.HtmlGeneration;
 using TUnit.Core;
 
-namespace Oocx.TfPlan2Md.Tests.Providers.AzApi;
+namespace Oocx.TfPlan2Md.Tests.Reporting;
 
 /// <summary>
 /// Tests the format-neutral model of an AzAPI payload: which rows become tables or groups, that no row is lost, and how
@@ -61,6 +60,26 @@ public class JsonPayloadBuilderTests
         var payload = Body("""{ "sku": "outer", "properties": { "sku": "inner" } }""");
 
         payload.Groups.SelectMany(group => group.Rows).Select(row => row.Path).Should().BeEquivalentTo("sku", "properties.sku");
+    }
+
+    [Test]
+    public void Build_WithoutPrefixStripping_KeepsPropertiesOnGroupPaths()
+    {
+        var change = Change("""{ "properties": { "network": { "a": 1, "b": 2, "c": 3 } } }""");
+
+        var payload = JsonPayloadBuilder.Build(change, change, "body", stripPropertiesPrefix: false);
+
+        payload.Groups.Select(group => group.Path).Should().Equal("properties.network");
+        payload.Groups[0].Rows.Select(row => row.Path).Should().Equal("a", "b", "c");
+    }
+
+    [Test]
+    public void Build_CollidingNestedPaths_FormSeparateGroups()
+    {
+        var payload = Body("""{ "network": { "a": 1, "b": 2, "c": 3 }, "properties": { "network": { "a": 4, "b": 5, "c": 6 } } }""");
+
+        payload.Groups.Select(group => group.Path).Should().Equal("network", "properties.network");
+        payload.Groups.Should().OnlyContain(group => group.Rows.Count == 3);
     }
 
     [Test]

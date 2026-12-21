@@ -16,7 +16,8 @@ namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
 /// <remarks>
 /// Format-neutral. Values come from the masked attribute rows, so a sensitive member is never in the model as text. The
 /// inline row is claimed only when the members show all of it (ADR-013): a masked, large, wholly unknown or merely
-/// reordered list stays in the attribute table.
+/// reordered list stays in the attribute table, and so does a changed list with an element known only after apply, whose
+/// elements cannot be compared.
 /// Related features: docs/features/036-azuread-resources-enhancements, docs/features/171-html-output/architecture.md (§3.3).
 /// </remarks>
 /// <param name="Members">The member changes: inline ones first, then the separate resources.</param>
@@ -78,6 +79,8 @@ internal sealed record AzureAdGroupMembers(
         if (row is not { IsSensitive: false, IsLarge: false, Collection: { OrderChanged: false } collection }
             || collection.BeforeState is CollectionState.Masked or CollectionState.Unknown
             || collection.AfterState is CollectionState.Masked or CollectionState.Unknown
+            // With an unknown element nothing is compared: removed members would drop out and added ones read as unchanged.
+            || (collection.IsUnresolved && action != TerraformActions.Create)
             || collection.Before.Concat(collection.After).Any(element => element.IsMasked))
         {
             return null;
@@ -99,7 +102,7 @@ internal sealed record AzureAdGroupMembers(
         });
         return [.. removed, .. current];
 
-        static AzureAdGroupMember Member(ElementRowChange change, string? before, string? after) => new(change, before, after, ChildAddress: null, Rows: []);
+        static AzureAdGroupMember Member(ElementRowChange change, string? before, string? after) => new(change, before, after, ChildAddress: null);
     }
 
     /// <summary>
@@ -124,7 +127,7 @@ internal sealed record AzureAdGroupMembers(
             return null;
         }
 
-        return new AzureAdGroupMember(change, before, after, child.Address, row is null ? [] : [row]);
+        return new AzureAdGroupMember(change, before, after, child.Address);
     }
 
     /// <summary>
@@ -179,10 +182,8 @@ internal sealed record AzureAdGroupMembers(
 /// <param name="Before">The member before, or <c>null</c>.</param>
 /// <param name="After">The member after, or <c>null</c>.</param>
 /// <param name="ChildAddress">The membership resource, or <c>null</c> for an element of the inline list.</param>
-/// <param name="Rows">The attribute rows behind the member, for their findings.</param>
 internal sealed record AzureAdGroupMember(
     ElementRowChange Change,
     string? Before,
     string? After,
-    string? ChildAddress,
-    IReadOnlyList<AttributeChangeModel> Rows);
+    string? ChildAddress);

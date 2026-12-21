@@ -92,6 +92,71 @@ public class HtmlEntraViewTests
         table.Should().Contain("John Smith").And.Contain("Priya Patel").And.Contain("1 unchanged member not shown.");
     }
 
+    /// <summary>
+    /// With a member known only after apply, Terraform's list cannot be compared element by element, so the list stays in
+    /// the attribute table with both sides instead of a member table that would lose the removed member.
+    /// </summary>
+    [Test]
+    public void GroupWithAnUnknownMember_KeepsBothSidesOfTheList()
+    {
+        var html = RenderGroup("""
+            "actions": ["update"],
+            "before": { "display_name": "Team", "members": ["kept-member", "removed-member"] },
+            "after": { "display_name": "Team", "members": ["kept-member", "added-member", null] },
+            "after_unknown": { "members": [false, false, true] }
+            """);
+
+        html.Should().Contain("removed-member").And.Contain("added-member")
+            .And.NotContain("class=\"member-table\"");
+    }
+
+    /// <summary>The claimed member list keeps its replacement marker on the member table.</summary>
+    [Test]
+    public void ClaimedMemberList_KeepsItsReplacementMarker()
+    {
+        var html = RenderGroup("""
+            "actions": ["delete", "create"],
+            "before": { "display_name": "Team", "members": ["old-member"] },
+            "after": { "display_name": "Team", "members": ["new-member"] },
+            "after_unknown": {},
+            "replace_paths": [["members"]]
+            """);
+
+        var table = html[html.IndexOf("<section class=\"member-table\"", StringComparison.Ordinal)..];
+        table[..table.IndexOf("</caption>", StringComparison.Ordinal)].Should().Contain("replace");
+    }
+
+    /// <summary>Two IDs with the same mapped name show their IDs beside the name.</summary>
+    [Test]
+    public void GroupMembers_WithTheSameName_ShowTheirIds()
+    {
+        var mapping = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(mapping, """{ "users": { "first-id": "Alex Kim", "second-id": "Alex Kim" } }""");
+
+            var html = RenderGroup("""
+                "actions": ["create"],
+                "before": null,
+                "after": { "display_name": "Team", "members": ["first-id", "second-id"] },
+                "after_unknown": {}
+                """, mapping);
+
+            html.Should().Contain("Alex Kim</code> <code>first-id</code>").And.Contain("Alex Kim</code> <code>second-id</code>");
+        }
+        finally
+        {
+            File.Delete(mapping);
+        }
+    }
+
+    private static string RenderGroup(string change, string? mappingPath = null)
+    {
+        var json = """{ "format_version": "1.2", "terraform_version": "1.9.0", "resource_changes": [ { "address": "azuread_group.team", "mode": "managed", "type": "azuread_group", "name": "team", "provider_name": "registry.terraform.io/hashicorp/azuread", "change": { """
+            + change + " } } ] }";
+        return HtmlTestSupport.Render(new TerraformPlanParser().Parse(json), mappingPath).Html;
+    }
+
     private static string Members(string? mappingPath, params string[] args)
     {
         var (_, html) = HtmlTestSupport.Render(Load(AzureAdViews), mappingPath, args);

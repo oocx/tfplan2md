@@ -43,6 +43,9 @@ internal static class ReportBrowser
     /// <summary>The TestData plan that covers the azapi views: list tables, long paths, large values and a condition.</summary>
     internal const string AzApiViews = "Html/azapi-views-plan.json";
 
+    /// <summary>The Azure AD view plan with <c>--show-unchanged-values</c>, which has unchanged members.</summary>
+    internal const string AzureAdViewsUnchanged = "azuread-unchanged";
+
     /// <summary>The TestData plan with a role assignment whose ABAC condition has a summary table.</summary>
     internal const string ConditionSummary = "issue-695-condition-plan.json";
 
@@ -159,8 +162,18 @@ internal static class ReportBrowser
                     : ["--code-analysis-results", sarif];
                 // A report named after a TestData plan renders that plan without mappings or findings.
                 var testData = report.EndsWith(".json", StringComparison.Ordinal);
-                var plan = new TerraformPlanParser().Parse(await File.ReadAllTextAsync(testData ? Path.Combine("TestData", report) : DemoPaths.DemoPlanPath));
-                var (_, html) = testData ? HtmlTestSupport.Render(plan, mappingPath: null) : HtmlTestSupport.Render(plan, DemoPaths.DemoPrincipalsPath, args);
+                var (planPath, mapping, extraArgs) = (DemoPaths.DemoPlanPath, DemoPaths.DemoPrincipalsPath, args);
+                if (testData)
+                {
+                    (planPath, mapping, extraArgs) = (Path.Combine("TestData", report), null, []);
+                }
+                else if (report == AzureAdViewsUnchanged)
+                {
+                    (planPath, mapping, extraArgs) = (Path.Combine("TestData", "Html", "azuread-views-plan.json"), null, ["--show-unchanged-values"]);
+                }
+
+                var plan = new TerraformPlanParser().Parse(await File.ReadAllTextAsync(planPath));
+                var (_, html) = HtmlTestSupport.Render(plan, mapping, extraArgs);
                 var directory = Path.Combine(Path.GetTempPath(), "tfplan2md-html-behaviour-" + Environment.ProcessId);
                 Directory.CreateDirectory(directory);
                 path = Path.Combine(directory, Path.GetFileNameWithoutExtension(report) + ".html");

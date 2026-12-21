@@ -59,13 +59,17 @@ internal sealed class AzureAdGroupHtmlView(IPrincipalMapper? principalMapper, Fu
     {
         var html = context.Writer;
         html.Start("section", "member-table").Attribute("aria-label", "Members of " + change.Address);
-        html.Start("table").Element("caption", "Members");
+        html.Start("table").Start("caption").Text("Members");
+        // The claimed list's findings and replacement marker; a membership resource shows its own on its card.
+        ElementTableView.WriteMarkers(context, change, members.Claimed);
+        html.End();
         html.Start("thead").Start("tr");
         html.Start("th").Attribute("scope", "col").Start("span").Attribute("data-hidden").Text("Change").End().End();
         html.Start("th").Attribute("scope", "col").Text("Member").End();
         html.Start("th").Attribute("scope", "col").Text("Managed by").End();
         html.End().End();
         html.Start("tbody");
+        var ambiguous = AmbiguousIds(members);
         foreach (var member in members.Members)
         {
             var name = ElementTableView.ChangeAttribute(member.Change);
@@ -73,8 +77,7 @@ internal sealed class AzureAdGroupHtmlView(IPrincipalMapper? principalMapper, Fu
             html.Start("td").Start("span").Attribute("role", "img").Attribute("aria-label", name).Attribute("title", name)
                 .Text(ElementTableView.ChangeIcon(member.Change)).End().End();
             html.Start("th").Attribute("scope", "row");
-            WriteMember(context, change, member);
-            ElementTableView.WriteMarkers(context, change, member.Rows);
+            WriteMember(context, change, member, ambiguous);
             html.End();
             html.Start("td").StartCode(member.ChildAddress ?? AzureAdGroupMembers.MembersAttribute).Attribute("data-wrap")
                 .Text(member.ChildAddress ?? AzureAdGroupMembers.MembersAttribute).End().End();
@@ -97,25 +100,26 @@ internal sealed class AzureAdGroupHtmlView(IPrincipalMapper? principalMapper, Fu
     /// <param name="context">The report context.</param>
     /// <param name="change">The group.</param>
     /// <param name="member">The member.</param>
-    private void WriteMember(HtmlReportContext context, ResourceChangeModel change, AzureAdGroupMember member)
+    /// <param name="ambiguous">The IDs that share their name with another member.</param>
+    private void WriteMember(HtmlReportContext context, ResourceChangeModel change, AzureAdGroupMember member, HashSet<string> ambiguous)
     {
         // A created or destroyed group has one side only, so its members need no edit marks, like its attributes.
         var oneSided = change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget;
         if (oneSided || member.Change == ElementRowChange.Unchanged || string.Equals(member.Before, member.After, StringComparison.Ordinal))
         {
-            WriteValue(context, change, member.After ?? member.Before!, edit: null);
+            WriteValue(context, change, member.After ?? member.Before!, edit: null, ambiguous);
             return;
         }
 
         if (member.Before is { } before)
         {
-            WriteValue(context, change, before, "del");
+            WriteValue(context, change, before, "del", ambiguous);
         }
 
         if (member.After is { } after)
         {
             context.Writer.Text(member.Before is null ? string.Empty : " ");
-            WriteValue(context, change, after, "ins");
+            WriteValue(context, change, after, "ins", ambiguous);
         }
     }
 
@@ -126,7 +130,8 @@ internal sealed class AzureAdGroupHtmlView(IPrincipalMapper? principalMapper, Fu
     /// <param name="change">The group.</param>
     /// <param name="id">The member value.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
-    private void WriteValue(HtmlReportContext context, ResourceChangeModel change, string id, string? edit)
+    /// <param name="ambiguous">The IDs that share their name with another member, which show their ID.</param>
+    private void WriteValue(HtmlReportContext context, ResourceChangeModel change, string id, string? edit, HashSet<string> ambiguous)
     {
         if (ElementTableBuilder.IsMasked(id) || string.Equals(id, SensitiveValueTokens.Placeholder, StringComparison.Ordinal))
         {
@@ -138,13 +143,28 @@ internal sealed class AzureAdGroupHtmlView(IPrincipalMapper? principalMapper, Fu
         if ((display is null || display.Identities.Count == 0) && principalMapper?.GetName(id) is { Length: > 0 } name)
         {
             var label = AzureSummaryMarkers.KindIcon(principalMapper, id, IdentityFallbackIcon) + "\u00A0" + name;
-            display = resolvesIdentities()
+            display = resolvesIdentities() && !ambiguous.Contains(id)
                 ? context.Values.Collect(new DisplayValue([new DisplayPart(DisplayPartKind.Code, label)], [new DisplayIdentity(name, id, MappingSource)]))
                 : new DisplayValue([new DisplayPart(DisplayPartKind.Code, label), new DisplayPart(DisplayPartKind.Text, " "), new DisplayPart(DisplayPartKind.Code, id)], []);
         }
 
         ValueView.WriteValue(context.Writer, display, id, isSensitive: false, edit, context.Popovers);
     }
+
+    /// <summary>
+    /// Returns the member IDs whose mapped name another ID of the group has too.
+    /// </summary>
+    /// <param name="members">The members.</param>
+    /// <returns>The IDs.</returns>
+    private HashSet<string> AmbiguousIds(AzureAdGroupMembers members)
+        => members.Members
+            .SelectMany(member => new[] { member.Before, member.After })
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal)
+            .GroupBy(id => principalMapper?.GetName(id) ?? string.Empty, StringComparer.Ordinal)
+            .Where(group => group.Key.Length > 0 && group.Count() > 1)
+            .SelectMany(group => group)
+            .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The icon of a member whose kind the mapping does not tell.</summary>
     private const string IdentityFallbackIcon = "❓";

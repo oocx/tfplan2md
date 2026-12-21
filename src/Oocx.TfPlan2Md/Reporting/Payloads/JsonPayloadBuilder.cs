@@ -47,7 +47,7 @@ internal static class JsonPayloadBuilder
         return new JsonPayload(
             change,
             attribute,
-            Group(rest.ConvertAll(row => new JsonPayloadRow(ShortPath(row.Name, attribute, stripPrefix), row))),
+            Group(rest.ConvertAll(row => new JsonPayloadRow(ShortPath(row.Name, attribute, stripPrefix), row)), stripPrefix),
             tables.Select(table => table with { Path = ShortPath(table.Path, attribute, stripPrefix) }).ToList(),
             claimed,
             rows.Where(row => row.IsLarge).ToList(),
@@ -108,8 +108,9 @@ internal static class JsonPayloadBuilder
     /// stay with the other rows, which keep their whole path.
     /// </summary>
     /// <param name="rows">The rows.</param>
+    /// <param name="stripPrefix">Whether <c>properties.</c> was left out of the paths.</param>
     /// <returns>The groups, the rows without a shared path first.</returns>
-    private static List<JsonPayloadGroup> Group(List<JsonPayloadRow> rows)
+    private static List<JsonPayloadGroup> Group(List<JsonPayloadRow> rows, bool stripPrefix)
     {
         var groups = new List<(int First, string Path, List<JsonPayloadRow> Rows)>();
         var items = rows.Select((row, index) => (Row: row, Index: index, Item: ListItemPath(row.Path)))
@@ -121,10 +122,10 @@ internal static class JsonPayloadBuilder
         groups.AddRange(items.Select(group => (group.First().Index, group.Key, group.Select(item => item.Row).ToList())));
 
         var others = rows.Select((row, index) => (Row: row, Index: index)).Where(item => !grouped.Contains(item.Index)).ToList();
-        foreach (var group in PathGrouping.IdentifyGroups(others.ConvertAll(item => new PathProperty(WithoutKeys(item.Row.Path), null, IsLarge: false))))
+        foreach (var group in PathGrouping.IdentifyGroups(others.ConvertAll(item => new PathProperty(WithoutKeys(item.Row.Path), null, IsLarge: false)), stripPrefix))
         {
             // A property name with a dot makes the prefix differ from the paths; its rows keep their whole path.
-            var members = group.MemberIndexes.Select(index => others[index]).Where(item => BelowStart(item.Row.Path, group.Prefix) > 0).ToList();
+            var members = group.MemberIndexes.Select(index => others[index]).Where(item => BelowStart(item.Row.Path, group.Prefix, stripPrefix) > 0).ToList();
             if (members.Count >= JsonPayloadListTableBuilder.GroupThreshold)
             {
                 groups.Add((members[0].Index, group.Prefix, members.ConvertAll(item => item.Row)));
@@ -141,7 +142,7 @@ internal static class JsonPayloadBuilder
 
         result.AddRange(groups.OrderBy(group => group.First).Select(group => new JsonPayloadGroup(
             group.Path,
-            group.Rows.ConvertAll(row => row with { Path = Below(row.Path, group.Path) }))));
+            group.Rows.ConvertAll(row => row with { Path = Below(row.Path, group.Path, stripPrefix) }))));
         return result;
     }
 
@@ -150,23 +151,25 @@ internal static class JsonPayloadBuilder
     /// </summary>
     /// <param name="path">The path.</param>
     /// <param name="group">The group's path.</param>
+    /// <param name="stripPrefix">Whether <c>properties.</c> was left out of the paths.</param>
     /// <returns>The rest of the path.</returns>
-    private static string Below(string path, string group)
+    private static string Below(string path, string group, bool stripPrefix)
     {
-        var start = BelowStart(path, group);
+        var start = BelowStart(path, group, stripPrefix);
         return start < 0 ? path : path[start..].TrimStart('.');
     }
 
     /// <summary>
-    /// Returns where the rest of a path begins below a group's path. The prefix <c>properties.</c> may still be on the path
-    /// but not on the group's.
+    /// Returns where the rest of a path begins below a group's path. Where <c>properties.</c> is left out, it may still be on
+    /// the path but not on the group's.
     /// </summary>
     /// <param name="path">The path.</param>
     /// <param name="group">The group's path.</param>
+    /// <param name="stripPrefix">Whether <c>properties.</c> was left out of the paths.</param>
     /// <returns>The position of the separator after the group's path, or -1 when the path is not below it.</returns>
-    private static int BelowStart(string path, string group)
+    private static int BelowStart(string path, string group, bool stripPrefix)
     {
-        foreach (var prefix in new[] { group, PropertiesPrefix + group })
+        foreach (var prefix in stripPrefix ? new[] { group, PropertiesPrefix + group } : [group])
         {
             if (path.Length > prefix.Length + 1 && path.StartsWith(prefix, StringComparison.Ordinal) && path[prefix.Length] is '.' or '[')
             {

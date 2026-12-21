@@ -416,6 +416,27 @@ public class HtmlInteractivityTests
     }
 
     /// <summary>
+    /// The member table hides its icon column's header text, and "Changed attributes only" hides its unchanged members.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task MemberTable_HidesItsIconHeaderAndFollowsChangedOnly(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.AzureAdViewsUnchanged, scripts: false, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync("() => document.querySelectorAll('article details:not(.identifiers)').forEach(d => d.open = true)");
+        var header = await page.Locator(".member-table th > span[data-hidden]").First.BoundingBoxAsync();
+        header!.Width.Should().BeLessThanOrEqualTo(1);
+        (await BrowserProbes.VisibleCountAsync(page, ".member-table tr[data-change=unchanged]")).Should().BeGreaterThan(0);
+
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#xc").CheckAsync();
+
+        (await BrowserProbes.VisibleCountAsync(page, ".member-table tr[data-change=unchanged]")).Should().Be(0);
+    }
+
+    /// <summary>
     /// The azapi views fit their cards at the preview width and in a narrow window: the page and the list tables need no
     /// scrolling sideways, and no label runs into its value.
     /// </summary>

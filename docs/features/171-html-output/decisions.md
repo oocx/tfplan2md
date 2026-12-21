@@ -578,8 +578,8 @@ was checked, what remains uncertain, and one suggested next step.
         ("Resource group", "Subscription") is its `aria-label` and `title`. A resolved subscription's button reads
         `Subscription Production, show ID`. This applies to attribute tables, summary lines and the ID popovers
         (`ScopeParts`).
-      - It also carried a first port layout (one "Protocol / Ports" column), which was never pushed. The maintainer
-        chose option B from four rendered options instead.
+      - It also carried a first port layout (one "Protocol / Ports" column), which was never published to the preview.
+        The maintainer chose option B from four rendered options instead, and `206d5b6f` replaced it.
     - `206d5b6f`, option B:
       - The protocol stands alone. Source ports and destination ports each get their own column beside their addresses,
         and each pair shares one header (`Source`, `Destination`) through `colspan="2"`.

@@ -94,8 +94,8 @@ public partial class HtmlValueFormattingTests
 
         var html = RenderWithMapping(mapping, Res(["update"], before, after, address: "msgraph_resource.p", type: "msgraph_resource", provider: "registry.terraform.io/microsoft/msgraph"));
 
-        html.Should().Contain($"<del><code>👤\u00A0John Smith ({first})</code></del>");
-        html.Should().Contain($"<ins><code>👤\u00A0John Smith ({second})</code></ins>");
+        html.Should().Contain($"<del><code data-wrap=\"words\">👤\u00A0John Smith ({first})</code></del>");
+        html.Should().Contain($"<ins><code data-wrap=\"words\">👤\u00A0John Smith ({second})</code></ins>");
         html.Should().Contain("<code>👤\u00A0Kim Lee</code>");
         html.Should().Contain("🆔\u00A0Identifiers (3)");
     }

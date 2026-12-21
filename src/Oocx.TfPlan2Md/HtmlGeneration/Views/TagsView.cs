@@ -28,14 +28,20 @@ internal static class TagsView
         foreach (var tag in tags)
         {
             var value = table.Change.Action is TerraformActions.Delete or TerraformActions.Forget ? tag.Before : tag.After;
-            html.Start("li").Start("code");
-            if (table.IsMasked(tag))
+            var masked = table.IsMasked(tag);
+            if (masked)
             {
-                html.Attribute("data-kind", "sensitive");
                 value = string.IsNullOrEmpty(value) ? value : CollectionElementText.SensitivePlaceholder;
             }
 
-            html.Text(TagKey(tag.Name) + ": " + (value ?? string.Empty)).End().End();
+            var text = TagKey(tag.Name) + ": " + (value ?? string.Empty);
+            html.Start("li").StartCode(text);
+            if (masked)
+            {
+                html.Attribute("data-kind", "sensitive");
+            }
+
+            html.Text(text).End().End();
         }
 
         html.End();

@@ -126,7 +126,7 @@ internal static class ActionInvocationView
     /// <param name="row">The config value.</param>
     private static void WriteConfigValue(HtmlWriter html, ActionConfigRow row)
     {
-        html.Start("code");
+        html.StartCode(row.Value);
         if (row.Kind != ActionConfigValueKind.Value)
         {
             html.Attribute("data-kind", row.Kind == ActionConfigValueKind.Sensitive ? "sensitive" : "unknown");

@@ -37,7 +37,26 @@ internal static class HtmlWriterExtensions
     /// <param name="text">The value.</param>
     /// <returns>The same writer, for chaining.</returns>
     internal static HtmlWriter Code(this HtmlWriter html, string text)
-        => html.Element("code", text);
+        => html.StartCode(text).Text(text).End();
+
+    /// <summary>
+    /// Opens a <c>&lt;code&gt;</c> element for a value, with <c>data-wrap</c> when the value may wrap. A short token
+    /// (an IP address, CIDR, port, enum value or name) never breaks inside itself; a value with words breaks between
+    /// them, and only a value with a very long word may break inside it (171 feedback 2026-12-21).
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="text">The text the element will hold, which decides the wrapping.</param>
+    /// <returns>The same writer, for chaining.</returns>
+    internal static HtmlWriter StartCode(this HtmlWriter html, string text)
+    {
+        html.Start("code");
+        if (CodeWrap.Of(text) is { } wrap)
+        {
+            html.Attribute("data-wrap", wrap);
+        }
+
+        return html;
+    }
 
     /// <summary>
     /// Opens an element with a class.

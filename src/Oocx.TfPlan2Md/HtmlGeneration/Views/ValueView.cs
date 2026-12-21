@@ -44,7 +44,7 @@ internal static class ValueView
             html.Start(edit);
         }
 
-        html.Start("code");
+        html.StartCode(value);
         if (isSensitive)
         {
             html.Attribute("data-kind", "sensitive");

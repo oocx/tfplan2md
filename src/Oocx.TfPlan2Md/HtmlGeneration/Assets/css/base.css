@@ -53,7 +53,16 @@
     padding: 0.05em 0.3em;
     border-radius: 0.25rem;
     background: var(--bg-inset);
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+
+    /* A short token never breaks inside itself; data-wrap marks the values that may wrap (CodeWrap). */
+    &[data-wrap] {
+      white-space: normal;
+    }
+
+    &[data-wrap="long"] {
+      overflow-wrap: anywhere;
+    }
   }
 
   pre {
@@ -65,6 +74,7 @@
     & code {
       padding: 0;
       background: none;
+      white-space: inherit;
       overflow-wrap: normal;
     }
   }
@@ -77,6 +87,16 @@
   del {
     background: var(--del-bg);
     text-decoration-color: var(--delete);
+  }
+
+  /* A chip inside a button (identity, compact resource ID, port) is an atomic inline, which the line-through of its
+     <del> does not reach, so the chip carries the mark itself. */
+  del button code {
+    text-decoration: line-through var(--delete);
+  }
+
+  :is(del, ins) button code {
+    background: none;
   }
 
   th, td {

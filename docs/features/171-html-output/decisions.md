@@ -745,6 +745,8 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-21 | — | HTML shows a value known only after apply as a compact chip: `⏳ known after apply`, or `⏳` plus the short name of the referenced resource, with the whole reference in a hover/focus popover. The readable Azure ID in HTML drops "in resource group" and "of subscription", and the 📁 and 🔑 icons carry their names. Markdown keeps both texts. |
 | 2026-12-21 | — | The AzureRM HTML views are approved in the PR Artifacts preview after two feedback rounds. Step 4 continues with one provider per session: AzApi, then Azure AD/MsGraph, then Azure DevOps. |
 | 2026-12-21 | — | Claude work on the branch uses Opus 5.6 and Sonnet 5.6 instead of the 5.5 versions. The split between Opus and Sonnet (§1.3) is unchanged. |
+| 2026-12-21 | — | The AzApi HTML views are approved in the PR Artifacts preview, with these choices: Terraform's marks alone decide which values are hidden, in both formats (no HTML rule for `sensitive_body` and `sensitive_output`); the API documentation link is the report's only external link and opens a new tab (R4); a changed group shows only its changed rows; a list becomes a table from 3 values, with at most 7 columns, when it fits about 1000 px. |
+| 2026-12-21 | — | Resource cards have no address line and no "Attributes" caption: the module heading and the card header already identify the resource. Copy buttons stay on full IDs. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

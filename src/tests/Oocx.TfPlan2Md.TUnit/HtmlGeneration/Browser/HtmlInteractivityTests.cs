@@ -208,8 +208,61 @@ public class HtmlInteractivityTests
     }
 
     /// <summary>
+    /// In an NSG rule card the protocol and its destination ports share the line after the label, and the source ports
+    /// follow on a labelled line of their own, inside the card.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task NsgRuleCard_KeepsProtocolAndPortsTogether_WithSourcePortsBelow(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: 480, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+        var region = page.Locator(".rule-table").First;
+        var cell = region.Locator("td[data-label='Protocol / Ports']:has(ul[data-part])").First;
+
+        (await region.Locator("tbody tr").First.EvaluateAsync<string>("e => getComputedStyle(e).display")).Should().Be("grid", because: "each rule is a card");
+        var layout = await cell.EvaluateAsync<double[]>(
+            """
+            td => {
+              const inline = [...td.querySelectorAll(':scope > ul:not([data-part])')].map(ul => ul.getBoundingClientRect());
+              const source = td.querySelector(':scope > ul[data-part]').getBoundingClientRect();
+              return [Math.max(...inline.map(r => r.top)) - Math.min(...inline.map(r => r.top)), source.top - Math.max(...inline.map(r => r.bottom)), td.getBoundingClientRect().right - td.closest('tr').getBoundingClientRect().right];
+            }
+            """);
+        layout[0].Should().BeLessThan(6, because: "the protocol and its destination ports share one line");
+        layout[1].Should().BeGreaterThanOrEqualTo(-1, because: "the source ports start a line of their own");
+        layout[2].Should().BeLessThanOrEqualTo(1, because: "the cell stays inside its card");
+        (await cell.Locator("ul[data-part]").EvaluateAsync<string>("e => getComputedStyle(e, '::before').content")).Should().Be("\"source ports\"");
+    }
+
+    /// <summary>
+    /// A value known only after apply that references a resource is a compact chip, its icon and the reference's short
+    /// name, whose popover holds the whole reference.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task KnownAfterApply_IsAChip_WhosePopoverHoldsTheReference(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.PolicyGroups, scripts: false, width: 1000, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+        var chip = page.Locator(".rule-table button[popovertarget^=kaa-]").First;
+
+        (await chip.TextContentAsync()).Should().Be("⏳\u00A0new_a");
+        (await chip.GetAttributeAsync("aria-label")).Should().Be("new_a, known after apply, show reference");
+        var target = await chip.GetAttributeAsync("popovertarget");
+        await chip.ClickAsync();
+        var popover = page.Locator("#" + target);
+        (await popover.IsVisibleAsync()).Should().BeTrue(because: "the chip opens its popover without the script");
+        (await popover.TextContentAsync()).Should().Be("Known after apply: azurerm_ip_group.new_a");
+    }
+
+    /// <summary>
     /// In the default preview width an NSG rule table is a table that fits its card: change, direction and access are
-    /// icons with names, addresses carry their ports, and the description is the widest column.
+    /// icons with names, the protocol shares a column with its ports, and the description is the widest column.
     /// </summary>
     /// <param name="cancellationToken">The test's cancellation token.</param>
     /// <returns>A task that completes when the test is done.</returns>
@@ -227,7 +280,12 @@ public class HtmlInteractivityTests
         (await change.GetAttributeAsync("aria-label")).Should().Be("changed", because: "the change icon keeps its word as accessible name");
         (await change.GetAttributeAsync("title")).Should().Be("changed", because: "and as tooltip");
         (await region.Locator("td[data-label=Access] span[role=img][aria-label=Inbound]").CountAsync()).Should().BeGreaterThan(0);
-        (await region.Locator("td[data-label=Source] ul[data-part=ports]").CountAsync()).Should().BeGreaterThan(0, because: "source ports sit with the source addresses");
+        var ports = region.Locator("td[data-label='Protocol / Ports']");
+        (await ports.CountAsync()).Should().BeGreaterThan(0, because: "the protocol and its ports share a column");
+        (await ports.Locator("ul[data-part='source ports']").CountAsync()).Should().BeGreaterThan(0, because: "source ports stay visible below the destination ports");
+        (await region.Locator("td[data-label=Source] ul[data-part], td[data-label=Destination] ul[data-part]").CountAsync()).Should().Be(0, because: "addresses no longer carry ports");
+        var spread = await ports.First.EvaluateAsync<double>("td => { const tops = [...td.querySelectorAll(':scope > ul:not([data-part])')].map(ul => ul.getBoundingClientRect().top); return Math.max(...tops) - Math.min(...tops); }");
+        spread.Should().BeLessThan(6, because: "the protocol and its destination ports share one line");
         var widths = await region.EvaluateAsync<double[]>("e => [...e.querySelectorAll('thead th')].map(th => th.getBoundingClientRect().width)");
         var headers = await region.EvaluateAsync<string[]>("e => [...e.querySelectorAll('thead th')].map(th => th.textContent)");
         widths[Array.IndexOf(headers, "Description")].Should().Be(widths.Max(), because: "the description gets the most room");

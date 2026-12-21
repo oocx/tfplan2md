@@ -126,6 +126,12 @@ internal static class ActionInvocationView
     /// <param name="row">The config value.</param>
     private static void WriteConfigValue(HtmlWriter html, ActionConfigRow row)
     {
+        if (row.Kind == ActionConfigValueKind.Unknown)
+        {
+            ValueView.WriteUnknown(html, row.Value, popovers: null);
+            return;
+        }
+
         html.StartCode(row.Value);
         if (row.Kind != ActionConfigValueKind.Value)
         {

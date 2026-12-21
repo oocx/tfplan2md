@@ -151,7 +151,7 @@ internal static class ElementTableView
             context.Writer.Start("li");
             if (unknown)
             {
-                ValueView.WriteScalar(context.Writer, value, isSensitive: false, edit);
+                ValueView.WriteScalar(context.Writer, value, isSensitive: false, edit, context.Popovers);
             }
             else
             {

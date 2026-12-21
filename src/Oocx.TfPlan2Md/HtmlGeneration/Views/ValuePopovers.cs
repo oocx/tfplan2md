@@ -4,7 +4,8 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
 /// <summary>
 /// Collects the popovers of the report: per resource, one per resolved identity (name shown, ID and source in the
-/// popover) and one per Azure resource ID shown in readable form (the full ID, selectable with one click). Every
+/// popover), one per Azure resource ID shown in readable form (the full ID, selectable with one click) and one per
+/// reference of a value known only after apply (the whole reference). Every
 /// popover invoker of the report is written by <see cref="Invoker"/>.
 /// </summary>
 /// <remarks>
@@ -16,6 +17,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// Related feature: docs/features/171-html-output/specification.md (§2.5 identity chips and hover popovers),
 /// architecture.md (§3.5.1).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes every popover kind of the report with the shared value views (docs/features/171-html-output/).")]
 internal sealed class ValuePopovers(ElementIds ids)
 {
     /// <summary>The popovers of each resource being written, innermost last; nested child resources have their own.</summary>
@@ -60,6 +62,46 @@ internal sealed class ValuePopovers(ElementIds ids)
             html.Start("p").Text("Full ID ").StartCode(entry.Value).Attribute("data-copy").Text(entry.Value).End().End();
             html.End();
         }
+
+        foreach (var unknown in frame.Unknowns)
+        {
+            // The only copy of the whole reference in the report, so print shows it (data-print).
+            html.Start("div", "value-popover").Attribute("popover").Attribute("id", unknown.Id).Attribute("data-print")
+                .Attribute("role", "group").Attribute("aria-label", "Known after apply: " + unknown.Name);
+            html.Start("p").Text("Known after apply: ").StartCode(unknown.Value).Attribute("data-copy").Text(unknown.Value).End().End();
+            html.End();
+        }
+    }
+
+    /// <summary>
+    /// Writes a value that is known only after apply and references a resource as a compact chip: the reference's short
+    /// name (<c>⏳ new_a</c>), whose popover holds the whole reference (171 second round of preview feedback, item 3).
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="reference">The reference, such as <c>azurerm_ip_group.new_a</c>.</param>
+    /// <returns><c>true</c> when the chip was written; <c>false</c> outside a resource.</returns>
+    internal bool TryWriteUnknown(HtmlWriter html, string reference)
+    {
+        if (!_frames.TryPeek(out var frame))
+        {
+            return false;
+        }
+
+        var entry = frame.Unknowns.Find(candidate => string.Equals(candidate.Value, reference, StringComparison.Ordinal));
+        if (entry is null)
+        {
+            entry = new ResourceIdEntry(reference, ids.Create("kaa", frame.ResourceId + " " + HtmlWriterExtensions.Number(frame.Unknowns.Count)))
+            {
+                Name = KnownAfterApplyChip.ShortName(reference),
+            };
+            frame.Unknowns.Add(entry);
+        }
+
+        var name = entry.Name!;
+        var text = KnownAfterApplyChip.Icon + "\u00A0" + name;
+        Invoker(html, entry.Id, name + ", known after apply, show reference");
+        html.StartCode(text).Attribute("data-kind", "unknown").Text(text).End().End();
+        return true;
     }
 
     /// <summary>
@@ -69,7 +111,7 @@ internal sealed class ValuePopovers(ElementIds ids)
     /// <param name="display">The formatted value.</param>
     internal void WriteParts(HtmlWriter html, DisplayValue display)
     {
-        foreach (var part in display.Parts)
+        foreach (var (part, iconName) in ScopeParts.Of(display))
         {
             if (part.Kind != DisplayPartKind.Code)
             {
@@ -80,12 +122,13 @@ internal sealed class ValuePopovers(ElementIds ids)
             var identity = display.Identities.FirstOrDefault(candidate => Shows(part.Text, candidate.Name));
             if (identity is null || !_frames.TryPeek(out var frame))
             {
-                html.Code(part.Text);
+                ScopeParts.WriteCode(html, part.Text, iconName);
                 continue;
             }
 
-            Invoker(html, IdentityPopover(frame, identity), part.Text + ", show ID");
-            html.Code(part.Text).End();
+            Invoker(html, IdentityPopover(frame, identity), ScopeParts.Label(part.Text, iconName) + ", show ID");
+            ScopeParts.WriteCode(html, part.Text, iconName);
+            html.End();
         }
     }
 
@@ -241,12 +284,15 @@ internal sealed class ValuePopovers(ElementIds ids)
 
         /// <summary>Gets the popover of each raw resource ID, in the order of first use.</summary>
         internal List<ResourceIdEntry> ResourceIds { get; } = [];
+
+        /// <summary>Gets the popover id of each reference of a value known only after apply, in the order of first use.</summary>
+        internal List<ResourceIdEntry> Unknowns { get; } = [];
     }
 
     /// <summary>
-    /// The popover of one raw resource ID.
+    /// The popover of one raw resource ID, or of one reference of a value known only after apply.
     /// </summary>
-    /// <param name="Value">The raw resource ID.</param>
+    /// <param name="Value">The raw resource ID or the reference.</param>
     /// <param name="Id">The popover's element id.</param>
     private sealed record ResourceIdEntry(string Value, string Id)
     {

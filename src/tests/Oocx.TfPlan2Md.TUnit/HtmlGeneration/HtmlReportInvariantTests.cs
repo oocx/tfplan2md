@@ -94,7 +94,7 @@ public partial class HtmlReportInvariantTests
 
         html.Should().NotContain("secret-value");
         html.Should().Contain("<th scope=\"row\"><code>api_key</code></th><td><code data-kind=\"sensitive\">(sensitive)</code></td>");
-        html.Should().Contain("<th scope=\"row\"><code>retries</code></th><td><code data-kind=\"unknown\">(known after apply)</code></td>");
+        html.Should().Contain("<th scope=\"row\"><code>retries</code></th><td><code data-kind=\"unknown\">⏳\u00A0known after apply</code></td>");
         html.Should().Contain("<code>https://example.com</code>");
     }
 

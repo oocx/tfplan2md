@@ -75,7 +75,8 @@ public class HtmlRuleTableTests
         table.Should().Contain("rg-a").And.Contain("rg-b", because: "a moved IP group shows both resource groups");
         table.Should().NotContain("rg-c", because: "a lone IP group is a compact chip whose resource group is in its popover");
         table.Should().Contain("ipg-x, show details");
-        html.Should().Contain("of subscription", because: "the popover holds the readable form");
+        html.Should().Contain("<span role=\"img\" aria-label=\"Resource group\" title=\"Resource group\">📁</span>\u00A0rg-c", because: "the popover holds the readable form, its icons named");
+        html.Should().NotContain("of subscription", because: "the icons say what the words said");
     }
 
     /// <summary>
@@ -85,8 +86,8 @@ public class HtmlRuleTableTests
     /// <param name="action">The resource action.</param>
     /// <param name="expected">The expected heading markup.</param>
     [Test]
-    [Arguments("create", "Network rule collection <code>C</code></strong> — priority <code data-kind=\"unknown\">(known after apply)</code>")]
-    [Arguments("update", "— priority <del><code>100</code></del> → <ins><code data-kind=\"unknown\">(known after apply)</code></ins>")]
+    [Arguments("create", "Network rule collection <code>C</code></strong> — priority <code data-kind=\"unknown\">⏳\u00A0known after apply</code>")]
+    [Arguments("update", "— priority <del><code>100</code></del> → <ins><code data-kind=\"unknown\">⏳\u00A0known after apply</code></ins>")]
     public void UnknownHeadingPriority_ShowsItsLabel(string action, string expected)
     {
         var before = action == "create"

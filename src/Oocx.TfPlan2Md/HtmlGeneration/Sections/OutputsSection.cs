@@ -75,7 +75,7 @@ internal static class OutputsSection
 
         if (output.IsComputed)
         {
-            html.Start("code").Attribute("data-kind", "unknown").Text("(known after apply)").End();
+            ValueView.WriteUnknown(html, "(known after apply)", popovers: null);
             return;
         }
 

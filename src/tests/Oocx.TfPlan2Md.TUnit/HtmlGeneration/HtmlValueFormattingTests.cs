@@ -35,7 +35,7 @@ public partial class HtmlValueFormattingTests
     [Test]
     public void AzureScope_IsReadable()
         => Article("module.security.azurerm_role_assignment.rg_reader")
-            .Should().MatchRegex("<td><code>📁\u00A0rg-tfplan2md-demo</code> in subscription <button type=\"button\" interestfor=\"(idp-[^\"]+)\" popovertarget=\"\\1\" popovertargetaction=\"show\" aria-label=\"🔑\u00A0Production, show ID\"><code>🔑\u00A0Production</code></button> <button type=\"button\" interestfor=\"(rid-[^\"]+)\" popovertarget=\"\\2\" popovertargetaction=\"show\" aria-label=\"Show full ID\">🔗</button></td>");
+            .Should().MatchRegex("<td><code><span role=\"img\" aria-label=\"Resource group\" title=\"Resource group\">📁</span>\u00A0rg-tfplan2md-demo</code> <button type=\"button\" interestfor=\"(idp-[^\"]+)\" popovertarget=\"\\1\" popovertargetaction=\"show\" aria-label=\"Subscription Production, show ID\"><code><span role=\"img\" aria-label=\"Subscription\" title=\"Subscription\">🔑</span>\u00A0Production</code></button> <button type=\"button\" interestfor=\"(rid-[^\"]+)\" popovertarget=\"\\2\" popovertargetaction=\"show\" aria-label=\"Show full ID\">🔗</button></td>");
 
     [Test]
     public void RoleAssignment_SummaryLineShowsPrincipalRoleAndScope()

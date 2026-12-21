@@ -18,9 +18,6 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// </remarks>
 internal static class ValueView
 {
-    /// <summary>The prefix of the values that are known only after apply.</summary>
-    private const string KnownAfterApplyPrefix = "(known after apply";
-
     /// <summary>The text of a value that is known only after apply.</summary>
     private const string KnownAfterApply = "(known after apply)";
 
@@ -31,7 +28,9 @@ internal static class ValueView
     /// <param name="value">The value.</param>
     /// <param name="isSensitive">Whether the value is masked.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c> for none.</param>
-    internal static void WriteScalar(HtmlWriter html, string? value, bool isSensitive, string? edit = null)
+    /// <param name="popovers">The resource's popovers, which hold the reference of a value known only after apply;
+    /// <c>null</c> to show the reference in the chip.</param>
+    internal static void WriteScalar(HtmlWriter html, string? value, bool isSensitive, string? edit = null, ValuePopovers? popovers = null)
     {
         if (string.IsNullOrEmpty(value))
         {
@@ -44,21 +43,43 @@ internal static class ValueView
             html.Start(edit);
         }
 
-        html.StartCode(value);
         if (isSensitive)
         {
-            html.Attribute("data-kind", "sensitive");
+            html.StartCode(value).Attribute("data-kind", "sensitive").Text(value).End();
         }
-        else if (value.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal))
+        else if (KnownAfterApplyChip.Is(value))
         {
-            html.Attribute("data-kind", "unknown");
+            WriteUnknown(html, value, popovers);
+        }
+        else
+        {
+            html.StartCode(value).Text(value).End();
         }
 
-        html.Text(value).End();
         if (edit is not null)
         {
             html.End();
         }
+    }
+
+    /// <summary>
+    /// Writes a value that is known only after apply as a compact chip: <c>⏳ known after apply</c>, or the short name
+    /// of the referenced resource (<c>⏳ new_a</c>) whose popover holds the whole reference. Without popovers the chip
+    /// shows the reference (171 second round of preview feedback, item 3).
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="value">The value, such as <c>(known after apply: azurerm_ip_group.new_a)</c>.</param>
+    /// <param name="popovers">The resource's popovers, or <c>null</c>.</param>
+    internal static void WriteUnknown(HtmlWriter html, string value, ValuePopovers? popovers)
+    {
+        var reference = KnownAfterApplyChip.Reference(value);
+        if (reference is not null && popovers?.TryWriteUnknown(html, reference) == true)
+        {
+            return;
+        }
+
+        var text = KnownAfterApplyChip.Icon + "\u00A0" + KnownAfterApplyChip.Text + (reference is null ? string.Empty : ": " + reference);
+        html.StartCode(text).Attribute("data-kind", "unknown").Text(text).End();
     }
 
     /// <summary>
@@ -81,7 +102,7 @@ internal static class ValueView
 
         if (display is null || isSensitive)
         {
-            WriteScalar(html, value, isSensitive, edit);
+            WriteScalar(html, value, isSensitive, edit, popovers);
             return;
         }
 
@@ -108,17 +129,18 @@ internal static class ValueView
     }
 
     /// <summary>
-    /// Writes the parts of a display value: code parts as code, text parts as text.
+    /// Writes the parts of a display value: code parts as code, text parts as text, a readable Azure resource ID
+    /// without the words its icons say (<see cref="ScopeParts"/>).
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="display">The display value.</param>
     internal static void WriteParts(HtmlWriter html, DisplayValue display)
     {
-        foreach (var part in display.Parts)
+        foreach (var (part, iconName) in ScopeParts.Of(display))
         {
             if (part.Kind == DisplayPartKind.Code)
             {
-                html.Code(part.Text);
+                ScopeParts.WriteCode(html, part.Text, iconName);
             }
             else
             {
@@ -157,7 +179,7 @@ internal static class ValueView
         PortPopovers? ports)
     {
         var collection = attribute.Collection!;
-        if (TryWriteWholeState(html, attribute, beforeSide))
+        if (TryWriteWholeState(html, attribute, beforeSide, popovers))
         {
             return;
         }
@@ -192,8 +214,9 @@ internal static class ValueView
     /// <param name="html">The writer.</param>
     /// <param name="attribute">The attribute row with its collection.</param>
     /// <param name="beforeSide">Whether to write the value before the change.</param>
+    /// <param name="popovers">The resource's popovers, or <c>null</c>.</param>
     /// <returns><c>true</c> when the side was written; <c>false</c> when it has elements to list.</returns>
-    private static bool TryWriteWholeState(HtmlWriter html, AttributeChangeModel attribute, bool beforeSide)
+    private static bool TryWriteWholeState(HtmlWriter html, AttributeChangeModel attribute, bool beforeSide, ValuePopovers? popovers)
     {
         var collection = attribute.Collection!;
         var text = beforeSide ? attribute.Before : attribute.After;
@@ -205,7 +228,7 @@ internal static class ValueView
                 WriteScalar(html, string.IsNullOrEmpty(text) ? CollectionElementText.SensitivePlaceholder : text, isSensitive: true);
                 return true;
             case CollectionState.Unknown:
-                WriteScalar(html, string.IsNullOrEmpty(text) ? KnownAfterApply : text, isSensitive: false);
+                WriteScalar(html, string.IsNullOrEmpty(text) ? KnownAfterApply : text, isSensitive: false, popovers: popovers);
                 return true;
             case CollectionState.Absent:
                 html.Text("-");

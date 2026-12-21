@@ -174,7 +174,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
                 }
 
                 // A collection that did not exist before has nothing to compare, as on create.
-                ValueView.WriteScalar(html, unknown, isSensitive: false, edit: before is null ? null : "ins");
+                ValueView.WriteScalar(html, unknown, isSensitive: false, edit: before is null ? null : "ins", context.Popovers);
                 continue;
             }
 

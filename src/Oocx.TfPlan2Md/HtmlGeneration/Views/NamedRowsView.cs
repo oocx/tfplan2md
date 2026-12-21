@@ -9,6 +9,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// <remarks>
 /// Related feature: docs/features/158-name-matched-object-lists/design.md (section 6).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes the named-element tree with the shared row, marker and value views (docs/features/171-html-output/).")]
 internal static class NamedRowsView
 {
     /// <summary>The attribute that names a list element; its row is the element header, as in markdown.</summary>
@@ -89,21 +90,59 @@ internal static class NamedRowsView
     }
 
     /// <summary>
-    /// Writes an element header row and the element's items.
+    /// Writes an element header row and the element's items. A chain of elements that each hold only the next one
+    /// (<c>application_rule_collection app-web › rule web-out › http_headers X-Env</c>) is one header row with the path,
+    /// so the nesting reads at a glance and the rows below it are not indented level after level.
     /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="table">The table context.</param>
+    /// <param name="node">The element node.</param>
+    /// <param name="depth">The nesting depth.</param>
     private static void WriteElement(HtmlWriter html, AttributeTableContext table, NamedElementNode node, int depth)
     {
-        // A top-level header heads its row group; a nested one sits inside its parent's group and labels its own row.
-        html.Start("tr").Attribute("data-element", node.Status.ToString().ToLowerInvariant()).Attribute("data-depth", AttributeRowView.Depth(depth));
-        html.Start("th").Attribute("scope", depth == 0 ? "rowgroup" : "row").Attribute("colspan", table.TwoSided ? "3" : "2");
-        if (table.TwoSided)
+        var chain = new List<NamedElementNode> { node };
+        while (SoleChild(chain[^1]) is { } child)
         {
-            html.Text(node.Marker + "\u00A0");
+            chain.Add(child);
         }
 
-        html.Text(node.Element.ListName + " ").Code(node.Element.Name).End();
+        var last = chain[^1];
+
+        // A top-level header heads its row group; a nested one sits inside its parent's group and labels its own row.
+        html.Start("tr").Attribute("data-element", last.Status.ToString().ToLowerInvariant()).Attribute("data-depth", AttributeRowView.Depth(depth));
+        html.Start("th").Attribute("scope", depth == 0 ? "rowgroup" : "row").Attribute("colspan", table.TwoSided ? "3" : "2");
+        for (var index = 0; index < chain.Count; index++)
+        {
+            var segment = chain[index];
+            if (index > 0)
+            {
+                html.Text(" › ");
+            }
+
+            // The marker is written where it changes along the path: an added rule inside a changed collection.
+            if (table.TwoSided && (index == 0 || !string.Equals(segment.Marker, chain[index - 1].Marker, StringComparison.Ordinal)))
+            {
+                html.Text(segment.Marker + "\u00A0");
+            }
+
+            html.Text(segment.Element.ListName + " ").Code(segment.Element.Name);
+        }
+
         html.End();
-        WriteTreeItems(html, table, node.Items, depth + 1);
+        html.End();
+        WriteTreeItems(html, table, last.Items, depth + 1);
+    }
+
+    /// <summary>
+    /// Returns the only thing an element holds when that is another element; its name row does not count, because the
+    /// header shows the name.
+    /// </summary>
+    /// <param name="node">The element node.</param>
+    /// <returns>The child element, or <c>null</c>.</returns>
+    private static NamedElementNode? SoleChild(NamedElementNode node)
+    {
+        var shown = node.Items.Where(item => item.Row is null || !string.Equals(item.Row.RelativeName, ElementNameAttribute, StringComparison.Ordinal)).ToList();
+        return shown is [{ Node: { } child }] ? child : null;
     }
 
     /// <summary>

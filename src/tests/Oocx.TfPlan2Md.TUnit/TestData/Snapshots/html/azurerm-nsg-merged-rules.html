@@ -106,17 +106,17 @@
 <table>
 <caption>Security Rules</caption>
 <thead>
-<tr><th scope="col">Change</th><th scope="col">Name</th><th scope="col">Priority</th><th scope="col">Direction</th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col">Source Addresses</th><th scope="col">Source Ports</th><th scope="col">Destination Addresses</th><th scope="col">Destination Ports</th><th scope="col">Description</th><th scope="col">Other attributes</th></tr></thead>
+<tr><th scope="col">Change</th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="added"><td>➕ added</td><th scope="row"><code>🆔 allow-spoke-cidrs</code></th><td>
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-spoke-cidrs</code></th><td data-label="Priority" data-style="narrow">
 <ul class="collection">
-<li><code>100</code></li></ul></td><td>
+<li><code>100</code></li></ul></td><td data-label="Access" data-style="icons">
 <ul class="collection">
-<li><code>⬇️ Inbound</code></li></ul></td><td>
+<li><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></li></ul>
 <ul class="collection">
-<li><code>✅ Allow</code></li></ul></td><td>
+<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol">
 <ul class="collection">
-<li><code>🔗 Tcp</code></li></ul></td><td>
+<li><code>🔗 Tcp</code></li></ul></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.0.0/24</code></li>
 <li><code>🌐 10.2.0.0/24</code></li>
@@ -124,23 +124,24 @@
 <li><code>🌐 10.4.0.0/24</code></li>
 <li><code>🌐 10.5.0.0/24</code></li>
 <li><code>CorpNetPublic</code></li>
-<li><code>✳️</code></li></ul></td><td>
-<ul class="collection">
-<li><code>✳️</code></li></ul></td><td>
+<li><code>✳️</code></li></ul>
+<ul class="collection" data-part="ports">
+<li><code>✳️</code></li></ul></td><td data-label="Destination">
 <ul class="collection">
 <li><code>🌐 10.10.0.0/24</code></li>
 <li><code>🌐 10.11.0.0/24</code></li>
-<li><code>Storage.WestEurope</code></li></ul></td><td>
-<ul class="collection">
+<li><code>Storage.WestEurope</code></li></ul>
+<ul class="collection" data-part="ports">
 <li><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></li>
 <li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li>
-<li><button type="button" interestfor="pt-8443" popovertarget="pt-8443" popovertargetaction="show" aria-label="8443, explain port"><code>🔌 8443</code></button></li></ul></td><td>
+<li><button type="button" interestfor="pt-8443" popovertarget="pt-8443" popovertargetaction="show" aria-label="8443, explain port"><code>🔌 8443</code></button></li></ul></td><td data-label="Description" data-style="wide">
 <ul class="collection">
-<li><code>Allow multi-CIDR spoke web ingress</code></li></ul></td><td>
+<li><code data-wrap="words">Allow multi-CIDR spoke web ingress</code></li></ul>
 <ul class="collection">
-<li>source_application_security_group_ids: ApplicationSecurityGroups <code>🆔 asg-spoke</code> in resource group <code>📁 rg-network</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code> <button type="button" interestfor="rid-r-azurerm_network_security_group-spoke-0" popovertarget="rid-r-azurerm_network_security_group-spoke-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></li></ul></td></tr></tbody></table></section>
-<div class="value-popover" popover id="rid-r-azurerm_network_security_group-spoke-0" data-print role="group" aria-label="Full ID">
-<p>Full ID <code data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/applicationSecurityGroups/asg-spoke</code></p></div></div></details></article></section>
+<li>source_application_security_group_ids: <button type="button" interestfor="rid-r-azurerm_network_security_group-spoke-0" popovertarget="rid-r-azurerm_network_security_group-spoke-0" popovertargetaction="show" aria-label="🆔 asg-spoke, show details"><code>🆔 asg-spoke</code></button></li></ul></td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-r-azurerm_network_security_group-spoke-0" data-print role="group" aria-label="Details of 🆔 asg-spoke">
+<p>ApplicationSecurityGroups <code>🆔 asg-spoke</code> in resource group <code>📁 rg-network</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code></p>
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/applicationSecurityGroups/asg-spoke</code></p></div></div></details></article></section>
 <section class="module" id="m-module-hub" aria-labelledby="mh-module-hub" data-fm="1">
 <h3 id="mh-module-hub">📦 Module <code>module.hub</code></h3>
 <article class="resource" id="r-module-hub-azurerm_network_security_group-hub" data-action="no-op" data-address="module.hub.azurerm_network_security_group.hub" data-fp="0" data-ft="0">
@@ -156,7 +157,7 @@
 <summary>
 <h6><strong>🔄 Change</strong> <span>azurerm_network_security_rule</span> <code>hub_allow_api</code></h6><span> — <code>🆔 allow-api</code> in <code>📁 rg-network</code></span> <small>2 🔧 changed</small></summary>
 <div>
-<p>Address <code data-copy>module.hub.azurerm_network_security_rule.hub_allow_api</code></p>
+<p>Address <code data-wrap="long" data-copy>module.hub.azurerm_network_security_rule.hub_allow_api</code></p>
 <table class="attr-table" data-sides="2">
 <caption>Attributes</caption>
 <thead>

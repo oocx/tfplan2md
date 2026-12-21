@@ -58,7 +58,7 @@ internal sealed class FirewallRuleCollectionHtmlView(
     {
         ArgumentNullException.ThrowIfNull(change);
         if (change.ResourceChange is null
-            || ElementTableBuilder.Build(change, FirewallCollectionStructure.RuleList, parentPath: null, columns, read, "Other attributes") is not { } table)
+            || ElementTableBuilder.Build(change, FirewallCollectionStructure.RuleList, parentPath: null, columns, read, RuleTableLayout.OtherAttributes) is not { } table)
         {
             return null;
         }

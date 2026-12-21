@@ -34,10 +34,16 @@ internal static class ReportBrowser
     /// <summary>The comprehensive demo with <c>--show-unchanged-values</c>, which has unchanged rows.</summary>
     internal const string DemoWithUnchanged = "demo-unchanged";
 
+    /// <summary>The TestData plan with firewall policy rule collection groups.</summary>
+    internal const string PolicyGroups = "firewall-policy-rule-collection-group-plan.json";
+
+    /// <summary>The TestData plan with an NSG whose rules are added, changed and removed.</summary>
+    internal const string NsgRules = "nsg-rule-changes.json";
+
     /// <summary>
     /// Opens a report in a new browser context.
     /// </summary>
-    /// <param name="report"><see cref="Demo"/> or <see cref="DemoWithUnchanged"/>.</param>
+    /// <param name="report"><see cref="Demo"/>, <see cref="DemoWithUnchanged"/> or the file name of a TestData plan.</param>
     /// <param name="scripts">Whether scripts run.</param>
     /// <param name="width">The viewport width; the navigator shows from 1,280 px.</param>
     /// <param name="fragment">The URL fragment to open, without <c>#</c>, or <c>null</c>.</param>
@@ -145,11 +151,13 @@ internal static class ReportBrowser
                 string[] args = report == DemoWithUnchanged
                     ? ["--code-analysis-results", sarif, "--show-unchanged-values"]
                     : ["--code-analysis-results", sarif];
-                var plan = new TerraformPlanParser().Parse(await File.ReadAllTextAsync(DemoPaths.DemoPlanPath));
-                var (_, html) = HtmlTestSupport.Render(plan, DemoPaths.DemoPrincipalsPath, args);
+                // A report named after a TestData plan renders that plan without mappings or findings.
+                var testData = report.EndsWith(".json", StringComparison.Ordinal);
+                var plan = new TerraformPlanParser().Parse(await File.ReadAllTextAsync(testData ? Path.Combine("TestData", report) : DemoPaths.DemoPlanPath));
+                var (_, html) = testData ? HtmlTestSupport.Render(plan, mappingPath: null) : HtmlTestSupport.Render(plan, DemoPaths.DemoPrincipalsPath, args);
                 var directory = Path.Combine(Path.GetTempPath(), "tfplan2md-html-behaviour-" + Environment.ProcessId);
                 Directory.CreateDirectory(directory);
-                path = Path.Combine(directory, report + ".html");
+                path = Path.Combine(directory, Path.GetFileNameWithoutExtension(report) + ".html");
                 await File.WriteAllTextAsync(path, html);
                 Reports[report] = path;
             }

@@ -312,10 +312,38 @@ internal static class ElementTableBuilder
 
         if (value.ValueKind == JsonValueKind.Array)
         {
-            return value.EnumerateArray().Select(Scalar).Where(text => !string.IsNullOrEmpty(text)).OfType<string>().ToList();
+            return value.EnumerateArray().Select(ItemText).Where(text => !string.IsNullOrEmpty(text)).OfType<string>().ToList();
         }
 
-        return Scalar(value) is { Length: > 0 } scalar ? [scalar] : [];
+        return ItemText(value) is { Length: > 0 } scalar ? [scalar] : [];
+    }
+
+    /// <summary>
+    /// Returns the text of one value of an attribute: a scalar as it is, a nested block in a short readable form.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The text, or <c>null</c> for <c>null</c> and undefined values.</returns>
+    private static string? ItemText(JsonElement value)
+        => value.ValueKind == JsonValueKind.Object ? ObjectText(value) : Scalar(value);
+
+    /// <summary>
+    /// Returns a nested block in a short readable form: <c>X-Env = prod</c> for a block of only a name and a value
+    /// (HTTP headers, settings), otherwise <c>{ key = value, … }</c> with its non-null attributes in plan order.
+    /// </summary>
+    /// <param name="block">The block.</param>
+    /// <returns>The text.</returns>
+    internal static string ObjectText(JsonElement block)
+    {
+        var properties = block.EnumerateObject().Where(property => property.Value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)).ToList();
+        if (properties.Count == 2
+            && properties.Find(property => property.Name == NameAttribute) is { Value.ValueKind: JsonValueKind.String } name
+            && properties.Find(property => property.Name == "value") is { Name: "value" } pairValue
+            && pairValue.Value.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array))
+        {
+            return $"{name.Value.GetString()} = {Scalar(pairValue.Value)}";
+        }
+
+        return "{ " + string.Join(", ", properties.Select(property => $"{property.Name} = {Scalar(property.Value)}")) + " }";
     }
 
     /// <summary>
@@ -461,8 +489,9 @@ internal static class ElementTableBuilder
             && relativeName[attribute.Length] is '[' or '.');
 
     /// <summary>
-    /// Returns the attributes of the elements that no column shows and that hold a scalar or a list of scalars on every
-    /// side, in name order. The markdown views append them to the description cell; nested blocks stay generic rows.
+    /// Returns the attributes of the elements that no column shows, in name order: scalars, lists and nested blocks
+    /// (an application rule's <c>http_headers</c>), each value in its short form (<see cref="ObjectText"/>). The markdown
+    /// views append them to the description cell.
     /// </summary>
     /// <param name="change">The resource.</param>
     /// <param name="elements">The elements.</param>
@@ -471,8 +500,7 @@ internal static class ElementTableBuilder
     private static List<string> OtherAttributes(ResourceChangeModel change, List<NamedElementModel> elements, IReadOnlyList<ElementColumn> columns)
     {
         var shown = new HashSet<string>(columns.SelectMany(column => column.Attributes), StringComparer.Ordinal) { NameAttribute };
-        var scalar = new SortedSet<string>(StringComparer.Ordinal);
-        var nested = new HashSet<string>(StringComparer.Ordinal);
+        var other = new SortedSet<string>(StringComparer.Ordinal);
         var objects = elements.SelectMany(element => new[]
         {
             element.ExistsBefore ? Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null,
@@ -480,23 +508,11 @@ internal static class ElementTableBuilder
         });
         foreach (var obj in objects.OfType<JsonElement>().Where(obj => obj.ValueKind == JsonValueKind.Object))
         {
-            foreach (var property in obj.EnumerateObject().Where(property => !shown.Contains(property.Name)))
-            {
-                var isNested = property.Value.ValueKind == JsonValueKind.Object
-                    || (property.Value.ValueKind == JsonValueKind.Array && property.Value.EnumerateArray().Any(item => item.ValueKind is JsonValueKind.Object or JsonValueKind.Array));
-                if (isNested)
-                {
-                    nested.Add(property.Name);
-                }
-                else
-                {
-                    scalar.Add(property.Name);
-                }
-            }
+            // An attribute that is null or empty on every element (an unset http_headers) adds no column.
+            other.UnionWith(obj.EnumerateObject().Select(property => property.Name).Where(name => !shown.Contains(name) && ReadValues(obj, name).Count > 0));
         }
 
-        scalar.ExceptWith(nested);
-        return [.. scalar];
+        return [.. other];
     }
 
     /// <summary>
@@ -512,11 +528,26 @@ internal static class ElementTableBuilder
             return row.RelativeName;
         }
 
-        return row.ElementPath is null && row.Name.Length > element.Path.Length + 1
-            && row.Name.StartsWith(element.Path, StringComparison.Ordinal) && row.Name[element.Path.Length] == '.'
+        // A row of a block nested in the element (an application rule's http_headers["X-Env"]) belongs to the
+        // attribute of that block, so its cell shows it.
+        if (row.ElementPath is { } path && IsInside(path, element.Path))
+        {
+            return path[(element.Path.Length + 1)..] + "." + row.RelativeName;
+        }
+
+        return row.ElementPath is null && IsInside(row.Name, element.Path)
             ? row.Name[(element.Path.Length + 1)..]
             : null;
     }
+
+    /// <summary>
+    /// Returns whether a path lies inside an element: it starts with the element's path and a dot.
+    /// </summary>
+    /// <param name="path">The path.</param>
+    /// <param name="elementPath">The element's keyed path.</param>
+    /// <returns><c>true</c> when the path is inside the element.</returns>
+    private static bool IsInside(string path, string elementPath)
+        => path.Length > elementPath.Length + 1 && path.StartsWith(elementPath, StringComparison.Ordinal) && path[elementPath.Length] == '.';
 
     /// <summary>
     /// Returns the index of each element of a list by its <c>name</c>; a name used twice maps to <c>-1</c>.

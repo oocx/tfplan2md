@@ -63,7 +63,9 @@ internal static partial class HtmlTestSupport
         {
             var end = FindArticleEnd(html, match.Index + match.Length);
             var block = html[match.Index..end];
-            var text = BlockTagRegex().Replace(InlineTagRegex().Replace(block, string.Empty), "\n");
+            // An icon-only value (an NSG rule's direction) carries its value as the icon's accessible name.
+            var named = IconNameRegex().Replace(block, "$1 ");
+            var text = BlockTagRegex().Replace(InlineTagRegex().Replace(named, string.Empty), "\n");
             result[WebUtility.HtmlDecode(match.Groups[1].Value)] = text;
         }
 
@@ -107,6 +109,9 @@ internal static partial class HtmlTestSupport
 
     [GeneratedRegex("</?(?:span|code|del|ins|small|strong|em|b|a|time|button|mark)\\b[^>]*>", RegexOptions.None, 1000)]
     private static partial Regex InlineTagRegex();
+
+    [GeneratedRegex("<span role=\"img\" aria-label=\"([^\"]*)\"[^>]*>", RegexOptions.None, 1000)]
+    private static partial Regex IconNameRegex();
 
     [GeneratedRegex("<[^>]+>", RegexOptions.None, 1000)]
     private static partial Regex BlockTagRegex();

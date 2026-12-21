@@ -1,11 +1,14 @@
-/* A provider rule table: one row per named element (a firewall or NSG rule), one column per attribute group. Wide
-   tables scroll inside their focusable region instead of widening the card (171 architecture §3.3, §3.5.2). */
+/* A provider rule table: one row per named element (a firewall or NSG rule), one column per attribute group. The
+   change, direction, access and TLS columns show icons with accessible names, addresses carry their ports, and the
+   description gets the most room. Below 46rem each rule becomes a card; a table that is still too wide scrolls inside
+   its focusable region instead of widening the card (171 architecture §3.3, §3.5.2). */
 @layer components {
   @scope (.rule-table) {
     :scope {
       max-inline-size: 100%;
       overflow-x: auto;
       margin-block: 0.5rem 1rem;
+      container-type: inline-size;
     }
 
     table {
@@ -27,8 +30,43 @@
       white-space: nowrap;
     }
 
-    td:first-child {
+    abbr {
+      text-decoration: underline dotted var(--fg-muted);
+      text-underline-offset: 0.2em;
+    }
+
+    td[data-style="icons"] {
       white-space: nowrap;
+
+      & ul {
+        display: inline-flex;
+        gap: 0.35rem;
+        margin-inline-end: 0.35rem;
+      }
+    }
+
+    td[data-style="wide"] {
+      min-inline-size: 14rem;
+      inline-size: 40%;
+    }
+
+    span[role="img"] {
+      cursor: default;
+    }
+
+    /* The ports of the addresses above them. */
+    ul[data-part] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.4rem;
+      margin-block-start: 0.15rem;
+
+      &::before {
+        content: attr(data-part);
+        color: var(--fg-muted);
+        font-size: 0.8125rem;
+      }
     }
 
     tr[data-change="unchanged"] :is(th, td) {
@@ -38,6 +76,73 @@
     code[data-kind="sensitive"], code[data-kind="unknown"] {
       font-style: italic;
       color: var(--fg-muted);
+    }
+
+    /* Narrow layout: each rule is a card, its change icon and name on top, then one labelled line per column. */
+    @container (inline-size < 46rem) {
+      table, thead, tbody, tr, caption {
+        display: block;
+      }
+
+      thead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 0.5rem;
+        padding-block: 0.5rem;
+        border-block-end: 1px solid var(--border);
+      }
+
+      :is(th, td) {
+        display: block;
+        padding: 0.1rem 0;
+        border: none;
+      }
+
+      tbody th {
+        font-weight: 600;
+      }
+
+      td[data-label] {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 7.5rem 1fr;
+        column-gap: 0.75rem;
+        inline-size: auto;
+        min-inline-size: 0;
+
+        &::before {
+          content: attr(data-label);
+          grid-row: 1 / span 3;
+          color: var(--fg-muted);
+        }
+
+        & > * {
+          grid-column: 2;
+        }
+      }
+
+      /* A card has room for the names of direction, access and TLS icons. */
+      td[data-style="icons"][data-label] {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 0.75rem;
+
+        &::before {
+          flex: 0 0 7.5rem;
+        }
+
+        & span[role="img"]::after {
+          content: "\00A0" attr(title);
+        }
+      }
     }
   }
 }

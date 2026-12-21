@@ -49,7 +49,12 @@
       table-layout: fixed;
     }
 
-    .rule-table :is(th, td) {
+    /* Paper has no tooltips: an icon-only value prints its name. */
+    .rule-table span[role="img"]::after {
+      content: "\00A0" attr(title);
+    }
+
+    .rule-table :is(th, td, code) {
       white-space: normal;
       overflow-wrap: anywhere;
     }

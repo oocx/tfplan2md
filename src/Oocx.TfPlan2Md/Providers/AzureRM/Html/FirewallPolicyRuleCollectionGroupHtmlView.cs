@@ -78,7 +78,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     private static Collection BuildCollection(ResourceChangeModel change, NamedElementModel element, HashSet<AttributeChangeModel> claimed)
     {
         var type = FirewallPolicyRuleColumns.TypeOf(element.ListName);
-        var table = ElementTableBuilder.Build(change, "rule", element.Path, FirewallPolicyRuleColumns.Columns(type), FirewallRuleValueReader.ReadApplicationValues);
+        var table = ElementTableBuilder.Build(change, "rule", element.Path, FirewallPolicyRuleColumns.Columns(type), FirewallRuleValueReader.ReadApplicationValues, RuleTableLayout.OtherAttributes);
         table = table is null ? null : WithUnknownLabels(change, table);
         var heading = change.AttributeChanges.Where(row => string.Equals(row.ElementPath, element.Path, StringComparison.Ordinal)
             && !row.IsLarge && HeadingAttributes.Contains(row.RelativeName, StringComparer.Ordinal)).ToList();

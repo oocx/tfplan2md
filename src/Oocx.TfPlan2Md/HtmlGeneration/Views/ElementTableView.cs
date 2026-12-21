@@ -37,40 +37,61 @@ internal static class ElementTableView
             return;
         }
 
+        var columns = RuleTableLayout.For(table.Columns);
         html.Start("section", "rule-table").Attribute("aria-label", caption + " of " + change.Address).Attribute("tabindex", "0");
         html.Start("table");
         html.Element("caption", caption);
         html.Start("thead").Start("tr");
         if (showChange)
         {
-            Header(html, "Change");
+            Header(html, "Change", null);
         }
 
-        Header(html, nameHeader);
-        foreach (var column in table.Columns)
+        Header(html, nameHeader, null);
+        foreach (var column in columns)
         {
-            Header(html, column.Header);
+            Header(html, column.Header, column.Short);
         }
 
         html.End().End();
         html.Start("tbody");
         foreach (var row in rows)
         {
+            var cells = row.Cells.ToDictionary(cell => cell.Column.Header, StringComparer.Ordinal);
             html.Start("tr").Attribute("data-change", ChangeAttribute(row.Change));
             if (showChange)
             {
-                html.Element("td", ChangeLabel(row.Change));
+                html.Start("td").Attribute("data-style", "icons");
+                Icon(html, ChangeIcon(row.Change), ChangeAttribute(row.Change), edit: null);
+                html.End();
             }
 
             html.Start("th").Attribute("scope", "row");
             WriteItem(context, change, ElementTableBuilder.NameAttribute, row.Element.Name, edit: null);
             WriteMarkers(context, change, row.NameRows);
             html.End();
-            foreach (var cell in row.Cells)
+            foreach (var column in columns)
             {
-                html.Start("td");
-                WriteCell(context, change, row, cell, twoSided);
-                WriteMarkers(context, change, cell.Parts.SelectMany(part => part.Rows));
+                html.Start("td").Attribute("data-label", column.Header);
+                if (column.Style != RuleCellStyle.Normal)
+                {
+                    html.Attribute("data-style", column.Style.ToString().ToLowerInvariant());
+                }
+
+                var parts = column.Parts.Where(part => cells.ContainsKey(part.Source)).Select(part => (part.Label, Cell: cells[part.Source])).ToList();
+                // A merged part without values (no ports, no other attributes) is left out; a cell without any shows -.
+                var written = false;
+                foreach (var (label, cell) in parts)
+                {
+                    written |= WriteCell(context, change, row, cell, twoSided, column.Style, written ? label : null, skipEmpty: true);
+                }
+
+                if (!written)
+                {
+                    html.Text("-");
+                }
+
+                WriteMarkers(context, change, parts.SelectMany(part => part.Cell.Parts).SelectMany(part => part.Rows));
                 html.End();
             }
 
@@ -88,7 +109,11 @@ internal static class ElementTableView
     /// <param name="row">The row.</param>
     /// <param name="cell">The cell.</param>
     /// <param name="twoSided">Whether the table compares two sides.</param>
-    internal static void WriteCell(HtmlReportContext context, ResourceChangeModel change, ElementRow row, ElementCell cell, bool twoSided)
+    /// <param name="style">How the values are shown.</param>
+    /// <param name="label">The label of a merged part, such as <c>ports</c>, or <c>null</c>.</param>
+    /// <param name="skipEmpty">Whether to write nothing, instead of <c>-</c>, when the cell has no values.</param>
+    /// <returns><c>true</c> when the cell had values.</returns>
+    internal static bool WriteCell(HtmlReportContext context, ResourceChangeModel change, ElementRow row, ElementCell cell, bool twoSided, RuleCellStyle style = RuleCellStyle.Normal, string? label = null, bool skipEmpty = false)
     {
         cell = Masked(context, change, cell);
         var useBefore = row.Change is ElementRowChange.Removed || (!twoSided && change.Action is TerraformActions.Delete or TerraformActions.Forget);
@@ -96,11 +121,30 @@ internal static class ElementTableView
 
         if (items.Count == 0)
         {
-            context.Writer.Text("-");
-            return;
+            if (!skipEmpty)
+            {
+                context.Writer.Text("-");
+            }
+
+            return false;
         }
 
+        // A removed and an added resource ID with the same name (moved to another resource group) keep their
+        // readable form, so the cell shows what differs.
+        var compactNames = items.Where(item => item.Edit is not null && !item.Unknown)
+            .Select(item => (item.Edit, Name: ValuePopovers.CompactName(item.Value, Format(context, change, cell, item.Attribute, item.Value))))
+            .Where(item => item.Name is not null)
+            .ToList();
+        var ambiguous = compactNames.Where(item => item.Edit == "del").Select(item => item.Name)
+            .Intersect(compactNames.Where(item => item.Edit == "ins").Select(item => item.Name), StringComparer.Ordinal)
+            .ToHashSet(StringComparer.Ordinal);
+
         context.Writer.Start("ul", "collection");
+        if (label is not null)
+        {
+            context.Writer.Attribute("data-part", label);
+        }
+
         foreach (var (attribute, value, edit, unknown) in items)
         {
             context.Writer.Start("li");
@@ -115,14 +159,29 @@ internal static class ElementTableView
                     context.Writer.Text(attribute + ": ");
                 }
 
-                WriteItem(context, change, cell.Column.FormatAs ?? attribute, value, edit);
+                var display = Format(context, change, cell, attribute, value);
+                var compact = !ambiguous.Contains(ValuePopovers.CompactName(value, display) ?? string.Empty);
+                WriteItem(context, change, cell.Column.FormatAs ?? attribute, value, edit, style == RuleCellStyle.Icons, compact);
             }
 
             context.Writer.End();
         }
 
         context.Writer.End();
+        return true;
     }
+
+    /// <summary>
+    /// Returns the formatted form of a cell value, or <c>null</c> for a masked value, which is never formatted (R7).
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="change">The resource.</param>
+    /// <param name="cell">The cell.</param>
+    /// <param name="attribute">The value's attribute.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The formatted value, or <c>null</c>.</returns>
+    private static Reporting.Values.DisplayValue? Format(HtmlReportContext context, ResourceChangeModel change, ElementCell cell, string attribute, string value)
+        => ElementTableBuilder.IsMasked(value) ? null : context.Values.Format(change, cell.Column.FormatAs ?? attribute, value);
 
     /// <summary>
     /// Masks the parts whose claimed rows the report masks (a sensitive row or the secret policy), as the generic table
@@ -197,7 +256,9 @@ internal static class ElementTableView
     /// <param name="attributePath">The attribute path that selects the formatting.</param>
     /// <param name="value">The value from the masked state.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
-    internal static void WriteItem(HtmlReportContext context, ResourceChangeModel change, string attributePath, string value, string? edit)
+    /// <param name="iconOnly">Whether a value with an icon shows only the icon, with the value as its accessible name.</param>
+    /// <param name="compact">Whether an Azure resource ID shows as one chip with its details in a popover.</param>
+    internal static void WriteItem(HtmlReportContext context, ResourceChangeModel change, string attributePath, string value, string? edit, bool iconOnly = false, bool compact = false)
     {
         if (ElementTableBuilder.IsMasked(value))
         {
@@ -205,8 +266,57 @@ internal static class ElementTableView
             return;
         }
 
+        var display = context.Values.Format(change, attributePath, value);
+        if (iconOnly && SplitIcon(display) is var (icon, name))
+        {
+            Icon(context.Writer, icon, name, edit);
+            return;
+        }
+
+        if (compact && context.Popovers.TryWriteCompact(context.Writer, value, display, edit))
+        {
+            return;
+        }
+
         var ports = WellKnownPorts.IsPortAttribute(attributePath) ? context.Ports : null;
-        ValueView.WriteValue(context.Writer, context.Values.Format(change, attributePath, value), value, isSensitive: false, edit, context.Popovers, ports);
+        ValueView.WriteValue(context.Writer, display, value, isSensitive: false, edit, context.Popovers, ports);
+    }
+
+    /// <summary>
+    /// Splits a formatted value of one code part into its leading icon and its text (<c>⬇️ Inbound</c>).
+    /// </summary>
+    /// <param name="display">The formatted value.</param>
+    /// <returns>The icon and the text, or <c>null</c> when the value has no leading icon.</returns>
+    private static (string Icon, string Name)? SplitIcon(Reporting.Values.DisplayValue? display)
+    {
+        if (display?.Parts is not [{ Kind: Reporting.Values.DisplayPartKind.Code, Text: var text }] || display.Identities.Count > 0)
+        {
+            return null;
+        }
+
+        var space = text.AsSpan().IndexOfAny(' ', '\u00A0');
+        return space > 0 && space < text.Length - 1 && !char.IsLetterOrDigit(text, 0) ? (text[..space], text[(space + 1)..]) : null;
+    }
+
+    /// <summary>
+    /// Writes an icon with a name: the name is its accessible name and its tooltip, so the icon never stands alone (R11).
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="icon">The icon.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
+    private static void Icon(HtmlWriter html, string icon, string name, string? edit)
+    {
+        if (edit is not null)
+        {
+            html.Start(edit);
+        }
+
+        html.Start("span").Attribute("role", "img").Attribute("aria-label", name).Attribute("title", name).Text(icon).End();
+        if (edit is not null)
+        {
+            html.End();
+        }
     }
 
     /// <summary>
@@ -223,16 +333,16 @@ internal static class ElementTableView
     };
 
     /// <summary>
-    /// Returns the icon and word of a row change; the word keeps the change readable without the icon (R11).
+    /// Returns the icon of a row change; its word is the accessible name and tooltip (R11).
     /// </summary>
     /// <param name="change">The row change.</param>
-    /// <returns>The label.</returns>
-    internal static string ChangeLabel(ElementRowChange change) => change switch
+    /// <returns>The icon.</returns>
+    internal static string ChangeIcon(ElementRowChange change) => change switch
     {
-        ElementRowChange.Added => $"{ActionIcons.Add}\u00A0added",
-        ElementRowChange.Removed => $"{ActionIcons.Delete}\u00A0removed",
-        ElementRowChange.Changed => $"{ActionIcons.Update}\u00A0changed",
-        _ => $"{ActionIcons.Unchanged}\u00A0unchanged",
+        ElementRowChange.Added => ActionIcons.Add,
+        ElementRowChange.Removed => ActionIcons.Delete,
+        ElementRowChange.Changed => ActionIcons.Update,
+        _ => ActionIcons.Unchanged,
     };
 
     /// <summary>
@@ -240,5 +350,19 @@ internal static class ElementTableView
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="text">The header text.</param>
-    private static void Header(HtmlWriter html, string text) => html.Start("th").Attribute("scope", "col").Text(text).End();
+    /// <param name="abbreviation">A short form shown in place of the text, with the text as its title; or <c>null</c>.</param>
+    private static void Header(HtmlWriter html, string text, string? abbreviation)
+    {
+        html.Start("th").Attribute("scope", "col");
+        if (abbreviation is null)
+        {
+            html.Text(text);
+        }
+        else
+        {
+            html.Start("abbr").Attribute("title", text).Text(abbreviation).End();
+        }
+
+        html.End();
+    }
 }

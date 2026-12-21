@@ -174,8 +174,14 @@ public class HtmlInteractivityTests
         (await BrowserProbes.VisibleCountAsync(page, ".rule-table tr:is([data-change=changed], [data-change=added], [data-change=removed])")).Should().Be(changedRules);
     }
 
+    /// <summary>
+    /// On a narrow screen a rule table becomes one card per rule: the region stays within the viewport and does not
+    /// scroll, each card names its columns, and a port still explains itself without the script.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    public async Task RuleTable_ScrollsInsideItsRegion_AndItsPortsExplainThemselves(CancellationToken cancellationToken)
+    public async Task RuleTable_BecomesCardsOnANarrowScreen_AndItsPortsExplainThemselves(CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 480, cancellationToken: cancellationToken);
         var page = report.Page;
@@ -187,14 +193,74 @@ public class HtmlInteractivityTests
 
         var overflow = await region.EvaluateAsync<bool>("e => e.scrollWidth > e.clientWidth");
         var regionFits = await region.EvaluateAsync<bool>("e => e.getBoundingClientRect().right <= window.innerWidth");
-        overflow.Should().BeTrue(because: "a wide rule table scrolls inside its region on a narrow screen");
+        var rowDisplay = await region.Locator("tbody tr").First.EvaluateAsync<string>("e => getComputedStyle(e).display");
+        var label = await region.Locator("td[data-label]").First.EvaluateAsync<string>("e => getComputedStyle(e, '::before').content");
+        overflow.Should().BeFalse(because: "a rule card fits the narrow region");
         regionFits.Should().BeTrue(because: "the region itself stays within the viewport");
+        rowDisplay.Should().Be("grid", because: "each rule is a card");
+        label.Should().NotBe("none", because: "each line of a card names its column");
         (await region.GetAttributeAsync("tabindex")).Should().Be("0", because: "keyboard users can scroll the region");
 
         var port = page.Locator(".rule-table button[popovertarget^=pt-]").First;
         var target = await port.GetAttributeAsync("popovertarget");
         await port.ClickAsync();
         (await page.Locator("#" + target).IsVisibleAsync()).Should().BeTrue(because: "a port in a rule table opens its explanation without the script");
+    }
+
+    /// <summary>
+    /// In the default preview width an NSG rule table is a table that fits its card: change, direction and access are
+    /// icons with names, addresses carry their ports, and the description is the widest column.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task NsgRuleTable_FitsThePreviewWidth_WithIconsAndAWideDescription(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: 1000, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+        var region = page.Locator(".rule-table").First;
+
+        (await region.EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth")).Should().BeTrue(because: "the compact table needs no scrolling at the preview width");
+        (await region.EvaluateAsync<string>("e => getComputedStyle(e.querySelector('tbody tr')).display")).Should().Be("table-row");
+        var change = region.Locator("tbody tr[data-change=changed] td").First.Locator("span[role=img]");
+        (await change.GetAttributeAsync("aria-label")).Should().Be("changed", because: "the change icon keeps its word as accessible name");
+        (await change.GetAttributeAsync("title")).Should().Be("changed", because: "and as tooltip");
+        (await region.Locator("td[data-label=Access] span[role=img][aria-label=Inbound]").CountAsync()).Should().BeGreaterThan(0);
+        (await region.Locator("td[data-label=Source] ul[data-part=ports]").CountAsync()).Should().BeGreaterThan(0, because: "source ports sit with the source addresses");
+        var widths = await region.EvaluateAsync<double[]>("e => [...e.querySelectorAll('thead th')].map(th => th.getBoundingClientRect().width)");
+        var headers = await region.EvaluateAsync<string[]>("e => [...e.querySelectorAll('thead th')].map(th => th.textContent)");
+        widths[Array.IndexOf(headers, "Description")].Should().Be(widths.Max(), because: "the description gets the most room");
+    }
+
+    /// <summary>
+    /// No short value breaks inside itself: every code value without <c>data-wrap</c> (an IP address, CIDR, port,
+    /// enum value or name) is one line box, in rule tables and attribute tables, at a narrow and a wide width.
+    /// </summary>
+    /// <param name="width">The viewport width.</param>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    [Arguments(480)]
+    [Arguments(760)]
+    [Arguments(1000)]
+    public async Task ShortValues_NeverBreakInsideThemselves(int width, CancellationToken cancellationToken)
+    {
+        foreach (var plan in new[] { ReportBrowser.Demo, ReportBrowser.NsgRules, ReportBrowser.PolicyGroups })
+        {
+            await using var report = await ReportBrowser.OpenAsync(plan, scripts: false, width: width, cancellationToken: cancellationToken);
+            var page = report.Page;
+            await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+            var broken = await page.EvaluateAsync<string[]>(
+                """
+                () => [...document.querySelectorAll('main code:not([data-wrap]):not(pre code)')]
+                    .filter(c => c.getClientRects().length > 1)
+                    .map(c => c.textContent)
+                """);
+            var measured = await page.EvaluateAsync<int>("() => document.querySelectorAll('.rule-table code:not([data-wrap])').length");
+            broken.Should().BeEmpty(because: $"no short value breaks inside itself at {width}px in {plan}");
+            measured.Should().BeGreaterThan(0, because: "the plan has rule tables to measure");
+        }
     }
 
     [Test]

@@ -39,17 +39,25 @@ internal sealed class ValuePopovers(ElementIds ids)
             html.Start("div", "value-popover").Attribute("popover").Attribute("id", id).Attribute("role", "group")
                 .Attribute("aria-label", "ID of " + identity.Name);
             html.Start("p").Start("strong").Text(identity.Name).End().End();
-            html.Start("p").Text("ID ").Start("code").Attribute("data-copy").Text(identity.Id).End().End();
+            html.Start("p").Text("ID ").StartCode(identity.Id).Attribute("data-copy").Text(identity.Id).End().End();
             html.Element("p", "Source: " + identity.Source);
             html.End();
         }
 
-        foreach (var (value, id) in frame.ResourceIds)
+        foreach (var entry in frame.ResourceIds)
         {
-            // The only copy of the full ID in the report, so print shows it (data-print).
-            html.Start("div", "value-popover").Attribute("popover").Attribute("id", id).Attribute("data-print")
-                .Attribute("role", "group").Attribute("aria-label", "Full ID");
-            html.Start("p").Text("Full ID ").Start("code").Attribute("data-copy").Text(value).End().End();
+            // The only copy of the full ID in the report, so print shows it (data-print). A compact chip's popover also
+            // holds the readable form the chip leaves out: type, resource group and subscription.
+            html.Start("div", "value-popover").Attribute("popover").Attribute("id", entry.Id).Attribute("data-print")
+                .Attribute("role", "group").Attribute("aria-label", entry.Readable is null ? "Full ID" : "Details of " + entry.Name);
+            if (entry.Readable is not null)
+            {
+                html.Start("p");
+                ValueView.WriteParts(html, entry.Readable);
+                html.End();
+            }
+
+            html.Start("p").Text("Full ID ").StartCode(entry.Value).Attribute("data-copy").Text(entry.Value).End().End();
             html.End();
         }
     }
@@ -96,16 +104,81 @@ internal sealed class ValuePopovers(ElementIds ids)
             return;
         }
 
-        var index = frame.ResourceIds.FindIndex(entry => string.Equals(entry.Value, raw, StringComparison.Ordinal));
-        var id = index >= 0 ? frame.ResourceIds[index].Id : ids.Create("rid", frame.ResourceId + " " + HtmlWriterExtensions.Number(frame.ResourceIds.Count));
-        if (index < 0)
-        {
-            frame.ResourceIds.Add((raw, id));
-        }
-
+        var id = ResourceIdPopover(frame, raw).Id;
         html.Text(" ");
         Invoker(html, id, "Show full ID");
         html.Text("🔗").End();
+    }
+
+    /// <summary>
+    /// Returns the name a compact chip shows for an Azure resource ID in readable form: its first code part, the
+    /// resource's own name (<c>🆔 ipg-app</c>), when the readable form has more parts than that.
+    /// </summary>
+    /// <param name="raw">The value as the plan has it.</param>
+    /// <param name="display">The formatted value.</param>
+    /// <returns>The chip text, or <c>null</c> when the value is not a resource ID with more than one part.</returns>
+    internal static string? CompactName(string? raw, DisplayValue? display)
+    {
+        if (display is null || string.IsNullOrEmpty(raw) || !IsResourceId(raw)
+            || display.Parts.Count(part => part.Kind == DisplayPartKind.Code) < 2)
+        {
+            return null;
+        }
+
+        return display.Parts.First(part => part.Kind == DisplayPartKind.Code).Text;
+    }
+
+    /// <summary>
+    /// Writes an Azure resource ID as one compact chip, the resource's name, whose popover holds the readable form
+    /// (type, resource group, subscription) and the full ID. Rule tables use it, where the readable form is too long
+    /// for a cell (171 preview feedback 2026-12-21).
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="raw">The value as the plan has it.</param>
+    /// <param name="display">The formatted value.</param>
+    /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
+    /// <returns><c>true</c> when the chip was written; <c>false</c> when the value has no compact form.</returns>
+    internal bool TryWriteCompact(HtmlWriter html, string? raw, DisplayValue? display, string? edit)
+    {
+        if (CompactName(raw, display) is not { } name || !_frames.TryPeek(out var frame))
+        {
+            return false;
+        }
+
+        var entry = ResourceIdPopover(frame, raw!);
+        entry.Readable ??= display;
+        entry.Name ??= name;
+        if (edit is not null)
+        {
+            html.Start(edit);
+        }
+
+        Invoker(html, entry.Id, name + ", show details");
+        html.Code(name).End();
+        if (edit is not null)
+        {
+            html.End();
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the popover of a raw resource ID, allocating it on first use.
+    /// </summary>
+    /// <param name="frame">The resource's popovers.</param>
+    /// <param name="raw">The raw resource ID.</param>
+    /// <returns>The popover entry.</returns>
+    private ResourceIdEntry ResourceIdPopover(Frame frame, string raw)
+    {
+        var entry = frame.ResourceIds.Find(candidate => string.Equals(candidate.Value, raw, StringComparison.Ordinal));
+        if (entry is null)
+        {
+            entry = new ResourceIdEntry(raw, ids.Create("rid", frame.ResourceId + " " + HtmlWriterExtensions.Number(frame.ResourceIds.Count)));
+            frame.ResourceIds.Add(entry);
+        }
+
+        return entry;
     }
 
     /// <summary>
@@ -166,7 +239,21 @@ internal sealed class ValuePopovers(ElementIds ids)
         /// <summary>Gets the popover id of each identity, in the order of first use.</summary>
         internal List<(DisplayIdentity Identity, string Id)> Identities { get; } = [];
 
-        /// <summary>Gets the popover id of each raw resource ID, in the order of first use.</summary>
-        internal List<(string Value, string Id)> ResourceIds { get; } = [];
+        /// <summary>Gets the popover of each raw resource ID, in the order of first use.</summary>
+        internal List<ResourceIdEntry> ResourceIds { get; } = [];
+    }
+
+    /// <summary>
+    /// The popover of one raw resource ID.
+    /// </summary>
+    /// <param name="Value">The raw resource ID.</param>
+    /// <param name="Id">The popover's element id.</param>
+    private sealed record ResourceIdEntry(string Value, string Id)
+    {
+        /// <summary>Gets or sets the readable form, when a compact chip opens the popover; otherwise <c>null</c>.</summary>
+        internal DisplayValue? Readable { get; set; }
+
+        /// <summary>Gets or sets the compact chip's name, when a chip opens the popover; otherwise <c>null</c>.</summary>
+        internal string? Name { get; set; }
     }
 }

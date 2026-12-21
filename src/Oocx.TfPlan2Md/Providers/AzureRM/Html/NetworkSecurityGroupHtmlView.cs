@@ -42,7 +42,7 @@ internal sealed class NetworkSecurityGroupHtmlView : IHtmlResourceView
             return new HtmlResourceViewParts();
         }
 
-        if (ElementTableBuilder.BuildByName(change, NetworkSecurityGroupStructure.RuleList, NetworkSecurityGroupStructure.Columns, "Other attributes") is not { } table)
+        if (ElementTableBuilder.BuildByName(change, NetworkSecurityGroupStructure.RuleList, NetworkSecurityGroupStructure.Columns, RuleTableLayout.OtherAttributes) is not { } table)
         {
             return null;
         }

@@ -403,17 +403,47 @@ public class HtmlInteractivityTests
         (await BrowserProbes.VisibleCountAsync(page, "[popover]:not([data-print])")).Should().Be(0);
     }
 
+    /// <summary>
+    /// A printed rule table fits the page, as cards (480 px) and as a table (900 px, with the print layout's fixed columns).
+    /// </summary>
+    /// <param name="width">The viewport width.</param>
+    /// <param name="layout">The expected display of a rule row: <c>grid</c> for a card, <c>table-row</c> for a table.</param>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    public async Task Print_FitsAWideRuleTableToThePage(CancellationToken cancellationToken)
+    [Arguments(480, "grid")]
+    [Arguments(900, "table-row")]
+    public async Task Print_FitsAWideRuleTableToThePage(int width, string layout, CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 480, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: width, cancellationToken: cancellationToken);
         var page = report.Page;
         var region = page.Locator(".rule-table").First;
 
         await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
 
+        (await region.EvaluateAsync<string>("e => getComputedStyle(e.querySelector('tbody tr')).display")).Should().Be(layout);
         (await region.EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth + 1")).Should().BeTrue(because: "a printed rule table has no hidden columns");
         (await region.EvaluateAsync<string>("e => getComputedStyle(e).overflowX")).Should().Be("visible");
+        (await region.EvaluateAsync<string>("e => getComputedStyle(e.querySelector('span[role=img]'), '::after').content")).Should().Contain("added", because: "paper shows the name of an icon");
+    }
+
+    /// <summary>
+    /// A table in a rule-table region whose cells do not name their columns (a role assignment's condition summary and
+    /// referenced IDs) stays a table with its headers on a narrow screen; only rule tables become cards.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task ConditionTables_StayTablesOnANarrowScreen(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.ConditionSummary, scripts: false, width: 480, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+        var tables = page.Locator(".rule-table table");
+
+        (await tables.CountAsync()).Should().BeGreaterThan(0);
+        var displays = await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('.rule-table table')].map(t => getComputedStyle(t).display + '/' + getComputedStyle(t.querySelector('thead')).position)");
+        displays.Should().AllBe("table/static", because: "a table without column labels keeps its layout and headers");
     }
 
     [Test]

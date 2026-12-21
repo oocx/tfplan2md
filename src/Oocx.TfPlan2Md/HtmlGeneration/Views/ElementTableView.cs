@@ -83,7 +83,7 @@ internal static class ElementTableView
                 var written = false;
                 foreach (var (label, cell) in parts)
                 {
-                    written |= WriteCell(context, change, row, cell, twoSided, column.Style, written ? label : null, skipEmpty: true);
+                    written |= WriteCell(context, change, row, cell, twoSided, column.Style, label, skipEmpty: true);
                 }
 
                 if (!written)
@@ -129,14 +129,14 @@ internal static class ElementTableView
             return false;
         }
 
-        // A removed and an added resource ID with the same name (moved to another resource group) keep their
-        // readable form, so the cell shows what differs.
-        var compactNames = items.Where(item => item.Edit is not null && !item.Unknown)
-            .Select(item => (item.Edit, Name: ValuePopovers.CompactName(item.Value, Format(context, change, cell, item.Attribute, item.Value))))
+        // Two different resource IDs with the same name in one cell (removed and added after a move to another resource
+        // group, or kept and added) keep their readable form, so the cell shows what differs.
+        var displays = items.ConvertAll(item => item.Unknown ? null : Format(context, change, cell, item.Attribute, item.Value));
+        var ambiguous = items.Select((item, index) => (item.Value, Name: ValuePopovers.CompactName(item.Value, displays[index])))
             .Where(item => item.Name is not null)
-            .ToList();
-        var ambiguous = compactNames.Where(item => item.Edit == "del").Select(item => item.Name)
-            .Intersect(compactNames.Where(item => item.Edit == "ins").Select(item => item.Name), StringComparer.Ordinal)
+            .GroupBy(item => item.Name!, StringComparer.Ordinal)
+            .Where(group => group.Select(item => item.Value).Distinct(StringComparer.Ordinal).Count() > 1)
+            .Select(group => group.Key)
             .ToHashSet(StringComparer.Ordinal);
 
         context.Writer.Start("ul", "collection");
@@ -145,8 +145,9 @@ internal static class ElementTableView
             context.Writer.Attribute("data-part", label);
         }
 
-        foreach (var (attribute, value, edit, unknown) in items)
+        for (var index = 0; index < items.Count; index++)
         {
+            var (attribute, value, edit, unknown) = items[index];
             context.Writer.Start("li");
             if (unknown)
             {
@@ -159,9 +160,9 @@ internal static class ElementTableView
                     context.Writer.Text(attribute + ": ");
                 }
 
-                var display = Format(context, change, cell, attribute, value);
+                var display = displays[index];
                 var compact = !ambiguous.Contains(ValuePopovers.CompactName(value, display) ?? string.Empty);
-                WriteItem(context, change, cell.Column.FormatAs ?? attribute, value, edit, style == RuleCellStyle.Icons, compact);
+                WriteItem(context, cell.Column.FormatAs ?? attribute, value, display, edit, style == RuleCellStyle.Icons, compact);
             }
 
             context.Writer.End();
@@ -256,9 +257,20 @@ internal static class ElementTableView
     /// <param name="attributePath">The attribute path that selects the formatting.</param>
     /// <param name="value">The value from the masked state.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
+    internal static void WriteItem(HtmlReportContext context, ResourceChangeModel change, string attributePath, string value, string? edit)
+        => WriteItem(context, attributePath, value, ElementTableBuilder.IsMasked(value) ? null : context.Values.Format(change, attributePath, value), edit, iconOnly: false, compact: false);
+
+    /// <summary>
+    /// Writes one formatted value; a masked value only as its placeholder.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="attributePath">The attribute path, which decides whether the value is a port.</param>
+    /// <param name="value">The value from the masked state.</param>
+    /// <param name="display">The formatted value, or <c>null</c>.</param>
+    /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
     /// <param name="iconOnly">Whether a value with an icon shows only the icon, with the value as its accessible name.</param>
     /// <param name="compact">Whether an Azure resource ID shows as one chip with its details in a popover.</param>
-    internal static void WriteItem(HtmlReportContext context, ResourceChangeModel change, string attributePath, string value, string? edit, bool iconOnly = false, bool compact = false)
+    private static void WriteItem(HtmlReportContext context, string attributePath, string value, Reporting.Values.DisplayValue? display, string? edit, bool iconOnly, bool compact)
     {
         if (ElementTableBuilder.IsMasked(value))
         {
@@ -266,7 +278,6 @@ internal static class ElementTableView
             return;
         }
 
-        var display = context.Values.Format(change, attributePath, value);
         if (iconOnly && SplitIcon(display) is var (icon, name))
         {
             Icon(context.Writer, icon, name, edit);

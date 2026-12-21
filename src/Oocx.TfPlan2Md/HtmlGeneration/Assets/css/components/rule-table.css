@@ -78,69 +78,75 @@
       color: var(--fg-muted);
     }
 
-    /* Narrow layout: each rule is a card, its change icon and name on top, then one labelled line per column. */
+    /* Narrow layout: each rule is a card, its change icon and name on top, then one labelled line per column. Only a
+       table whose cells name their columns (data-label) becomes cards; another table in a rule-table region, such as
+       a role assignment's condition summary, stays a table that scrolls. */
     @container (inline-size < 46rem) {
-      table, thead, tbody, tr, caption {
+      table:has(td[data-label]) {
         display: block;
-      }
 
-      thead {
-        position: absolute;
-        inline-size: 1px;
-        block-size: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
-
-      tr {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        column-gap: 0.5rem;
-        padding-block: 0.5rem;
-        border-block-end: 1px solid var(--border);
-      }
-
-      :is(th, td) {
-        display: block;
-        padding: 0.1rem 0;
-        border: none;
-      }
-
-      tbody th {
-        font-weight: 600;
-      }
-
-      td[data-label] {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: 7.5rem 1fr;
-        column-gap: 0.75rem;
-        inline-size: auto;
-        min-inline-size: 0;
-
-        &::before {
-          content: attr(data-label);
-          grid-row: 1 / span 3;
-          color: var(--fg-muted);
+        & :is(thead, tbody, tr, caption) {
+          display: block;
         }
 
-        & > * {
-          grid-column: 2;
-        }
-      }
-
-      /* A card has room for the names of direction, access and TLS icons. */
-      td[data-style="icons"][data-label] {
-        display: flex;
-        flex-wrap: wrap;
-        column-gap: 0.75rem;
-
-        &::before {
-          flex: 0 0 7.5rem;
+        & thead {
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
         }
 
-        & span[role="img"]::after {
-          content: "\00A0" attr(title);
+        & tbody tr {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          column-gap: 0.5rem;
+          padding-block: 0.5rem;
+          border-block-end: 1px solid var(--border);
+        }
+
+        & tbody :is(th, td) {
+          display: block;
+          padding: 0.1rem 0;
+          border: none;
+        }
+
+        & tbody th {
+          font-weight: 600;
+        }
+
+        & td[data-label] {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: 7.5rem 1fr;
+          column-gap: 0.75rem;
+          inline-size: auto;
+          min-inline-size: 0;
+
+          &::before {
+            content: attr(data-label);
+            grid-row: 1 / span 3;
+            color: var(--fg-muted);
+          }
+
+          & > * {
+            grid-column: 2;
+          }
+        }
+
+        /* A card has room for the names of direction, access and TLS icons. */
+        & td[data-style="icons"][data-label] {
+          display: flex;
+          flex-wrap: wrap;
+          column-gap: 0.75rem;
+
+          &::before {
+            flex: 0 0 7.5rem;
+          }
+
+          & span[role="img"]::after {
+            content: "\00A0" attr(title);
+          }
         }
       }
     }

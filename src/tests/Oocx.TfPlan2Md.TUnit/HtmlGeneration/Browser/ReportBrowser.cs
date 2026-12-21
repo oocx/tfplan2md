@@ -40,6 +40,9 @@ internal static class ReportBrowser
     /// <summary>The TestData plan with an NSG whose rules are added, changed and removed.</summary>
     internal const string NsgRules = "nsg-rule-changes.json";
 
+    /// <summary>The TestData plan with a role assignment whose ABAC condition has a summary table.</summary>
+    internal const string ConditionSummary = "issue-695-condition-plan.json";
+
     /// <summary>
     /// Opens a report in a new browser context.
     /// </summary>

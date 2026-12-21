@@ -149,13 +149,22 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
         {
             var before = collection.Element.ExistsBefore ? Value(collection.Before, attribute) : null;
             var after = collection.Element.ExistsAfter ? Value(collection.After, attribute) : null;
-            var unknown = UnknownAfter(collection, attribute);
+            var unknown = UnknownAfter(change, collection, attribute, after);
             if (before is null && after is null && unknown is null)
             {
                 continue;
             }
 
             html.Text(label);
+
+            // A value masked on either side masks both, so a collection that moved cannot show the value from the side
+            // whose position Terraform did not mark (R7), as rule cells do.
+            if (IsMasked(context, change, collection, attribute))
+            {
+                ValueView.WriteScalar(html, Reporting.Masking.SensitiveValueTokens.Placeholder, isSensitive: true);
+                continue;
+            }
+
             if (unknown is not null)
             {
                 if (before is not null)
@@ -164,7 +173,8 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
                     html.Text(" → ");
                 }
 
-                ValueView.WriteScalar(html, unknown, isSensitive: false, edit: "ins");
+                // A collection that did not exist before has nothing to compare, as on create.
+                ValueView.WriteScalar(html, unknown, isSensitive: false, edit: before is null ? null : "ins");
                 continue;
             }
 
@@ -178,6 +188,24 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
 
             ElementTableView.WriteItem(context, change, formatAs, (after ?? before)!, edit: null);
         }
+    }
+
+    /// <summary>
+    /// Returns whether a heading value is masked: its claimed row is masked, or Terraform marks it sensitive at the
+    /// collection's position on either side.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="change">The rule collection group.</param>
+    /// <param name="collection">The collection.</param>
+    /// <param name="attribute">The heading attribute.</param>
+    /// <returns><c>true</c> when the value must not be shown.</returns>
+    private static bool IsMasked(HtmlReportContext context, ResourceChangeModel change, Collection collection, string attribute)
+    {
+        var element = collection.Element;
+        return collection.Heading.Any(row => string.Equals(row.RelativeName, attribute, StringComparison.Ordinal) && context.Values.IsMasked(change, row))
+            || (!change.ShowSensitive
+                && ((element.ExistsBefore && ElementTableBuilder.IsSensitiveAt(change.BeforeSensitive, element.BeforeSourcePath + "." + attribute))
+                    || (element.ExistsAfter && ElementTableBuilder.IsSensitiveAt(change.AfterSensitive, element.AfterSourcePath + "." + attribute))));
     }
 
     /// <summary>
@@ -235,12 +263,18 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     /// <summary>
     /// Returns the model's text of a heading value known only after apply, which the state does not hold.
     /// </summary>
+    /// <param name="change">The rule collection group.</param>
     /// <param name="collection">The collection.</param>
     /// <param name="attribute">The heading attribute.</param>
-    /// <returns>The text, or <c>null</c> when the value is known.</returns>
-    private static string? UnknownAfter(Collection collection, string attribute)
+    /// <param name="after">The known value after the change, or <c>null</c>.</param>
+    /// <returns>The text, or <c>null</c> when the value is known. On create the model has no row for it, so the plan's
+    /// unknown marks give the plain label, as the markdown heading shows it.</returns>
+    private static string? UnknownAfter(ResourceChangeModel change, Collection collection, string attribute, string? after)
         => collection.Heading.FirstOrDefault(row => string.Equals(row.RelativeName, attribute, StringComparison.Ordinal)
-            && row.After?.StartsWith("(known after apply", StringComparison.Ordinal) == true)?.After;
+            && row.After?.StartsWith("(known after apply", StringComparison.Ordinal) == true)?.After
+        ?? (after is null && collection.Element.ExistsAfter && ElementTableBuilder.IsSensitiveAt(change.AfterUnknown, collection.Element.AfterSourcePath + "." + attribute)
+            ? "(known after apply)"
+            : null);
 
     /// <summary>
     /// Returns the change icon of a collection.

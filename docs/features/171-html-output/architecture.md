@@ -97,11 +97,11 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   `target="_blank" rel="noopener noreferrer"`. The reader clicks it; the report requests nothing.
 - **AzApi views.** `AzApiFacts` and `AzApiPayload` (`Providers/AzApi/Models`) are neutral models
   built from the attribute rows and the masked state. The view shows the unchanged metadata as
-  facts, then the generic table, then one section each for `body`, `sensitive_body`, `output` and
-  `sensitive_output`, with the ABAC condition of a role assignment after the body. Rows
+  facts, then the generic table, then one section each for `body` and `output`,
+  with the ABAC condition of a role assignment after the body. Rows
   that share a path form a group. A list of simple objects becomes a table only when the table
   shows every row of the list and fits the default preview width. A payload given as JSON text is
-  read as an object first. `sensitive_*` values are always hidden, also without Terraform's mark.
+  read as an object first. Terraform's marks alone decide which values are hidden, as in markdown.
 - **Composition.** `CompositionRoot` composes HTML services only when HTML is requested; the
   workflow renders requested outputs sequentially from one model and publishes both before
   returning the exit code.

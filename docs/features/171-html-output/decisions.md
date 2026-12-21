@@ -696,12 +696,14 @@ was checked, what remains uncertain, and one suggested next step.
     `FullView_WrapLines_FitsLongLinesIntoTheDialog`.
   - **Checked:** `scripts/test-2x.sh --all` 4,023 of 4,024 (`ExpandAll_…`, the known flaky one); the browser classes alone 54 of
     54; html-validate on 174 reports; the markdown of the 37 azapi plans is unchanged. The demo is 148,813 bytes.
-  - **Open, the maintainer decides:** the rule for `sensitive_body` and `sensitive_output`, which must be the same in HTML and
-    markdown. Read in the azapi provider and Terraform sources (`main`, 2026-12-21): `sensitive_body` is write-only, so
+  - **Decided by the maintainer:** HTML has no rule of its own for `sensitive_body` and `sensitive_output`; Terraform's marks
+    decide in both formats. This supersedes item 1 of "Decided in passing" in the entry above. `AzApiSecretPolicy` is
+    removed. Reason, from the azapi provider and Terraform sources (`main`, 2026-12-21): `sensitive_body` is write-only, so
     Terraform requires it to be null in every plan. `sensitive_output` exists only on `azapi_resource_action`, where the
-    schema marks it sensitive, and Terraform copies that mark into the plan. So a real plan has no unmarked value, and the
-    HTML-only rule (`AzApiSecretPolicy`) guards a case that only hand-made test data has. Proposal: remove the rule and trust
-    Terraform's marks in both formats.
+    schema marks it sensitive, and Terraform copies that mark into the plan. Only hand-made test data had unmarked values.
+    The test plans now look like real plans; a change of the secret shows as `sensitive_body_version`.
+    Checked: `scripts/test-2x.sh --all` 4,010 of 4,023, all 13 failures browser tests; the browser classes alone 54 of 54;
+    html-validate on 174 reports; the markdown of the 37 azapi plans is unchanged.
 
 ## 4. Maintainer decisions
 

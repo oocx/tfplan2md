@@ -30,33 +30,29 @@ internal static class AzApiPayloadBuilder
     /// <param name="change">The resource, with its JSON text payloads expanded (<see cref="AzApiJsonTextExpander"/>).</param>
     /// <param name="original">The resource as the report holds it, whose rows are claimed.</param>
     /// <param name="attribute">The payload attribute.</param>
-    /// <param name="allowTables">Whether lists may become tables and list objects are named in paths; not for a payload whose
-    /// values are always hidden: a table also shows unchanged values, and the name of an object is one of its values.</param>
     /// <param name="shownElsewhere">Paths below the payload that another section shows, or <c>null</c>.</param>
     /// <returns>The payload.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the attribute rows, list tables and grouping (docs/features/171-html-output/).")]
-    internal static AzApiPayload Build(ResourceChangeModel change, ResourceChangeModel original, string attribute, bool allowTables = true, IReadOnlySet<string>? shownElsewhere = null)
+    internal static AzApiPayload Build(ResourceChangeModel change, ResourceChangeModel original, string attribute, IReadOnlySet<string>? shownElsewhere = null)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(original);
         var claimed = original.AttributeChanges.Where(row => AzApiAttributeOwnership.MatchesPathPrefix(row.Name, attribute)).ToList();
         var rows = change.AttributeChanges.Where(row => AzApiAttributeOwnership.MatchesPathPrefix(row.Name, attribute)
             && shownElsewhere?.Contains(Relative(row.Name, attribute)) != true).ToList();
-        var tables = allowTables ? AzApiListTableBuilder.Build(change, attribute) : [];
+        var tables = AzApiListTableBuilder.Build(change, attribute);
         var inTables = tables.SelectMany(table => table.Table.Claimed).ToHashSet<AttributeChangeModel>(ReferenceEqualityComparer.Instance);
-        var rest = rows.Where(row => !inTables.Contains(row) && !(allowTables && IsNameShownInPath(change, row, rows))).ToList();
-        var stripPrefix = CanStripPropertiesPrefix(rows.Select(row => Relative(PathOf(row), attribute)));
+        var rest = rows.Where(row => !inTables.Contains(row) && !IsNameShownInPath(change, row, rows)).ToList();
+        var stripPrefix = CanStripPropertiesPrefix(rows.Select(row => Relative(row.Name, attribute)));
 
         return new AzApiPayload(
             change,
             attribute,
-            Group(rest.ConvertAll(row => new AzApiPayloadRow(ShortPath(PathOf(row), attribute, stripPrefix), row))),
+            Group(rest.ConvertAll(row => new AzApiPayloadRow(ShortPath(row.Name, attribute, stripPrefix), row))),
             tables.Select(table => table with { Path = ShortPath(table.Path, attribute, stripPrefix) }).ToList(),
             claimed,
             rows.Where(row => row.IsLarge).ToList(),
             State(change, attribute, rows.Count > 0));
-
-        string PathOf(AttributeChangeModel row) => allowTables ? row.Name : row.SourcePath;
     }
 
     /// <summary>

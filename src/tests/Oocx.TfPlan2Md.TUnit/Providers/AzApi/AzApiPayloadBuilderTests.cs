@@ -95,18 +95,6 @@ public class AzApiPayloadBuilderTests
     public void End_BracketedKey_ReturnsThePositionAfterIt(string path, int open, int expected)
         => AzApiPayloadBuilder.End(path, open).Should().Be(expected);
 
-    /// <summary>The name of a list object in a payload that is always hidden is one of its values, so paths use positions.</summary>
-    [Test]
-    public void Build_HiddenPayload_PathsUsePositionsInsteadOfNames()
-    {
-        var change = Change("""{ "list": [{ "name": "secret-name", "a": 1, "b": 2 }] }""");
-
-        var payload = AzApiPayloadBuilder.Build(change, change, "body", allowTables: false);
-
-        payload.Tables.Should().BeEmpty();
-        payload.Groups.Select(group => group.Path + " " + string.Join(' ', group.Rows.Select(row => row.Path))).Should().AllSatisfy(text => text.Should().NotContain("secret-name").And.Contain("list[0]"));
-    }
-
     [Test]
     [Arguments("""{ "a..b": { "x": 1, "y": 2, "z": 3 } }""")]
     [Arguments("""{ "a.": { "x": 1, "y": 2, "z": 3 } }""")]

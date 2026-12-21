@@ -49,9 +49,7 @@ internal sealed class AzApiHtmlView(
     private static readonly (string Attribute, string Heading)[] ResourcePayloads =
     [
         (Body, "Body"),
-        (AzApiSecretPolicy.SensitiveBody, "Sensitive body"),
         (Output, "Output values"),
-        (AzApiSecretPolicy.SensitiveOutput, "Sensitive output values"),
     ];
 
     /// <inheritdoc />
@@ -89,7 +87,6 @@ internal sealed class AzApiHtmlView(
             expanded,
             change,
             payload.Attribute,
-            allowTables: payload.Attribute is Body or Output,
             shownElsewhere: payload.Attribute == Body && condition is not null ? AzApiRoleAssignmentConditionInput.ExcludedPaths : null))).ToList();
         var shownFacts = AzApiFacts.Create(change, facts);
         var claimed = new HashSet<AttributeChangeModel>(sections.SelectMany(section => section.Payload.Claimed), ReferenceEqualityComparer.Instance);

@@ -13,7 +13,7 @@ public partial class HtmlSnapshotTests
     /// <summary>
     /// Covers <c>azapi_resource</c> and <c>azapi_update_resource</c> on create, update, replace and delete: the facts with
     /// the documentation link, a changed API version, grouped body rows, list tables, a JSON text body, a large value, a
-    /// condition, a hidden <c>sensitive_body</c> and output values; no specialised-view notice.
+    /// condition, a changed <c>sensitive_body_version</c> and output values; no specialised-view notice.
     /// </summary>
     [Test]
     public void AzApiResources_MatchesSnapshot()

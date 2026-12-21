@@ -149,7 +149,7 @@ public partial class HtmlReportInvariantTests
     /// <summary>
     /// The AzAPI views hide every value that Terraform marks sensitive on either side, in objects and in JSON text: body
     /// paths, list objects that move, large values, output values, a whole resource, metadata, tags and the ABAC condition
-    /// with its version. <c>sensitive_body</c> and <c>sensitive_output</c> stay hidden also without a mark.
+    /// with its version.
     /// </summary>
     /// <param name="extraArgs">Further CLI arguments, separated by spaces.</param>
     [Test]

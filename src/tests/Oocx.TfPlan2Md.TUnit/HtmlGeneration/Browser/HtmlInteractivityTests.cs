@@ -159,6 +159,45 @@ public class HtmlInteractivityTests
     }
 
     [Test]
+    public async Task ChangedOnly_HidesUnchangedRulesOfARuleTable(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.DemoWithUnchanged, scripts: false, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#xs-open").CheckAsync();
+        (await BrowserProbes.VisibleCountAsync(page, ".rule-table tr[data-change=unchanged]")).Should().BeGreaterThan(0, because: "unchanged rules are shown with --show-unchanged-values");
+        var changedRules = await BrowserProbes.VisibleCountAsync(page, ".rule-table tr:is([data-change=changed], [data-change=added], [data-change=removed])");
+
+        await page.Locator("#xc").CheckAsync();
+
+        (await BrowserProbes.VisibleCountAsync(page, ".rule-table tr[data-change=unchanged]")).Should().Be(0);
+        (await BrowserProbes.VisibleCountAsync(page, ".rule-table tr:is([data-change=changed], [data-change=added], [data-change=removed])")).Should().Be(changedRules);
+    }
+
+    [Test]
+    public async Task RuleTable_ScrollsInsideItsRegion_AndItsPortsExplainThemselves(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 480, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.Locator("button[popovertarget=view]").ClickAsync();
+        await page.Locator("#xs-open").CheckAsync();
+        await page.Keyboard.PressAsync("Escape");
+        var region = page.Locator(".rule-table").First;
+        await region.ScrollIntoViewIfNeededAsync();
+
+        var overflow = await region.EvaluateAsync<bool>("e => e.scrollWidth > e.clientWidth");
+        var regionFits = await region.EvaluateAsync<bool>("e => e.getBoundingClientRect().right <= window.innerWidth");
+        overflow.Should().BeTrue(because: "a wide rule table scrolls inside its region on a narrow screen");
+        regionFits.Should().BeTrue(because: "the region itself stays within the viewport");
+        (await region.GetAttributeAsync("tabindex")).Should().Be("0", because: "keyboard users can scroll the region");
+
+        var port = page.Locator(".rule-table button[popovertarget^=pt-]").First;
+        var target = await port.GetAttributeAsync("popovertarget");
+        await port.ClickAsync();
+        (await page.Locator("#" + target).IsVisibleAsync()).Should().BeTrue(because: "a port in a rule table opens its explanation without the script");
+    }
+
+    [Test]
     public async Task ChangedOnly_IsOfferedOnlyWhenThereAreUnchangedRows(CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);

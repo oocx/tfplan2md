@@ -486,6 +486,83 @@ was checked, what remains uncertain, and one suggested next step.
       assignments now need it only for the generic rows.
     - Review #8 (Antigravity, from `8c65869c`).
 
+- **2026-12-21** — The maintainer's PR Artifacts preview feedback on the AzureRM HTML views is fixed. Markdown output
+  is unchanged.
+  - **Commits:**
+    - `0286ac66` (feedback 3, line breaks): a `<code>` value stays on one line by default. `CodeWrap` marks only a
+      value with words longer than 24 characters (`data-wrap="words"`, which breaks between words) and a value with a
+      word longer than 48 characters (`data-wrap="long"`, which may break anywhere, preferring `/`, `-` and spaces). A
+      no-break space joins an icon to its value. A chip inside a button inside a `<del>` now shows its line-through.
+    - `5471d9e8` (feedback 1, 2 and 4):
+      - Rule tables claim the rows of blocks nested in a rule, such as an application rule's
+        `http_headers["X-Env"]`, and show them in the description cell as `http_headers: X-Env = prod`. Markdown
+        appends them to its description cell in the same way, as JSON. A rule's other attributes join that cell too;
+        the separate "Other attributes" column is gone, and an attribute that is empty on every rule adds nothing.
+      - In rule table cells, an Azure resource ID is one chip with the resource's name (`🆔 ipg-app`). Its popover
+        (`interestfor`, `data-print`) holds the readable form (type, resource group, subscription) and the full ID. A
+        removed and an added ID with the same name keep the readable form, so a move to another resource group stays
+        visible.
+      - All rule tables share `RuleTableLayout`, which works from the neutral column headers. The Change column shows
+        icons only, with the word as `aria-label` and `title`. Direction and access are merged into one "Access" column
+        of icons, and TLS inspection is an icon too. Addresses carry their ports ("Source" = addresses plus a
+        `ports` line), the priority header is `<abbr title="Priority">Prio</abbr>`, and Description has a minimum width
+        of 14rem and gets the most room. Below 46rem, a container query turns each rule into a card: the change icon
+        and name on top, then one labelled line per column, with icon names written out. Print shows icon names.
+      - Generic view (beyond AzureRM): a chain of nested blocks that each hold only the next one is one header row
+        with a path, `delegation webapp-delegation › service_delegation Microsoft.Web/serverFarms`. Among the TestData
+        plans only `azurerm-vnet-separate-subnets-plan.json` changes. A nested block whose rows sit beside others still
+        gets its own indented header row.
+    - `3a6167a4`: a lone address column reads "Source" or "Destination".
+    - `bec63f76` and `aa561086`: the regenerated demo artifacts (the markdown ones changed only in their
+      generation header).
+    - `3966ab4f`: the review #8 fixes (see [reviews.md](reviews.md)). A collection heading masks a priority or action
+      that is sensitive on either side; only labelled rule tables become cards; a ports part keeps its label without
+      addresses; and on create an unknown collection priority now shows `(known after apply)`, as in markdown (it was
+      left out before).
+  - **Decisions made in passing (please confirm or overrule):**
+    1. Attribute tables keep the readable form of an Azure resource ID (`IpGroups 🆔 ipg-app in resource group 📁 rg-hub
+       of subscription 🔑 …` plus the 🔗 full-ID button). Only rule tables use the compact chip. An attribute row has
+       wide Before and After columns for one value, and the readable form shows a change of resource group or
+       subscription without hovering. A compact chip there would hide that a scope moved.
+    2. Source and destination ports stay visible when they are `*` (`ports ✳️`), for parity with the markdown columns.
+    3. The other attributes of a rule move into the Description cell, as in markdown, instead of their own column.
+  - **Spec:** §2.6 now lists the two later ideas: role permissions in a popover (with an R10 size estimate of
+    80–150 KB compressed and 0.6–1.3 MB raw), and server-side syntax highlighting of JSON- and XML-like large values.
+  - **Checked at `3966ab4f`:**
+    - `scripts/test-2x.sh --all`: 3,978 of 3,978 passed. The earlier full runs in this session each had one or two
+      of the known load-flaky browser tests fail (`Verdict_IsNeverFiltered`, `ExpandAll_…`); those passed when
+      `HtmlInteractivityTests` ran alone.
+    - The markdown snapshots are unchanged.
+    - New browser tests: `RuleTable_BecomesCardsOnANarrowScreen_AndItsPortsExplainThemselves` (replaces the scroll
+      test, since a narrow table is now cards), `NsgRuleTable_FitsThePreviewWidth_WithIconsAndAWideDescription` (1000
+      px: no scrolling, icon names, ports with addresses, Description widest), and
+      `ShortValues_NeverBreakInsideThemselves` at 480, 760 and 1000 px over the demo, the NSG plan and the policy group
+      plan (every `code` without `data-wrap` is one line box).
+    - The completeness sweep counts an icon's accessible name as its text.
+    - html-validate 11.29.0 passed on 172 reports.
+    - `dotnet format --verify-no-changes` passes.
+    - The demo is 146,543 bytes (R8: 300 KB).
+    - PR Artifacts #6–#11 are re-published under the same names, from `3966ab4f`.
+    - Not run: CoverageEnforcer and the Docker category.
+  - **Please recheck in the preview:**
+    1. #7, the policy group `a_to_b`: there are no tree rows above the tables, and `web-out` shows `http_headers` in
+       its description. The IP group chips open their details on hover or focus, and `ipg-old-a`/`ipg-old-b` are
+       struck through.
+    2. #9, the NSG `app`: in the default (not full-screen) preview, the table fits without scrolling, IPs and
+       `Inbound`/`Allow` no longer break, and Description is the widest column. Narrow the window below about 750 px
+       to see the cards.
+    3. #8, the firewall collections, and #6, the demo's firewall and NSG cards: the same layout.
+    4. Whether merging direction and access into one "Access" icon column reads well, or whether you prefer two
+       columns.
+  - **Review #8** (Antigravity `gemini-4-neon`, `8c65869c..bec63f76`): REWORK with 1 Blocker, 3 Major, 2 Minor and 1
+    Suggestion. Everything is fixed except splitting the two long files, which is left for a refactoring commit
+    before beta ([reviews.md](reviews.md)).
+  - **Next:**
+    - The maintainer rechecks the list above in the preview and confirms or overrules the three decisions.
+    - Then the AzApi, Azure AD and Azure DevOps views, using `RuleTableLayout` and the compact ID chip where they have
+      rule-like tables.
+    - Review #9 (Codex `gpt-6.2-sol`, from `bec63f76`).
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.

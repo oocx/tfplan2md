@@ -13,6 +13,7 @@ Add one row per review. Put the full report in `reviews/NN-<reviewer>.md`.
 | 5 | 2026-12-20 | Codex (`gpt-6.2-sol`) | `2698de3b..59c5914a` | REWORK (2 Blocker, 5 Major), fixed on the branch except one Major left to the maintainer | [reviews/05-codex.md](reviews/05-codex.md) |
 | 6 | 2026-12-20 | Antigravity (`gemini-4-neon`) | `59c5914a..9fc1ad61` | APPROVED (1 Major, 4 Minor, 1 Suggestion), fixed on the branch except one part of a Minor | [reviews/06-gemini.md](reviews/06-gemini.md) |
 | 7 | 2026-12-21 | Codex (`gpt-6.2-sol`) | `9fc1ad61..8c65869c` | REWORK (3 Blocker, 5 Major), fixed on the branch except the UAT plan file, see below | [reviews/07-codex.md](reviews/07-codex.md) |
+| 8 | 2026-12-21 | Antigravity (`gemini-4-neon`) | `8c65869c..bec63f76` | REWORK (1 Blocker, 3 Major, 2 Minor, 1 Suggestion), fixed on the branch except the file-size Minor, see below | [reviews/08-gemini.md](reviews/08-gemini.md) |
 
 **Review #3 fixes** (`8520c8d0`): Azure DevOps provider secrets are hidden in the HTML rows (sentinel
 test), the clear verdict names output and action changes, every id goes through one allocator (whole-document
@@ -84,4 +85,23 @@ assignment reports. No `uat-plan.json` was written: 171's UAT is the maintainer'
 the rule's old position (`TestData/Html/azurerm-view-secrets-plan.json`). The bug is in markdown and predates 171,
 so it is left for its own fix.
 
-**Next review:** #8, Antigravity (`gemini-4-neon`), from `8c65869c`.
+**Review #8 fixes** (AzureRM preview feedback and the review #7 fixes):
+
+- `3966ab4f`: a collection heading's priority or action shows `(sensitive)` when its claimed row is masked or Terraform
+  marks it sensitive at the collection's position on either side, so a collection that moved cannot show it from its
+  unmarked side (Blocker). `azurerm-view-secrets-plan.json` gains a moved collection whose action is sensitive only at
+  its old position, which `AzureRmViewSecrets_NeverReachHtml` covers. Only a rule table whose cells carry `data-label`
+  becomes cards; the role assignment's condition summary and referenced IDs stay tables
+  (`ConditionTables_StayTablesOnANarrowScreen`, Major). A merged ports part keeps its `ports` label when the addresses
+  are empty (Major). `HtmlRuleTableTests` covers the path rows, same-name resource IDs and unknown heading values, and
+  `Print_FitsAWideRuleTableToThePage` now prints the NSG table both as cards (480 px) and as a table (900 px) (Major).
+  Two different IDs with the same name anywhere in a cell keep their readable form, which also covers a kept and an
+  added ID. Each cell value is formatted once (Suggestion). An unknown priority of a created collection shows
+  `(known after apply)` without an added mark, as markdown shows it (Minor). This also fixes a parity gap: on create,
+  the HTML heading used to leave the unknown priority out.
+
+**Not done:** splitting `ElementTable.cs` (589 lines) and `ElementTableView.cs` below the ~300-line guideline (Minor).
+`ElementTable.cs` was already 558 lines before this range. A split would move the JSON path and sensitivity helpers,
+which three views and the review #7 masking fixes use, so it belongs in its own refactoring commit before beta.
+
+**Next review:** #9, Codex (`gpt-6.2-sol`), from `bec63f76`.

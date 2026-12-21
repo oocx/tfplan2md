@@ -122,6 +122,21 @@ firewall/NSG rule matrix and packet trace, role-assignment scope tree, `--contex
 comparison, risk rules, cost adapter, the prototype's analysis ideas (count index-shift,
 missing `moved {}`, fingerprinting, payload decoding). Each becomes its own pre-release item.
 
+Added from the maintainer's preview feedback on the AzureRM views (2026-12-21), not scheduled yet:
+
+- **Role permissions in a popover:** an Azure RBAC or Entra role chip shows the role's actions, not-actions and data
+  actions on hover, focus or click. It needs the built-in role permissions compiled into the binary (R6 allows no
+  lookup at run time). The role names alone are 36 KB today (`AzureRoleDefinitions.json`, 473 roles). With their
+  permissions, the estimate is 0.6–1.3 MB of raw strings for Azure and Entra together, or about 80–150 KB if
+  compressed, which is most of the +250 KB that R10 allows for all of 2.0. Measure the NativeAOT delta with a
+  prototype, and decide whether to compress or limit it to the roles a plan references (custom roles cannot be shown)
+  before scheduling it.
+- **Syntax highlighting of large values:** JSON- and XML-like large values (azapi bodies, policies, templates) get
+  token colours in the line diff and the full view. The tokenizer is server-side C# without dependencies: detect the
+  format from the value (it parses as JSON, or starts with `<` and is well-formed), then wrap tokens in elements whose
+  colours come from theme tokens, so light and dark mode and the contrast check cover them. Other formats (YAML, HCL,
+  PowerShell) only where the detection is reliable. Watch R8: the markup adds bytes to every highlighted line.
+
 ### 2.7 Breaking changes in 2.0
 
 Allowed (Q2), each listed here with migration guidance for the release notes. Candidates, to

@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 1 resource is destroyed</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span><span data-action="delete" title="Destroy">❌ 1</span><span data-action="update" title="Change">🔄 1</span><span data-action="create" title="Add">➕ 1</span></span></summary>
+<ol>
+<li data-action="update" data-fp="0" data-ft="0"><a href="#r-azurerm_firewall_policy_rule_collection_group-a_to_b"><span>🔄</span> <span>azurerm_firewall_policy_rule_collection_group.<wbr>a_to_b</span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_firewall_policy_rule_collection_group-created"><span>➕</span> <span>azurerm_firewall_policy_rule_collection_group.<wbr>created</span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-azurerm_firewall_policy_rule_collection_group-deleted"><span>❌</span> <span>azurerm_firewall_policy_rule_collection_group.<wbr>deleted</span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="update" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 1</span> <span data-action="update" title="Change">🔄 1</span> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 3 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (1)</label>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_firewall_policy_rule_collection_group</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_firewall_policy_rule_collection_group</code></li></ul></td></tr>
+<tr><th scope="row">❌ Destroy</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_firewall_policy_rule_collection_group</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>3</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azurerm_firewall_policy_rule_collection_group-a_to_b" data-action="update" data-address="azurerm_firewall_policy_rule_collection_group.a_to_b" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azurerm_firewall_policy_rule_collection_group</span> <code>a_to_b</code></h4><span> — <code>🆔 rcg-a-to-b</code></span> <small>35 🔧 changed</small></summary>
+<div>
+<p>Address <code data-copy>azurerm_firewall_policy_rule_collection_group.a_to_b</code></p>
+<table class="attr-table" data-sides="2">
+<caption>Attributes</caption>
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 application_rule_collection <code>app-web</code></th></tr>
+<tr data-element="changed" data-depth="1"><th scope="row" colspan="3">🔄 rule <code>web-out</code></th></tr>
+<tr data-element="changed" data-depth="2"><th scope="row" colspan="3">🔄 http_headers <code>X-Env</code></th></tr>
+<tr data-change="changed" data-depth="3"><th scope="row">value</th><td><del><code>test</code></del></td><td><ins><code>prod</code></ins></td></tr></tbody></table>
+<p class="rule-collection"><strong>🔄 Network rule collection <code>C-to-D</code></strong> — priority <code>160</code>, <code>✅ Allow</code></p>
+<section class="rule-table" aria-label="Rules of network rule collection C-to-D of azurerm_firewall_policy_rule_collection_group.a_to_b" tabindex="0">
+<table>
+<caption>Rules of network rule collection C-to-D</caption>
+<thead>
+<tr><th scope="col">Change</th><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Ports</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><td>➕ added</td><th scope="row"><code>🆔 app-to-dns</code></th><td>
+<ul class="collection">
+<li><code>UDP</code></li></ul></td><td>
+<ul class="collection">
+<li>IpGroups <code>🆔 ipg-app</code> in resource group <code>📁 rg-hub</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code> <button type="button" interestfor="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-0" popovertarget="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.0.0.4</code></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-53" popovertarget="pt-53" popovertargetaction="show" aria-label="53, explain port"><code>🔌 53</code></button></li></ul></td><td>-</td></tr>
+<tr data-change="changed"><td>🔄 changed</td><th scope="row"><code>🆔 app-to-sql</code></th><td>
+<ul class="collection">
+<li><code>TCP</code></li></ul></td><td>
+<ul class="collection">
+<li>IpGroups <code>🆔 ipg-app</code> in resource group <code>📁 rg-hub</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code> <button type="button" interestfor="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-0" popovertarget="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></li></ul></td><td>
+<ul class="collection">
+<li><del>IpGroups <code>🆔 ipg-old-a</code> in resource group <code>📁 rg-hub</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code></del> <button type="button" interestfor="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-1" popovertarget="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></li>
+<li><del>IpGroups <code>🆔 ipg-old-b</code> in resource group <code>📁 rg-hub</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code></del> <button type="button" interestfor="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-2" popovertarget="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-2" popovertargetaction="show" aria-label="Show full ID">🔗</button></li>
+<li><ins><code data-kind="unknown">(known after apply)</code></ins></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-1433" popovertarget="pt-1433" popovertargetaction="show" aria-label="1433, explain port"><code>🔌 1433</code></button></li></ul></td><td>-</td></tr></tbody></table></section>
+<p class="rule-collection"><strong>🔄 Network rule collection <code>E-to-F</code></strong> — priority <del><code>170</code></del> → <ins><code>175</code></ins>, <code>✅ Allow</code></p>
+<p>No rule changes.</p>
+<p class="rule-collection"><strong>❌ Application rule collection <code>app-old</code></strong> — priority <code>300</code>, <code>⛔ Deny</code></p>
+<section class="rule-table" aria-label="Rules of application rule collection app-old of azurerm_firewall_policy_rule_collection_group.a_to_b" tabindex="0">
+<table>
+<caption>Rules of application rule collection app-old</caption>
+<thead>
+<tr><th scope="col">Change</th><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">TLS inspection</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="removed"><td>❌ removed</td><th scope="row"><code>🆔 legacy-out</code></th><td>
+<ul class="collection">
+<li><code>Http:80</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.9.0.0/24</code></li></ul></td><td>
+<ul class="collection">
+<li><code>WindowsUpdate</code></li></ul></td><td>
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td>-</td></tr></tbody></table></section>
+<p class="rule-collection"><strong>🔄 Application rule collection <code>app-web</code></strong> — priority <code>310</code>, <code>✅ Allow</code></p>
+<section class="rule-table" aria-label="Rules of application rule collection app-web of azurerm_firewall_policy_rule_collection_group.a_to_b" tabindex="0">
+<table>
+<caption>Rules of application rule collection app-web</caption>
+<thead>
+<tr><th scope="col">Change</th><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">TLS inspection</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><td>➕ added</td><th scope="row"><code>🆔 inspect-out</code></th><td>
+<ul class="collection">
+<li><code>Https:443</code></li></ul></td><td>
+<ul class="collection">
+<li>IpGroups <code>🆔 ipg-app</code> in resource group <code>📁 rg-hub</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code> <button type="button" interestfor="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-0" popovertarget="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></li></ul></td><td>
+<ul class="collection">
+<li><code>www.example.com/api</code></li></ul></td><td>
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td><td>
+<ul class="collection">
+<li><code>Inspected egress</code></li></ul></td></tr>
+<tr data-change="changed"><td>🔄 changed</td><th scope="row"><code>🆔 web-out</code></th><td>
+<ul class="collection">
+<li><code>Https:443</code></li>
+<li><code>Http:80</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.0.0.0/24</code></li></ul></td><td>
+<ul class="collection">
+<li><code>example.com</code></li>
+<li><ins><code>www.example.com</code></ins></li></ul></td><td>
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td>
+<ul class="collection">
+<li><code>Web egress</code></li></ul></td></tr></tbody></table></section>
+<p class="rule-collection"><strong>➕ Application rule collection <code>app-new</code></strong> — priority <code>320</code>, <code>✅ Allow</code></p>
+<section class="rule-table" aria-label="Rules of application rule collection app-new of azurerm_firewall_policy_rule_collection_group.a_to_b" tabindex="0">
+<table>
+<caption>Rules of application rule collection app-new</caption>
+<thead>
+<tr><th scope="col">Change</th><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">TLS inspection</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><td>➕ added</td><th scope="row"><code>🆔 updates</code></th><td>
+<ul class="collection">
+<li><code>Https:443</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.0.0.0/24</code></li></ul></td><td>
+<ul class="collection">
+<li><code>WindowsUpdate</code></li>
+<li><code>News</code></li></ul></td><td>
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td>-</td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-0" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-app</code></p></div>
+<div class="value-popover" popover id="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-1" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-old-a</code></p></div>
+<div class="value-popover" popover id="rid-r-azurerm_firewall_policy_rule_collection_group-a_to_b-2" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-old-b</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_firewall_policy_rule_collection_group-created" data-action="create" data-address="azurerm_firewall_policy_rule_collection_group.created" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_firewall_policy_rule_collection_group</span> <code>created</code></h4><span> — <code>🆔 rcg-created</code></span></summary>
+<div>
+<p>Address <code data-copy>azurerm_firewall_policy_rule_collection_group.created</code></p>
+<table class="attr-table" data-sides="1">
+<caption>Attributes</caption>
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">firewall_policy_id</th><td>FirewallPolicies <code>🆔 fwpol-hub</code> in resource group <code>📁 rg-hub</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code> <button type="button" interestfor="rid-r-azurerm_firewall_policy_rule_collection_group-created-0" popovertarget="rid-r-azurerm_firewall_policy_rule_collection_group-created-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="added"><th scope="row">name</th><td><code>🆔 rcg-created</code></td></tr>
+<tr data-change="added"><th scope="row">priority</th><td><code>600</code></td></tr></tbody></table>
+<p class="rule-collection"><strong>Network rule collection <code>net-allow</code></strong> — priority <code>200</code>, <code>✅ Allow</code></p>
+<section class="rule-table" aria-label="Rules of network rule collection net-allow of azurerm_firewall_policy_rule_collection_group.created" tabindex="0">
+<table>
+<caption>Rules of network rule collection net-allow</caption>
+<thead>
+<tr><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Ports</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>🆔 dns</code></th><td>
+<ul class="collection">
+<li><code>UDP</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.0.0.0/16</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 168.63.129.16</code></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-53" popovertarget="pt-53" popovertargetaction="show" aria-label="53, explain port"><code>🔌 53</code></button></li></ul></td><td>
+<ul class="collection">
+<li><code>Azure DNS</code></li></ul></td></tr>
+<tr data-change="added"><th scope="row"><code>🆔 ntp</code></th><td>
+<ul class="collection">
+<li><code>UDP</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.0.0.0/16</code></li></ul></td><td>
+<ul class="collection">
+<li><code>time.windows.com</code></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="pt-123" popovertarget="pt-123" popovertargetaction="show" aria-label="123, explain port"><code>🔌 123</code></button></li></ul></td><td>-</td></tr></tbody></table></section>
+<p class="rule-collection"><strong>Application rule collection <code>app-allow</code></strong> — priority <code>300</code>, <code>✅ Allow</code></p>
+<section class="rule-table" aria-label="Rules of application rule collection app-allow of azurerm_firewall_policy_rule_collection_group.created" tabindex="0">
+<table>
+<caption>Rules of application rule collection app-allow</caption>
+<thead>
+<tr><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">TLS inspection</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>🆔 github</code></th><td>
+<ul class="collection">
+<li><code>Https:443</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 10.0.0.0/16</code></li></ul></td><td>
+<ul class="collection">
+<li><code>github.com</code></li></ul></td><td>
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td>-</td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-r-azurerm_firewall_policy_rule_collection_group-created-0" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_firewall_policy_rule_collection_group-deleted" data-action="delete" data-address="azurerm_firewall_policy_rule_collection_group.deleted" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>azurerm_firewall_policy_rule_collection_group</span> <code>deleted</code></h4><span> — <code>🆔 rcg-deleted</code></span></summary>
+<div>
+<p>Address <code data-copy>azurerm_firewall_policy_rule_collection_group.deleted</code></p>
+<table class="attr-table" data-sides="1">
+<caption>Attributes</caption>
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="removed"><th scope="row">firewall_policy_id</th><td>FirewallPolicies <code>🆔 fwpol-hub</code> in resource group <code>📁 rg-hub</code> of subscription <code>🔑 00000000-0000-0000-0000-000000000000</code> <button type="button" interestfor="rid-r-azurerm_firewall_policy_rule_collection_group-deleted-0" popovertarget="rid-r-azurerm_firewall_policy_rule_collection_group-deleted-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr data-change="removed"><th scope="row">name</th><td><code>🆔 rcg-deleted</code></td></tr>
+<tr data-change="removed"><th scope="row">priority</th><td><code>700</code></td></tr></tbody></table>
+<p class="rule-collection"><strong>NAT rule collection <code>dnat-ssh</code></strong> — priority <code>110</code>, <code>Dnat</code></p>
+<section class="rule-table" aria-label="Rules of nat rule collection dnat-ssh of azurerm_firewall_policy_rule_collection_group.deleted" tabindex="0">
+<table>
+<caption>Rules of nat rule collection dnat-ssh</caption>
+<thead>
+<tr><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Translated</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="removed"><th scope="row"><code>🆔 ssh</code></th><td>
+<ul class="collection">
+<li><code>TCP</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 203.0.113.0/24</code></li></ul></td><td>
+<ul class="collection">
+<li><code>🌐 20.1.2.4</code></li>
+<li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul></td><td>
+<ul class="collection">
+<li><code>jump.internal.example.com</code></li>
+<li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul></td><td>-</td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-r-azurerm_firewall_policy_rule_collection_group-deleted-0" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub</code></p></div></div></details></article></section></section></main>
+<div class="value-popover" popover="hint" id="pt-53" role="tooltip" aria-label="Port 53">
+<p><strong>53</strong> DNS: name resolution</p></div>
+<div class="value-popover" popover="hint" id="pt-1433" role="tooltip" aria-label="Port 1433">
+<p><strong>1433</strong> Microsoft SQL Server</p></div>
+<div class="value-popover" popover="hint" id="pt-123" role="tooltip" aria-label="Port 123">
+<p><strong>123</strong> NTP: time synchronisation</p></div>
+<div class="value-popover" popover="hint" id="pt-22" role="tooltip" aria-label="Port 22">
+<p><strong>22</strong> SSH: encrypted remote shell, also SFTP and SCP</p></div>
+<script>/* script */</script></body></html>

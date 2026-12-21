@@ -42,7 +42,7 @@ internal sealed class NetworkSecurityGroupHtmlView : IHtmlResourceView
             return new HtmlResourceViewParts();
         }
 
-        if (ElementTableBuilder.BuildByName(change, NetworkSecurityGroupStructure.RuleList, NetworkSecurityGroupStructure.Columns) is not { } table)
+        if (ElementTableBuilder.BuildByName(change, NetworkSecurityGroupStructure.RuleList, NetworkSecurityGroupStructure.Columns, "Other attributes") is not { } table)
         {
             return null;
         }
@@ -72,6 +72,6 @@ internal sealed class NetworkSecurityGroupHtmlView : IHtmlResourceView
             return;
         }
 
-        ElementTableView.Write(context, change, table, NetworkSecurityGroupStructure.SecurityRulesLabel, "Name");
+        ElementTableView.Write(context, change, table, NetworkSecurityGroupStructure.SecurityRulesLabel, "Name", alwaysShowChange: true);
     }
 }

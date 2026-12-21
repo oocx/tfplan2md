@@ -40,7 +40,7 @@ internal static class FirewallPolicyOtherAttributeChanges
     internal static string Append(
         string descriptionCell,
         NamedElementNode rule,
-        IReadOnlyList<FirewallPolicyRuleColumn> columns,
+        IReadOnlyList<Reporting.Tables.ElementColumn> columns,
         JsonElement? before,
         JsonElement? after,
         Dictionary<string, string?> beforeSensitive,

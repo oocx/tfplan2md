@@ -80,7 +80,7 @@ internal sealed class FirewallPolicyRuleRowBuilder
         }
 
         cells.Add(MarkdownHelpers.FormatAttributeValueTable(NameAttribute, rule.Element.Name, _change.ProviderName));
-        var columns = FirewallPolicyRuleCells.Columns(type);
+        var columns = FirewallPolicyRuleColumns.Columns(type);
         cells.AddRange(columns.Select(column =>
         {
             var cell = BuildCell(rule, type, column.Attributes, before, after);

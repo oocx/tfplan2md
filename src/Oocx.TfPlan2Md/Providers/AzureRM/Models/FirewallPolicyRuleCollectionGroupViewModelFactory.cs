@@ -120,7 +120,7 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
         }
 
         headers.Add("Rule");
-        headers.AddRange(FirewallPolicyRuleCells.Columns(type).Select(column => column.Header));
+        headers.AddRange(FirewallPolicyRuleColumns.Columns(type).Select(column => column.Header));
 
         var rows = rules
             .ConvertAll(rule => rowBuilder.BuildRow(

@@ -11,7 +11,8 @@ namespace Oocx.TfPlan2Md.Reporting.Tables;
 /// <param name="Attributes">The attributes of the element shown in the column.</param>
 /// <param name="FormatAs">The attribute name whose formatting the values take, as in the markdown rule tables, or
 /// <c>null</c> to format each value by its own attribute.</param>
-internal sealed record ElementColumn(string Header, IReadOnlyList<string> Attributes, string? FormatAs = null);
+/// <param name="Labelled">Whether each value is written with its attribute name, as in a column of other attributes.</param>
+internal sealed record ElementColumn(string Header, IReadOnlyList<string> Attributes, string? FormatAs = null, bool Labelled = false);
 
 /// <summary>
 /// The change of one element (a rule) between the two states.
@@ -128,6 +129,7 @@ internal static class ElementTableBuilder
     /// <param name="parentPath">The keyed path of the enclosing element, or <c>null</c> for a list at the root.</param>
     /// <param name="columns">The columns.</param>
     /// <param name="read">Reads the values of an attribute from an element object; <c>null</c> for <see cref="ReadValues"/>.</param>
+    /// <param name="otherHeader">The header of a last column with the element's other scalar attributes, or <c>null</c> for none.</param>
     /// <returns>The table, or <c>null</c> when the list has no named element.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the named elements, the attribute rows and the masked state into one table.")]
     internal static ElementTable? Build(
@@ -135,7 +137,8 @@ internal static class ElementTableBuilder
         string listName,
         string? parentPath,
         IReadOnlyList<ElementColumn> columns,
-        Func<JsonElement?, string, IReadOnlyList<string>>? read = null)
+        Func<JsonElement?, string, IReadOnlyList<string>>? read = null,
+        string? otherHeader = null)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(columns);
@@ -149,7 +152,7 @@ internal static class ElementTableBuilder
             return null;
         }
 
-        return Build(change, elements, columns, read);
+        return Build(change, elements, columns, read, otherHeader);
     }
 
     /// <summary>
@@ -161,8 +164,9 @@ internal static class ElementTableBuilder
     /// <param name="change">The resource.</param>
     /// <param name="listName">The list at the root of the resource.</param>
     /// <param name="columns">The columns.</param>
+    /// <param name="otherHeader">The header of a last column with the element's other scalar attributes, or <c>null</c> for none.</param>
     /// <returns>The table, or <c>null</c> when the list is empty or two elements share a name.</returns>
-    internal static ElementTable? BuildByName(ResourceChangeModel change, string listName, IReadOnlyList<ElementColumn> columns)
+    internal static ElementTable? BuildByName(ResourceChangeModel change, string listName, IReadOnlyList<ElementColumn> columns, string? otherHeader = null)
     {
         ArgumentNullException.ThrowIfNull(change);
         var before = Names(Navigate(change.MaskedBeforeJson, listName));
@@ -184,7 +188,7 @@ internal static class ElementTableBuilder
                 before.TryGetValue(name, out var b) ? $"{listName}[{b.ToString(System.Globalization.CultureInfo.InvariantCulture)}]" : null,
                 after.TryGetValue(name, out var a) ? $"{listName}[{a.ToString(System.Globalization.CultureInfo.InvariantCulture)}]" : null))
             .ToList();
-        return Build(change, elements, columns, ReadValues);
+        return Build(change, elements, columns, ReadValues, otherHeader);
     }
 
     /// <summary>
@@ -194,14 +198,21 @@ internal static class ElementTableBuilder
     /// <param name="elements">The elements.</param>
     /// <param name="columns">The columns.</param>
     /// <param name="read">Reads the values of an attribute from an element object.</param>
+    /// <param name="otherHeader">The header of the column of other attributes, or <c>null</c> for none.</param>
     /// <returns>The table.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Combines the named elements, the attribute rows and the masked state into one table.")]
     private static ElementTable Build(
         ResourceChangeModel change,
         List<NamedElementModel> elements,
         IReadOnlyList<ElementColumn> columns,
-        Func<JsonElement?, string, IReadOnlyList<string>> read)
+        Func<JsonElement?, string, IReadOnlyList<string>> read,
+        string? otherHeader)
     {
+        if (otherHeader is not null && OtherAttributes(change, elements, columns) is { Count: > 0 } other)
+        {
+            columns = [.. columns, new ElementColumn(otherHeader, other, Labelled: true)];
+        }
+
         var claimed = new HashSet<AttributeChangeModel>(ReferenceEqualityComparer.Instance);
         var rows = new List<ElementRow>(elements.Count);
         foreach (var element in elements)
@@ -357,6 +368,45 @@ internal static class ElementTableBuilder
         || (relativeName.Length > attribute.Length
             && relativeName.StartsWith(attribute, StringComparison.Ordinal)
             && relativeName[attribute.Length] is '[' or '.');
+
+    /// <summary>
+    /// Returns the attributes of the elements that no column shows and that hold a scalar or a list of scalars on every
+    /// side, in name order. The markdown views append them to the description cell; nested blocks stay generic rows.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="elements">The elements.</param>
+    /// <param name="columns">The columns.</param>
+    /// <returns>The attributes.</returns>
+    private static List<string> OtherAttributes(ResourceChangeModel change, List<NamedElementModel> elements, IReadOnlyList<ElementColumn> columns)
+    {
+        var shown = new HashSet<string>(columns.SelectMany(column => column.Attributes), StringComparer.Ordinal) { NameAttribute };
+        var scalar = new SortedSet<string>(StringComparer.Ordinal);
+        var nested = new HashSet<string>(StringComparer.Ordinal);
+        var objects = elements.SelectMany(element => new[]
+        {
+            element.ExistsBefore ? Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null,
+            element.ExistsAfter ? Navigate(change.MaskedAfterJson, element.AfterSourcePath) : null,
+        });
+        foreach (var obj in objects.OfType<JsonElement>().Where(obj => obj.ValueKind == JsonValueKind.Object))
+        {
+            foreach (var property in obj.EnumerateObject().Where(property => !shown.Contains(property.Name)))
+            {
+                var isNested = property.Value.ValueKind == JsonValueKind.Object
+                    || (property.Value.ValueKind == JsonValueKind.Array && property.Value.EnumerateArray().Any(item => item.ValueKind is JsonValueKind.Object or JsonValueKind.Array));
+                if (isNested)
+                {
+                    nested.Add(property.Name);
+                }
+                else
+                {
+                    scalar.Add(property.Name);
+                }
+            }
+        }
+
+        scalar.ExceptWith(nested);
+        return [.. scalar];
+    }
 
     /// <summary>
     /// Returns a row's path relative to an element: by the row's element, or by the element's name-keyed path.

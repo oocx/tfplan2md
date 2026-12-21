@@ -41,4 +41,19 @@ public partial class HtmlSnapshotTests
         SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-nsg-rules.html", inline);
         SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-nsg-merged-rules.html", merged);
     }
+
+    /// <summary>
+    /// Covers the firewall policy rule collection group view: one section per changed collection in priority order, a
+    /// changed priority, "No rule changes.", and create and delete; no specialised-view notice.
+    /// </summary>
+    [Test]
+    public void FirewallPolicyRuleCollectionGroups_MatchesSnapshot()
+    {
+        var html = Render(Path.Combine("TestData", "firewall-policy-rule-collection-group-plan.json"), mappingPath: null);
+
+        html.Should().Contain("<p class=\"rule-collection\">", because: "each collection has a heading")
+            .And.Contain("No rule changes.", because: "a collection whose rules did not change says so")
+            .And.NotContain("Specialised view not yet available", because: "rule collection groups have an HTML view");
+        SnapshotTestAssertions.AssertMatchesSnapshot("html/azurerm-firewall-policy-rule-collection-groups.html", html);
+    }
 }

@@ -25,10 +25,12 @@ internal static class ElementTableView
     /// <param name="table">The table.</param>
     /// <param name="caption">The caption, which also names the scroll region.</param>
     /// <param name="nameHeader">The header of the element name column.</param>
-    internal static void Write(HtmlReportContext context, ResourceChangeModel change, ElementTable table, string caption, string nameHeader)
+    /// <param name="alwaysShowChange">Whether the change column is written on create and destroy too, as the markdown NSG table does.</param>
+    internal static void Write(HtmlReportContext context, ResourceChangeModel change, ElementTable table, string caption, string nameHeader, bool alwaysShowChange = false)
     {
         var html = context.Writer;
         var twoSided = change.Action is not (TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget);
+        var showChange = twoSided || alwaysShowChange;
         var rows = table.Visible(context.Model.ShowUnchangedValues || !twoSided);
         if (rows.Count == 0)
         {
@@ -39,7 +41,7 @@ internal static class ElementTableView
         html.Start("table");
         html.Element("caption", caption);
         html.Start("thead").Start("tr");
-        if (twoSided)
+        if (showChange)
         {
             Header(html, "Change");
         }
@@ -55,7 +57,7 @@ internal static class ElementTableView
         foreach (var row in rows)
         {
             html.Start("tr").Attribute("data-change", ChangeAttribute(row.Change));
-            if (twoSided)
+            if (showChange)
             {
                 html.Element("td", ChangeLabel(row.Change));
             }
@@ -105,6 +107,11 @@ internal static class ElementTableView
             }
             else
             {
+                if (cell.Column.Labelled)
+                {
+                    context.Writer.Text(attribute + ": ");
+                }
+
                 WriteItem(context, change, cell.Column.FormatAs ?? attribute, value, edit);
             }
 

@@ -95,7 +95,10 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// <summary>
     /// Collects variable names flagged <c>is_secret = true</c> on either side so secret values never reach <c>Large values</c>.
     /// </summary>
-    private static HashSet<string> CollectSecretVariableNames(object? beforeState, object? afterState)
+    /// <param name="beforeState">State before the change.</param>
+    /// <param name="afterState">State after the change.</param>
+    /// <returns>The names of the secret variables.</returns>
+    internal static HashSet<string> CollectSecretVariableNames(object? beforeState, object? afterState)
     {
         var secretNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var v in BuildDefinitionExtractors.ExtractVariables(beforeState))

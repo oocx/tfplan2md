@@ -1,0 +1,32 @@
+# Release Notes: Sensitive Values Hidden on Both Sides
+
+This release fixes cases in which a report showed a sensitive value without `--show-sensitive`. Please update if your
+reports are visible to people who may not see the sensitive values of your plans.
+
+## 🐛 Fixes
+
+- **Values in lists that change their order:** Terraform marks sensitive values by position. When a list element moved or was renamed, the report could show a value that was marked only at the old or the new position. This affected firewall policy rules and rule collections, network security rules, routes, subnets, AzApi and msgraph bodies, and lists in all other resources. A value that is sensitive before or after the change is now hidden on both sides.
+- **Condition version of role assignments:** a sensitive `condition_version` (azurerm) or `conditionVersion` (AzApi) was shown in the heading of the condition. The heading now shows `Condition (ABAC version (sensitive))`.
+- **Large secret variables in Azure DevOps:** a long value of a variable with `is_secret = true` was hidden in the table but shown under "Large values". Plans of the Azure DevOps provider normally mark all variables as sensitive and were then not affected.
+- **Outputs:** the value of an output is now also hidden in the plan that makes the output non-sensitive.
+- **Drift:** a value or resource name that is sensitive in the planned change is now hidden in the drift section too, and the other way round.
+
+Changes stay visible as rows with `(sensitive)`. Reports of plans without sensitive values do not change, and
+`--show-sensitive` still shows all values.
+
+One rule stays as it was: an entry of a plain list, such as `["a", "b"]`, is masked only on the side where Terraform
+marks it.
+
+## 📚 Docs
+
+- Analysis and code review are under `docs/issues/173-markdown-sensitive-leaks/`.
+
+## ▶️ Getting started
+
+```bash
+terraform show -json plan.tfplan | docker run -i oocx/tfplan2md:latest > plan.md
+```
+
+## 🔗 Commits
+
+- `fix: hide values that are sensitive on only one side of a change`

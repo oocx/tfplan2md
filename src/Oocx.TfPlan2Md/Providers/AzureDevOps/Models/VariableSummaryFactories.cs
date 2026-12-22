@@ -1,5 +1,6 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 
@@ -14,6 +15,7 @@ internal sealed class BuildDefinitionSummaryFactory : IResourceViewModelFactory
     public void ApplyViewModel(ApplyViewModelContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        AzureDevOpsSecretRows.Mask(context, BuildDefinitionRenderer.CollectSecretVariableNames);
         var variables = AzureDevOpsVariablePairs.BuildDefinition(context.ResourceChange.Change, context.ShowSensitive);
         var summary = AzureDevOpsVariableSummary.Build(
             context,
@@ -42,6 +44,7 @@ internal sealed class VariableGroupSummaryFactory : IResourceViewModelFactory
     public void ApplyViewModel(ApplyViewModelContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        AzureDevOpsSecretRows.Mask(context, VariableGroupExclusionFilter.CollectSecretVariableNames);
         var variables = AzureDevOpsVariablePairs.VariableGroup(context.ResourceChange.Change, context.ShowSensitive);
         var summary = AzureDevOpsVariableSummary.Build(
             context,

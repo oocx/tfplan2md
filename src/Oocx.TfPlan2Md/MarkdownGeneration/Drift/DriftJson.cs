@@ -71,7 +71,8 @@ internal static class DriftJson
     /// <param name="property">The top-level property.</param>
     /// <returns><c>true</c> when any value inside the property is sensitive.</returns>
     internal static bool IsSensitive(JsonElement? sensitiveValues, string property)
-        => Property(sensitiveValues, property) is { } marker && ContainsTrue(marker);
+        => sensitiveValues is { ValueKind: JsonValueKind.True }
+            || (Property(sensitiveValues, property) is { } marker && ContainsTrue(marker));
 
     /// <summary>
     /// Determines whether a sensitivity marker tree contains <c>true</c>.

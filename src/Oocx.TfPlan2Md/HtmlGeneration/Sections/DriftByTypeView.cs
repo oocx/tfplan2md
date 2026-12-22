@@ -1,3 +1,4 @@
+using Oocx.TfPlan2Md.HtmlGeneration.Views;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Models;
 
@@ -15,10 +16,10 @@ internal static class DriftByTypeView
     /// <summary>
     /// Writes the entries.
     /// </summary>
-    /// <param name="html">The writer.</param>
-    /// <param name="model">The review model.</param>
-    internal static void Write(HtmlWriter html, ReportModel model)
+    /// <param name="context">The report context.</param>
+    internal static void Write(HtmlReportContext context)
     {
+        var model = context.Model;
         var resourceTypes = model.Drift.Select(group => group.ResourceType)
             .Concat(model.CollectionDrift.Select(entry => entry.ResourceType))
             .Distinct(StringComparer.Ordinal)
@@ -27,12 +28,12 @@ internal static class DriftByTypeView
         {
             foreach (var group in model.Drift.Where(group => string.Equals(group.ResourceType, resourceType, StringComparison.Ordinal)))
             {
-                WriteScalarGroup(html, group);
+                WriteScalarGroup(context, group);
             }
 
             foreach (var entry in model.CollectionDrift.Where(entry => string.Equals(entry.ResourceType, resourceType, StringComparison.Ordinal)))
             {
-                DriftListView.WriteCollectionEntry(html, entry);
+                CollectionDriftView.Write(context, entry);
             }
         }
     }
@@ -40,17 +41,20 @@ internal static class DriftByTypeView
     /// <summary>
     /// Writes a group of resources whose scalar attribute drifted the same way.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context.</param>
     /// <param name="group">The group.</param>
-    private static void WriteScalarGroup(HtmlWriter html, DriftGroupModel group)
+    private static void WriteScalarGroup(HtmlReportContext context, DriftGroupModel group)
     {
+        var html = context.Writer;
+        var values = new DriftValues(context, group.ResourceType, [(group.AttributePath, group.Before), (group.AttributePath, group.After)]);
         DriftSection.StartEntry(html, "scalar").Text($"🌀\u00A0{DriftListView.Count(group.Addresses.Count)} ").Code(group.ResourceType)
             .Text(DriftSection.Plural(group.Addresses.Count, " resource — ", " resources — ")).Code(group.AttributePath).Text(": ");
-        DriftSection.Value(html, group.Before);
+        values.Write(group.AttributePath, group.Before, inSummary: true);
         html.Text(" → ");
-        DriftSection.Value(html, group.After);
+        values.Write(group.AttributePath, group.After, inSummary: true);
         html.End();
         WriteAddressList(html, group.Addresses);
+        values.End();
         html.End();
     }
 

@@ -9,7 +9,8 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 /// </summary>
 /// <remarks>
 /// A masked output always shows <c>(sensitive value)</c>, also when it is large; the masked check comes first so a
-/// secret can never reach the large-value view (docs/issues/fix-sensitive-large-value-rendering).
+/// secret can never reach the large-value view (docs/issues/fix-sensitive-large-value-rendering) or a formatter.
+/// Values are formatted by the attribute they refer to; the full ID behind a readable resource ID is in a popover.
 /// Related feature: docs/features/097-terraform-outputs, docs/features/100 (outputs).
 /// </remarks>
 internal static class OutputsSection
@@ -43,6 +44,7 @@ internal static class OutputsSection
 
         html.End().End();
         html.Start("tbody");
+        context.Popovers.Begin(headingId);
         foreach (var output in outputs)
         {
             html.Start("tr").Attribute("data-action", output.Action);
@@ -51,22 +53,24 @@ internal static class OutputsSection
             html.Element("td", output.Description ?? string.Empty);
             html.Element("td", output.IsSensitive ? "🔒\u00A0Yes" : "No");
             html.Start("td");
-            WriteValue(html, output);
+            WriteValue(context, output);
             html.End();
             html.End();
         }
 
         html.End().End();
+        context.Popovers.End(html);
         html.End();
     }
 
     /// <summary>
     /// Writes the value cell of an output.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context.</param>
     /// <param name="output">The output.</param>
-    private static void WriteValue(HtmlWriter html, OutputChangeModel output)
+    private static void WriteValue(HtmlReportContext context, OutputChangeModel output)
     {
+        var html = context.Writer;
         if (output.IsMasked)
         {
             html.Start("code").Attribute("data-kind", "sensitive").Text("(sensitive value)").End();
@@ -88,7 +92,7 @@ internal static class OutputsSection
             return;
         }
 
-        ValueView.WriteScalar(html, text, isSensitive: false);
+        ValueView.WriteValue(html, context.Values.FormatOutput(output, text), text, isSensitive: false, popovers: context.Popovers);
     }
 
     /// <summary>

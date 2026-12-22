@@ -32,19 +32,19 @@ internal static class DriftSection
         html.Heading(2, "drift-heading", "🌀\u00A0Drift detected");
         foreach (var entry in model.AttentionDrift)
         {
-            ClassifiedDriftView.WriteAttention(html, entry);
+            ClassifiedDriftView.WriteAttention(context, entry);
         }
 
-        DriftByTypeView.Write(html, model);
+        DriftByTypeView.Write(context);
 
         foreach (var group in model.MatchedDrift)
         {
-            ClassifiedDriftView.WriteMatched(html, group);
+            ClassifiedDriftView.WriteMatched(context, group);
         }
 
         foreach (var group in model.ReadBackDrift)
         {
-            DriftListView.WriteReadBackGroup(html, group);
+            DriftListView.WriteReadBackGroup(context, group);
         }
 
         if (model.IgnoredDrift is { } ignored)
@@ -63,23 +63,6 @@ internal static class DriftSection
     /// <param name="plural">The plural form.</param>
     /// <returns>The form.</returns>
     internal static string Plural(int count, string singular, string plural) => count == 1 ? singular : plural;
-
-    /// <summary>
-    /// Writes a drift value as code; a missing value reads "no value".
-    /// </summary>
-    /// <param name="html">The writer.</param>
-    /// <param name="value">The value.</param>
-    internal static void Value(HtmlWriter html, string? value)
-    {
-        if (value is null)
-        {
-            html.Text("no value");
-        }
-        else
-        {
-            html.Code(value);
-        }
-    }
 
     /// <summary>
     /// Opens a drift entry: a <c>&lt;details&gt;</c> element whose summary the caller writes.

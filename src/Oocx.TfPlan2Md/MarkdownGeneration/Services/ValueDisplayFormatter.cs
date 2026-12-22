@@ -25,6 +25,9 @@ internal sealed class ValueDisplayFormatter(
     /// <summary>No colliding names: outside a resource, no name is compared with another one.</summary>
     private static readonly HashSet<string> NoCollisions = [];
 
+    /// <summary>Resolves drifted values as the markdown report does.</summary>
+    private readonly DriftIdentityFormatter _drift = new(values.Identity);
+
     /// <summary>The innermost resource being formatted; each one knows the resource around it.</summary>
     private ResourceScope? _resource;
 
@@ -57,6 +60,26 @@ internal sealed class ValueDisplayFormatter(
             : change.SummaryDetails;
         return details?.Resolve(Colliding);
     }
+
+    /// <inheritdoc/>
+    public DisplayValue? FormatOutput(OutputChangeModel output, string value)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(value);
+
+        // Outputs have no identifier legend, so the formatters keep the ID next to the name, as in markdown.
+        using var suspended = values.Identity?.Suspend();
+        var attribute = string.IsNullOrWhiteSpace(output.ReferencedAttributeName) ? output.Name : output.ReferencedAttributeName;
+        var display = MarkdownHelpers.AttributeDisplay(attribute, value, output.ProviderName, null, values, icons);
+        return IsPlain(display, value) ? null : display?.Resolve(NoCollisions);
+    }
+
+    /// <inheritdoc/>
+    public DisplayValue? FormatDrift(string resourceType, string attributePath, string value)
+        => _drift.Resolve(value, attributePath, resourceType);
+
+    /// <inheritdoc/>
+    public DisplayValue? DriftedResourceName(string address) => _drift.ResourceName(address);
 
     /// <summary>Gets the colliding names of the resource being formatted.</summary>
     private HashSet<string> Colliding => _resource?.Colliding ?? NoCollisions;

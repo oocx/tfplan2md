@@ -1,7 +1,7 @@
 namespace Oocx.TfPlan2Md.Reporting.Values;
 
 /// <summary>
-/// Formats attribute values and resource summary details for a report without markup of its own.
+/// Formats attribute values, outputs, drift and resource summary details for a report without markup of its own.
 /// </summary>
 /// <remarks>
 /// The HTML report renders the parts; it never sees the formatters, so it has no dependency on the markdown code.
@@ -34,4 +34,29 @@ internal interface IValueDisplayFormatter
     /// <param name="change">The resource.</param>
     /// <returns>The details, or <c>null</c> when the resource has none.</returns>
     DisplayValue? SummaryDetails(ResourceChangeModel change);
+
+    /// <summary>
+    /// Formats the visible value of an output, by the attribute it refers to. Never call it with a masked output.
+    /// </summary>
+    /// <param name="output">The output.</param>
+    /// <param name="value">Its value as text.</param>
+    /// <returns>The display value, or <c>null</c> when the value is shown as it is.</returns>
+    DisplayValue? FormatOutput(OutputChangeModel output, string value);
+
+    /// <summary>
+    /// Resolves an identifier in a drifted value to its name. Never call it with a masked value.
+    /// </summary>
+    /// <param name="resourceType">The type of the drifted resource.</param>
+    /// <param name="attributePath">The attribute path the value appears under.</param>
+    /// <param name="value">The value as written in the plan.</param>
+    /// <returns>The name with its identity, or <c>null</c> when the value is shown as it is. Same-name collisions are the
+    /// caller's to decide, because only it knows which values stand together (<see cref="DisplayValue.Resolve"/>).</returns>
+    DisplayValue? FormatDrift(string resourceType, string attributePath, string value);
+
+    /// <summary>
+    /// Returns the display name of a drifted resource whose address says nothing about it, such as a role assignment.
+    /// </summary>
+    /// <param name="address">The resource address.</param>
+    /// <returns>The name, or <c>null</c> when the address stands alone.</returns>
+    DisplayValue? DriftedResourceName(string address);
 }

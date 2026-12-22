@@ -12,30 +12,36 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// <remarks>
 /// Related feature: docs/features/166-drift-noise-reduction/specification.md (In Scope §1).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes both kinds of classified drift with the shared drift models and value views.")]
 internal static class ClassifiedDriftView
 {
     /// <summary>
     /// Writes an attention entry: drifted elements not managed in this state, or differing from their managed child.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context.</param>
     /// <param name="entry">The entry.</param>
-    internal static void WriteAttention(HtmlWriter html, CollectionAttentionDriftModel entry)
+    internal static void WriteAttention(HtmlReportContext context, CollectionAttentionDriftModel entry)
     {
+        var html = context.Writer;
+        var values = new DriftValues(context, entry.ParentType, entry.Elements.SelectMany(element => ShownValues(entry.Collection, element)));
         var count = entry.Elements.Count;
         var noun = entry.Kind == DriftCollectionKind.Members ? DriftSection.Plural(count, " entry", " entries") : DriftSection.Plural(count, string.Empty, " elements");
         var verdict = Verdict(entry);
-        DriftSection.StartEntry(html, "attention").Text("🚩\u00A0").Code(entry.ParentType).Text(" ").Code(entry.ParentAddress)
-            .Text($" — {count.ToString(CultureInfo.InvariantCulture)} ").Code(entry.Collection).Text($"{noun} {verdict}").End();
+        DriftSection.StartEntry(html, "attention").Text("🚩\u00A0").Code(entry.ParentType).Text(" ").Code(entry.ParentAddress);
+        values.WriteResourceName(entry.ParentAddress);
+        html.Text($" — {count.ToString(CultureInfo.InvariantCulture)} ").Code(entry.Collection).Text($"{noun} {verdict}").End();
         html.Start("ul");
         foreach (var element in entry.Elements)
         {
-            html.Start("li").Text(Marker(element.Change) + "\u00A0").Code(element.Path).Text(AttentionSuffix(element, entry.ChildType, verdict == NeedReview));
+            html.Start("li").Text(Marker(element.Change) + "\u00A0");
+            values.Write(entry.Collection, element.Path);
+            html.Text(AttentionSuffix(element, entry.ChildType, verdict == NeedReview));
             if (element.Attributes.Count > 0)
             {
                 html.Start("ul");
                 foreach (var attribute in element.Attributes)
                 {
-                    WriteAttribute(html, element.Change, attribute);
+                    WriteAttribute(html, element.Change, attribute, value => values.Write(AttributePath(entry.Collection, attribute), value));
                 }
 
                 html.End();
@@ -45,16 +51,38 @@ internal static class ClassifiedDriftView
         }
 
         html.End();
+        values.End();
         html.End();
     }
 
     /// <summary>
+    /// Lists the values an attention entry shows for an element: its own name and its drifted attributes.
+    /// </summary>
+    /// <param name="collection">The drifted collection.</param>
+    /// <param name="element">The element.</param>
+    /// <returns>The attribute paths and values.</returns>
+    private static IEnumerable<(string Path, string? Value)> ShownValues(string collection, ClassifiedDriftElement element)
+        => element.Attributes
+            .SelectMany(attribute => new[] { (AttributePath(collection, attribute), element.Change == DriftElementChange.Added ? null : attribute.Before), (AttributePath(collection, attribute), element.Change == DriftElementChange.Removed ? null : attribute.After) })
+            .Prepend((collection, element.Path));
+
+    /// <summary>
+    /// Returns the path of an element's attribute, which selects how its identifiers resolve.
+    /// </summary>
+    /// <param name="collection">The drifted collection.</param>
+    /// <param name="attribute">The attribute.</param>
+    /// <returns>The path.</returns>
+    private static string AttributePath(string collection, DriftAttributeLine attribute) => collection + "." + attribute.RelativeName;
+
+    /// <summary>
     /// Writes a group of parent-collection drift that managed child resources account for.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context.</param>
     /// <param name="group">The group.</param>
-    internal static void WriteMatched(HtmlWriter html, MatchedCollectionDriftModel group)
+    internal static void WriteMatched(HtmlReportContext context, MatchedCollectionDriftModel group)
     {
+        var html = context.Writer;
+        var values = new DriftValues(context, group.ParentType, group.Parents.SelectMany(parent => parent.Elements).Select(element => (group.Collection, (string?)element.Name)));
         var count = group.Parents.Count;
         DriftSection.StartEntry(html, "matched").Text($"🔁\u00A0{count.ToString(CultureInfo.InvariantCulture)} ").Code(group.ParentType)
             .Text(DriftSection.Plural(count, " resource — ", " resources — ")).Code(group.Collection).Text(" drift matches managed ").Code(group.ChildType)
@@ -66,7 +94,8 @@ internal static class ClassifiedDriftView
             for (var index = 0; index < parent.Elements.Count; index++)
             {
                 var element = parent.Elements[index];
-                html.Text((index == 0 ? string.Empty : ", ") + Marker(element.Change) + "\u00A0").Code(element.Name);
+                html.Text((index == 0 ? string.Empty : ", ") + Marker(element.Change) + "\u00A0");
+                values.Write(group.Collection, element.Name);
                 if (element.ChildAddress is null)
                 {
                     html.Text(" (no ").Code(group.ChildType).Text(" manages it any more)");
@@ -81,6 +110,7 @@ internal static class ClassifiedDriftView
         }
 
         html.End();
+        values.End();
         html.End();
     }
 
@@ -93,22 +123,23 @@ internal static class ClassifiedDriftView
     /// <param name="html">The writer.</param>
     /// <param name="change">How the element changed.</param>
     /// <param name="attribute">The attribute line.</param>
-    private static void WriteAttribute(HtmlWriter html, DriftElementChange change, DriftAttributeLine attribute)
+    /// <param name="writeValue">Writes a value of the attribute.</param>
+    private static void WriteAttribute(HtmlWriter html, DriftElementChange change, DriftAttributeLine attribute, Action<string?> writeValue)
     {
         html.Start("li").Code(attribute.RelativeName).Text(": ");
         if (change == DriftElementChange.Added)
         {
-            DriftSection.Value(html, attribute.After);
+            writeValue(attribute.After);
         }
         else if (change == DriftElementChange.Removed)
         {
-            DriftSection.Value(html, attribute.Before);
+            writeValue(attribute.Before);
         }
         else
         {
-            DriftSection.Value(html, attribute.Before);
+            writeValue(attribute.Before);
             html.Text(" → ");
-            DriftSection.Value(html, attribute.After);
+            writeValue(attribute.After);
         }
 
         if (attribute.ManagedLacksAttribute)

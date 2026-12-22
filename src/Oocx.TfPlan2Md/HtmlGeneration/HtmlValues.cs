@@ -13,6 +13,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration;
 /// </remarks>
 /// <param name="formatter">The value formatter, or <c>null</c> to show every value as it is.</param>
 /// <param name="secretPolicy">The provider rules for values that stay hidden without a Terraform sensitivity mark.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "The one gate between the HTML views and the value formatter: resources, outputs and drift.")]
 internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSecretPolicy? secretPolicy = null)
 {
     /// <summary>The legends of the resources being written, innermost last.</summary>
@@ -59,6 +60,34 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSe
     /// <returns>The details, or <c>null</c>.</returns>
     internal DisplayValue? SummaryDetails(ResourceChangeModel change)
         => formatter is null ? null : Collect(formatter.SummaryDetails(change));
+
+    /// <summary>
+    /// Formats the value of an output that is not masked.
+    /// </summary>
+    /// <param name="output">The output.</param>
+    /// <param name="value">Its value as text.</param>
+    /// <returns>The display value, or <c>null</c> when the value is shown as it is.</returns>
+    internal DisplayValue? FormatOutput(OutputChangeModel output, string value)
+        => formatter is null || output.IsMasked || string.IsNullOrWhiteSpace(value) || IsPlaceholder(value) ? null : formatter.FormatOutput(output, value);
+
+    /// <summary>
+    /// Resolves a drifted value to its name; a masked value never resolves.
+    /// </summary>
+    /// <param name="resourceType">The type of the drifted resource.</param>
+    /// <param name="attributePath">The attribute path.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The name with its identity, or <c>null</c> when the value is shown as it is.</returns>
+    internal DisplayValue? FormatDrift(string resourceType, string attributePath, string? value)
+        => formatter is null || string.IsNullOrWhiteSpace(value) || SensitiveValueTokens.IsToken(value) || IsPlaceholder(value)
+            ? null
+            : formatter.FormatDrift(resourceType, attributePath, value);
+
+    /// <summary>
+    /// Returns the display name of a drifted resource.
+    /// </summary>
+    /// <param name="address">The resource address.</param>
+    /// <returns>The name, or <c>null</c>.</returns>
+    internal DisplayValue? DriftedResourceName(string address) => formatter?.DriftedResourceName(address);
 
     /// <summary>
     /// Returns whether a text is a placeholder of the report rather than a value: masked or known after apply.

@@ -459,7 +459,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
-          node-version: 20
+          # html-validate 11.29.0 needs Node 22.22 or newer.
+          node-version: 24
 
       - name: Generate comprehensive demo report
         run: |

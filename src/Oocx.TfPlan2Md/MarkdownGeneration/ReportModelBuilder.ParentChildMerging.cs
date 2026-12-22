@@ -47,8 +47,9 @@ internal partial class ReportModelBuilder
             foreach (var relationship in relationships)
             {
                 var allInlineRows = BuildInlineRows(parent, relationship);
-                var inlineRows = HideUnchangedRows(parent, allInlineRows);
                 var allSeparateRows = BuildSeparateRows(parent, relationship, changesByType, removedChildren);
+                SensitiveChildRows.Share(allInlineRows, allSeparateRows, relationship.TableColumns);
+                var inlineRows = HideUnchangedRows(parent, allInlineRows);
                 var separateRows = HideUnchangedRows(parent, allSeparateRows);
 
                 // Inline children are rendered by the child table even when all of them are hidden as unchanged, so

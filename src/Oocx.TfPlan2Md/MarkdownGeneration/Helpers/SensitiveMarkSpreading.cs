@@ -21,7 +21,7 @@ internal static class SensitiveMarkSpreading
         var paths = new HashSet<string>(System.StringComparer.Ordinal);
         foreach (var element in elements)
         {
-            Visit(element.Value, element.Marks, string.Empty, (path, marks) =>
+            Visit(element.Value, element.Marks, RootOf(element), (path, marks) =>
             {
                 if (marks.IsMarked)
                 {
@@ -32,7 +32,7 @@ internal static class SensitiveMarkSpreading
 
         foreach (var element in elements)
         {
-            Visit(element.Value, element.Marks, string.Empty, (path, marks) =>
+            Visit(element.Value, element.Marks, RootOf(element), (path, marks) =>
             {
                 if (paths.Contains(path))
                 {
@@ -41,6 +41,12 @@ internal static class SensitiveMarkSpreading
             });
         }
     }
+
+    /// <summary>
+    /// Returns the start of an element's paths, which keeps the mark of a single value apart from that of a whole block.
+    /// </summary>
+    private static string RootOf(SensitiveListElement element)
+        => element.Value.ValueKind is JsonValueKind.Object or JsonValueKind.Array ? "block" : "value";
 
     /// <summary>
     /// Calls an action for a value and everything in it, with the path without indices. Plain list entries are left out,
@@ -56,9 +62,9 @@ internal static class SensitiveMarkSpreading
                 Visit(property.Value, marks.Property(property.Name), $"{path}.{property.Name}", action);
             }
         }
-        else if (value.ValueKind == JsonValueKind.Array)
+        else if (value.ValueKind == JsonValueKind.Array && !SensitiveListElement.IsPlainList(value))
         {
-            foreach (var (item, index) in value.EnumerateArray().Select((item, index) => (item, index)).Where(entry => entry.item.ValueKind is JsonValueKind.Object or JsonValueKind.Array))
+            foreach (var (item, index) in value.EnumerateArray().Select((item, index) => (item, index)))
             {
                 Visit(item, marks.Item(index), $"{path}[]", action);
             }

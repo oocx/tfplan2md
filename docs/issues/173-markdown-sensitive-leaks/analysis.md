@@ -28,7 +28,13 @@ The code review found more cases of the same kind, which are fixed as well:
   `source_address_prefixes`;
 - a condition version whose mark is on the side without a version;
 - the drift of a deleted resource that the plan creates again;
-- the value of a managed child resource in the drift section, read from the unmarked prior state.
+- the value of a managed child resource in the drift section, read from the unmarked prior state;
+- a marked flag in a block that is renamed and changed at the same time;
+- a marked entry of a list that mixes single values and blocks;
+- the `secret_value` of a variable that becomes the plain value of another variable;
+- the drift of an optional block that was removed and that the plan restores;
+- a value that only the prior state marks;
+- a value of a child, such as a route, that moves between a block in its parent and a resource of its own.
 
 "Since" is the first release with the code that causes the leak, found in the git history. Only 1.54.2 was run.
 
@@ -63,7 +69,9 @@ drift of the same resource. `SensitiveMarkSharing` decides what belongs together
 
 When nothing says which elements belong together, a mark on an attribute counts for all of these elements.
 `SensitivePriorState` adds the marks of changed and drifted resources to the prior state, from which the report reads
-resource names and managed child resources.
+resource names and managed child resources. `SensitivePriorMarks` does the opposite and brings marks that only the prior
+state has to the changes. `SensitiveChildRows` hides a cell in both rows of a child that moves between a block in its
+parent and a resource of its own.
 
 Marks are only ever added, so the rule can only hide more. With `--show-sensitive` it does not run. A plan without
 marks is passed through unchanged. All views keep their own code and read complete marks.
@@ -105,7 +113,12 @@ The condition heading shows `Condition (ABAC version (sensitive))`, the same tex
 - Provider tables that hide the public neighbour of a moved secret (see above). Reading only the marks of the own side
   there needs a separate change, because per-side entries of plain lists would then be shown that are hidden today.
 - Equal values in **different** resources are not linked, for example a secret of one resource that another resource
-  carries without a mark.
+  carries without a mark. The only exception is a child with the same name in the table of its parent.
+- The **names of map keys** below a map that is sensitive as a whole are shown in the attribute column and under "Other
+  plan inputs". Only the values are hidden. This is an old behaviour that concerns names, not values, and hiding the
+  names changes the rows. It is proposed as a follow-up.
+- The condition section says `unchanged` when only the condition version changes, also without sensitive values. The
+  heading shows the change of the version. This is a separate, older defect and is proposed as a follow-up.
 - Status and diagnostic texts of action invocations, and texts of code analysis findings, are shown as the tools wrote
   them. A secret in such a text is a different kind of problem.
 

@@ -33,6 +33,8 @@ internal static class RenamedSecretVariables
         var hidden = removed
             .Where(same => !string.IsNullOrEmpty(same.Key) && added.Contains(same.Key) && same.Concat(added[same.Key]).Any(variable => variable.IsHidden))
             .Select(same => same.Key!)
+            .Concat(SecretsThatBecameValues(removed, added))
+            .Concat(SecretsThatBecameValues(added, removed))
             .ToHashSet(StringComparer.Ordinal);
 
         T Hide(T variable, HashSet<string> otherNames)
@@ -45,13 +47,24 @@ internal static class RenamedSecretVariables
     }
 
     /// <summary>
+    /// Returns the values that were in <c>secret_value</c> on one side and are the plain value of another variable on the
+    /// other side.
+    /// </summary>
+    private static IEnumerable<string> SecretsThatBecameValues(ILookup<string?, NamedValue> from, ILookup<string?, NamedValue> to)
+        => from.SelectMany(same => same)
+            .Select(variable => variable.SecretValue)
+            .OfType<string>()
+            .Where(value => value.Length > 0 && to.Contains(value));
+
+    /// <summary>
     /// The parts of a variable that decide whether its value is hidden.
     /// </summary>
     /// <param name="Name">The variable name.</param>
     /// <param name="Value">The raw value.</param>
     /// <param name="IsSecret">Whether the variable is a secret.</param>
     /// <param name="Masks">The fields that a mark hides.</param>
-    internal sealed record NamedValue(string Name, string? Value, bool IsSecret, IReadOnlySet<string> Masks)
+    /// <param name="SecretValue">The value of the separate <c>secret_value</c> attribute, which is always secret.</param>
+    internal sealed record NamedValue(string Name, string? Value, bool IsSecret, IReadOnlySet<string> Masks, string? SecretValue = null)
     {
         /// <summary>Gets a value indicating whether the value is hidden.</summary>
         internal bool IsHidden => IsSecret || Masks.Contains("value");

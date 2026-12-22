@@ -39,11 +39,12 @@ internal static class SensitiveMovedValues
         foreach (var element in elements)
         {
             var leaves = new List<SensitiveLeaf>();
-            CollectLeaves(element.Value, element.Marks, string.Empty, inherited: false, leaves);
+            var isUnmatched = !counterparts.Contains(element);
+            CollectLeaves(element.Value, element.Marks, string.Empty, inherited: false, leaves, isUnmatched);
             var stayed = new List<SensitiveLeaf>();
             foreach (var counterpart in counterparts[element].Distinct())
             {
-                CollectLeaves(counterpart.Value, counterpart.Marks, string.Empty, inherited: false, stayed);
+                CollectLeaves(counterpart.Value, counterpart.Marks, string.Empty, inherited: false, stayed, withFlags: false);
             }
 
             var stayedKeys = stayed.Select(leaf => leaf.Key).ToHashSet();
@@ -54,9 +55,10 @@ internal static class SensitiveMovedValues
     }
 
     /// <summary>
-    /// Collects the strings and numbers of a value. Booleans are left out: they say nothing about where a value went.
+    /// Collects the texts and numbers of a value. Flags are only collected for an element without a counterpart, which can be
+    /// a renamed one: in matched elements they say nothing about where a value went.
     /// </summary>
-    private static void CollectLeaves(JsonElement value, SensitiveMarkNode marks, string path, bool inherited, List<SensitiveLeaf> leaves)
+    private static void CollectLeaves(JsonElement value, SensitiveMarkNode marks, string path, bool inherited, List<SensitiveLeaf> leaves, bool withFlags)
     {
         var isSensitive = inherited || marks.IsMarked;
         switch (value.ValueKind)
@@ -64,23 +66,19 @@ internal static class SensitiveMovedValues
             case JsonValueKind.Object:
                 foreach (var property in value.EnumerateObject())
                 {
-                    CollectLeaves(property.Value, marks.Property(property.Name), $"{path}.{property.Name}", isSensitive, leaves);
+                    CollectLeaves(property.Value, marks.Property(property.Name), $"{path}.{property.Name}", isSensitive, leaves, withFlags);
                 }
 
                 break;
-            case JsonValueKind.Array:
+            case JsonValueKind.Array when !SensitiveListElement.IsPlainList(value):
                 var index = 0;
                 foreach (var item in value.EnumerateArray())
                 {
-                    // Plain entries keep the marks of their own state, see SensitiveMarkSharing.
-                    var itemMarks = marks.Item(index++);
-                    if (item.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
-                    {
-                        CollectLeaves(item, itemMarks, $"{path}[]", isSensitive, leaves);
-                    }
+                    CollectLeaves(item, marks.Item(index++), $"{path}[]", isSensitive, leaves, withFlags);
                 }
 
                 break;
+            case JsonValueKind.True or JsonValueKind.False when withFlags:
             case JsonValueKind.String or JsonValueKind.Number when !SensitiveMarkSharing.IsNoValue(value):
                 leaves.Add(new SensitiveLeaf((path, CollectionValues.Compact(value)), marks, isSensitive));
                 break;

@@ -290,7 +290,8 @@ jobs:
     name: Build and test
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is Ubuntu 26.04 now, for which Playwright 1.57 has no Chromium.
+    runs-on: ubuntu-24.04
     permissions:
       pull-requests: write
       checks: write

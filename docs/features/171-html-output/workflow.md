@@ -88,7 +88,13 @@ Per pre-release (automate as `scripts/prerelease-2x.sh`):
    Check it in the Artifacts tab preview and in Chrome/Edge opened from disk, with
    scripts enabled and disabled.
 4. Set `<Version>2.0.0-alpha.N</Version>`, update `release-notes.md`, commit
-   `chore(release): 2.0.0-alpha.N [skip ci]`, tag `v2.0.0-alpha.N`, push branch and tag.
+   `chore(release): 2.0.0-alpha.N`, tag `v2.0.0-alpha.N`, push branch and tag.
+
+`scripts/prerelease-2x.sh <version>` checks the preconditions of steps 1 to 3 that a script can check and does a dry
+run; with `--push` it does step 4. The release commit must **not** say `[skip ci]`: GitHub applies it to the tag push
+as well, and `release.yml` would never start. (Stable releases are not affected, because `workflow_run` starts them.)
+If a release job fails, use "Re-run failed jobs" on the run. Do not start `release.yml` by hand for a pre-release:
+its build jobs check out the ref of the run, which would be `main`.
 
 Naming: `alpha.N` while parity is incomplete → `beta.N` once parity is complete →
 `rc.N` once scope is frozen → `2.0.0`.

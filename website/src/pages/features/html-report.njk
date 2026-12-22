@@ -1,0 +1,60 @@
+---
+layout: layouts/base.njk
+title: "HTML Report - tfplan2md"
+description: "One self-contained, interactive HTML file for reviewing large Terraform plans, available as a 2.0 pre-release."
+permalink: /features/html-report.html
+rootPrefix: "../"
+navKey: "features"
+pageId: "features/html-report"
+---
+<!-- markdownlint-disable MD033 -->
+{% from "components/content-blocks.njk" import heroBlock, featureDetail, relatedDocs, codeWindow %}
+
+{{ heroBlock("HTML Report", "One self-contained, interactive file for reviewing large plans.", "hero hero-secondary") }}
+
+<section class="section">
+  <div class="section-container">
+    {% call featureDetail("Create the Report", "2.0 pre-release", "The HTML report shows the same facts as the markdown report. It has no external references, so you can open it from disk, attach it to a pull request, or store it with a pipeline run. It is available from 2.0.0-beta.1; 1.x versions do not have it.") %}
+      {{ codeWindow("Markdown and HTML from one run", "<pre><code>tfplan2md plan.json --output plan.md --html-output plan.html</code></pre>") }}
+      {{ codeWindow("HTML only", "<pre><code>tfplan2md plan.json --format html --output plan.html</code></pre>") }}
+
+      <div class="feature-highlights">
+        <h3 class="highlights-title">What It Offers</h3>
+        <ul class="highlights-list">
+          <li>A verdict that names destroyed and replaced resources, findings, and plan errors</li>
+          <li>A navigator with modules, resources, and their change counts</li>
+          <li>Filters by action, module, provider, type, and findings, plus search</li>
+          <li>Popovers for full resource IDs, findings, large values, and well-known ports</li>
+          <li>Light and dark theme, keyboard navigation, and a print layout</li>
+        </ul>
+      </div>
+    {% endcall %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="section-container">
+    {% call featureDetail("Attach It to a Review", "", "GitHub shows HTML files in the Artifacts tab of a pull request. PR Artifacts is a public preview that each account enables for itself.") %}
+      {{ codeWindow("GitHub pull request", "<pre><code>gh extension install github/gh-pr-artifact\ngh pr-artifact publish 123 plan.html</code></pre>") }}
+      {{ codeWindow("Azure DevOps pipeline", "<pre><code>- publish: $(System.DefaultWorkingDirectory)/plan.html\n  artifact: terraform-plan</code></pre>") }}
+    {% endcall %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-container">
+    {% call featureDetail("Good to Know", "", "The report targets current Chromium-based browsers such as Chrome and Edge. Other browsers show the content, but some interactive parts may not work.") %}
+      <div class="feature-highlights">
+        <h3 class="highlights-title">Sensitive Values</h3>
+        <ul class="highlights-list">
+          <li>A sensitive value never appears anywhere in the HTML file</li>
+          <li><code>--show-sensitive</code> is rejected when it is combined with HTML output</li>
+        </ul>
+      </div>
+      {{ relatedDocs("Related Documentation", [
+        {"href": "https://github.com/oocx/tfplan2md/blob/main/docs/features.md#html-report-20-pre-release", "label": "HTML Report", "external": true},
+        {"href": "sensitive-masking.html", "label": "Sensitive Value Masking"}
+      ]) }}
+    {% endcall %}
+  </div>
+</section>

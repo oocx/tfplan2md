@@ -42,6 +42,7 @@ Terraform plans are notoriously difficult to review in pull requests:
 
 ## Features
 
+- 🌐 **HTML report** (2.0 pre-release) - One self-contained, interactive file with filters, search and a module navigator, to attach to pull requests and pipeline runs; see [HTML report](#html-report-20-pre-release)
 - 📄 **Convert Terraform plans to Markdown** - Generate clean, readable reports from `terraform show -json` output
 - 🔍 **Static analysis integration** - Display security and quality findings from Checkov, Trivy, TFLint, and Semgrep (SARIF 2.1.0 format) directly in reports
 - ✅ **Validated markdown output** - Comprehensive testing ensures GitHub/Azure DevOps compatibility
@@ -239,11 +240,48 @@ terraform show -json plan.tfplan | docker run -i -v $(pwd):/data oocx/tfplan2md 
 terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summary
 ```
 
+### HTML report (2.0 pre-release)
+
+> Available from `2.0.0-beta.1`. Pre-releases are not tagged `latest`, so name the version:
+> `oocx/tfplan2md:2.0.0-beta.1`. Everything else in this README also applies to 1.x.
+
+```bash
+# HTML only
+tfplan2md plan.json --format html --output plan.html
+
+# Markdown for the comment and HTML for the details, from one run
+tfplan2md plan.json --output plan.md --html-output plan.html
+```
+
+The report is one file without external references, so it works offline and needs no web server. It is built for
+current Chromium-based browsers (Chrome, Edge). It is complete without JavaScript; scripts only add search, copy
+buttons, keyboard navigation and per-card Expand all.
+
+Attach it to a GitHub pull request with
+[PR Artifacts](https://github.com/github/gh-pr-artifact) (public preview, enabled per account):
+
+```bash
+gh extension install github/gh-pr-artifact
+gh pr-artifact publish 123 plan.html
+```
+
+or publish it with an Azure DevOps pipeline run:
+
+```yaml
+- publish: $(System.DefaultWorkingDirectory)/plan.html
+  artifact: terraform-plan
+```
+
+HTML output never contains sensitive values: `--show-sensitive` is rejected when it is combined with it. See
+[HTML Report](docs/features.md#html-report-20-pre-release) for what the report offers and how the options behave.
+
 ### CLI Options
 
 | Option | Description |
 |--------|-------------|
 | `--output`, `-o <file>` | Write output to a file instead of stdout |
+| `--format <markdown\|html>` | Output format of the report (2.0 pre-release, default: `markdown`) |
+| `--html-output <file>` | Also write the [HTML report](#html-report-20-pre-release) to this file (2.0 pre-release) |
 | `--template`, `-t <name>` | Use a built-in template by name (`default`, `summary`) |
 | `--report-title <text>` | Override the level-1 heading in the generated report |
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only simple diff for Bitbucket PR comments) |
@@ -261,7 +299,7 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summa
 | `--summary-name-attributes <path1,path2,...>` | Replace the generic resource summary identity candidates, in the supplied order; paths may be nested (for example, `body.displayName`) |
 | `--hide-unchanged-outputs` | Omit outputs whose Terraform action is no-op from root and module output sections |
 | `--ignore-azure-id-case-changes` | Suppress attribute change rows where before/after values are Azure resource IDs that differ only in casing (see [below](#case-insensitive-azure-resource-id-filter)) |
-| `--show-sensitive` | Show sensitive values unmasked |
+| `--show-sensitive` | Show sensitive values unmasked (markdown only; rejected with HTML output) |
 | `--hide-metadata` | Suppress tfplan2md version and generation timestamp from report header |
 | `--debug` | Append diagnostic information to the report for troubleshooting |
 | `--help`, `-h` | Display help information |

@@ -10,13 +10,14 @@
 
 ### 1.1 Requirements Overview
 
-tfplan2md is a CLI tool that converts Terraform plan JSON files into human-readable Markdown reports. The tool addresses a critical pain point in DevOps workflows: reviewing infrastructure changes in pull requests.
+tfplan2md is a CLI tool that converts Terraform plan JSON files into human-readable Markdown reports and, from 2.0 (pre-release), self-contained HTML reports. The tool addresses a critical pain point in DevOps workflows: reviewing infrastructure changes in pull requests.
 
 **Primary Target Environment:** GitHub Pull Request comments and Azure DevOps Pull Request comments. All markdown output must render correctly in both platforms.
 
 **Key Requirements:**
 - Parse Terraform plan JSON (`terraform show -json` output)
 - Generate clean, readable Markdown reports compatible with GitHub and Azure DevOps
+- Generate a self-contained, interactive HTML report for pull request and pipeline artifacts (feature 171, 2.0 pre-release)
 - Handle sensitive values securely (masking by default)
 - Group resources by module with proper hierarchy
 - Provide semantic diffs for complex resources (firewall rules, NSG rules)
@@ -91,15 +92,17 @@ flowchart TD
     classDef destNode fill:#10b981,stroke:#34d399,stroke-width:3px,color:#ffffff
     
     User[👤 DevOps Engineer<br/>User]
-    CLI[tfplan2md CLI<br/><br/>• Parse Terraform JSON<br/>• Build Report Model<br/>• Render Markdown<br/>• Apply Templates]
+    CLI[tfplan2md CLI<br/><br/>• Parse Terraform JSON<br/>• Build Report Model<br/>• Render Markdown<br/>• Render HTML]
     Dest[📝 GitHub / Azure DevOps PR<br/>Destination]
+    Artifact[🌐 PR Artifact / Pipeline Artifact<br/>Destination]
     
     User -->|terraform show -json plan.tfplan| CLI
     CLI -->|markdown report| Dest
+    CLI -->|HTML report| Artifact
     
     class User userNode
     class CLI systemNode
-    class Dest destNode
+    class Dest,Artifact destNode
 ```
 
 **External Interfaces:**
@@ -108,6 +111,7 @@ flowchart TD
 |-----------|-------------|
 | **Input: Terraform Plan JSON** | Standard Terraform plan format from `terraform show -json` |
 | **Output: Markdown Report** | Markdown optimized for GitHub and Azure DevOps PR comments; includes tables, collapsible sections, emoji |
+| **Output: HTML Report** | One self-contained file (`--format html`, `--html-output`) for GitHub PR Artifacts, pipeline artifacts or opening from disk; targets current Chromium browsers. tfplan2md writes the file, and the pipeline uploads it |
 | **Principal Mapping: JSON** | Optional Azure principal ID to name mapping file |
 
 ### 3.2 Technical Context
@@ -392,7 +396,9 @@ flowchart LR
     subgraph tfplan2md
         CLI[CLI]
         Parsing[Parsing]
+        Reporting[Reporting<br/>review model]
         Markdown[Markdown<br/>Generation]
+        Html[HTML<br/>Generation]
         Providers[Providers<br/>AzApi, AzureAD, AzureRM,<br/>AzureDevOps, MsGraph]
         RenderTargets[RenderTargets<br/>GitHub, Azure DevOps]
         CodeAnalysis[Code Analysis<br/>SARIF Integration]
@@ -403,7 +409,12 @@ flowchart LR
         CLI --> CodeAnalysis
         Parsing --> Markdown
         CodeAnalysis --> Markdown
+        Markdown --> Reporting
+        Html --> Reporting
+        CLI --> Html
+        Providers --> Reporting
         Markdown --> Providers
+        Providers -.->|HTML views| Html
         Markdown --> RenderTargets
         CLI -.-> Platforms
         Markdown -.-> Platforms
@@ -411,7 +422,7 @@ flowchart LR
         CLI -.-> Diagnostics
     end
     
-    class CLI,Parsing,Markdown componentNode
+    class CLI,Parsing,Reporting,Markdown,Html componentNode
     class Providers,RenderTargets providerNode
     class Platforms,Diagnostics utilNode
     class CodeAnalysis analysisNode
@@ -1058,7 +1069,38 @@ flowchart LR
 
 ---
 
-#### 5.2.9 Composition and Entry Point
+#### 5.2.9 Reporting and HtmlGeneration Components (2.0 pre-release)
+
+**Purpose:** Share one review model between two independent renderers, and write the HTML report from it.
+
+**Responsibilities:**
+- `Reporting` holds what both formats need and contains no markup: the review model, sensitive-value masking, identity
+  resolution, drift, line and word diffs, neutral table and payload models, and structured display values
+- `HtmlGeneration` writes one self-contained document: sections, resource cards, diffs, popovers, stylesheet and script
+
+**Key Classes:**
+- `HtmlReportRenderer` - Writes the document frame, the CSP meta tag and the sections
+- `HtmlWriter` - The only way to write HTML. Text and attributes are always encoded; raw content is allowed only for the
+  embedded assets
+- `HtmlReportContext` - Element ids, filters, popovers and large values of one report
+- `IHtmlResourceView` - A provider's HTML view for a resource type (`Providers/*/Html`); rows that a view does not show
+  stay in the generic attribute table
+- `DisplayValue`, `IValueDisplayFormatter` - Formatted values as parts (text, code, identity), which each renderer turns
+  into its own markup
+
+**Rules:**
+- `Reporting` depends on neither renderer, and the two renderers do not depend on each other. `ReportingBoundaryTests`
+  enforces this.
+- Values are masked before rendering, and `--show-sensitive` is rejected with HTML output, so a secret cannot reach
+  the file.
+- The report makes no requests. Its CSP denies everything except the hashes of the embedded stylesheet and script. The
+  only external link is the Microsoft Learn documentation of an azapi type.
+- Every fact is in the HTML; interactivity uses CSS and declarative HTML, and JavaScript only adds search, copying,
+  keyboard navigation and the state of Expand all.
+
+The design is described in [features/171-html-output/architecture.md](features/171-html-output/architecture.md).
+
+#### 5.2.10 Composition and Entry Point
 
 **Purpose:** Wire all services together and orchestrate the main execution flow.
 
@@ -1792,5 +1834,6 @@ All significant architecture decisions are documented as ADRs:
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| 2.1 | 2026-12-22 | Claude Code (Opus 5.6) | HTML output: Reporting and HtmlGeneration components, HTML report as second output (feature 171, 2.0 pre-release) |
 | 2.0 | 2026-02-16 | GitHub Copilot (Claude Sonnet 4) | Comprehensive update: NativeAOT/scratch Docker, TUnit, CodeAnalysis/Diagnostics components, AzureAD provider, Pure DI, updated model diagrams, all ADRs |
 | 1.0 | 2025-12-29 | GitHub Copilot (Claude Sonnet 4.5) | Initial arc42 architecture documentation |

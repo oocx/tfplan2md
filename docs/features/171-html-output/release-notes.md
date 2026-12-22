@@ -1,5 +1,47 @@
-## HTML output (tfplan2md 2.0, pre-release)
+# HTML report (2.0.0-beta.1)
 
-tfplan2md 2.0 adds a self-contained, interactive HTML report next to the markdown report. It
-is built for attaching to pull requests (GitHub PR Artifacts) and to pipeline artifacts.
-This file is rewritten for every 2.0 pre-release.
+First pre-release of tfplan2md 2.0. It adds a self-contained, interactive HTML report next to the markdown report, for
+attaching to pull requests and pipeline runs. Markdown output is the same as in 1.x.
+
+This is a beta: it is not tagged `latest` on Docker Hub and not published to Homebrew. Please report problems in
+[GitHub issues](https://github.com/oocx/tfplan2md/issues).
+
+## ✨ Features
+
+- **HTML report:** `--format html` writes one HTML file, and `--html-output <file>` writes it in addition to markdown
+  from the same run. The file has no external references and makes no network requests.
+- **Everything the markdown report shows:** summary, module grouping, attribute diffs, large values, outputs, drift,
+  static analysis findings, resolved names, and the special views for Azure Firewall, NSG rules, role assignments,
+  AzApi, Azure AD, Microsoft Graph and Azure DevOps resources.
+- **Made for large plans:** a verdict at the top, a module and resource navigator, filters by action, module, provider,
+  type and findings with a live count, search, and keyboard navigation.
+- **Details on demand:** popovers for full resource IDs, findings, large values and well-known ports; an inline or
+  side-by-side layout for the diffs of large values.
+- **Works without JavaScript:** scripts only add search, copy buttons and keyboard navigation. Light and dark theme, and
+  a print layout.
+- **Sensitive values stay out:** they never appear anywhere in the HTML file. `--show-sensitive` is rejected when it is
+  combined with HTML output.
+
+The report targets current Chromium-based browsers (Chrome, Edge). Other browsers show the content, but some interactive
+parts may not work.
+
+## 🚨 Breaking changes
+
+- `--large-value-format` is no longer supported. 1.x versions already stop with an error when it is used. Use `--render-target`
+  (`github`, `azuredevops` or `bitbucket`) instead.
+
+## ▶️ Getting started
+
+```bash
+# Markdown for the comment and HTML for the details, from one run
+docker run --rm -v "$(pwd):/data" oocx/tfplan2md:2.0.0-beta.1 \
+  /data/plan.json --output /data/plan.md --html-output /data/plan.html
+
+# Attach the HTML report to a GitHub pull request (PR Artifacts, public preview)
+gh extension install github/gh-pr-artifact
+gh pr-artifact publish 123 plan.html
+```
+
+For Azure DevOps, publish `plan.html` as a pipeline artifact. The
+[documentation](https://github.com/oocx/tfplan2md/blob/v2.0.0-beta.1/docs/features.md#html-report-20-pre-release)
+has an example and describes all options.

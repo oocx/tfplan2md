@@ -705,6 +705,93 @@ tfplan2md plan.json --report-title "Drift Detection Results"
   ```bash
   tfplan2md plan.json --output plan.md
   ```
+- **HTML** (2.0 pre-release): Write a self-contained HTML report instead of, or in addition to, markdown; see
+  [HTML Report](#html-report-20-pre-release)
+
+## HTML Report (2.0 pre-release)
+
+**Status:** pre-release, from `2.0.0-beta.1`. 1.x versions do not have it.
+
+The HTML report shows the same facts as the markdown report, in one file that is easier to work with when a plan is
+large. It has no external references and makes no network requests, so it can be opened from disk, attached to a pull
+request or stored as a pipeline artifact.
+
+### Creating it
+
+| Command | Result |
+|---------|--------|
+| `tfplan2md plan.json --format html --output plan.html` | Only the HTML report |
+| `tfplan2md plan.json --format html > plan.html` | The same, through stdout |
+| `tfplan2md plan.json --output plan.md --html-output plan.html` | Both reports from one run |
+
+The default stays markdown. The file extension never changes the format: `--output plan.html` alone writes markdown.
+
+### What it offers
+
+- **Verdict** at the top: destroyed and replaced resources, critical and high findings, and plan errors
+- **Navigator** with the modules and resources and their change counts; every resource has a link of its own
+- **Filters** by action, module, provider, type and "has findings", with a live count of what is shown
+- **Expand all / Collapse all**, "Changed attributes only" (with `--show-unchanged-values`), and an inline or
+  side-by-side layout for the diffs of large values, with the changed words highlighted
+- **Popovers** on hover, focus or click: the full ID behind a name, the findings of an attribute, a preview of a large
+  value, and what a well-known port is used for
+- **Search**, copy buttons and keyboard navigation (`/`, `j`, `k`, `e`)
+- **Light and dark theme** and a print layout that expands every section
+
+Everything except search, copying and keyboard navigation works without JavaScript, because some viewers block scripts.
+
+**Browsers:** the report targets the latest stable Chromium-based browsers (Chrome, Edge, and the preview of GitHub PR
+Artifacts). Other browsers show the content, but some interactive parts may not work.
+
+### Attaching it to a GitHub pull request
+
+GitHub shows HTML files in the *Artifacts* tab of a pull request
+([PR Artifacts](https://github.com/github/gh-pr-artifact), a public preview that each account enables for itself):
+
+```bash
+gh extension install github/gh-pr-artifact
+gh pr-artifact publish 123 plan.html
+```
+
+Publishing a file with the same name again adds a new version. Each version belongs to the head commit of the pull
+request, and GitHub marks it as outdated after a new push. PR Artifacts accepts files of about 4 MB: the report of a
+plan with 1,000 changed resources stays below that, but a plan with many very large values can exceed it.
+
+### Attaching it to an Azure DevOps pipeline run
+
+```yaml
+steps:
+  - script: |
+      terraform show -json plan.tfplan > plan.json
+      docker run --rm -v "$(System.DefaultWorkingDirectory):/data" oocx/tfplan2md:2.0.0-beta.1 \
+        /data/plan.json --output /data/plan.md --html-output /data/plan.html
+    displayName: Create plan reports
+  - publish: $(System.DefaultWorkingDirectory)/plan.html
+    artifact: terraform-plan
+    displayName: Publish HTML report
+```
+
+Post `plan.md` as the pull request comment as before, and download the HTML report from the run's artifacts.
+
+### Options
+
+The options for content apply to both formats: `--show-unchanged-values`, `--hide-unchanged-outputs`,
+`--report-title`, `--hide-metadata`, `--principal-mapping`, `--no-resolve-guids`, `--code-analysis-*`, `--drift*`,
+`--ignore-azure-id-case-changes`, `--summary-name-attributes`, `--unresolved-guids` and `--debug`. In addition:
+
+- `--details` sets which resource cards are open when the report is opened.
+- `--render-target` and `--template` are for markdown only. `--format html` rejects them; with `--html-output` they
+  change only the markdown report.
+- `--show-sensitive` is rejected together with `--format html` or `--html-output`. A sensitive value never appears
+  anywhere in the HTML file, also not in hidden parts. Use a separate markdown run when you need the values.
+
+### Breaking changes in 2.0
+
+| Change | Migration |
+|--------|-----------|
+| `--large-value-format` is no longer supported. 1.x versions already stop with an error when it is used. | Use `--render-target` (`github`, `azuredevops` or `bitbucket`) |
+
+Markdown output does not change: the same plan and options give the same report as in 1.x.
 
 ## Report Content
 
@@ -1071,6 +1158,8 @@ Simple single-command interface with flags:
 | Flag | Description |
 |------|-------------|
 | `--output <file>` | Write output to a file instead of stdout |
+| `--format <markdown\|html>` | Output format (2.0 pre-release, default: `markdown`); see [HTML Report](#html-report-20-pre-release) |
+| `--html-output <file>` | Also write the HTML report to this file (2.0 pre-release) |
 | `--template <name>` | Use a built-in template by name (`default`, `summary`) |
 | `--report-title <text>` | Override the report's level-1 heading |
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only output for Bitbucket comments) |
@@ -1081,7 +1170,7 @@ Simple single-command interface with flags:
 | `--drift-ignore <rule>` | Ignore drift matching `<resource type>.<attribute path>`, for example `azuredevops_git_repository.size`; `*` matches every type and `[*]` any index or key (repeatable) |
 | `--drift-ignore-file <file>` | Read drift ignore rules from a JSON rules file (repeatable) |
 | `--show-unchanged-values` | Include unchanged attribute values, named elements and table items (hidden by default) |
-| `--show-sensitive` | Show sensitive values unmasked |
+| `--show-sensitive` | Show sensitive values unmasked (markdown only; rejected with HTML output) |
 | `--hide-metadata` | Suppress tfplan2md version and generation timestamp from report header |
 | `--debug` | Append diagnostic information to the report for troubleshooting |
 | `--help` | Display help information |

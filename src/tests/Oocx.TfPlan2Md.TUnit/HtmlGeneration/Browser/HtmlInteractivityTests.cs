@@ -151,11 +151,15 @@ public class HtmlInteractivityTests
         await page.Locator("#xs-open").CheckAsync();
         var unchanged = await BrowserProbes.VisibleCountAsync(page, "tr[data-change=unchanged]");
         unchanged.Should().BeGreaterThan(0);
+        // Changed rows of the generic attribute tables have no marker; only unchanged rows have one.
+        const string ChangedAttributes = ".attr-table tbody tr:not([data-change])";
+        var changed = await BrowserProbes.VisibleCountAsync(page, ChangedAttributes);
+        changed.Should().BeGreaterThan(0);
 
         await page.Locator("#xc").CheckAsync();
 
         (await BrowserProbes.VisibleCountAsync(page, "tr[data-change=unchanged]")).Should().Be(0);
-        (await BrowserProbes.VisibleCountAsync(page, "tr[data-change=changed]")).Should().BeGreaterThan(0);
+        (await BrowserProbes.VisibleCountAsync(page, ChangedAttributes)).Should().Be(changed, because: "the filter hides unchanged rows only");
     }
 
     [Test]

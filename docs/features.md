@@ -705,6 +705,7 @@ tfplan2md plan.json --report-title "Drift Detection Results"
   ```bash
   tfplan2md plan.json --output plan.md
   ```
+
 - **HTML** (2.0 pre-release): Write a self-contained HTML report instead of, or in addition to, markdown; see
   [HTML Report](#html-report-20-pre-release)
 

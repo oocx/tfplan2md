@@ -1074,11 +1074,13 @@ flowchart LR
 **Purpose:** Share one review model between two independent renderers, and write the HTML report from it.
 
 **Responsibilities:**
+
 - `Reporting` holds what both formats need and contains no markup: the review model, sensitive-value masking, identity
   resolution, drift, line and word diffs, neutral table and payload models, and structured display values
 - `HtmlGeneration` writes one self-contained document: sections, resource cards, diffs, popovers, stylesheet and script
 
 **Key Classes:**
+
 - `HtmlReportRenderer` - Writes the document frame, the CSP meta tag and the sections
 - `HtmlWriter` - The only way to write HTML. Text and attributes are always encoded; raw content is allowed only for the
   embedded assets
@@ -1089,6 +1091,7 @@ flowchart LR
   into its own markup
 
 **Rules:**
+
 - `Reporting` depends on neither renderer, and the two renderers do not depend on each other. `ReportingBoundaryTests`
   enforces this.
 - Values are masked before rendering, and `--show-sensitive` is rejected with HTML output, so a secret cannot reach

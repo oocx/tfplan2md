@@ -640,31 +640,40 @@
 <summary>
 <h4><strong>🔄 Change</strong> <span>azuredevops_variable_group</span> <code>pipeline_vars</code></h4><span> — <code>🆔 deploy-pipeline-vars</code></span> <small>13 🔧 changed</small></summary>
 <div>
-<p class="note" role="note" data-tone="notice">🚧 Specialised view not yet available in the HTML report; all attributes are shown as generic rows.</p>
-<table class="attr-table" data-sides="2" aria-label="Attributes">
+<section class="rule-table" aria-label="Variables of azuredevops_variable_group.pipeline_vars" tabindex="0">
+<table>
+<caption>Variables</caption>
 <thead>
-<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Enabled</th><th scope="col">Content type</th><th scope="col">Expires</th></tr></thead>
 <tbody>
-<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 secret_variable <code>DEPLOY_TOKEN</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody>
-<tbody>
-<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 variable <code>APP_VERSION</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code>1.0.0</code></del></td><td><ins><code>2.0.0</code></ins></td></tr></tbody>
-<tbody>
-<tr data-element="removed" data-depth="0"><th scope="rowgroup" colspan="3">❌ variable <code>DEPRECATED_VAR</code></th></tr>
-<tr data-change="removed" data-depth="1"><th scope="row">content_type</th><td>-</td><td>-</td></tr>
-<tr data-change="removed" data-depth="1"><th scope="row">enabled</th><td><del><code>✅ true</code></del></td><td>-</td></tr>
-<tr data-change="removed" data-depth="1"><th scope="row">expires</th><td>-</td><td>-</td></tr>
-<tr data-change="removed" data-depth="1"><th scope="row">value</th><td><del><code>old-value</code></del></td><td>-</td></tr></tbody>
-<tbody>
-<tr data-element="changed" data-depth="0"><th scope="rowgroup" colspan="3">🔄 variable <code>ENVIRONMENT</code></th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">value</th><td><del><code>staging</code></del></td><td><ins><code>production</code></ins></td></tr></tbody>
-<tbody>
-<tr data-element="added" data-depth="0"><th scope="rowgroup" colspan="3">➕ variable <code>NEW_FEATURE_FLAG</code></th></tr>
-<tr data-change="added" data-depth="1"><th scope="row">content_type</th><td>-</td><td>-</td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">enabled</th><td>-</td><td><ins><code>✅ true</code></ins></td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">expires</th><td>-</td><td>-</td></tr>
-<tr data-change="added" data-depth="1"><th scope="row">value</th><td>-</td><td><ins><code>enabled</code></ins></td></tr></tbody></table></div></details></article>
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>NEW_FEATURE_FLAG</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>enabled</code></li></ul></td><td data-label="Enabled">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>APP_VERSION</code></th><td data-label="Value">
+<ul class="collection">
+<li><del><code>1.0.0</code></del></li>
+<li><ins><code>2.0.0</code></ins></li></ul></td><td data-label="Enabled">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>DEPLOY_TOKEN</code></th><td data-label="Value">
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code data-kind="sensitive">(sensitive)</code></ins></li></ul></td><td data-label="Enabled">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>ENVIRONMENT</code></th><td data-label="Value">
+<ul class="collection">
+<li><del><code>staging</code></del></li>
+<li><ins><code>production</code></ins></li></ul></td><td data-label="Enabled">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr>
+<tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>DEPRECATED_VAR</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>old-value</code></li></ul></td><td data-label="Enabled">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr></tbody></table></section></div></details></article>
 <article class="resource" id="r-ephemeral-vault_kv_secret_v2-app_secret" data-action="open" data-address="ephemeral.vault_kv_secret_v2.app_secret" data-fp="4" data-ft="25">
 <details>
 <summary>

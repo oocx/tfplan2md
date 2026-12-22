@@ -27,8 +27,7 @@ public partial class HtmlSnapshotTests
 
         var html = Render(DemoPaths.DemoPlanPath, DemoPaths.DemoPrincipalsPath, "--code-analysis-results", sarif);
 
-        html.Should().Contain("<section class=\"findings\"", because: "the snapshot covers code analysis findings")
-            .And.Contain("Specialised view not yet available", because: "provider resources fall back to generic rows with a notice");
+        html.Should().Contain("<section class=\"findings\"", because: "the snapshot covers code analysis findings");
         SnapshotTestAssertions.AssertMatchesSnapshot("html/comprehensive-demo.html", html);
     }
 

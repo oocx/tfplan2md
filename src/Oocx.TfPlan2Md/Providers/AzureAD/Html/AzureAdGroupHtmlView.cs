@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.HtmlGeneration.Views;
@@ -57,70 +56,12 @@ internal sealed class AzureAdGroupHtmlView(IPrincipalMapper? principalMapper, Fu
     /// <param name="members">The members.</param>
     private void Write(HtmlReportContext context, ResourceChangeModel change, AzureAdGroupMembers members)
     {
-        var html = context.Writer;
-        html.Start("section", "member-table").Attribute("aria-label", "Members of " + change.Address);
-        html.Start("table").Start("caption").Text("Members");
-        // The claimed list's findings and replacement marker; a membership resource shows its own on its card.
-        ElementTableView.WriteMarkers(context, change, members.Claimed);
-        html.End();
-        html.Start("thead").Start("tr");
-        html.Start("th").Attribute("scope", "col").Start("span").Attribute("data-hidden").Text("Change").End().End();
-        html.Start("th").Attribute("scope", "col").Text("Member").End();
-        html.Start("th").Attribute("scope", "col").Text("Managed by").End();
-        html.End().End();
-        html.Start("tbody");
         var ambiguous = AmbiguousIds(members);
-        foreach (var member in members.Members)
-        {
-            var name = ElementTableView.ChangeAttribute(member.Change);
-            html.Start("tr").Attribute("data-change", name);
-            html.Start("td").Start("span").Attribute("role", "img").Attribute("aria-label", name).Attribute("title", name)
-                .Text(ElementTableView.ChangeIcon(member.Change)).End().End();
-            html.Start("th").Attribute("scope", "row");
-            WriteMember(context, change, member, ambiguous);
-            html.End();
-            html.Start("td").StartCode(member.ChildAddress ?? AzureAdGroupMembers.MembersAttribute).Attribute("data-wrap")
-                .Text(member.ChildAddress ?? AzureAdGroupMembers.MembersAttribute).End().End();
-            html.End();
-        }
-
-        html.End().End();
-        if (members.HiddenUnchanged > 0)
-        {
-            var count = members.HiddenUnchanged;
-            html.Element("p", $"{count.ToString(CultureInfo.InvariantCulture)} unchanged {(count == 1 ? "member" : "members")} not shown.");
-        }
-
-        html.End();
-    }
-
-    /// <summary>
-    /// Writes the member of a row: the removed and the added one of a membership that changes.
-    /// </summary>
-    /// <param name="context">The report context.</param>
-    /// <param name="change">The group.</param>
-    /// <param name="member">The member.</param>
-    /// <param name="ambiguous">The IDs that share their name with another member.</param>
-    private void WriteMember(HtmlReportContext context, ResourceChangeModel change, AzureAdGroupMember member, HashSet<string> ambiguous)
-    {
-        // A created or destroyed group has one side only, so its members need no edit marks, like its attributes.
-        var oneSided = change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget;
-        if (oneSided || member.Change == ElementRowChange.Unchanged || string.Equals(member.Before, member.After, StringComparison.Ordinal))
-        {
-            WriteValue(context, change, member.After ?? member.Before!, edit: null, ambiguous);
-            return;
-        }
-
-        if (member.Before is { } before)
-        {
-            WriteValue(context, change, before, "del", ambiguous);
-        }
-
-        if (member.After is { } after)
-        {
-            context.Writer.Text(member.Before is null ? string.Empty : " ");
-            WriteValue(context, change, after, "ins", ambiguous);
-        }
+        MemberTableView.Write(
+            context,
+            change,
+            new MemberTableView.Content("Members", "Member", AzureAdGroupMembers.MembersAttribute, members.Members, members.Claimed, members.HiddenUnchanged, ShowManagedBy: true),
+            (id, edit) => WriteValue(context, change, id, edit, ambiguous));
     }
 
     /// <summary>

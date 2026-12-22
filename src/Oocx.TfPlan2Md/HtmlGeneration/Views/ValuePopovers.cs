@@ -207,6 +207,39 @@ internal sealed class ValuePopovers(ElementIds ids)
     }
 
     /// <summary>
+    /// Writes a long ID that no formatter names (an Azure DevOps descriptor) as a chip with its start and end, and the
+    /// whole ID in the chip's popover, so it never fills a table cell.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="raw">The ID, which is not masked.</param>
+    /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
+    /// <returns><c>false</c> when the value is short enough to show, or outside a resource.</returns>
+    internal bool TryWriteShortened(HtmlWriter html, string raw, string? edit)
+    {
+        const int shown = 40;
+        if (raw.Length <= shown || !_frames.TryPeek(out var frame))
+        {
+            return false;
+        }
+
+        var name = raw[..16] + "…" + raw[^8..];
+        var entry = ResourceIdPopover(frame, raw);
+        if (edit is not null)
+        {
+            html.Start(edit);
+        }
+
+        Invoker(html, entry.Id, name + ", show full ID");
+        html.Code(name).End();
+        if (edit is not null)
+        {
+            html.End();
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Gets the popover of a raw resource ID, allocating it on first use.
     /// </summary>
     /// <param name="frame">The resource's popovers.</param>

@@ -59,8 +59,10 @@ public partial class HtmlValueFormattingTests
         var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "azuredevops-variable-group-secret-value-plan.json")));
         var html = HtmlTestSupport.Render(plan, mappingPath: null).Html;
 
-        html.Should().NotContain("api_key");
-        html.Should().Contain("<span> — <code>🆔\u00A0vg-updated</code></span>");
+        // The variables table names the variable, as markdown does; the summary line does not.
+        var summaries = string.Concat(html.Split("<summary", StringSplitOptions.None).Skip(1).Select(part => part[..part.IndexOf("</summary>", StringComparison.Ordinal)]));
+        summaries.Should().NotContain("api_key");
+        html.Should().Contain("<span> — <code>🆔\u00A0vg-updated</code></span>").And.NotContain("LEAK_");
     }
 
     [Test]

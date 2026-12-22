@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 1 resource is destroyed</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span><span data-action="delete" title="Destroy">❌ 1</span><span data-action="update" title="Change">🔄 1</span><span data-action="create" title="Add">➕ 4</span></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_build_definition-create_basic"><span>➕</span> <span>azuredevops_build_definition.<wbr>create_basic</span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_build_definition-create_with_secrets"><span>➕</span> <span>azuredevops_build_definition.<wbr>create_with_secrets</span></a></li>
+<li data-action="update" data-fp="0" data-ft="0"><a href="#r-azuredevops_build_definition-update_variables"><span>🔄</span> <span>azuredevops_build_definition.<wbr>update_variables</span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-azuredevops_build_definition-delete_basic"><span>❌</span> <span>azuredevops_build_definition.<wbr>delete_basic</span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_build_definition-with_all_triggers"><span>➕</span> <span>azuredevops_build_definition.<wbr>with_all_triggers</span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_build_definition-empty_nested_blocks"><span>➕</span> <span>azuredevops_build_definition.<wbr>empty_nested_blocks</span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="update" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 1</span> <span data-action="update" title="Change">🔄 1</span> <span data-action="create" title="Add">➕ 4</span></p>
+<p><strong data-slot="shown"></strong> of 6 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (4)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (1)</label>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>4</td><td>
+<ul>
+<li>4 <code>azuredevops_build_definition</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>1</td><td>
+<ul>
+<li>1 <code>azuredevops_build_definition</code></li></ul></td></tr>
+<tr><th scope="row">❌ Destroy</th><td>1</td><td>
+<ul>
+<li>1 <code>azuredevops_build_definition</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>6</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azuredevops_build_definition-create_basic" data-action="create" data-address="azuredevops_build_definition.create_basic" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_build_definition</span> <code>create_basic</code></h4><span> — <code>🆔 My Pipeline</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">agent_pool_name</th><td><code>Default</code></td></tr>
+<tr data-change="added"><th scope="row">name</th><td><code>🆔 My Pipeline</code></td></tr>
+<tr data-change="added"><th scope="row">path</th><td><code>\Pipelines\CI</code></td></tr>
+<tr data-change="added"><th scope="row">queue_status</th><td><code>enabled</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Variables of azuredevops_build_definition.create_basic" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Secret</th><th scope="col">Allow override</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>🆔 BUILD_CONFIGURATION</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>Release</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td></tr>
+<tr data-change="added"><th scope="row"><code>🆔 BUILD_PLATFORM</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>Any CPU</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td></tr></tbody></table></section>
+<section class="block-facts" aria-label="CI trigger of azuredevops_build_definition.create_basic">
+<p><strong>CI trigger</strong></p><dl class="rule-header">
+<div><dt>Use YAML</dt><dd>
+<ul class="collection">
+<li><code>✅ true</code></li></ul></dd></div>
+<div><dt>Branch filters</dt><dd>
+<ul class="collection">
+<li><code>main</code></li>
+<li><code>develop</code></li></ul></dd></div></dl></section>
+<section class="block-facts" aria-label="Repository of azuredevops_build_definition.create_basic">
+<p><strong>Repository</strong></p><dl class="rule-header">
+<div><dt>Type</dt><dd>
+<ul class="collection">
+<li><code>TfsGit</code></li></ul></dd></div>
+<div><dt>Repository</dt><dd>
+<ul class="collection">
+<li><code>🗃️ 12345678-1234-1234-1234-123456789012</code></li></ul></dd></div>
+<div><dt>Branch</dt><dd>
+<ul class="collection">
+<li><code>⎇ refs/heads/main</code></li></ul></dd></div>
+<div><dt>YAML path</dt><dd>
+<ul class="collection">
+<li><code>azure-pipelines.yml</code></li></ul></dd></div>
+<div><dt>Report status</dt><dd>
+<ul class="collection">
+<li><code>✅ true</code></li></ul></dd></div></dl></section></div></details></article>
+<article class="resource" id="r-azuredevops_build_definition-create_with_secrets" data-action="create" data-address="azuredevops_build_definition.create_with_secrets" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_build_definition</span> <code>create_with_secrets</code></h4><span> — <code>🆔 Secure Pipeline</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">agent_pool_name</th><td><code>Azure Pipelines</code></td></tr>
+<tr data-change="added"><th scope="row">name</th><td><code>🆔 Secure Pipeline</code></td></tr>
+<tr data-change="added"><th scope="row">path</th><td><code>\</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Variables of azuredevops_build_definition.create_with_secrets" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Secret</th><th scope="col">Allow override</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code data-kind="sensitive">(sensitive)</code></th><td data-label="Value">
+<ul class="collection">
+<li><code data-kind="sensitive">(sensitive)</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code data-kind="sensitive">(sensitive)</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code data-kind="sensitive">(sensitive)</code></li></ul></td></tr>
+<tr data-change="added"><th scope="row"><code data-kind="sensitive">(sensitive)</code></th><td data-label="Value">
+<ul class="collection">
+<li><code data-kind="sensitive">(sensitive)</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code data-kind="sensitive">(sensitive)</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code data-kind="sensitive">(sensitive)</code></li></ul></td></tr>
+<tr data-change="added"><th scope="row"><code>🆔 ENV</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>production</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azuredevops_build_definition-update_variables" data-action="update" data-address="azuredevops_build_definition.update_variables" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azuredevops_build_definition</span> <code>update_variables</code></h4><span> — <code>🆔 Updated Pipeline</code></span> <small>22 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr data-change="changed"><th scope="row">ci_trigger[0].override</th><td>-</td><td>
+<ul class="collection">
+<li><ins><code>main</code></ins></li></ul></td></tr>
+<tr data-change="added"><th scope="row">ci_trigger[0].use_yaml</th><td>-</td><td><ins><code>✅ true</code></ins></td></tr>
+<tr data-change="added"><th scope="row">repository[0].branch_name</th><td>-</td><td><ins><code>refs/heads/main</code></ins></td></tr>
+<tr data-change="added"><th scope="row">repository[0].github_enterprise_url</th><td>-</td><td>-</td></tr>
+<tr data-change="added"><th scope="row">repository[0].repo_id</th><td>-</td><td><ins><code>87654321-4321-4321-4321-210987654321</code></ins></td></tr>
+<tr data-change="added"><th scope="row">repository[0].repo_type</th><td>-</td><td><ins><code>TfsGit</code></ins></td></tr>
+<tr data-change="added"><th scope="row">repository[0].report_build_status</th><td>-</td><td><ins><code>✅ true</code></ins></td></tr>
+<tr data-change="added"><th scope="row">repository[0].service_connection_id</th><td>-</td><td>-</td></tr>
+<tr data-change="added"><th scope="row">repository[0].yml_path</th><td>-</td><td><ins><code>pipelines/ci.yml</code></ins></td></tr></tbody></table>
+<section class="rule-table" aria-label="Variables of azuredevops_build_definition.update_variables" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Secret</th><th scope="col">Allow override</th></tr></thead>
+<tbody>
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 NEW_VAR</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>new-value</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 CONFIG</code></th><td data-label="Value">
+<ul class="collection">
+<li><del><code>debug</code></del></li>
+<li><ins><code>release</code></ins></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><del><code>✅ true</code></del></li>
+<li><ins><code>❌ false</code></ins></li></ul></td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 ENV</code></th><td data-label="Value">
+<ul class="collection">
+<li><del><code>dev</code></del></li>
+<li><ins><code>prod</code></ins></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td></tr>
+<tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 OLD_VAR</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>old-value</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azuredevops_build_definition-delete_basic" data-action="delete" data-address="azuredevops_build_definition.delete_basic" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>azuredevops_build_definition</span> <code>delete_basic</code></h4><span> — <code>🆔 Deleted Pipeline</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="removed"><th scope="row">name</th><td><code>🆔 Deleted Pipeline</code></td></tr>
+<tr data-change="removed"><th scope="row">path</th><td><code>\Archived</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Variables of azuredevops_build_definition.delete_basic" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Secret</th><th scope="col">Allow override</th></tr></thead>
+<tbody>
+<tr data-change="removed"><th scope="row"><code>🆔 LEGACY_VAR</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>legacy-value</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td></tr>
+<tr data-change="removed"><th scope="row"><code>🆔 SECRET_TOKEN</code></th><td data-label="Value">
+<ul class="collection">
+<li><code data-kind="sensitive">(sensitive)</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azuredevops_build_definition-with_all_triggers" data-action="create" data-address="azuredevops_build_definition.with_all_triggers" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_build_definition</span> <code>with_all_triggers</code></h4><span> — <code data-wrap="words">🆔 Full Featured Pipeline</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">agent_pool_name</th><td><code>Azure Pipelines</code></td></tr>
+<tr data-change="added"><th scope="row">name</th><td><code data-wrap="words">🆔 Full Featured Pipeline</code></td></tr>
+<tr data-change="added"><th scope="row">path</th><td><code>\Advanced</code></td></tr></tbody></table>
+<section class="block-facts" aria-label="CI trigger of azuredevops_build_definition.with_all_triggers">
+<p><strong>CI trigger</strong></p><dl class="rule-header">
+<div><dt>Use YAML</dt><dd>
+<ul class="collection">
+<li><code>❌ false</code></li></ul></dd></div>
+<div><dt>Branch filters</dt><dd>
+<ul class="collection">
+<li><code>main</code></li>
+<li><code>release/*</code></li>
+<li><code>feature/*</code></li></ul></dd></div></dl></section>
+<section class="block-facts" aria-label="Pull request trigger of azuredevops_build_definition.with_all_triggers">
+<p><strong>Pull request trigger</strong></p><dl class="rule-header">
+<div><dt>Use YAML</dt><dd>
+<ul class="collection">
+<li><code>❌ false</code></li></ul></dd></div>
+<div><dt>Branch filters</dt><dd>
+<ul class="collection">
+<li><code>main</code></li></ul></dd></div>
+<div><dt>Forks enabled</dt><dd>
+<ul class="collection">
+<li><code>✅ true</code></li></ul></dd></div>
+<div><dt>Share secrets with forks</dt><dd>
+<ul class="collection">
+<li><code>❌ false</code></li></ul></dd></div>
+<div><dt>Comment requirement</dt><dd>
+<ul class="collection">
+<li><code>CommunityMembers</code></li></ul></dd></div></dl></section>
+<section class="block-facts" aria-label="Schedule of azuredevops_build_definition.with_all_triggers">
+<p><strong>Schedule</strong></p><dl class="rule-header">
+<div><dt>Included branches</dt><dd>
+<ul class="collection">
+<li><code>main</code></li>
+<li><code>develop</code></li></ul></dd></div>
+<div><dt>Days</dt><dd>
+<ul class="collection">
+<li><code>Mon</code></li>
+<li><code>Wed</code></li>
+<li><code>Fri</code></li></ul></dd></div>
+<div><dt>Start time</dt><dd>
+<ul class="collection">
+<li><code>09:30</code></li></ul></dd></div>
+<div><dt>Time zone</dt><dd>
+<ul class="collection">
+<li><code data-wrap="words">(UTC) Coordinated Universal Time</code></li></ul></dd></div>
+<div><dt>Only with changes</dt><dd>
+<ul class="collection">
+<li><code>✅ true</code></li></ul></dd></div></dl></section>
+<section class="block-facts" aria-label="Repository of azuredevops_build_definition.with_all_triggers">
+<p><strong>Repository</strong></p><dl class="rule-header">
+<div><dt>Type</dt><dd>
+<ul class="collection">
+<li><code>GitHub</code></li></ul></dd></div>
+<div><dt>Repository</dt><dd>
+<ul class="collection">
+<li><code>🗃️ myorg/myrepo</code></li></ul></dd></div>
+<div><dt>Branch</dt><dd>
+<ul class="collection">
+<li><code>⎇ refs/heads/main</code></li></ul></dd></div>
+<div><dt>YAML path</dt><dd>
+<ul class="collection">
+<li><code>.github/workflows/ci.yml</code></li></ul></dd></div>
+<div><dt>Report status</dt><dd>
+<ul class="collection">
+<li><code>✅ true</code></li></ul></dd></div>
+<div><dt>Service connection</dt><dd>
+<ul class="collection">
+<li><code>aaaaaaaa-1111-1111-1111-111111111111</code></li></ul></dd></div></dl></section></div></details></article>
+<article class="resource" id="r-azuredevops_build_definition-empty_nested_blocks" data-action="create" data-address="azuredevops_build_definition.empty_nested_blocks" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_build_definition</span> <code>empty_nested_blocks</code></h4><span> — <code>🆔 Minimal Pipeline</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row">name</th><td><code>🆔 Minimal Pipeline</code></td></tr>
+<tr data-change="added"><th scope="row">path</th><td><code>\</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Variables of azuredevops_build_definition.empty_nested_blocks" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Secret</th><th scope="col">Allow override</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>🆔 SINGLE_VAR</code></th><td data-label="Value">
+<ul class="collection">
+<li><code>value</code></li></ul></td><td data-label="Secret">
+<ul class="collection">
+<li><code>❌ false</code></li></ul></td><td data-label="Allow override">
+<ul class="collection">
+<li><code>✅ true</code></li></ul></td></tr></tbody></table></section></div></details></article></section></section></main>
+<script>/* script */</script></body></html>

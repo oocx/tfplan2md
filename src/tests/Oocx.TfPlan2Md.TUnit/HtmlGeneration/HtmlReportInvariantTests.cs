@@ -105,7 +105,12 @@ public partial class HtmlReportInvariantTests
         foreach (var (_, planName, plan, mappingPath) in AttributeCompletenessTestSupport.LoadValidTestPlans())
         {
             var (_, html) = HtmlTestSupport.Render(plan, mappingPath);
-            foreach (var secret in DistinctSensitiveValues(plan))
+            // A whole-list mark on azuredevops variables is ignored in both formats (issue 167, decision 2): the names
+            // and values markdown shows are shown, and everything else stays checked.
+            var shownByMarkdown = plan.ResourceChanges.Any(change => change.Type is "azuredevops_variable_group" or "azuredevops_build_definition")
+                ? AttributeCompletenessTestSupport.RenderWithCliPipeline(plan, mappingPath).Markdown
+                : string.Empty;
+            foreach (var secret in DistinctSensitiveValues(plan).Where(value => !shownByMarkdown.Contains(value, StringComparison.Ordinal)))
             {
                 if (html.Contains(secret, StringComparison.Ordinal) || html.Contains(WebUtility.HtmlEncode(secret), StringComparison.Ordinal))
                 {
@@ -229,19 +234,28 @@ public partial class HtmlReportInvariantTests
 
     /// <summary>
     /// Azure DevOps secrets that Terraform does not mark sensitive stay hidden, as in the markdown provider views:
-    /// <c>secret_variable</c> values, <c>is_secret</c> variables on either side of a change (large ones included) and
-    /// <c>secret_value</c>; plain variable values still show.
+    /// <c>secret_variable</c> values, <c>is_secret</c> variables on either side of a change (large ones included),
+    /// <c>secret_value</c> and per-element marks; also after a variable is removed, renamed, unchanged, moved between
+    /// the lists or stops being secret. Plain variable values still show.
     /// </summary>
+    /// <param name="extraArgs">Further CLI arguments, separated by spaces.</param>
     [Test]
-    public void AzureDevOpsProviderSecrets_NeverReachHtml()
+    [Arguments("")]
+    [Arguments("--show-unchanged-values")]
+    [Arguments("--no-resolve-guids")]
+    [Arguments("--debug")]
+    public void AzureDevOpsProviderSecrets_NeverReachHtml(string extraArgs)
     {
         var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "Html", "azdo-provider-secrets-plan.json")));
 
-        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null);
+        var (_, html) = HtmlTestSupport.Render(plan, mappingPath: null, extraArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
         html.Should().NotContain("SENTINEL-171-AZDO")
             .And.Contain("visible-plain")
-            .And.Contain("visible-build-value");
+            .And.Contain("visible-build-value")
+            // A variable that stops being secret stays hidden on both sides of that change, as in markdown.
+            .And.NotContain("now-visible-plain");
+        SelfContainmentProblems(html).Should().BeEmpty();
     }
 
     /// <summary>

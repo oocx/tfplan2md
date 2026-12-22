@@ -46,12 +46,6 @@ internal static class ResourceView
         html.End();
 
         html.Start("div");
-        if (parts is null && context.SpecialisedResourceTypes.Contains(change.Type))
-        {
-            html.Start("p", "note").Attribute("role", "note").Attribute("data-tone", "notice")
-                .Text("🚧\u00A0Specialised view not yet available in the HTML report; all attributes are shown as generic rows.").End();
-        }
-
         ResourceNotes.Write(html, change);
         parts?.WriteBeforeTable?.Invoke(context);
         AttributeTableView.Write(context, change, parts);

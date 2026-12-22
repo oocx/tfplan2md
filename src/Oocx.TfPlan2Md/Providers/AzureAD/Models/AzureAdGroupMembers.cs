@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Providers.Shared.Models;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Models;
@@ -25,7 +25,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
 /// <param name="HiddenUnchanged">The number of unchanged inline members left out.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Reads the members from the rows, the merged resources and the masked state (docs/features/171-html-output/).")]
 internal sealed record AzureAdGroupMembers(
-    IReadOnlyList<AzureAdGroupMember> Members,
+    IReadOnlyList<MemberEntry> Members,
     IReadOnlyList<AttributeChangeModel> Claimed,
     int HiddenUnchanged)
 {
@@ -47,7 +47,7 @@ internal sealed record AzureAdGroupMembers(
     internal static AzureAdGroupMembers Create(ResourceChangeModel group, bool showUnchanged)
     {
         ArgumentNullException.ThrowIfNull(group);
-        var members = new List<AzureAdGroupMember>();
+        var members = new List<MemberEntry>();
         var claimed = new List<AttributeChangeModel>();
         var hidden = 0;
         var row = group.MergedInlineAttributeChanges.Concat(group.AttributeChanges)
@@ -63,7 +63,7 @@ internal sealed record AzureAdGroupMembers(
         members.AddRange(group.MergedChildResources
             .Where(child => string.Equals(child.Type, MemberResourceType, StringComparison.Ordinal))
             .Select(Separate)
-            .OfType<AzureAdGroupMember>()
+            .OfType<MemberEntry>()
             .Where(member => showUnchanged || member.Change != ElementRowChange.Unchanged));
         return new AzureAdGroupMembers(members, claimed, hidden);
     }
@@ -74,7 +74,7 @@ internal sealed record AzureAdGroupMembers(
     /// <param name="action">The group's action.</param>
     /// <param name="row">The row of the list.</param>
     /// <returns>The members, or <c>null</c> when the row cannot be shown element by element.</returns>
-    private static List<AzureAdGroupMember>? Inline(string action, AttributeChangeModel row)
+    private static List<MemberEntry>? Inline(string action, AttributeChangeModel row)
     {
         if (row is not { IsSensitive: false, IsLarge: false, Collection: { OrderChanged: false } collection }
             || collection.BeforeState is CollectionState.Masked or CollectionState.Unknown
@@ -102,7 +102,7 @@ internal sealed record AzureAdGroupMembers(
         });
         return [.. removed, .. current];
 
-        static AzureAdGroupMember Member(ElementRowChange change, string? before, string? after) => new(change, before, after, ChildAddress: null);
+        static MemberEntry Member(ElementRowChange change, string? before, string? after) => new(change, before, after, ChildAddress: null);
     }
 
     /// <summary>
@@ -110,7 +110,7 @@ internal sealed record AzureAdGroupMembers(
     /// </summary>
     /// <param name="child">The membership resource.</param>
     /// <returns>The member, or <c>null</c> when the resource names none.</returns>
-    private static AzureAdGroupMember? Separate(ResourceChangeModel child)
+    private static MemberEntry? Separate(ResourceChangeModel child)
     {
         var row = child.AttributeChanges.FirstOrDefault(candidate => string.Equals(candidate.Name, MemberAttribute, StringComparison.Ordinal));
         var (change, hasBefore, hasAfter) = child.Action switch
@@ -121,34 +121,13 @@ internal sealed record AzureAdGroupMembers(
             _ => (ElementRowChange.Unchanged, false, true),
         };
         var before = hasBefore ? Value(child.MaskedBeforeJson, row, row?.Before) : null;
-        var after = hasAfter ? Value(child.MaskedAfterJson, row, row?.After) ?? Unknown(child) : null;
+        var after = hasAfter ? Value(child.MaskedAfterJson, row, row?.After) ?? UnknownMemberLabel.For(child, MemberAttribute) : null;
         if (before is null && after is null)
         {
             return null;
         }
 
-        return new AzureAdGroupMember(change, before, after, child.Address);
-    }
-
-    /// <summary>
-    /// Returns the label of a member that Terraform only knows after apply and that has no attribute row, with the
-    /// reference of the configuration when there is one.
-    /// </summary>
-    /// <param name="child">The membership resource.</param>
-    /// <returns>The label, or <c>null</c> when the member is not unknown.</returns>
-    private static string? Unknown(ResourceChangeModel child)
-    {
-        if (child.ResourceChange?.Change.AfterUnknown is not JsonElement { ValueKind: JsonValueKind.Object } unknown
-            || !unknown.TryGetProperty(MemberAttribute, out var member)
-            || member.ValueKind != JsonValueKind.True)
-        {
-            return null;
-        }
-
-        var reference = child.ConfigurationReferences.TryGetValue(MemberAttribute, out var references)
-            ? ReferenceSelector.SelectBestReference(references)
-            : null;
-        return string.IsNullOrWhiteSpace(reference) ? "(known after apply)" : $"(known after apply: {reference})";
+        return new MemberEntry(change, before, after, child.Address);
     }
 
     /// <summary>
@@ -175,15 +154,3 @@ internal sealed record AzureAdGroupMembers(
     }
 }
 
-/// <summary>
-/// One member change.
-/// </summary>
-/// <param name="Change">What happens to the membership.</param>
-/// <param name="Before">The member before, or <c>null</c>.</param>
-/// <param name="After">The member after, or <c>null</c>.</param>
-/// <param name="ChildAddress">The membership resource, or <c>null</c> for an element of the inline list.</param>
-internal sealed record AzureAdGroupMember(
-    ElementRowChange Change,
-    string? Before,
-    string? After,
-    string? ChildAddress);

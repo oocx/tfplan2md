@@ -15,7 +15,7 @@ public partial class HtmlSnapshotTests
 
     /// <summary>
     /// Covers every azuread resource type: the member table of a group with inline and separate members, names, members
-    /// known after apply and masked values; no specialised-view notice.
+    /// known after apply and masked values.
     /// </summary>
     [Test]
     public void AzureAdResources_MatchesSnapshot()
@@ -23,8 +23,7 @@ public partial class HtmlSnapshotTests
         var html = Render(Path.Combine("TestData", "Html", "azuread-views-plan.json"), EntraMapping);
 
         html.Should().Contain("aria-label=\"Members of azuread_group.platform\"", because: "the members are one table")
-            .And.Contain("azuread_group_member.platform_pipeline", because: "separate memberships say what manages them")
-            .And.NotContain("Specialised view not yet available", because: "azuread resources have an HTML view");
+            .And.Contain("azuread_group_member.platform_pipeline", because: "separate memberships say what manages them");
         SnapshotTestAssertions.AssertMatchesSnapshot("html/azuread-resources.html", html);
     }
 
@@ -40,8 +39,7 @@ public partial class HtmlSnapshotTests
         html.Should().Contain("aria-label=\"Body of msgraph_resource.require_mfa\"", because: "the body has its own section")
             .And.Contain("aria-label=\"appRoles of msgraph_resource.app\"", because: "a list of simple objects is a table")
             .And.Contain("<strong>Provider settings</strong>", because: "the settings are facts, as in markdown")
-            .And.NotContain("Other settings", because: "no setting is left to the generic table")
-            .And.NotContain("Specialised view not yet available", because: "msgraph resources have an HTML view");
+            .And.NotContain("Other settings", because: "no setting is left to the generic table");
         SnapshotTestAssertions.AssertMatchesSnapshot("html/msgraph-resources.html", html);
     }
 }

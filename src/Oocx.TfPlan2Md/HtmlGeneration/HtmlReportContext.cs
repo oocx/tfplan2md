@@ -49,7 +49,6 @@ internal sealed class HtmlReportContext
     /// </summary>
     /// <param name="writer">The document writer.</param>
     /// <param name="model">The masked review model.</param>
-    /// <param name="specialisedResourceTypes">The resource types that have a provider view in the markdown report.</param>
     /// <param name="values">The value formatting and provider secret rules.</param>
     /// <param name="views">The provider HTML views, by resource type; <c>null</c> for none.</param>
     /// <remarks>
@@ -59,7 +58,6 @@ internal sealed class HtmlReportContext
     internal HtmlReportContext(
         HtmlWriter writer,
         ReportModel model,
-        IReadOnlySet<string> specialisedResourceTypes,
         HtmlValues values,
         IReadOnlyDictionary<string, Views.IHtmlResourceView>? views = null)
     {
@@ -67,7 +65,6 @@ internal sealed class HtmlReportContext
         Views = views ?? new Dictionary<string, Views.IHtmlResourceView>(StringComparer.OrdinalIgnoreCase);
         Values = values;
         Model = model;
-        SpecialisedResourceTypes = specialisedResourceTypes;
         // The toolbar's fixed ids (Sections.ToolbarIds) need no reservation: every derived id starts with a prefix of its
         // own (r-, m-, mh-, lv-, lvd-, lvp-, idp-, rid-, fnd-, pt-) that no toolbar id uses.
         foreach (var fixedId in FixedIds)
@@ -103,9 +100,6 @@ internal sealed class HtmlReportContext
 
     /// <summary>Gets the provider HTML views, by resource type.</summary>
     internal IReadOnlyDictionary<string, Views.IHtmlResourceView> Views { get; }
-
-    /// <summary>Gets the resource types that have a provider view in the markdown report, which HTML does not have yet.</summary>
-    internal IReadOnlySet<string> SpecialisedResourceTypes { get; }
 
     /// <summary>Gets the identity, full-ID and findings popovers of the resource being written.</summary>
     internal Views.ValuePopovers Popovers => _popovers ??= new Views.ValuePopovers(Ids);

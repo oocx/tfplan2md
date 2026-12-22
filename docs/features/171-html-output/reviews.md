@@ -167,3 +167,23 @@ and are valid. Fixed in `d9d05c6e`. No markdown difference and no leaked value w
   1,000-resource size stays a point for the release readiness session.
 
 **Next review:** #13, Codex (`gpt-6.2-sol`), from `d9d05c6e`.
+
+**Review #13** (Codex `gpt-6.2-sol` from `d9d05c6e^`: review #12 fixes and the release readiness step;
+[report](reviews/13-codex.md)): REWORK, 1 Blocker, 4 Major. All were checked against the code; four are valid and fixed,
+one is rejected. No hidden value and no markdown difference was found.
+
+- Blocker: `scripts/prerelease-2x.sh` missed a staged edit that the working tree takes back, and would have released it.
+  It now checks the index as well and commits only the version file. `src/tests/shell/prerelease_2x_test.sh` runs the
+  script against a scratch repository, also in CI.
+- Major: the "Changed attributes only" browser test no longer looked at generic attribute rows. It now checks that every
+  changed row stays visible.
+- Major: `scripts/update-test-snapshots.sh` could leave HTML snapshots deleted when a run failed early. An exit trap
+  restores them.
+- Major: the committed demo was older than the renderer. Regenerated.
+- Major, **rejected:** compare a pre-release with the previous pre-release even when a rebase took its tag off the branch.
+  `release-notes.md` is rewritten for every pre-release and describes it completely. Compared with the nearest tag in the
+  branch's history, only this file is new, so the release shows only these notes. Compared with the older beta, the notes
+  of every 1.x release since then would be added.
+
+**Next review:** #14, Antigravity (`gemini-4-neon`), from the commit "chore(release): refuse staged changes in the 2.x
+pre-release script", which holds the first review #13 fixes and is not reviewed yet.

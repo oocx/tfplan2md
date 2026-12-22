@@ -37,8 +37,7 @@ internal static class LargeValueView
     /// <param name="row">The large attribute row.</param>
     internal static void Write(HtmlReportContext context, ResourceChangeModel change, AttributeChangeModel row)
     {
-        var id = context.LargeValueId(row);
-        Write(context.Writer, change, row, id, context.Ids.Create("lvd", id), context.LargePreviewId(row));
+        Write(context.Writer, change, row, context.LargeValueId(row), context.Ids.Next("lvd"), context.LargePreviewId(row));
     }
 
     /// <summary>

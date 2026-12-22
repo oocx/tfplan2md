@@ -52,7 +52,17 @@ internal static class ElementCellView
         var displays = items.ConvertAll(item => item.Unknown ? null : Format(context, change, cell, item.Attribute, item.Value));
         var ambiguous = AmbiguousNames(items.ConvertAll(item => item.Value), displays);
 
-        context.Writer.Start("ul", "collection");
+        // One value needs no list: a plain block takes a third of the bytes (R8) and is not announced as a list of one.
+        var asList = items.Count + large.Count > 1 || label is not null;
+        if (asList)
+        {
+            context.Writer.Start("ul", "collection");
+        }
+        else
+        {
+            context.Writer.Start("div");
+        }
+
         if (label is not null)
         {
             context.Writer.Attribute("data-part", label);
@@ -60,20 +70,36 @@ internal static class ElementCellView
 
         for (var index = 0; index < items.Count; index++)
         {
-            context.Writer.Start("li");
-            WriteCellItem(context, cell.Column, items[index], displays[index], ambiguous, style);
-            context.Writer.End();
+            WriteListItem(context.Writer, asList, () => WriteCellItem(context, cell.Column, items[index], displays[index], ambiguous, style));
         }
 
         foreach (var largeRow in large)
         {
-            context.Writer.Start("li");
-            AttributeCellView.WriteLargeLink(context, largeRow);
-            context.Writer.End();
+            WriteListItem(context.Writer, asList, () => AttributeCellView.WriteLargeLink(context, largeRow));
         }
 
         context.Writer.End();
         return true;
+    }
+
+    /// <summary>
+    /// Writes a value as an item of the cell's list, or as it is when the cell has no list.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="asList">Whether the cell writes a list.</param>
+    /// <param name="write">Writes the value.</param>
+    private static void WriteListItem(HtmlWriter html, bool asList, Action write)
+    {
+        if (asList)
+        {
+            html.Start("li");
+        }
+
+        write();
+        if (asList)
+        {
+            html.End();
+        }
     }
 
     /// <summary>

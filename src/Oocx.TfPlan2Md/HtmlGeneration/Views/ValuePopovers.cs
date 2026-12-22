@@ -26,8 +26,7 @@ internal sealed class ValuePopovers(ElementIds ids)
     /// <summary>
     /// Starts collecting for a resource.
     /// </summary>
-    /// <param name="resourceId">The resource's element id.</param>
-    internal void Begin(string resourceId) => _frames.Push(new Frame(resourceId));
+    internal void Begin() => _frames.Push(new Frame());
 
     /// <summary>
     /// Writes the popovers collected for the innermost resource since <see cref="Begin"/>.
@@ -91,7 +90,7 @@ internal sealed class ValuePopovers(ElementIds ids)
         var entry = frame.Unknowns.Find(candidate => string.Equals(candidate.Value, reference, StringComparison.Ordinal));
         if (entry is null)
         {
-            entry = new ResourceIdEntry(reference, ids.Create("kaa", frame.ResourceId + " " + HtmlWriterExtensions.Number(frame.Unknowns.Count)))
+            entry = new ResourceIdEntry(reference, ids.Next("kaa"))
             {
                 Name = KnownAfterApplyChip.ShortName(reference),
             };
@@ -255,7 +254,7 @@ internal sealed class ValuePopovers(ElementIds ids)
         var entry = frame.ResourceIds.Find(candidate => string.Equals(candidate.Value, raw, StringComparison.Ordinal));
         if (entry is null)
         {
-            entry = new ResourceIdEntry(raw, ids.Create("rid", frame.ResourceId + " " + HtmlWriterExtensions.Number(frame.ResourceIds.Count)));
+            entry = new ResourceIdEntry(raw, ids.Next("rid"));
             frame.ResourceIds.Add(entry);
         }
 
@@ -295,7 +294,7 @@ internal sealed class ValuePopovers(ElementIds ids)
             return frame.Identities[index].Id;
         }
 
-        var id = ids.Create("idp", frame.ResourceId + " " + HtmlWriterExtensions.Number(frame.Identities.Count));
+        var id = ids.Next("idp");
         frame.Identities.Add((identity, id));
         return id;
     }
@@ -303,8 +302,7 @@ internal sealed class ValuePopovers(ElementIds ids)
     /// <summary>
     /// The popovers of one resource.
     /// </summary>
-    /// <param name="ResourceId">The resource's element id, which the popover ids derive from.</param>
-    private sealed record Frame(string ResourceId)
+    private sealed record Frame
     {
         /// <summary>Gets the popover id of each identity, in the order of first use.</summary>
         internal List<(DisplayIdentity Identity, string Id)> Identities { get; } = [];

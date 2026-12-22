@@ -34,7 +34,7 @@ internal static class AttributeMarkers
             .ToList();
         if (findings.Count > 0)
         {
-            WriteFindings(html, table.Report.Ids.Create("fnd", table.Report.ResourceId(change) + " " + row.SourcePath), findings, label);
+            WriteFindings(html, table.Report.Ids.Next("fnd"), findings, label);
         }
     }
 

@@ -44,7 +44,7 @@ internal static class OutputsSection
 
         html.End().End();
         html.Start("tbody");
-        context.Popovers.Begin(headingId);
+        context.Popovers.Begin();
         foreach (var output in outputs)
         {
             html.Start("tr").Attribute("data-action", output.Action);

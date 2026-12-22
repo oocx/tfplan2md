@@ -95,9 +95,9 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
 <tbody>
-<tr data-change="added"><th scope="row">location</th><td><code>🌍 westeurope</code></td></tr>
-<tr data-change="added"><th scope="row">name</th><td><code>🆔 nsg-spoke-web</code></td></tr>
-<tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-network</code></td></tr></tbody></table>
+<tr><th scope="row">location</th><td><code>🌍 westeurope</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 nsg-spoke-web</code></td></tr>
+<tr><th scope="row">resource_group_name</th><td><code>📁 rg-network</code></td></tr></tbody></table>
 <ul class="tags" aria-label="Tags">
 <li><code>env: prod</code></li></ul>
 <section class="rule-table" aria-label="Security Rules of azurerm_network_security_group.spoke" tabindex="0">
@@ -107,14 +107,10 @@
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col" colspan="2">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-spoke-cidrs</code></th><td data-label="Priority" data-style="narrow">
-<ul class="collection">
-<li><code>100</code></li></ul></td><td data-label="Access" data-style="icons">
-<ul class="collection">
-<li><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></li></ul>
-<ul class="collection">
-<li><span role="img" aria-label="Allow" title="Allow">✅</span></li></ul></td><td data-label="Protocol">
-<ul class="collection">
-<li><code>🔗 Tcp</code></li></ul></td><td data-label="Source">
+<div><code>100</code></div></td><td data-label="Access" data-style="icons">
+<div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
+<div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
+<div><code>🔗 Tcp</code></div></td><td data-label="Source">
 <ul class="collection">
 <li><code>🌐 10.1.0.0/24</code></li>
 <li><code>🌐 10.2.0.0/24</code></li>
@@ -123,8 +119,7 @@
 <li><code>🌐 10.5.0.0/24</code></li>
 <li><code>CorpNetPublic</code></li>
 <li><code>✳️</code></li></ul></td><td data-label="Source ports">
-<ul class="collection">
-<li><code>✳️</code></li></ul></td><td data-label="Destination">
+<div><code>✳️</code></div></td><td data-label="Destination">
 <ul class="collection">
 <li><code>🌐 10.10.0.0/24</code></li>
 <li><code>🌐 10.11.0.0/24</code></li>
@@ -133,11 +128,9 @@
 <li><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></li>
 <li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li>
 <li><button type="button" interestfor="pt-8443" popovertarget="pt-8443" popovertargetaction="show" aria-label="8443, explain port"><code>🔌 8443</code></button></li></ul></td><td data-label="Description" data-style="wide">
-<ul class="collection">
-<li><code data-wrap="words">Allow multi-CIDR spoke web ingress</code></li></ul>
-<ul class="collection">
-<li>source_application_security_group_ids: <button type="button" interestfor="rid-r-azurerm_network_security_group-spoke-0" popovertarget="rid-r-azurerm_network_security_group-spoke-0" popovertargetaction="show" aria-label="🆔 asg-spoke, show details"><code>🆔 asg-spoke</code></button></li></ul></td></tr></tbody></table></section>
-<div class="value-popover" popover id="rid-r-azurerm_network_security_group-spoke-0" data-print role="group" aria-label="Details of 🆔 asg-spoke">
+<div><code data-wrap="words">Allow multi-CIDR spoke web ingress</code></div>
+<div>source_application_security_group_ids: <button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="🆔 asg-spoke, show details"><code>🆔 asg-spoke</code></button></div></td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-0" data-print role="group" aria-label="Details of 🆔 asg-spoke">
 <p>ApplicationSecurityGroups <code>🆔 asg-spoke</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-network</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 00000000-0000-0000-0000-000000000000</code></p>
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/applicationSecurityGroups/asg-spoke</code></p></div></div></details></article></section>
 <section class="module" id="m-module-hub" aria-labelledby="mh-module-hub" data-fm="1">
@@ -158,7 +151,7 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">destination_address_prefixes</th><td>
+<tr><th scope="row">destination_address_prefixes</th><td>
 <ul class="collection">
 <li><code>🌐 10.30.1.0/24</code></li>
 <li><code>🌐 10.30.2.0/24</code></li>
@@ -168,7 +161,7 @@
 <li><code>🌐 10.30.2.0/24</code></li>
 <li><code>🌐 10.30.3.0/24</code></li>
 <li><ins><code>🌐 10.30.4.0/24</code></ins></li></ul></td></tr>
-<tr data-change="changed"><th scope="row">source_address_prefixes</th><td>
+<tr><th scope="row">source_address_prefixes</th><td>
 <ul class="collection">
 <li><code>🌐 10.20.1.0/24</code></li>
 <li><code>🌐 10.20.2.0/24</code></li>

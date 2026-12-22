@@ -103,7 +103,7 @@
 <h4><strong>🔄 Change</strong> <span>azapi_resource</span> <code>web</code></h4><span> — <code>🆔 app-shop-prod</code> <code>🌍 westeurope</code></span> <small>14 🔧 changed</small></summary>
 <div><dl class="rule-header">
 <div><dt>Name</dt><dd><code>🆔 app-shop-prod</code></dd></div>
-<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-r-azapi_resource-web-0" popovertarget="rid-r-azapi_resource-web-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
+<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
 <div><dt>Location</dt><dd><code>🌍 westeurope</code></dd></div>
 <div><dt>Documentation</dt><dd><a href="https://learn.microsoft.com/rest/api/appservice/web-apps" target="_blank" rel="noopener noreferrer">📚 API reference</a></dd></div>
 <div><dt>Tags</dt><dd>
@@ -114,27 +114,27 @@
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">type</th><td><del><code>Microsoft.Web/sites@2023-12-01</code></del></td><td><ins><code>Microsoft.Web/sites@2024-04-01</code></ins></td></tr></tbody></table>
+<tr><th scope="row">type</th><td><del><code>Microsoft.Web/sites@2023-12-01</code></del></td><td><ins><code>Microsoft.Web/sites@2024-04-01</code></ins></td></tr></tbody></table>
 <section class="payload" aria-label="Body of azapi_resource.web">
 <p><strong>Body</strong></p>
 <table class="attr-table" data-sides="2" aria-label="Body">
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">httpsOnly</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr></tbody>
+<tr><th scope="row">httpsOnly</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr></tbody>
 <tbody>
 <tr data-element="group"><th scope="rowgroup" colspan="3">siteConfig</th></tr>
-<tr data-change="changed" data-depth="1"><th scope="row"><span>cors.<wbr></span>allowedOrigins</th><td>
+<tr data-depth="1"><th scope="row"><span>cors.<wbr></span>allowedOrigins</th><td>
 <ul class="collection">
 <li><code>https://shop.example.com</code></li>
 <li><del><code>https://old.example.com</code></del></li></ul></td><td>
 <ul class="collection">
 <li><code>https://shop.example.com</code></li>
 <li><ins><code>https://admin.example.com</code></ins></li></ul></td></tr>
-<tr data-change="changed" data-depth="1"><th scope="row"><span>cors.<wbr></span>supportCredentials</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">http20Enabled</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">linuxFxVersion</th><td><del><code>DOTNETCORE|9.0</code></del></td><td><ins><code>DOTNETCORE|11.0</code></ins></td></tr>
-<tr data-change="changed" data-depth="1"><th scope="row">minTlsVersion</th><td><del><code>1.0</code></del></td><td><ins><code>1.3</code></ins></td></tr></tbody></table>
+<tr data-depth="1"><th scope="row"><span>cors.<wbr></span>supportCredentials</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr>
+<tr data-depth="1"><th scope="row">http20Enabled</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr>
+<tr data-depth="1"><th scope="row">linuxFxVersion</th><td><del><code>DOTNETCORE|9.0</code></del></td><td><ins><code>DOTNETCORE|11.0</code></ins></td></tr>
+<tr data-depth="1"><th scope="row">minTlsVersion</th><td><del><code>1.0</code></del></td><td><ins><code>1.3</code></ins></td></tr></tbody></table>
 <section class="rule-table" aria-label="siteConfig.appSettings of azapi_resource.web" tabindex="0">
 <table>
 <caption>siteConfig.appSettings</caption>
@@ -142,24 +142,22 @@
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">name</th><th scope="col">value</th></tr></thead>
 <tbody>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 FEATURE_SEARCH</code></th><td data-label="value">
-<ul class="collection">
-<li><code>enabled</code></li></ul></td></tr>
+<div><code>enabled</code></div></td></tr>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 CACHE_SECONDS</code></th><td data-label="value">
 <ul class="collection">
 <li><del><code>60</code></del></li>
 <li><ins><code>300</code></ins></li></ul></td></tr>
 <tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 LEGACY_MODE</code></th><td data-label="value">
-<ul class="collection">
-<li><code>✅ true</code></li></ul></td></tr></tbody></table></section></section>
+<div><code>✅ true</code></div></td></tr></tbody></table></section></section>
 <section class="payload" aria-label="Output values of azapi_resource.web">
 <p><strong>Output values</strong></p>
 <table class="attr-table" data-sides="2" aria-label="Output values">
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">defaultHostName</th><td><del><code>app-shop-prod.azurewebsites.net</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
-<tr data-change="changed"><th scope="row">state</th><td><del><code>Running</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr></tbody></table></section>
-<div class="value-popover" popover id="rid-r-azapi_resource-web-0" data-print role="group" aria-label="Full ID">
+<tr><th scope="row">defaultHostName</th><td><del><code>app-shop-prod.azurewebsites.net</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">state</th><td><del><code>Running</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-0" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-nsg" data-action="create" data-address="azapi_resource.nsg" data-fp="0" data-ft="0">
 <details>
@@ -168,7 +166,7 @@
 <div><dl class="rule-header">
 <div><dt>Type</dt><dd><code data-wrap="long">Microsoft.Network/networkSecurityGroups@2024-05-01</code> <a href="https://learn.microsoft.com/rest/api/virtualnetwork/network-security-groups" target="_blank" rel="noopener noreferrer">📚 API reference</a></dd></div>
 <div><dt>Name</dt><dd><code>🆔 nsg-shop-prod</code></dd></div>
-<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-r-azapi_resource-nsg-0" popovertarget="rid-r-azapi_resource-nsg-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
+<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-1" popovertarget="rid-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
 <div><dt>Location</dt><dd><code>🌍 westeurope</code></dd></div></dl>
 <ul class="tags" aria-label="Tags">
 <li><code>environment: prod</code></li>
@@ -182,45 +180,27 @@
 <tr><th scope="col">name</th><th scope="col">priority</th><th scope="col">direction</th><th scope="col">access</th><th scope="col">protocol</th><th scope="col">sourceAddressPrefix</th><th scope="col">destinationPortRange</th></tr></thead>
 <tbody>
 <tr data-change="added"><th scope="row"><code>🆔 allow-https</code></th><td data-label="priority">
-<ul class="collection">
-<li><code>100</code></li></ul></td><td data-label="direction">
-<ul class="collection">
-<li><code>Inbound</code></li></ul></td><td data-label="access">
-<ul class="collection">
-<li><code>Allow</code></li></ul></td><td data-label="protocol">
-<ul class="collection">
-<li><code>Tcp</code></li></ul></td><td data-label="sourceAddressPrefix">
-<ul class="collection">
-<li><code>Internet</code></li></ul></td><td data-label="destinationPortRange">
-<ul class="collection">
-<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li></ul></td></tr>
+<div><code>100</code></div></td><td data-label="direction">
+<div><code>Inbound</code></div></td><td data-label="access">
+<div><code>Allow</code></div></td><td data-label="protocol">
+<div><code>Tcp</code></div></td><td data-label="sourceAddressPrefix">
+<div><code>Internet</code></div></td><td data-label="destinationPortRange">
+<div><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></div></td></tr>
 <tr data-change="added"><th scope="row"><code>🆔 allow-probe</code></th><td data-label="priority">
-<ul class="collection">
-<li><code>110</code></li></ul></td><td data-label="direction">
-<ul class="collection">
-<li><code>Inbound</code></li></ul></td><td data-label="access">
-<ul class="collection">
-<li><code>Allow</code></li></ul></td><td data-label="protocol">
-<ul class="collection">
-<li><code>Tcp</code></li></ul></td><td data-label="sourceAddressPrefix">
-<ul class="collection">
-<li><code>AzureLoadBalancer</code></li></ul></td><td data-label="destinationPortRange">
-<ul class="collection">
-<li><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></li></ul></td></tr>
+<div><code>110</code></div></td><td data-label="direction">
+<div><code>Inbound</code></div></td><td data-label="access">
+<div><code>Allow</code></div></td><td data-label="protocol">
+<div><code>Tcp</code></div></td><td data-label="sourceAddressPrefix">
+<div><code>AzureLoadBalancer</code></div></td><td data-label="destinationPortRange">
+<div><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></div></td></tr>
 <tr data-change="added"><th scope="row"><code>🆔 deny-all</code></th><td data-label="priority">
-<ul class="collection">
-<li><code>4096</code></li></ul></td><td data-label="direction">
-<ul class="collection">
-<li><code>Inbound</code></li></ul></td><td data-label="access">
-<ul class="collection">
-<li><code>Deny</code></li></ul></td><td data-label="protocol">
-<ul class="collection">
-<li><code>Tcp</code></li></ul></td><td data-label="sourceAddressPrefix">
-<ul class="collection">
-<li><code>✳️</code></li></ul></td><td data-label="destinationPortRange">
-<ul class="collection">
-<li><code>✳️</code></li></ul></td></tr></tbody></table></section></section>
-<div class="value-popover" popover id="rid-r-azapi_resource-nsg-0" data-print role="group" aria-label="Full ID">
+<div><code>4096</code></div></td><td data-label="direction">
+<div><code>Inbound</code></div></td><td data-label="access">
+<div><code>Deny</code></div></td><td data-label="protocol">
+<div><code>Tcp</code></div></td><td data-label="sourceAddressPrefix">
+<div><code>✳️</code></div></td><td data-label="destinationPortRange">
+<div><code>✳️</code></div></td></tr></tbody></table></section></section>
+<div class="value-popover" popover id="rid-1" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-vnet" data-action="create" data-address="azapi_resource.vnet" data-fp="0" data-ft="0">
 <details>
@@ -229,7 +209,7 @@
 <div><dl class="rule-header">
 <div><dt>Type</dt><dd><code>Microsoft.Network/virtualNetworks@2024-05-01</code> <a href="https://learn.microsoft.com/rest/api/virtualnetwork/virtual-networks" target="_blank" rel="noopener noreferrer">📚 API reference</a></dd></div>
 <div><dt>Name</dt><dd><code>🆔 vnet-shop-prod</code></dd></div>
-<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-r-azapi_resource-vnet-0" popovertarget="rid-r-azapi_resource-vnet-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
+<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-2" popovertarget="rid-2" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
 <div><dt>Location</dt><dd><code>🌍 westeurope</code></dd></div></dl>
 <section class="payload" aria-label="Body of azapi_resource.vnet">
 <p><strong>Body</strong></p>
@@ -237,7 +217,7 @@
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
 <tbody>
-<tr data-change="added"><th scope="row"><span>addressSpace.<wbr></span>addressPrefixes[0]</th><td><code>🌐 10.20.0.0/16</code></td></tr></tbody></table>
+<tr><th scope="row"><span>addressSpace.<wbr></span>addressPrefixes[0]</th><td><code>🌐 10.20.0.0/16</code></td></tr></tbody></table>
 <section class="rule-table" aria-label="subnets of azapi_resource.vnet" tabindex="0">
 <table>
 <caption>subnets</caption>
@@ -245,20 +225,14 @@
 <tr><th scope="col">Index</th><th scope="col">name</th><th scope="col">addressPrefix</th><th scope="col">privateEndpointNetworkPolicies</th></tr></thead>
 <tbody>
 <tr data-change="added"><th scope="row"><code>[0]</code></th><td data-label="name">
-<ul class="collection">
-<li><code>🆔 snet-app</code></li></ul></td><td data-label="addressPrefix">
-<ul class="collection">
-<li><code>🌐 10.20.1.0/24</code></li></ul></td><td data-label="privateEndpointNetworkPolicies">
-<ul class="collection">
-<li><code>Disabled</code></li></ul></td></tr>
+<div><code>🆔 snet-app</code></div></td><td data-label="addressPrefix">
+<div><code>🌐 10.20.1.0/24</code></div></td><td data-label="privateEndpointNetworkPolicies">
+<div><code>Disabled</code></div></td></tr>
 <tr data-change="added"><th scope="row"><code>[1]</code></th><td data-label="name">
-<ul class="collection">
-<li><code>🆔 snet-data</code></li></ul></td><td data-label="addressPrefix">
-<ul class="collection">
-<li><code>🌐 10.20.2.0/24</code></li></ul></td><td data-label="privateEndpointNetworkPolicies">
-<ul class="collection">
-<li><code>Enabled</code></li></ul></td></tr></tbody></table></section></section>
-<div class="value-popover" popover id="rid-r-azapi_resource-vnet-0" data-print role="group" aria-label="Full ID">
+<div><code>🆔 snet-data</code></div></td><td data-label="addressPrefix">
+<div><code>🌐 10.20.2.0/24</code></div></td><td data-label="privateEndpointNetworkPolicies">
+<div><code>Enabled</code></div></td></tr></tbody></table></section></section>
+<div class="value-popover" popover id="rid-2" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-policy" data-action="update" data-address="azapi_resource.policy" data-fp="0" data-ft="0">
 <details>
@@ -267,19 +241,19 @@
 <div><dl class="rule-header">
 <div><dt>Type</dt><dd><code data-wrap="long">Microsoft.ApiManagement/service/policies@2024-05-01</code></dd></div>
 <div><dt>Name</dt><dd><code>🆔 policy</code></dd></div>
-<div><dt>Parent</dt><dd>Service <code>🆔 apim-shop</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-r-azapi_resource-policy-0" popovertarget="rid-r-azapi_resource-policy-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
+<div><dt>Parent</dt><dd>Service <code>🆔 apim-shop</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-3" popovertarget="rid-3" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
 <section class="payload" aria-label="Body of azapi_resource.policy">
 <p><strong>Body</strong></p>
 <table class="attr-table" data-sides="2" aria-label="Body">
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">value</th><td><a href="#lv-azapi_resource-policy-0" interestfor="lvp-azapi_resource-policy-0">large value, shown below</a></td><td><a href="#lv-azapi_resource-policy-0" interestfor="lvp-azapi_resource-policy-0">large value, shown below</a></td></tr></tbody></table>
+<tr><th scope="row">value</th><td><a href="#lv-azapi_resource-policy-0" interestfor="lvp-1">large value, shown below</a></td><td><a href="#lv-azapi_resource-policy-0" interestfor="lvp-1">large value, shown below</a></td></tr></tbody></table>
 <details class="large-value" id="lv-azapi_resource-policy-0">
 <summary>body.properties.value — 16 lines, 2 changes</summary>
-<div><button type="button" commandfor="lvd-lv-azapi_resource-policy-0" command="show-modal">⤢ Full view</button>
-<dialog id="lvd-lv-azapi_resource-policy-0" aria-label="body.properties.value">
-<label><input type="checkbox"> Wrap lines</label><button type="button" commandfor="lvd-lv-azapi_resource-policy-0" command="close">✕ Close</button>
+<div><button type="button" commandfor="lvd-0" command="show-modal">⤢ Full view</button>
+<dialog id="lvd-0" aria-label="body.properties.value">
+<label><input type="checkbox"> Wrap lines</label><button type="button" commandfor="lvd-0" command="close">✕ Close</button>
 <pre><code><span>&lt;policies&gt;
 </span><span>  &lt;inbound&gt;
 </span><span>    &lt;base /&gt;
@@ -297,12 +271,12 @@
 </span><span>  &lt;/outbound&gt;
 </span><span>&lt;/policies&gt;
 </span></code></pre></dialog></div></details>
-<div class="value-popover" popover="hint" id="lvp-azapi_resource-policy-0" role="tooltip" aria-label="Preview of body.properties.value">
+<div class="value-popover" popover="hint" id="lvp-1" role="tooltip" aria-label="Preview of body.properties.value">
 <p><strong>body.properties.value</strong> — first changed lines, 2 lines changed</p>
 <pre><code><del>-     &lt;rate-limit calls="100" renewal-period="60" /&gt;
 </del><ins>+     &lt;rate-limit calls="250" renewal-period="60" /&gt;
 </ins></code></pre></div></section>
-<div class="value-popover" popover id="rid-r-azapi_resource-policy-0" data-print role="group" aria-label="Full ID">
+<div class="value-popover" popover id="rid-3" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ApiManagement/service/apim-shop</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-deployer" data-action="update" data-address="azapi_resource.deployer" data-fp="0" data-ft="0">
 <details open>
@@ -311,7 +285,7 @@
 <div><dl class="rule-header">
 <div><dt>Type</dt><dd><code data-wrap="long">Microsoft.Authorization/roleAssignments@2022-04-01</code></dd></div>
 <div><dt>Name</dt><dd><code>🆔 0f0e0d0c-0b0a-4909-8807-060504030201</code></dd></div>
-<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-r-azapi_resource-deployer-0" popovertarget="rid-r-azapi_resource-deployer-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
+<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-4" popovertarget="rid-4" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
 <section class="condition" aria-label="Condition of azapi_resource.deployer">
 <p><strong>Condition (ABAC v2.0):</strong> changed</p>
 <ul class="condition-warnings">
@@ -341,7 +315,7 @@
 <tbody>
 <tr><th scope="row"><code>ba92f5b4-2d11-453d-a403-e96b0029c9fe</code></th><td>🛡️ Storage Blob Data Contributor</td></tr>
 <tr><th scope="row"><code>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></th><td>🛡️ Storage Blob Data Reader</td></tr></tbody></table></section></details></section>
-<div class="value-popover" popover id="rid-r-azapi_resource-deployer-0" data-print role="group" aria-label="Full ID">
+<div class="value-popover" popover id="rid-4" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-account" data-action="replace" data-address="azapi_resource.account" data-fp="0" data-ft="0">
 <details>
@@ -351,21 +325,21 @@
 <p class="note" role="note">♻️ Replacement forced by <code>location</code></p><dl class="rule-header">
 <div><dt>Type</dt><dd><code data-wrap="long">Microsoft.Automation/automationAccounts@2023-11-01</code> <a href="https://learn.microsoft.com/rest/api/automation/automation-account" target="_blank" rel="noopener noreferrer">📚 API reference</a></dd></div>
 <div><dt>Name</dt><dd><code>🆔 aa-shop-prod</code></dd></div>
-<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-r-azapi_resource-account-0" popovertarget="rid-r-azapi_resource-account-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
+<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-5" popovertarget="rid-5" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
 <table class="attr-table" data-sides="2" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">location <small>♻️ forces replacement</small></th><td><del><code>🌍 westeurope</code></del></td><td><ins><code>🌍 northeurope</code></ins></td></tr>
-<tr data-change="changed"><th scope="row">sensitive_body_version["properties.apiKey"]</th><td><del><code>1</code></del></td><td><ins><code>2</code></ins></td></tr></tbody></table>
+<tr><th scope="row">location <small>♻️ forces replacement</small></th><td><del><code>🌍 westeurope</code></del></td><td><ins><code>🌍 northeurope</code></ins></td></tr>
+<tr><th scope="row">sensitive_body_version["properties.apiKey"]</th><td><del><code>1</code></del></td><td><ins><code>2</code></ins></td></tr></tbody></table>
 <section class="payload" aria-label="Body of azapi_resource.account">
 <p><strong>Body</strong></p>
 <table class="attr-table" data-sides="2" aria-label="Body">
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row">publicNetworkAccess</th><td><del><code>✅ true</code></del></td><td><ins><code>❌ false</code></ins></td></tr></tbody></table></section>
-<div class="value-popover" popover id="rid-r-azapi_resource-account-0" data-print role="group" aria-label="Full ID">
+<tr><th scope="row">publicNetworkAccess</th><td><del><code>✅ true</code></del></td><td><ins><code>❌ false</code></ins></td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-5" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-old_vault" data-action="delete" data-address="azapi_resource.old_vault" data-fp="0" data-ft="0">
 <details>
@@ -374,7 +348,7 @@
 <div><dl class="rule-header">
 <div><dt>Type</dt><dd><code>Microsoft.KeyVault/vaults@2023-07-01</code> <a href="https://learn.microsoft.com/rest/api/keyvault/keyvault/vaults" target="_blank" rel="noopener noreferrer">📚 API reference</a></dd></div>
 <div><dt>Name</dt><dd><code>🆔 kv-shop-old</code></dd></div>
-<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-r-azapi_resource-old_vault-0" popovertarget="rid-r-azapi_resource-old_vault-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
+<div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-6" popovertarget="rid-6" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div>
 <div><dt>Location</dt><dd><code>🌍 westeurope</code></dd></div></dl>
 <section class="payload" aria-label="Body of azapi_resource.old_vault">
 <p><strong>Body</strong></p>
@@ -382,18 +356,18 @@
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
 <tbody>
-<tr data-change="removed"><th scope="row">enableRbacAuthorization</th><td><code>✅ true</code></td></tr>
-<tr data-change="removed"><th scope="row"><span>sku.<wbr></span>family</th><td><code>A</code></td></tr>
-<tr data-change="removed"><th scope="row"><span>sku.<wbr></span>name</th><td><code>standard</code></td></tr>
-<tr data-change="removed"><th scope="row">tenantId</th><td><code>22222222-3333-4444-5555-666666666666</code></td></tr></tbody></table></section>
+<tr><th scope="row">enableRbacAuthorization</th><td><code>✅ true</code></td></tr>
+<tr><th scope="row"><span>sku.<wbr></span>family</th><td><code>A</code></td></tr>
+<tr><th scope="row"><span>sku.<wbr></span>name</th><td><code>standard</code></td></tr>
+<tr><th scope="row">tenantId</th><td><code>22222222-3333-4444-5555-666666666666</code></td></tr></tbody></table></section>
 <section class="payload" aria-label="Output values of azapi_resource.old_vault">
 <p><strong>Output values</strong></p>
 <table class="attr-table" data-sides="1" aria-label="Output values">
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
 <tbody>
-<tr data-change="removed"><th scope="row">vaultUri</th><td><code>https://kv-shop-old.vault.azure.net/</code></td></tr></tbody></table></section>
-<div class="value-popover" popover id="rid-r-azapi_resource-old_vault-0" data-print role="group" aria-label="Full ID">
+<tr><th scope="row">vaultUri</th><td><code>https://kv-shop-old.vault.azure.net/</code></td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-6" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_update_resource-cache_policy" data-action="update" data-address="azapi_update_resource.cache_policy" data-fp="0" data-ft="1">
 <details>
@@ -401,15 +375,15 @@
 <h4><strong>🔄 Change</strong> <span>azapi_update_resource</span> <code>cache_policy</code></h4> <small>1 🔧 changed</small></summary>
 <div><dl class="rule-header">
 <div><dt>Type</dt><dd><code>Microsoft.Cache/redis@2024-11-01</code> <a href="https://learn.microsoft.com/rest/api/redis/redis" target="_blank" rel="noopener noreferrer">📚 API reference</a></dd></div>
-<div><dt>Resource</dt><dd>Redis <code>🆔 redis-shop-prod</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-r-azapi_update_resource-cache_policy-0" popovertarget="rid-r-azapi_update_resource-cache_policy-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
+<div><dt>Resource</dt><dd>Redis <code>🆔 redis-shop-prod</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-7" popovertarget="rid-7" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
 <section class="payload" aria-label="Body of azapi_update_resource.cache_policy">
 <p><strong>Body</strong></p>
 <table class="attr-table" data-sides="2" aria-label="Body">
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr data-change="changed"><th scope="row"><span>redisConfiguration.<wbr></span>maxmemory-policy</th><td><del><code>allkeys-lru</code></del></td><td><ins><code>volatile-lru</code></ins></td></tr></tbody></table></section>
-<div class="value-popover" popover id="rid-r-azapi_update_resource-cache_policy-0" data-print role="group" aria-label="Full ID">
+<tr><th scope="row"><span>redisConfiguration.<wbr></span>maxmemory-policy</th><td><del><code>allkeys-lru</code></del></td><td><ins><code>volatile-lru</code></ins></td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-7" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Cache/redis/redis-shop-prod</code></p></div></div></details></article></section></section></main>
 <div class="value-popover" popover="hint" id="pt-443" role="tooltip" aria-label="Port 443">
 <p><strong>443</strong> HTTPS: web traffic over TLS</p></div>

@@ -16,6 +16,9 @@ internal sealed class ElementIds
     /// <summary>The ids handed out so far.</summary>
     private readonly HashSet<string> _used = new(StringComparer.Ordinal);
 
+    /// <summary>The next number of each prefix of <see cref="Next"/>.</summary>
+    private readonly Dictionary<string, int> _counters = new(StringComparer.Ordinal);
+
     /// <summary>
     /// Creates a new unique id.
     /// </summary>
@@ -36,6 +39,26 @@ internal sealed class ElementIds
             if (_used.Add(candidate))
             {
                 return candidate;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Creates a short numbered id for an element that only its own invokers name, such as a popover or a dialog. Nobody
+    /// links to it from outside, and an id derived from the address would repeat the address four times per popover (R8).
+    /// </summary>
+    /// <param name="prefix">A short prefix that says what the element is.</param>
+    /// <returns>The id.</returns>
+    internal string Next(string prefix)
+    {
+        while (true)
+        {
+            _counters.TryGetValue(prefix, out var number);
+            _counters[prefix] = number + 1;
+            var id = prefix + "-" + number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (_used.Add(id))
+            {
+                return id;
             }
         }
     }

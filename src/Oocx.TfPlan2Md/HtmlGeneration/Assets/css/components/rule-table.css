@@ -39,7 +39,7 @@
     td[data-style="icons"] {
       white-space: nowrap;
 
-      & ul {
+      & > :is(ul, div) {
         display: inline-flex;
         gap: 0.35rem;
         margin-inline-end: 0.35rem;
@@ -164,7 +164,7 @@
         }
 
         /* A value that never breaks and does not fit beside its label moves below it. */
-        & td[data-label]:has(> ul:only-child) {
+        & td[data-label]:has(> :is(ul, div):only-child) {
           display: flex;
           flex-wrap: wrap;
 
@@ -172,7 +172,7 @@
             flex: 0 0 9rem;
           }
 
-          & > ul {
+          & > :is(ul, div) {
             flex: 1 1 10rem;
           }
         }

@@ -33,7 +33,7 @@ internal sealed class DriftValues
             .SelectMany(value => context.Values.FormatDrift(resourceType, value.Path, value.Value)?.Parts ?? [])
             .Select(part => part.Identity)
             .OfType<DisplayIdentityReference>());
-        context.Popovers.Begin("drift " + resourceType);
+        context.Popovers.Begin();
     }
 
     /// <summary>

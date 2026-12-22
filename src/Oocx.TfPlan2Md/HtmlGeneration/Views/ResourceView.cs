@@ -33,7 +33,7 @@ internal static class ResourceView
         var id = context.ResourceId(change);
         var parts = context.Views.TryGetValue(change.Type, out var view) ? view.Prepare(context, change) : null;
         html.Start("article", "resource").Attribute("id", id).Attribute("data-action", change.Action).Attribute("data-address", change.Address);
-        context.BeginResource(change, id);
+        context.BeginResource(change);
         html.Start("details");
         if (parts?.Open ?? IsOpen(context.Model.DetailsDisplayMode, change))
         {

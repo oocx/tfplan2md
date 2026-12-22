@@ -115,11 +115,10 @@ internal sealed class HtmlReportContext
     /// <see cref="Views.IdentityLegendView"/> writes after the legend.
     /// </summary>
     /// <param name="change">The resource change whose article start tag is open.</param>
-    /// <param name="id">The article's id.</param>
-    internal void BeginResource(ResourceChangeModel change, string id)
+    internal void BeginResource(ResourceChangeModel change)
     {
         ResourceFacetKeys.WriteAttributes(Writer, Facets, change);
-        Popovers.Begin(id);
+        Popovers.Begin();
     }
 
     /// <summary>
@@ -206,7 +205,7 @@ internal sealed class HtmlReportContext
         {
             var rowKey = key + " " + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
             _largeValueIds.TryAdd(largeRows[index], Ids.Create("lv", rowKey));
-            _largePreviewIds.TryAdd(largeRows[index], Ids.Create("lvp", rowKey));
+            _largePreviewIds.TryAdd(largeRows[index], Ids.Next("lvp"));
         }
     }
 

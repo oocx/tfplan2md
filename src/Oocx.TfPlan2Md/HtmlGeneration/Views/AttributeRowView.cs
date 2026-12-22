@@ -6,8 +6,8 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// Writes attribute rows: the attribute name with its markers, and one or two value cells.
 /// </summary>
 /// <remarks>
-/// Each row carries <c>data-change</c> (<c>added</c>, <c>removed</c>, <c>changed</c>, <c>unchanged</c>) for CSS and
-/// the alpha.2 filters. Related feature: docs/features/010 (unchanged values), 146 (generic attribute tables).
+/// Only an unchanged row carries <c>data-change</c>: the stylesheet and the "Changed attributes only" filter read no
+/// other value here, and the attribute is the largest repeated cost of a big report (R8). Related feature: docs/features/010 (unchanged values), 146 (generic attribute tables).
 /// </remarks>
 internal static class AttributeRowView
 {
@@ -36,7 +36,12 @@ internal static class AttributeRowView
     /// <param name="writeLabel">Writes the row header's text instead of <paramref name="label"/>, or <c>null</c>.</param>
     internal static void WriteRow(HtmlWriter html, AttributeTableContext table, AttributeChangeModel row, string label, int depth, Action<HtmlWriter>? writeLabel = null)
     {
-        html.Start("tr").Attribute("data-change", ChangeKind(row));
+        html.Start("tr");
+        if (row.IsUnchanged)
+        {
+            html.Attribute("data-change", "unchanged");
+        }
+
         if (depth > 0)
         {
             html.Attribute("data-depth", Depth(depth));
@@ -67,26 +72,6 @@ internal static class AttributeRowView
         }
 
         html.End();
-    }
-
-    /// <summary>
-    /// Returns how a row changed, for the <c>data-change</c> attribute.
-    /// </summary>
-    /// <param name="row">The row.</param>
-    /// <returns><c>unchanged</c>, <c>added</c>, <c>removed</c> or <c>changed</c>.</returns>
-    private static string ChangeKind(AttributeChangeModel row)
-    {
-        if (row.IsUnchanged)
-        {
-            return "unchanged";
-        }
-
-        if (row.Before is null)
-        {
-            return "added";
-        }
-
-        return row.After is null ? "removed" : "changed";
     }
 
     /// <summary>

@@ -91,7 +91,8 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   unclaimed fields render generically. The attribute-completeness invariant test runs against
   both formats.
 - **`HtmlWriter`.** `Text()` and attribute setters always encode; no string-concatenation
-  API; `TrustedRaw` only for embedded assets/SVG. Generated IDs from resource addresses.
+  API; `TrustedRaw` only for embedded assets/SVG. Resource, module and large-value IDs come from addresses, so they can be
+  linked; popovers and dialogs have short numbered IDs (`ElementIds.Next`), which only their own buttons use.
 - **Security.** CSP `default-src 'none'; img-src data:; style-src 'sha256-…'; script-src
   'sha256-…'; base-uri 'none'; form-action 'none'`. JS uses `textContent`/`createElement`
   only, and does search, clipboard, keyboard and the Expand all / Collapse all state; the last is a

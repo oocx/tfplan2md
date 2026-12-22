@@ -276,5 +276,5 @@ internal static class JsonPayloadBuilder
     /// <param name="attribute">The attribute.</param>
     /// <returns><c>true</c> when the attribute is present and not null.</returns>
     private static bool IsPresent(object? state, string attribute)
-        => ElementTableBuilder.Navigate(state, attribute) is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) };
+        => ElementState.Navigate(state, attribute) is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) };
 }

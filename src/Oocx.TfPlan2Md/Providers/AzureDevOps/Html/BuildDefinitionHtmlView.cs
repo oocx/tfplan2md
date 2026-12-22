@@ -83,7 +83,7 @@ internal sealed class BuildDefinitionHtmlView(AzdoRepositoryMapper? repositoryMa
     /// </summary>
     private void WriteValue(HtmlReportContext context, ResourceChangeModel change, string attribute, string value)
     {
-        if (ElementTableBuilder.IsMasked(value) || KnownAfterApplyChip.Is(value))
+        if (ElementState.IsMasked(value) || KnownAfterApplyChip.Is(value))
         {
             FactValueView.Write(context, change, attribute, value, row: null);
             return;
@@ -102,6 +102,6 @@ internal sealed class BuildDefinitionHtmlView(AzdoRepositoryMapper? repositoryMa
             return;
         }
 
-        ElementTableView.WriteItem(context, change, attribute, value, edit: null);
+        ElementCellView.WriteItem(context, change, attribute, value, edit: null);
     }
 }

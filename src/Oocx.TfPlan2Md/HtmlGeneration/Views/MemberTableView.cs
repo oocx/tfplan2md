@@ -56,10 +56,10 @@ internal static class MemberTableView
         var oneSided = change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget;
         foreach (var member in content.Members)
         {
-            var name = ElementTableView.ChangeAttribute(member.Change);
+            var name = ElementChangeIcon.Word(member.Change);
             html.Start("tr").Attribute("data-change", name);
             html.Start("td").Start("span").Attribute("role", "img").Attribute("aria-label", name).Attribute("title", name)
-                .Text(ElementTableView.ChangeIcon(member.Change)).End().End();
+                .Text(ElementChangeIcon.Of(member.Change)).End().End();
             html.Start("th").Attribute("scope", "row");
             if (oneSided || member.Change == ElementRowChange.Unchanged || string.Equals(member.Before, member.After, StringComparison.Ordinal))
             {

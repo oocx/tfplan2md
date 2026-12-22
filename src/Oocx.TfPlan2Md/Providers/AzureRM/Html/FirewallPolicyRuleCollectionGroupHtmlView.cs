@@ -88,8 +88,8 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
             claimed.UnionWith(table.Claimed);
         }
 
-        var before = element.ExistsBefore ? ElementTableBuilder.Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null;
-        var after = element.ExistsAfter ? ElementTableBuilder.Navigate(change.MaskedAfterJson, element.AfterSourcePath) : null;
+        var before = element.ExistsBefore ? ElementState.Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null;
+        var after = element.ExistsAfter ? ElementState.Navigate(change.MaskedAfterJson, element.AfterSourcePath) : null;
         var changed = !element.ExistsBefore || !element.ExistsAfter || heading.Exists(row => !row.IsUnchanged)
             || table?.Rows.Any(row => row.Change != ElementRowChange.Unchanged) == true
             || change.AttributeChanges.Any(row => !row.IsUnchanged && row.ElementPath?.StartsWith(element.Path, StringComparison.Ordinal) == true);
@@ -169,7 +169,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
             {
                 if (before is not null)
                 {
-                    ElementTableView.WriteItem(context, change, formatAs, before, "del");
+                    ElementCellView.WriteItem(context, change, formatAs, before, "del");
                     html.Text(" → ");
                 }
 
@@ -180,13 +180,13 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
 
             if (before is not null && after is not null && !string.Equals(before, after, StringComparison.Ordinal))
             {
-                ElementTableView.WriteItem(context, change, formatAs, before, "del");
+                ElementCellView.WriteItem(context, change, formatAs, before, "del");
                 html.Text(" → ");
-                ElementTableView.WriteItem(context, change, formatAs, after, "ins");
+                ElementCellView.WriteItem(context, change, formatAs, after, "ins");
                 continue;
             }
 
-            ElementTableView.WriteItem(context, change, formatAs, (after ?? before)!, edit: null);
+            ElementCellView.WriteItem(context, change, formatAs, (after ?? before)!, edit: null);
         }
     }
 
@@ -204,8 +204,8 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
         var element = collection.Element;
         return collection.Heading.Any(row => string.Equals(row.RelativeName, attribute, StringComparison.Ordinal) && context.Values.IsMasked(change, row))
             || (!change.ShowSensitive
-                && ((element.ExistsBefore && ElementTableBuilder.IsSensitiveAt(change.BeforeSensitive, element.BeforeSourcePath + "." + attribute))
-                    || (element.ExistsAfter && ElementTableBuilder.IsSensitiveAt(change.AfterSensitive, element.AfterSourcePath + "." + attribute))));
+                && ((element.ExistsBefore && ElementState.IsSensitiveAt(change.BeforeSensitive, element.BeforeSourcePath + "." + attribute))
+                    || (element.ExistsAfter && ElementState.IsSensitiveAt(change.AfterSensitive, element.AfterSourcePath + "." + attribute))));
     }
 
     /// <summary>
@@ -233,14 +233,14 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     /// <returns>The part, relabelled when an item is known only after apply.</returns>
     private static ElementCellPart Labelled(ResourceChangeModel change, NamedElementModel rule, ElementCellPart part)
     {
-        if (!rule.ExistsAfter || (part.After is [var only] && ElementTableBuilder.IsMasked(only)))
+        if (!rule.ExistsAfter || (part.After is [var only] && ElementState.IsMasked(only)))
         {
             return part;
         }
 
         var path = $"{rule.AfterSourcePath}.{part.Attribute}";
         change.NestedConfigurationReferences.TryGetValue($"{rule.Path}.{part.Attribute}", out var references);
-        var labels = FirewallPolicyKnownAfterApplyLabels.ApplyUnknown(change.AfterUnknown, path, references, Positional(ElementTableBuilder.Navigate(change.MaskedAfterJson, path)))
+        var labels = FirewallPolicyKnownAfterApplyLabels.ApplyUnknown(change.AfterUnknown, path, references, Positional(ElementState.Navigate(change.MaskedAfterJson, path)))
             .OfType<string>()
             .Where(FirewallPolicyKnownAfterApplyLabels.IsPlaceholder)
             .ToList();
@@ -254,9 +254,9 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     /// <returns>The values.</returns>
     private static List<string?> Positional(JsonElement? value) => value switch
     {
-        { ValueKind: JsonValueKind.Array } array => array.EnumerateArray().Select(ElementTableBuilder.Scalar).ToList(),
+        { ValueKind: JsonValueKind.Array } array => array.EnumerateArray().Select(ElementState.Scalar).ToList(),
         { ValueKind: JsonValueKind.Null or JsonValueKind.Undefined } => [],
-        { } scalar => [ElementTableBuilder.Scalar(scalar)],
+        { } scalar => [ElementState.Scalar(scalar)],
         null => [],
     };
 
@@ -272,7 +272,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     private static string? UnknownAfter(ResourceChangeModel change, Collection collection, string attribute, string? after)
         => collection.Heading.FirstOrDefault(row => string.Equals(row.RelativeName, attribute, StringComparison.Ordinal)
             && row.After?.StartsWith("(known after apply", StringComparison.Ordinal) == true)?.After
-        ?? (after is null && collection.Element.ExistsAfter && ElementTableBuilder.IsSensitiveAt(change.AfterUnknown, collection.Element.AfterSourcePath + "." + attribute)
+        ?? (after is null && collection.Element.ExistsAfter && ElementState.IsSensitiveAt(change.AfterUnknown, collection.Element.AfterSourcePath + "." + attribute)
             ? "(known after apply)"
             : null);
 
@@ -295,7 +295,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     /// <param name="attribute">The attribute.</param>
     /// <returns>The value, or <c>null</c>.</returns>
     private static string? Value(JsonElement? collection, string attribute)
-        => ElementTableBuilder.ReadValues(collection, attribute) is [var first, ..] ? first : null;
+        => ElementState.ReadValues(collection, attribute) is [var first, ..] ? first : null;
 
     /// <summary>
     /// One rule collection of the group.

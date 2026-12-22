@@ -74,7 +74,7 @@ internal sealed class AzureAdGroupHtmlView(IPrincipalMapper? principalMapper, Fu
     /// <param name="ambiguous">The IDs that share their name with another member, which show their ID.</param>
     private void WriteValue(HtmlReportContext context, ResourceChangeModel change, string id, string? edit, HashSet<string> ambiguous)
     {
-        if (ElementTableBuilder.IsMasked(id) || string.Equals(id, SensitiveValueTokens.Placeholder, StringComparison.Ordinal))
+        if (ElementState.IsMasked(id) || string.Equals(id, SensitiveValueTokens.Placeholder, StringComparison.Ordinal))
         {
             ValueView.WriteScalar(context.Writer, SensitiveValueTokens.Placeholder, isSensitive: true, edit);
             return;

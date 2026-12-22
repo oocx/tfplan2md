@@ -14,7 +14,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 internal static class FirewallRuleValueReader
 {
     /// <summary>
-    /// Reads rule values like <see cref="ElementTableBuilder.ReadValues"/>, but writes a protocol object
+    /// Reads rule values like <see cref="ElementState.ReadValues"/>, but writes a protocol object
     /// (<c>{ "type": "Https", "port": 443 }</c>) as <c>Https:443</c>, as the markdown view does.
     /// </summary>
     /// <param name="rule">The rule object.</param>
@@ -27,7 +27,7 @@ internal static class FirewallRuleValueReader
             || !obj.TryGetProperty(attribute, out var value)
             || value.ValueKind != JsonValueKind.Array)
         {
-            return ElementTableBuilder.ReadValues(rule, attribute);
+            return ElementState.ReadValues(rule, attribute);
         }
 
         return value.EnumerateArray().Select(ProtocolText).OfType<string>().ToList();
@@ -42,11 +42,11 @@ internal static class FirewallRuleValueReader
     {
         if (element.ValueKind != JsonValueKind.Object)
         {
-            return ElementTableBuilder.Scalar(element);
+            return ElementState.Scalar(element);
         }
 
-        var type = element.TryGetProperty("type", out var t) ? ElementTableBuilder.Scalar(t) : null;
-        var port = element.TryGetProperty("port", out var p) ? ElementTableBuilder.Scalar(p) : null;
+        var type = element.TryGetProperty("type", out var t) ? ElementState.Scalar(t) : null;
+        var port = element.TryGetProperty("port", out var p) ? ElementState.Scalar(p) : null;
         return string.IsNullOrEmpty(port) ? type : $"{type}:{port}";
     }
 }

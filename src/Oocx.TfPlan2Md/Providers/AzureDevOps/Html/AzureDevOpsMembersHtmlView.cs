@@ -95,12 +95,12 @@ internal sealed class AzureDevOpsMembersHtmlView(string resourceType, IReadOnlyL
     /// </summary>
     private static void WriteMember(HtmlReportContext context, ResourceChangeModel change, string attribute, string value, string? edit)
     {
-        if (ElementTableBuilder.IsMasked(value)
+        if (ElementState.IsMasked(value)
             || KnownAfterApplyChip.Is(value)
             || context.Values.Format(change, attribute, value) is not null
             || !context.Popovers.TryWriteShortened(context.Writer, value, edit))
         {
-            ElementTableView.WriteItem(context, change, attribute, value, edit);
+            ElementCellView.WriteItem(context, change, attribute, value, edit);
         }
     }
 }

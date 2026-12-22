@@ -101,10 +101,10 @@ internal sealed class RoleAssignmentHtmlView(IRoleDefinitionResolver roleResolve
         }
 
         var state = useBefore ? change.MaskedBeforeJson : change.MaskedAfterJson;
-        var value = ElementTableBuilder.Navigate(state, DescriptionAttribute)?.ValueKind == System.Text.Json.JsonValueKind.String
-            ? ElementTableBuilder.Navigate(state, DescriptionAttribute)!.Value.GetString()
+        var value = ElementState.Navigate(state, DescriptionAttribute)?.ValueKind == System.Text.Json.JsonValueKind.String
+            ? ElementState.Navigate(state, DescriptionAttribute)!.Value.GetString()
             : null;
-        if (string.IsNullOrWhiteSpace(value) || ElementTableBuilder.IsMasked(value))
+        if (string.IsNullOrWhiteSpace(value) || ElementState.IsMasked(value))
         {
             return null;
         }

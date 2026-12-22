@@ -43,7 +43,7 @@ internal sealed class FirewallRuleCollectionHtmlView(
 
     /// <summary>Gets the view of network rule collections.</summary>
     internal static FirewallRuleCollectionHtmlView Network { get; } = new(
-        "azurerm_firewall_network_rule_collection", FirewallCollectionStructure.NetworkColumns, "Network Rules", ElementTableBuilder.ReadValues);
+        "azurerm_firewall_network_rule_collection", FirewallCollectionStructure.NetworkColumns, "Network Rules", ElementState.ReadValues);
 
     /// <summary>Gets the view of application rule collections.</summary>
     internal static FirewallRuleCollectionHtmlView Application { get; } = new(
@@ -67,7 +67,7 @@ internal sealed class FirewallRuleCollectionHtmlView(
         var state = (change.Action is TerraformActions.Delete or TerraformActions.Forget ? change.MaskedBeforeJson : change.MaskedAfterJson) as JsonElement?;
         var header = HeaderFields
             .Where(field => !changedHeaders.Contains(field.Attribute))
-            .Select(field => (field.Attribute, field.Label, field.FormatPath, Value: ElementTableBuilder.ReadValues(state, field.Attribute) is [var first, ..] ? first : null))
+            .Select(field => (field.Attribute, field.Label, field.FormatPath, Value: ElementState.ReadValues(state, field.Attribute) is [var first, ..] ? first : null))
             .Where(field => !string.IsNullOrEmpty(field.Value))
             .ToList();
         var headerRows = change.AttributeChanges.Where(row => row.ElementPath is null
@@ -105,7 +105,7 @@ internal sealed class FirewallRuleCollectionHtmlView(
         foreach (var (attribute, label, formatPath, value) in fields)
         {
             html.Start("div").Element("dt", label).Start("dd");
-            ElementTableView.WriteItem(context, change, formatPath, value!, edit: null);
+            ElementCellView.WriteItem(context, change, formatPath, value!, edit: null);
             ElementTableView.WriteMarkers(context, change, rows.Where(row => string.Equals(row.Name, attribute, StringComparison.Ordinal)));
             html.End().End();
         }

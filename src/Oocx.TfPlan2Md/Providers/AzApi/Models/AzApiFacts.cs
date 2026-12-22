@@ -74,7 +74,7 @@ internal sealed record AzApiFacts(IReadOnlyList<AzApiFact> Fields, IReadOnlyList
     /// <returns>The value, or <c>null</c>.</returns>
     private static string? Value(object? state, string attribute, string? rowValue)
     {
-        var value = ElementTableBuilder.Navigate(state, attribute) is { } node ? ElementTableBuilder.Scalar(node) : null;
+        var value = ElementState.Navigate(state, attribute) is { } node ? ElementState.Scalar(node) : null;
         return string.IsNullOrEmpty(value) ? rowValue : value;
     }
 }

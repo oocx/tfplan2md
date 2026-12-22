@@ -281,7 +281,7 @@ internal static class AzApiJsonTextExpander
 
         if (leaves.Count == count && path.Length > 0)
         {
-            leaves[path] = ElementTableBuilder.Scalar(node);
+            leaves[path] = ElementState.Scalar(node);
         }
     }
 

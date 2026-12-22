@@ -64,7 +64,7 @@ internal static class BuildDefinitionBlocks
         foreach (var (block, title, fields) in Blocks)
         {
             if (!AzureDevOpsCompositionSupport.CanRenderCustomBlock(change, block)
-                || ElementTableBuilder.Navigate(state, block) is not { ValueKind: JsonValueKind.Array } array)
+                || ElementState.Navigate(state, block) is not { ValueKind: JsonValueKind.Array } array)
             {
                 continue;
             }
@@ -156,7 +156,7 @@ internal static class BuildDefinitionBlocks
 
                 break;
             default:
-                if (ElementTableBuilder.Scalar(node) is { Length: > 0 } text)
+                if (ElementState.Scalar(node) is { Length: > 0 } text)
                 {
                     if (!values.TryGetValue(path, out var list))
                     {

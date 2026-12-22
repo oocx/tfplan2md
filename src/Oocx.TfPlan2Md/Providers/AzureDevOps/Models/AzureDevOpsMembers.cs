@@ -52,7 +52,7 @@ internal sealed record AzureDevOpsMembers(
             hidden = inline.Count - listed.Count;
             members.AddRange(listed);
             claimed.AddRange(parent.AttributeChanges.Concat(parent.MergedInlineAttributeChanges)
-                .Where(row => ElementTableBuilder.BelongsTo(row.Name, list.ListName))
+                .Where(row => ElementRowPaths.BelongsTo(row.Name, list.ListName))
                 .Distinct(ReferenceEqualityComparer.Instance)
                 .Cast<AttributeChangeModel>());
         }
@@ -155,7 +155,7 @@ internal sealed record AzureDevOpsMembers(
     private static bool TryRead(object? state, string name, out List<string> values)
     {
         values = [];
-        if (ElementTableBuilder.Navigate(state, name) is not { } node || node.ValueKind == JsonValueKind.Null)
+        if (ElementState.Navigate(state, name) is not { } node || node.ValueKind == JsonValueKind.Null)
         {
             return true;
         }

@@ -145,9 +145,9 @@ internal sealed record AzureAdGroupMembers(
         }
 
         var value = text;
-        if (string.IsNullOrEmpty(value) && ElementTableBuilder.Navigate(state, MemberAttribute) is { } node)
+        if (string.IsNullOrEmpty(value) && ElementState.Navigate(state, MemberAttribute) is { } node)
         {
-            value = ElementTableBuilder.Scalar(node);
+            value = ElementState.Scalar(node);
         }
 
         return string.IsNullOrEmpty(value) ? null : value;

@@ -300,7 +300,7 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
         return mapped;
 
         static string? NameAt(object? state, string list, int index)
-            => ElementTableBuilder.Navigate(state, list) is { ValueKind: JsonValueKind.Array } array
+            => ElementState.Navigate(state, list) is { ValueKind: JsonValueKind.Array } array
                 && index < array.GetArrayLength()
                 && array[index].ValueKind == JsonValueKind.Object
                 && array[index].TryGetProperty("name", out var name)

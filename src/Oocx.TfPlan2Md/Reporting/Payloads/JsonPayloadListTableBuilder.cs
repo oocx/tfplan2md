@@ -52,8 +52,8 @@ internal static class JsonPayloadListTableBuilder
             .GroupBy(element => element.ListPath, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToList(), StringComparer.Ordinal);
         var paths = new List<string>();
-        CollectLists(ElementTableBuilder.Navigate(change.MaskedAfterJson, payload), payload, paths);
-        CollectLists(ElementTableBuilder.Navigate(change.MaskedBeforeJson, payload), payload, paths);
+        CollectLists(ElementState.Navigate(change.MaskedAfterJson, payload), payload, paths);
+        CollectLists(ElementState.Navigate(change.MaskedBeforeJson, payload), payload, paths);
 
         var tables = new List<JsonPayloadTable>();
         foreach (var path in paths.Distinct(StringComparer.Ordinal))
@@ -101,8 +101,8 @@ internal static class JsonPayloadListTableBuilder
     /// <returns>The objects; none when a side holds something other than a list.</returns>
     private static List<NamedElementModel> ByPosition(ResourceChangeModel change, string path)
     {
-        var before = Count(ElementTableBuilder.Navigate(change.MaskedBeforeJson, path));
-        var after = Count(ElementTableBuilder.Navigate(change.MaskedAfterJson, path));
+        var before = Count(ElementState.Navigate(change.MaskedBeforeJson, path));
+        var after = Count(ElementState.Navigate(change.MaskedAfterJson, path));
         if (before < 0 || after < 0)
         {
             return [];
@@ -139,14 +139,14 @@ internal static class JsonPayloadListTableBuilder
         }
 
         // A value known only after apply is on neither side, only in its row.
-        attributes.AddRange(rows.Select(row => RelativePath(row, elements)).Where(path => !attributes.Exists(attribute => ElementTableBuilder.BelongsTo(path, attribute))).Distinct(StringComparer.Ordinal));
+        attributes.AddRange(rows.Select(row => RelativePath(row, elements)).Where(path => !attributes.Exists(attribute => ElementRowPaths.BelongsTo(path, attribute))).Distinct(StringComparer.Ordinal));
         if (byName)
         {
             attributes.Remove(ElementTableBuilder.NameAttribute);
         }
 
         if (attributes.Count is 0 or > MaxColumns || !attributes.TrueForAll(IsColumn)
-            || attributes.Exists(attribute => attributes.Exists(other => other.Length > attribute.Length && ElementTableBuilder.BelongsTo(other, attribute))))
+            || attributes.Exists(attribute => attributes.Exists(other => other.Length > attribute.Length && ElementRowPaths.BelongsTo(other, attribute))))
         {
             return null;
         }
@@ -171,8 +171,8 @@ internal static class JsonPayloadListTableBuilder
         var values = 0;
         foreach (var element in elements)
         {
-            var after = element.ExistsAfter ? ElementTableBuilder.Navigate(change.MaskedAfterJson, element.AfterSourcePath) : null;
-            var before = element.ExistsBefore ? ElementTableBuilder.Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null;
+            var after = element.ExistsAfter ? ElementState.Navigate(change.MaskedAfterJson, element.AfterSourcePath) : null;
+            var before = element.ExistsBefore ? ElementState.Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null;
             var found = new List<string>();
             if ((after is not null && !TryCollectAttributes(after.Value, string.Empty, found, depth: 0))
                 || (before is not null && !TryCollectAttributes(before.Value, string.Empty, found, depth: 0)))
@@ -247,8 +247,8 @@ internal static class JsonPayloadListTableBuilder
     {
         var lastDot = attribute.AsSpan().LastIndexOf('.');
         return lastDot < 0
-            ? ElementTableBuilder.ReadValues(element, attribute)
-            : ElementTableBuilder.ReadValues(ElementTableBuilder.Navigate(element, attribute[..lastDot]), attribute[(lastDot + 1)..]);
+            ? ElementState.ReadValues(element, attribute)
+            : ElementState.ReadValues(ElementState.Navigate(element, attribute[..lastDot]), attribute[(lastDot + 1)..]);
     }
 
     /// <summary>
@@ -309,7 +309,7 @@ internal static class JsonPayloadListTableBuilder
         const int breakable = 24;
         const int longWord = 48;
         const int iconWidth = 3;
-        if (ElementTableBuilder.IsMasked(value))
+        if (ElementState.IsMasked(value))
         {
             return "(sensitive)".Length;
         }

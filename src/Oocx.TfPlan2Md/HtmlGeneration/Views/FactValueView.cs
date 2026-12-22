@@ -22,7 +22,7 @@ internal static class FactValueView
     /// <param name="row">The attribute row the fact shows, or <c>null</c>.</param>
     internal static void Write(HtmlReportContext context, ResourceChangeModel change, string attribute, string value, AttributeChangeModel? row)
     {
-        if (ElementTableBuilder.IsMasked(value) || (row is not null && context.IsMasked(change, row)))
+        if (ElementState.IsMasked(value) || (row is not null && context.IsMasked(change, row)))
         {
             ValueView.WriteScalar(context.Writer, SensitiveValueTokens.Placeholder, isSensitive: true);
         }
@@ -32,7 +32,7 @@ internal static class FactValueView
         }
         else
         {
-            ElementTableView.WriteItem(context, change, attribute, value, edit: null);
+            ElementCellView.WriteItem(context, change, attribute, value, edit: null);
         }
     }
 }

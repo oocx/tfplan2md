@@ -10,6 +10,12 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 /// </summary>
 public sealed class BrowserLimit : IParallelLimit
 {
+    /// <summary>
+    /// The group that keeps the browser tests apart from all other tests. Beside the tests that render every plan, the
+    /// first browser tests waited for the processor while Chromium started, and reached the timeout on a slow CI runner.
+    /// </summary>
+    internal const string Group = "Browser";
+
     /// <summary>Timeout in milliseconds of a browser test.</summary>
     internal const int TestTimeout = 60_000;
 

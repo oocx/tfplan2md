@@ -11,6 +11,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 /// </summary>
 [Category("Browser")]
 [Timeout(BrowserLimit.TestTimeout)]
+[ParallelGroup(BrowserLimit.Group)]
 [ParallelLimiter<BrowserLimit>]
 public class HtmlInteractivityTests
 {

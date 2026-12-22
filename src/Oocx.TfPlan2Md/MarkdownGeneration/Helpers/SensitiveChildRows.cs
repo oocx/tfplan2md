@@ -12,6 +12,9 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// </summary>
 internal static class SensitiveChildRows
 {
+    /// <summary>The cell of a hidden value.</summary>
+    private const string HiddenCell = "`" + SensitiveValueTokens.Placeholder + "`";
+
     /// <summary>
     /// Shares the hidden cells of rows that have the same name. The first column holds the name.
     /// </summary>
@@ -33,18 +36,18 @@ internal static class SensitiveChildRows
     }
 
     /// <summary>
-    /// Returns the hidden cells by row name and column.
+    /// Returns the columns that are hidden, by row name.
     /// </summary>
-    private static ILookup<string, KeyValuePair<string, string>> HiddenCells(List<ChildResourceRow> rows, string nameKey)
+    private static ILookup<string, string> HiddenCells(List<ChildResourceRow> rows, string nameKey)
         => rows
             .Where(row => row.Values.TryGetValue(nameKey, out var name) && !IsHidden(name))
-            .SelectMany(row => row.Values.Where(cell => IsHidden(cell.Value)).Select(cell => (Name: row.Values[nameKey], Cell: cell)))
-            .ToLookup(entry => entry.Name, entry => entry.Cell, StringComparer.Ordinal);
+            .SelectMany(row => row.Values.Where(cell => IsHidden(cell.Value)).Select(cell => (Name: row.Values[nameKey], Column: cell.Key)))
+            .ToLookup(entry => entry.Name, entry => entry.Column, StringComparer.Ordinal);
 
     /// <summary>
     /// Replaces the cells that are hidden in the row of the same name.
     /// </summary>
-    private static void Hide(List<ChildResourceRow> rows, string nameKey, ILookup<string, KeyValuePair<string, string>> hidden)
+    private static void Hide(List<ChildResourceRow> rows, string nameKey, ILookup<string, string> hidden)
     {
         for (var index = 0; index < rows.Count; index++)
         {
@@ -55,11 +58,11 @@ internal static class SensitiveChildRows
             }
 
             var values = row.Values.ToDictionary(StringComparer.Ordinal);
-            foreach (var (column, placeholder) in hidden[name])
+            foreach (var column in hidden[name])
             {
                 if (values.TryGetValue(column, out var value) && !string.IsNullOrEmpty(value) && value != "-")
                 {
-                    values[column] = placeholder;
+                    values[column] = HiddenCell;
                 }
             }
 
@@ -68,8 +71,9 @@ internal static class SensitiveChildRows
     }
 
     /// <summary>
-    /// Returns whether a cell shows a placeholder for a sensitive value.
+    /// Returns whether a cell stands for a sensitive value: it contains a token, or it is the placeholder and nothing else.
+    /// A public text that only mentions the placeholder does not count.
     /// </summary>
-    private static bool IsHidden(string? cell)
-        => SensitiveValueTokens.Resolve(cell)?.Contains(SensitiveValueTokens.Placeholder, StringComparison.Ordinal) == true;
+    private static bool IsHidden(string cell)
+        => cell == HiddenCell || SensitiveValueTokens.Resolve(cell) != cell;
 }

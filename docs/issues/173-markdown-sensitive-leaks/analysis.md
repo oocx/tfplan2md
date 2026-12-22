@@ -34,6 +34,8 @@ The code review found more cases of the same kind, which are fixed as well:
 - the `secret_value` of a variable that becomes the plain value of another variable;
 - the drift of an optional block that was removed and that the plan restores;
 - a value that only the prior state marks;
+- a secret variable that is removed while another existing variable takes over its value;
+- a block that is renamed together with its secret attribute;
 - a value of a child, such as a route, that moves between a block in its parent and a resource of its own.
 
 "Since" is the first release with the code that causes the leak, found in the git history. Only 1.54.2 was run.
@@ -113,7 +115,9 @@ The condition heading shows `Condition (ABAC version (sensitive))`, the same tex
 - Provider tables that hide the public neighbour of a moved secret (see above). Reading only the marks of the own side
   there needs a separate change, because per-side entries of plain lists would then be shown that are hidden today.
 - Equal values in **different** resources are not linked, for example a secret of one resource that another resource
-  carries without a mark. The only exception is a child with the same name in the table of its parent.
+  carries without a mark. The only exception is a child with the same name in the table of its parent. This includes the
+  **name** of a child: when only the child resource marks its name, the block of the same name in the parent still
+  shows it, in the table and in the drift section. Terraform itself does not mark the name in the parent.
 - The **names of map keys** below a map that is sensitive as a whole are shown in the attribute column and under "Other
   plan inputs". Only the values are hidden. This is an old behaviour that concerns names, not values, and hiding the
   names changes the rows. It is proposed as a follow-up.

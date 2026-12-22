@@ -11,8 +11,8 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 internal static class RenamedSecretVariables
 {
     /// <summary>
-    /// Hides the value of a variable that has another name on the other side and is secret or marked there. A variable that
-    /// exists on both sides under its name is left to <see cref="VariableSensitivity.ShareMasks"/>.
+    /// Hides the value of a variable that another variable had as a secret on the other side, because it was renamed or
+    /// took over the value. Variables that keep their name and value are left to <see cref="VariableSensitivity.ShareMasks"/>.
     /// </summary>
     /// <typeparam name="T">The variable record type.</typeparam>
     /// <param name="variables">The variables of both sides.</param>
@@ -26,10 +26,10 @@ internal static class RenamedSecretVariables
     {
         var before = variables.Before.Select(read).ToList();
         var after = variables.After.Select(read).ToList();
-        var beforeNames = before.Select(variable => variable.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var afterNames = after.Select(variable => variable.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var removed = before.Where(variable => !afterNames.Contains(variable.Name)).ToLookup(variable => variable.Value, StringComparer.Ordinal);
-        var added = after.Where(variable => !beforeNames.Contains(variable.Name)).ToLookup(variable => variable.Value, StringComparer.Ordinal);
+        var stayed = before.Select(KeyOf).ToHashSet();
+        stayed.IntersectWith(after.Select(KeyOf));
+        var removed = before.Where(variable => !stayed.Contains(KeyOf(variable))).ToLookup(variable => variable.Value, StringComparer.Ordinal);
+        var added = after.Where(variable => !stayed.Contains(KeyOf(variable))).ToLookup(variable => variable.Value, StringComparer.Ordinal);
         var hidden = removed
             .Where(same => !string.IsNullOrEmpty(same.Key) && added.Contains(same.Key) && same.Concat(added[same.Key]).Any(variable => variable.IsHidden))
             .Select(same => same.Key!)
@@ -37,14 +37,19 @@ internal static class RenamedSecretVariables
             .Concat(SecretsThatBecameValues(added, removed))
             .ToHashSet(StringComparer.Ordinal);
 
-        T Hide(T variable, HashSet<string> otherNames)
-            => read(variable) is { Value: { } value } named && hidden.Contains(value) && !otherNames.Contains(named.Name)
+        T Hide(T variable)
+            => read(variable) is { Value: { } value } named && hidden.Contains(value) && !stayed.Contains(KeyOf(named))
                 ? withMasks(variable, new HashSet<string>(named.Masks, StringComparer.Ordinal) { "value" })
                 : variable;
         return hidden.Count == 0
             ? variables
-            : (variables.Before.Select(variable => Hide(variable, afterNames)).ToList(), variables.After.Select(variable => Hide(variable, beforeNames)).ToList());
+            : (variables.Before.Select(Hide).ToList(), variables.After.Select(Hide).ToList());
     }
+
+    /// <summary>
+    /// Returns the name and value of a variable. A variable that has the same key on both sides did not change its value.
+    /// </summary>
+    private static (string Name, string? Value) KeyOf(NamedValue variable) => (variable.Name.ToUpperInvariant(), variable.Value);
 
     /// <summary>
     /// Returns the values that were in <c>secret_value</c> on one side and are the plain value of another variable on the

@@ -28,6 +28,36 @@ internal static class SensitiveMovedValues
         {
             SensitiveLeaf.MarkAll(same, rightLeaves[same.Key]);
         }
+
+        var matched = pairs.SelectMany(pair => new[] { pair.Left, pair.Right }).ToHashSet();
+        ShareTextsOfUnmatched(leftElements.Where(element => !matched.Contains(element)), rightElements.Where(element => !matched.Contains(element)));
+    }
+
+    /// <summary>
+    /// Shares the marks of texts between elements without a counterpart, whatever attribute they are in: an element can be
+    /// renamed together with its attribute.
+    /// </summary>
+    private static void ShareTextsOfUnmatched(IEnumerable<SensitiveListElement> left, IEnumerable<SensitiveListElement> right)
+    {
+        var arrived = CollectTexts(right).ToLookup(leaf => leaf.Key.Value);
+        foreach (var same in CollectTexts(left).GroupBy(leaf => leaf.Key.Value))
+        {
+            SensitiveLeaf.MarkAll(same, arrived[same.Key]);
+        }
+    }
+
+    /// <summary>
+    /// Collects the texts of elements. Numbers are left out, because equal numbers are often not the same value.
+    /// </summary>
+    private static List<SensitiveLeaf> CollectTexts(IEnumerable<SensitiveListElement> elements)
+    {
+        var leaves = new List<SensitiveLeaf>();
+        foreach (var element in elements)
+        {
+            CollectLeaves(element.Value, element.Marks, string.Empty, inherited: false, leaves, withFlags: false);
+        }
+
+        return leaves.FindAll(leaf => leaf.Key.Value.StartsWith('"'));
     }
 
     /// <summary>
@@ -79,7 +109,7 @@ internal static class SensitiveMovedValues
 
                 break;
             case JsonValueKind.True or JsonValueKind.False when withFlags:
-            case JsonValueKind.String or JsonValueKind.Number when !SensitiveMarkSharing.IsNoValue(value):
+            case JsonValueKind.String or JsonValueKind.Number when !SensitiveJsonValue.IsNoValue(value):
                 leaves.Add(new SensitiveLeaf((path, CollectionValues.Compact(value)), marks, isSensitive));
                 break;
         }

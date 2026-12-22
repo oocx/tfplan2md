@@ -32,6 +32,9 @@ public class ReviewCaseSensitivityTests
     [Arguments("MarkOnlyInPriorState", "Drift Detected")]
     [Arguments("InlineRouteBecomesResource", "azurerm_route.r")]
     [Arguments("InlineRouteBecomesMarkedResource", "route attribute")]
+    [Arguments("MixedTupleBecomesPlain", "input.items[1].label")]
+    [Arguments("RenamedBlockAndAttribute", "credential")]
+    [Arguments("VariableTakesOverSecret", "PUBLIC")]
     public void Render_ReviewCase_HidesValueAndShowsChange(string planName, string expected)
     {
         var planJson = File.ReadAllText(Path.Combine("TestData", "Sensitivity", $"{planName}.json"));
@@ -63,6 +66,34 @@ public class ReviewCaseSensitivityTests
 
         markdown.Should().NotContain("true`");
         markdown.Should().Contain("old").And.Contain("new").And.Contain("(sensitive)");
+    }
+
+    /// <summary>
+    /// Verifies that a public description that mentions the placeholder does not hide the description of the resource that
+    /// replaces the block.
+    /// </summary>
+    [Test]
+    public void ChildRows_PublicTextMentionsPlaceholder_KeepsBothDescriptions()
+    {
+        const string rule = """{"name":"web","priority":100,"direction":"Inbound","access":"Allow","protocol":"Tcp","description":"DESCRIPTION","network_security_group_name":"nsg"}""";
+        var inline = rule.Replace("DESCRIPTION", "handles (sensitive) traffic", StringComparison.Ordinal);
+        var separate = rule.Replace("DESCRIPTION", "public replacement", StringComparison.Ordinal);
+        const string provider = "registry.terraform.io/hashicorp/azurerm";
+
+        var markdown = Render($$"""
+        {
+          "format_version": "1.2",
+          "terraform_version": "1.14.0",
+          "resource_changes": [
+            { "address": "azurerm_network_security_group.nsg", "mode": "managed", "type": "azurerm_network_security_group", "name": "nsg", "provider_name": "{{provider}}",
+              "change": { "actions": ["update"], "before": {"name":"nsg","security_rule":[{{inline}}]}, "after": {"name":"nsg","security_rule":[]}, "after_unknown": {}, "before_sensitive": {}, "after_sensitive": {} } },
+            { "address": "azurerm_network_security_rule.web", "mode": "managed", "type": "azurerm_network_security_rule", "name": "web", "provider_name": "{{provider}}",
+              "change": { "actions": ["create"], "before": null, "after": {{separate}}, "after_unknown": {}, "before_sensitive": false, "after_sensitive": {} } }
+          ]
+        }
+        """);
+
+        markdown.Should().Contain("handles (sensitive) traffic").And.Contain("public replacement");
     }
 
     /// <summary>

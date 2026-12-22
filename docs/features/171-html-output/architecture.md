@@ -75,9 +75,15 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
 
 ### 3.4 Key mechanisms
 
-- **Structured values.** `IValueFormatter` gains a structured result (`DisplayValue`: text,
-  icon, kind, full value, identity reference). Markdown calls its existing string path;
-  HTML renders the parts. Migrated formatter by formatter.
+- **Structured values.** The value formatters return `DisplayValue`: a list of `DisplayPart`s (text, code or
+  separator, with the identity a part stands for), not markdown. `DisplayValueMarkdown` is the only place that turns parts
+  into markdown; the markdown report uses it and its output is unchanged. HTML gets the same parts through
+  `IValueDisplayFormatter` (`Reporting/Values`; implemented by `ValueDisplayFormatter`), so `HtmlGeneration` depends on
+  neither `MarkdownGeneration` nor the providers. Nothing reads markdown back. A value that is masked never reaches a
+  formatter; the caller writes the placeholder.
+- **Outputs and drift.** Both formats format an output by the name of the output (`FormatOutput`) and resolve drifted IDs
+  with `DriftIdentityFormatter`. In HTML, `DriftValues` holds the names, name collisions, popovers and the
+  "🆔 Identifiers" legend of one drifted resource. A collection that is masked on one side shows one placeholder for both.
 - **Identities.** HTML collects typed identity occurrences per section and writes the legend
   directly; no PUA markers in HTML. Same precedence and ambiguity rules (feature 147).
 - **Completeness by construction (ADR-013).** Each resource starts from the complete set of
@@ -95,6 +101,9 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   (feature 033). `HtmlWriter.StartDocumentationLink` accepts only addresses below
   `https://learn.microsoft.com/`, from the mapping table built into the binary, and adds
   `target="_blank" rel="noopener noreferrer"`. The reader clicks it; the report requests nothing.
+- **Rule and member tables.** `ElementTableBuilder` (`Reporting/Tables`) builds a neutral `ElementTable` from the masked
+  state (`ElementState`) and the attribute rows (`ElementRowPaths`). `ElementTableView` writes the table,
+  `ElementCellView` its values and `ElementChangeIcon` the change icons.
 - **AzApi views.** `AzApiFacts` (`Providers/AzApi/Models`) and `JsonPayload` (`Reporting/Payloads`, written by
   `HtmlGeneration/Views/JsonPayloadView`, shared with MsGraph) are neutral models
   built from the attribute rows and the masked state. The view shows the unchanged metadata as

@@ -89,11 +89,9 @@ Each line is "done" when the HTML shows the same facts and a snapshot test exist
 | Provider views | firewall network/application/policy rules (002, 040), NSG rules (012), role assignments incl. ABAC conditions (005, 008, 159), AzApi body/outputs/doc links (028, 033, 034, 111), Azure AD/MsGraph incl. group members and app role assignments (036, 124), Azure DevOps variable groups, build definitions, group/team members and user entitlements (027, 096, 098, 123) — ✔ all done |
 | Other sections | outputs (100), drift and drift noise reduction (145, 166), static analysis findings and tool column (037, 039), AzDO `HAS_CHANGES` variable (116 — CLI behaviour, format-independent) |
 
-Still open, checked against the code on 2026-12-22:
-
-- **Outputs (Values):** HTML writes an output value as it is. Markdown formats it by attribute name (icons, resource
-  IDs, resolved names).
-- **Drift (Values):** HTML shows drifted IDs as they are. Markdown resolves them to names (`DriftIdentityFormatter`).
+No line is open (checked against the code on 2026-12-22). Outputs are formatted by name and drifted IDs resolve to names,
+as in markdown. Accepted differences are in the Handoff of 2026-12-22 ("Beta preparation, parity") in
+[decisions.md](decisions.md).
 
 ### 2.5 Quick wins included in 2.0
 

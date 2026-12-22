@@ -19,71 +19,74 @@ internal static class WellKnownPorts
     /// <summary>The highest port number.</summary>
     private const int MaxPort = 65535;
 
-    /// <summary>The explanation of each port, by port number.</summary>
-    private static readonly SortedDictionary<int, string> Ports = new()
-    {
-        [20] = "FTP data transfer (unencrypted)",
-        [21] = "FTP control (unencrypted file transfer)",
-        [22] = "SSH: encrypted remote shell, also SFTP and SCP",
-        [23] = "Telnet: unencrypted remote shell",
-        [25] = "SMTP: mail transfer between servers",
-        [53] = "DNS: name resolution",
-        [67] = "DHCP server",
-        [68] = "DHCP client",
-        [69] = "TFTP: trivial file transfer (unencrypted)",
-        [80] = "HTTP: unencrypted web traffic",
-        [88] = "Kerberos authentication",
-        [110] = "POP3: mail retrieval (unencrypted)",
-        [123] = "NTP: time synchronisation",
-        [135] = "Microsoft RPC endpoint mapper",
-        [137] = "NetBIOS name service",
-        [138] = "NetBIOS datagram service",
-        [139] = "NetBIOS session service (older SMB)",
-        [143] = "IMAP: mail access (unencrypted)",
-        [161] = "SNMP: device monitoring",
-        [162] = "SNMP traps",
-        [389] = "LDAP: directory access (unencrypted)",
-        [443] = "HTTPS: web traffic over TLS",
-        [445] = "SMB: Windows file and printer sharing",
-        [465] = "SMTPS: mail submission over TLS",
-        [500] = "IKE: IPsec VPN key exchange",
-        [514] = "Syslog",
-        [587] = "SMTP mail submission",
-        [636] = "LDAPS: directory access over TLS",
-        [853] = "DNS over TLS",
-        [993] = "IMAPS: mail access over TLS",
-        [995] = "POP3S: mail retrieval over TLS",
-        [1194] = "OpenVPN",
-        [1433] = "Microsoft SQL Server",
-        [1434] = "SQL Server Browser service",
-        [1521] = "Oracle Database listener",
-        [2049] = "NFS: network file system",
-        [2375] = "Docker Engine API (unencrypted)",
-        [2376] = "Docker Engine API over TLS",
-        [2379] = "etcd client API",
-        [2380] = "etcd peer communication",
-        [3268] = "Active Directory Global Catalog (LDAP)",
-        [3269] = "Active Directory Global Catalog over TLS",
-        [3306] = "MySQL and MariaDB",
-        [3389] = "RDP: Windows Remote Desktop",
-        [4500] = "IPsec NAT traversal",
-        [5432] = "PostgreSQL",
-        [5671] = "AMQP over TLS (Azure Service Bus, Event Hubs)",
-        [5672] = "AMQP messaging (unencrypted)",
-        [5985] = "WinRM: Windows remote management over HTTP",
-        [5986] = "WinRM: Windows remote management over HTTPS",
-        [6379] = "Redis (unencrypted)",
-        [6380] = "Redis over TLS (Azure Cache for Redis)",
-        [6443] = "Kubernetes API server",
-        [8080] = "HTTP, common alternative port",
-        [8443] = "HTTPS, common alternative port",
-        [9092] = "Apache Kafka",
-        [9200] = "Elasticsearch REST API",
-        [10250] = "Kubernetes kubelet API",
-        [11211] = "Memcached",
-        [27017] = "MongoDB",
-        [51820] = "WireGuard VPN",
-    };
+    /// <summary>
+    /// The well-known ports in ascending order. A list of objects, not a dictionary keyed by number: that one would add
+    /// about 45 KB of generic code to the binary (docs/adr-015-size-sensitive-framework-features.md).
+    /// </summary>
+    private static readonly WellKnownPort[] Ports =
+    [
+        new(20, "FTP data transfer (unencrypted)"),
+        new(21, "FTP control (unencrypted file transfer)"),
+        new(22, "SSH: encrypted remote shell, also SFTP and SCP"),
+        new(23, "Telnet: unencrypted remote shell"),
+        new(25, "SMTP: mail transfer between servers"),
+        new(53, "DNS: name resolution"),
+        new(67, "DHCP server"),
+        new(68, "DHCP client"),
+        new(69, "TFTP: trivial file transfer (unencrypted)"),
+        new(80, "HTTP: unencrypted web traffic"),
+        new(88, "Kerberos authentication"),
+        new(110, "POP3: mail retrieval (unencrypted)"),
+        new(123, "NTP: time synchronisation"),
+        new(135, "Microsoft RPC endpoint mapper"),
+        new(137, "NetBIOS name service"),
+        new(138, "NetBIOS datagram service"),
+        new(139, "NetBIOS session service (older SMB)"),
+        new(143, "IMAP: mail access (unencrypted)"),
+        new(161, "SNMP: device monitoring"),
+        new(162, "SNMP traps"),
+        new(389, "LDAP: directory access (unencrypted)"),
+        new(443, "HTTPS: web traffic over TLS"),
+        new(445, "SMB: Windows file and printer sharing"),
+        new(465, "SMTPS: mail submission over TLS"),
+        new(500, "IKE: IPsec VPN key exchange"),
+        new(514, "Syslog"),
+        new(587, "SMTP mail submission"),
+        new(636, "LDAPS: directory access over TLS"),
+        new(853, "DNS over TLS"),
+        new(993, "IMAPS: mail access over TLS"),
+        new(995, "POP3S: mail retrieval over TLS"),
+        new(1194, "OpenVPN"),
+        new(1433, "Microsoft SQL Server"),
+        new(1434, "SQL Server Browser service"),
+        new(1521, "Oracle Database listener"),
+        new(2049, "NFS: network file system"),
+        new(2375, "Docker Engine API (unencrypted)"),
+        new(2376, "Docker Engine API over TLS"),
+        new(2379, "etcd client API"),
+        new(2380, "etcd peer communication"),
+        new(3268, "Active Directory Global Catalog (LDAP)"),
+        new(3269, "Active Directory Global Catalog over TLS"),
+        new(3306, "MySQL and MariaDB"),
+        new(3389, "RDP: Windows Remote Desktop"),
+        new(4500, "IPsec NAT traversal"),
+        new(5432, "PostgreSQL"),
+        new(5671, "AMQP over TLS (Azure Service Bus, Event Hubs)"),
+        new(5672, "AMQP messaging (unencrypted)"),
+        new(5985, "WinRM: Windows remote management over HTTP"),
+        new(5986, "WinRM: Windows remote management over HTTPS"),
+        new(6379, "Redis (unencrypted)"),
+        new(6380, "Redis over TLS (Azure Cache for Redis)"),
+        new(6443, "Kubernetes API server"),
+        new(8080, "HTTP, common alternative port"),
+        new(8443, "HTTPS, common alternative port"),
+        new(9092, "Apache Kafka"),
+        new(9200, "Elasticsearch REST API"),
+        new(10250, "Kubernetes kubelet API"),
+        new(11211, "Memcached"),
+        new(27017, "MongoDB"),
+        new(51820, "WireGuard VPN"),
+    ];
 
     /// <summary>
     /// Decides whether an attribute holds ports, from the words of its last path segment: one of them is <c>port</c> or
@@ -237,16 +240,16 @@ internal static class WellKnownPorts
     {
         if (low == high)
         {
-            return Ports.GetValueOrDefault(low);
+            return Array.Find(Ports, port => port.PortNumber == low)?.Text;
         }
 
-        var known = Ports.Where(entry => entry.Key >= low && entry.Key <= high).ToList();
+        var known = Ports.Where(port => port.PortNumber >= low && port.PortNumber <= high).ToList();
         if (known.Count == 0)
         {
             return null;
         }
 
-        var listed = string.Join("; ", known.Take(MaxListedInRange).Select(entry => Number(entry.Key) + " " + entry.Value));
+        var listed = string.Join("; ", known.Take(MaxListedInRange).Select(port => Number(port.PortNumber) + " " + port.Text));
         var rest = known.Count - MaxListedInRange;
         if (rest <= 0)
         {
@@ -262,4 +265,18 @@ internal static class WellKnownPorts
     /// <param name="value">The number.</param>
     /// <returns>The digits.</returns>
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// A well-known port with its explanation.
+    /// </summary>
+    /// <param name="number">The port number.</param>
+    /// <param name="text">The explanation.</param>
+    private sealed class WellKnownPort(int number, string text)
+    {
+        /// <summary>Gets the port number.</summary>
+        internal int PortNumber { get; } = number;
+
+        /// <summary>Gets the explanation.</summary>
+        internal string Text { get; } = text;
+    }
 }

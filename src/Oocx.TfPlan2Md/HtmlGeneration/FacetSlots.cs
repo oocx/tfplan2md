@@ -22,7 +22,7 @@ internal static class FacetSlots
         var counts = values
             .GroupBy(value => value, StringComparer.Ordinal)
             .OrderBy(group => group.Key, StringComparer.Ordinal)
-            .Select(group => (Label: group.Key, Count: group.Count()))
+            .Select(group => new FacetValue(group.Key, -1, group.Count()))
             .ToList();
         var map = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var index = 0; index < counts.Count; index++)
@@ -36,18 +36,18 @@ internal static class FacetSlots
     /// <summary>
     /// Builds the filter entries: one per value while they fit, and one "other" entry for the rest.
     /// </summary>
-    /// <param name="counts">The values in slot order with their counts.</param>
+    /// <param name="counts">The values in slot order with their counts; their slots are not set yet.</param>
     /// <param name="slots">The number of slots.</param>
     /// <param name="otherName">The plural noun for the "other" entry.</param>
     /// <returns>The entries.</returns>
-    internal static List<FacetValue> Fold(List<(string Label, int Count)> counts, int slots, string otherName)
+    internal static List<FacetValue> Fold(List<FacetValue> counts, int slots, string otherName)
     {
         if (counts.Count <= slots)
         {
-            return counts.Select((entry, index) => new FacetValue(entry.Label, index, entry.Count)).ToList();
+            return counts.Select((entry, index) => entry with { Slot = index }).ToList();
         }
 
-        var entries = counts.Take(slots - 1).Select((entry, index) => new FacetValue(entry.Label, index, entry.Count)).ToList();
+        var entries = counts.Take(slots - 1).Select((entry, index) => entry with { Slot = index }).ToList();
         var rest = counts.Skip(slots - 1).ToList();
         var label = $"{rest.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)} other {otherName}";
         entries.Add(new FacetValue(label, slots - 1, rest.Sum(entry => entry.Count)));

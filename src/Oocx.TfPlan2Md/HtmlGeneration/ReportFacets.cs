@@ -40,14 +40,14 @@ internal sealed class ReportFacets
             .ToList();
 
         var moduleCounts = model.ModuleChanges
-            .Select(module => (Module: module, Label: ResourceFacetKeys.ModuleLabel(module.ModuleAddress), Count: module.Changes.Sum(change => ResourceFacetKeys.WithMergedChildren(change).Count())))
+            .Select(module => new FacetValue(ResourceFacetKeys.ModuleLabel(module.ModuleAddress), -1, module.Changes.Sum(change => ResourceFacetKeys.WithMergedChildren(change).Count())))
             .ToList();
         for (var index = 0; index < moduleCounts.Count; index++)
         {
-            _moduleSlots[moduleCounts[index].Module] = FacetSlots.Slot(index, moduleCounts.Count, EmbeddedStylesheet.ModuleSlots);
+            _moduleSlots[model.ModuleChanges[index]] = FacetSlots.Slot(index, moduleCounts.Count, EmbeddedStylesheet.ModuleSlots);
         }
 
-        Modules = FacetSlots.Fold(moduleCounts.ConvertAll(entry => (entry.Label, entry.Count)), EmbeddedStylesheet.ModuleSlots, "modules");
+        Modules = FacetSlots.Fold(moduleCounts, EmbeddedStylesheet.ModuleSlots, "modules");
         (Providers, _providerSlots) = FacetSlots.Assign(all.Select(ResourceFacetKeys.ProviderOf), EmbeddedStylesheet.ProviderSlots, "providers");
         (Types, _typeSlots) = FacetSlots.Assign(all.Select(change => change.Type), EmbeddedStylesheet.TypeSlots, "types");
     }

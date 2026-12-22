@@ -189,7 +189,7 @@ internal static class ElementTableBuilder
     private static List<string> OtherAttributes(ResourceChangeModel change, IReadOnlyList<NamedElementModel> elements, IReadOnlyList<ElementColumn> columns)
     {
         var shown = new HashSet<string>(columns.SelectMany(column => column.Attributes), StringComparer.Ordinal) { NameAttribute };
-        var other = new SortedSet<string>(StringComparer.Ordinal);
+        var other = new HashSet<string>(StringComparer.Ordinal);
         var objects = elements.SelectMany(element => new[]
         {
             element.ExistsBefore ? ElementState.Navigate(change.MaskedBeforeJson, element.BeforeSourcePath) : null,
@@ -201,7 +201,7 @@ internal static class ElementTableBuilder
             other.UnionWith(obj.EnumerateObject().Select(property => property.Name).Where(name => !shown.Contains(name) && ElementState.ReadValues(obj, name).Count > 0));
         }
 
-        return [.. other];
+        return other.Order(StringComparer.Ordinal).ToList();
     }
 
     /// <summary>

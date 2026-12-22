@@ -283,13 +283,11 @@ internal static class NamedTreeOrder
     /// <returns>The ordered items.</returns>
     internal static List<NamedTreeItem> Order(IEnumerable<AttributeChangeModel> rows, IEnumerable<NamedElementNode> nodes)
     {
-        var items = rows.Select(row => (Key: row.RelativeName, Group: 0, Name: string.Empty, Item: new NamedTreeItem(row, null)))
-            .Concat(nodes.Select(node => (Key: node.Element.ListName, Group: 1, Name: node.Element.Name, Item: new NamedTreeItem(null, node))));
+        var items = rows.Select(row => new NamedTreeItem(row, null)).Concat(nodes.Select(node => new NamedTreeItem(null, node)));
         return items
-            .OrderBy(item => item.Key, Helpers.AttributePathComparer.Instance)
-            .ThenBy(item => item.Group)
-            .ThenBy(item => item.Name, StringComparer.Ordinal)
-            .Select(item => item.Item)
+            .OrderBy(item => item.Row?.RelativeName ?? item.Node!.Element.ListName, Helpers.AttributePathComparer.Instance)
+            .ThenBy(item => item.Row is null ? 1 : 0)
+            .ThenBy(item => item.Node?.Element.Name ?? string.Empty, StringComparer.Ordinal)
             .ToList();
     }
 }

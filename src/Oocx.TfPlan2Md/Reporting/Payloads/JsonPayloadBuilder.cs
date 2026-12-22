@@ -112,23 +112,23 @@ internal static class JsonPayloadBuilder
     /// <returns>The groups, the rows without a shared path first.</returns>
     private static List<JsonPayloadGroup> Group(List<JsonPayloadRow> rows, bool stripPrefix)
     {
-        var groups = new List<(int First, string Path, List<JsonPayloadRow> Rows)>();
-        var items = rows.Select((row, index) => (Row: row, Index: index, Item: ListItemPath(row.Path)))
+        var groups = new List<IndexedGroup>();
+        var items = rows.Select((row, index) => new IndexedRow(row, index, ListItemPath(row.Path)))
             .Where(item => item.Item is not null)
             .GroupBy(item => item.Item!, StringComparer.Ordinal)
             .Where(group => group.Count() >= JsonPayloadListTableBuilder.GroupThreshold)
             .ToList();
         var grouped = items.SelectMany(group => group.Select(item => item.Index)).ToHashSet();
-        groups.AddRange(items.Select(group => (group.First().Index, group.Key, group.Select(item => item.Row).ToList())));
+        groups.AddRange(items.Select(group => new IndexedGroup(group.First().Index, group.Key, group.Select(item => item.Row).ToList())));
 
-        var others = rows.Select((row, index) => (Row: row, Index: index)).Where(item => !grouped.Contains(item.Index)).ToList();
+        var others = rows.Select((row, index) => new IndexedRow(row, index, null)).Where(item => !grouped.Contains(item.Index)).ToList();
         foreach (var group in PathGrouping.IdentifyGroups(others.ConvertAll(item => new PathProperty(WithoutKeys(item.Row.Path), null, IsLarge: false)), stripPrefix))
         {
             // A property name with a dot makes the prefix differ from the paths; its rows keep their whole path.
             var members = group.MemberIndexes.Select(index => others[index]).Where(item => BelowStart(item.Row.Path, group.Prefix, stripPrefix) > 0).ToList();
             if (members.Count >= JsonPayloadListTableBuilder.GroupThreshold)
             {
-                groups.Add((members[0].Index, group.Prefix, members.ConvertAll(item => item.Row)));
+                groups.Add(new IndexedGroup(members[0].Index, group.Prefix, members.ConvertAll(item => item.Row)));
                 grouped.UnionWith(members.Select(item => item.Index));
             }
         }
@@ -277,4 +277,36 @@ internal static class JsonPayloadBuilder
     /// <returns><c>true</c> when the attribute is present and not null.</returns>
     private static bool IsPresent(object? state, string attribute)
         => ElementState.Navigate(state, attribute) is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) };
+
+    /// <summary>A row with its position; an object, because a value tuple in a query adds generic code to the binary.</summary>
+    /// <param name="row">The row.</param>
+    /// <param name="index">Its position in the payload.</param>
+    /// <param name="item">The path of the list object it belongs to, or <c>null</c>.</param>
+    private sealed class IndexedRow(JsonPayloadRow row, int index, string? item)
+    {
+        /// <summary>Gets the row.</summary>
+        internal JsonPayloadRow Row { get; } = row;
+
+        /// <summary>Gets the position in the payload.</summary>
+        internal int Index { get; } = index;
+
+        /// <summary>Gets the path of the list object the row belongs to, or <c>null</c>.</summary>
+        internal string? Item { get; } = item;
+    }
+
+    /// <summary>A group with the position of its first row.</summary>
+    /// <param name="first">The position of the first row.</param>
+    /// <param name="path">The shared path.</param>
+    /// <param name="rows">The rows.</param>
+    private sealed class IndexedGroup(int first, string path, List<JsonPayloadRow> rows)
+    {
+        /// <summary>Gets the position of the first row.</summary>
+        internal int First { get; } = first;
+
+        /// <summary>Gets the shared path.</summary>
+        internal string Path { get; } = path;
+
+        /// <summary>Gets the rows.</summary>
+        internal List<JsonPayloadRow> Rows { get; } = rows;
+    }
 }

@@ -111,7 +111,7 @@ internal static class ElementCellView
     /// <param name="display">Its formatted form, or <c>null</c>.</param>
     /// <param name="ambiguous">The resource names that stand for more than one ID in the cell.</param>
     /// <param name="style">How the values are shown.</param>
-    private static void WriteCellItem(HtmlReportContext context, ElementColumn column, (string Attribute, string Value, string? Edit, bool Unknown) item, DisplayValue? display, HashSet<string> ambiguous, RuleCellStyle style)
+    private static void WriteCellItem(HtmlReportContext context, ElementColumn column, CellItem item, DisplayValue? display, HashSet<string> ambiguous, RuleCellStyle style)
     {
         var (attribute, value, edit, unknown) = item;
         if (unknown)
@@ -185,24 +185,22 @@ internal static class ElementCellView
     /// <param name="useBefore">Whether a one-sided cell shows the before side.</param>
     /// <param name="compare">Whether to mark removed and added values.</param>
     /// <returns>The values with their attribute, wrapping element and whether they are known only after apply.</returns>
-    private static List<(string Attribute, string Value, string? Edit, bool Unknown)> CellItems(ElementCell cell, bool useBefore, bool compare)
+    private static List<CellItem> CellItems(ElementCell cell, bool useBefore, bool compare)
     {
-        var before = cell.Parts.SelectMany(part => part.Before.Select(value => (part.Attribute, Value: value))).ToList();
-        var after = cell.Parts.SelectMany(part => part.After.Select(value => (part.Attribute, Value: value))).ToList();
-        var unknown = useBefore ? [] : cell.Parts.SelectMany(part => part.Unknown.Select(value => (part.Attribute, Value: value))).ToList();
-        var items = new List<(string Attribute, string Value, string? Edit, bool Unknown)>();
+        var before = cell.Parts.SelectMany(part => part.Before.Select(value => new CellItem(part.Attribute, value, null, false))).ToList();
+        var after = cell.Parts.SelectMany(part => part.After.Select(value => new CellItem(part.Attribute, value, null, false))).ToList();
+        var unknown = useBefore ? [] : cell.Parts.SelectMany(part => part.Unknown.Select(value => new CellItem(part.Attribute, value, null, true))).ToList();
         if (!compare)
         {
-            items.AddRange((useBefore ? before : after).Select(item => (item.Attribute, item.Value, (string?)null, false)));
-            items.AddRange(unknown.Select(item => (item.Attribute, item.Value, (string?)null, true)));
-            return items;
+            return [.. useBefore ? before : after, .. unknown];
         }
 
+        var items = new List<CellItem>();
         var remaining = after.ConvertAll(item => item.Value);
-        items.AddRange(before.Where(item => !remaining.Remove(item.Value)).Select(item => (item.Attribute, item.Value, (string?)"del", false)));
+        items.AddRange(before.Where(item => !remaining.Remove(item.Value)).Select(item => item with { Edit = "del" }));
         var kept = before.ConvertAll(item => item.Value);
-        items.AddRange(after.Select(item => (item.Attribute, item.Value, kept.Remove(item.Value) ? null : (string?)"ins", false)));
-        items.AddRange(unknown.Select(item => (item.Attribute, item.Value, (string?)"ins", true)));
+        items.AddRange(after.Select(item => kept.Remove(item.Value) ? item : item with { Edit = "ins" }));
+        items.AddRange(unknown.Select(item => item with { Edit = "ins" }));
         return items;
     }
 
@@ -265,4 +263,13 @@ internal static class ElementCellView
         var space = text.AsSpan().IndexOfAny(' ', '\u00A0');
         return space > 0 && space < text.Length - 1 && !char.IsLetterOrDigit(text, 0) ? (text[..space], text[(space + 1)..]) : null;
     }
+
+    /// <summary>
+    /// One value of a cell.
+    /// </summary>
+    /// <param name="Attribute">The value's attribute.</param>
+    /// <param name="Value">The value.</param>
+    /// <param name="Edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
+    /// <param name="Unknown">Whether the value is known only after apply.</param>
+    private sealed record CellItem(string Attribute, string Value, string? Edit, bool Unknown);
 }

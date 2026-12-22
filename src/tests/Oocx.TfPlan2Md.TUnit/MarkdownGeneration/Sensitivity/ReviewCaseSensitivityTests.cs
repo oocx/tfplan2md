@@ -25,6 +25,13 @@ public class ReviewCaseSensitivityTests
     [Arguments("ChangedConditionVersion", "ABAC version (sensitive) → (sensitive)")]
     [Arguments("DriftBeforeRecreate", "Drift Detected")]
     [Arguments("ManagedChildInDrift", "managed resource has")]
+    [Arguments("RulesThatDifferInCase", "public-")]
+    [Arguments("MixedTuple", "items[1].label")]
+    [Arguments("RenamedVariableWithSecretValue", "NEW")]
+    [Arguments("DriftOfRestoredBlock", "credentials.token")]
+    [Arguments("MarkOnlyInPriorState", "Drift Detected")]
+    [Arguments("InlineRouteBecomesResource", "azurerm_route.r")]
+    [Arguments("InlineRouteBecomesMarkedResource", "route attribute")]
     public void Render_ReviewCase_HidesValueAndShowsChange(string planName, string expected)
     {
         var planJson = File.ReadAllText(Path.Combine("TestData", "Sensitivity", $"{planName}.json"));
@@ -39,15 +46,18 @@ public class ReviewCaseSensitivityTests
     /// <summary>
     /// Verifies that a flag that is marked in a renamed block is hidden under the new name.
     /// </summary>
+    /// <param name="newSize">The size after the change, which can change together with the name.</param>
     [Test]
-    public void ObjectList_RenamedElementWithMarkedFlag_HidesFlag()
+    [Arguments(1)]
+    [Arguments(2)]
+    public void ObjectList_RenamedElementWithMarkedFlag_HidesFlag(int newSize)
     {
         var markdown = Render(Plan(
             "foo_thing",
             "registry.terraform.io/acme/foo",
             ["update"],
-            """{"items":[{"name":"old","enabled":true}]}""",
-            """{"items":[{"name":"new","enabled":true}]}""",
+            """{"items":[{"name":"old","enabled":true,"size":1}]}""",
+            $$"""{"items":[{"name":"new","enabled":true,"size":{{newSize}}}]}""",
             """{"items":[{"enabled":true}]}""",
             "{}"));
 

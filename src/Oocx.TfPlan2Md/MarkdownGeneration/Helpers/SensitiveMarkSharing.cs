@@ -82,16 +82,16 @@ internal static class SensitiveMarkSharing
     }
 
     /// <summary>
-    /// Shares the marks of two lists of objects or lists.
+    /// Shares the marks of two lists.
     /// </summary>
     /// <remarks>
-    /// Plain texts and numbers in a list keep the marks of their own state: the Maintainer decided that such an entry is
+    /// The entries of a list with only texts, numbers and flags keep the marks of their own state: the Maintainer decided that such an entry is
     /// masked per side (docs/features/148-compact-collection-diffs/specification.md, "Sensitive Values in Collections").
     /// </remarks>
     private static void ShareLists(JsonElement left, SensitiveMarkNode leftMarks, JsonElement right, SensitiveMarkNode rightMarks)
     {
-        var leftElements = SensitiveListElement.ReadContainers(left, leftMarks);
-        var rightElements = SensitiveListElement.ReadContainers(right, rightMarks);
+        var leftElements = SensitiveListElement.ReadAll(left, leftMarks);
+        var rightElements = SensitiveListElement.ReadAll(right, rightMarks);
         var pairs = SensitiveListPairing.Pair(leftElements, rightElements, out var ambiguous);
         foreach (var pair in pairs)
         {

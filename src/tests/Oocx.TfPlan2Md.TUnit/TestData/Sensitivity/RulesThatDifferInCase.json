@@ -1,0 +1,70 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_firewall_policy_rule_collection_group.ex",
+      "mode": "managed",
+      "type": "azurerm_firewall_policy_rule_collection_group",
+      "name": "ex",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "network_rule_collection": [
+            {
+              "name": "c",
+              "priority": 100,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "a",
+                  "description": "public-old"
+                },
+                {
+                  "name": "A",
+                  "description": "LEAK-old"
+                }
+              ]
+            }
+          ]
+        },
+        "after": {
+          "network_rule_collection": [
+            {
+              "name": "c",
+              "priority": 100,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "A",
+                  "description": "LEAK-new"
+                },
+                {
+                  "name": "a",
+                  "description": "public-new"
+                }
+              ]
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "network_rule_collection": [
+            {
+              "rule": [
+                {},
+                {
+                  "description": true
+                }
+              ]
+            }
+          ]
+        },
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_route_table.t",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "t",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "t",
+          "route": [
+            {
+              "name": "r",
+              "address_prefix": "10.20.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "LEAK"
+            }
+          ]
+        },
+        "after": {
+          "name": "t",
+          "route": []
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "route": [
+            {
+              "next_hop_in_ip_address": true
+            }
+          ]
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route.r",
+      "mode": "managed",
+      "type": "azurerm_route",
+      "name": "r",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "r",
+          "address_prefix": "10.20.0.0/16",
+          "next_hop_type": "VirtualAppliance",
+          "next_hop_in_ip_address": "LEAK",
+          "route_table_name": "t"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

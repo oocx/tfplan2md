@@ -26,12 +26,13 @@ internal static class SensitiveListPairing
     {
         ambiguous = [];
         var pairs = new List<(SensitiveListElement Left, SensitiveListElement Right)>();
-        AddPairs(leftElements, rightElements, element => element.Identity, pairs, ambiguous);
+        var left = leftElements.ToList();
+        var right = rightElements.ToList();
+        AddPairs(left, right, element => element.Identity, pairs, ambiguous);
 
-        var matched = pairs.SelectMany(pair => new[] { pair.Left, pair.Right }).ToHashSet();
-        var left = leftElements.Where(element => !matched.Contains(element)).ToList();
-        var right = rightElements.Where(element => !matched.Contains(element)).ToList();
-        AddPairs(left.FindAll(element => element.IsNamed), right.FindAll(element => element.IsNamed), element => element.ContentWithoutName(), pairs, ambiguous);
+        // Names that differ only in case belong together when no exact match exists, as Azure DevOps treats them.
+        AddPairs(left, right, element => element.IsNamed ? element.Identity.ToUpperInvariant() : null, pairs, ambiguous);
+        AddPairs(left, right, element => element.IsNamed ? element.ContentWithoutName() : null, pairs, ambiguous);
 
         left.RemoveAll(element => element.IsNamed);
         right.RemoveAll(element => element.IsNamed);
@@ -46,17 +47,18 @@ internal static class SensitiveListPairing
     }
 
     /// <summary>
-    /// Pairs the elements that have the same key.
+    /// Pairs the elements that have the same key and removes them from the lists. Elements without a key are left alone.
     /// </summary>
     private static void AddPairs(
         List<SensitiveListElement> left,
         List<SensitiveListElement> right,
-        System.Func<SensitiveListElement, string> keyOf,
+        System.Func<SensitiveListElement, string?> keyOf,
         List<(SensitiveListElement Left, SensitiveListElement Right)> pairs,
         List<List<SensitiveListElement>> ambiguous)
     {
-        var rightByKey = right.ToLookup(keyOf, System.StringComparer.Ordinal);
-        foreach (var same in left.GroupBy(keyOf, System.StringComparer.Ordinal))
+        var matched = new HashSet<SensitiveListElement>();
+        var rightByKey = right.Where(element => keyOf(element) is not null).ToLookup(keyOf, System.StringComparer.Ordinal);
+        foreach (var same in left.Where(element => keyOf(element) is not null).GroupBy(keyOf, System.StringComparer.Ordinal))
         {
             List<SensitiveListElement> sameLeft = [.. same];
             List<SensitiveListElement> sameRight = [.. rightByKey[same.Key]];
@@ -65,22 +67,25 @@ internal static class SensitiveListPairing
                 continue;
             }
 
+            matched.UnionWith(sameLeft);
+            matched.UnionWith(sameRight);
             if (sameLeft.Count > 1 || sameRight.Count > 1)
             {
                 PairSameMarks(sameLeft, sameRight, pairs);
             }
 
-            // Which of the others belong together is unknown when there is more than one.
-            if (sameLeft.Count > 0 && sameRight.Count > 0)
+            if (sameLeft.Count == 1 && sameRight.Count == 1)
             {
-                pairs.AddRange(sameLeft.Select(element => (element, sameRight[0])));
-                pairs.AddRange(sameRight.Skip(1).Select(element => (sameLeft[0], element)));
-                if (sameLeft.Count > 1 || sameRight.Count > 1)
-                {
-                    ambiguous.Add([.. sameLeft, .. sameRight]);
-                }
+                pairs.Add((sameLeft[0], sameRight[0]));
+            }
+            else if (sameLeft.Count > 0 && sameRight.Count > 0)
+            {
+                ambiguous.Add([.. sameLeft, .. sameRight]);
             }
         }
+
+        left.RemoveAll(matched.Contains);
+        right.RemoveAll(matched.Contains);
     }
 
     /// <summary>

@@ -32,17 +32,22 @@ internal sealed class SensitiveListElement(JsonElement value, SensitiveMarkNode 
     internal int Index { get; } = index;
 
     /// <summary>
-    /// Reads the objects and lists in a list with their marks and identities.
+    /// Returns whether a list has only texts, numbers and flags. Entries of such a list are masked per side, see
+    /// <see cref="SensitiveMarkSharing"/>; in any other list they are treated like its objects.
+    /// </summary>
+    /// <param name="list">The list.</param>
+    /// <returns><see langword="true"/> for a plain list.</returns>
+    internal static bool IsPlainList(JsonElement list)
+        => list.EnumerateArray().All(item => item.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array));
+
+    /// <summary>
+    /// Reads the elements of a list with their marks and identities. A plain list has none.
     /// </summary>
     /// <param name="list">The list.</param>
     /// <param name="marks">The marks of the list.</param>
     /// <returns>The elements in their order.</returns>
-    internal static List<SensitiveListElement> ReadContainers(JsonElement list, SensitiveMarkNode marks)
-        => list.EnumerateArray()
-            .Select((value, index) => (value, index))
-            .Where(item => item.value.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
-            .Select(item => Read(item.value, marks.Item(item.index), item.index))
-            .ToList();
+    internal static List<SensitiveListElement> ReadAll(JsonElement list, SensitiveMarkNode marks)
+        => IsPlainList(list) ? [] : list.EnumerateArray().Select((value, index) => Read(value, marks.Item(index), index)).ToList();
 
     /// <summary>
     /// Returns the content of a named element without its name, which stays the same when the element is renamed.
@@ -64,9 +69,8 @@ internal sealed class SensitiveListElement(JsonElement value, SensitiveMarkNode 
                 ? property.GetString()
                 : null;
 
-        // Azure DevOps matches variable names without case, so names that differ only in case belong together.
         return string.IsNullOrEmpty(name)
             ? new SensitiveListElement(value, marks, "value:" + CollectionValues.Compact(value), isNamed: false, index)
-            : new SensitiveListElement(value, marks, "name:" + name.ToUpperInvariant(), isNamed: true, index);
+            : new SensitiveListElement(value, marks, "name:" + name, isNamed: true, index);
     }
 }

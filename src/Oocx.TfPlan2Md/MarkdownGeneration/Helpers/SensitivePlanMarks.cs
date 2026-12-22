@@ -21,11 +21,12 @@ internal static class SensitivePlanMarks
     /// <returns>The plan to build the report from.</returns>
     internal static TerraformPlan Share(TerraformPlan plan)
     {
-        var drift = plan.ResourceDrift?.ToList();
+        var priorMarks = SensitivePriorMarks.Read(plan.PriorState);
+        var drift = plan.ResourceDrift?.Select(resource => SensitivePriorMarks.AddTo(resource, priorMarks, isDrift: true)).ToList();
         var driftByAddress = (drift ?? [])
             .Select((resource, index) => (Key: (resource.Address, resource.Deposed), index))
             .ToLookup(entry => entry.Key, entry => entry.index);
-        var changes = plan.ResourceChanges.ToList();
+        var changes = plan.ResourceChanges.Select(resource => SensitivePriorMarks.AddTo(resource, priorMarks, isDrift: false)).ToList();
         for (var index = 0; index < changes.Count; index++)
         {
             var resource = changes[index];
@@ -66,8 +67,8 @@ internal static class SensitivePlanMarks
             return change;
         }
 
-        var states = new[] { State.Before(change), State.After(change) };
-        ShareAlong(states);
+        var states = new[] { SensitiveState.Before(change), SensitiveState.After(change) };
+        SensitiveState.ShareAlong(states);
         return Apply(change, states[0], states[1]);
     }
 
@@ -81,33 +82,15 @@ internal static class SensitivePlanMarks
             return (drift, planned);
         }
 
-        var states = new[] { State.Before(drift), State.After(drift), State.Before(planned), State.After(planned) };
-        ShareAlong(states);
+        var states = new[] { SensitiveState.Before(drift), SensitiveState.After(drift), SensitiveState.Before(planned), SensitiveState.After(planned) };
+        SensitiveState.ShareAlong(states);
         return (Apply(drift, states[0], states[1]), Apply(planned, states[2], states[3]));
-    }
-
-    /// <summary>
-    /// Shares the marks between neighbouring states, forwards and then backwards, so a mark reaches every state.
-    /// </summary>
-    private static void ShareAlong(State[] states)
-    {
-        // A resource that was deleted and is created again has no state in between; the marks must still cross that gap.
-        var existing = Array.FindAll(states, state => state.Exists);
-        for (var index = 1; index < existing.Length; index++)
-        {
-            existing[index - 1].ShareWith(existing[index]);
-        }
-
-        for (var index = existing.Length - 2; index > 0; index--)
-        {
-            existing[index - 1].ShareWith(existing[index]);
-        }
     }
 
     /// <summary>
     /// Returns the change with the marks of its two states. Unchanged marks keep their original structure.
     /// </summary>
-    private static Change Apply(Change change, State before, State after)
+    private static Change Apply(Change change, SensitiveState before, SensitiveState after)
         => change with { BeforeSensitive = before.ResultingMarks(), AfterSensitive = after.ResultingMarks() };
 
     /// <summary>
@@ -115,54 +98,4 @@ internal static class SensitivePlanMarks
     /// </summary>
     private static bool HasMarks(Change change)
         => new[] { change.BeforeSensitive, change.AfterSensitive }.OfType<JsonElement>().Any(SensitiveStateMasker.HasTrueMark);
-
-    /// <summary>
-    /// One state of a resource and its marks.
-    /// </summary>
-    private sealed class State
-    {
-        /// <summary>The state.</summary>
-        private readonly object? _value;
-
-        /// <summary>The marks as they are in the plan.</summary>
-        private readonly object? _original;
-
-        /// <summary>The marks, with those of the other states added.</summary>
-        private readonly SensitiveMarkNode _marks;
-
-        /// <summary>The number of marks in the plan.</summary>
-        private readonly int _originalCount;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="State"/> class.
-        /// </summary>
-        private State(object? value, object? marks)
-        {
-            _value = value;
-            _original = marks;
-            _marks = SensitiveMarkJson.Read(marks);
-            _originalCount = _marks.CountMarks();
-        }
-
-        /// <summary>Reads the before state of a change.</summary>
-        internal static State Before(Change change) => new(change.Before, change.BeforeSensitive);
-
-        /// <summary>Reads the after state of a change.</summary>
-        internal static State After(Change change) => new(change.After, change.AfterSensitive);
-
-        /// <summary>Gets a value indicating whether the resource exists in this state.</summary>
-        internal bool Exists => _value is JsonElement { ValueKind: JsonValueKind.Object };
-
-        /// <summary>Shares the marks of two states with each other.</summary>
-        internal void ShareWith(State other)
-        {
-            if (_value is JsonElement value && other._value is JsonElement otherValue)
-            {
-                SensitiveMarkSharing.Share(value, _marks, otherValue, other._marks);
-            }
-        }
-
-        /// <summary>Returns the marks to use, which are the original ones when none was added.</summary>
-        internal object? ResultingMarks() => _marks.CountMarks() == _originalCount ? _original : SensitiveMarkJson.ToJson(_marks);
-    }
 }

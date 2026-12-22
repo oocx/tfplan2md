@@ -47,7 +47,7 @@ internal static class ConditionSectionBuilder
             return null;
         }
 
-        var versionText = FormatVersion(before, after);
+        var versionText = FormatVersion(before, after, context);
         if (MaskedVerdict(before, after, context) is { } maskedVerdict)
         {
             return new ConditionSectionModel(versionText, maskedVerdict, [], [], null, null);
@@ -205,13 +205,20 @@ internal static class ConditionSectionBuilder
 
     /// <summary>
     /// Formats the version from the sides that have a condition (P5, G6): one version, an arrow
-    /// for two different versions, or <c>null</c> when none is known.
+    /// for two different versions, or <c>null</c> when none is known. A sensitive version is not shown
+    /// without <c>--show-sensitive</c>, even when the condition itself is.
     /// </summary>
     /// <param name="before">The before side.</param>
     /// <param name="after">The after side.</param>
+    /// <param name="context">The render context.</param>
     /// <returns>The version text, or <c>null</c>.</returns>
-    private static string? FormatVersion(ConditionSide before, ConditionSide after)
+    private static string? FormatVersion(ConditionSide before, ConditionSide after, IRenderContext context)
     {
+        if (!context.ShowSensitive && Array.Exists([before, after], side => side.IsVersionSensitive && !string.IsNullOrWhiteSpace(side.Version)))
+        {
+            return "ABAC version (sensitive)";
+        }
+
         var versions = new[] { before, after }
             .Where(side => (side.HasText || side.IsUnknown) && !string.IsNullOrWhiteSpace(side.Version))
             .Select(side => side.Version!)

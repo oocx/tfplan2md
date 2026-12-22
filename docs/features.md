@@ -1199,7 +1199,7 @@ Role assignments can carry an Azure ABAC condition that limits what the assignee
 
 The condition and its version never appear as table rows. A `condition_version` without a condition stays in the table. A role assignment without a condition renders exactly as before.
 
-**Heading.** The section starts with `**Condition (ABAC v2.0):**` followed by a verdict. A version change shows as `ABAC v1.0 → v2.0`.
+**Heading.** The section starts with `**Condition (ABAC v2.0):**` followed by a verdict. A version change shows as `ABAC v1.0 → v2.0`. A version that is sensitive before or after the change shows as `ABAC version (sensitive)`.
 
 | Verdict | When |
 | ------- | ---- |

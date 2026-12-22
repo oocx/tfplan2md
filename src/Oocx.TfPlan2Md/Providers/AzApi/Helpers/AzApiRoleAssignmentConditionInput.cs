@@ -66,14 +66,14 @@ internal static class AzApiRoleAssignmentConditionInput
     {
         AzApiMetadataExtractor.TryGetProperty(state, BodyAttribute, out var body);
         var values = AzApiBodyFlattener.FlattenToDictionary(body);
-        AzApiMetadataExtractor.TryGetProperty(sensitive, BodyAttribute, out var sensitiveBody);
-        var isSensitive = AzApiSensitivityHelper.IsPathSensitive(ConditionPath, AzApiSensitivityHelper.Flatten(sensitiveBody));
+        var sensitivePaths = AzApiSensitivityHelper.Flatten(AzApiMetadataExtractor.AttributeSensitivity(sensitive, BodyAttribute));
 
         return new ConditionSide(
             values.GetValueOrDefault(ConditionPath)?.ToString(),
             values.GetValueOrDefault(ConditionVersionPath)?.ToString(),
-            isSensitive,
-            unknown);
+            AzApiSensitivityHelper.IsPathSensitive(ConditionPath, sensitivePaths),
+            unknown,
+            AzApiSensitivityHelper.IsPathSensitive(ConditionVersionPath, sensitivePaths));
     }
 
     /// <summary>

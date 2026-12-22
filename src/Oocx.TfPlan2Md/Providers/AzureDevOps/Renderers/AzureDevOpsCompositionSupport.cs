@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Parsing;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
 
@@ -61,7 +62,7 @@ internal static class AzureDevOpsCompositionSupport
 
     /// <summary>
     /// Collects non-secret <c>variable[...].value</c> paths classified as large so default rendering
-    /// emits them under <c>Large values</c> while secret variables stay permanently masked.
+    /// emits them under <c>Large values</c> while secret variables stay masked unless <c>--show-sensitive</c> is set.
     /// </summary>
     /// <param name="change">The resource change model.</param>
     /// <param name="secretVariableNames">Names of secret variables on either side.</param>
@@ -80,7 +81,7 @@ internal static class AzureDevOpsCompositionSupport
                 continue;
             }
 
-            if (!IsSecretVariableAttribute(change, attribute.Name, secretVariableNames))
+            if (change.ShowSensitive || !IsSecretVariableAttribute(change, attribute.Name, secretVariableNames))
             {
                 result.Add(attribute.Name);
             }
@@ -215,20 +216,14 @@ internal static class AzureDevOpsCompositionSupport
     /// <param name="attributePath">The flattened variable path.</param>
     /// <param name="secretVariableNames">Names of variables marked as secret on either side.</param>
     /// <returns><c>true</c> when the referenced variable is secret; otherwise <c>false</c>.</returns>
-    private static bool IsSecretVariableAttribute(
+    internal static bool IsSecretVariableAttribute(
         ResourceChangeModel change,
         string attributePath,
         IReadOnlySet<string> secretVariableNames)
     {
-        const string namedPrefix = "variable[@";
-        if (attributePath.StartsWith(namedPrefix, StringComparison.Ordinal))
+        if (secretVariableNames.Any(name => attributePath.StartsWith($"variable{TerraformKeyPath.FormatKey(name)}.", StringComparison.OrdinalIgnoreCase)))
         {
-            var relIdx = attributePath.AsSpan(namedPrefix.Length).IndexOf(']');
-            if (relIdx > 0)
-            {
-                var varName = attributePath.Substring(namedPrefix.Length, relIdx);
-                return secretVariableNames.Contains(varName);
-            }
+            return true;
         }
 
         const string indexPrefix = "variable[";

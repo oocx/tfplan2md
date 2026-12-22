@@ -41,8 +41,9 @@ internal sealed class HtmlResourceViewParts
     internal Action<HtmlReportContext>? WriteAfterTable { get; init; }
 
     /// <summary>
-    /// Gets the view's own formatting of a visible scalar row (the row, and whether it is the side before the change), or
-    /// <c>null</c>. A <c>null</c> result keeps the shared formatting. Never called for a masked row.
+    /// Gets the view's formatting of a visible scalar row that the shared formatters leave as it is (the row, and whether it
+    /// is the side before the change), or <c>null</c>. The shared formatters come first, so a name from the plan or the
+    /// mapping is never replaced. Never called for a masked row.
     /// </summary>
     internal Func<AttributeChangeModel, bool, DisplayValue?>? RowDisplay { get; init; }
 

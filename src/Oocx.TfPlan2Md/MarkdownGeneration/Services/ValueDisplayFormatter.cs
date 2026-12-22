@@ -47,7 +47,7 @@ internal sealed class ValueDisplayFormatter(
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(value);
-        var display = _resource is { } resource ? resource.Format(attributePath, value) : FormatParts(change, attributePath, value);
+        var display = _resource is { } resource && resource.IsFor(change) ? resource.Format(attributePath, value) : FormatParts(change, attributePath, value);
         return IsPlain(display, value) ? null : display?.Resolve(Colliding);
     }
 
@@ -55,10 +55,7 @@ internal sealed class ValueDisplayFormatter(
     public DisplayValue? SummaryDetails(ResourceChangeModel change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        var details = renderers?.GetRenderer(change.Type) is ISummaryDetailsSource source
-            ? source.BuildSummaryDetails(change, values, icons)
-            : change.SummaryDetails;
-        return details?.Resolve(Colliding);
+        return RawSummaryDetails(change)?.Resolve(Colliding);
     }
 
     /// <inheritdoc/>
@@ -80,6 +77,16 @@ internal sealed class ValueDisplayFormatter(
 
     /// <inheritdoc/>
     public DisplayValue? DriftedResourceName(string address) => _drift.ResourceName(address);
+
+    /// <summary>
+    /// Returns the summary details before same-name collisions are decided.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <returns>The details, or <c>null</c>.</returns>
+    private DisplayValue? RawSummaryDetails(ResourceChangeModel change)
+        => renderers?.GetRenderer(change.Type) is ISummaryDetailsSource source
+            ? source.BuildSummaryDetails(change, values, icons)
+            : change.SummaryDetails;
 
     /// <summary>Gets the colliding names of the resource being formatted.</summary>
     private HashSet<string> Colliding => _resource?.Colliding ?? NoCollisions;
@@ -120,14 +127,22 @@ internal sealed class ValueDisplayFormatter(
 
         /// <summary>
         /// Decides the same-name collisions of the resource from the values the report shows, before it writes the
-        /// first one.
+        /// first one. The summary line counts too: it can name an identity that no changed attribute has.
         /// </summary>
         /// <param name="shownValues">The attribute paths and values, never a masked one.</param>
         internal void DecideCollisions(IReadOnlyList<KeyValuePair<string, string>> shownValues)
             => Colliding = DisplayIdentityReference.CollidingNames(shownValues
                 .SelectMany(shown => Format(shown.Key, shown.Value)?.Parts ?? [])
+                .Concat(owner.RawSummaryDetails(change)?.Parts ?? [])
                 .Select(part => part.Identity)
                 .OfType<DisplayIdentityReference>());
+
+        /// <summary>
+        /// Returns whether this is the scope of a resource, so values of another one are never cached here.
+        /// </summary>
+        /// <param name="other">The resource.</param>
+        /// <returns><c>true</c> for the resource of this scope.</returns>
+        internal bool IsFor(ResourceChangeModel other) => ReferenceEquals(change, other);
 
         /// <summary>
         /// Formats a value, once per resource.

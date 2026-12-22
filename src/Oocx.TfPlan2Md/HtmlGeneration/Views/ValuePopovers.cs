@@ -93,9 +93,14 @@ internal sealed class ValuePopovers(ElementIds ids)
         {
             entry = new ResourceIdEntry(reference, ids.Create("kaa", frame.ResourceId + " " + HtmlWriterExtensions.Number(frame.Unknowns.Count)))
             {
-                Name = displayName ?? KnownAfterApplyChip.ShortName(reference),
+                Name = KnownAfterApplyChip.ShortName(reference),
             };
             frame.Unknowns.Add(entry);
+        }
+
+        if (displayName is not null)
+        {
+            entry.Name = displayName;
         }
 
         var name = entry.Name!;

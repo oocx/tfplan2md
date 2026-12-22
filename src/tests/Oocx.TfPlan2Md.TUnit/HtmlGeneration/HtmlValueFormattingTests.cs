@@ -176,6 +176,35 @@ public partial class HtmlValueFormattingTests
     }
 
     [Test]
+    public void PrincipalNamedByThePlan_KeepsItsNameAndLegend()
+    {
+        // Review #12: the type of an unmapped principal must not replace a name that the plan itself knows (feature 147).
+        const string principal = """{"object_id":"7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c","display_name":"Ops Pipeline"}""";
+        var named = Res(["no-op"], principal, principal, address: "azuread_service_principal.ops", type: "azuread_service_principal", provider: "registry.terraform.io/hashicorp/azuread");
+
+        var html = RenderWithMapping("{}", Assignment(typeSensitive: false), named);
+
+        html.Should().MatchRegex("<th scope=\"row\">principal_id</th><td><button [^>]*aria-label=\"[^\"]*Ops Pipeline, show ID\">");
+        html.Should().Contain("🆔\u00A0Identifiers (1)").And.Contain("<td>Ops Pipeline</td><td><code>7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c</code></td>");
+    }
+
+    [Test]
+    public void SameNameIds_ShowTheirIds_WhenOneIsOnlyInTheSummaryLine()
+    {
+        // Review #12: the principal does not change, so only the summary line names it.
+        const string first = "7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c";
+        const string second = "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d";
+        var mapping = $$"""{"users":{"{{first}}":"John Smith","{{second}}":"John Smith"} }""";
+        var state = $$"""{"scope":"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo","role_definition_name":"Reader","principal_id":"{{first}}","principal_type":"User","owner_reference":OWNER}""";
+        var resource = Res(["update"], state.Replace("OWNER", "null", StringComparison.Ordinal), state.Replace("OWNER", $"\"{second}\"", StringComparison.Ordinal), address: "azurerm_role_assignment.ops", type: "azurerm_role_assignment", provider: "registry.terraform.io/hashicorp/azurerm");
+
+        var html = RenderWithMapping(mapping, resource);
+
+        html.Should().Contain($"John Smith ({first})", because: "the summary line names the principal");
+        html.Should().Contain($"John Smith ({second})");
+    }
+
+    [Test]
     public void UnmappedPrincipal_WithSensitiveType_DoesNotShowTheType()
     {
         var html = RenderWithMapping("{}", Assignment(typeSensitive: true));
@@ -204,13 +233,13 @@ public partial class HtmlValueFormattingTests
             afterSensitive: typeSensitive ? """{"principal_type":true}""" : null,
             provider: "registry.terraform.io/hashicorp/azurerm");
 
-    private static string RenderWithMapping(string mappingJson, Resource resource)
+    private static string RenderWithMapping(string mappingJson, params Resource[] resources)
     {
         var path = Path.Combine(Path.GetTempPath(), $"tfplan2md-171-{Guid.NewGuid():N}.json");
         File.WriteAllText(path, mappingJson);
         try
         {
-            var plan = new TerraformPlanParser().Parse(PlanJson([resource]));
+            var plan = new TerraformPlanParser().Parse(PlanJson(resources));
             return HtmlTestSupport.Render(plan, path).Html;
         }
         finally

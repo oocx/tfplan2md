@@ -785,6 +785,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-21 | — | Claude work on the branch uses Opus 5.6 and Sonnet 5.6 instead of the 5.5 versions. The split between Opus and Sonnet (§1.3) is unchanged. |
 | 2026-12-21 | — | The AzApi HTML views are approved in the PR Artifacts preview, with these choices: Terraform's marks alone decide which values are hidden, in both formats (no HTML rule for `sensitive_body` and `sensitive_output`); the API documentation link is the report's only external link and opens a new tab (R4); a changed group shows only its changed rows; a list becomes a table from 3 values, with at most 7 columns, when it fits about 1000 px. |
 | 2026-12-21 | — | Resource cards have no address line and no "Attributes" caption: the module heading and the card header already identify the resource. Copy buttons stay on full IDs. |
+| 2026-12-22 | — | The Azure AD and MsGraph HTML views are approved in the PR Artifacts preview, with these choices: `azuread_group_member` resources keep their own cards below the group's member table; a mapped member ID that is no GUID shows its name; a changed member list with an element known only after apply stays in the attribute table; a changed MsGraph provider setting stays in the attribute table, and only unchanged ones are "Provider settings". |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

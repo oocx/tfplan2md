@@ -83,7 +83,14 @@ internal static class MemberTableView
             if (content.ShowManagedBy)
             {
                 var manager = member.ChildAddress ?? content.ListName;
-                html.Start("td").StartCode(manager).Attribute("data-wrap").Text(manager).End().End();
+                // The address may wrap. StartCode already marks one with a very long word, so it is not marked twice.
+                html.Start("td").StartCode(manager);
+                if (CodeWrap.Of(manager) is null)
+                {
+                    html.Attribute("data-wrap");
+                }
+
+                html.Text(manager).End().End();
             }
 
             html.End();

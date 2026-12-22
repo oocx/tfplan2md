@@ -846,6 +846,57 @@ was checked, what remains uncertain, and one suggested next step.
   - **Review #12:** REWORK, 1 Blocker (missing snapshot token) and 1 Major (a principal named only by the plan lost its
     name), all valid and fixed in `d9d05c6e` ([reviews.md](reviews.md)). It found no markdown difference and no leaked value.
   - **Next:** release readiness, the second beta session (§4, 2026-12-22). Review #13 (Codex) from `d9d05c6e` follows it.
+- **2026-12-22 — Beta preparation, release readiness (§3.7 step 5, session 2).** The branch is ready for `2.0.0-beta.1`:
+  full CI passed on `77ed33c2`. Nothing is published, tagged or versioned. Markdown output is
+  unchanged: 195 plans with unchanged values shown, 0 differences between `f601704e` and `d3518142`.
+  - **Commits:** `40f4d1dd` (Chromium in tests), `942aa80b` (release notes range), `40943ccf` and `3edc6eeb`
+    (`scripts/prerelease-2x.sh`), `36881a64` (smaller reports), `f601704e` (docs, website), `6410ca3a` (filter test),
+    `355c5d48` (demo), `78af6267` (review #13), `632ad154`, `dadcf6a2` and `77ed33c2` (CI), `d3518142` (smaller binary).
+  - **CI:** [run 51089457443](https://github.com/oocx/tfplan2md/actions/runs/51089457443) on `77ed33c2`. Every job ran, none
+    was skipped: change detection, website, build and test (4,056 of 4,056 tests, coverage, 176 reports valid in
+    html-validate, no vulnerable packages), test image, guardrails, formatting, ARM64 image (1,987,272 bytes), smoke tests,
+    20 Docker tests. UAT artifact validation and CodeQL passed too. The PR is a draft again.
+  - **CI runs before it, and what they found:**
+    1. [51073495138](https://github.com/oocx/tfplan2md/actions/runs/51073495138) failed: the ARM64 image had 2,013,272 bytes
+       (limit 2,010,000), and `ubuntu-latest` is now Ubuntu 26.04, for which Playwright 1.57 has no Chromium. The browser
+       test jobs now use `ubuntu-24.04`.
+    2. 51077243209 was cancelled by the empty draft run 51077243897, which still showed `Validate PR` as passed. Draft and
+       ready runs now have separate concurrency groups; the safe order is in [workflow.md](workflow.md) §1.1.
+    3. [51082388042](https://github.com/oocx/tfplan2md/actions/runs/51082388042) failed in the HTML validation step:
+       html-validate 11.29.0 does not run on Node 20. The job now uses Node 24.
+  - **Chromium in full test runs:** it never crashed. TUnit ties the after-session hook to every test's timeout. When the
+    1,000-resource test ran longer than the 10 s timeout under load, the hook closed the shared browser, and the browser
+    tests open at that moment failed (`Verdict_IsNeverFiltered`, `ExpandAll_…`; no fault of their own). The browser now
+    closes when the process ends, and an architecture test forbids such hooks. Three full runs in a row passed 4,076 of 4,076.
+  - **Report size:** the 1,000-resource plan went from 4,111,060 to 3,810,619 bytes, 9.1 % below the budget (the goal was
+    about 10 %). 140 reports at two widths, light and dark: same text, links and accessibility tree; pixels equal except for
+    rasterisation noise. The demo is 139,552 bytes.
+  - **Binary size:** the CI's ARM64 image is 1,987,272 bytes; 1.x ended at 1,734,804, so 2.0 adds 252,468 (R10 allows about
+    250,000). Locally on amd64: 1,900,762 for 1.54.2, 2,183,897 now. `d3518142` saved 32,257 bytes there by replacing value
+    tuples in queries and a dictionary sorted by number, which each compile their own copy of the framework's generic code;
+    all 140 compared reports stayed byte-identical. The largest contributors to the growth before that commit, unpacked:
+    report model and markdown code 372 KB, type and object data 298 KB, HTML views 183 KB, generic framework code 153 KB,
+    strings with the stylesheet 117 KB. No run-time regular expression, `JsonSerializer` or Brotli came in.
+  - **Release pipeline, checked for the tag `v2.0.0-beta.1`:** the tag runs `release.yml` from the tagged commit. A version
+    with `-` becomes a GitHub pre-release, not "Latest"; Docker gets only the tag `2.0.0-beta.1`; Homebrew is skipped; the
+    website and `CHANGELOG.md` are not touched. A release commit must not contain `[skip ci]`, because that also skips the
+    tag's run; the script leaves it out. If a release job fails, use "Re-run failed jobs": a manual start would build `main`.
+  - **Previews:** #6 to #23 are re-published under their names; their visible text is unchanged.
+  - **Review #13 (Codex):** REWORK, 1 Blocker and 4 Major; four fixed, one rejected with reasons ([reviews.md](reviews.md)).
+    Review #14 (Antigravity) starts from `3edc6eeb`; it has not seen the CI fixes and `d3518142`.
+  - **To decide (maintainer):**
+    1. The final binary limit. Recommendation: keep 2,010,000 as the final value. That leaves 22,728 bytes (1.1 %) and
+       accepts 2,468 bytes more than R10. `MAX_IMAGE_BYTES` is unchanged.
+    2. Publishing `2.0.0-beta.1`. The command is `scripts/prerelease-2x.sh 2.0.0-beta.1 --push`; without `--push` it only checks,
+       and all its checks pass on `77ed33c2`.
+    3. The `--exclude-pre-releases` line of `942aa80b` also has to reach `main` before the first 1.x release after the
+       beta. Without it, that release takes `v2.0.0-beta.1` as its previous version.
+    4. The breaking changes listed in §2.7 are still marked "candidates, to be confirmed".
+  - **Not verified:** attestation and SLSA provenance for a tag that is not on `main`; publishing PR Artifacts with a
+    workflow's `GITHUB_TOKEN`.
+  - **Known gaps:** `AzApiJsonTextExpander.cs` (324 lines) and `JsonPayloadListTableBuilder.cs` (356) are above the 300-line
+    guideline; the 1,000-resource test can take longer than 10 s on a busy machine. The open 1.x markdown issues of the entry above are unchanged.
+  - **Next:** the decisions above, then the beta.
 
 ## 4. Maintainer decisions
 

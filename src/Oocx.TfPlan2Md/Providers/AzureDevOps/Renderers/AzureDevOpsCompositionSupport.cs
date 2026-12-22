@@ -221,9 +221,15 @@ internal static class AzureDevOpsCompositionSupport
         string attributePath,
         IReadOnlySet<string> secretVariableNames)
     {
-        if (secretVariableNames.Any(name => attributePath.StartsWith($"variable{TerraformKeyPath.FormatKey(name)}.", StringComparison.OrdinalIgnoreCase)))
+        // A matched variable has a path like variable["NAME"].value; the name is read from the path, so that groups with
+        // many secret variables stay fast.
+        const string namedPrefix = "variable[\"";
+        var nameEnd = attributePath.LastIndexOf("\"].", StringComparison.Ordinal);
+        if (attributePath.StartsWith(namedPrefix, StringComparison.Ordinal)
+            && nameEnd >= namedPrefix.Length
+            && TerraformKeyPath.TryUnescapeKey(attributePath[namedPrefix.Length..nameEnd], out var name))
         {
-            return true;
+            return secretVariableNames.Contains(name);
         }
 
         const string indexPrefix = "variable[";

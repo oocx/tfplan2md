@@ -214,20 +214,18 @@ internal static class ConditionSectionBuilder
     /// <returns>The version text, or <c>null</c>.</returns>
     private static string? FormatVersion(ConditionSide before, ConditionSide after, IRenderContext context)
     {
-        if (!context.ShowSensitive && Array.Exists([before, after], side => side.IsVersionSensitive && !string.IsNullOrWhiteSpace(side.Version)))
-        {
-            return "ABAC version (sensitive)";
-        }
-
         var versions = new[] { before, after }
             .Where(side => (side.HasText || side.IsUnknown) && !string.IsNullOrWhiteSpace(side.Version))
             .Select(side => side.Version!)
             .Distinct(StringComparer.Ordinal)
             .ToList();
 
+        var isSensitive = !context.ShowSensitive && (before.IsVersionSensitive || after.IsVersionSensitive);
         return versions.Count switch
         {
             0 => null,
+            1 when isSensitive => "ABAC version (sensitive)",
+            _ when isSensitive => "ABAC version (sensitive) → (sensitive)",
             1 => $"ABAC v{versions[0]}",
             _ => $"ABAC v{versions[0]} → v{versions[1]}",
         };

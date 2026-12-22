@@ -45,6 +45,15 @@ internal sealed class SensitiveListElement(JsonElement value, SensitiveMarkNode 
             .ToList();
 
     /// <summary>
+    /// Returns the content of a named element without its name, which stays the same when the element is renamed.
+    /// </summary>
+    /// <returns>The content as text.</returns>
+    internal string ContentWithoutName()
+        => string.Join('\n', Value.EnumerateObject()
+            .Where(property => property.Name != "name")
+            .Select(property => $"{property.Name}:{CollectionValues.Compact(property.Value)}"));
+
+    /// <summary>
     /// Reads one element.
     /// </summary>
     private static SensitiveListElement Read(JsonElement value, SensitiveMarkNode marks, int index)

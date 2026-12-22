@@ -176,7 +176,7 @@ public class MovedValueSensitivityTests
         var markdown = Render(Plan("azurerm_role_assignment", AzureRm, ["update"], before, after, markedBefore ? marks : "{}", markedBefore ? "{}" : marks));
 
         markdown.Should().NotContain("LEAK");
-        markdown.Should().Contain("**Condition (ABAC version (sensitive)):**").And.Contain("data");
+        markdown.Should().Contain("**Condition (ABAC version (sensitive) → (sensitive)):**").And.Contain("data");
     }
 
     /// <summary>

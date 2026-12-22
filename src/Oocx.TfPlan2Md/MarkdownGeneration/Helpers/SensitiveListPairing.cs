@@ -10,58 +10,109 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 internal static class SensitiveListPairing
 {
     /// <summary>
-    /// Pairs the elements of two lists. Elements belong together when they have the same name or the same content;
-    /// remaining unnamed elements belong together when they have the same index, which is how the report compares them.
+    /// Pairs the elements of two lists. Elements belong together when they have the same name or the same content, or when
+    /// only the name differs. Remaining unnamed elements are paired by index, which is how the report compares them.
     /// </summary>
     /// <param name="leftElements">The elements of one list.</param>
     /// <param name="rightElements">The elements of the other list.</param>
+    /// <param name="ambiguous">
+    /// Groups of elements whose marks differ and of which nothing says which ones belong together.
+    /// </param>
     /// <returns>The pairs, in the order in which marks have to be shared.</returns>
     internal static List<(SensitiveListElement Left, SensitiveListElement Right)> Pair(
         List<SensitiveListElement> leftElements,
-        List<SensitiveListElement> rightElements)
+        List<SensitiveListElement> rightElements,
+        out List<List<SensitiveListElement>> ambiguous)
     {
-        var rightByIdentity = rightElements.ToLookup(element => element.Identity, System.StringComparer.Ordinal);
-        var pairs = leftElements
-            .GroupBy(element => element.Identity, System.StringComparer.Ordinal)
-            .SelectMany(same => PairSameIdentity([.. same], [.. rightByIdentity[same.Key]]))
-            .ToList();
+        ambiguous = [];
+        var pairs = new List<(SensitiveListElement Left, SensitiveListElement Right)>();
+        AddPairs(leftElements, rightElements, element => element.Identity, pairs, ambiguous);
+
         var matched = pairs.SelectMany(pair => new[] { pair.Left, pair.Right }).ToHashSet();
-        var rightByIndex = rightElements.Where(element => !element.IsNamed && !matched.Contains(element)).ToDictionary(element => element.Index);
-        pairs.AddRange(leftElements
-            .Where(element => !element.IsNamed && !matched.Contains(element) && rightByIndex.ContainsKey(element.Index))
-            .Select(element => (element, rightByIndex[element.Index])));
+        var left = leftElements.Where(element => !matched.Contains(element)).ToList();
+        var right = rightElements.Where(element => !matched.Contains(element)).ToList();
+        AddPairs(left.FindAll(element => element.IsNamed), right.FindAll(element => element.IsNamed), element => element.ContentWithoutName(), pairs, ambiguous);
+
+        left.RemoveAll(element => element.IsNamed);
+        right.RemoveAll(element => element.IsNamed);
+        var rightByIndex = right.ToDictionary(element => element.Index);
+        pairs.AddRange(left.Where(element => rightByIndex.ContainsKey(element.Index)).Select(element => (element, rightByIndex[element.Index])));
+        if (left.Count > 0 && right.Count > 0 && !HaveSameMarks(left, right))
+        {
+            ambiguous.Add([.. left, .. right]);
+        }
+
         return pairs;
     }
 
     /// <summary>
-    /// Pairs the elements that have the same identity. Several elements of one list can have the same identity; those
-    /// that also have the same marks are paired first, so a public element is not hidden because an equal one is secret.
+    /// Pairs the elements that have the same key.
     /// </summary>
-    private static List<(SensitiveListElement Left, SensitiveListElement Right)> PairSameIdentity(
+    private static void AddPairs(
         List<SensitiveListElement> left,
-        List<SensitiveListElement> right)
+        List<SensitiveListElement> right,
+        System.Func<SensitiveListElement, string> keyOf,
+        List<(SensitiveListElement Left, SensitiveListElement Right)> pairs,
+        List<List<SensitiveListElement>> ambiguous)
     {
-        var pairs = new List<(SensitiveListElement Left, SensitiveListElement Right)>();
-        foreach (var element in left.ToList())
+        var rightByKey = right.ToLookup(keyOf, System.StringComparer.Ordinal);
+        foreach (var same in left.GroupBy(keyOf, System.StringComparer.Ordinal))
         {
-            if (right.Find(other => other.Marks.HasSameMarks(element.Marks)) is { } same)
+            List<SensitiveListElement> sameLeft = [.. same];
+            List<SensitiveListElement> sameRight = [.. rightByKey[same.Key]];
+            if (sameRight.Count == 0)
             {
-                pairs.Add((element, same));
-                left.Remove(element);
-                right.Remove(same);
+                continue;
+            }
+
+            if (sameLeft.Count > 1 || sameRight.Count > 1)
+            {
+                PairSameMarks(sameLeft, sameRight, pairs);
+            }
+
+            // Which of the others belong together is unknown when there is more than one.
+            if (sameLeft.Count > 0 && sameRight.Count > 0)
+            {
+                pairs.AddRange(sameLeft.Select(element => (element, sameRight[0])));
+                pairs.AddRange(sameRight.Skip(1).Select(element => (sameLeft[0], element)));
+                if (sameLeft.Count > 1 || sameRight.Count > 1)
+                {
+                    ambiguous.Add([.. sameLeft, .. sameRight]);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Pairs elements that also have the same marks and removes them from the lists, so a public element is not hidden
+    /// because an equal one is secret.
+    /// </summary>
+    private static void PairSameMarks(
+        List<SensitiveListElement> left,
+        List<SensitiveListElement> right,
+        List<(SensitiveListElement Left, SensitiveListElement Right)> pairs)
+    {
+        var rightByMarks = right.GroupBy(element => element.Marks.Signature(), System.StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => new Queue<SensitiveListElement>(group), System.StringComparer.Ordinal);
+        var paired = new HashSet<SensitiveListElement>();
+        foreach (var element in left)
+        {
+            if (rightByMarks.TryGetValue(element.Marks.Signature(), out var candidates) && candidates.TryDequeue(out var other))
+            {
+                pairs.Add((element, other));
+                paired.Add(element);
+                paired.Add(other);
             }
         }
 
-        // Which of the others belong together is unknown, so a mark on any of them has to reach all of them. Every
-        // element is therefore paired with the first one of the other list, the left elements before and after the right.
-        if (left.Count > 0 && right.Count > 0)
-        {
-            var first = left.ConvertAll(element => (element, right[0]));
-            pairs.AddRange(first);
-            pairs.AddRange(right.Select(element => (left[0], element)));
-            pairs.AddRange(first);
-        }
-
-        return pairs;
+        left.RemoveAll(paired.Contains);
+        right.RemoveAll(paired.Contains);
     }
+
+    /// <summary>
+    /// Returns whether both lists have the same marks, in any order. Terraform then marked the elements where they are now.
+    /// </summary>
+    private static bool HaveSameMarks(List<SensitiveListElement> left, List<SensitiveListElement> right)
+        => left.Select(element => element.Marks.Signature()).Order(System.StringComparer.Ordinal)
+            .SequenceEqual(right.Select(element => element.Marks.Signature()).Order(System.StringComparer.Ordinal), System.StringComparer.Ordinal);
 }

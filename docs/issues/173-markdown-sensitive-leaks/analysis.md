@@ -19,6 +19,17 @@ below were reproduced on `main` at `994ddec7` with synthetic plans whose sensiti
 | 10 | Drift section | A value that only the planned change marks, or that only the drift marks | with the drift section |
 | 11 | Drift section, name of the resource | A name that the change or the drift marks, taken from the unmarked prior state | 1.54.0 |
 
+The code review found more cases of the same kind, which are fixed as well:
+
+- an unnamed block that moves and changes at the same time;
+- a marked flag (true or false) in a renamed block;
+- a secret pipeline variable that is renamed and is no secret under its new name, but keeps its value;
+- a text that moves to another attribute of the same block, such as from `source_address_prefix` to
+  `source_address_prefixes`;
+- a condition version whose mark is on the side without a version;
+- the drift of a deleted resource that the plan creates again;
+- the value of a managed child resource in the drift section, read from the unmarked prior state.
+
 "Since" is the first release with the code that causes the leak, found in the git history. Only 1.54.2 was run.
 
 Leak 6 needs a plan that marks no variable. The Azure DevOps provider marks the whole `variable` set as sensitive, and
@@ -36,8 +47,8 @@ The other leaks have separate causes:
 - **Large values (6):** the check for secret variables expected paths like `variable[@NAME]`, but since 1.50.0 the paths
   are `variable["NAME"].value`. It never matched.
 - **Outputs (9):** the mark of the after side replaced the mark of the before side.
-- **Names from the prior state (11):** the index of resource names skipped a sensitive name of the change, and then took
-  the same name from the prior state.
+- **Prior state (11):** `prior_state` can lack the marks that the change has, and the report read names and values from
+  it.
 
 ## Fix
 
@@ -45,9 +56,14 @@ The other leaks have separate causes:
 `ReportModelBuilder.Build` and shares the marks between the states of a resource: before and after the change, and the
 drift of the same resource. `SensitiveMarkSharing` decides what belongs together:
 
-- object properties by name;
-- list elements by `name`, then by equal content, then by position;
-- a value that left one element and turned up at the same attribute of another one (for example after a rename).
+- object properties by name, also when one side is empty;
+- list elements by `name`, then by equal content, then by content without the name, then by position;
+- a value that left one element and turned up at the same attribute of another one;
+- a text that left one attribute of an object and turned up at another one.
+
+When nothing says which elements belong together, a mark on an attribute counts for all of these elements.
+`SensitivePriorState` adds the marks of changed and drifted resources to the prior state, from which the report reads
+resource names and managed child resources.
 
 Marks are only ever added, so the rule can only hide more. With `--show-sensitive` it does not run. A plan without
 marks is passed through unchanged. All views keep their own code and read complete marks.
@@ -70,6 +86,9 @@ The condition heading shows `Condition (ABAC version (sensitive))`, the same tex
 - A value that did not change and only got or lost its mark is not a change. It has no row without
   `--show-unchanged-values`. This was already so for single attributes. Network security groups used to show such rules
   as removed and added when they moved; these rows were wrong and are gone.
+- When a block moves, provider tables such as the one for security rules can also hide the public value of the block
+  that is now at the old position. They apply the marks of both sides to both sides by position. This was already so on
+  `main` when Terraform marks both sides. It is safe, but hides more than needed; see Not covered.
 - A public value is not hidden because a secret elsewhere in the resource happens to have the same text.
 
 ## Checked and found clean
@@ -83,6 +102,8 @@ The condition heading shows `Condition (ABAC version (sensitive))`, the same tex
 
 ## Not covered
 
+- Provider tables that hide the public neighbour of a moved secret (see above). Reading only the marks of the own side
+  there needs a separate change, because per-side entries of plain lists would then be shown that are hidden today.
 - Equal values in **different** resources are not linked, for example a secret of one resource that another resource
   carries without a mark.
 - Status and diagnostic texts of action invocations, and texts of code analysis findings, are shown as the tools wrote
@@ -98,6 +119,7 @@ In `src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/Sensitivity/`:
   state only is not shown when all lists change their order.
 - `MovedValueSensitivityTests`, `PlanWideSensitivityTests`: one test per leak, which also checks that the change stays
   visible.
+- `ReviewCaseSensitivityTests`: the cases from the code review.
 - `SensitiveMarkSharingTests`: the shared rule itself.
 
 ## Open Questions

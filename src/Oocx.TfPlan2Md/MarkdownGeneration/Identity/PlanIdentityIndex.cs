@@ -113,13 +113,13 @@ internal sealed class PlanIdentityIndex
         foreach (var change in plan.ResourceChanges.OrderBy(rc => string.IsNullOrWhiteSpace(rc.Deposed) ? 0 : 1))
         {
             var action = change.Change.Actions.Contains("delete") && !change.Change.Actions.Contains("create") ? TerraformActions.Delete : "update";
-            builder.AddChange(change.Address, change.Type, action, change.Change);
+            builder.Add(change.Address, change.Type, action, change.Change.Before, change.Change.After, change.Change.AfterUnknown, change.Change.BeforeSensitive, change.Change.AfterSensitive);
         }
 
         // Drift-only resources (feature 147, drift entries show their display identity).
         foreach (var drift in plan.ResourceDrift ?? [])
         {
-            builder.AddChange(drift.Address, drift.Type, "update", drift.Change);
+            builder.Add(drift.Address, drift.Type, "update", drift.Change.Before, drift.Change.After, drift.Change.AfterUnknown, drift.Change.BeforeSensitive, drift.Change.AfterSensitive);
         }
 
         if (plan.PriorState is { ValueKind: JsonValueKind.Object } priorState
@@ -149,12 +149,6 @@ internal sealed class PlanIdentityIndex
         private readonly Dictionary<string, (string Name, string? Icon)> _byAddress = new(System.StringComparer.Ordinal);
 
         /// <summary>
-        /// The sensitivity marks of the resources that change or drifted, by address. The prior state can lack them, for
-        /// example when the plan makes a name sensitive, and must not bring the hidden name back (issue 173).
-        /// </summary>
-        private readonly Dictionary<string, SensitiveMarkNode> _marksByAddress = new(System.StringComparer.Ordinal);
-
-        /// <summary>
         /// Adds the resources of a state module and, recursively, its child modules.
         /// </summary>
         /// <param name="module">The module element.</param>
@@ -175,12 +169,6 @@ internal sealed class PlanIdentityIndex
                         && resource.TryGetProperty("values", out var values))
                     {
                         object? sensitive = resource.TryGetProperty("sensitive_values", out var sensitiveValues) ? sensitiveValues : null;
-                        if (_marksByAddress.TryGetValue(address, out var marks))
-                        {
-                            SensitiveMarkJson.ReadInto(marks, sensitive);
-                            sensitive = SensitiveMarkJson.ToJson(marks);
-                        }
-
                         Add(address, type, TerraformActions.Delete, values, null, null, sensitive, null);
                     }
                 }
@@ -196,30 +184,9 @@ internal sealed class PlanIdentityIndex
         }
 
         /// <summary>
-        /// Adds the two states of a planned change or a drift, and remembers their marks for the prior state.
-        /// </summary>
-        internal void AddChange(string address, string type, string action, Change change)
-        {
-            // A malformed plan can have an entry without an address; no prior state entry belongs to it.
-            if (!string.IsNullOrEmpty(address))
-            {
-                if (!_marksByAddress.TryGetValue(address, out var marks))
-                {
-                    marks = new SensitiveMarkNode();
-                    _marksByAddress[address] = marks;
-                }
-
-                SensitiveMarkJson.ReadInto(marks, change.BeforeSensitive);
-                SensitiveMarkJson.ReadInto(marks, change.AfterSensitive);
-            }
-
-            Add(address, type, action, change.Before, change.After, change.AfterUnknown, change.BeforeSensitive, change.AfterSensitive);
-        }
-
-        /// <summary>
         /// Adds one resource under the GUIDs of its indexed attributes, in both states.
         /// </summary>
-        private void Add(string address, string type, string action, object? before, object? after, object? afterUnknown, object? beforeSensitive, object? afterSensitive)
+        internal void Add(string address, string type, string action, object? before, object? after, object? afterUnknown, object? beforeSensitive, object? afterSensitive)
         {
             var display = ResourceDisplayIdentityResolver.Resolve(type, action, before, after, afterUnknown, beforeSensitive, afterSensitive, showSensitive, nameAttributes);
             if (string.Equals(display?.Path, "url", StringComparison.OrdinalIgnoreCase))

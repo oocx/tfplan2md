@@ -25,21 +25,15 @@ internal static class SensitiveMarkSharing
     /// <param name="rightMarks">The marks of <paramref name="right"/>.</param>
     internal static void Share(JsonElement left, SensitiveMarkNode leftMarks, JsonElement right, SensitiveMarkNode rightMarks)
     {
-        if (IsNoValue(left) || IsNoValue(right) || !(leftMarks.HasMarks || rightMarks.HasMarks))
+        var isWholeMarked = leftMarks.IsMarked || rightMarks.IsMarked;
+        if (!isWholeMarked && (IsNoValue(left) || IsNoValue(right) || !(leftMarks.HasMarks || rightMarks.HasMarks)))
         {
             return;
         }
 
-        var isWholeMarked = leftMarks.IsMarked || rightMarks.IsMarked;
         if (!isWholeMarked && left.ValueKind == JsonValueKind.Object && right.ValueKind == JsonValueKind.Object)
         {
-            foreach (var property in left.EnumerateObject())
-            {
-                if (right.TryGetProperty(property.Name, out var other))
-                {
-                    Share(property.Value, leftMarks.Property(property.Name), other, rightMarks.Property(property.Name));
-                }
-            }
+            ShareObjects(left, leftMarks, right, rightMarks);
         }
         else if (!isWholeMarked && left.ValueKind == JsonValueKind.Array && right.ValueKind == JsonValueKind.Array)
         {
@@ -52,6 +46,23 @@ internal static class SensitiveMarkSharing
             MarkWhole(left, leftMarks);
             MarkWhole(right, rightMarks);
         }
+    }
+
+    /// <summary>
+    /// Shares the marks of two objects by property. A property that one object lacks counts as an empty value, so a mark on
+    /// the empty side still hides the value of the other side.
+    /// </summary>
+    private static void ShareObjects(JsonElement left, SensitiveMarkNode leftMarks, JsonElement right, SensitiveMarkNode rightMarks)
+    {
+        var names = left.EnumerateObject().Concat(right.EnumerateObject()).Select(property => property.Name);
+        foreach (var name in names.Distinct(System.StringComparer.Ordinal))
+        {
+            _ = left.TryGetProperty(name, out var leftValue);
+            _ = right.TryGetProperty(name, out var rightValue);
+            Share(leftValue, leftMarks.Property(name), rightValue, rightMarks.Property(name));
+        }
+
+        SensitiveAttributeMoves.Share(left, leftMarks, right, rightMarks);
     }
 
     /// <summary>
@@ -81,12 +92,13 @@ internal static class SensitiveMarkSharing
     {
         var leftElements = SensitiveListElement.ReadContainers(left, leftMarks);
         var rightElements = SensitiveListElement.ReadContainers(right, rightMarks);
-        var pairs = SensitiveListPairing.Pair(leftElements, rightElements);
+        var pairs = SensitiveListPairing.Pair(leftElements, rightElements, out var ambiguous);
         foreach (var pair in pairs)
         {
             Share(pair.Left.Value, pair.Left.Marks, pair.Right.Value, pair.Right.Marks);
         }
 
+        ambiguous.ForEach(SensitiveMarkSpreading.Spread);
         SensitiveMovedValues.Share(leftElements, rightElements, pairs);
     }
 

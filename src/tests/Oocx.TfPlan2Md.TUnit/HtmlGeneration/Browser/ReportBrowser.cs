@@ -1,7 +1,6 @@
 using Microsoft.Playwright;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.TestData;
-using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
@@ -89,23 +88,6 @@ internal static class ReportBrowser
     }
 
     /// <summary>
-    /// Closes the browser at the end of the test session.
-    /// </summary>
-    /// <returns>A task.</returns>
-    [After(TestSession)]
-    public static async Task CloseAsync()
-    {
-        if (_browser is not null)
-        {
-            await _browser.CloseAsync();
-            _browser = null;
-        }
-
-        _playwright?.Dispose();
-        _playwright = null;
-    }
-
-    /// <summary>
     /// Starts Chromium on first use, installing it when Playwright has none.
     /// </summary>
     /// <param name="cancellationToken">Cancels the wait for another test's launch.</param>
@@ -118,6 +100,9 @@ internal static class ReportBrowser
             if (_browser is null)
             {
                 _playwright = await Playwright.CreateAsync();
+                // Not an [After(TestSession)] hook: TUnit runs those when any test reaches its timeout, which closed
+                // the browser under the tests still using it. Disposing the driver closes its browsers.
+                AppDomain.CurrentDomain.ProcessExit += (_, _) => _playwright.Dispose();
                 var options = new BrowserTypeLaunchOptions { Headless = true };
                 try
                 {

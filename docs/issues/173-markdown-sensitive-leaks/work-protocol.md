@@ -19,6 +19,23 @@
 ### Developer
 
 - **Date:** 2026-12-22
+- **Summary:** Marks are shared between the states of a resource before the report is built (SensitivePlanMarks, SensitiveMarkSharing); condition versions, secret variable rows, outputs, drift and the name index are fixed separately. The new tests without the unit tests of the new class were also run against unmodified main: 24 of 34 failed there (first version of the tests, with plain list entries still included), all pass on the branch. Full suite: 3754 passed, 0 failed. Byte comparison of old and new output over all plans in TestData and examples in 5 modes: only the three new secrets plans differ, and they are identical with --show-sensitive.
+- **Artifacts Produced:** src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/Sensitive*.cs; Providers/AzureDevOps/Models/AzureDevOpsSecretRows.cs; tests under MarkdownGeneration/Sensitivity; docs/architecture.md; docs/features.md; release-notes.md
+- **Problems Encountered:** The first version also shared marks of plain list entries, which broke the recorded decision of feature 148; that part was removed and recorded as an open question.
+- **Cost:** unavailable (work was done in the driving session, which reports no usage per role)
+- **Cost:** unavailable (work was done in the driving session, which reports no usage per role)
+
+### Code Reviewer
+
+- **Date:** 2026-12-22
+- **Summary:** Reviewed against origin/main in codex (gpt-6.2-sol). Verdict: REWORK. Findings: 8 Blocker, 5 Major
+- **Artifacts Produced:** docs/issues/173-markdown-sensitive-leaks/code-review.md
+- **Problems Encountered:** None
+- **Cost:** unavailable (reviewer CLI reported no usage)
+
+### Developer (round 2)
+
+- **Date:** 2026-12-22
 - **Summary:** Handled the first review round (Codex, gpt-6.2-sol, verdict REWORK). All seven leaks it reported were reproduced and fixed, each with a test: unnamed blocks that move and change, flags in renamed blocks, renamed secret variables, texts that change their attribute, condition versions beside an empty side, drift before a recreate, and managed children read from the prior state. Pairing no longer takes quadratic time (5000 moved rules: 1.4 s, main 1.0 s). The style guide, the UAT plan and the demo reports were added or updated. Not changed: provider tables still hide the public neighbour of a moved secret, as on main; the reason is in analysis.md. Full suite: 3766 passed, 0 failed. Byte comparison in 5 modes: no existing plan in TestData or examples differs. Coverage in the first round: line 95.60 %, branch 87.38 %. Docker tests: ran, 20 passed (first round). Release build: 0 warnings. dotnet format --verify-no-changes: clean (also as commit hook).
 - **Artifacts Produced:** src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/Sensitive*.cs; Providers/AzureDevOps/Models/RenamedSecretVariables.cs; TestData/Sensitivity; ReviewCaseSensitivityTests.cs; uat-plan.json; uat-plan.md; docs/report-style-guide.md
 - **Problems Encountered:** The first commit attempts failed because the git hooks and the Debug build of the source generator were missing in the new worktree.

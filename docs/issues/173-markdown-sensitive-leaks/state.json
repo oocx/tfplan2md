@@ -8,7 +8,9 @@
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "Should entries of plain lists (such as [\"a\", \"b\"]) be hidden on both sides when Terraform marks them on one side only? Feature 148 records the decision of 2026-10-16 to mask them per side; the task for this fix asks to hide every value on both sides.",

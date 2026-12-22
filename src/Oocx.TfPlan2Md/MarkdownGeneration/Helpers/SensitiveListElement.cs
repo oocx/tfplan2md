@@ -41,13 +41,13 @@ internal sealed class SensitiveListElement(JsonElement value, SensitiveMarkNode 
         => list.EnumerateArray().All(item => item.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array));
 
     /// <summary>
-    /// Reads the elements of a list with their marks and identities. A plain list has none.
+    /// Reads the elements of a list with their marks and identities.
     /// </summary>
     /// <param name="list">The list.</param>
     /// <param name="marks">The marks of the list.</param>
     /// <returns>The elements in their order.</returns>
     internal static List<SensitiveListElement> ReadAll(JsonElement list, SensitiveMarkNode marks)
-        => IsPlainList(list) ? [] : list.EnumerateArray().Select((value, index) => Read(value, marks.Item(index), index)).ToList();
+        => list.EnumerateArray().Select((value, index) => Read(value, marks.Item(index), index)).ToList();
 
     /// <summary>
     /// Returns the content of a named element without its name, which stays the same when the element is renamed.

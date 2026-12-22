@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
@@ -26,7 +25,7 @@ internal static class SensitiveMarkSharing
     internal static void Share(JsonElement left, SensitiveMarkNode leftMarks, JsonElement right, SensitiveMarkNode rightMarks)
     {
         var isWholeMarked = leftMarks.IsMarked || rightMarks.IsMarked;
-        if (!isWholeMarked && (IsNoValue(left) || IsNoValue(right) || !(leftMarks.HasMarks || rightMarks.HasMarks)))
+        if (!isWholeMarked && (SensitiveJsonValue.IsNoValue(left) || SensitiveJsonValue.IsNoValue(right) || !(leftMarks.HasMarks || rightMarks.HasMarks)))
         {
             return;
         }
@@ -43,8 +42,8 @@ internal static class SensitiveMarkSharing
         {
             // The whole value is marked, or it changed its form, for example from an object to JSON text, so that single
             // marks cannot be mapped.
-            MarkWhole(left, leftMarks);
-            MarkWhole(right, rightMarks);
+            SensitiveJsonValue.MarkWhole(left, leftMarks);
+            SensitiveJsonValue.MarkWhole(right, rightMarks);
         }
     }
 
@@ -54,42 +53,31 @@ internal static class SensitiveMarkSharing
     /// </summary>
     private static void ShareObjects(JsonElement left, SensitiveMarkNode leftMarks, JsonElement right, SensitiveMarkNode rightMarks)
     {
-        var names = left.EnumerateObject().Concat(right.EnumerateObject()).Select(property => property.Name);
-        foreach (var name in names.Distinct(System.StringComparer.Ordinal))
+        var leftValues = SensitiveJsonValue.ReadProperties(left);
+        var rightValues = SensitiveJsonValue.ReadProperties(right);
+        foreach (var name in leftValues.Keys.Union(rightValues.Keys, System.StringComparer.Ordinal))
         {
-            _ = left.TryGetProperty(name, out var leftValue);
-            _ = right.TryGetProperty(name, out var rightValue);
-            Share(leftValue, leftMarks.Property(name), rightValue, rightMarks.Property(name));
+            Share(leftValues.GetValueOrDefault(name), leftMarks.Property(name), rightValues.GetValueOrDefault(name), rightMarks.Property(name));
         }
 
         SensitiveAttributeMoves.Share(left, leftMarks, right, rightMarks);
     }
 
     /// <summary>
-    /// Marks a whole value. A list of blocks that has marks of its own keeps them instead: every reader checks a mark on
-    /// the whole list in both states, and Azure DevOps ignores that mark for its variables and relies on the single marks
-    /// (docs/issues/167-rendering-fixes/analysis.md, D2).
-    /// </summary>
-    private static void MarkWhole(JsonElement value, SensitiveMarkNode marks)
-    {
-        var isMarkedBlockList = marks.HasMarks
-            && value.ValueKind == JsonValueKind.Array
-            && value.EnumerateArray().Any(item => item.ValueKind == JsonValueKind.Object);
-        if (!isMarkedBlockList)
-        {
-            marks.Mark();
-        }
-    }
-
-    /// <summary>
     /// Shares the marks of two lists.
     /// </summary>
     /// <remarks>
-    /// The entries of a list with only texts, numbers and flags keep the marks of their own state: the Maintainer decided that such an entry is
-    /// masked per side (docs/features/148-compact-collection-diffs/specification.md, "Sensitive Values in Collections").
+    /// When both lists have only texts, numbers and flags, the entries keep the marks of their own state: the Maintainer
+    /// decided that such an entry is masked per side
+    /// (docs/features/148-compact-collection-diffs/specification.md, "Sensitive Values in Collections").
     /// </remarks>
     private static void ShareLists(JsonElement left, SensitiveMarkNode leftMarks, JsonElement right, SensitiveMarkNode rightMarks)
     {
+        if (SensitiveListElement.IsPlainList(left) && SensitiveListElement.IsPlainList(right))
+        {
+            return;
+        }
+
         var leftElements = SensitiveListElement.ReadAll(left, leftMarks);
         var rightElements = SensitiveListElement.ReadAll(right, rightMarks);
         var pairs = SensitiveListPairing.Pair(leftElements, rightElements, out var ambiguous);
@@ -101,18 +89,4 @@ internal static class SensitiveMarkSharing
         ambiguous.ForEach(SensitiveMarkSpreading.Spread);
         SensitiveMovedValues.Share(leftElements, rightElements, pairs);
     }
-
-    /// <summary>
-    /// Returns whether there is nothing to hide: null, an empty string or an empty list or object.
-    /// </summary>
-    /// <param name="value">The value.</param>
-    /// <returns><see langword="true"/> when the value is empty.</returns>
-    internal static bool IsNoValue(JsonElement value) => value.ValueKind switch
-    {
-        JsonValueKind.Null or JsonValueKind.Undefined => true,
-        JsonValueKind.String => value.ValueEquals(string.Empty),
-        JsonValueKind.Array => value.GetArrayLength() == 0,
-        JsonValueKind.Object => !value.EnumerateObject().Any(),
-        _ => false
-    };
 }

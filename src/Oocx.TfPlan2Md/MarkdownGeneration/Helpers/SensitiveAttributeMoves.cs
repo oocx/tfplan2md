@@ -66,5 +66,5 @@ internal static class SensitiveAttributeMoves
     /// <summary>
     /// Returns whether a value is a text that is not empty.
     /// </summary>
-    private static bool IsText(JsonElement value) => value.ValueKind == JsonValueKind.String && !SensitiveMarkSharing.IsNoValue(value);
+    private static bool IsText(JsonElement value) => value.ValueKind == JsonValueKind.String && !SensitiveJsonValue.IsNoValue(value);
 }

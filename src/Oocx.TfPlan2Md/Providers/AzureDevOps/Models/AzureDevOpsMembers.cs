@@ -112,6 +112,12 @@ internal sealed record AzureDevOpsMembers(
             }
 
             var unknown = hasAfter ? UnknownMemberLabel.For(child, attribute) : null;
+            // With members known only after apply, nothing says which previous ones leave: the child's card shows both sides.
+            if (unknown is not null && hasBefore)
+            {
+                return [];
+            }
+
             if (unknown is not null)
             {
                 after.Add(unknown);

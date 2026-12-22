@@ -153,4 +153,3 @@ internal sealed record AzureAdGroupMembers(
         return string.IsNullOrEmpty(value) ? null : value;
     }
 }
-

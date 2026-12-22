@@ -1,0 +1,116 @@
+using AwesomeAssertions;
+using Oocx.TfPlan2Md.Parsing;
+using TUnit.Core;
+
+namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
+
+/// <summary>
+/// Behaviour of the Azure DevOps HTML views that the snapshots do not cover.
+/// Related feature: docs/features/171-html-output/architecture.md (§3.3 provider views, §3.4).
+/// </summary>
+public class HtmlAzureDevOpsViewTests
+{
+    /// <summary>A plain value that is long enough to be shown below the table.</summary>
+    private static readonly string LargeValue = new('x', 200);
+
+    /// <summary>
+    /// A large plain variable that takes the position a secret variable had before does not stop the report: the generic
+    /// secret rule reads positions, the variable table reads names.
+    /// </summary>
+    [Test]
+    public void ReorderedLargeVariable_IsShown()
+    {
+        var html = Render(
+            "azuredevops_variable_group",
+            """
+            "actions": ["update"],
+            "before": { "name": "vg", "variable": [
+              { "name": "secret", "value": "SENTINEL-171-hidden", "is_secret": true },
+              { "name": "plain", "value": "short", "is_secret": false } ] },
+            "after": { "name": "vg", "variable": [
+              { "name": "plain", "value": "LARGE", "is_secret": false },
+              { "name": "secret", "value": "SENTINEL-171-hidden", "is_secret": true } ] }
+            """.Replace("LARGE", LargeValue, StringComparison.Ordinal));
+
+        html.Should().Contain(LargeValue).And.NotContain("SENTINEL-171");
+    }
+
+    /// <summary>A rotated secret of a build definition variable stays visible as a change, with both values hidden.</summary>
+    [Test]
+    public void RotatedBuildVariableSecret_StaysVisible()
+    {
+        var html = Render(
+            "azuredevops_build_definition",
+            """
+            "actions": ["update"],
+            "before": { "name": "ci", "variable": [ { "name": "rotated_token", "is_secret": true, "secret_value": "SENTINEL-171-old" } ] },
+            "after": { "name": "ci", "variable": [ { "name": "rotated_token", "is_secret": true, "secret_value": "SENTINEL-171-new" } ] },
+            "before_sensitive": { "variable": [ { "secret_value": true } ] },
+            "after_sensitive": { "variable": [ { "secret_value": true } ] }
+            """);
+
+        html.Should().Contain("rotated_token").And.Contain("<del").And.Contain("<ins").And.NotContain("SENTINEL-171");
+    }
+
+    /// <summary>
+    /// A membership resource whose members are known only after apply does not report the previous members as removed.
+    /// </summary>
+    [Test]
+    public void MembershipWithUnknownMembers_ReportsNoRemovalOnTheGroup()
+    {
+        var json = """
+            { "format_version": "1.2", "terraform_version": "1.14.0", "resource_changes": [
+              { "address": "azuredevops_group.team", "mode": "managed", "type": "azuredevops_group", "name": "team",
+                "provider_name": "registry.terraform.io/microsoft/azuredevops", "change": { "actions": ["no-op"],
+                "before": { "descriptor": "aadgp.team", "display_name": "Team" },
+                "after": { "descriptor": "aadgp.team", "display_name": "Team" }, "after_unknown": {} } },
+              { "address": "azuredevops_group_membership.team", "mode": "managed", "type": "azuredevops_group_membership", "name": "team",
+                "provider_name": "registry.terraform.io/microsoft/azuredevops", "change": { "actions": ["update"],
+                "before": { "group": "aadgp.team", "members": ["aadgp.previous"] },
+                "after": { "group": "aadgp.team" }, "after_unknown": { "members": true } } }
+            ] }
+            """;
+
+        var html = HtmlTestSupport.Render(new TerraformPlanParser().Parse(json), mappingPath: null).Html;
+
+        html.Should().Contain("aadgp.previous").And.NotContain("aria-label=\"removed\"");
+    }
+
+    /// <summary>The jobs of a created pipeline are facts, one group per job.</summary>
+    [Test]
+    public void CreatedBuildDefinition_ShowsItsJobsAsFacts()
+    {
+        var html = Render(
+            "azuredevops_build_definition",
+            """
+            "actions": ["create"], "before": null,
+            "after": { "name": "ci", "jobs": [
+              { "name": "Build", "ref_name": "build", "condition": "succeeded()", "job_timeout_in_minutes": 60 },
+              { "name": "Test", "ref_name": "test", "condition": "always()", "job_timeout_in_minutes": 30 } ] }
+            """);
+
+        html.Should().Contain("class=\"block-facts\"")
+            .And.Contain("succeeded()").And.Contain("always()")
+            .And.NotContain("jobs[0]", because: "the facts claim the job rows");
+    }
+
+    /// <summary>A user entitlement's summary line names the user, the license type and the licensing source.</summary>
+    [Test]
+    public void UserEntitlementSummary_ShowsUserLicenseAndSource()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "azuredevops-user-entitlement-plan.json")));
+
+        var html = HtmlTestSupport.Render(plan, mappingPath: null).Html;
+
+        var start = html.IndexOf("<code>alice</code></h4>", StringComparison.Ordinal);
+        start.Should().BeGreaterThan(0);
+        html[start..html.IndexOf("</summary>", start, StringComparison.Ordinal)]
+            .Should().Contain("alice@example.com").And.Contain("express").And.Contain("msdn");
+    }
+
+    private static string Render(string type, string change)
+    {
+        var json = $$"""{ "format_version": "1.2", "terraform_version": "1.14.0", "resource_changes": [ { "address": "{{type}}.example", "mode": "managed", "type": "{{type}}", "name": "example", "provider_name": "registry.terraform.io/microsoft/azuredevops", "change": { {{change}} } } ] }""";
+        return HtmlTestSupport.Render(new TerraformPlanParser().Parse(json), mappingPath: null).Html;
+    }
+}

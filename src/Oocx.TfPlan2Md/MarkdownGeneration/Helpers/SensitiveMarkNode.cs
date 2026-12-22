@@ -78,17 +78,17 @@ internal sealed class SensitiveMarkNode
     }
 
     /// <summary>
-    /// Returns whether another structure marks the same values.
+    /// Returns a text that is equal for two structures exactly when they mark the same values.
     /// </summary>
-    /// <param name="other">The other marks.</param>
-    /// <returns><see langword="true"/> when both mark the same values.</returns>
-    internal bool HasSameMarks(SensitiveMarkNode other)
-        => IsMarked || other.IsMarked
-            ? IsMarked == other.IsMarked
-            : Enumerable.Range(0, Math.Max(_items.Count, other._items.Count))
-                .All(index => HasSameMarks(_items.ElementAtOrDefault(index), other._items.ElementAtOrDefault(index)))
-                && _properties.Keys.Union(other._properties.Keys, StringComparer.Ordinal)
-                    .All(name => HasSameMarks(_properties.GetValueOrDefault(name), other._properties.GetValueOrDefault(name)));
+    /// <returns>The text; empty when nothing is marked.</returns>
+    internal string Signature()
+        => IsMarked
+            ? "*"
+            : string.Concat(
+                _items.Select((item, index) => (Key: $"[{index}", Marks: item.Signature()))
+                    .Concat(_properties.OrderBy(property => property.Key, StringComparer.Ordinal).Select(property => (Key: $"{{{property.Key}", Marks: property.Value.Signature())))
+                    .Where(entry => entry.Marks.Length > 0)
+                    .Select(entry => $"{entry.Key}:{entry.Marks}}}"));
 
     /// <summary>
     /// Counts the marks. Marks are only ever added, so an equal count means nothing changed.
@@ -96,12 +96,4 @@ internal sealed class SensitiveMarkNode
     /// <returns>The number of marked nodes.</returns>
     internal int CountMarks()
         => (IsMarked ? 1 : 0) + _items.Sum(item => item.CountMarks()) + _properties.Values.Sum(property => property.CountMarks());
-
-    /// <summary>
-    /// Compares two marks, where a missing entry marks nothing.
-    /// </summary>
-    private static bool HasSameMarks(SensitiveMarkNode? left, SensitiveMarkNode? right)
-        => left is null || right is null
-            ? !(left ?? right)!.HasMarks
-            : left.HasSameMarks(right);
 }

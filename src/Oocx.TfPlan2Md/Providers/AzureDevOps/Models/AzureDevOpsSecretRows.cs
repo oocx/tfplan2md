@@ -16,16 +16,15 @@ internal static class AzureDevOpsSecretRows
     /// Replaces the values of secret variables in the resource's attribute rows, unless sensitive values are shown.
     /// </summary>
     /// <param name="context">The view model context of a variable group or build definition.</param>
-    /// <param name="secretNames">Reads the names of the variables that are secret before or after the change.</param>
-    internal static void Mask(ApplyViewModelContext context, Func<object?, object?, IReadOnlySet<string>> secretNames)
+    /// <param name="secretNames">The names of the variables whose value is hidden before or after the change.</param>
+    internal static void Mask(ApplyViewModelContext context, IEnumerable<string> secretNames)
     {
         if (context.ShowSensitive || context.AttributeChanges is not List<AttributeChangeModel> rows)
         {
             return;
         }
 
-        var change = context.ResourceChange.Change;
-        var names = secretNames(change.Before, change.After);
+        var names = secretNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (var index = 0; index < rows.Count; index++)
         {
             if (!rows[index].IsSensitive && IsSecretValue(context.Model, rows[index].Name, names))

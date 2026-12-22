@@ -17,11 +17,13 @@ internal static class AzureDevOpsVariablePairs
     /// <param name="showSensitive">Whether sensitivity marks are ignored (<c>--show-sensitive</c>).</param>
     /// <returns>The before and after variables.</returns>
     internal static (IReadOnlyList<VariableValues> Before, IReadOnlyList<VariableValues> After) VariableGroup(Change change, bool showSensitive)
-        => VariableSensitivity.ShareMasks(
+        => RenamedSecretVariables.Share(VariableSensitivity.ShareMasks(
             VariableGroupExtractors.ExtractVariables(change.Before, showSensitive ? null : change.BeforeSensitive),
             VariableGroupExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive),
             variable => variable.Name,
             variable => variable.MaskedFields,
+            (variable, masks) => variable with { MaskedFields = masks }),
+            variable => new RenamedSecretVariables.NamedValue(variable.Name, variable.Value, variable.IsSecret && !showSensitive, variable.MaskedFields),
             (variable, masks) => variable with { MaskedFields = masks });
 
     /// <summary>
@@ -31,10 +33,12 @@ internal static class AzureDevOpsVariablePairs
     /// <param name="showSensitive">Whether sensitivity marks are ignored (<c>--show-sensitive</c>).</param>
     /// <returns>The before and after variables.</returns>
     internal static (IReadOnlyList<BuildDefinitionVariableValues> Before, IReadOnlyList<BuildDefinitionVariableValues> After) BuildDefinition(Change change, bool showSensitive)
-        => VariableSensitivity.ShareMasks(
+        => RenamedSecretVariables.Share(VariableSensitivity.ShareMasks(
             BuildDefinitionExtractors.ExtractVariables(change.Before, showSensitive ? null : change.BeforeSensitive),
             BuildDefinitionExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive),
             variable => variable.Name,
             variable => variable.MaskedFields,
+            (variable, masks) => variable with { MaskedFields = masks }),
+            variable => new RenamedSecretVariables.NamedValue(variable.Name, variable.Value, variable.IsSecret && !showSensitive, variable.MaskedFields),
             (variable, masks) => variable with { MaskedFields = masks });
 }

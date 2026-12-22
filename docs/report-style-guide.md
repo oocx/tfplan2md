@@ -533,7 +533,7 @@ Custom templates (e.g., Firewall, NSG, Role Assignments) must adhere to these gu
 **Role assignment condition section** (`azurerm_role_assignment`, azapi role assignments and PIM schedule requests with an ABAC condition):
 
 - Placed after the attribute or body table (and before azapi output values). The condition and its version are never table rows.
-- Heading line: bold label with the version and a plain verdict, for example `**Condition (ABAC v2.0):** role assignment delegation` or `**Condition (ABAC v1.0 → v2.0):** changed`.
+- Heading line: bold label with the version and a plain verdict, for example `**Condition (ABAC v2.0):** role assignment delegation` or `**Condition (ABAC v1.0 → v2.0):** changed`. A version that is sensitive on either side shows as `**Condition (ABAC version (sensitive)):** ...`, a change of it as `**Condition (ABAC version (sensitive) → (sensitive)):** ...`.
 - Warnings follow as one bullet each, in the code-analysis style: severity icon, bold severity, finding text, for example `- ⚠️ **High:** ...`, `- ℹ️ **Low:** ...`. Action names in warnings are code-formatted (`` `Assign roles` ``).
 - On update, `Changes:` is followed by one bullet per change, `Action — dimension: added X; removed Y`.
 - The summary table has the columns Action, Allowed roles, Allowed principal types, Allowed principals. Resolved values are plain text with their icon (`🛡️` role, `👤`/`👥`/`💻` principal); unresolved GUIDs are code spans. A row without a clause shows `not restricted by this condition` in its second cell and leaves the others empty.

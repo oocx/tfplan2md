@@ -47,10 +47,12 @@ internal static class SensitivePlanMarks
         }
 
         // Drift without a planned change was not reached above. Sharing twice changes nothing.
+        drift = drift?.ConvertAll(resource => resource with { Change = Share(resource.Change) });
         return plan with
         {
             ResourceChanges = changes,
-            ResourceDrift = drift?.ConvertAll(resource => resource with { Change = Share(resource.Change) })
+            ResourceDrift = drift,
+            PriorState = SensitivePriorState.Share(plan.PriorState, changes, drift ?? [])
         };
     }
 
@@ -89,14 +91,16 @@ internal static class SensitivePlanMarks
     /// </summary>
     private static void ShareAlong(State[] states)
     {
-        for (var index = 1; index < states.Length; index++)
+        // A resource that was deleted and is created again has no state in between; the marks must still cross that gap.
+        var existing = Array.FindAll(states, state => state.Exists);
+        for (var index = 1; index < existing.Length; index++)
         {
-            states[index - 1].ShareWith(states[index]);
+            existing[index - 1].ShareWith(existing[index]);
         }
 
-        for (var index = states.Length - 2; index > 0; index--)
+        for (var index = existing.Length - 2; index > 0; index--)
         {
-            states[index - 1].ShareWith(states[index]);
+            existing[index - 1].ShareWith(existing[index]);
         }
     }
 
@@ -145,6 +149,9 @@ internal static class SensitivePlanMarks
 
         /// <summary>Reads the after state of a change.</summary>
         internal static State After(Change change) => new(change.After, change.AfterSensitive);
+
+        /// <summary>Gets a value indicating whether the resource exists in this state.</summary>
+        internal bool Exists => _value is JsonElement { ValueKind: JsonValueKind.Object };
 
         /// <summary>Shares the marks of two states with each other.</summary>
         internal void ShareWith(State other)

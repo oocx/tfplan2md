@@ -26,25 +26,21 @@ internal static class SensitiveMovedValues
         var rightLeaves = CollectMoved(rightElements, pairs.ToLookup(pair => pair.Right, pair => pair.Left)).ToLookup(leaf => leaf.Key);
         foreach (var same in CollectMoved(leftElements, pairs.ToLookup(pair => pair.Left, pair => pair.Right)).GroupBy(leaf => leaf.Key))
         {
-            var leaves = same.Concat(rightLeaves[same.Key]).ToList();
-            if (rightLeaves.Contains(same.Key) && leaves.Exists(leaf => leaf.IsSensitive))
-            {
-                leaves.ForEach(leaf => leaf.Marks.Mark());
-            }
+            SensitiveLeaf.MarkAll(same, rightLeaves[same.Key]);
         }
     }
 
     /// <summary>
     /// Returns the values of a list that the matching element in the other state does not have in the same attribute.
     /// </summary>
-    private static List<Leaf> CollectMoved(List<SensitiveListElement> elements, ILookup<SensitiveListElement, SensitiveListElement> counterparts)
+    private static List<SensitiveLeaf> CollectMoved(List<SensitiveListElement> elements, ILookup<SensitiveListElement, SensitiveListElement> counterparts)
     {
-        var moved = new List<Leaf>();
+        var moved = new List<SensitiveLeaf>();
         foreach (var element in elements)
         {
-            var leaves = new List<Leaf>();
+            var leaves = new List<SensitiveLeaf>();
             CollectLeaves(element.Value, element.Marks, string.Empty, inherited: false, leaves);
-            var stayed = new List<Leaf>();
+            var stayed = new List<SensitiveLeaf>();
             foreach (var counterpart in counterparts[element].Distinct())
             {
                 CollectLeaves(counterpart.Value, counterpart.Marks, string.Empty, inherited: false, stayed);
@@ -60,7 +56,7 @@ internal static class SensitiveMovedValues
     /// <summary>
     /// Collects the strings and numbers of a value. Booleans are left out: they say nothing about where a value went.
     /// </summary>
-    private static void CollectLeaves(JsonElement value, SensitiveMarkNode marks, string path, bool inherited, List<Leaf> leaves)
+    private static void CollectLeaves(JsonElement value, SensitiveMarkNode marks, string path, bool inherited, List<SensitiveLeaf> leaves)
     {
         var isSensitive = inherited || marks.IsMarked;
         switch (value.ValueKind)
@@ -86,16 +82,8 @@ internal static class SensitiveMovedValues
 
                 break;
             case JsonValueKind.String or JsonValueKind.Number when !SensitiveMarkSharing.IsNoValue(value):
-                leaves.Add(new Leaf((path, CollectionValues.Compact(value)), marks, isSensitive));
+                leaves.Add(new SensitiveLeaf((path, CollectionValues.Compact(value)), marks, isSensitive));
                 break;
         }
     }
-
-    /// <summary>
-    /// One string or number in a list element.
-    /// </summary>
-    /// <param name="Key">The attribute path without indices, and the value.</param>
-    /// <param name="Marks">The marks of the value.</param>
-    /// <param name="IsSensitive">Whether the value or anything around it is marked.</param>
-    private sealed record Leaf((string Path, string Value) Key, SensitiveMarkNode Marks, bool IsSensitive);
 }

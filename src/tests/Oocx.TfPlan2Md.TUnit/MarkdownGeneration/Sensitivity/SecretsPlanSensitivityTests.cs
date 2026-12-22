@@ -36,6 +36,10 @@ public class SecretsPlanSensitivityTests
 
                 Lines(markdown).Should().BeEmpty($"mode '{string.Join(' ', mode)}' with mapping '{mapping}' must hide every sensitive value");
                 markdown.Should().Contain("(sensitive)");
+
+                // Hiding a value must not remove a resource from the report.
+                var shown = RenderPlan(planName, mapping, [.. mode, "--render-target", renderTarget, "--show-sensitive"]);
+                ResourceHeadings(markdown).Should().Be(ResourceHeadings(shown));
             }
         }
     }
@@ -54,6 +58,12 @@ public class SecretsPlanSensitivityTests
     [Arguments("azurerm-view-secrets-plan", "SENTINEL-171-VIEW-ACTION")]
     public void Render_ShowSensitive_ShowsValue(string planName, string value)
         => RenderPlan(planName, mapping: null, ["--show-sensitive"]).Should().Contain(value);
+
+    /// <summary>
+    /// Counts the resource summaries of a report.
+    /// </summary>
+    private static int ResourceHeadings(string markdown)
+        => markdown.Split('\n').Count(line => line.Contains("<summary>", StringComparison.Ordinal) && line.Contains("<b><code>", StringComparison.Ordinal));
 
     /// <summary>
     /// Renders a secrets plan.

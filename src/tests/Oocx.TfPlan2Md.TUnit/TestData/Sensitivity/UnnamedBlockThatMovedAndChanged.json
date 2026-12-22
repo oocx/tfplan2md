@@ -1,0 +1,52 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "foo_thing.ex",
+      "mode": "managed",
+      "type": "foo_thing",
+      "name": "ex",
+      "provider_name": "registry.terraform.io/acme/foo",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "items": [
+            {
+              "id": "a",
+              "token": "LEAK-old"
+            },
+            {
+              "id": "b",
+              "token": "public"
+            }
+          ]
+        },
+        "after": {
+          "items": [
+            {
+              "id": "b",
+              "token": "public"
+            },
+            {
+              "id": "a",
+              "token": "LEAK-new"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "items": [
+            {
+              "token": true
+            },
+            {}
+          ]
+        },
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

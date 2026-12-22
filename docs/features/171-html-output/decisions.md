@@ -750,6 +750,40 @@ was checked, what remains uncertain, and one suggested next step.
     3. #18 `msgraph-conditional-access.html`: long role and application lists, a member known after apply.
     4. #6, the demo.
   - **Next:** the Azure DevOps views. Review #11 (Codex) from `83f5e47d`.
+- **2026-12-22** — §3.7 step 4, Azure DevOps: the last provider views are built. No resource of any provider shows the
+  "specialised view not yet available" notice, and its code is removed. Commits `d82a4209` (views), `5c5e1d42`
+  (duplicated `data-wrap`, also in the Azure AD member table), `b1f418f7` (demo) and `02598551` (review #11 fixes).
+  - **Gap check:** variable groups and build definitions showed generic rows without the variables, Key Vault and block
+    tables; groups and teams had no member or administrator table; membership resources showed raw descriptors. A real
+    plan marks the whole `variable` set sensitive, so HTML hid every variable while markdown shows those that are no
+    secret. User entitlements and the other types were already at parity and keep the generic card.
+  - **Review #11:** REWORK, 1 Blocker and 3 Major, all valid and fixed ([reviews.md](reviews.md)).
+  - **Checked:** after the review fixes `scripts/test-2x.sh --all` 4,037 of 4,056; all 19 failures were browser tests
+    after Chromium died, and the browser classes alone passed 57 of 57. html-validate 11.29.0 passed on 186 reports,
+    `dotnet format --verify-no-changes` is clean, the demo is 149,105 bytes and the 1,000-resource size test passes.
+    Markdown snapshots are unchanged; the demo markdown changed only in its header. Screenshots at 1,000 and 480 px,
+    light and dark, with and without a mapping and with `--no-resolve-guids`. Not run: Docker, NativeAOT (so the binary
+    size gate), CoverageEnforcer.
+  - **Decided in passing, to confirm:**
+    1. HTML shows the variables that are no secret although Terraform marks the whole `variable` set, as markdown does
+       (issue 167, decision D2). The generic rows hid them before.
+    2. A changed build definition block stays as rows in the attribute table; only created, deleted and unchanged blocks
+       are facts.
+    3. With members known only after apply, an updated membership resource adds nothing to the group's member table.
+    4. A variable's large value shows in its cell when the generic secret rule hides the row by its position.
+  - **Known gaps:**
+    1. Markdown (not changed here; no secret is shown): when only the `secret_value` of a build definition variable
+       changes, the summary line names the variable but no table shows it. Proposed as a separate fix.
+    2. At 480 px the identifier legend and the outputs table make the example reports scroll sideways by about 320 px,
+       as before this step.
+    3. §2.4 still open: output values are not formatted, and drifted IDs are not resolved to names
+       ([specification.md](specification.md)).
+  - **Please recheck in the preview:**
+    1. #19 `azuredevops-variable-groups.html`: secret variables, a replaced group, Key Vault.
+    2. #20 `azuredevops-build-definitions.html`: variables, the trigger, schedule and repository facts.
+    3. #21 `azuredevops-groups-and-teams.html`: member and administrator tables with long descriptors.
+    4. #22 `azuredevops-user-entitlements.html`; #6, the demo.
+  - **Next:** beta preparation (§3.7 step 5). Review #12 (Antigravity) from `02598551`.
 
 ## 4. Maintainer decisions
 

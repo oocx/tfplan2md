@@ -137,3 +137,19 @@ against the code and are valid.
 - Suggestion: two member IDs with the same mapped name now show their IDs.
 
 **Next review:** #11, Codex (`gpt-6.2-sol`), from `83f5e47d`.
+
+**Review #11** (Codex `gpt-6.2-sol` from `83f5e47d`: review #10 fixes and the Azure DevOps views;
+[report](reviews/11-codex.md)): REWORK, 1 Blocker, 3 Major. All were checked against the code and are valid. Fixed in
+`02598551`, with `HtmlAzureDevOpsViewTests`.
+
+- Blocker: a large plain variable that took the position of a secret one stopped the report (`KeyNotFoundException`).
+  The generic secret rule reads positions and registers no link target there; the variable table now shows that value
+  in the cell.
+- Major: a build definition variable whose secret was rotated read as unchanged and was left out, because its
+  `secret_value` was not compared. It is now a changed row with both values hidden.
+- Major: a membership resource with members known only after apply reported all previous members as removed in the
+  group's table. Those members now stay out of the table; the resource's own card shows both sides.
+- Major: no HTML test for build definition jobs or the user entitlement summary. Added.
+- Major: no verification record for the Azure DevOps views: the 2026-12-22 Handoff in [decisions.md](decisions.md).
+
+**Next review:** #12, Antigravity, from `02598551`.

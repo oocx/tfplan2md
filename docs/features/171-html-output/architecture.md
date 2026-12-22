@@ -108,6 +108,12 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   table (`AzureAdGroupMembers`: the elements of the inline `members` row and the merged `azuread_group_member` resources,
   which keep their own cards). The other azuread types register a view without parts, because the summary line and the
   generic table already show what markdown shows.
+- **Azure DevOps views.** `AzureDevOpsVariableTable`, `AzureDevOpsMembers` and `BuildDefinitionBlocks`
+  (`Providers/AzureDevOps/Models`) are neutral models over the attribute rows and the masked state. The variable table
+  follows markdown's secret rules (`AzureDevOpsVariablePairs`, `VariableSensitivity`, `VariableExtrasMasking`), so a
+  plan that marks the whole `variable` set sensitive still shows the values of variables that are no secrets. A build
+  definition block becomes facts only when it is one-sided or unchanged; a changed block stays in the attribute table.
+  Groups, teams and membership resources share `MemberTableView` with `azuread_group`. Other types keep the generic card.
 - **Composition.** `CompositionRoot` composes HTML services only when HTML is requested; the
   workflow renders requested outputs sequentially from one model and publishes both before
   returning the exit code.

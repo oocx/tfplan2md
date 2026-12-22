@@ -86,8 +86,14 @@ Each line is "done" when the HTML shows the same facts and a snapshot test exist
 | Structure | module grouping, parent-child grouping (046, 047, 097), imports/moves/forget/deposed (038), refactoring opportunities (118) |
 | Attribute diffs | generic attribute tables and complete-attribute rendering (146, 163), unchanged values (010), large values with inline diff (013), known-after-apply (106), sensitive masking, compact collection diffs (148), name-matched object lists (158), replacement reasons and inline relevant attributes (011, 138), Azure ID case filter (107) |
 | Values | consistent formatting and semantic icons (014, 035), Azure resource ID formatting (015, 042), tag badges, GUID/display-name resolution with legends (043, 086, 098, 147) |
-| Provider views | firewall network/application/policy rules (002, 040), NSG rules (012), role assignments incl. ABAC conditions (005, 008, 159), AzApi body/outputs/doc links (028, 033, 034, 111) — ✔ AzureRM, AzApi and Azure AD/MsGraph incl. group members and app role assignments (036, 124) done; open: Azure DevOps variable groups, build definitions, user entitlements (027, 096, 123) |
+| Provider views | firewall network/application/policy rules (002, 040), NSG rules (012), role assignments incl. ABAC conditions (005, 008, 159), AzApi body/outputs/doc links (028, 033, 034, 111), Azure AD/MsGraph incl. group members and app role assignments (036, 124), Azure DevOps variable groups, build definitions, group/team members and user entitlements (027, 096, 098, 123) — ✔ all done |
 | Other sections | outputs (100), drift and drift noise reduction (145, 166), static analysis findings and tool column (037, 039), AzDO `HAS_CHANGES` variable (116 — CLI behaviour, format-independent) |
+
+Still open, checked against the code on 2026-12-22:
+
+- **Outputs (Values):** HTML writes an output value as it is. Markdown formats it by attribute name (icons, resource
+  IDs, resolved names).
+- **Drift (Values):** HTML shows drifted IDs as they are. Markdown resolves them to names (`DriftIdentityFormatter`).
 
 ### 2.5 Quick wins included in 2.0
 

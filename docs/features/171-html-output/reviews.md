@@ -152,4 +152,18 @@ against the code and are valid.
 - Major: no HTML test for build definition jobs or the user entitlement summary. Added.
 - Major: no verification record for the Azure DevOps views: the 2026-12-22 Handoff in [decisions.md](decisions.md).
 
-**Next review:** #12, Antigravity, from `02598551`.
+**Review #12** (Antigravity `gemini-4-neon` from `02598551^`: review #11 fixes and the beta parity step;
+[report](reviews/12-gemini.md)): REWORK, 1 Blocker, 1 Major, 2 Minor, 2 Suggestions. All were checked against the code
+and are valid. Fixed in `d9d05c6e`. No markdown difference and no leaked value was found.
+
+- Blocker: no commit of the range had `SNAPSHOT_UPDATE_OK`. It is in `d9d05c6e` with the reasons.
+- Major: a role assignment principal that is not in the mapping but named by the plan itself lost its name, popover and
+  legend row, because the view's own formatting ran first. The shared formatters now run first.
+- Minor: a known-after-apply chip kept the Terraform name when the reference was shown earlier without a display name.
+- Minor: the formatter now caches a value only for the resource it belongs to.
+- Suggestion, done: the summary line counts for same-name collisions. Before, two principals with one name could read
+  alike when only one of them had changed.
+- Suggestion, **not done:** fewer `stacked` classes. They are on a few tables per report and save next to nothing; the
+  1,000-resource size stays a point for the release readiness session.
+
+**Next review:** #13, Codex (`gpt-6.2-sol`), from `d9d05c6e`.

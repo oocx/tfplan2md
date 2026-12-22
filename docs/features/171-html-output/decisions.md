@@ -787,8 +787,8 @@ was checked, what remains uncertain, and one suggested next step.
 - **2026-12-22** — Beta preparation, parity (§3.7 step 5, first session): the markdown value bridge is gone, §2.4 has no
   open line, and the small gaps are fixed or listed. Markdown output is unchanged.
   - **Commits:** `dee810b1` (formatters return parts), `f0abf1ab` (outputs and drift), `0b51157f` (small gaps), `c812e467`
-    (element table files split, no output changes), `82a75570` and `8e16b54c` (snapshot, ABAC tests), and the demo
-    artifacts.
+    (element table files split, no output changes), `82a75570` and `8e16b54c` (snapshot, ABAC tests), `d9d05c6e`
+    (review #12 fixes), and the demo artifacts.
   - **Built:**
     - `MarkupDisplayParser` and `MarkdownValueDisplayFormatter` are deleted. The value formatters return parts, and
       `DisplayValueMarkdown` alone writes them as markdown (architecture.md §3.4).
@@ -810,7 +810,7 @@ was checked, what remains uncertain, and one suggested next step.
       both widths, light and dark.
     - html-validate 11.29.0 passed on 585 reports. The demo is 150,049 bytes (R8: 300,000). The 1,000-resource plan is
       4,111,060 bytes of 4,194,304: **98 % of the budget**, so the next change that adds markup per resource can break it.
-    - `scripts/test-2x.sh --all`: 4,071 of 4,073 passed. The two failures were browser tests after Chromium died, and
+    - After the review fixes, `scripts/test-2x.sh --all`: 4,073 of 4,075 passed. The two failures were browser tests after Chromium died, and
       the browser classes alone passed 63 of 63. `dotnet format --verify-no-changes` is clean.
     - Not run: Docker, NativeAOT (so the binary size gate), CoverageEnforcer, the PR Artifacts preview itself.
   - **Decided in passing, to confirm:**
@@ -843,7 +843,9 @@ was checked, what remains uncertain, and one suggested next step.
     3. #10 and #11, the role assignment conditions: the principal type.
     4. #6, the demo, also in a narrow window: summary, findings, plan inputs, application rules.
     5. #7 to #9: the slightly tighter rule tables.
-  - **Next:** release readiness, the second beta session (§4, 2026-12-22). Review #13 (Codex) follows it.
+  - **Review #12:** REWORK, 1 Blocker (missing snapshot token) and 1 Major (a principal named only by the plan lost its
+    name), all valid and fixed in `d9d05c6e` ([reviews.md](reviews.md)). It found no markdown difference and no leaked value.
+  - **Next:** release readiness, the second beta session (§4, 2026-12-22). Review #13 (Codex) from `d9d05c6e` follows it.
 
 ## 4. Maintainer decisions
 

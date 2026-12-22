@@ -45,6 +45,9 @@ restore_tracked_snapshots() {
   fi
 }
 
+# However the script ends, no tracked snapshot stays deleted.
+trap restore_tracked_snapshots EXIT
+
 # run_snapshot_tests <class>: run one test class without building; returns the test exit code.
 run_snapshot_tests() {
   dotnet test --project "$TEST_PROJECT" --no-build \
@@ -89,7 +92,6 @@ build_status=0
 dotnet build "$TEST_PROJECT" || build_status=$?
 if [[ $build_status -ne 0 ]]; then
   log_error "Test project build failed (exit code $build_status); restoring snapshots from git"
-  restore_tracked_snapshots
   exit "$build_status"
 fi
 
@@ -124,20 +126,17 @@ done
 regenerated=$(count_snapshots)
 if [[ $regenerated -eq 0 ]]; then
   log_error "No snapshots were regenerated - check the test build output path ($BIN_SNAPSHOTS)"
-  restore_tracked_snapshots
   exit 1
 fi
-cp -f "$BIN_SNAPSHOTS"/*.md "$SNAPSHOTS_DIR/"
-cp -f "$BIN_SNAPSHOTS"/html/*.html "$SNAPSHOTS_DIR/html/"
+(cd "$BIN_SNAPSHOTS" && find . -type f \( -name '*.md' -o -path '*/html/*.html' \) -exec cp -f --parents -t "$SNAPSHOTS_DIR" {} +)
 log_info "Regenerated $regenerated snapshot files"
 
-# 7. Restore tracked snapshots that no test wrote (feature 159 lost the relevant-attrs-*.md
+# 7. Name tracked snapshots that no test wrote; the exit trap restores them (feature 159 lost the relevant-attrs-*.md
 #    snapshots this way and they had to be restored by hand).
 mapfile -t not_regenerated < <(git -C "$REPO_ROOT" ls-files --deleted -- "$SNAPSHOTS_DIR")
 if [[ ${#not_regenerated[@]} -gt 0 ]]; then
   log_warn "No test writes these tracked snapshots:"
   printf '         %s\n' "${not_regenerated[@]}"
-  restore_tracked_snapshots
 fi
 
 if [[ ${#failed_classes[@]} -gt 0 ]]; then

@@ -142,6 +142,9 @@ jobs:
       - name: Shell test (validate release notes)
         run: src/tests/shell/validate_release_notes_test.sh
 
+      - name: Shell test (2.x pre-release script)
+        run: src/tests/shell/prerelease_2x_test.sh
+
       - name: Validate agent role definitions
         if: needs.changes.outputs.workflow == 'true'
         run: scripts/validate-agents.py

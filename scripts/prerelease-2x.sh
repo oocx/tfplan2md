@@ -52,7 +52,8 @@ check() { # <description> <command...>
 }
 
 on_branch() { [ "$(git branch --show-current)" = "$BRANCH" ]; }
-tree_is_clean() { git diff --quiet HEAD --; }
+# Both comparisons: a staged edit that the working tree takes back is invisible to "diff HEAD".
+tree_is_clean() { git diff --quiet && git diff --cached --quiet; }
 is_pushed() { [ "$(git rev-parse HEAD)" = "$(git rev-parse "refs/remotes/origin/$BRANCH")" ]; }
 contains_main() { git merge-base --is-ancestor refs/remotes/origin/main HEAD; }
 tag_is_free() {
@@ -112,10 +113,9 @@ fi
 
 sed -i "s#<Version>[^<]*</Version>#<Version>$VERSION</Version>#" "$CSPROJ"
 grep -qF "<Version>$VERSION</Version>" "$CSPROJ" || { echo "error: could not set the version in $CSPROJ" >&2; exit 1; }
-git add -- "$CSPROJ"
 # No [skip ci] here: GitHub applies it to tag pushes as well, so the release
 # workflow would never start. (Stable releases are started by workflow_run instead.)
-git commit --quiet -m "chore(release): $VERSION"
+git commit --quiet -m "chore(release): $VERSION" -- "$CSPROJ"
 git tag "$TAG"
 git push --atomic origin "HEAD:refs/heads/$BRANCH" "refs/tags/$TAG"
 echo "Pushed $TAG. Follow the release: gh run list -R $REPO --workflow release.yml --limit 1"

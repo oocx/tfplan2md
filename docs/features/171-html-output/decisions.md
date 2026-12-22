@@ -895,6 +895,13 @@ was checked, what remains uncertain, and one suggested next step.
     workflow's `GITHUB_TOKEN`.
   - **Known gaps:** `AzApiJsonTextExpander.cs` (324 lines) and `JsonPayloadListTableBuilder.cs` (356) are above the 300-line
     guideline; the 1,000-resource test can take longer than 10 s on a busy machine. The open 1.x markdown issues of the entry above are unchanged.
+  - **After the limit decision:** `4de81894` sets the limit. Its CI run
+    [51092422242](https://github.com/oocx/tfplan2md/actions/runs/51092422242) failed: two browser tests reached their 60 s
+    timeout on a slow runner, because they started Chromium beside the tests that render every plan. `1fc626f0` runs the
+    browser tests as their own group (slowest one on four cores: 1.7 s, before 17 s).
+    [Run 51095720906](https://github.com/oocx/tfplan2md/actions/runs/51095720906) on `1fc626f0` passed with every job run:
+    4,056 tests, ARM64 image 1,987,272 bytes. The fix of decision 3 is proposed for `main` in
+    [oocx/tfplan2md#723](https://github.com/oocx/tfplan2md/pull/723).
   - **Next:** the decisions above, then the beta.
 
 ## 4. Maintainer decisions

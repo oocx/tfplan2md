@@ -96,8 +96,8 @@ public partial class HtmlValueFormattingTests
 
         var html = RenderWithMapping(mapping, Res(["update"], before, after, address: "msgraph_resource.p", type: "msgraph_resource", provider: "registry.terraform.io/microsoft/msgraph"));
 
-        html.Should().Contain($"<del><code data-wrap=\"words\">👤\u00A0John Smith ({first})</code></del>");
-        html.Should().Contain($"<ins><code data-wrap=\"words\">👤\u00A0John Smith ({second})</code></ins>");
+        html.Should().MatchRegex($"<del><button [^>]*aria-label=\"👤\u00A0John Smith \\({first}\\), show ID\"><code data-wrap=\"words\">👤\u00A0John Smith \\({first}\\)</code></button></del>");
+        html.Should().MatchRegex($"<ins><button [^>]*aria-label=\"👤\u00A0John Smith \\({second}\\), show ID\"><code data-wrap=\"words\">👤\u00A0John Smith \\({second}\\)</code></button></ins>");
         html.Should().Contain("<code>👤\u00A0Kim Lee</code>");
         html.Should().Contain("🆔\u00A0Identifiers (3)");
     }
@@ -133,7 +133,7 @@ public partial class HtmlValueFormattingTests
     [Test]
     public void RoleAssignmentSummary_KeepsNamesWithMarkupCharacters()
     {
-        // The markdown summary escapes names for markdown; the HTML summary reads them back exactly.
+        // Markdown and HTML each escape the name in their own way; neither changes it.
         const string principal = "7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c";
         var mapping = $$"""{"groups":{"{{principal}}":"Ops | Sec \\ <Admins>"} }""";
         var after = $$"""{"scope":"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo","role_definition_name":"Reader","principal_id":"{{principal}}","principal_type":"Group"}""";
@@ -141,6 +141,30 @@ public partial class HtmlValueFormattingTests
         var html = RenderWithMapping(mapping, Res(["create"], null, after, address: "azurerm_role_assignment.ops", type: "azurerm_role_assignment", provider: "registry.terraform.io/hashicorp/azurerm"));
 
         html.Should().Contain("Ops | Sec \\ &lt;Admins&gt;</code> → <code>🛡️\u00A0Reader</code>");
+    }
+
+    [Test]
+    public void ValuesWithMarkupCharacters_AreFormattedAndShownExactly()
+    {
+        var after = """{"name":"a|b `c` <d> & \\e","location":"west|europe","tags_all":"x | y"}""";
+
+        var html = RenderWithMapping("{}", Res(["create"], null, after, address: "azurerm_example.x", type: "azurerm_example", provider: "registry.terraform.io/hashicorp/azurerm"));
+
+        html.Should().Contain("🆔\u00A0a|b `c` &lt;d&gt; &amp; \\e</code>");
+        html.Should().Contain("🌍\u00A0west|europe</code>");
+        html.Should().Contain("<code>x | y</code>");
+    }
+
+    [Test]
+    public void ResolvedNameWithMarkupCharacters_IsShownExactlyInCellAndLegend()
+    {
+        const string id = "7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c";
+        var mapping = $$"""{"users":{"{{id}}":"R&D `ops` | *x*"} }""";
+
+        var html = RenderWithMapping(mapping, Res(["create"], null, $$"""{"owner_reference":"{{id}}"}""", address: "azurerm_example.x", type: "azurerm_example", provider: "registry.terraform.io/hashicorp/azurerm"));
+
+        html.Should().Contain("👤\u00A0R&amp;D `ops` | *x*</code>");
+        html.Should().Contain("<tr><td>R&amp;D `ops` | *x*</td>");
     }
 
     private static string RenderWithMapping(string mappingJson, Resource resource)

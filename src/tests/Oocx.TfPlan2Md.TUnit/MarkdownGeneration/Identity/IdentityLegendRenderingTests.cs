@@ -5,6 +5,7 @@ using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
+using Oocx.TfPlan2Md.Reporting.Values;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
@@ -20,7 +21,7 @@ public class IdentityLegendRenderingTests
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(5);
 
     private static string Marker(IdentityMarkerTable table, string name, string id)
-        => table.Intern(new IdentityMarkerEntry([new IdentityLegendRow(name, id, "mapping: users")], id, name));
+        => table.Intern(new DisplayIdentityReference([new DisplayIdentity(name, id, "mapping: users")], id, name));
 
     [Test]
     public void BeginResource_WithMarkerTable_WritesLegendAtAnchor()

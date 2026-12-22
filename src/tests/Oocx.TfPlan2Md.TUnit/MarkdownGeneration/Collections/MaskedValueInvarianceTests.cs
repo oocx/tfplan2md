@@ -8,6 +8,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
@@ -207,8 +209,8 @@ public class MaskedValueInvarianceTests
 
     private sealed class NameFormatter(IReadOnlyDictionary<string, string> names) : IValueFormatter
     {
-        public string? TryFormat(ServiceResolutionContext context)
-            => context.Value is { } value && names.TryGetValue(value, out var name) ? $"`{value}` ({name})" : null;
+        public DisplayValue? TryFormat(ServiceResolutionContext context)
+            => context.Value is { } value && names.TryGetValue(value, out var name) ? DisplayValues.Of($"`{value}` ({name})") : null;
     }
 
     [Test]

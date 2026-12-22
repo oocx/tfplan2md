@@ -95,8 +95,8 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
             JsonFlattener.ConvertToFlatDictionary(context.Model.MaskedBeforeJson),
             JsonFlattener.ConvertToFlatDictionary(context.Model.MaskedAfterJson),
             context.ValueFormatterRegistry?.Identity);
-        context.Model.SummaryLeadHtml = summary.Lead;
-        context.Model.SummaryTrailHtml = summary.Trail;
+        context.Model.SummaryLead = summary.Lead;
+        context.Model.SummaryTrail = summary.Trail;
         context.Model.SummaryIdentityPath = summary.TenantId is null ? null : MsGraphSummaryComposer.TenantPath;
         context.Model.SummaryIdentityValue = summary.TenantId;
     }

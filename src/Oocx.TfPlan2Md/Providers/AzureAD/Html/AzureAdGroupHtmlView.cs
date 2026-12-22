@@ -83,10 +83,10 @@ internal sealed class AzureAdGroupHtmlView(IPrincipalMapper? principalMapper, Fu
         var display = context.Values.Format(change, AzureAdGroupMembers.MemberAttribute, id);
         if ((display is null || display.Identities.Count == 0) && principalMapper?.GetName(id) is { Length: > 0 } name)
         {
-            var label = AzureSummaryMarkers.KindIcon(principalMapper, id, IdentityFallbackIcon) + "\u00A0" + name;
+            var label = AzureSummaryIdentities.KindIcon(principalMapper, id, IdentityFallbackIcon) + "\u00A0" + name;
             display = resolvesIdentities() && !ambiguous.Contains(id)
-                ? context.Values.Collect(new DisplayValue([new DisplayPart(DisplayPartKind.Code, label)], [new DisplayIdentity(name, id, MappingSource)]))
-                : new DisplayValue([new DisplayPart(DisplayPartKind.Code, label), new DisplayPart(DisplayPartKind.Text, " "), new DisplayPart(DisplayPartKind.Code, id)], []);
+                ? context.Values.Collect(new DisplayValue([DisplayPart.ForName(label, new DisplayIdentityReference([new DisplayIdentity(name, id, MappingSource)], id, name))]))
+                : new DisplayValue([DisplayPart.Code(label), DisplayPart.Plain(" "), DisplayPart.Code(id)]);
         }
 
         ValueView.WriteValue(context.Writer, display, id, isSensitive: false, edit, context.Popovers);

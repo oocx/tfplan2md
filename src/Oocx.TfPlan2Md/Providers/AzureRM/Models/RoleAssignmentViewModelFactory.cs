@@ -4,12 +4,14 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -95,8 +97,7 @@ internal static class RoleAssignmentViewModelFactory
     ];
 
     /// <summary>
-    /// Builds only the summary details of a role assignment, for the HTML report: names are HTML-encoded inside their
-    /// <c>&lt;code&gt;</c> elements, so the report reads them back exactly (171 review #4).
+    /// Builds only the summary details of a role assignment, for a report that writes the rest itself.
     /// </summary>
     /// <param name="change">The resource change, masked.</param>
     /// <param name="action">The Terraform action string.</param>
@@ -104,8 +105,8 @@ internal static class RoleAssignmentViewModelFactory
     /// <param name="scopeFormatter">Optional formatter for enriched scope display.</param>
     /// <param name="roleDefinitionResolver">Optional run-scoped resolver for Azure role definition names.</param>
     /// <param name="identity">The identity services of the run, or <c>null</c>.</param>
-    /// <returns>The summary details as summary HTML.</returns>
-    internal static string BuildSummaryDetails(
+    /// <returns>The summary details.</returns>
+    internal static DisplayValue BuildSummaryDetails(
         ResourceChange change,
         string action,
         IPrincipalMapper? principalMapper,
@@ -116,15 +117,14 @@ internal static class RoleAssignmentViewModelFactory
         var useBefore = action is DeleteAction or TerraformActions.Forget;
         var state = (useBefore ? change.Change.Before : change.Change.After) as JsonElement?;
         var resolver = roleDefinitionResolver ?? AzureRoleDefinitionResolver.CreateBuiltIn();
-        return BuildSummaryText(
+        return BuildDetails(
             action,
             GetScopeInfo(state),
             GetRoleInfo(state, change.Address, resolver),
             GetPrincipalInfo(state, principalMapper ?? new NullPrincipalMapper(), change.Address),
             scopeFormatter,
             change.Address,
-            identity,
-            static name => System.Net.WebUtility.HtmlEncode(name) ?? string.Empty);
+            identity);
     }
 
     /// <summary>
@@ -177,7 +177,8 @@ internal static class RoleAssignmentViewModelFactory
         var activeRole = useBefore ? beforeRole : afterRole;
         var activePrincipal = useBefore ? beforePrincipal : afterPrincipal;
 
-        var summaryText = BuildSummaryText(action, activeScope, activeRole, activePrincipal, scopeFormatter, change.Address, valueFormatterRegistry?.Identity);
+        var identity = valueFormatterRegistry?.Identity;
+        var summaryText = WriteDetails(BuildDetails(action, activeScope, activeRole, activePrincipal, scopeFormatter, change.Address, identity), identity);
 
         // Use BuildDefaultAttributes() only when no pre-built attribute list is provided,
         // UNLESS the action is update or replace. For update/replace, an empty list means
@@ -297,7 +298,16 @@ internal static class RoleAssignmentViewModelFactory
     }
 
     /// <summary>
-    /// Builds the summary text combining principal, role, and scope information.
+    /// Writes the summary details as the markdown report's summary HTML.
+    /// </summary>
+    /// <param name="details">The details.</param>
+    /// <param name="identity">The run's identity services, or <c>null</c>.</param>
+    /// <returns>The summary HTML after the em dash.</returns>
+    private static string WriteDetails(DisplayValue details, MarkdownGeneration.Identity.IdentityServices? identity)
+        => DisplayValueMarkdown.RoleAssignmentSummary(details, identity?.Markers);
+
+    /// <summary>
+    /// Builds the summary details combining principal, role, and scope information.
     /// </summary>
     /// <param name="action">The Terraform action string.</param>
     /// <param name="scope">The parsed scope information.</param>
@@ -305,70 +315,66 @@ internal static class RoleAssignmentViewModelFactory
     /// <param name="principal">The resolved principal information.</param>
     /// <param name="scopeFormatter">Optional formatter for display name enrichment.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
-    /// <param name="identity">The run's identity services, for the legend markers (feature 147).</param>
-    /// <param name="escapeName">Escapes a role or principal name inside its code element; markdown escaping by default.</param>
-    /// <returns>Formatted summary text for the role assignment.</returns>
-    private static string BuildSummaryText(
+    /// <param name="identity">The run's identity services, for the legend (feature 147).</param>
+    /// <returns>The details for the role assignment.</returns>
+    private static DisplayValue BuildDetails(
         string action,
         Platforms.Azure.ScopeInfo scope,
         RoleInfo role,
         PrincipalInfo principal,
         EnrichedAzureScopeFormatter? scopeFormatter,
         string resourceAddress,
-        MarkdownGeneration.Identity.IdentityServices? identity,
-        Func<string?, string>? escapeName = null)
+        MarkdownGeneration.Identity.IdentityServices? identity)
     {
-        escapeName ??= EscapeMarkdown;
-        var scopeSummary = BuildScopeSummary(scope, scopeFormatter, resourceAddress);
-        var roleSummary = $"<code>🛡️{NonBreakingSpace}{escapeName(role.Name)}{AzureSummaryMarkers.ForRole(identity, role.Name, role.Id, role.Source)}</code>";
-        var principalIcon = GetPrincipalIcon(principal.Type) is { Length: > 0 } icon
-            ? $"{icon}{NonBreakingSpace}"
-            : string.Empty;
-        var principalMarker = principal.Source is null ? null : identity?.NameMarker(principal.Id, principal.Name, principal.Source);
-        var principalSummary = $"<code>{principalIcon}{escapeName(principal.Name)}{principalMarker}</code>";
+        var principalReference = principal.Source is null ? null : identity?.NameReference(principal.Id, principal.Name, principal.Source);
+        var principalPart = DisplayPart.ForName(
+            MarkdownGeneration.Identity.IdentityServices.Label(GetPrincipalIcon(principal.Type), principal.Name),
+            principalReference);
+        var rolePart = DisplayPart.ForName(
+            $"🛡️{NonBreakingSpace}{role.Name}",
+            AzureSummaryIdentities.ForRole(identity, role.Name, role.Id, role.Source));
+        var scopeParts = BuildScopeDetails(scope, scopeFormatter, resourceAddress).Parts;
 
         return action switch
         {
-            "replace" => $"recreate as {principalSummary} → {roleSummary} on {scopeSummary}",
-            DeleteAction => $"remove {roleSummary} on {scopeSummary} from {principalSummary}",
-            TerraformActions.Forget => $"forget {roleSummary} on {scopeSummary} from {principalSummary}",
-            _ => $"{principalSummary} → {roleSummary} on {scopeSummary}"
+            "replace" => new([DisplayPart.Plain("recreate as "), principalPart, DisplayPart.Plain(" → "), rolePart, DisplayPart.Plain(" on "), .. scopeParts]),
+            DeleteAction => new([DisplayPart.Plain("remove "), rolePart, DisplayPart.Plain(" on "), .. scopeParts, DisplayPart.Plain(" from "), principalPart]),
+            TerraformActions.Forget => new([DisplayPart.Plain("forget "), rolePart, DisplayPart.Plain(" on "), .. scopeParts, DisplayPart.Plain(" from "), principalPart]),
+            _ => new([principalPart, DisplayPart.Plain(" → "), rolePart, DisplayPart.Plain(" on "), .. scopeParts]),
         };
     }
 
     /// <summary>
-    /// Builds scope summary text with icon formatting for resource group scopes.
+    /// Builds the scope of the summary details with icon formatting for resource group scopes.
     /// </summary>
     /// <param name="scope">The parsed scope information.</param>
     /// <param name="scopeFormatter">Optional formatter for display name enrichment.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
-    /// <returns>Formatted scope summary text.</returns>
-    private static string BuildScopeSummary(
+    /// <returns>The scope.</returns>
+    private static DisplayValue BuildScopeDetails(
         Platforms.Azure.ScopeInfo scope,
         EnrichedAzureScopeFormatter? scopeFormatter,
         string resourceAddress)
     {
         if (scope.Level == ScopeLevel.ResourceGroup)
         {
-            var resourceGroup = scope.ResourceGroup ?? scope.SummaryName;
-            return FormatAttributeValueSummary("resource_group_name", resourceGroup, null);
+            return SummaryDisplay("resource_group_name", scope.ResourceGroup ?? scope.SummaryName);
         }
 
         if (scope.Level == ScopeLevel.Subscription)
         {
             var subscriptionId = scope.SubscriptionId ?? scope.SummaryName;
-            var subscriptionDisplay = scopeFormatter?.GetSubscriptionSummaryLabel(subscriptionId, resourceAddress) ?? subscriptionId;
-            return $"subscription {FormatAttributeValueSummary("subscription_id", subscriptionDisplay, null)}";
+            var subscription = scopeFormatter?.SubscriptionSummary(subscriptionId, resourceAddress) ?? SummaryDisplay("subscription_id", subscriptionId);
+            return subscription.Surround("subscription ");
         }
 
+        var label = DisplayPart.Plain(scope.SummaryLabel) with { IsVerbatimInMarkdown = true };
         if (scope.Level == ScopeLevel.ManagementGroup)
         {
-            var label = scopeFormatter?.GetManagementGroupScopeLabel(scope.Name, resourceAddress) ?? scope.SummaryName;
-            var formattedLabel = AzureLabelFormatter.FormatManagementGroupLabel(label);
-            return $"{scope.SummaryLabel}{FormatCodeSummary(formattedLabel)}";
+            return new([label, scopeFormatter?.ManagementGroupPart(scope.Name, resourceAddress) ?? DisplayPart.Code(AzureLabelFormatter.FormatManagementGroupLabel(scope.SummaryName))]);
         }
 
-        return scope.SummaryLabel + FormatCodeSummary(scope.SummaryName);
+        return new([label, DisplayPart.Code(scope.SummaryName)]);
     }
 
     /// <summary>
@@ -447,9 +453,9 @@ internal static class RoleAssignmentViewModelFactory
     {
         if (role.Source is not null
             && !string.IsNullOrWhiteSpace(role.Name)
-            && identity?.FormatTable(MarkdownGeneration.Identity.IdentityIcons.Role, role.Name, role.Id, role.Source) is { } resolved)
+            && identity?.NameDisplay(MarkdownGeneration.Identity.IdentityIcons.Role, role.Name, role.Id, role.Source) is { } resolved)
         {
-            return resolved;
+            return DisplayValueMarkdown.TableCell(resolved, identity.Markers);
         }
 
         var roleName = !string.IsNullOrWhiteSpace(role.Name)
@@ -489,7 +495,9 @@ internal static class RoleAssignmentViewModelFactory
         }
 
         var icon = GetPrincipalIcon(principal.Type);
-        return identity.FormatTable(string.IsNullOrWhiteSpace(icon) ? null : icon, principal.Name, principal.Id, principal.Source);
+        return identity.NameDisplay(icon, principal.Name, principal.Id, principal.Source) is { } name
+            ? DisplayValueMarkdown.TableCell(name, identity.Markers)
+            : null;
     }
 
     /// <summary>

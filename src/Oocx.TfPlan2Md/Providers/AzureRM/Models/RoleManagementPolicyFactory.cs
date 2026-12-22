@@ -8,6 +8,7 @@ using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -16,6 +17,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 /// Applies summary overrides for AzureRM role management policies.
 /// Related feature: docs/features/063-azure-display-enhancements/specification.md.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Builds one line from the role, scope and principal of a resource as display parts (docs/features/171-html-output/).")]
 internal sealed class RoleManagementPolicyFactory : IResourceViewModelFactory
 {
     /// <summary>
@@ -72,86 +74,32 @@ internal sealed class RoleManagementPolicyFactory : IResourceViewModelFactory
             ? roleInfo.Name
             : roleInfo.Id;
         var roleSummary = FormatAttributeValueTable(AzureRoleAssignmentAttributes.RoleDefinitionName, roleName, null);
-        var roleSummaryHtml = FormatAttributeValueSummary(
-            AzureRoleAssignmentAttributes.RoleDefinitionName,
-            roleName + AzureSummaryMarkers.ForRole(context, roleInfo),
-            null);
+        var roleDetails = SummaryDisplay(AzureRoleAssignmentAttributes.RoleDefinitionName, roleName)
+            .WithIdentity(AzureSummaryIdentities.ForRole(context, roleInfo));
+        var scopeDetails = FormatScope(JsonFlattener.GetValue(flatState, ScopeAttribute), context.ResourceChange.Address);
 
-        var scopeValue = JsonFlattener.GetValue(flatState, ScopeAttribute);
-        var scopeText = FormatScopeMarkdown(scopeValue, context.ResourceChange.Address);
-
-        if (string.IsNullOrWhiteSpace(roleName) || string.IsNullOrWhiteSpace(scopeText))
+        if (string.IsNullOrWhiteSpace(roleName) || scopeDetails is not { IsBlank: false })
         {
             return;
         }
 
-        context.Model.Summary = $"{roleSummary} in {scopeText}";
-        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml, scopeText);
+        context.Model.Summary = $"{roleSummary} in {DisplayValueMarkdown.TableCell(scopeDetails, context.ValueFormatterRegistry?.Identity?.Markers)}";
+        ResourceSummaryHtmlBuilder.Apply(context.Model, DisplayValue.Join(" in ", roleDetails, scopeDetails));
     }
 
     /// <summary>
-    /// Formats a scope string using enrichment when available.
+    /// Formats a scope using enrichment when available.
     /// </summary>
     /// <param name="scope">The raw scope value.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
-    /// <returns>Markdown scope text with code spans.</returns>
-    private string FormatScopeMarkdown(string? scope, string resourceAddress)
+    /// <returns>The scope, or <c>null</c> when the resource has none.</returns>
+    private DisplayValue? FormatScope(string? scope, string resourceAddress)
     {
         if (string.IsNullOrWhiteSpace(scope))
         {
-            return string.Empty;
+            return null;
         }
 
-        return _scopeFormatter is null
-            ? AzureScopeParser.ParseScope(scope)
-            : _scopeFormatter.FormatScope(scope, resourceAddress, summary: true);
-    }
-
-    /// <summary>
-    /// Builds the summary HTML string using the role and scope values.
-    /// </summary>
-    /// <param name="model">The resource change model.</param>
-    /// <param name="roleSummaryHtml">The resolved role summary HTML.</param>
-    /// <param name="scopeMarkdown">The formatted scope text with markdown code spans.</param>
-    /// <returns>Summary HTML string for the resource.</returns>
-    private static string BuildSummaryHtml(ResourceChangeModel model, string roleSummaryHtml, string scopeMarkdown)
-    {
-        var prefix = ResourceSummaryHtmlBuilder.BuildSummaryPrefix(model);
-        var scopeHtml = ConvertMarkdownCodeToSummaryHtml(scopeMarkdown);
-        return $"{prefix} — {roleSummaryHtml} in {scopeHtml}";
-    }
-
-    /// <summary>
-    /// Converts markdown code spans (backticks) to HTML code spans for summary rendering.
-    /// </summary>
-    /// <param name="markdown">The markdown string containing code spans.</param>
-    /// <returns>HTML-safe string for summary output.</returns>
-    private static string ConvertMarkdownCodeToSummaryHtml(string markdown)
-    {
-        if (string.IsNullOrWhiteSpace(markdown))
-        {
-            return string.Empty;
-        }
-
-        var segments = markdown.Split('`');
-        if (segments.Length == 1)
-        {
-            return markdown;
-        }
-
-        var builder = new StringBuilder(markdown.Length + 16);
-        for (var index = 0; index < segments.Length; index++)
-        {
-            if (index % 2 == 1)
-            {
-                builder.Append(FormatCodeSummary(segments[index]));
-            }
-            else
-            {
-                builder.Append(segments[index]);
-            }
-        }
-
-        return builder.ToString();
+        return _scopeFormatter is null ? AzureScopeParser.ParseScopeDisplay(scope) : _scopeFormatter.FormatScope(scope, resourceAddress);
     }
 }

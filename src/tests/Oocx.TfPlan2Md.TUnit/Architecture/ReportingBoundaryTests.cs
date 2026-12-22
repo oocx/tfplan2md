@@ -34,16 +34,16 @@ public class ReportingBoundaryTests
     }
 
     /// <summary>
-    /// Verifies that HtmlGeneration reads only the Reporting model, never markdown code or the raw plan.
+    /// Verifies that HtmlGeneration reads only the Reporting model, never markdown code, the raw plan or a provider.
     /// </summary>
     [Test]
-    public void HtmlGeneration_ShouldNotDependOn_MarkdownGenerationOrParsing()
+    public void HtmlGeneration_ShouldNotDependOn_MarkdownParsingOrProviders()
     {
         AssertNoDependency(
             HtmlGenerationNamespace,
-            [MarkdownGenerationNamespace, "Oocx.TfPlan2Md.Parsing"],
-            "HtmlGeneration must not depend on MarkdownGeneration or Parsing",
-            "The HTML renderer is independent of the markdown one and renders the masked Reporting model, never the raw plan, so sensitive values cannot reach the HTML file.");
+            [MarkdownGenerationNamespace, "Oocx.TfPlan2Md.Parsing", "Oocx.TfPlan2Md.Providers", "Oocx.TfPlan2Md.Platforms"],
+            "HtmlGeneration must not depend on MarkdownGeneration, Parsing, Providers or Platforms",
+            "The HTML renderer is independent of the markdown one and renders the masked Reporting model, never the raw plan, so sensitive values cannot reach the HTML file. Providers plug in their views; formatted values arrive as display parts without markup.");
     }
 
     /// <summary>

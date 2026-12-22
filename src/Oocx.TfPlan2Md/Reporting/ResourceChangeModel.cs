@@ -119,6 +119,13 @@ public partial class ResourceChangeModel
     public string? SummaryHtml { get; set; }
 
     /// <summary>
+    /// Gets or sets the details after the resource name on the summary line, without the import, move and forget marks
+    /// and without the changed attributes. A report that writes those itself shows these details.
+    /// Related feature: docs/features/171-html-output/architecture.md (§3.4, structured values).
+    /// </summary>
+    internal Values.DisplayValue? SummaryDetails { get; set; }
+
+    /// <summary>
     /// Gets or sets the precomputed changed-attributes summary for update operations (e.g., "2 🔧 attr1, attr2"). Empty for non-update actions.
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
@@ -273,16 +280,16 @@ public partial class ResourceChangeModel
     internal string? SummaryDisplayIdentity { get; set; }
 
     /// <summary>
-    /// Gets or sets provider HTML placed before the display name on the summary line, such as an msgraph object kind.
+    /// Gets or sets provider details placed before the display name on the summary line, such as an msgraph object kind.
     /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (decision S3).
     /// </summary>
-    internal string? SummaryLeadHtml { get; set; }
+    internal Values.DisplayValue? SummaryLead { get; set; }
 
     /// <summary>
-    /// Gets or sets provider HTML placed after the display name on the summary line, such as a Conditional Access state.
+    /// Gets or sets provider details placed after the display name on the summary line, such as a Conditional Access state.
     /// Related feature: docs/features/147-guid-display-name-resolution/specification.md (decision S3).
     /// </summary>
-    internal string? SummaryTrailHtml { get; set; }
+    internal Values.DisplayValue? SummaryTrail { get; set; }
 
     /// <summary>
     /// Gets or sets an identity value the provider shows on the summary line, such as the tenant of a cross-tenant

@@ -1,5 +1,5 @@
 using System;
-using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -13,21 +13,6 @@ namespace Oocx.TfPlan2Md.Platforms.Azure;
 /// </remarks>
 internal sealed partial class EnrichedAzureScopeFormatter
 {
-    /// <summary>
-    /// Icon for subscription identifiers.
-    /// </summary>
-    private const string SubscriptionIcon = "🔑";
-
-    /// <summary>
-    /// Icon for resource group identifiers.
-    /// </summary>
-    private const string ResourceGroupIcon = "📁";
-
-    /// <summary>
-    /// Icon for resource name identifiers.
-    /// </summary>
-    private const string ResourceNameIcon = "🆔";
-
     /// <summary>
     /// Prefix used to identify tenant root management group labels.
     /// </summary>
@@ -58,12 +43,11 @@ internal sealed partial class EnrichedAzureScopeFormatter
     /// </summary>
     /// <param name="scope">The Azure scope string to format.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
-    /// <param name="summary">Whether the text is for a summary line, which formats resolved names as HTML (feature 147).</param>
     /// <returns>The formatted scope description.</returns>
-    internal string FormatScope(string? scope, string? resourceAddress = null, bool summary = false)
+    internal DisplayValue FormatScope(string? scope, string? resourceAddress = null)
     {
         var parsed = AzureScopeParser.Parse(scope);
-        return Format(parsed, resourceAddress, summary);
+        return Format(parsed, resourceAddress);
     }
 
     /// <summary>
@@ -102,47 +86,11 @@ internal sealed partial class EnrichedAzureScopeFormatter
     /// </summary>
     /// <param name="scopeInfo">The parsed scope information.</param>
     /// <param name="resourceAddress">The Terraform resource address referencing the scope.</param>
-    /// <param name="summary">Whether the text is for a summary line, which formats resolved names as HTML (feature 147).</param>
     /// <returns>The formatted scope description.</returns>
-    internal string Format(ScopeInfo scopeInfo, string? resourceAddress = null, bool summary = false)
-    {
-        if (scopeInfo.Level == ScopeLevel.Unknown)
-        {
-            return scopeInfo.Details;
-        }
-
-        var subscriptionDisplay = GetSubscriptionTableLabel(scopeInfo.SubscriptionId, resourceAddress);
-        var subscriptionLabel = string.IsNullOrWhiteSpace(subscriptionDisplay)
-            ? scopeInfo.SubscriptionId ?? string.Empty
-            : subscriptionDisplay;
-        var subscriptionValue = FormatCode(FormatSubscriptionLabel(subscriptionLabel), static label => $"`{label}`", summary);
-        var resourceGroupValue = FormatResourceGroupLabel(scopeInfo.ResourceGroup);
-        var resourceNameValue = FormatResourceNameLabel(scopeInfo.Name);
-
-        return scopeInfo.Level switch
-        {
-            ScopeLevel.ManagementGroup => FormatManagementGroup(scopeInfo.Name, resourceAddress, summary),
-            ScopeLevel.Subscription => $"subscription {subscriptionValue}",
-            ScopeLevel.ResourceGroup => $"`{resourceGroupValue}` in subscription {subscriptionValue}",
-            ScopeLevel.Resource when !string.IsNullOrWhiteSpace(scopeInfo.ResourceGroup) =>
-                $"{scopeInfo.Type} `{resourceNameValue}` in resource group `{resourceGroupValue}` of subscription {subscriptionValue}",
-            ScopeLevel.Resource => $"{scopeInfo.Type} `{resourceNameValue}` in subscription {subscriptionValue}",
-            _ => scopeInfo.Details
-        };
-    }
-
-    /// <summary>
-    /// Formats management group scopes with tenant-root detection.
-    /// </summary>
-    /// <param name="managementGroupId">The management group identifier.</param>
-    /// <param name="resourceAddress">The Terraform resource address referencing the management group.</param>
-    /// <param name="summary">Whether the text is for a summary line.</param>
-    /// <returns>The formatted management group scope description.</returns>
-    private string FormatManagementGroup(string managementGroupId, string? resourceAddress, bool summary)
-    {
-        var label = AzureLabelFormatter.FormatManagementGroupLabel(GetManagementGroupScopeLabel(managementGroupId, resourceAddress));
-        return FormatCode(label, MarkdownHelpers.FormatCodeTable, summary);
-    }
+    internal DisplayValue Format(ScopeInfo scopeInfo, string? resourceAddress = null)
+        => scopeInfo.Level == ScopeLevel.ManagementGroup
+            ? new([ManagementGroupPart(scopeInfo.Name, resourceAddress)])
+            : AzureScopeParser.Describe(scopeInfo, SubscriptionPart(scopeInfo.SubscriptionId, resourceAddress));
 
     /// <summary>
     /// Resolves the display label for a management group, including tenant-root naming when applicable.
@@ -158,55 +106,10 @@ internal sealed partial class EnrichedAzureScopeFormatter
         var tenantName = _entityMapper.GetTenantDisplayName(managementGroupId, resourceAddress);
         if (!string.IsNullOrWhiteSpace(tenantName) && !tenantName.Equals(managementGroupId, StringComparison.OrdinalIgnoreCase))
         {
-            return $"Tenant {tenantName} root";
+            return $"{TenantRootPrefix}{tenantName}{TenantRootSuffix}";
         }
 
         var managementGroupName = _entityMapper.GetManagementGroupDisplayName(managementGroupId, resourceAddress);
         return string.IsNullOrWhiteSpace(managementGroupName) ? managementGroupId : managementGroupName;
-    }
-
-    /// <summary>
-    /// Formats a subscription label with the subscription icon when available.
-    /// </summary>
-    /// <param name="subscriptionLabel">The subscription label to format.</param>
-    /// <returns>Subscription label with icon prefix.</returns>
-    private static string FormatSubscriptionLabel(string subscriptionLabel)
-    {
-        if (string.IsNullOrWhiteSpace(subscriptionLabel))
-        {
-            return string.Empty;
-        }
-
-        return $"{SubscriptionIcon}{AzureLabelFormatter.NonBreakingSpace}{subscriptionLabel}";
-    }
-
-    /// <summary>
-    /// Formats a resource group label with the resource group icon when available.
-    /// </summary>
-    /// <param name="resourceGroup">The resource group label to format.</param>
-    /// <returns>Resource group label with icon prefix.</returns>
-    private static string FormatResourceGroupLabel(string? resourceGroup)
-    {
-        if (string.IsNullOrWhiteSpace(resourceGroup))
-        {
-            return string.Empty;
-        }
-
-        return $"{ResourceGroupIcon}{AzureLabelFormatter.NonBreakingSpace}{resourceGroup}";
-    }
-
-    /// <summary>
-    /// Formats a resource name label with the ID icon when available.
-    /// </summary>
-    /// <param name="resourceName">The resource name to format.</param>
-    /// <returns>Resource name with icon prefix.</returns>
-    private static string FormatResourceNameLabel(string? resourceName)
-    {
-        if (string.IsNullOrWhiteSpace(resourceName))
-        {
-            return string.Empty;
-        }
-
-        return $"{ResourceNameIcon}{AzureLabelFormatter.NonBreakingSpace}{resourceName}";
     }
 }

@@ -6,6 +6,7 @@ using System.Text.Encodings.Web;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
@@ -45,16 +46,68 @@ internal static class ResourceSummaryHtmlBuilder
     }
 
     /// <summary>
+    /// Sets the default summary line of a resource: action icon, type, name, location, address space, and changed attributes.
+    /// </summary>
+    /// <param name="model">The resource.</param>
+    internal static void ApplyDefault(ResourceChangeModel model)
+    {
+        var details = BuildDefaultDetails(model);
+        model.SummaryHtml = BuildSummaryHtml(model, details);
+        model.SummaryDetails = details;
+    }
+
+    /// <summary>
+    /// Sets the summary line of a resource from the details its provider shows.
+    /// </summary>
+    /// <param name="model">The resource.</param>
+    /// <param name="details">The details after the em dash, or <c>null</c> for none.</param>
+    /// <param name="lead">A text right after the resource name, such as an API operation's display name, or <c>null</c>.</param>
+    internal static void Apply(ResourceChangeModel model, DisplayValue? details, DisplayValue? lead = null)
+    {
+        var markers = ResourceValueFormatters.Get(model)?.Identity?.Markers;
+        var leadHtml = lead is null ? string.Empty : $" {DisplayValueMarkdown.Summary(lead, markers)}";
+        var detailsHtml = details is null ? string.Empty : $" — {DisplayValueMarkdown.Summary(details, markers)}";
+        model.SummaryHtml = $"{BuildSummaryPrefix(model)}{leadHtml}{detailsHtml}";
+        model.SummaryDetails = lead is null ? details : new DisplayValue([.. lead.Parts, DisplayPart.Separator, .. details?.Parts ?? []]);
+    }
+
+    /// <summary>
     /// Builds a summary-safe HTML string for use inside summary elements, including action icon, type, name, location, address space, and changed attributes.
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
     /// <param name="model">Resource change model containing the source data.</param>
     /// <returns>HTML string safe for use inside a summary element.</returns>
+    public static string BuildSummaryHtml(ResourceChangeModel model) => BuildSummaryHtml(model, BuildDefaultDetails(model));
+
+    /// <summary>
+    /// Writes a default summary line: the refactoring marks, the details and the changed attributes, separated by bars.
+    /// </summary>
+    /// <param name="model">The resource.</param>
+    /// <param name="details">The details, or <c>null</c>.</param>
+    /// <returns>HTML string safe for use inside a summary element.</returns>
+    private static string BuildSummaryHtml(ResourceChangeModel model, DisplayValue? details)
+    {
+        var segments = new[]
+        {
+            BuildRefactoringContext(model),
+            DisplayValueMarkdown.Summary(details, ResourceValueFormatters.Get(model)?.Identity?.Markers),
+            model.ChangedAttributesSummary,
+        };
+        var line = string.Join(DisplayPart.SeparatorText, segments.Where(segment => !string.IsNullOrWhiteSpace(segment)));
+        var prefix = BuildSummaryPrefix(model);
+        return line.Length == 0 ? prefix : $"{prefix} — {line}";
+    }
+
+    /// <summary>
+    /// Builds the details of a default summary line, such as name, resource group, location and subscription.
+    /// </summary>
+    /// <param name="model">The resource.</param>
+    /// <returns>The details, or <c>null</c> when the resource has none.</returns>
     [SuppressMessage(
         "Maintainability",
         "CA1502:Avoid excessive complexity",
         Justification = "Feature formatting logic for docs/features/051-display-enhancements/specification.md.")]
-    public static string BuildSummaryHtml(ResourceChangeModel model)
+    private static DisplayValue? BuildDefaultDetails(ResourceChangeModel model)
     {
         // Sensitive context values (name, resource group, location, ...) are removed, not formatted (docs/issues/167-rendering-fixes/analysis.md, D4).
         var state = model.MaskedAfterJson ?? model.MaskedBeforeJson;
@@ -90,100 +143,48 @@ internal static class ResourceSummaryHtmlBuilder
             nameAttributeKey = usedPrincipalNameFallback ? "principal_name" : "name";
         }
 
-        var prefix = BuildSummaryPrefix(model);
-        var detailParts = new List<string>();
-        var refactoringContext = BuildRefactoringContext(model);
-
-        var primaryContext = !string.IsNullOrWhiteSpace(nameValue)
-            ? FormatIdentityOrValue(model, nameAttributeKey, nameValue!)
-            : null;
-
-        if (!string.IsNullOrWhiteSpace(resourceGroup))
+        var name = Format("name", nameValue, nameAttributeKey);
+        var context = new List<DisplayValue?>
         {
-            var groupText = FormatAttributeValueSummary("resource_group_name", resourceGroup!, null);
-            primaryContext = primaryContext != null ? $"{primaryContext} in {groupText}" : groupText;
-        }
-
-        if (!string.IsNullOrWhiteSpace(location))
-        {
-            var locationText = FormatAttributeValueSummary("location", location!, null);
-            primaryContext = primaryContext != null ? $"{primaryContext} {locationText}" : locationText;
-        }
-
-        // Provider additions around the name, for example the msgraph kind and state (feature 147, decision S3).
-        var namedContext = string.Join(' ', new[] { model.SummaryLeadHtml, primaryContext, model.SummaryTrailHtml }.Where(part => !string.IsNullOrEmpty(part)));
-        primaryContext = namedContext.Length > 0 ? namedContext : null;
-
-        if (primaryContext != null)
-        {
-            detailParts.Add(primaryContext);
-        }
-
-        if (!string.IsNullOrWhiteSpace(addressSpace))
-        {
-            detailParts.Add(FormatAttributeValueSummary("address_space[0]", addressSpace!, null));
-        }
+            // Provider additions stand around the name, for example the msgraph kind and state (feature 147, decision S3).
+            model.SummaryLead,
+            DisplayValue.Join(" in ", name, Format("resource_group_name", resourceGroup)),
+            Format("location", location),
+            model.SummaryTrail,
+            Format("address_space[0]", addressSpace),
+        };
 
         var isSubscriptionResource = model.Type.Equals("azurerm_subscription", StringComparison.OrdinalIgnoreCase);
-        if (isSubscriptionResource)
+        if (isSubscriptionResource && !string.IsNullOrWhiteSpace(subscriptionName))
         {
-            if (!string.IsNullOrWhiteSpace(subscriptionName) && !string.IsNullOrWhiteSpace(subscriptionId))
-            {
-                detailParts.Add(FormatAttributeValueSummary("subscription", $"{subscriptionName} ({subscriptionId})", null));
-            }
-            else if (!string.IsNullOrWhiteSpace(subscriptionName))
-            {
-                detailParts.Add(FormatAttributeValueSummary("subscription", subscriptionName!, null));
-            }
-            else if (!string.IsNullOrWhiteSpace(subscriptionId))
-            {
-                detailParts.Add(FormatIdentityOrValue(model, "subscription_id", subscriptionId!));
-            }
+            context.Add(Format("subscription", string.IsNullOrWhiteSpace(subscriptionId) ? subscriptionName : $"{subscriptionName} ({subscriptionId})"));
         }
         else
         {
-            if (!string.IsNullOrWhiteSpace(subscriptionName))
-            {
-                detailParts.Add(FormatAttributeValueSummary("subscription", subscriptionName!, null));
-            }
-
-            if (!string.IsNullOrWhiteSpace(subscriptionId))
-            {
-                detailParts.Add(FormatIdentityOrValue(model, "subscription_id", subscriptionId!));
-            }
+            context.Add(Format("subscription", subscriptionName));
+            context.Add(Format("subscription_id", subscriptionId, "subscription_id"));
         }
 
-        if (!string.IsNullOrWhiteSpace(model.ChangedAttributesSummary))
-        {
-            // Only separate the changed-attributes part from preceding context; without context it
-            // follows the em dash directly instead of leaving an empty "— |" segment.
-            detailParts.Add(detailParts.Count > 0
-                ? $"| {model.ChangedAttributesSummary!}"
-                : model.ChangedAttributesSummary!);
-        }
+        var details = DisplayValue.Join(" ", context);
 
         // When principal_name was used as the primary identifier, include remaining mapped
         // attributes in the summary line so all key fields appear in the details header
         // (e.g., account_license_type and licensing_source for azuredevops_user_entitlement).
         // Related feature: docs/features/115-azuredevops-user-entitlement-summary/specification.md.
-        if (usedPrincipalNameFallback && string.IsNullOrWhiteSpace(model.ChangedAttributesSummary))
-        {
-            AppendRemainingMappedAttributes(detailParts, flatState, model);
-        }
+        return details is not null && usedPrincipalNameFallback && string.IsNullOrWhiteSpace(model.ChangedAttributesSummary)
+            ? new DisplayValue([.. details.Parts, .. RemainingMappedAttributes(flatState, model)])
+            : details;
 
-        if (!string.IsNullOrWhiteSpace(refactoringContext))
+        // An identity path names an attribute whose ID shows the name of its table cell.
+        DisplayValue? Format(string attribute, string? value, string? identityPath = null)
         {
-            if (detailParts.Count > 0 && !detailParts[0].StartsWith('|'))
+            if (string.IsNullOrWhiteSpace(value))
             {
-                detailParts[0] = $"| {detailParts[0]}";
+                return null;
             }
 
-            detailParts.Insert(0, refactoringContext);
+            return identityPath is null ? SummaryDisplay(attribute, value) : FormatIdentityOrValue(model, identityPath, value);
         }
-
-        return detailParts.Count == 0
-            ? prefix
-            : $"{prefix} — {string.Join(" ", detailParts)}";
     }
 
     /// <summary>
@@ -201,64 +202,6 @@ internal static class ResourceSummaryHtmlBuilder
             ? string.Empty
             : $" (deposed {FormatCodeSummary(model.Deposed)})";
         return $"{model.ActionSymbol}{NonBreakingSpace}{encodedType} <b>{FormatCodeSummary(displayName)}</b>{deposedSuffix}";
-    }
-
-    /// <summary>
-    /// Returns the details of a summary line after the resource name, without the import, move and forget marks and
-    /// without the changed attributes.
-    /// </summary>
-    /// <param name="model">The resource, with its summary line built.</param>
-    /// <returns>The details as summary HTML, or <c>null</c> when the line has none.</returns>
-    /// <remarks>The HTML report shows these details and writes the refactoring marks itself (feature 171, §2.4).</remarks>
-    internal static string? BuildDetailsHtml(ResourceChangeModel model)
-    {
-        const string separatorText = " — ";
-        const string segmentSeparator = " | ";
-        var summary = model.SummaryHtml;
-        if (string.IsNullOrEmpty(summary))
-        {
-            return null;
-        }
-
-        // The prefix (action, type, name, deposed key) is written by the HTML report itself; text a provider adds
-        // between it and the em dash, such as an API operation's display name, stays part of the details.
-        var prefix = BuildSummaryPrefix(model);
-        var nameEnd = summary.StartsWith(prefix, StringComparison.Ordinal) ? prefix.Length : EndOfName(summary);
-        if (nameEnd < 0)
-        {
-            return null;
-        }
-
-        var separator = summary.IndexOf(separatorText, nameEnd, StringComparison.Ordinal);
-        var lead = (separator < 0 ? summary[nameEnd..] : summary[nameEnd..separator]).Trim();
-        var segments = new List<string>();
-        if (lead.Length > 0)
-        {
-            segments.Add(lead);
-        }
-
-        if (separator >= 0)
-        {
-            // The import, move and forget marks are written by the HTML report itself. The changed attributes can name
-            // elements of a block Terraform marks sensitive, such as an Azure DevOps variable; the HTML report never
-            // shows them (R7) and writes its own count. Both are whole segments, wherever merged child counts put them.
-            var refactoring = BuildRefactoringContext(model).Split(segmentSeparator, StringSplitOptions.RemoveEmptyEntries);
-            var changed = model.ChangedAttributesSummary;
-            segments.AddRange(summary[(separator + separatorText.Length)..]
-                .Split(segmentSeparator)
-                .Select(segment => segment.Trim())
-                .Where(segment => segment.Length > 0
-                    && !string.Equals(segment, changed, StringComparison.Ordinal)
-                    && !refactoring.Contains(segment, StringComparer.Ordinal)));
-        }
-
-        return segments.Count == 0 ? null : string.Join(segmentSeparator, segments);
-
-        static int EndOfName(string summary)
-        {
-            var end = summary.IndexOf("</b>", StringComparison.Ordinal);
-            return end < 0 ? -1 : end + "</b>".Length;
-        }
     }
 
     /// <summary>
@@ -397,14 +340,14 @@ internal static class ResourceSummaryHtmlBuilder
     /// <param name="model">The resource.</param>
     /// <param name="attributePath">The attribute path.</param>
     /// <param name="value">The value.</param>
-    /// <returns>HTML for the summary line.</returns>
-    private static string FormatIdentityOrValue(ResourceChangeModel model, string attributePath, string value)
+    /// <returns>The value for the summary line.</returns>
+    private static DisplayValue FormatIdentityOrValue(ResourceChangeModel model, string attributePath, string value)
         => SummaryLineIdentity.TryFormat(model, attributePath, value)
-            ?? FormatAttributeValueSummary(attributePath, value + SummaryLineIdentity.AmbiguityMarker(model, attributePath, value), null);
+            ?? SummaryDisplay(attributePath, value).WithIdentity(SummaryLineIdentity.Ambiguity(model, attributePath, value));
 
     /// <summary>
-    /// Appends detail parts for the remaining resource-type-specific mapped attributes, skipping
-    /// the primary identifier key (principal_name) already used as the summary context.
+    /// Returns the remaining resource-type-specific mapped attributes, skipping the primary identifier key
+    /// (principal_name) already used as the summary context.
     /// </summary>
     /// <remarks>
     /// Used when a resource type has no "name" attribute and uses a non-standard primary
@@ -413,28 +356,13 @@ internal static class ResourceSummaryHtmlBuilder
     /// parts so they appear in the summary line of the details block.
     /// Related feature: docs/features/115-azuredevops-user-entitlement-summary/specification.md.
     /// </remarks>
-    /// <param name="detailParts">The list of detail parts to append to.</param>
     /// <param name="flatState">The flattened resource state dictionary.</param>
     /// <param name="model">The resource.</param>
-    private static void AppendRemainingMappedAttributes(
-        List<string> detailParts,
-        Dictionary<string, string?> flatState,
-        ResourceChangeModel model)
-    {
-        var mappingKeys = ResourceSummaryMappings.ResolveKeys(model.Type);
-        foreach (var key in mappingKeys)
-        {
-            // Skip principal_name — it is already used as the primary context.
-            if (key.Equals("principal_name", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            if (flatState.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
-            {
-                detailParts.Add($"| {FormatIdentityOrValue(model, key, value)}");
-            }
-        }
-    }
-
+    /// <returns>The parts, each attribute after a separator.</returns>
+    private static IEnumerable<DisplayPart> RemainingMappedAttributes(Dictionary<string, string?> flatState, ResourceChangeModel model)
+        => ResourceSummaryMappings.ResolveKeys(model.Type)
+            .Where(key => !key.Equals("principal_name", StringComparison.OrdinalIgnoreCase))
+            .Select(key => (Key: key, Value: flatState.GetValueOrDefault(key)))
+            .Where(attribute => !string.IsNullOrWhiteSpace(attribute.Value))
+            .SelectMany(attribute => new[] { DisplayPart.Separator }.Concat(FormatIdentityOrValue(model, attribute.Key, attribute.Value!).Parts));
 }

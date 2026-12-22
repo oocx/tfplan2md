@@ -119,8 +119,7 @@ internal sealed class ValuePopovers(ElementIds ids)
                 continue;
             }
 
-            var identity = display.Identities.FirstOrDefault(candidate => Shows(part.Text, candidate.Name));
-            if (identity is null || !_frames.TryPeek(out var frame))
+            if (part.Identity is not { Name: not null, Rows: [var identity, ..] } || !_frames.TryPeek(out var frame))
             {
                 ScopeParts.WriteCode(html, part.Text, iconName);
                 continue;
@@ -267,17 +266,6 @@ internal sealed class ValuePopovers(ElementIds ids)
     internal static void Invoker(HtmlWriter html, string popoverId, string label)
         => html.Start("button").Attribute("type", "button").Attribute("interestfor", popoverId)
             .Attribute("popovertarget", popoverId).Attribute("popovertargetaction", "show").Attribute("aria-label", label);
-
-    /// <summary>
-    /// Checks whether a code part shows an identity's name, alone or after its icon.
-    /// </summary>
-    /// <param name="text">The code part.</param>
-    /// <param name="name">The identity name.</param>
-    /// <returns><c>true</c> when the part is the name, or an icon, white space and the name.</returns>
-    internal static bool Shows(string text, string name)
-        => name.Length > 0
-            && (string.Equals(text, name, StringComparison.Ordinal)
-                || (text.EndsWith(name, StringComparison.Ordinal) && text.Length > name.Length && char.IsWhiteSpace(text[text.Length - name.Length - 1])));
 
     /// <summary>
     /// Checks whether a value is an Azure resource ID.

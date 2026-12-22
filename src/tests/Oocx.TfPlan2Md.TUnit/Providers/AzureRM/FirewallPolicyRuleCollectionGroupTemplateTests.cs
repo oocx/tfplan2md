@@ -674,11 +674,11 @@ public class FirewallPolicyRuleCollectionGroupTemplateTests
 
         foreach (var attribute in attributes)
         {
-            FirewallPolicyRuleCells.ItemText(attribute, "(known after apply)", FirewallPolicyRuleType.Network, Provider)
+            FirewallPolicyRuleCells.ItemText(attribute, "(known after apply)", FirewallPolicyRuleType.Network)
                 .Should().Be("(known after apply)");
-            FirewallPolicyRuleCells.ItemText(attribute, "(known after apply: azurerm_public_ip.fw)", FirewallPolicyRuleType.Nat, Provider)
+            FirewallPolicyRuleCells.ItemText(attribute, "(known after apply: azurerm_public_ip.fw)", FirewallPolicyRuleType.Nat)
                 .Should().Be("(known after apply: azurerm_public_ip.fw)");
-            FirewallPolicyRuleCells.ItemText(attribute, "(sensitive)", FirewallPolicyRuleType.Application, Provider)
+            FirewallPolicyRuleCells.ItemText(attribute, "(sensitive)", FirewallPolicyRuleType.Application)
                 .Should().Be("(sensitive)");
         }
     }

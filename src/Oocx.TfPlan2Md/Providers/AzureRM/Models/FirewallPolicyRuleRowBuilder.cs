@@ -201,7 +201,7 @@ internal sealed class FirewallPolicyRuleRowBuilder
 
             if (values[index] is { Length: > 0 } value)
             {
-                items.Add(FirewallPolicyRuleCells.ItemText(attribute, value, type, _change.ProviderName));
+                items.Add(FirewallPolicyRuleCells.ItemText(attribute, value, type));
             }
         }
     }

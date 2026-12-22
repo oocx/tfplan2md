@@ -102,14 +102,6 @@ internal static class IdentitySourceLabels
 }
 
 /// <summary>
-/// One row of an identifier legend.
-/// </summary>
-/// <param name="Name">The resolved name.</param>
-/// <param name="Id">The identifier as written in the plan (GUID, keyword or descriptor).</param>
-/// <param name="Source">Where the name came from.</param>
-internal sealed record IdentityLegendRow(string Name, string Id, string Source);
-
-/// <summary>
 /// A name one source knows for an identifier.
 /// </summary>
 /// <param name="Name">The display name.</param>

@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Models;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
@@ -89,7 +90,7 @@ internal partial class ReportModelBuilder
                 parent.ChangedAttributesSummary = BuildChangedAttributesSummary(parent);
                 if (usesDefaultSummaryHtml)
                 {
-                    parent.SummaryHtml = BuildSummaryHtml(parent);
+                    ResourceSummaryHtmlBuilder.ApplyDefault(parent);
                 }
             }
 
@@ -586,28 +587,31 @@ internal partial class ReportModelBuilder
             return;
         }
 
-        var childSummary = BuildChildSummaryText(parent.ChildResourceGroups);
-        if (string.IsNullOrWhiteSpace(childSummary))
+        var childCounts = BuildChildCounts(parent.ChildResourceGroups);
+        if (childCounts.Count == 0)
         {
             return;
         }
 
         if (string.IsNullOrWhiteSpace(parent.SummaryHtml))
         {
-            parent.SummaryHtml = ResourceSummaryHtmlBuilder.BuildSummaryHtml(parent);
+            ResourceSummaryHtmlBuilder.ApplyDefault(parent);
         }
 
+        var childSummary = string.Join(DisplayPart.SeparatorText, childCounts);
         parent.SummaryHtml = parent.SummaryHtml!.Contains(" — ", StringComparison.Ordinal)
             ? $"{parent.SummaryHtml} | {childSummary}"
             : $"{parent.SummaryHtml} — {childSummary}";
+        parent.SummaryDetails = new DisplayValue(
+            [.. parent.SummaryDetails?.Parts ?? [], .. childCounts.SelectMany(count => new[] { DisplayPart.Separator, DisplayPart.Plain(count) })]);
     }
 
     /// <summary>
-    /// Builds a concise summary suffix for child resource counts.
+    /// Builds the child resource counts for the summary line.
     /// </summary>
     /// <param name="groups">The child groups to summarize.</param>
-    /// <returns>The summary suffix text, or empty when no rows exist.</returns>
-    private static string BuildChildSummaryText(IReadOnlyList<ChildResourceGroup> groups)
+    /// <returns>One text per label and change; empty when no rows exist.</returns>
+    private static List<string> BuildChildCounts(IReadOnlyList<ChildResourceGroup> groups)
     {
         var segments = new List<string>();
 
@@ -634,7 +638,7 @@ internal partial class ReportModelBuilder
             }
         }
 
-        return string.Join(" | ", segments);
+        return segments;
     }
 
     /// <summary>

@@ -7,6 +7,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Models;
+using Oocx.TfPlan2Md.Reporting.Values;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.TUnit.Providers;
@@ -32,7 +34,7 @@ public class ProviderContributionSetTests
         factory.Should().NotBeNull();
 
         var formatterRegistry = contributions.CreateValueFormatterRegistry();
-        formatterRegistry.TryFormat(new ServiceResolutionContext(SyntheticProviderName, SyntheticProvider.ResourceType, "name", "value"))
+        formatterRegistry.TryFormatTable(new ServiceResolutionContext(SyntheticProviderName, SyntheticProvider.ResourceType, "name", "value"))
             .Should().Be("formatted-value");
 
         var iconRegistry = contributions.CreateIconProviderRegistry();
@@ -121,9 +123,9 @@ public class ProviderContributionSetTests
 
     private sealed class SyntheticFormatter : IValueFormatter
     {
-        public string? TryFormat(ServiceResolutionContext context)
+        public DisplayValue? TryFormat(ServiceResolutionContext context)
         {
-            return context.ProviderName == SyntheticProviderName ? "formatted-value" : null;
+            return context.ProviderName == SyntheticProviderName ? DisplayValues.Of("formatted-value") : null;
         }
     }
 

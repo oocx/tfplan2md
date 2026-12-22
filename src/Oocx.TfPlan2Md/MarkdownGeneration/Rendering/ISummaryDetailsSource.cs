@@ -1,5 +1,6 @@
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -11,12 +12,12 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 internal interface ISummaryDetailsSource
 {
     /// <summary>
-    /// Returns the details of the summary line after the resource name, as summary HTML.
+    /// Returns the details of the summary line after the resource name.
     /// </summary>
     /// <param name="change">The resource.</param>
     /// <param name="values">The value formatters of the run.</param>
     /// <param name="icons">The icon providers of the run.</param>
     /// <returns>The details, or <c>null</c> when the line has none.</returns>
-    string? BuildSummaryDetails(ResourceChangeModel change, ValueFormatterRegistry values, IconProviderRegistry? icons);
+    DisplayValue? BuildSummaryDetails(ResourceChangeModel change, ValueFormatterRegistry values, IconProviderRegistry? icons);
 }
 

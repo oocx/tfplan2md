@@ -353,7 +353,7 @@ internal sealed class CompositionRoot(CliOptions options)
             .ToList();
         return new HtmlReportRenderer(
             new AzureDevOpsSecretPolicy(),
-            new MarkdownValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers),
+            new ValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers),
             views);
     }
 

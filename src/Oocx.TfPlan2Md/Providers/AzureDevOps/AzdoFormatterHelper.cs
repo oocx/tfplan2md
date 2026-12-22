@@ -1,5 +1,6 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps;
 
@@ -28,7 +29,7 @@ internal static class AzdoFormatterHelper
     /// A markdown-safe code-table formatted string combining the icon, display name, and raw
     /// identifier when a mapping is found; otherwise <c>null</c>.
     /// </returns>
-    internal static string? TryFormat(string? rawValue, Func<string, string?> getName, string icon, MarkdownGeneration.Identity.IdentityServices? identity = null, string? section = null)
+    internal static DisplayValue? TryFormat(string? rawValue, Func<string, string?> getName, string icon, MarkdownGeneration.Identity.IdentityServices? identity = null, string? section = null)
     {
         ArgumentNullException.ThrowIfNull(getName);
 
@@ -45,13 +46,13 @@ internal static class AzdoFormatterHelper
 
         // Name only with a legend row when identity resolution is on (feature 147, decision R3).
         if (section is not null
-            && identity?.FormatTable(icon, displayName, rawValue.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping(section)) is { } resolved)
+            && identity?.NameDisplay(icon, displayName, rawValue.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping(section)) is { } resolved)
         {
             return resolved;
         }
 
         var enriched = $"{icon}\u00A0{displayName} ({rawValue})";
-        return MarkdownHelpers.FormatCodeTable(enriched);
+        return DisplayValue.Code(enriched);
     }
 
     /// <summary>

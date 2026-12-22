@@ -10,6 +10,8 @@ using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.MsGraph;
 using Oocx.TfPlan2Md.Providers.MsGraph.Models;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Providers.MsGraph;
@@ -291,7 +293,7 @@ public class MsGraphProviderSettingsModelTests
     private sealed class FixedFormatter(string formatted) : IValueFormatter
     {
         /// <inheritdoc />
-        public string? TryFormat(ServiceResolutionContext context) => formatted;
+        public DisplayValue? TryFormat(ServiceResolutionContext context) => DisplayValues.Of(formatted);
     }
 
     /// <summary>

@@ -444,11 +444,12 @@ public class AzureAdAppRoleAssignmentTests
             appRoleResolver: appRoleResolver));
         var iconProviderRegistry = providerRegistry.CreateContributionSet().CreateIconProviderRegistry();
 
-        return AzureAdSummaryBuilder.BuildSummaryHtml(
+        AzureAdSummaryBuilder.ApplySummary(
             model,
             action,
             principalMapper,
             iconProviderRegistry,
             appRoleResolver);
+        return model.SummaryHtml!;
     }
 }

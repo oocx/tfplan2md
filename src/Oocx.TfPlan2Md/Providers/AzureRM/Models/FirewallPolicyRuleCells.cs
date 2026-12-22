@@ -53,9 +53,8 @@ internal static class FirewallPolicyRuleCells
     /// <param name="attribute">The rule attribute.</param>
     /// <param name="value">The raw value.</param>
     /// <param name="type">The rule type.</param>
-    /// <param name="providerName">The provider name for shared value formatting.</param>
     /// <returns>The item text.</returns>
-    internal static string ItemText(string attribute, string value, FirewallPolicyRuleType type, string providerName)
+    internal static string ItemText(string attribute, string value, FirewallPolicyRuleType type)
     {
         if (string.Equals(value, FirewallPolicyRuleRowBuilder.SensitivePlaceholder, System.StringComparison.Ordinal)
             || FirewallPolicyKnownAfterApplyLabels.IsPlaceholder(value))
@@ -67,15 +66,15 @@ internal static class FirewallPolicyRuleCells
         return attribute switch
         {
             ProtocolsAttribute when type == FirewallPolicyRuleType.Application => value,
-            ProtocolsAttribute => MarkdownHelpers.FormatAttributeValuePlain("protocol", value, providerName),
+            ProtocolsAttribute => MarkdownHelpers.FormatAttributeValuePlain("protocol", value),
             "source_addresses" or "destination_addresses" or "destination_address" or "translated_address"
                 => value == "*" ? "✳️" : $"🌐{nbsp}{value}",
             "source_ip_groups" or "destination_ip_groups" => BuildIpGroupItem(value),
             "destination_urls" => $"📄{nbsp}{value}",
             "destination_fqdn_tags" => $"🏷️{nbsp}{value}",
             "web_categories" => $"📚{nbsp}{value}",
-            "destination_ports" or "translated_port" => MarkdownHelpers.FormatAttributeValuePlain("destination_ports", value, providerName),
-            "terminate_tls" => MarkdownHelpers.FormatAttributeValuePlain("terminate_tls", value, providerName),
+            "destination_ports" or "translated_port" => MarkdownHelpers.FormatAttributeValuePlain("destination_ports", value),
+            "terminate_tls" => MarkdownHelpers.FormatAttributeValuePlain("terminate_tls", value),
             _ => value,
         };
     }

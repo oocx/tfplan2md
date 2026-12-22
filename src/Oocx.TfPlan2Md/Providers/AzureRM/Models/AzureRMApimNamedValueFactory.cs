@@ -32,7 +32,7 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
         ArgumentNullException.ThrowIfNull(context);
 
         var state = ResourceChangeHelpers.ResolveVisibleState(context.Model, context.Action);
-        context.Model.SummaryHtml = AzureRMApimSummaryBuilder.BuildSubresourceSummaryHtml(context.Model, state);
+        AzureRMApimSummaryBuilder.ApplySubresourceSummary(context.Model, state);
 
         OverrideSensitiveValueWhenNotSecret(context.ResourceChange, context.AttributeChanges, context.ValueFormatterRegistry);
     }

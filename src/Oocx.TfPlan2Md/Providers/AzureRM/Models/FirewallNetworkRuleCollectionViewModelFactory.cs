@@ -329,10 +329,10 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
         {
             Change = ActionIcons.Update,
             Name = FormatAttributeValueTable("name", after.Name, providerName),
-            Protocols = FormatListDiff("protocol", before.Protocols, after.Protocols, providerName, format),
-            SourceAddresses = FormatListDiff("source_addresses", before.SourceAddresses, after.SourceAddresses, providerName, format),
-            DestinationAddresses = FormatListDiff("destination_addresses", before.DestinationAddresses, after.DestinationAddresses, providerName, format),
-            DestinationPorts = FormatListDiff("destination_ports", before.DestinationPorts, after.DestinationPorts, providerName, format),
+            Protocols = FormatListDiff("protocol", before.Protocols, after.Protocols, format),
+            SourceAddresses = FormatListDiff("source_addresses", before.SourceAddresses, after.SourceAddresses, format),
+            DestinationAddresses = FormatListDiff("destination_addresses", before.DestinationAddresses, after.DestinationAddresses, format),
+            DestinationPorts = FormatListDiff("destination_ports", before.DestinationPorts, after.DestinationPorts, format),
             Description = UncolumnedAttributeHelper.AppendDiff(
                 baseDescription,
                 before.ExtraAttributes,
@@ -361,14 +361,14 @@ internal static class FirewallNetworkRuleCollectionViewModelFactory
     /// <summary>
     /// Formats a diff between two lists.
     /// </summary>
-    private static string FormatListDiff(string attributeName, IReadOnlyList<string> before, IReadOnlyList<string> after, string providerName, string format)
+    private static string FormatListDiff(string attributeName, IReadOnlyList<string> before, IReadOnlyList<string> after, string format)
     {
         var beforeFormatted = before
-            .Select(v => FormatAttributeValuePlain(attributeName, v, providerName))
+            .Select(v => FormatAttributeValuePlain(attributeName, v))
             .ToList();
 
         var afterFormatted = after
-            .Select(v => FormatAttributeValuePlain(attributeName, v, providerName))
+            .Select(v => FormatAttributeValuePlain(attributeName, v))
             .ToList();
 
         var beforeStr = string.Join(", ", beforeFormatted);

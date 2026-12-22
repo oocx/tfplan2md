@@ -1,6 +1,7 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -28,83 +29,103 @@ internal sealed partial class EnrichedAzureScopeFormatter
     /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
     /// <returns>The label.</returns>
     internal string GetSubscriptionTableLabel(string? subscriptionId, string? resourceAddress = null)
-    {
-        if (Identity is { IsActive: true } identity
-            && !string.IsNullOrWhiteSpace(subscriptionId)
-            && _entityMapper.TryGetSubscriptionName(subscriptionId, out var name))
-        {
-            return name + identity.NameMarker(subscriptionId, name, IdentitySourceLabels.Mapping("subscriptions"));
-        }
-
-        return _entityMapper.GetSubscriptionDisplayName(subscriptionId, resourceAddress);
-    }
+        => SubscriptionName(subscriptionId) is { } reference
+            ? reference.Name + Identity!.Markers.Intern(reference)
+            : _entityMapper.GetSubscriptionDisplayName(subscriptionId, resourceAddress);
 
     /// <summary>
-    /// Returns the subscription label for a role assignment's summary line, which never had an ID next to the name.
+    /// Returns the subscription for a role assignment's summary line, which never had an ID next to the name.
     /// </summary>
     /// <param name="subscriptionId">The subscription ID.</param>
     /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
-    /// <returns>The name with a legend marker while resolution is active, the name alone otherwise, or the raw ID.</returns>
-    internal string GetSubscriptionSummaryLabel(string subscriptionId, string? resourceAddress = null)
-        => Identity is { IsActive: true }
-            ? GetSubscriptionTableLabel(subscriptionId, resourceAddress)
-            : GetSubscriptionName(subscriptionId, resourceAddress);
+    /// <returns>The icon and the name, with its identity while resolution is active, or the raw ID.</returns>
+    internal DisplayValue SubscriptionSummary(string subscriptionId, string? resourceAddress = null)
+    {
+        var reference = SubscriptionName(subscriptionId);
+        return MarkdownHelpers.SummaryDisplay("subscription_id", reference?.Name ?? GetSubscriptionName(subscriptionId, resourceAddress)).WithIdentity(reference);
+    }
 
     /// <summary>
-    /// Returns the management group label of a scope. While resolution is active, a mapped name carries a legend
-    /// marker, and a tenant root group is named without the tenant ID.
+    /// Returns the management group label of a scope for table text. While resolution is active, a mapped name carries
+    /// a legend marker, and a tenant root group is named without the tenant ID.
     /// </summary>
     /// <param name="managementGroupId">The management group ID.</param>
     /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
     /// <returns>The label without an icon.</returns>
     internal string GetManagementGroupScopeLabel(string managementGroupId, string? resourceAddress = null)
     {
-        var marker = GetManagementGroupMarker(managementGroupId);
-        return marker is not null && _entityMapper.TryGetTenantName(managementGroupId, out var tenant)
-            ? $"{TenantRootPrefix}{tenant}{marker}{TenantRootSuffix}"
-            : GetManagementGroupLabel(managementGroupId, resourceAddress) + marker;
+        var (label, reference, afterName) = ManagementGroupName(managementGroupId, resourceAddress);
+        return reference is null ? label : label.Insert(label.Length - afterName, Identity!.Markers.Intern(reference));
     }
 
     /// <summary>
-    /// Returns the legend marker of a mapped management group (or tenant root) while identity resolution is active.
+    /// Returns the part that shows a management group.
     /// </summary>
     /// <param name="managementGroupId">The management group ID.</param>
-    /// <returns>The marker, or <c>null</c>.</returns>
-    internal string? GetManagementGroupMarker(string managementGroupId)
+    /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
+    /// <returns>The part.</returns>
+    internal DisplayPart ManagementGroupPart(string managementGroupId, string? resourceAddress = null)
     {
-        if (Identity is not { IsActive: true } identity || string.IsNullOrWhiteSpace(managementGroupId))
-        {
-            return null;
-        }
-
-        if (_entityMapper.TryGetTenantName(managementGroupId, out var tenant))
-        {
-            return identity.NameMarker(managementGroupId, tenant, IdentitySourceLabels.Mapping("tenants"));
-        }
-
-        var name = _entityMapper.GetManagementGroupDisplayName(managementGroupId);
-        return string.Equals(name, managementGroupId, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(name)
-            ? null
-            : identity.NameMarker(managementGroupId, name, IdentitySourceLabels.Mapping("managementGroups"));
+        var (label, reference, afterName) = ManagementGroupName(managementGroupId, resourceAddress);
+        var text = AzureLabelFormatter.FormatManagementGroupLabel(label);
+        return reference is null
+            ? DisplayPart.Code(text)
+            : DisplayPart.ForName(text, reference) with { AfterName = afterName, IsVerbatimInMarkdown = true };
     }
 
     /// <summary>
-    /// Formats a scope label as code. A label with a legend marker holds a resolved name, which is untrusted text.
+    /// Returns the part that shows the subscription of a scope: the name while resolution is active, otherwise
+    /// <c>Name (id)</c>.
     /// </summary>
-    /// <param name="label">The label, with or without a marker.</param>
-    /// <param name="formatCode">The format of a label without a resolved name.</param>
-    /// <param name="summary">Whether the text is for a summary line, which is HTML.</param>
-    /// <returns>The code-formatted label.</returns>
-    private static string FormatCode(string label, Func<string, string> formatCode, bool summary)
+    /// <param name="subscriptionId">The subscription ID.</param>
+    /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
+    /// <returns>The part.</returns>
+    private DisplayPart SubscriptionPart(string? subscriptionId, string? resourceAddress)
     {
-        if (!IdentityMarkers.ContainsAny(label))
+        if (SubscriptionName(subscriptionId) is { } reference)
         {
-            return formatCode(label);
+            return DisplayPart.ForName(IdentityServices.Label(IdentityIcons.Subscription, reference.Name!), reference) with { IsVerbatimInMarkdown = true };
         }
 
-        // The summary converter turns markdown code spans into HTML, so the HTML must not contain a backtick.
-        return summary
-            ? MarkdownHelpers.FormatCodeSummary(label).Replace("`", "&#96;", StringComparison.Ordinal)
-            : MarkdownHelpers.FormatNameCodeTable(label);
+        var mapped = _entityMapper.GetSubscriptionDisplayName(subscriptionId, resourceAddress);
+        var label = string.IsNullOrWhiteSpace(mapped) ? subscriptionId : mapped;
+        return DisplayPart.Code(string.IsNullOrWhiteSpace(label) ? string.Empty : IdentityServices.Label(IdentityIcons.Subscription, label)) with { IsVerbatimInMarkdown = true };
+    }
+
+    /// <summary>
+    /// Returns the reference behind a mapped subscription name while identity resolution is active.
+    /// </summary>
+    /// <param name="subscriptionId">The subscription ID.</param>
+    /// <returns>The reference, or <c>null</c>.</returns>
+    private DisplayIdentityReference? SubscriptionName(string? subscriptionId)
+        => Identity is { IsActive: true } identity
+            && !string.IsNullOrWhiteSpace(subscriptionId)
+            && _entityMapper.TryGetSubscriptionName(subscriptionId, out var name)
+            ? identity.NameReference(subscriptionId, name, IdentitySourceLabels.Mapping("subscriptions"))
+            : null;
+
+    /// <summary>
+    /// Returns the label of a management group and the reference behind a mapped name while identity resolution is active.
+    /// </summary>
+    /// <param name="managementGroupId">The management group ID.</param>
+    /// <param name="resourceAddress">The referencing resource address, for diagnostics.</param>
+    /// <returns>The label without an icon, the reference, and the number of characters after the name.</returns>
+    private (string Label, DisplayIdentityReference? Reference, int AfterName) ManagementGroupName(string managementGroupId, string? resourceAddress)
+    {
+        if (Identity is { IsActive: true } identity && !string.IsNullOrWhiteSpace(managementGroupId))
+        {
+            if (_entityMapper.TryGetTenantName(managementGroupId, out var tenant))
+            {
+                return ($"{TenantRootPrefix}{tenant}{TenantRootSuffix}", identity.NameReference(managementGroupId, tenant, IdentitySourceLabels.Mapping("tenants")), TenantRootSuffix.Length);
+            }
+
+            var name = _entityMapper.GetManagementGroupDisplayName(managementGroupId);
+            if (!string.IsNullOrWhiteSpace(name) && !string.Equals(name, managementGroupId, StringComparison.OrdinalIgnoreCase))
+            {
+                return (GetManagementGroupLabel(managementGroupId, resourceAddress), identity.NameReference(managementGroupId, name, IdentitySourceLabels.Mapping("managementGroups")), 0);
+            }
+        }
+
+        return (GetManagementGroupLabel(managementGroupId, resourceAddress), null, 0);
     }
 }

@@ -106,7 +106,7 @@ internal sealed class AttributeFilteringStage : IAttributeFilteringStage
 
         if (usesDefaultSummaryHtml)
         {
-            resourceChange.SummaryHtml = ResourceSummaryHtmlBuilder.BuildSummaryHtml(resourceChange);
+            ResourceSummaryHtmlBuilder.ApplyDefault(resourceChange);
         }
     }
 

@@ -31,7 +31,7 @@ internal sealed class AzureAdSummaryFactory : IResourceViewModelFactory
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        context.Model.SummaryHtml = AzureAdSummaryBuilder.BuildSummaryHtml(
+        AzureAdSummaryBuilder.ApplySummary(
             context.Model,
             context.Action,
             context.PrincipalMapper,

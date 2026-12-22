@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 
@@ -51,12 +52,6 @@ internal sealed class IdentityServices
     /// is enabled and not suspended for a section that is out of scope (outputs, legacy summary text).
     /// </summary>
     internal bool IsActive => Enabled && _suspended == 0;
-
-    /// <summary>
-    /// Gets the name the last <see cref="FormatTable(string?, string, string, string)"/> call formatted, so
-    /// <see cref="Services.ValueFormatterRegistry.TryResolveName"/> can return the parts of a cell.
-    /// </summary>
-    internal IdentityName? LastTableName { get; private set; }
 
     /// <summary>
     /// Gets the type of the resource being rendered, so a resource's own <c>id</c>, <c>object_id</c> and
@@ -130,57 +125,57 @@ internal sealed class IdentityServices
     }
 
     /// <summary>
-    /// Returns the marker of a resolved name in a table cell, a drift entry or a summary line. It receives an ID suffix
-    /// on a same-name collision.
+    /// Returns the reference behind a resolved name. The name receives an ID suffix on a same-name collision.
+    /// </summary>
+    /// <param name="id">The identifier as written.</param>
+    /// <param name="name">The resolved name.</param>
+    /// <param name="source">The legend source label.</param>
+    /// <returns>The reference, or <c>null</c> when presentation is not active.</returns>
+    internal DisplayIdentityReference? NameReference(string id, string name, string source)
+        => IsActive ? new DisplayIdentityReference([new DisplayIdentity(name, id, source)], id, name) : null;
+
+    /// <summary>
+    /// Returns the marker of a resolved name for markdown that is not built from display parts.
     /// </summary>
     /// <param name="id">The identifier as written.</param>
     /// <param name="name">The resolved name.</param>
     /// <param name="source">The legend source label.</param>
     /// <returns>The marker, or <c>null</c> when presentation is not active.</returns>
     internal string? NameMarker(string id, string name, string source)
-        => IsActive ? Markers.Intern(new IdentityMarkerEntry([new IdentityLegendRow(name, id, source)], id, name)) : null;
+        => NameReference(id, name, source) is { } reference ? Markers.Intern(reference) : null;
 
     /// <summary>
-    /// Returns the marker of an ambiguous value: the value stays raw, the legend lists every candidate.
+    /// Returns the reference of an ambiguous value: the value stays raw, the legend lists every candidate.
     /// </summary>
     /// <param name="resolution">The ambiguous resolution.</param>
-    /// <returns>The marker, or <c>null</c> when presentation is not active or the value is not ambiguous.</returns>
-    internal string? AmbiguityMarker(IdentityResolution resolution)
+    /// <returns>The reference, or <c>null</c> when presentation is not active or the value is not ambiguous.</returns>
+    internal DisplayIdentityReference? AmbiguityReference(IdentityResolution resolution)
         => IsActive && resolution.Status == IdentityResolutionStatus.Ambiguous
-            ? Markers.Intern(new IdentityMarkerEntry(
-                resolution.Candidates.Select(candidate => new IdentityLegendRow(candidate.Name, resolution.Id, candidate.Source)).ToList(),
+            ? new DisplayIdentityReference(
+                resolution.Candidates.Select(candidate => new DisplayIdentity(candidate.Name, resolution.Id, candidate.Source)).ToList(),
                 null,
-                null))
+                null)
             : null;
 
     /// <summary>
-    /// Formats a resolved identity for a table cell: icon and name in a code span, marker after the name.
+    /// Returns the display value of a resolved identity: icon and name as code, with the reference for the legend.
     /// </summary>
     /// <param name="icon">The icon, or <c>null</c>.</param>
     /// <param name="name">The name.</param>
     /// <param name="id">The identifier as written.</param>
     /// <param name="source">The legend source label.</param>
-    /// <returns>The cell text, or <c>null</c> when presentation is not active.</returns>
-    internal string? FormatTable(string? icon, string name, string id, string source)
-    {
-        var marker = NameMarker(id, name, source);
-        if (marker is null)
-        {
-            return null;
-        }
-
-        LastTableName = new IdentityName(icon, name, marker);
-        return LastTableName.ToTableCell();
-    }
+    /// <returns>The value, or <c>null</c> when presentation is not active.</returns>
+    internal DisplayValue? NameDisplay(string? icon, string name, string id, string source)
+        => NameReference(id, name, source) is { } reference ? new DisplayValue([DisplayPart.ForName(Label(icon, name), reference)]) : null;
 
     /// <summary>
-    /// Formats a resolution for a table cell.
+    /// Returns the display value of a resolution.
     /// </summary>
     /// <param name="resolution">A resolved resolution.</param>
-    /// <returns>The cell text, or <c>null</c> when presentation is not active or the value did not resolve.</returns>
-    internal string? FormatTable(IdentityResolution resolution)
+    /// <returns>The value, or <c>null</c> when presentation is not active or the value did not resolve.</returns>
+    internal DisplayValue? NameDisplay(IdentityResolution resolution)
         => resolution is { Status: IdentityResolutionStatus.Resolved, Identity: { } identity }
-            ? FormatTable(identity.Icon, identity.Name, resolution.Id, identity.Source)
+            ? NameDisplay(identity.Icon, identity.Name, resolution.Id, identity.Source)
             : null;
 
     /// <summary>

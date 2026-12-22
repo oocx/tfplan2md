@@ -1,6 +1,7 @@
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 
@@ -9,20 +10,20 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 /// of any resource. Attribute-specific formatters registered by providers keep priority.
 /// </summary>
 /// <remarks>
-/// Ambiguous values return <c>null</c> (default formatting); the central helpers append their legend marker.
+/// Ambiguous values return <c>null</c> (default formatting); the central helpers add their legend candidates.
 /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Decision 2).
 /// </remarks>
 internal sealed class GenericIdentityValueFormatter : IDisplayValueFormatter
 {
     /// <inheritdoc/>
-    public string? TryFormat(ServiceResolutionContext context)
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         if (context.Identity is { } identity && KnownAfterApplyIdentityLabels.TryFormat(context.Value, context.AttributeName, identity) is { } named)
         {
             return named;
         }
 
-        return Resolve(context) is { } resolution ? context.Identity!.FormatTable(resolution) : null;
+        return Resolve(context) is { } resolution ? context.Identity!.NameDisplay(resolution) : null;
     }
 
     /// <inheritdoc/>

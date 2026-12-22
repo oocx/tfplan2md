@@ -3,6 +3,8 @@ using System.Linq;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting.Values;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
@@ -145,10 +147,10 @@ public class SensitiveCollectionRenderingTests
 
     private sealed class RecordingNameFormatter(IReadOnlyDictionary<string, string> names, List<string?> seen) : IValueFormatter
     {
-        public string? TryFormat(ServiceResolutionContext context)
+        public DisplayValue? TryFormat(ServiceResolutionContext context)
         {
             seen.Add(context.Value);
-            return context.Value is { } value && names.TryGetValue(value, out var name) ? $"`{value}` ({name})" : null;
+            return context.Value is { } value && names.TryGetValue(value, out var name) ? DisplayValues.Of($"`{value}` ({name})") : null;
         }
     }
 

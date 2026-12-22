@@ -303,7 +303,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
 
         if (string.IsNullOrWhiteSpace(model.SummaryHtml))
         {
-            model.SummaryHtml = ResourceSummaryHtmlBuilder.BuildSummaryHtml(model);
+            ResourceSummaryHtmlBuilder.ApplyDefault(model);
         }
 
         return model;

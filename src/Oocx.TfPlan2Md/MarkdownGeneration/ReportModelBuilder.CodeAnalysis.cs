@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.CodeAnalysis;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Reporting;
@@ -535,7 +536,7 @@ internal partial class ReportModelBuilder
         model.TagsBadges = BuildTagsBadges(model);
         if (string.IsNullOrWhiteSpace(model.SummaryHtml))
         {
-            model.SummaryHtml = BuildSummaryHtml(model);
+            ResourceSummaryHtmlBuilder.ApplyDefault(model);
         }
     }
 

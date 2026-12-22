@@ -45,7 +45,7 @@ The tfplan2md codebase is organized into 10 architectural layers, each with spec
 | **Diagnostics** | `Oocx.TfPlan2Md.Diagnostics` | Error reporting, diagnostic context | None | All domain layers |
 | **RenderTargets** | `Oocx.TfPlan2Md.RenderTargets` | Output target configuration (GitHub, Azure DevOps) | None | All domain layers |
 | **Reporting** | `Oocx.TfPlan2Md.Reporting.*` | Format-neutral review model shared by both renderers: the report, resource, attribute, drift and findings models, drift ignore rules, sensitive-value masking. The builder stages still live in `MarkdownGeneration` and move later (feature 171) | Parsing, CodeAnalysis, Platforms (neutral parts) | MarkdownGeneration, HtmlGeneration, Providers |
-| **HtmlGeneration** | `Oocx.TfPlan2Md.HtmlGeneration.*` | Self-contained HTML report: `HtmlWriter`, embedded assets, CSP | Reporting | MarkdownGeneration, Parsing |
+| **HtmlGeneration** | `Oocx.TfPlan2Md.HtmlGeneration.*` | Self-contained HTML report: `HtmlWriter`, embedded assets, CSP | Reporting | MarkdownGeneration, Parsing, Providers, Platforms |
 
 *Known exemptions exist - see [Known Exemptions](#known-exemptions) section.
 
@@ -186,9 +186,9 @@ are in `ReportingBoundaryTests`; each also fails when its source namespace has n
 
 **Rationale:** Both renderers read the model; a dependency on one of them, or on provider views, would tie the model to one output. Move code into `Reporting` only together with what it needs.
 
-#### 17. HtmlGeneration → MarkdownGeneration, Parsing ❌
+#### 17. HtmlGeneration → MarkdownGeneration, Parsing, Providers, Platforms ❌
 
-**Rule:** The HtmlGeneration layer must not depend on MarkdownGeneration or Parsing.
+**Rule:** The HtmlGeneration layer must not depend on MarkdownGeneration, Parsing, Providers or Platforms.
 
 **Rationale:** The HTML renderer is independent of the markdown one and renders the masked model, never the raw plan, so sensitive values cannot reach the HTML file.
 

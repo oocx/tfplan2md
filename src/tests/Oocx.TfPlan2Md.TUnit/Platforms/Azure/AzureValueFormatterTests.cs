@@ -41,7 +41,7 @@ public class AzureValueFormatterTests
         var registry = CreateRegistryWithTenantFormatter();
         var context = new ServiceResolutionContext("azurerm", null, "tenant_id", TenantId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🏢\u00A0Contoso (12345678-1234-1234-1234-123456789012)`");
     }
@@ -55,7 +55,7 @@ public class AzureValueFormatterTests
         var registry = CreateRegistryWithTenantFormatter();
         var context = new ServiceResolutionContext("azurerm", null, "tenant_id", "00000000-0000-0000-0000-000000000000");
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().BeNull();
     }
@@ -69,7 +69,7 @@ public class AzureValueFormatterTests
         var registry = CreateRegistryWithManagementGroupFormatter();
         var context = new ServiceResolutionContext("azurerm", null, "management_group_id", ManagementGroupId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🗂️\u00A0Core Platform`");
     }
@@ -83,7 +83,7 @@ public class AzureValueFormatterTests
         var registry = CreateRegistryWithTenantFormatter();
         var context = new ServiceResolutionContext("azurerm", null, "tenantId", TenantId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🏢\u00A0Contoso (12345678-1234-1234-1234-123456789012)`");
     }
@@ -97,7 +97,7 @@ public class AzureValueFormatterTests
         var registry = CreateRegistryWithManagementGroupFormatter();
         var context = new ServiceResolutionContext("azurerm", null, "managementGroupId", ManagementGroupId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🗂️\u00A0Core Platform`");
     }
@@ -111,7 +111,7 @@ public class AzureValueFormatterTests
         var registry = CreateRegistryWithTenantFormatter();
         var context = new ServiceResolutionContext("azurerm", null, "some_random_id", TenantId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🏢\u00A0Contoso (12345678-1234-1234-1234-123456789012)`");
     }
@@ -125,7 +125,7 @@ public class AzureValueFormatterTests
         var registry = CreateRegistryWithRoleAndTenantFormatter();
         var context = new ServiceResolutionContext("azurerm", null, "role_definition_id", RoleGuid);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🛡️\u00A0Reader (acdd72a7-3385-48ef-bd42-f606fba81ae7)`");
     }

@@ -31,10 +31,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name to evaluate.</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted result when the attribute is a principal type.</param>
     /// <returns>True when the attribute was formatted as a principal type; otherwise false.</returns>
-    private static bool TryFormatPrincipalType(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatPrincipalType(string attributeName, string value, out string formatted)
     {
         if (!attributeName.Equals("principal_type", StringComparison.OrdinalIgnoreCase))
         {
@@ -45,21 +44,21 @@ internal static partial class MarkdownHelpers
         if (value.Equals("User", StringComparison.OrdinalIgnoreCase))
         {
             const string userText = "👤" + NonBreakingSpace + "User";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(userText) : userText;
+            formatted = userText;
             return true;
         }
 
         if (value.Equals("Group", StringComparison.OrdinalIgnoreCase))
         {
             const string groupText = "👥" + NonBreakingSpace + "Group";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(groupText) : groupText;
+            formatted = groupText;
             return true;
         }
 
         if (value.Equals("ServicePrincipal", StringComparison.OrdinalIgnoreCase))
         {
             const string spText = "💻" + NonBreakingSpace + "ServicePrincipal";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(spText) : spText;
+            formatted = spText;
             return true;
         }
 
@@ -73,10 +72,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name to evaluate.</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted result when the attribute is a role definition.</param>
     /// <returns>True when the attribute was formatted as a role definition; otherwise false.</returns>
-    private static bool TryFormatRoleDefinition(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatRoleDefinition(string attributeName, string value, out string formatted)
     {
         if (!attributeName.Equals("role_definition_name", StringComparison.OrdinalIgnoreCase)
             && !attributeName.Equals("role_definition_id", StringComparison.OrdinalIgnoreCase)
@@ -87,7 +85,7 @@ internal static partial class MarkdownHelpers
         }
 
         var roleText = $"🛡️{NonBreakingSpace}{value}";
-        formatted = FormatIconValue(roleText, context, false);
+        formatted = EnsureNonBreakingIconSpacing(roleText);
         return true;
     }
 
@@ -97,10 +95,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name to evaluate.</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted result when the attribute is a subscription identifier.</param>
     /// <returns>True when the attribute was formatted; otherwise false.</returns>
-    private static bool TryFormatSubscriptionAttribute(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatSubscriptionAttribute(string attributeName, string value, out string formatted)
     {
         if (!attributeName.Equals("subscription_id", StringComparison.OrdinalIgnoreCase)
             && !attributeName.Equals("subscription", StringComparison.OrdinalIgnoreCase))
@@ -109,7 +106,7 @@ internal static partial class MarkdownHelpers
             return false;
         }
 
-        formatted = FormatIconValue($"🔑 {value}", context, false);
+        formatted = EnsureNonBreakingIconSpacing($"🔑 {value}");
         return true;
     }
 
@@ -119,10 +116,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name to evaluate.</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted result when the attribute is a repository identifier.</param>
     /// <returns>True when the attribute was formatted; otherwise false.</returns>
-    private static bool TryFormatRepositoryAttribute(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatRepositoryAttribute(string attributeName, string value, out string formatted)
     {
         if (!attributeName.Equals("repo_id", StringComparison.OrdinalIgnoreCase)
             && !attributeName.Equals("repository_id", StringComparison.OrdinalIgnoreCase)
@@ -133,7 +129,7 @@ internal static partial class MarkdownHelpers
             return false;
         }
 
-        formatted = FormatIconValue($"🗃️ {value}", context, false);
+        formatted = EnsureNonBreakingIconSpacing($"🗃️ {value}");
         return true;
     }
 
@@ -143,10 +139,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name to evaluate.</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted result when the attribute is a branch/ref identifier.</param>
     /// <returns>True when the attribute was formatted; otherwise false.</returns>
-    private static bool TryFormatBranchAttribute(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatBranchAttribute(string attributeName, string value, out string formatted)
     {
         if (!attributeName.Equals("default_branch", StringComparison.OrdinalIgnoreCase)
             && !attributeName.Equals("branch_name", StringComparison.OrdinalIgnoreCase)
@@ -158,7 +153,7 @@ internal static partial class MarkdownHelpers
             return false;
         }
 
-        formatted = FormatIconValue($"⎇ {value}", context, false);
+        formatted = EnsureNonBreakingIconSpacing($"⎇ {value}");
         return true;
     }
 
@@ -168,46 +163,25 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name to evaluate.</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted output when matched.</param>
     /// <returns>True when the attribute was formatted; otherwise false.</returns>
-    private static bool TryFormatIdentityAttribute(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatIdentityAttribute(string attributeName, string value, out string formatted)
     {
         if (attributeName.Equals("user_principal_name", StringComparison.OrdinalIgnoreCase))
         {
-            formatted = FormatIconValue($"🆔 {value}", context, false);
+            formatted = EnsureNonBreakingIconSpacing($"🆔 {value}");
             return true;
         }
 
         if (attributeName.Equals("mail", StringComparison.OrdinalIgnoreCase)
             || attributeName.Equals("user_email_address", StringComparison.OrdinalIgnoreCase))
         {
-            formatted = FormatIconValue($"📧 {value}", context, false);
+            formatted = EnsureNonBreakingIconSpacing($"📧 {value}");
             return true;
         }
 
         formatted = string.Empty;
         return false;
-    }
-
-    /// <summary>
-    /// Formats icon-bearing values with context-aware code wrapping and optional parentheses.
-    /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
-    /// </summary>
-    /// <param name="iconValue">The value including the icon prefix.</param>
-    /// <param name="context">The rendering context.</param>
-    /// <param name="wrapInParentheses">Whether the summary context should wrap the value in parentheses.</param>
-    /// <returns>Formatted value with appropriate code wrapping.</returns>
-    private static string FormatIconValue(string iconValue, ValueFormatContext context, bool wrapInParentheses)
-    {
-        var formattedValue = EnsureNonBreakingIconSpacing(iconValue);
-        var formatted = context == ValueFormatContext.Table ? FormatCodeTable(formattedValue) : FormatCodeSummary(formattedValue);
-        if (wrapInParentheses && context == ValueFormatContext.Summary)
-        {
-            return $"({formatted})";
-        }
-
-        return formatted;
     }
 
     /// <summary>
@@ -223,7 +197,7 @@ internal static partial class MarkdownHelpers
             return string.Empty;
         }
 
-        return FormatIconValue(iconValue, ValueFormatContext.Summary, false);
+        return FormatCodeSummary(EnsureNonBreakingIconSpacing(iconValue));
     }
 
     /// <summary>
@@ -239,7 +213,7 @@ internal static partial class MarkdownHelpers
             return string.Empty;
         }
 
-        return FormatIconValue(iconValue, ValueFormatContext.Table, false);
+        return FormatCodeTable(EnsureNonBreakingIconSpacing(iconValue));
     }
 
     /// <summary>
@@ -248,20 +222,19 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name to evaluate (e.g., name or resource_group_name).</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted output when matched.</param>
     /// <returns>True when the attribute was formatted; otherwise false.</returns>
-    private static bool TryFormatNameAttribute(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatNameAttribute(string attributeName, string value, out string formatted)
     {
         if (attributeName.Equals("resource_group_name", StringComparison.OrdinalIgnoreCase))
         {
-            formatted = FormatIconValue($"📁 {value}", context, false);
+            formatted = EnsureNonBreakingIconSpacing($"📁 {value}");
             return true;
         }
 
         if (attributeName.Equals("name", StringComparison.OrdinalIgnoreCase))
         {
-            formatted = FormatIconValue($"🆔 {value}", context, false);
+            formatted = EnsureNonBreakingIconSpacing($"🆔 {value}");
             return true;
         }
 

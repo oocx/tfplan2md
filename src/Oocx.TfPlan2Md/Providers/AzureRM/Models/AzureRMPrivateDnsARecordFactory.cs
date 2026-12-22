@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -79,28 +80,29 @@ internal sealed class AzureRMPrivateDnsARecordFactory : IResourceViewModelFactor
         var recordSuffix = recordTokens.Count > 0 ? $" {string.Join(" ", recordTokens)}" : string.Empty;
 
         context.Model.Summary = $"{recordNameToken} — {fqdnToken}{recordSuffix}";
-        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, displayRecordName, fqdn, recordValues);
+        ApplySummary(context.Model, displayRecordName, fqdn, recordValues);
     }
 
     /// <summary>
-    /// Builds the summary HTML string using the record name, FQDN, and record values.
+    /// Sets the summary line from the record name, FQDN, and record values. The line names the record, not the resource.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="recordName">The DNS record name.</param>
     /// <param name="fqdn">The fully qualified DNS name.</param>
     /// <param name="recordValues">The record values to include.</param>
-    /// <returns>Summary HTML string for the resource.</returns>
-    private static string BuildSummaryHtml(
+    private static void ApplySummary(
         ResourceChangeModel model,
         string recordName,
         string fqdn,
         IReadOnlyList<string> recordValues)
     {
         var prefix = $"{model.ActionSymbol}{NonBreakingSpace}{model.Type} <b>{FormatCodeSummary($"{RecordNameIcon}{NonBreakingSpace}{recordName}")}</b>";
-        var parts = new List<string> { FormatCodeSummary(fqdn) };
-        parts.AddRange(recordValues.Select(value => FormatCodeSummary($"{RecordValueIcon}{NonBreakingSpace}{value}")));
+        var details = DisplayValue.Join(
+            " ",
+            recordValues.Select(value => $"{RecordValueIcon}{NonBreakingSpace}{value}").Prepend(fqdn).Select(DisplayValue.Code));
 
-        return $"{prefix} — {string.Join(" ", parts)}";
+        model.SummaryHtml = $"{prefix} — {DisplayValueMarkdown.Summary(details, null)}";
+        model.SummaryDetails = details;
     }
 
     /// <summary>

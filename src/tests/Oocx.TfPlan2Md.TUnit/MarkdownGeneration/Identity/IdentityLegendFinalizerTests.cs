@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
+using Oocx.TfPlan2Md.Reporting.Values;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
@@ -11,7 +12,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 public class IdentityLegendFinalizerTests
 {
     private static string Marker(IdentityMarkerTable table, string name, string id, string source)
-        => table.Intern(new IdentityMarkerEntry([new IdentityLegendRow(name, id, source)], id, name));
+        => table.Intern(new DisplayIdentityReference([new DisplayIdentity(name, id, source)], id, name));
 
     [Test]
     public void Finalize_TwoIdentities_LegendInFirstAppearanceOrder()
@@ -80,8 +81,8 @@ public class IdentityLegendFinalizerTests
     public void Finalize_AmbiguousEntry_ListsEveryCandidate()
     {
         var table = new IdentityMarkerTable();
-        var marker = table.Intern(new IdentityMarkerEntry(
-            [new IdentityLegendRow("Jane Doe", "44", "mapping: users (ambiguous)"), new IdentityLegendRow("Jane Doe Automation", "44", "mapping: servicePrincipals (ambiguous)")],
+        var marker = table.Intern(new DisplayIdentityReference(
+            [new DisplayIdentity("Jane Doe", "44", "mapping: users (ambiguous)"), new DisplayIdentity("Jane Doe Automation", "44", "mapping: servicePrincipals (ambiguous)")],
             null,
             null));
 

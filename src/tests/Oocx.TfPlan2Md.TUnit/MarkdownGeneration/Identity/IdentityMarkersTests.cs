@@ -1,6 +1,7 @@
 using System.Linq;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
+using Oocx.TfPlan2Md.Reporting.Values;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
@@ -47,9 +48,9 @@ public class IdentityMarkersTests
     public void Intern_SameEntry_ReturnsSameMarker()
     {
         var table = new IdentityMarkerTable();
-        var entry = new IdentityMarkerEntry([new IdentityLegendRow("Jane", "id-1", "mapping: users")], "id-1", "Jane");
+        var entry = new DisplayIdentityReference([new DisplayIdentity("Jane", "id-1", "mapping: users")], "id-1", "Jane");
 
-        table.Intern(entry).Should().Be(table.Intern(entry with { Rows = [new IdentityLegendRow("Jane", "id-1", "mapping: users")] }));
+        table.Intern(entry).Should().Be(table.Intern(entry with { Rows = [new DisplayIdentity("Jane", "id-1", "mapping: users")] }));
         table.Intern(entry with { SuffixId = null }).Should().NotBe(table.Intern(entry));
     }
 }

@@ -9,6 +9,8 @@ using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Providers.AzureRM;
@@ -263,6 +265,6 @@ public class AzureRMApimNamedValueFactoryTests
     private sealed class FixedValueFormatter(string formatted) : IValueFormatter
     {
         /// <inheritdoc />
-        public string? TryFormat(ServiceResolutionContext context) => formatted;
+        public DisplayValue? TryFormat(ServiceResolutionContext context) => DisplayValues.Of(formatted);
     }
 }

@@ -9,6 +9,7 @@ using Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
 using Oocx.TfPlan2Md.RenderTargets;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 
@@ -130,7 +131,7 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer, ISumma
     }
 
     /// <inheritdoc/>
-    public string? BuildSummaryDetails(ResourceChangeModel change, ValueFormatterRegistry values, IconProviderRegistry? icons)
+    public DisplayValue? BuildSummaryDetails(ResourceChangeModel change, ValueFormatterRegistry values, IconProviderRegistry? icons)
     {
         ArgumentNullException.ThrowIfNull(change);
         if (change.MaskedResourceChange() is not { } masked)
@@ -138,14 +139,13 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer, ISumma
             return null;
         }
 
-        var summary = RoleAssignmentViewModelFactory.BuildSummaryDetails(
+        return RoleAssignmentViewModelFactory.BuildSummaryDetails(
             masked,
             change.Action,
             _principalMapper,
             _scopeFormatter,
             _roleDefinitionResolver,
             values?.Identity);
-        return string.IsNullOrWhiteSpace(summary) ? null : summary;
     }
 
     /// <summary>

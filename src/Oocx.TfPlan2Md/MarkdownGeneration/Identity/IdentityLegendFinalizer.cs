@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 
@@ -32,7 +33,7 @@ internal static class IdentityLegendFinalizer
             .DistinctBy(row => (row.Id.ToLowerInvariant(), row.Name, row.Source))
             .ToList();
 
-        var result = IdentityCollisions.Resolve(text, table, IdentityCollisions.CollidingNames(entries));
+        var result = IdentityCollisions.Resolve(text, table, DisplayIdentityReference.CollidingNames(entries));
 
         return rows.Count == 0 ? IdentityMarkers.RemoveAnchors(result) : InsertLegend(result, IdentityLegendRenderer.Render(rows));
     }
@@ -83,7 +84,7 @@ internal static class IdentityLegendRenderer
     /// </summary>
     /// <param name="rows">The rows, in order of first appearance.</param>
     /// <returns>The legend markdown, ending with a blank line.</returns>
-    internal static string Render(IReadOnlyList<IdentityLegendRow> rows)
+    internal static string Render(IReadOnlyList<DisplayIdentity> rows)
     {
         var builder = new StringBuilder();
         builder.Append("<details><summary>🆔 Identifiers (")

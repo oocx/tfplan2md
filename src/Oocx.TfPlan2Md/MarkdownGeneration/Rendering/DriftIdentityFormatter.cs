@@ -41,7 +41,7 @@ internal sealed class DriftIdentityFormatter(IdentityServices? identity)
             return DriftSectionRenderer.FormatDriftCode(IdentityServices.Label(resolved.Icon, resolved.Name) + marker);
         }
 
-        return DriftSectionRenderer.FormatDriftCode(value) + active.AmbiguityMarker(resolution);
+        return DriftSectionRenderer.FormatDriftCode(value) + (active.AmbiguityReference(resolution) is { } candidates ? active.Markers.Intern(candidates) : null);
     }
 
     /// <summary>

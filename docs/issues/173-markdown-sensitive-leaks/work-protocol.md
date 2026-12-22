@@ -40,3 +40,19 @@
 - **Artifacts Produced:** src/Oocx.TfPlan2Md/MarkdownGeneration/Helpers/Sensitive*.cs; Providers/AzureDevOps/Models/RenamedSecretVariables.cs; TestData/Sensitivity; ReviewCaseSensitivityTests.cs; uat-plan.json; uat-plan.md; docs/report-style-guide.md
 - **Problems Encountered:** The first commit attempts failed because the git hooks and the Debug build of the source generator were missing in the new worktree.
 - **Cost:** unavailable (work was done in the driving session, which reports no usage per role)
+
+### Code Reviewer (round 2)
+
+- **Date:** 2026-12-22
+- **Summary:** Reviewed against origin/main in codex (gpt-6.2-sol). Verdict: REWORK. Findings: 8 Blocker, 4 Major, 1 Minor
+- **Artifacts Produced:** docs/issues/173-markdown-sensitive-leaks/code-review.md
+- **Problems Encountered:** None
+- **Cost:** unavailable (reviewer CLI reported no usage)
+
+### Developer (round 3)
+
+- **Date:** 2026-12-22
+- **Summary:** Handled the second review round (Codex, gpt-6.2-sol, verdict REWORK). Seven of the eight reported leaks and the quadratic pairing were reproduced and fixed, each with a test. Not changed: names of map keys below a sensitive map stay visible, and the condition verdict says unchanged for a version-only change; both behave the same on main and are proposed as follow-ups in analysis.md. The report-wide test stays broad on purpose; the rows are checked by one test per leak. The UAT plan now also has a build definition, an output, a managed child in drift and a route that moves. Release notes stay on the branch, because the pull request needs them. Full suite: 3774 passed, 0 failed. Byte comparison in 5 modes: no existing plan in TestData or examples differs. A list of 20000 blocks with the same name: 3.9 s, main 2.1 s.
+- **Artifacts Produced:** SensitivePriorMarks.cs; SensitiveChildRows.cs; SensitiveState.cs; TestData/Sensitivity; uat-plan.json
+- **Problems Encountered:** None
+- **Cost:** unavailable (work was done in the driving session, which reports no usage per role)

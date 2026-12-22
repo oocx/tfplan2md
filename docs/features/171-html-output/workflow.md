@@ -19,7 +19,11 @@ Section numbers are shared by the four documents of this work item: [specificati
   artifacts and, when it is asked for, to watch CI. PR Validation and UAT artifact validation
   skip draft PRs (decision 2026-12-20, §4), so pushes to the branch start no CI runs. To run
   the full CI, mark the PR ready for review (`gh pr ready 722 -R oocx/tfplan2md`); return it to
-  draft with `gh pr ready 722 -R oocx/tfplan2md --undo` once CI is green. CodeQL (GitHub's
+  draft with `gh pr ready 722 -R oocx/tfplan2md --undo` once CI is green. **Safe order:** push
+  while the PR is a draft, wait until the runs of that push have finished, then mark it ready, and
+  do not push again until the full run has finished. Judge the run by its own jobs, by run ID:
+  `Build and test` and the Docker, ARM64 and formatting jobs must have run. A green `Validate PR`
+  alone proves nothing, because it also passes when a draft run skipped every job. CodeQL (GitHub's
   default setup) still runs on every push.
 
 ### 1.2 Iteration loop (per change)

@@ -314,7 +314,7 @@
 <ul class="tags" aria-label="Tags">
 <li><code>cost_center: ops</code></li>
 <li><code>environment: demo</code></li></ul>
-<table class="findings">
+<table class="findings stacked">
 <caption>🔒 Security and quality findings</caption>
 <thead>
 <tr><th scope="col">Severity</th><th scope="col">Tool</th><th scope="col">Attribute</th><th scope="col">Finding</th><th scope="col">Remediation</th></tr></thead>
@@ -697,7 +697,7 @@
 <tr data-change="added"><th scope="row">location</th><td><code>🌍 eastus</code></td></tr>
 <tr data-change="added"><th scope="row">name</th><td><code>🆔 vnet-hub</code></td></tr>
 <tr data-change="added"><th scope="row">resource_group_name</th><td><code>📁 rg-tfplan2md-demo</code></td></tr></tbody></table>
-<table class="findings">
+<table class="findings stacked">
 <caption>🔒 Security and quality findings</caption>
 <thead>
 <tr><th scope="col">Severity</th><th scope="col">Tool</th><th scope="col">Attribute</th><th scope="col">Finding</th><th scope="col">Remediation</th></tr></thead>
@@ -1225,7 +1225,7 @@
 <p><strong>Contoso Tenant</strong></p>
 <p>ID <code data-copy>11111111-2222-3333-4444-555555555555</code></p>
 <p>Source: mapping: tenants</p></div>
-<table class="findings">
+<table class="findings stacked">
 <caption>🔒 Security and quality findings</caption>
 <thead>
 <tr><th scope="col">Severity</th><th scope="col">Tool</th><th scope="col">Attribute</th><th scope="col">Finding</th><th scope="col">Remediation</th></tr></thead>
@@ -1378,7 +1378,7 @@
 <section class="findings" aria-labelledby="other-findings-heading">
 <h2 id="other-findings-heading">Other findings</h2>
 <h3>📦 Module <code>module.network</code></h3>
-<table class="findings">
+<table class="findings stacked">
 <caption>Findings</caption>
 <thead>
 <tr><th scope="col">Severity</th><th scope="col">Tool</th><th scope="col">Finding</th><th scope="col">Remediation</th></tr></thead>
@@ -1386,7 +1386,7 @@
 <tr data-severity="medium"><th scope="row">⚠️ Medium</th><td>tflint</td><td>terraform "required_version" attribute is required
 Artifact: examples/comprehensive-demo/main.tf (Line: 1, Column: 1) (rule <code>terraform_required_version</code>)</td><td><code data-wrap="long">https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.13.0/docs/rules/terraform_required_version.md</code></td></tr></tbody></table>
 <h3>Unmatched findings</h3>
-<table class="findings">
+<table class="findings stacked">
 <caption>Findings</caption>
 <thead>
 <tr><th scope="col">Severity</th><th scope="col">Tool</th><th scope="col">Finding</th><th scope="col">Remediation</th></tr></thead>
@@ -1394,7 +1394,7 @@ Artifact: examples/comprehensive-demo/main.tf (Line: 1, Column: 1) (rule <code>t
 <tr data-severity="medium"><th scope="row">⚠️ Medium</th><td>tflint</td><td>Unused declaration detected in root module (rule <code>terraform_unused_declarations</code>)</td><td><code data-wrap="long">https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.13.0/docs/rules/terraform_unused_declarations.md</code></td></tr></tbody></table></section>
 <section class="plan-context" aria-labelledby="refactoring-heading">
 <h2 id="refactoring-heading">Refactoring summary</h2>
-<table>
+<table class="stacked">
 <thead>
 <tr><th scope="col">Operation</th><th scope="col">Resource</th><th scope="col">Details</th><th scope="col">Status</th></tr></thead>
 <tbody>

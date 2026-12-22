@@ -14,6 +14,9 @@ internal sealed record AttributeTableContext(ResourceChangeModel Change, HtmlRep
     /// <summary>Gets the rows a provider view writes itself, which the generic table leaves out; empty for none.</summary>
     internal IReadOnlySet<AttributeChangeModel> Claimed { get; init; } = new HashSet<AttributeChangeModel>(ReferenceEqualityComparer.Instance);
 
+    /// <summary>Gets a provider view's own formatting of a row, or <c>null</c> (<see cref="HtmlResourceViewParts.RowDisplay"/>).</summary>
+    internal Func<AttributeChangeModel, bool, DisplayValue?>? RowDisplay { get; init; }
+
     /// <summary>Gets a value indicating whether the table shows before and after.</summary>
     internal bool TwoSided { get; } = Change.Action is not (TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget);
 
@@ -39,8 +42,10 @@ internal sealed record AttributeTableContext(ResourceChangeModel Change, HtmlRep
     /// </summary>
     /// <param name="row">The row.</param>
     /// <param name="value">The value of one side.</param>
+    /// <param name="beforeSide">Whether it is the value before the change.</param>
     /// <returns>The display value, or <c>null</c> when the value is shown as it is.</returns>
-    internal DisplayValue? Display(AttributeChangeModel row, string? value) => Report.Values.Format(Change, row.SourcePath, value);
+    internal DisplayValue? Display(AttributeChangeModel row, string? value, bool beforeSide)
+        => (string.IsNullOrEmpty(value) || HtmlValues.IsPlaceholder(value) ? null : RowDisplay?.Invoke(row, beforeSide)) ?? Report.Values.Format(Change, row.SourcePath, value);
 
     /// <summary>
     /// Returns the formatter of a row's visible collection elements, with the attribute paths the markdown report uses.

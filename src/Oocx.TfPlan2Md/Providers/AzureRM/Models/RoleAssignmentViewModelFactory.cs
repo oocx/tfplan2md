@@ -11,6 +11,7 @@ using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
@@ -64,16 +65,6 @@ internal static class RoleAssignmentViewModelFactory
     /// Attribute name for principal types.
     /// </summary>
     private const string PrincipalTypeAttribute = AzureRoleAssignmentAttributes.PrincipalType;
-
-    /// <summary>
-    /// Principal type label for users.
-    /// </summary>
-    private const string UserPrincipalType = "User";
-
-    /// <summary>
-    /// Principal type label for groups.
-    /// </summary>
-    private const string GroupPrincipalType = "Group";
 
     /// <summary>
     /// Principal type label for service principals.
@@ -501,6 +492,33 @@ internal static class RoleAssignmentViewModelFactory
     }
 
     /// <summary>
+    /// Returns the words for a principal type.
+    /// </summary>
+    /// <param name="type">The type as Azure names it.</param>
+    /// <returns>The label.</returns>
+    private static string PrincipalTypeLabel(string type) => type == ServicePrincipalType ? "Service Principal" : type;
+
+    /// <summary>
+    /// Returns the display value of a principal no mapping names: its ID with the icon and words of its type, so a
+    /// reviewer at least sees what kind of identity gets the role.
+    /// </summary>
+    /// <param name="state">The masked state of the side that shows the principal.</param>
+    /// <param name="principalMapper">The principal mapper.</param>
+    /// <param name="address">The resource address.</param>
+    /// <returns>The value, or <c>null</c> when the principal has a name or its type is unknown or masked.</returns>
+    internal static DisplayValue? UnmappedPrincipalDisplay(object? state, IPrincipalMapper principalMapper, string address)
+    {
+        var principal = GetPrincipalInfo(state as JsonElement?, principalMapper, address);
+        return principal.Id.Length == 0 || principal.Type.Length == 0 || SensitiveValueTokens.IsToken(principal.Id) || SensitiveValueTokens.IsToken(principal.Type)
+            || !string.Equals(principal.Name, principal.Id, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : new DisplayValue([
+                DisplayPart.Code(MarkdownGeneration.Identity.IdentityServices.Label(GetPrincipalIcon(principal.Type), principal.Id)),
+                DisplayPart.Plain($" ({PrincipalTypeLabel(principal.Type)})"),
+            ]);
+    }
+
+    /// <summary>
     /// Formats the principal ID attribute with icons and type information.
     /// </summary>
     /// <param name="principal">The resolved principal information.</param>
@@ -508,13 +526,7 @@ internal static class RoleAssignmentViewModelFactory
     private static string? FormatPrincipalIdValue(PrincipalInfo principal)
     {
         var principalIcon = GetPrincipalIcon(principal.Type);
-        var typeLabel = principal.Type switch
-        {
-            UserPrincipalType => UserPrincipalType,
-            GroupPrincipalType => GroupPrincipalType,
-            ServicePrincipalType => "Service Principal",
-            _ => principal.Type
-        };
+        var typeLabel = PrincipalTypeLabel(principal.Type);
 
         var namePart = principal.Name;
         var hasTypeAlready = !string.IsNullOrWhiteSpace(namePart)

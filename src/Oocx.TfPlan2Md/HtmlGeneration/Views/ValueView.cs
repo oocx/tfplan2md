@@ -70,10 +70,12 @@ internal static class ValueView
     /// <param name="html">The writer.</param>
     /// <param name="value">The value, such as <c>(known after apply: azurerm_ip_group.new_a)</c>.</param>
     /// <param name="popovers">The resource's popovers, or <c>null</c>.</param>
-    internal static void WriteUnknown(HtmlWriter html, string value, ValuePopovers? popovers)
+    /// <param name="name">The display name of the referenced resource (<c>📍 Corporate egress</c>), which the chip shows
+    /// instead of its Terraform name; <c>null</c> when it has none.</param>
+    internal static void WriteUnknown(HtmlWriter html, string value, ValuePopovers? popovers, string? name = null)
     {
         var reference = KnownAfterApplyChip.Reference(value);
-        if (reference is not null && popovers?.TryWriteUnknown(html, reference) == true)
+        if (reference is not null && popovers?.TryWriteUnknown(html, reference, name) == true)
         {
             return;
         }
@@ -111,7 +113,11 @@ internal static class ValueView
             html.Start(edit);
         }
 
-        if (popovers is null)
+        if (KnownAfterApplyChip.Is(value))
+        {
+            WriteUnknown(html, value!, popovers, display.Parts[0].Text);
+        }
+        else if (popovers is null)
         {
             WriteParts(html, display);
         }

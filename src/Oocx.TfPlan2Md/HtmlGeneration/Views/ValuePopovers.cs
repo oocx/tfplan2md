@@ -79,8 +79,9 @@ internal sealed class ValuePopovers(ElementIds ids)
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="reference">The reference, such as <c>azurerm_ip_group.new_a</c>.</param>
+    /// <param name="displayName">The display name of the referenced resource, or <c>null</c> for its Terraform name.</param>
     /// <returns><c>true</c> when the chip was written; <c>false</c> outside a resource.</returns>
-    internal bool TryWriteUnknown(HtmlWriter html, string reference)
+    internal bool TryWriteUnknown(HtmlWriter html, string reference, string? displayName = null)
     {
         if (!_frames.TryPeek(out var frame))
         {
@@ -92,7 +93,7 @@ internal sealed class ValuePopovers(ElementIds ids)
         {
             entry = new ResourceIdEntry(reference, ids.Create("kaa", frame.ResourceId + " " + HtmlWriterExtensions.Number(frame.Unknowns.Count)))
             {
-                Name = KnownAfterApplyChip.ShortName(reference),
+                Name = displayName ?? KnownAfterApplyChip.ShortName(reference),
             };
             frame.Unknowns.Add(entry);
         }

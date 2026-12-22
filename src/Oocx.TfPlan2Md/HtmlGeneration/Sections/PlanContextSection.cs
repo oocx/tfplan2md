@@ -90,7 +90,7 @@ internal static class PlanContextSection
         var html = context.Writer;
         html.Start("section", "plan-context").Attribute("aria-labelledby", "refactoring-heading");
         html.Heading(2, "refactoring-heading", "Refactoring summary");
-        html.Start("table").Start("thead").Start("tr");
+        html.Start("table", "stacked").Start("thead").Start("tr");
         foreach (var header in new[] { "Operation", "Resource", "Details", "Status" })
         {
             html.Start("th").Attribute("scope", "col").Text(header).End();

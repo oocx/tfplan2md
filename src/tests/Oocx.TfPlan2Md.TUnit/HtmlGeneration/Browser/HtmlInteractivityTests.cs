@@ -269,6 +269,45 @@ public class HtmlInteractivityTests
     }
 
     /// <summary>
+    /// On a narrow screen no section widens the page, with everything expanded: outputs, findings, identifier legends, the
+    /// summary's type table and the plan inputs wrap or stack their cells.
+    /// </summary>
+    /// <param name="name">The report.</param>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    [Arguments(ReportBrowser.Demo)]
+    [Arguments(ReportBrowser.PolicyGroups)]
+    [Arguments("outputs-mixed-plan.json")]
+    [Arguments("outputs-with-azure-ids-plan.json")]
+    [Arguments("TerraformShow/plan2.json")]
+    public async Task NarrowScreen_NothingWidensThePage(string name, CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(name, scripts: false, width: 480, cancellationToken: cancellationToken);
+        await report.Page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+
+        var overflow = await report.Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
+
+        overflow.Should().Be(0, because: "the page itself never scrolls sideways");
+    }
+
+    /// <summary>
+    /// At the default preview width the demo's application rules fit their card although one rule has a long name.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task ApplicationRuleTable_FitsThePreviewWidth(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1000, cancellationToken: cancellationToken);
+        await report.Page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+
+        var fits = await report.Page.Locator(".rule-table[aria-label^='Application Rules']").First.EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth");
+
+        fits.Should().BeTrue();
+    }
+
+    /// <summary>
     /// In the default preview width an NSG rule table is a table that fits its card: change, direction and access are
     /// icons with names, ports have their own columns under the Source and Destination headers, the change column's header
     /// is not shown, and the description is the widest column.

@@ -10,7 +10,8 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps;
 /// the change, and every <c>secret_value</c>.
 /// </summary>
 /// <remarks>
-/// Used by the HTML report, which shows these resources as generic rows until their provider views exist.
+/// Used by the HTML report wherever it writes a row of these resources: the provider views build their variable tables
+/// from the markdown view models, which mask the same values, and leave every other row to the generic table.
 /// Related feature: docs/features/171-html-output/specification.md (R7); docs/issues/167-rendering-fixes/analysis.md (scope D).
 /// </remarks>
 internal sealed class AzureDevOpsSecretPolicy : IAttributeSecretPolicy

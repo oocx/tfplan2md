@@ -51,6 +51,17 @@
       inline-size: 40%;
     }
 
+    /* At the width of the default preview (about 1,000px) the columns move closer before the table starts to scroll. */
+    @container (inline-size < 64rem) {
+      th, td {
+        padding-inline: 0.3rem;
+      }
+
+      td[data-style="wide"] {
+        min-inline-size: 9rem;
+      }
+    }
+
     span[role="img"] {
       cursor: default;
     }

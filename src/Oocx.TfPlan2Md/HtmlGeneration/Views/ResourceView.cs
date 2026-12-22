@@ -12,8 +12,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// Completeness by construction (ADR-013): the view starts from every row in the model, including the inline child
 /// rows and child resources that parent-child grouping moved into the markdown child tables. A provider view
 /// (<see cref="IHtmlResourceView"/>) adds its parts above and below the attribute table and takes the rows it writes
-/// out of it. Resource types with a markdown provider view but no HTML view get a note that their specialised HTML
-/// view is not yet available.
+/// out of it.
 /// Related feature: docs/features/146 and 163 (generic attribute tables), docs/features/171-html-output/architecture.md
 /// (§3.4 completeness by construction, §3.7 step 2).
 /// </remarks>

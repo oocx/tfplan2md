@@ -26,7 +26,7 @@ internal static class AttributeTableView
     internal static void Write(HtmlReportContext context, ResourceChangeModel change, HtmlResourceViewParts? view = null)
     {
         var html = context.Writer;
-        var table = view is null ? new AttributeTableContext(change, context) : new AttributeTableContext(change, context) { Claimed = view.Claimed };
+        var table = view is null ? new AttributeTableContext(change, context) : new AttributeTableContext(change, context) { Claimed = view.Claimed, RowDisplay = view.RowDisplay };
         var rows = view is null ? change.AttributeChanges : change.AttributeChanges.Where(row => !view.Claimed.Contains(row)).ToList();
         rows = Ordered(rows, view?.RowOrder);
         var elements = view is null ? change.NamedElements : ElementsWithRows(change.NamedElements, rows);

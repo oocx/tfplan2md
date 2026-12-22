@@ -36,7 +36,7 @@ internal static class OutputsSection
         // Module output sections sit under their module heading; their names say which module, so landmarks stay unique.
         html.Start("section", "outputs").Attribute("aria-label", module.Length == 0 ? "Outputs" : "Outputs of " + module);
         html.Heading(headingLevel, headingId, "📤\u00A0Outputs");
-        html.Start("table").Start("thead").Start("tr");
+        html.Start("table", "stacked").Start("thead").Start("tr");
         foreach (var header in new[] { "Change", "Name", "Description", "Sensitive", "Value" })
         {
             html.Start("th").Attribute("scope", "col").Text(header).End();

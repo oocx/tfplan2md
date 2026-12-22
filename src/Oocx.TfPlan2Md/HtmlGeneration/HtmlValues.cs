@@ -49,9 +49,22 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSe
     /// <param name="value">The value as written in the plan.</param>
     /// <returns>The display value, or <c>null</c> when the value is shown as it is.</returns>
     internal DisplayValue? Format(ResourceChangeModel change, string attributePath, string? value)
-        => formatter is null || string.IsNullOrWhiteSpace(value) || IsPlaceholder(value)
-            ? null
-            : Collect(formatter.Format(change, attributePath, value));
+    {
+        if (formatter is null || string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        if (!IsPlaceholder(value))
+        {
+            return Collect(formatter.Format(change, attributePath, value));
+        }
+
+        // Of the placeholders, only a reference to a resource with a display name says more than its text.
+        return Views.KnownAfterApplyChip.Reference(value) is not null && formatter.Format(change, attributePath, value) is { Parts: [{ IsName: true }, ..] } named
+            ? named
+            : null;
+    }
 
     /// <summary>
     /// Returns the details a provider shows after the resource name on the summary line.

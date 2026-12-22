@@ -10,7 +10,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureAD.Html;
 /// provider's summary line with resolved names, and the attribute table with formatted values.
 /// </summary>
 /// <remarks>
-/// It adds nothing; registering it removes the "specialised view not yet available" note.
+/// It adds nothing. Registering it records that the type needs no parts of its own.
 /// Related feature: docs/features/171-html-output/architecture.md (§3.3, §3.7 step 4).
 /// </remarks>
 /// <param name="resourceType">The Terraform resource type.</param>

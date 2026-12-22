@@ -107,7 +107,7 @@ internal static class FindingsSection
     /// <param name="withAttribute">Whether to show the attribute column.</param>
     private static void WriteTable(HtmlWriter html, string caption, IReadOnlyList<CodeAnalysisFindingModel> findings, bool withAttribute)
     {
-        html.Start("table", "findings");
+        html.Start("table", "findings stacked");
         html.Element("caption", caption);
         html.Start("thead").Start("tr");
         foreach (var header in withAttribute ? new[] { "Severity", "Tool", "Attribute", "Finding", "Remediation" } : ["Severity", "Tool", "Finding", "Remediation"])

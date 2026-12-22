@@ -167,6 +167,43 @@ public partial class HtmlValueFormattingTests
         html.Should().Contain("<tr><td>R&amp;D `ops` | *x*</td>");
     }
 
+    [Test]
+    public void UnmappedPrincipal_ShowsItsType()
+    {
+        var html = RenderWithMapping("{}", Assignment(typeSensitive: false));
+
+        html.Should().Contain("<th scope=\"row\">principal_id</th><td><code>💻\u00A07c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c</code> (Service Principal)</td>");
+    }
+
+    [Test]
+    public void UnmappedPrincipal_WithSensitiveType_DoesNotShowTheType()
+    {
+        var html = RenderWithMapping("{}", Assignment(typeSensitive: true));
+
+        html.Should().Contain("7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c</code></td>").And.NotContain("Service Principal").And.NotContain("ServicePrincipal").And.NotContain("💻");
+    }
+
+    [Test]
+    public void KnownAfterApplyReference_ShowsTheResourceNameInACompactChip()
+    {
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(Path.Combine("TestData", "azurerm-vnet-known-after-apply-plan.json")));
+
+        var html = HtmlTestSupport.Render(plan, mappingPath: null).Html;
+
+        html.Should().MatchRegex("aria-label=\"vnet-new, known after apply, show reference\"><code data-kind=\"unknown\">⏳\u00A0vnet-new</code></button>");
+        html.Should().NotContain("(known after apply:", because: "the reference is in the chip's popover");
+    }
+
+    private static Resource Assignment(bool typeSensitive)
+        => Res(
+            ["create"],
+            null,
+            """{"scope":"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo","role_definition_name":"Reader","principal_id":"7c7c7c7c-7c7c-4c7c-8c7c-7c7c7c7c7c7c","principal_type":"ServicePrincipal"}""",
+            address: "azurerm_role_assignment.ops",
+            type: "azurerm_role_assignment",
+            afterSensitive: typeSensitive ? """{"principal_type":true}""" : null,
+            provider: "registry.terraform.io/hashicorp/azurerm");
+
     private static string RenderWithMapping(string mappingJson, Resource resource)
     {
         var path = Path.Combine(Path.GetTempPath(), $"tfplan2md-171-{Guid.NewGuid():N}.json");

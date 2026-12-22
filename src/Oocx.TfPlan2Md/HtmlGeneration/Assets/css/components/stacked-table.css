@@ -1,0 +1,43 @@
+/* A table of text and values (outputs, findings, plan inputs, the identifier legend) that becomes stacked rows in a narrow column, so it never
+   widens the page (171 architecture §3.5.2). */
+@layer components {
+  @scope (.stacked, .identifiers > table) {
+    :scope.stacked {
+      inline-size: 100%;
+    }
+
+    @container (width < 36rem) {
+      :scope {
+        inline-size: 100%;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 0.35rem;
+        border-block-end: 1px solid var(--border);
+      }
+
+      :is(th, td) {
+        border: none;
+        padding-block: 0.1rem;
+        overflow-wrap: anywhere;
+      }
+
+      td:empty {
+        display: none;
+      }
+
+      /* As a box of its own, a value moves to the next line as a whole and breaks only when it is wider than the line. */
+      :is(th, td) code {
+        display: inline-block;
+        max-inline-size: 100%;
+        white-space: normal;
+      }
+    }
+  }
+}

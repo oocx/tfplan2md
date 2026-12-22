@@ -9,6 +9,7 @@ using Oocx.TfPlan2Md.Providers.AzureRM.Models;
 using Oocx.TfPlan2Md.Providers.Shared.Html;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Tables;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Html;
 
@@ -20,7 +21,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Html;
 /// <remarks>
 /// <see cref="ConditionSectionHtmlView"/> writes the condition section. The view claims the
 /// condition rows, which the section shows in full (the raw condition), and a description row it shows as a paragraph;
-/// a changed description stays a diff row (ADR-013).
+/// a changed description stays a diff row (ADR-013), without the paragraph markdown adds: the row shows both texts.
 /// Related feature: docs/features/171-html-output/architecture.md (§3.3, §3.7 step 4).
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Joins the neutral condition model, the role assignment attributes and the shared HTML views (docs/features/171-html-output/).")]
@@ -55,10 +56,29 @@ internal sealed class RoleAssignmentHtmlView(IRoleDefinitionResolver roleResolve
         {
             Claimed = claimed,
             RowOrder = RoleAssignmentViewModelFactory.DesiredOrder,
+            RowDisplay = (row, before) => PrincipalDisplay(change, row, before),
             Open = section?.HasWarnings == true ? true : null,
             WriteBeforeTable = description is null ? null : report => WriteDescription(report, change, description, claimed),
             WriteAfterTable = section is null ? null : report => ConditionSectionHtmlView.Write(report, change, section, claimed.Where(row => row.Name is AzureRoleAssignmentAttributes.Condition or AzureRoleAssignmentAttributes.ConditionVersion)),
         };
+    }
+
+    /// <summary>
+    /// Formats the principal ID row of a principal without a mapped name, which reads as its ID and type.
+    /// </summary>
+    /// <param name="change">The role assignment.</param>
+    /// <param name="row">The row.</param>
+    /// <param name="before">Whether the value before the change is shown.</param>
+    /// <returns>The display value, or <c>null</c> for the shared formatting.</returns>
+    private DisplayValue? PrincipalDisplay(ResourceChangeModel change, AttributeChangeModel row, bool before)
+    {
+        if (!string.Equals(row.Name, AzureRoleAssignmentAttributes.PrincipalId, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var state = before ? change.MaskedBeforeJson : change.MaskedAfterJson;
+        return RoleAssignmentViewModelFactory.UnmappedPrincipalDisplay(state, principalMapper, change.Address);
     }
 
     /// <summary>

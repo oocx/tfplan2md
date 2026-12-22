@@ -1,4 +1,5 @@
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -38,6 +39,12 @@ internal sealed class HtmlResourceViewParts
 
     /// <summary>Gets the writer of the content below the generic attribute table, or <c>null</c>.</summary>
     internal Action<HtmlReportContext>? WriteAfterTable { get; init; }
+
+    /// <summary>
+    /// Gets the view's own formatting of a visible scalar row (the row, and whether it is the side before the change), or
+    /// <c>null</c>. A <c>null</c> result keeps the shared formatting. Never called for a masked row.
+    /// </summary>
+    internal Func<AttributeChangeModel, bool, DisplayValue?>? RowDisplay { get; init; }
 
     /// <summary>Gets whether the card starts open regardless of <c>--details</c>, or <c>null</c> for the default.</summary>
     internal bool? Open { get; init; }

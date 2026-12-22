@@ -47,7 +47,7 @@ internal static class AttributeCellView
         else
         {
             // A Terraform-sensitive row already holds the masked text.
-            ValueView.WriteValue(html, row.IsSensitive ? null : table.Display(row, value), value, row.IsSensitive, edit, table.Report.Popovers, Ports(table, row));
+            ValueView.WriteValue(html, row.IsSensitive ? null : table.Display(row, value, beforeSide), value, row.IsSensitive, edit, table.Report.Popovers, Ports(table, row));
         }
 
         html.End();

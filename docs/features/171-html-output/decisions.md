@@ -885,8 +885,7 @@ was checked, what remains uncertain, and one suggested next step.
   - **Review #13 (Codex):** REWORK, 1 Blocker and 4 Major; four fixed, one rejected with reasons ([reviews.md](reviews.md)).
     Review #14 (Antigravity) starts from `3edc6eeb`; it has not seen the CI fixes and `d3518142`.
   - **To decide (maintainer):**
-    1. The final binary limit. Recommendation: keep 2,010,000 as the final value. That leaves 22,728 bytes (1.1 %) and
-       accepts 2,468 bytes more than R10. `MAX_IMAGE_BYTES` is unchanged.
+    1. The final binary limit: decided on 2026-12-22, 2,200,000 bytes (§4).
     2. Publishing `2.0.0-beta.1`. The command is `scripts/prerelease-2x.sh 2.0.0-beta.1 --push`; without `--push` it only checks,
        and all its checks pass on `77ed33c2`.
     3. The `--exclude-pre-releases` line of `942aa80b` also has to reach `main` before the first 1.x release after the
@@ -936,6 +935,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-22 | — | The Azure DevOps HTML views are approved in the PR Artifacts preview, with these choices: variables that are no secret are shown although Terraform marks the whole `variable` set, as in markdown (issue 167, D2); a changed build definition block stays in the attribute table; an updated membership resource with members known only after apply adds nothing to the group's member table; a large plain value shows in its cell when the generic secret rule hides its row by position. |
 | 2026-12-22 | — | Beta preparation (§3.7 step 5) runs in two sessions. (1) Parity: replace the markdown value bridge with native formatting, format output values, resolve names in drift, fix the narrow-screen overflow. (2) Release readiness: Chromium crashes in full test runs, 1.x fixes from `main`, binary size and the final limit (R10), docs/README/website, full CI, release pipeline check for pre-releases. The maintainer then decides on `2.0.0-beta.1`. |
 | 2026-12-22 | — | The parity step of the beta preparation is approved, with these choices: a changed role assignment description shows only as a diff row, without markdown's extra paragraph; a drifted collection that is sensitive on one side hides both sides; identities with the same name in a drift list show their IDs and also have the ID popover; on narrow screens the summary and findings tables have no column headers; an output that was sensitive only before the change shows its new value, as in markdown. |
+| 2026-12-22 | — | The binary size limit for 2.0 is 2,200,000 bytes for the native ARM64 image (`MAX_IMAGE_BYTES`). The image has 1,987,272 bytes at `77ed33c2`, so 212,728 are left. Supersedes the temporary 2,010,000 of 2026-12-20 and the +250 KB target of R10. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

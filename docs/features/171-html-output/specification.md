@@ -52,7 +52,7 @@ self-contained file that works offline.
 | R7 | Sensitive values follow the same masking as markdown and never appear anywhere in the file (hidden rows, attributes, scripts, data). `--show-sensitive` combined with any HTML output is rejected with an actionable error (Q1); markdown-only runs keep it. |
 | R8 | Output size: comprehensive demo ≤ 300 KB; a 1,000-resource plan ≤ 4 MB (PR Artifacts limit). |
 | R9 | Breaking changes for markdown users are allowed in 2.0 (Q2), but only those listed in §2.7. Everything else in markdown output and CLI stays compatible; snapshot changes reference their §2.7 entry. |
-| R10 | Binary stays dependency-free (no new runtime NuGet packages). CI size limit is raised by the measured delta; target ≤ +250 KB packed for 2.0. |
+| R10 | Binary stays dependency-free (no new runtime NuGet packages). The native ARM64 image stays within 2,200,000 bytes (1.x: 1,760,000), enforced in CI. Decided 2026-12-22; it replaces the target of +250 KB. |
 | R11 | Accessible: semantic headings/tables/`<details>`, keyboard operable, never colour alone (icons + text, as in markdown), light/dark via `color-scheme` and `light-dark()`, print stylesheet expands all. |
 | R12 | **Browser target: the latest stable Chromium-based browsers** (Chrome, Edge, and the Chromium engine of the PR Artifacts preview). Use any feature shipped in current stable Chromium, with no fallbacks or polyfills. Other browsers only have to show the content readably. |
 
@@ -132,7 +132,7 @@ Added from the maintainer's preview feedback on the AzureRM views (2026-12-21), 
   actions on hover, focus or click. It needs the built-in role permissions compiled into the binary (R6 allows no
   lookup at run time). The role names alone are 36 KB today (`AzureRoleDefinitions.json`, 473 roles). With their
   permissions, the estimate is 0.6–1.3 MB of raw strings for Azure and Entra together, or about 80–150 KB if
-  compressed, which is most of the +250 KB that R10 allows for all of 2.0. Measure the NativeAOT delta with a
+  compressed, which is most of the +250 KB that R10 allowed for all of 2.0 at that time. Measure the NativeAOT delta with a
   prototype, and decide whether to compress or limit it to the roles a plan references (custom roles cannot be shown)
   before scheduling it.
 - **Syntax highlighting of large values:** JSON- and XML-like large values (azapi bodies, policies, templates) get

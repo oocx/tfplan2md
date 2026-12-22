@@ -119,15 +119,24 @@ jobs:
           PAGER: cat
         run: |
           CURRENT_TAG="v${{ steps.version.outputs.version }}"
-          # Get the latest 2 releases to handle re-runs where the current release already exists
-          mapfile -t tags < <(GH_PAGER=cat gh release list --limit 2 --json tagName --jq '.[].tagName // ""')
           last=""
-          for tag in "${tags[@]}"; do
-            if [ "$tag" != "$CURRENT_TAG" ] && [ -n "$tag" ]; then
-              last="${tag#v}"
-              break
-            fi
-          done
+          if [ "${{ steps.version.outputs.is_prerelease }}" = "true" ]; then
+            # A pre-release is tagged on its own branch, so the newest release can be a 1.x
+            # version the branch does not contain. Compare with the nearest tag in its history.
+            last="$(git describe --tags --abbrev=0 --match 'v*' "${CURRENT_TAG}^" 2>/dev/null || true)"
+            last="${last#v}"
+          else
+            # A stable release never compares with a pre-release: a 2.x beta published between
+            # two 1.x releases is not in the history of the later one.
+            # Get the latest 2 releases to handle re-runs where the current release already exists
+            mapfile -t tags < <(GH_PAGER=cat gh release list --exclude-pre-releases --limit 2 --json tagName --jq '.[].tagName // ""')
+            for tag in "${tags[@]}"; do
+              if [ "$tag" != "$CURRENT_TAG" ] && [ -n "$tag" ]; then
+                last="${tag#v}"
+                break
+              fi
+            done
+          fi
           echo "last=${last}" >> $GITHUB_OUTPUT
 
       - name: Find user-focused release notes

@@ -933,6 +933,20 @@ was checked, what remains uncertain, and one suggested next step.
   - **To decide (maintainer):** whether gap 1 is fixed before the beta, and publishing. The command is
     `scripts/prerelease-2x.sh 2.0.0-beta.1 --push`; the dry run passes.
   - **Next:** the beta. Review #15 (Codex) starts from `31909d09`.
+- **2026-12-23** — `main` (1.54.4, `67f36d6f`) is merged as `db5ded41`; the demos are regenerated in `48f77476`. 1.54.4 fixes both known gaps
+  of the entry above ([PR 726](https://github.com/oocx/tfplan2md/pull/726), `docs/issues/174-json-text-leak-and-duplicate-variables/`):
+  unchanged secrets in AzApi JSON text, and the crash on variables with the same name.
+  - **HTML:** `AzApiJsonTextExpander` uses the marks that the shared step now sets inside JSON text; its own step is gone.
+    `AzureDevOpsVariableTable` pairs variables with `AzureDevOpsVariableMatches`, so each variable of a repeated name has its own
+    row. When such a name has a value known only after apply, the generic table shows the variables.
+  - **Checked:** `scripts/test-2x.sh --all` 4,223 of 4,223. The markdown of 224 plans in four modes is the same as that of
+    1.54.4, and their HTML did not change, so no preview was re-published.
+  - **CI:** [run 51416414101](https://github.com/oocx/tfplan2md/actions/runs/51416414101) on `48f77476` passed with every job
+    run. Native ARM64 image: 2,024,220 bytes of 2,200,000. Coverage: 95.95 % of lines, 88.76 % of branches.
+  - **Known gaps, both formats:** JSON text in resource types other than AzApi, and JSON text nested in a body value, is
+    compared as one value, so a secret inside a changed text can show in the old value when only the new state marks it.
+  - **Next:** the beta, `scripts/prerelease-2x.sh 2.0.0-beta.1 --push`; the dry run passes. Review #15 (Codex) starts from
+    `31909d09` and includes this merge; the HTML part of it is not reviewed yet.
 
 ## 4. Maintainer decisions
 

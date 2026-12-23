@@ -207,3 +207,5 @@ code and are valid. No change of the 173 fix was lost in the merge.
 
 **Next review:** #15, Codex (`gpt-6.2-sol`), from the commit "fix(html): hide conditions in JSON text bodies and keep
 unknown sensitive values".
+
+**Update 2026-12-23:** the two points marked as open in 1.54.3 under review #14 are fixed in 1.54.4 and merged here (`db5ded41`).

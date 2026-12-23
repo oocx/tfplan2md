@@ -90,3 +90,11 @@
 - **Problems Encountered:** None
 - **Cost:** unavailable (reviewer CLI reported no usage)
 - **Cost:** unavailable (codex exec reports no usage to the session)
+
+### Developer (round 6)
+
+- **Date:** 2026-12-23
+- **Summary:** The Maintainer asked to fix two findings of the fourth review and accepted the run time of the child matching. A build definition now shows a variable of which only secret_value changes, with a hidden value; as the value is now read, the secret of a removed build variable is also hidden in a variable that takes it over. A public value is no longer hidden because another block with the same name has a secret. While fixing this, a copy of a secret in another block, with the secret still in its old place, turned out to be shown; it is hidden now. No reviewer has seen these changes. OPEN: the five leaks of the fourth review, which main has too, and its wishes for more test and UAT cases. Evidence for commit c9d31ec3: Release build with 0 warnings; full suite 3790 passed, 0 failed; coverage line 95.63 %, branch 87.61 %; Docker tests: ran, 20 passed; dotnet format --verify-no-changes: clean. Byte comparison in 5 modes: no existing plan in TestData or examples differs. No UAT pull requests were created.
+- **Artifacts Produced:** SensitiveListPairing.cs; SensitiveMovedValues.cs; BuildDefinitionExtractors.cs; BuildDefinitionChangeBuilders.cs; AzureDevOpsVariablePairs.cs; ReviewCaseSensitivityTests.cs; TestData/Sensitivity; demo reports
+- **Problems Encountered:** None
+- **Cost:** unavailable (work was done in the driving session, which reports no usage per role)

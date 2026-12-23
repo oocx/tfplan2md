@@ -73,3 +73,4 @@
 - **Artifacts Produced:** SensitiveJsonValue.cs; SensitiveMovedValues.cs; SensitiveMarkSharing.cs; SensitiveChildRows.cs; RenamedSecretVariables.cs; TestData/Sensitivity; release-notes.md; uat-plan.md; demo reports
 - **Problems Encountered:** Three review rounds each found further leaks of the same kinds.
 - **Cost:** unavailable (work was done in the driving session, which reports no usage per role)
+- **Cost:** unavailable (work was done in the driving session, which reports no usage per role)

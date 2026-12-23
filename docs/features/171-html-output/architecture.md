@@ -148,7 +148,7 @@ The renderer writes state as real form controls and attributes (`data-action`,
 | Large-value dialog | The large value sits inside a `<dialog>` that CSS shows in place while it is closed; a `command="show-modal"` / `commandfor` button opens the same element as a modal, so the value is written once (R8) |
 | Diff layout switch | One diff, written once: unchanged lines, then each run of changed lines as a hunk of `<del>`/`<ins>` lines with the changed words in `<mark>`. A radio sets `--diff: split` and a style container query lays each hunk out as a two-column grid. Content is never duplicated, which keeps R8. |
 | Theme | `color-scheme` + `light-dark()`; a three-way radio overrides `prefers-color-scheme` |
-| Navigation | `:target` highlight, `scroll-margin-top` under the sticky header, scroll-spy via `scroll-target-group` / `:target-current` |
+| Navigation | `:target` highlight, `scroll-padding` under the sticky toolbar (no additional `scroll-margin`: the scroll-spy would highlight the card above), scroll-spy via `scroll-target-group` / `:target-current` |
 | Large plans | `content-visibility: auto` + `contain-intrinsic-size` on resource cards |
 | Layout | Container queries, nesting, `@layer`, `@scope` per component (§3.5.2) |
 

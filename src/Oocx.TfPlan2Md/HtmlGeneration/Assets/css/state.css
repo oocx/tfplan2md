@@ -3,12 +3,10 @@
    complete. Hidden content stays in the document; the verdict banner is never filtered. The module, provider and type
    filters are generated into this layer by the build (StylesheetBundler.FacetRules). */
 @layer state {
+  /* Keeps a link's target below the sticky toolbar. One offset only: a margin on :target would add up with it, and the
+     scroll-spy, which counts only this one, would highlight the card above the target. */
   :root {
-    scroll-padding-block-start: 4.5rem;
-  }
-
-  :target {
-    scroll-margin-block-start: 4.5rem;
+    scroll-padding-block-start: 5rem;
   }
 
   /* Theme: the radios override prefers-color-scheme; nothing is remembered. */

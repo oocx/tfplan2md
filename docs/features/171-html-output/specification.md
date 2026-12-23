@@ -102,7 +102,7 @@ accessible name, and is built from shown values only, so it never holds a sensit
 | Quick win | HTML + CSS only | JS adds |
 |---|---|---|
 | Verdict banner (destroys, replacements, findings, plan errors), sticky summary | ✔ | — |
-| Module/resource navigator with change counts, deep link per address, current-section highlight | ✔ (`:target`, scroll-spy) | — |
+| Module/resource navigator with change counts, findings marks (number and highest severity), deep link per address, current-section highlight | ✔ (`:target`, scroll-spy) | — |
 | Filter by action, module, provider, type, "has findings" | ✔ (checkboxes + `:has()`) | — |
 | Live counts of the filtered set | ✔ (CSS counters + anchor positioning, verified in step 0) | — |
 | Expand/collapse all; "changed only ↔ all attributes" | ✔ (toggle + `::details-content`) | Expand/collapse all set each section's `open`, so its own toggle still works afterwards |

@@ -730,7 +730,8 @@ The default stays markdown. The file extension never changes the format: `--outp
 ### What it offers
 
 - **Verdict** at the top: destroyed and replaced resources, critical and high findings, and plan errors
-- **Navigator** with the modules and resources and their change counts; every resource has a link of its own
+- **Navigator** beside the report on wide pages: each module with its change counts and a bar of their mix, each
+  resource with a link of its own, and a mark with the number and highest severity of its findings
 - **Filters** by action, module, provider, type and "has findings", with a live count of what is shown
 - **Expand all / Collapse all**, "Changed attributes only" (with `--show-unchanged-values`), and an inline or
   side-by-side layout for the diffs of large values, with the changed words highlighted

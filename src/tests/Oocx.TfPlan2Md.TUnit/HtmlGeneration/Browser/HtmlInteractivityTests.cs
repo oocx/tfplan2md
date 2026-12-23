@@ -718,7 +718,7 @@ public class HtmlInteractivityTests
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1400, fragment: "r-module-security-azurerm_key_vault-main", cancellationToken: cancellationToken);
         var page = report.Page;
 
-        await Expect(page.Locator(".navigator a[href='#r-module-security-azurerm_key_vault-main']")).ToHaveCSSAsync("font-weight", "600");
+        await Expect(page.Locator(".navigator a[href='#r-module-security-azurerm_key_vault-main']:target-current")).ToBeVisibleAsync();
     }
 
     [Test]

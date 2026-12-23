@@ -195,8 +195,10 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         var normalizedAddress = NormalizeResourceAddressForReferenceLookup(resourceChange.Address);
         var configurationReferences = BuildConfigurationReferencesForResource(normalizedAddress, configurationReferencesByAddress);
         var hasWholeResourceUnknownAfterApply = AfterUnknownHelper.IsWholeResourceUnknownAfterApply(resourceChange.Change.AfterUnknown);
-        var beforeSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(resourceChange.Change.BeforeSensitive);
-        var afterSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(resourceChange.Change.AfterSensitive);
+        var beforeSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(
+            SensitiveJsonText.MarkWholeTexts(resourceChange.Change.Before, resourceChange.Change.BeforeSensitive));
+        var afterSensitiveDict = JsonFlattener.ConvertToFlatPathDictionary(
+            SensitiveJsonText.MarkWholeTexts(resourceChange.Change.After, resourceChange.Change.AfterSensitive));
         var attributeChanges = BuildAttributeChanges(
             resourceChange.Change,
             resourceChange.ProviderName,

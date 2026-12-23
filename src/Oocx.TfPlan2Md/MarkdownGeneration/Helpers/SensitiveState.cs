@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Parsing;
 
@@ -22,11 +23,15 @@ internal sealed class SensitiveState
     /// <summary>The number of marks in the plan.</summary>
     private readonly int _originalCount;
 
+    /// <summary>The attributes whose JSON text is compared value by value.</summary>
+    private readonly IReadOnlyList<string> _jsonTexts;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="SensitiveState"/> class.
     /// </summary>
-    private SensitiveState(object? value, object? marks)
+    private SensitiveState(object? value, object? marks, string? resourceType)
     {
+        _jsonTexts = SensitiveJsonText.AttributesOf(resourceType);
         _value = value;
         _original = marks;
         _marks = SensitiveMarkJson.Read(marks);
@@ -35,13 +40,15 @@ internal sealed class SensitiveState
 
     /// <summary>Reads the before state of a change.</summary>
     /// <param name="change">The change.</param>
+    /// <param name="resourceType">The type of the resource.</param>
     /// <returns>The state.</returns>
-    internal static SensitiveState Before(Change change) => new(change.Before, change.BeforeSensitive);
+    internal static SensitiveState Before(Change change, string? resourceType) => new(change.Before, change.BeforeSensitive, resourceType);
 
     /// <summary>Reads the after state of a change.</summary>
     /// <param name="change">The change.</param>
+    /// <param name="resourceType">The type of the resource.</param>
     /// <returns>The state.</returns>
-    internal static SensitiveState After(Change change) => new(change.After, change.AfterSensitive);
+    internal static SensitiveState After(Change change, string? resourceType) => new(change.After, change.AfterSensitive, resourceType);
 
     /// <summary>Gets a value indicating whether the resource exists in this state.</summary>
     internal bool Exists => _value is JsonElement { ValueKind: JsonValueKind.Object };
@@ -58,7 +65,7 @@ internal sealed class SensitiveState
     {
         if (_value is JsonElement value && older._value is JsonElement olderValue)
         {
-            SensitiveSameValue.Hide(value, _marks, olderValue, older._marks);
+            SensitiveSameValue.Hide(value, _marks, olderValue, older._marks, _jsonTexts);
         }
     }
 

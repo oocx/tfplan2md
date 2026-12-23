@@ -36,19 +36,19 @@ internal static class SensitivePlanMarks
                 .ToList();
             foreach (var driftIndex in driftIndices)
             {
-                var (sharedDrift, sharedChange) = Share(drift![driftIndex].Change, changes[index].Change);
+                var (sharedDrift, sharedChange) = Share(drift![driftIndex].Change, changes[index].Change, resource.Type);
                 drift[driftIndex] = drift[driftIndex] with { Change = sharedDrift };
                 changes[index] = changes[index] with { Change = sharedChange };
             }
 
             if (driftIndices.Count == 0)
             {
-                changes[index] = resource with { Change = Share(resource.Change) };
+                changes[index] = resource with { Change = Share(resource.Change, resource.Type) };
             }
         }
 
         // Drift without a planned change was not reached above. Doing it twice changes nothing.
-        drift = drift?.ConvertAll(resource => resource with { Change = Share(resource.Change) });
+        drift = drift?.ConvertAll(resource => resource with { Change = Share(resource.Change, resource.Type) });
         return plan with
         {
             ResourceChanges = changes,
@@ -60,14 +60,14 @@ internal static class SensitivePlanMarks
     /// <summary>
     /// Shares the marks between the two states of one change.
     /// </summary>
-    private static Change Share(Change change)
+    private static Change Share(Change change, string? resourceType)
     {
         if (!HasMarks(change))
         {
             return change;
         }
 
-        var states = new[] { SensitiveState.Before(change), SensitiveState.After(change) };
+        var states = new[] { SensitiveState.Before(change, resourceType), SensitiveState.After(change, resourceType) };
         SensitiveState.HideOldValues(states);
         return Apply(change, states[0], states[1]);
     }
@@ -75,14 +75,14 @@ internal static class SensitivePlanMarks
     /// <summary>
     /// Shares the marks between the states of a drift and the planned change that starts where the drift ended.
     /// </summary>
-    private static (Change Drift, Change Planned) Share(Change drift, Change planned)
+    private static (Change Drift, Change Planned) Share(Change drift, Change planned, string? resourceType)
     {
         if (!HasMarks(drift) && !HasMarks(planned))
         {
             return (drift, planned);
         }
 
-        var states = new[] { SensitiveState.Before(drift), SensitiveState.After(drift), SensitiveState.Before(planned), SensitiveState.After(planned) };
+        var states = new[] { SensitiveState.Before(drift, resourceType), SensitiveState.After(drift, resourceType), SensitiveState.Before(planned, resourceType), SensitiveState.After(planned, resourceType) };
         SensitiveState.HideOldValues(states);
 
         // The end of the drift is the start of the planned change, so their marks count for each other.

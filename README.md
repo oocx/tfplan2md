@@ -9,6 +9,8 @@
 
 Convert Terraform plan JSON files into human-readable Markdown reports.
 
+> **2.0 Beta (`2.0.0-beta.1`):** Interactive HTML reports are available as a pre-release. See [README-2.0-beta.md](README-2.0-beta.md) or the [2.0 beta page](https://oocx.github.io/tfplan2md/2-0.html) with live example reports. 1.x stays the stable release.
+
 **NOTE:** This project was developed 100% with GitHub Copilot to explore how far AI-assisted development can go. All code and specifications were generated with AI support.
 
 ## Use Cases

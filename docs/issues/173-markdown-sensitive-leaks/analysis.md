@@ -36,6 +36,7 @@ The code review found more cases of the same kind, which are fixed as well:
 - a value that only the prior state marks;
 - a secret variable that is removed while another existing variable takes over its value;
 - a block that is renamed together with its secret attribute;
+- a secret that stays in its block while the same attribute of another block gets a copy;
 - a name or member id that only the child resource marks, in the table of its parent;
 - a name, member id or value that only the managed child resource marks, in the drift section of its parent;
 - a value of a child, such as a route, that moves between a block in its parent and a resource of its own.
@@ -117,6 +118,8 @@ The condition heading shows `Condition (ABAC version (sensitive))`, the same tex
 
 - Provider tables that hide the public neighbour of a moved secret (see above). Reading only the marks of the own side
   there needs a separate change, because per-side entries of plain lists would then be shown that are hidden today.
+- A change of only `secret_value` in a build definition had no row at all, although variable groups show it. The
+  Maintainer asked to fix this here too; the row shows a hidden value.
 - Equal values in **different** resources are not linked, for example a secret of one resource that another resource
   carries without a mark. The only exception is a child that is also written in its parent, such as a route or a group member.
 - The **names of map keys** below a map that is sensitive as a whole are shown in the attribute column and under "Other

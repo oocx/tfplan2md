@@ -11,6 +11,7 @@ reports are visible to people who may not see the sensitive values of your plans
 - **Outputs:** the value of an output is now also hidden in the plan that makes the output non-sensitive.
 - **Drift:** a value or resource name that is sensitive in the planned change is now hidden in the drift section too, and the other way round.
 - **Renamed or replaced Azure DevOps variables:** the value of a secret variable is now also hidden when a variable with another name has the same value after the change.
+- **Secret variables in build definitions:** a changed `secret_value` is now shown as a changed variable with a hidden value. Before, the report did not show this change.
 - **Child resources:** when a child such as a route or a security rule moves between a block in its parent and a resource of its own, a value that one of them marks is now hidden in both rows. This includes names and group members, and the drift section of the parent.
 
 Changes stay visible as rows with `(sensitive)`. Reports of plans without sensitive values do not change, and
@@ -36,3 +37,4 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md:latest > plan.md
 - `fix: hide sensitive values that only the prior state or a child resource marks`
 - `fix: hide secrets that another block, attribute or variable takes over`
 - `fix: hide names and values in a parent that only the child resource marks`
+- `fix: show changed build definition secrets and public values of blocks with equal names`

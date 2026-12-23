@@ -23,14 +23,31 @@ internal static class SensitiveMovedValues
         List<SensitiveListElement> rightElements,
         List<(SensitiveListElement Left, SensitiveListElement Right)> pairs)
     {
-        var rightLeaves = CollectMoved(rightElements, pairs.ToLookup(pair => pair.Right, pair => pair.Left)).ToLookup(leaf => leaf.Key);
-        foreach (var same in CollectMoved(leftElements, pairs.ToLookup(pair => pair.Left, pair => pair.Right)).GroupBy(leaf => leaf.Key))
+        var rightMoved = CollectMoved(rightElements, pairs.ToLookup(pair => pair.Right, pair => pair.Left));
+        var leftMoved = CollectMoved(leftElements, pairs.ToLookup(pair => pair.Left, pair => pair.Right));
+        HideCopies(leftElements, rightMoved);
+        HideCopies(rightElements, leftMoved);
+        var rightLeaves = rightMoved.ToLookup(leaf => leaf.Key);
+        foreach (var same in leftMoved.GroupBy(leaf => leaf.Key))
         {
             SensitiveLeaf.MarkAll(same, rightLeaves[same.Key]);
         }
 
         var matched = pairs.SelectMany(pair => new[] { pair.Left, pair.Right }).ToHashSet();
         ShareTextsOfUnmatched(leftElements.Where(element => !matched.Contains(element)), rightElements.Where(element => !matched.Contains(element)));
+    }
+
+    /// <summary>
+    /// Hides a text that is only in one state of an element when the same attribute of any element had it as a secret in the
+    /// other state: the secret can stay where it was while another element gets a copy of it.
+    /// </summary>
+    private static void HideCopies(List<SensitiveListElement> elements, List<SensitiveLeaf> moved)
+    {
+        var secrets = CollectTexts(elements).Where(leaf => leaf.IsSensitive).Select(leaf => leaf.Key).ToHashSet();
+        foreach (var copy in moved.Where(leaf => secrets.Contains(leaf.Key)))
+        {
+            copy.Marks.Mark();
+        }
     }
 
     /// <summary>

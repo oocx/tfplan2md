@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "173-markdown-sensitive-leaks",
-  "stage": "code-reviewer",
+  "stage": "developer",
   "status": "blocked",
   "gates": {
     "spec": "n/a",
@@ -9,7 +9,7 @@
     "uat": "n/a"
   },
   "attempts": {
-    "developer": 4
+    "developer": 5
   },
   "open_questions": [
     {
@@ -17,6 +17,13 @@
       "assumed": "The recorded decision for feature 148 stays: entries of plain lists are masked per side. Everything else is hidden on both sides.",
       "raised_by": "developer",
       "raised_at": "2026-12-22",
+      "visible": true
+    },
+    {
+      "q": "Accept the findings of the fourth review as follow-ups, or grant another attempt? Reproduced: five leaks, which main has too. (1) A secret that moves to another block and another attribute at once; (2) a fully marked plain list in a block that is renamed and changed; (3, 4) a pipeline secret that is rotated while another variable takes over its old value, in build definitions and variable groups; (5) the drift of a parent with a child whose name only a planned create marks. New on this branch: when two blocks have the same name, a public value can be hidden. Build definitions also show no row when only secret_value changes, as on main.",
+      "assumed": "None. The run is blocked and no pull request was opened.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-23",
       "visible": true
     }
   ]

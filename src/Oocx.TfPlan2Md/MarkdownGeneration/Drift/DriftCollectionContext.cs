@@ -59,6 +59,16 @@ internal sealed record DriftCollectionContext(
     }
 
     /// <summary>
+    /// Returns whether the managed child marks an attribute as sensitive, so that the parent must not show it either
+    /// (docs/issues/173-markdown-sensitive-leaks/analysis.md).
+    /// </summary>
+    /// <param name="child">The managed child, if there is one.</param>
+    /// <param name="attribute">The top-level attribute.</param>
+    /// <returns><c>true</c> when the value must be hidden.</returns>
+    internal bool HidesValueOf(PriorStateResource? child, string attribute)
+        => !ShowSensitive && child is not null && DriftJson.IsSensitive(child.SensitiveValues, attribute);
+
+    /// <summary>
     /// Determines whether a row belongs to the collection: the collection row itself, or a row of one of its elements.
     /// </summary>
     /// <param name="row">The drift row.</param>

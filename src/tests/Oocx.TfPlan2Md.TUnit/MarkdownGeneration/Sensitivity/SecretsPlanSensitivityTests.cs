@@ -37,9 +37,19 @@ public class SecretsPlanSensitivityTests
                 Lines(markdown).Should().BeEmpty($"mode '{string.Join(' ', mode)}' with mapping '{mapping}' must hide every sensitive value");
                 markdown.Should().Contain("(sensitive)");
 
-                // Hiding a value must not remove a resource from the report.
+                // Hiding a value must not remove a resource or a row from the report.
                 var shown = RenderPlan(planName, mapping, [.. mode, "--render-target", renderTarget, "--show-sensitive"]);
-                ResourceHeadings(markdown).Should().Be(ResourceHeadings(shown));
+                var hiddenSections = ResourceSections(markdown);
+                var shownSections = ResourceSections(shown);
+                hiddenSections.Should().HaveCount(shownSections.Count);
+                foreach (var (hidden, original) in hiddenSections.Zip(shownSections))
+                {
+                    TableRows(hidden).Should().BeGreaterThanOrEqualTo(TableRows(original), $"no row may disappear from: {hidden[0]}");
+                    if (original.Exists(line => line.Contains(Marker, StringComparison.Ordinal)))
+                    {
+                        hidden.Should().Contain(line => line.Contains("(sensitive", StringComparison.Ordinal), $"the hidden value must stay visible as a change in: {hidden[0]}");
+                    }
+                }
             }
         }
     }
@@ -60,10 +70,31 @@ public class SecretsPlanSensitivityTests
         => RenderPlan(planName, mapping: null, ["--show-sensitive"]).Should().Contain(value);
 
     /// <summary>
-    /// Counts the resource summaries of a report.
+    /// Splits a report into the lines of each resource, starting with its summary.
     /// </summary>
-    private static int ResourceHeadings(string markdown)
-        => markdown.Split('\n').Count(line => line.Contains("<summary>", StringComparison.Ordinal) && line.Contains("<b><code>", StringComparison.Ordinal));
+    private static List<List<string>> ResourceSections(string markdown)
+    {
+        var sections = new List<List<string>>();
+        foreach (var line in markdown.Split('\n'))
+        {
+            if (line.Contains("<summary>", StringComparison.Ordinal) && line.Contains("<b><code>", StringComparison.Ordinal))
+            {
+                sections.Add([]);
+            }
+
+            if (sections.Count > 0)
+            {
+                sections[^1].Add(line);
+            }
+        }
+
+        return sections;
+    }
+
+    /// <summary>
+    /// Counts the table rows of a section.
+    /// </summary>
+    private static int TableRows(List<string> section) => section.Count(line => line.StartsWith('|'));
 
     /// <summary>
     /// Renders a secrets plan.

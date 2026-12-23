@@ -1,0 +1,57 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azuread_group.g",
+      "mode": "managed",
+      "type": "azuread_group",
+      "name": "g",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "g1",
+          "object_id": "g1",
+          "display_name": "grp",
+          "members": [
+            "LEAK-member"
+          ]
+        },
+        "after": {
+          "id": "g1",
+          "object_id": "g1",
+          "display_name": "grp",
+          "members": []
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group_member.m",
+      "mode": "managed",
+      "type": "azuread_group_member",
+      "name": "m",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "group_object_id": "g1",
+          "member_object_id": "LEAK-member"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "member_object_id": true
+        }
+      }
+    }
+  ]
+}

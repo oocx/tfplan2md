@@ -27,7 +27,7 @@ internal partial class ReportModelBuilder
         // Share the marks first, so no stage or view shows a value that is sensitive on the other side (issue 173).
         if (!_showSensitive)
         {
-            plan = SensitivePlanMarks.Share(plan);
+            plan = SensitiveChildMarks.Share(SensitivePlanMarks.Share(plan), _parentChildRelationshipRegistry);
         }
 
         // Index plan resources before any formatting, so every stage resolves against this plan (feature 147).

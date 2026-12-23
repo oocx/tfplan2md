@@ -903,6 +903,19 @@ was checked, what remains uncertain, and one suggested next step.
     4,056 tests, ARM64 image 1,987,272 bytes. The fix of decision 3 is proposed for `main` in
     [oocx/tfplan2md#723](https://github.com/oocx/tfplan2md/pull/723).
   - **Next:** the decisions above, then the beta.
+- **2026-12-23** — `main` (1.54.3, `772e980f`) is merged, and the HTML report follows the rule of 173: a sensitive value is
+  hidden only in the state that marks it (§4). `8ecb46bc` is the merge, `6cec2ac6` the HTML rule.
+  - **One set of rules for both formats:** the shared model masks each side, and HTML only shows what it gets. The HTML
+    rules that hid both sides or decided by position are gone, and so is the Azure DevOps secret policy
+    (`IAttributeSecretPolicy`). JSON inside a text body of an AzApi resource gets the marks of equal values too.
+  - **Checked:** the markdown of 224 plans in four modes (plain, all mappings, `--no-resolve-guids`, GitHub target with
+    unchanged values; 896 reports) is the same as that of 1.54.3. The HTML of the same runs differs from the branch before
+    the merge only for the plans with sensitive values. `scripts/test-2x.sh --all`: 4,196 of 4,196 passed. All 896 HTML
+    reports pass html-validate 11.29.0. The demo has 139,552 bytes.
+  - **Tests in both directions:** `MovedValueInvariantTests` also renders HTML, `HtmlReportInvariantTests` checks that every
+    `OPEN…` value of the secrets plans is visible and no `SENTINEL…` value appears.
+  - **Review #14 focus:** leaks in both formats; public values that are hidden; changes of the 173 fix that were lost in
+    the merge; and commit `1d94fdc1` from `main`, which was released without a review.
 
 ## 4. Maintainer decisions
 

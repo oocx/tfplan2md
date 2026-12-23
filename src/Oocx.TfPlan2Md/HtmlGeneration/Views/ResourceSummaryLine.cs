@@ -56,7 +56,7 @@ internal static class ResourceSummaryLine
 
         if (change.CodeAnalysisFindings.Count > 0)
         {
-            var worst = change.CodeAnalysisFindings.MinBy(finding => finding.SeverityRank)!;
+            var worst = change.CodeAnalysisFindings.MaxBy(finding => finding.SeverityRank)!;
             var count = change.CodeAnalysisFindings.Count;
             var noun = count == 1 ? "finding" : "findings";
             html.Text(" ").Element("small", $"{worst.SeverityIcon}\u00A0{count.ToString(System.Globalization.CultureInfo.InvariantCulture)} {noun}");

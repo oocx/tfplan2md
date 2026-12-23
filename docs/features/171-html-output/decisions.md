@@ -914,8 +914,25 @@ was checked, what remains uncertain, and one suggested next step.
     reports pass html-validate 11.29.0. The demo has 139,552 bytes.
   - **Tests in both directions:** `MovedValueInvariantTests` also renders HTML, `HtmlReportInvariantTests` checks that every
     `OPEN…` value of the secrets plans is visible and no `SENTINEL…` value appears.
-  - **Review #14 focus:** leaks in both formats; public values that are hidden; changes of the 173 fix that were lost in
-    the merge; and commit `1d94fdc1` from `main`, which was released without a review.
+  - **Review #14 (Antigravity):** REWORK, 1 Blocker, 1 Major, 2 Minor, all valid ([reviews.md](reviews.md)). It also covered
+    `1d94fdc1` from `main`, which was released without a review. `31909d09` fixes the HTML findings; the markdown stays the
+    same as that of 1.54.3 (checked again, 896 reports). `8d1eb78e` makes `MovedValueInvariantTests` cheaper: with code
+    coverage it kept the thread pool busy, and tests that start a process reached their timeout.
+  - **Final checks on `8d1eb78e`:** `scripts/test-2x.sh --all` 4,199 of 4,199; the Docker tests 20 of 20 against a freshly
+    built image; `dotnet format` clean; coverage 95.94 % of lines and 88.73 % of branches. A 1,000-resource plan gives
+    3,810,619 bytes of 4,194,304. The Docker tests reuse an existing `tfplan2md-test` image, so build it with
+    `scripts/prepare-test-image.sh --force` first.
+  - **CI:** [run 51388245636](https://github.com/oocx/tfplan2md/actions/runs/51388245636) on `0d47514c` passed with every
+    job run. Native ARM64 image: 2,002,260 bytes of 2,200,000.
+  - **Previews:** #13 `azapi-masked-values.html`, #16 `azuread-resources.html` and #17 `msgraph-resources.html` are
+    re-published. The text of the others is unchanged.
+  - **Known gaps, all also in 1.54.3:**
+    1. Markdown leak: when an AzApi body is JSON text and only the new state marks it, the "Before" column shows secret values
+       that did not change. HTML hides them. It needs a fix on `main`.
+    2. Two variables with the same name in a variable group end the run with "Argument_AddingDuplicateWithKey".
+  - **To decide (maintainer):** whether gap 1 is fixed before the beta, and publishing. The command is
+    `scripts/prerelease-2x.sh 2.0.0-beta.1 --push`; the dry run passes.
+  - **Next:** the beta. Review #15 (Codex) starts from `31909d09`.
 
 ## 4. Maintainer decisions
 

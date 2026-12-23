@@ -189,7 +189,7 @@ jobs:
         run: docker save tfplan2md-test:latest | gzip > tfplan2md-test.tar.gz
 
       - name: Upload Docker test image
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tfplan2md-test-image
           path: tfplan2md-test.tar.gz
@@ -370,14 +370,14 @@ jobs:
 
       - name: Upload coverage report
         if: success() || failure()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-report
           path: ./TestResults/coverage-report
 
       - name: Upload Cobertura report
         if: success() || failure()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-cobertura
           path: ./TestResults/**/coverage.cobertura.xml
@@ -398,7 +398,7 @@ jobs:
 
       - name: Upload coverage badge and history
         if: success() || failure()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-badge-history
           path: |

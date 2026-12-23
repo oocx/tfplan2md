@@ -1,12 +1,12 @@
 {
   "type": "fix",
   "slug": "174-json-text-leak-and-duplicate-variables",
-  "stage": "release-manager",
+  "stage": "retrospective",
   "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
-    "uat": "pending"
+    "uat": "approved"
   },
   "attempts": {
     "developer": 2

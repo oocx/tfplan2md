@@ -956,6 +956,13 @@ was checked, what remains uncertain, and one suggested next step.
   [Run 51444967711](https://github.com/oocx/tfplan2md/actions/runs/51444967711) on `1901e258` passed with every job run; native ARM64 image
   2,025,444 of 2,200,000 bytes; coverage 95.94 % of lines, 88.73 % of branches. The dry run for `2.0.0-beta.1` passes.
   - **Next:** publish the beta, then open and merge the pull request of `website/175-2-0-beta` (beta readme and web page), which links to it.
+- **2026-12-24** — The navigator is redesigned (see §4), after `2.0.0-beta.1` was published. Two fixes came with it: a resource card
+  with several findings showed the icon of the least severe one, and a clicked entry often highlighted the entry above it, because the
+  scroll offset applied twice.
+  - **Checked:** suite 4,247 of 4,247; markdown the same as in 1.54.4 (224 plans, four modes); html-validate on 176 reports; in Chromium
+    the filters, search, both themes, no scripts, contrast, and a plan with 1,000 resources (1.13 MB, 4 % more than before).
+  - **Known gap:** an entry whose card cannot scroll to the top (the last ones on the page) can still highlight a neighbour.
+  - **Next:** the maintainer's look at the navigator, then review #16 (Codex), from "fix(html): keep unknown values of repeated variable names".
 
 ## 4. Maintainer decisions
 
@@ -997,6 +1004,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-22 | — | The parity step of the beta preparation is approved, with these choices: a changed role assignment description shows only as a diff row, without markdown's extra paragraph; a drifted collection that is sensitive on one side hides both sides; identities with the same name in a drift list show their IDs and also have the ID popover; on narrow screens the summary and findings tables have no column headers; an output that was sensitive only before the change shows its new value, as in markdown. |
 | 2026-12-22 | — | The binary size limit for 2.0 is 2,200,000 bytes for the native ARM64 image (`MAX_IMAGE_BYTES`). The image has 1,987,272 bytes at `77ed33c2`, so 212,728 are left. Supersedes the temporary 2,010,000 of 2026-12-20 and the +250 KB target of R10. |
 | 2026-12-23 | — | Sensitive values are always hidden and values that are not sensitive are always visible, separately for each side of a change, in both formats (rule of 173, released in 1.54.3). A mark that is removed hides only the old value; a mark that is added hides only the new value, or both when the value is the same. Supersedes, of the 2026-12-22 parity decision, "a drifted collection that is sensitive on one side hides both sides", and makes the 2026-12-22 choice about large values in rows hidden by position obsolete, because no row is hidden by position any more. Unchanged: the mark on the whole Azure DevOps `variable` set is ignored, and API Management named values with `secret = false` stay visible. |
+| 2026-12-24 | — | Navigator design "Quiet tree", chosen from six rendered ideas: the name leads and the type steps back, module headers stay in view and show their mix of changes as a bar, and a mark at the right edge shows the number of findings and their highest severity. The type leaves out only the most common provider prefix of the report; the tooltip is the full address. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

@@ -85,6 +85,8 @@ a removed component.
 
 Limit: 1,734,804 + 69,828 / 2 = 1,769,718, rounded down to **1,760,000**.
 
+Since 2026-12-23 the limit is 2,200,000 (Maintainer decision, fix 174), the same as on the 2.0 branch.
+
 The check step of `pr-validation.yml` was run with these sizes in place of a real image. It passes for the final size and fails for each
 trial size, and it fails for the final size when the limit is 1,700,000:
 

@@ -1,0 +1,702 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azapi_resource.body_text",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "body_text",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"OPEN-174-BODY-OLD\"}}"
+        },
+        "after": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"SENTINEL-174-BODY-NEW\"}}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.text_to_object",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "text_to_object",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"OPEN-174-OBJECT-OLD\"}}"
+        },
+        "after": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": {
+            "properties": {
+              "password": "SENTINEL-174-SAME",
+              "port": 8080,
+              "pin": "SENTINEL-174-OBJECT-NEW"
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.mark_removed",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "mark_removed",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-REMOVED\",\"port\":8080,\"pin\":\"same\"}}"
+        },
+        "after": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"OPEN-174-REMOVED\",\"port\":8080,\"pin\":\"same\"}}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "body": true
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azapi_resource.output_text",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "output_text",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": {
+            "properties": {
+              "tier": "one"
+            }
+          },
+          "output": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"OPEN-174-OUTPUT-OLD\"}}"
+        },
+        "after": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": {
+            "properties": {
+              "tier": "two"
+            }
+          },
+          "output": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"SENTINEL-174-OUTPUT-NEW\"}}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "output": true
+        }
+      }
+    },
+    {
+      "address": "azapi_update_resource.update_text",
+      "mode": "managed",
+      "type": "azapi_update_resource",
+      "name": "update_text",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"OPEN-174-UPDATE-OLD\"}}"
+        },
+        "after": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"SENTINEL-174-UPDATE-NEW\"}}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.role_condition",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "role_condition",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.Authorization/roleAssignments@2022-04-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"condition\":\"@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {5e171740-0000-4000-8000-000000000174}\",\"conditionVersion\":\"1.0\",\"description\":\"OPEN-174-CONDITION-OLD\"}}"
+        },
+        "after": {
+          "type": "Microsoft.Authorization/roleAssignments@2022-04-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"condition\":\"@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {5e171740-0000-4000-8000-000000000174}\",\"conditionVersion\":\"2.0\",\"description\":\"SENTINEL-174-CONDITION-NEW\"}}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.drifted",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "drifted",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"after-drift\"}}"
+        },
+        "after": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"SENTINEL-174-DRIFT-NEW\"}}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "body": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.secret_and_public",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "secret_and_public",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "SENTINEL-174-VARIABLE",
+              "is_secret": true
+            },
+            {
+              "name": "dup",
+              "value": "unchanged",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "OPEN-174-VARIABLE",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "unchanged",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.case_differs",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "case_differs",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "Dup",
+              "value": "upper-1",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "lower-1",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "lower-2",
+              "is_secret": false
+            },
+            {
+              "name": "Dup",
+              "value": "upper-2",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.one_more",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "one_more",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "same",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "extra",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "same",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.one_fewer",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "one_fewer",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "extra",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "same",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "same",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.marked_list",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "marked_list",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "a-1",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "b-1",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "a-2",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "b-2",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "c",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.secret_and_public",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "secret_and_public",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "SENTINEL-174-VARIABLE",
+              "is_secret": true
+            },
+            {
+              "name": "dup",
+              "value": "unchanged",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "OPEN-174-VARIABLE",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "unchanged",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.case_differs",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "case_differs",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "Dup",
+              "value": "upper-1",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "lower-1",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "lower-2",
+              "is_secret": false
+            },
+            {
+              "name": "Dup",
+              "value": "upper-2",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.one_more",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "one_more",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "same",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "extra",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "same",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.one_fewer",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "one_fewer",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "extra",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "same",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "same",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.marked_list",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "marked_list",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "a-1",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "b-1",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example",
+          "variable": [
+            {
+              "name": "dup",
+              "value": "a-2",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "b-2",
+              "is_secret": false
+            },
+            {
+              "name": "dup",
+              "value": "c",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    }
+  ],
+  "resource_drift": [
+    {
+      "address": "azapi_resource.drifted",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "drifted",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"before-drift\"}}"
+        },
+        "after": {
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "name": "app",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg",
+          "body": "{\"properties\":{\"password\":\"SENTINEL-174-SAME\",\"port\":8080,\"pin\":\"after-drift\"}}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

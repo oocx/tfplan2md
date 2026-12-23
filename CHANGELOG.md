@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.54.4"></a>
+## [1.54.4](https://github.com/oocx/tfplan2md/compare/v1.54.3...v1.54.4) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* hide unchanged secrets in AzApi JSON text and accept repeated variable names ([da8c2e8](https://github.com/oocx/tfplan2md/commit/da8c2e8cc310b868d0f6a147974e36cac005e78e))
+
+### 📚 Documentation
+
+* add release notes for item 174 ([2b8868d](https://github.com/oocx/tfplan2md/commit/2b8868d382035913a50c5c0fa9aa574891b3af51))
+* add the UAT plan and refresh the demo artifacts for item 174 ([22477dc](https://github.com/oocx/tfplan2md/commit/22477dc4b7292ba0bff35aa2b45070b8b8e2ba94))
+* analyze the JSON text leak and the duplicate variable crash ([fb8bf7a](https://github.com/oocx/tfplan2md/commit/fb8bf7a658975476190e138e476cfd07c745e2fd))
+* record the approved review and the new size limit for item 174 ([bc8a0ae](https://github.com/oocx/tfplan2md/commit/bc8a0aebbb9f48fc5997580515477ffd3322b469))
+* record the approved review of 174-json-text-leak-and-duplicate-variables ([ba5476a](https://github.com/oocx/tfplan2md/commit/ba5476ada915525fc100844fe291cdc445605753))
+* record the cost of the second developer round of item 174 ([d20a13a](https://github.com/oocx/tfplan2md/commit/d20a13ae0b6bac36a93812ec02fc2ff9a667e20d))
+* record the release step of item 174 ([2b493ff](https://github.com/oocx/tfplan2md/commit/2b493ff5653b35271930e17eda0ee1309c38c671))
+* record the UAT approval of item 174 ([f2ee41c](https://github.com/oocx/tfplan2md/commit/f2ee41c48ec34087be54ac7c1e9e4d72f2120011))
+* record the UAT pull requests for item 174 ([ed880c9](https://github.com/oocx/tfplan2md/commit/ed880c97d4020e7e0d5039d4ee797cc3742ea5bb))
+
 <a name="1.54.3"></a>
 ## [1.54.3](https://github.com/oocx/tfplan2md/compare/v1.54.2...v1.54.3) (2026-12-23)
 

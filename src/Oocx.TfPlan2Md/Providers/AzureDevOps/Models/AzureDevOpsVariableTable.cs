@@ -121,7 +121,7 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
         IReadOnlyList<Variable> before,
         IReadOnlyList<Variable> after)
     {
-        if ((before.Count == 0 && after.Count == 0) || HasDuplicates(before) || HasDuplicates(after))
+        if (before.Count == 0 && after.Count == 0)
         {
             return null;
         }
@@ -129,8 +129,13 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
         var oneSidedBefore = change.Action is TerraformActions.Delete or TerraformActions.Forget;
         var twoSided = !oneSidedBefore && change.Action is not TerraformActions.Create;
         var rowsOfName = MapRows(change, lists);
-        var old = before.ToDictionary(variable => variable.Name, StringComparer.OrdinalIgnoreCase);
-        var current = after.ToDictionary(variable => variable.Name, StringComparer.OrdinalIgnoreCase);
+        var repeated = Repeated(before).Concat(Repeated(after)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (repeated.Any(name => rowsOfName.GetValueOrDefault(name)?.Exists(item => SensitiveValueTokens.KnownAfterApplyLabel(item.Row.After) is not null) == true))
+        {
+            // The rows of a repeated name do not tell which of its variables has the unknown value.
+            return null;
+        }
+
         var extraKeys = before.Concat(after)
             .SelectMany(variable => variable.Extras?.Keys ?? [])
             .Distinct(StringComparer.Ordinal)
@@ -143,14 +148,13 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
 
         var rows = new List<ElementRow>();
         var claimed = new HashSet<AttributeChangeModel>(ReferenceEqualityComparer.Instance);
-        foreach (var name in current.Keys.Concat(old.Keys.Where(name => !current.ContainsKey(name))).Order(StringComparer.Ordinal))
+        foreach (var (was, now) in Pairs(before, after, [.. columns.SelectMany(column => column.Attributes)]))
         {
-            old.TryGetValue(name, out var was);
-            current.TryGetValue(name, out var now);
+            var name = (now ?? was)!.Name;
             var mapped = rowsOfName.GetValueOrDefault(name) ?? [];
             // A large row the cell links to stays with the generic table, which shows the full value below.
             claimed.UnionWith(mapped.Where(item => !IsLinked(item.Row)).Select(item => item.Row));
-            var cells = columns.Select(column => new ElementCell(column, [.. column.Attributes.Select(attribute => Part(attribute, was, now, mapped, twoSided))])).ToList();
+            var cells = columns.Select(column => new ElementCell(column, [.. column.Attributes.Select(attribute => Part(attribute, was, now, repeated.Contains(name) ? [] : mapped, twoSided))])).ToList();
             var element = Element(was, now);
             var status = Status(was, now, cells);
             rows.Add(new ElementRow(element, status, cells, [.. mapped.Select(item => item.Row)]));
@@ -158,8 +162,25 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
 
         return new AzureDevOpsVariableTable(new ElementTable(columns, [.. rows.OrderBy(row => row.Change)], claimed));
 
-        static bool HasDuplicates(IReadOnlyList<Variable> variables)
-            => variables.Select(variable => variable.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != variables.Count;
+        static IEnumerable<string> Repeated(IReadOnlyList<Variable> variables)
+            => variables.GroupBy(variable => variable.Name, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1).Select(group => group.Key);
+    }
+
+    /// <summary>
+    /// Pairs the variables of both states like the markdown table, in name order. A name can occur more than once.
+    /// </summary>
+    private static IEnumerable<(Variable? Was, Variable? Now)> Pairs(IReadOnlyList<Variable> before, IReadOnlyList<Variable> after, IReadOnlyList<string> attributes)
+    {
+        var matches = AzureDevOpsVariableMatches<Variable>.Create(before, after, variable => variable.Name, IsSame);
+        return matches.Changed.Concat(matches.Unchanged).Select(pair => (Was: (Variable?)pair.Before, Now: (Variable?)pair.After))
+            .Concat(matches.Added.Select(now => (Was: (Variable?)null, Now: (Variable?)now)))
+            .Concat(matches.Removed.Select(was => (Was: (Variable?)was, Now: (Variable?)null)))
+            .OrderBy(pair => (pair.Now ?? pair.Was)!.Name, StringComparer.Ordinal);
+
+        bool IsSame(Variable was, Variable now)
+            => was.Secret == now.Secret
+                && string.Equals(was.SecretValue, now.SecretValue, StringComparison.Ordinal)
+                && attributes.All(attribute => string.Equals(was.Value(attribute), now.Value(attribute), StringComparison.Ordinal));
     }
 
     /// <summary>

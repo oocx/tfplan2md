@@ -36,6 +36,35 @@ public class HtmlAzureDevOpsViewTests
     }
 
     /// <summary>
+    /// Verifies that each variable has its own row when a name occurs more than once, also in another case, and that only
+    /// the secret one is hidden (docs/issues/174-json-text-leak-and-duplicate-variables).
+    /// </summary>
+    [Test]
+    public void VariablesWithTheSameName_HaveTheirOwnRows()
+    {
+        foreach (var type in new[] { "azuredevops_variable_group", "azuredevops_build_definition" })
+        {
+            var html = Render(
+                type,
+                """
+                "actions": ["update"],
+                "before": { "name": "vg", "variable": [
+                  { "name": "dup", "value": "SENTINEL-174-old", "is_secret": true },
+                  { "name": "DUP", "value": "OPEN-174-old", "is_secret": false } ] },
+                "after": { "name": "vg", "variable": [
+                  { "name": "dup", "value": "SENTINEL-174-new", "is_secret": true },
+                  { "name": "DUP", "value": "OPEN-174-new", "is_secret": false },
+                  { "name": "dup", "value": "OPEN-174-added", "is_secret": false } ] },
+                "before_sensitive": {}, "after_sensitive": {}
+                """);
+
+            html.Should().NotContain("SENTINEL-174", because: type)
+                .And.Contain("OPEN-174-old", because: type).And.Contain("OPEN-174-new", because: type).And.Contain("OPEN-174-added", because: type);
+            html[html.IndexOf("<article", StringComparison.Ordinal)..].Split("<th scope=\"row\">").Should().HaveCount(4, because: "each of the three variables has a row");
+        }
+    }
+
+    /// <summary>
     /// Verifies that each side of a variable follows its own secret flag when the names are known only after apply, so
     /// that the variables are matched by position (review #14).
     /// </summary>

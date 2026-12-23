@@ -49,11 +49,10 @@ internal static class AzApiJsonTextExpander
 
         before = Parsed(before, expanded);
         after = Parsed(after, expanded);
-        var (beforeMarks, afterMarks) = Marks(change, before, after);
         var rows = change.AttributeChanges.Where(row => !expanded.Any(payload => PayloadPaths.MatchesPathPrefix(row.Name, payload))).ToList();
         foreach (var payload in payloads.Where(expanded.Contains))
         {
-            rows.AddRange(Rows(change, (before, beforeMarks), (after, afterMarks), payload, ignoreAzureIdCaseChanges, includeUnchanged));
+            rows.AddRange(Rows(change, (before, change.BeforeSensitive), (after, change.AfterSensitive), payload, ignoreAzureIdCaseChanges, includeUnchanged));
         }
 
         return new ResourceChangeModel
@@ -69,8 +68,8 @@ internal static class AzApiJsonTextExpander
             AttributeChanges = rows,
             BeforeJson = before,
             AfterJson = after,
-            BeforeSensitive = beforeMarks,
-            AfterSensitive = afterMarks,
+            BeforeSensitive = change.BeforeSensitive,
+            AfterSensitive = change.AfterSensitive,
             AfterUnknown = change.AfterUnknown,
             ShowSensitive = change.ShowSensitive,
             ReplacePaths = change.ReplacePaths,
@@ -175,21 +174,6 @@ internal static class AzApiJsonTextExpander
 
         using var document = JsonDocument.Parse(stream.ToArray());
         return document.RootElement.Clone();
-    }
-
-    /// <summary>
-    /// Returns the marks of both parsed states. The report shares the marks of equal values before it renders, but it
-    /// sees JSON text as one value, so the values inside it are shared here.
-    /// </summary>
-    /// <param name="change">The resource.</param>
-    /// <param name="before">The parsed state before the change.</param>
-    /// <param name="after">The parsed state after the change.</param>
-    /// <returns>The marks before and after the change.</returns>
-    private static (object? Before, object? After) Marks(ResourceChangeModel change, JsonElement? before, JsonElement? after)
-    {
-        var states = new[] { new SensitiveState(before, change.BeforeSensitive), new SensitiveState(after, change.AfterSensitive) };
-        SensitiveState.HideOldValues(states);
-        return (states[0].ResultingMarks(), states[1].ResultingMarks());
     }
 
     /// <summary>

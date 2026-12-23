@@ -49,6 +49,7 @@ internal static class AzureDevOpsVariableSummary
         Func<TVariable, string> displayNameOf,
         Func<TVariable, string> listNameOf,
         Func<TVariable, TVariable, bool> equal)
+        where TVariable : class
     {
         if (!string.Equals(context.Action, "update", StringComparison.OrdinalIgnoreCase))
         {
@@ -117,19 +118,14 @@ internal static class AzureDevOpsVariableSummary
         Func<TVariable, string> displayNameOf,
         Func<TVariable, string> listNameOf,
         Func<TVariable, TVariable, bool> equal)
+        where TVariable : class
     {
-        var beforeByName = before.ToDictionary(nameOf, StringComparer.OrdinalIgnoreCase);
-        var afterNames = new HashSet<string>(after.Select(nameOf), StringComparer.OrdinalIgnoreCase);
-
-        var added = after.Where(v => !beforeByName.ContainsKey(nameOf(v)));
-        var changed = after.Where(v => beforeByName.TryGetValue(nameOf(v), out var old) && !equal(old, v));
-        var removed = before.Where(v => !afterNames.Contains(nameOf(v)));
-
+        var matches = AzureDevOpsVariableMatches<TVariable>.Create(before, after, nameOf, equal);
         return
         [
-            .. Entries(ActionIcons.Add, added, nameOf, displayNameOf, listNameOf),
-            .. Entries(ActionIcons.Update, changed, nameOf, displayNameOf, listNameOf),
-            .. Entries(ActionIcons.Delete, removed, nameOf, displayNameOf, listNameOf),
+            .. Entries(ActionIcons.Add, matches.Added, nameOf, displayNameOf, listNameOf),
+            .. Entries(ActionIcons.Update, matches.Changed.Select(pair => pair.After), nameOf, displayNameOf, listNameOf),
+            .. Entries(ActionIcons.Delete, matches.Removed, nameOf, displayNameOf, listNameOf),
         ];
     }
 

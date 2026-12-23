@@ -52,6 +52,10 @@ internal sealed class SensitiveStateMaskWriter(Func<JsonElement, string> tokenFo
 
                 writer.WriteEndArray();
                 break;
+            case JsonValueKind.String:
+                // The marks are inside a JSON text, which is written as one value.
+                WriteSensitive(writer, value);
+                break;
             default:
                 value.WriteTo(writer);
                 break;

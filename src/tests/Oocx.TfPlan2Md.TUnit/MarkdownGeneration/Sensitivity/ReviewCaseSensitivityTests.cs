@@ -42,6 +42,9 @@ public class ReviewCaseSensitivityTests
     [Arguments("ManagedChildWithSecretValueInDrift", "next_hop_in_ip_address")]
     [Arguments("ManagedMemberWithSecretIdInDrift", "azuread_group_member.r")]
     [Arguments("InlineMemberBecomesResource", "members attribute")]
+    [Arguments("BuildVariableTakesOverSecret", "PUBLIC")]
+    [Arguments("SecretCopiedToBlockWithSameName", "input.items[1].token")]
+    [Arguments("SecretBlockCopied", "input.items[1].token")]
     public void Render_ReviewCase_HidesValueAndShowsChange(string planName, string expected)
     {
         var planJson = File.ReadAllText(Path.Combine("TestData", "Sensitivity", $"{planName}.json"));
@@ -52,6 +55,37 @@ public class ReviewCaseSensitivityTests
         markdown.Should().Contain(expected).And.Contain("(sensitive)");
         Render(planJson, "--drift", "all", "--show-sensitive").Should().Contain("LEAK");
     }
+
+    /// <summary>
+    /// Verifies that a public value stays visible when another block with the same name has a secret that does not change.
+    /// </summary>
+    [Test]
+    public void ObjectList_BlocksWithSameName_KeepsPublicValue()
+    {
+        var markdown = Render(File.ReadAllText(Path.Combine("TestData", "Sensitivity", "BlocksWithSameName.json")));
+
+        markdown.Should().NotContain("LEAK");
+        Rows(markdown, "input.items[1].token").Should().ContainSingle().Which.Should().Contain("public-before").And.Contain("public-after");
+    }
+
+    /// <summary>
+    /// Verifies that a build definition shows a variable of which only <c>secret_value</c> changes, without the value, and no
+    /// row for a secret variable that stays the same.
+    /// </summary>
+    [Test]
+    public void BuildDefinition_OnlySecretValueChanges_ShowsChangedVariable()
+    {
+        var markdown = Render(File.ReadAllText(Path.Combine("TestData", "Sensitivity", "BuildDefinitionSecretRotation.json")));
+
+        markdown.Should().NotContain("LEAK").And.NotContain("SAME");
+        Rows(markdown, "KEY").Should().ContainSingle().Which.Should().Contain("🔄").And.Contain("(sensitive / hidden)");
+    }
+
+    /// <summary>
+    /// Returns the table rows that contain a text.
+    /// </summary>
+    private static List<string> Rows(string markdown, string text)
+        => markdown.Split('\n').Where(line => line.StartsWith('|') && line.Contains(text, StringComparison.Ordinal)).ToList();
 
     /// <summary>
     /// Verifies that a flag that is marked in a renamed block is hidden under the new name.

@@ -71,7 +71,14 @@ internal static class SensitiveListPairing
             matched.UnionWith(sameRight);
             if (sameLeft.Count > 1 || sameRight.Count > 1)
             {
-                PairSameMarks(sameLeft, sameRight, pairs);
+                // With a different number of elements, one of them can be a copy of the secret one, so content decides nothing.
+                if (sameLeft.Count == sameRight.Count)
+                {
+                    PairEqual(sameLeft, sameRight, element => $"{element.ContentWithoutName()}\n{element.Marks.Signature()}", pairs);
+                    PairEqual(sameLeft, sameRight, element => element.ContentWithoutName(), pairs);
+                }
+
+                PairEqual(sameLeft, sameRight, element => element.Marks.Signature(), pairs);
             }
 
             if (sameLeft.Count == 1 && sameRight.Count == 1)
@@ -89,20 +96,21 @@ internal static class SensitiveListPairing
     }
 
     /// <summary>
-    /// Pairs elements that also have the same marks and removes them from the lists, so a public element is not hidden
-    /// because an equal one is secret.
+    /// Pairs elements with the same name that also have an equal property, such as the content or the marks, and removes them
+    /// from the lists, so a public element is not hidden because another one with its name is secret.
     /// </summary>
-    private static void PairSameMarks(
+    private static void PairEqual(
         List<SensitiveListElement> left,
         List<SensitiveListElement> right,
+        System.Func<SensitiveListElement, string> keyOf,
         List<(SensitiveListElement Left, SensitiveListElement Right)> pairs)
     {
-        var rightByMarks = right.GroupBy(element => element.Marks.Signature(), System.StringComparer.Ordinal)
+        var rightByKey = right.GroupBy(keyOf, System.StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => new Queue<SensitiveListElement>(group), System.StringComparer.Ordinal);
         var paired = new HashSet<SensitiveListElement>();
         foreach (var element in left)
         {
-            if (rightByMarks.TryGetValue(element.Marks.Signature(), out var candidates) && candidates.TryDequeue(out var other))
+            if (rightByKey.TryGetValue(keyOf(element), out var candidates) && candidates.TryDequeue(out var other))
             {
                 pairs.Add((element, other));
                 paired.Add(element);

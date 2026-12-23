@@ -90,6 +90,7 @@ internal static class BuildDefinitionExtractors
                     GetNullableBool(varElement, "allow_override"),
                     extras)
                 {
+                    SecretValue = GetString(varElement, "secret_value"),
                     MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys.Concat(extras.Keys))
                 });
             }
@@ -244,6 +245,11 @@ internal record BuildDefinitionVariableValues(
     bool? AllowOverride,
     IReadOnlyDictionary<string, string>? ExtraAttributes = null)
 {
+    /// <summary>
+    /// Gets the value of the separate <c>secret_value</c> attribute. It is only compared and never shown.
+    /// </summary>
+    public string? SecretValue { get; init; }
+
     /// <summary>
     /// Gets the column and extra fields covered by a sensitivity mark on either side; their cells show <c>(sensitive)</c>
     /// (docs/issues/167-rendering-fixes/analysis.md, D2/D3).

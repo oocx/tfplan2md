@@ -39,6 +39,6 @@ internal static class AzureDevOpsVariablePairs
             variable => variable.Name,
             variable => variable.MaskedFields,
             (variable, masks) => variable with { MaskedFields = masks }),
-            variable => new RenamedSecretVariables.NamedValue(variable.Name, variable.Value, variable.IsSecret && !showSensitive, variable.MaskedFields),
+            variable => new RenamedSecretVariables.NamedValue(variable.Name, variable.Value, variable.IsSecret && !showSensitive, variable.MaskedFields, showSensitive ? null : variable.SecretValue),
             (variable, masks) => variable with { MaskedFields = masks });
 }

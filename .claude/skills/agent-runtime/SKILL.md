@@ -31,9 +31,9 @@ optional `effort:`), never a model name.
 
 | Tier | Claude | Gemini | Antigravity `invoke_subagent` | Codex | Default effort (Claude / Gemini) |
 |------|--------|--------|-------------------------------|-------|----------------------------------|
-| deep | `opus` (Opus 5.5+) | `gemini-4-neon` | `pro` | `gpt-5.6-sol` | `medium` / `high` (`requirements-engineer`, `architect`: `high` / `high`) |
-| standard | `sonnet` (Sonnet 5.5+) | `gemini-4-hydrogen` | `flash` | `gpt-5.6-terra` | session default |
-| cheap | `sonnet` (Sonnet 5.5+) | `gemini-4-hydrogen` | `flash` | `gpt-5.6-luna` | session default |
+| deep | `opus` (Opus 5.5+) | `gemini-4-neon` | `pro` | `gpt-6.2-sol` | `medium` / `high` (`requirements-engineer`, `architect`: `high` / `high`) |
+| standard | `sonnet` (Sonnet 5.5+) | `gemini-4-hydrogen` | `flash` | `gpt-6.1-terra` | session default |
+| cheap | `sonnet` (Sonnet 5.5+) | `gemini-4-hydrogen` | `flash` | `gpt-6-luna` | session default |
 
 Role frontmatter `effort:` overrides the tier's per-harness default in `.agents/tiers.json`.
 In Claude Code, `scripts/sync-agent-config.sh` writes resolved `model:` and `effort:` into

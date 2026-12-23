@@ -5,7 +5,7 @@
       "claude": "opus",
       "gemini": "gemini-4-neon",
       "antigravity_subagent": "pro",
-      "codex": "gpt-5.6-sol",
+      "codex": "gpt-6.2-sol",
       "effort": {
         "claude": "medium",
         "gemini": "high"
@@ -16,14 +16,14 @@
       "claude": "sonnet",
       "gemini": "gemini-4-hydrogen",
       "antigravity_subagent": "flash",
-      "codex": "gpt-5.6-terra",
+      "codex": "gpt-6.1-terra",
       "rationale": "Simpler tasks and work constrained by an approved spec and architecture (Sonnet 5.5+ / Gemini Hydrogen)."
     },
     "cheap": {
       "claude": "sonnet",
       "gemini": "gemini-4-hydrogen",
       "antigravity_subagent": "flash",
-      "codex": "gpt-5.6-luna",
+      "codex": "gpt-6-luna",
       "rationale": "Transcription and mechanical work against a fixed input (Sonnet 5.5+ / Gemini Hydrogen)."
     }
   },

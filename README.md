@@ -910,7 +910,7 @@ Models are assigned by what an error at that stage costs to unwind, not by prefe
   constrained by an approved specification and mistakes surface in review or CI
 - **Claude Haiku** - task planning, documentation, and the search and test runs that
   only need a pass or a path back
-- **GPT-5.6 (Codex)** - code review, deliberately in a different model family from the
+- **GPT-6.2 (Codex)** - code review, deliberately in a different model family from the
   author, so the review tests the code instead of ratifying the reasoning that produced it
 
 [![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-D97757?logo=anthropic&logoColor=white)](https://claude.com/claude-code) [![Reviewed by Codex](https://img.shields.io/badge/Reviewed%20by-Codex-000000?logo=openai&logoColor=white)](https://developers.openai.com/codex/cli)

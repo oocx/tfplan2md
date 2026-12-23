@@ -309,6 +309,53 @@ public partial class HtmlReportInvariantTests
     }
 
     /// <summary>
+    /// Verifies that a condition inside JSON text is hidden on both sides when the new state marks the same text
+    /// sensitive while another value of the body changes (review #14).
+    /// </summary>
+    [Test]
+    [Arguments("2.0", "")]
+    [Arguments("2.0", "--show-unchanged-values")]
+    [Arguments("1.0", "")]
+    public void AzApiJsonText_UnchangedConditionGetsMark_StaysHidden(string oldVersion, string extraArgs)
+    {
+        static string Body(string version, string description)
+            => "{\\\"properties\\\":{\\\"condition\\\":\\\"@Resource[Microsoft.Storage/storageAccounts:name] StringEquals 'SENTINEL-171-condition'\\\",\\\"conditionVersion\\\":\\\"" + version + "\\\",\\\"description\\\":\\\"" + description + "\\\"}}";
+
+        var plan = SensitiveRenderTestSupport.Plan(
+            "azapi_resource",
+            "registry.terraform.io/azure/azapi",
+            ["update"],
+            $$"""{"type":"Microsoft.Authorization/roleAssignments@2022-04-01","name":"n","body":"{{Body(oldVersion, "OPEN-171-old")}}"}""",
+            $$"""{"type":"Microsoft.Authorization/roleAssignments@2022-04-01","name":"n","body":"{{Body("2.0", "SENTINEL-171-new")}}"}""",
+            "{}",
+            """{"body":true}""");
+
+        var (_, html) = HtmlTestSupport.Render(new TerraformPlanParser().Parse(plan), mappingPath: null, extraArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+        html.Should().NotContain("SENTINEL-171").And.Contain("OPEN-171-old");
+    }
+
+    /// <summary>
+    /// Verifies that a sensitive JSON text body that is known only after apply is not shown as removed (review #14).
+    /// </summary>
+    [Test]
+    public void AzApiJsonText_SensitiveUnknownBody_ShowsKnownAfterApply()
+    {
+        var plan = SensitiveRenderTestSupport.Plan(
+            "azapi_resource",
+            "registry.terraform.io/azure/azapi",
+            ["update"],
+            """{"type":"Microsoft.Foo/bars@2024-01-01","name":"n","body":"{\"properties\":{\"pin\":\"OPEN-171-old\"}}"}""",
+            """{"type":"Microsoft.Foo/bars@2024-01-01","name":"n"}""",
+            "{}",
+            """{"body":true}""").Replace("\"after_unknown\": {}", "\"after_unknown\": {\"body\":true}", StringComparison.Ordinal);
+
+        var (_, html) = HtmlTestSupport.Render(new TerraformPlanParser().Parse(plan), mappingPath: null);
+
+        html.Should().Contain("known after apply").And.Contain("OPEN-171-old");
+    }
+
+    /// <summary>
     /// Lists duplicate ids, and in-page links, labels, popover invokers and dialog commands whose target does not exist.
     /// </summary>
     private static IEnumerable<string> IdProblems(string html)

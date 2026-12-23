@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Tables;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
@@ -104,7 +105,7 @@ internal static class BuildDefinitionBlocks
         foreach (var row in rows)
         {
             var relative = row.ElementPath is null ? row.Name[(path.Length + 1)..] : row.RelativeName;
-            if (row.After is { } after && after.StartsWith("(known after apply", StringComparison.Ordinal))
+            if (SensitiveValueTokens.KnownAfterApplyLabel(row.After) is { } after)
             {
                 values[relative] = [after];
             }

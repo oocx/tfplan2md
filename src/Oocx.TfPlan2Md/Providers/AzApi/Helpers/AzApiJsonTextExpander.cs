@@ -92,7 +92,7 @@ internal static class AzApiJsonTextExpander
     private static bool IsExpandable(ResourceChangeModel change, JsonElement? before, JsonElement? after, string payload)
     {
         if (change.AttributeChanges.Any(row => string.Equals(row.Name, payload, StringComparison.Ordinal)
-            && row.After?.StartsWith("(known after apply", StringComparison.Ordinal) == true))
+            && SensitiveValueTokens.KnownAfterApplyLabel(row.After) is not null))
         {
             return false;
         }

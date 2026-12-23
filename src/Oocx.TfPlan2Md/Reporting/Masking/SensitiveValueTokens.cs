@@ -66,6 +66,17 @@ internal static partial class SensitiveValueTokens
         => IsToken(value) || string.Equals(value, Placeholder, StringComparison.Ordinal);
 
     /// <summary>
+    /// Returns the label of a value that is known only after apply, without the lock of a sensitive one.
+    /// </summary>
+    /// <param name="text">The text of a value after the change.</param>
+    /// <returns><c>(known after apply)</c> or <c>(known after apply: …)</c>; <c>null</c> for any other text.</returns>
+    internal static string? KnownAfterApplyLabel(string? text)
+    {
+        var label = text?.StartsWith(UnknownPrefix, StringComparison.Ordinal) == true ? text[(UnknownPrefix.Length - 1)..] : text;
+        return label?.StartsWith("(known after apply", StringComparison.Ordinal) == true ? label : null;
+    }
+
+    /// <summary>
     /// Replaces every token in <paramref name="text"/> with <see cref="Placeholder"/>.
     /// </summary>
     /// <param name="text">Text that may contain tokens.</param>

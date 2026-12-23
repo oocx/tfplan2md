@@ -36,6 +36,59 @@ public class HtmlAzureDevOpsViewTests
     }
 
     /// <summary>
+    /// Verifies that each side of a variable follows its own secret flag when the names are known only after apply, so
+    /// that the variables are matched by position (review #14).
+    /// </summary>
+    [Test]
+    public void VariableMatchedByPosition_HidesOnlyTheSecretSide()
+    {
+        foreach (var type in new[] { "azuredevops_variable_group", "azuredevops_build_definition" })
+        {
+            var html = Render(
+                type,
+                """
+                "actions": ["update"],
+                "before": { "name": "vg", "variable": [
+                  { "name": "a", "value": "SENTINEL-171-opened", "is_secret": true },
+                  { "name": "b", "value": "OPEN-171-closed", "is_secret": false },
+                  { "name": "c", "value": "SENTINEL-171-flagged", "is_secret": false } ] },
+                "after": { "name": "vg", "variable": [
+                  { "value": "OPEN-171-opened", "is_secret": false },
+                  { "value": "SENTINEL-171-closed", "is_secret": true },
+                  { "value": "SENTINEL-171-flagged", "is_secret": true } ] },
+                "after_unknown": { "variable": [ { "name": true }, { "name": true }, { "name": true } ] },
+                "before_sensitive": {}, "after_sensitive": {}
+                """);
+
+            html.Should().NotContain("SENTINEL-171", because: type)
+                .And.Contain("OPEN-171-opened", because: type).And.Contain("OPEN-171-closed", because: type);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a public variable whose value is known only after apply says so when Terraform marks the whole
+    /// list sensitive (review #14).
+    /// </summary>
+    [Test]
+    public void UnknownVariableUnderListMark_ShowsKnownAfterApply()
+    {
+        foreach (var type in new[] { "azuredevops_variable_group", "azuredevops_build_definition" })
+        {
+            var html = Render(
+                type,
+                """
+                "actions": ["update"],
+                "before": { "name": "vg", "variable": [ { "name": "url", "value": "OPEN-171-old", "is_secret": false } ] },
+                "after": { "name": "vg", "variable": [ { "name": "url", "is_secret": false } ] },
+                "after_unknown": { "variable": [ { "value": true } ] },
+                "before_sensitive": { "variable": true }, "after_sensitive": { "variable": true }
+                """);
+
+            html.Should().Contain("OPEN-171-old").And.Contain("known after apply", because: type);
+        }
+    }
+
+    /// <summary>
     /// Each side of a variable follows its own secret flag: an old public value and a new one stay visible, a secret value
     /// is hidden, also where the old state still shows it without the flag. A mark on the whole list is ignored.
     /// </summary>

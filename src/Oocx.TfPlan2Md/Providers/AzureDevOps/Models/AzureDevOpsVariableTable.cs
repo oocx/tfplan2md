@@ -24,9 +24,6 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Joins the Azure DevOps variable rules, the attribute rows and the neutral element table (docs/features/171-html-output/).")]
 internal sealed record AzureDevOpsVariableTable(ElementTable Table)
 {
-    /// <summary>The prefix of a value that is known only after apply.</summary>
-    private const string KnownAfterApplyPrefix = "(known after apply";
-
     /// <summary>The variable list of both resource types.</summary>
     private const string VariableList = "variable";
 
@@ -208,9 +205,8 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
 
         var unknown = mapped
             .Where(item => string.Equals(item.Field, attribute, StringComparison.Ordinal))
-            .Select(item => item.Row.After)
+            .Select(item => SensitiveValueTokens.KnownAfterApplyLabel(item.Row.After))
             .OfType<string>()
-            .Where(text => text.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal))
             .Distinct(StringComparer.Ordinal)
             .ToList();
         var large = hides.Before || hides.After

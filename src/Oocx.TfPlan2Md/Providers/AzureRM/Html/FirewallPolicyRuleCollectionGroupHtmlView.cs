@@ -7,6 +7,7 @@ using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.HtmlGeneration.Views;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Models;
 using Oocx.TfPlan2Md.Reporting.Tables;
 
@@ -245,8 +246,9 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
     /// <returns>The text, or <c>null</c> when the value is known. On create the model has no row for it, so the plan's
     /// unknown marks give the plain label, as the markdown heading shows it.</returns>
     private static string? UnknownAfter(ResourceChangeModel change, Collection collection, string attribute, string? after)
-        => collection.Heading.FirstOrDefault(row => string.Equals(row.RelativeName, attribute, StringComparison.Ordinal)
-            && row.After?.StartsWith("(known after apply", StringComparison.Ordinal) == true)?.After
+        => collection.Heading.Where(row => string.Equals(row.RelativeName, attribute, StringComparison.Ordinal))
+            .Select(row => SensitiveValueTokens.KnownAfterApplyLabel(row.After))
+            .FirstOrDefault(label => label is not null)
         ?? (after is null && collection.Element.ExistsAfter && ElementState.IsSensitiveAt(change.AfterUnknown, collection.Element.AfterSourcePath + "." + attribute)
             ? "(known after apply)"
             : null);

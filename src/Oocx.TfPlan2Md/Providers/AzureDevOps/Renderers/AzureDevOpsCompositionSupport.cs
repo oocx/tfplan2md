@@ -83,7 +83,7 @@ internal static class AzureDevOpsCompositionSupport
                 continue;
             }
 
-            if (change.ShowSensitive || !IsSecretVariableAttribute(change, attribute.Name, secretVariableNames))
+            if (change.ShowSensitive || !IsSecretVariableAttribute(attribute.Name, secretVariableNames, change.AfterJson, change.BeforeJson))
             {
                 result.Add(attribute.Name);
             }
@@ -214,14 +214,14 @@ internal static class AzureDevOpsCompositionSupport
     /// <summary>
     /// Checks whether a flattened <c>variable[...]</c> path maps to a secret variable name or <c>is_secret = true</c> item.
     /// </summary>
-    /// <param name="change">The resource change model.</param>
     /// <param name="attributePath">The flattened variable path.</param>
-    /// <param name="secretVariableNames">Names of variables marked as secret on either side.</param>
+    /// <param name="secretVariableNames">Names of the variables that are secret in the given states.</param>
+    /// <param name="states">The states in which the variable may be secret, for a path that names it by position.</param>
     /// <returns><c>true</c> when the referenced variable is secret; otherwise <c>false</c>.</returns>
     internal static bool IsSecretVariableAttribute(
-        ResourceChangeModel change,
         string attributePath,
-        IReadOnlySet<string> secretVariableNames)
+        IReadOnlySet<string> secretVariableNames,
+        params object?[] states)
     {
         // A matched variable has a path like variable["NAME"].value; the name is read from the path, so that groups with
         // many secret variables stay fast.
@@ -240,8 +240,7 @@ internal static class AzureDevOpsCompositionSupport
             var relIdx = attributePath.AsSpan(indexPrefix.Length).IndexOf(']');
             if (relIdx > 0 && int.TryParse(attributePath.AsSpan(indexPrefix.Length, relIdx), out var idx))
             {
-                return IsIndexedVariableSecret(change.AfterJson, idx, secretVariableNames)
-                    || IsIndexedVariableSecret(change.BeforeJson, idx, secretVariableNames);
+                return Array.Exists(states, state => IsIndexedVariableSecret(state, idx, secretVariableNames));
             }
         }
 

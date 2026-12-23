@@ -31,8 +31,9 @@ internal static class AzureDevOpsSecretRows
         for (var index = 0; index < rows.Count; index++)
         {
             var row = rows[index];
-            var hidesBefore = IsSecretValue(context.Model, row.Name, before);
-            var hidesAfter = IsSecretValue(context.Model, row.Name, after);
+            var hidesAfter = IsSecretValue(context.Model.AfterJson, row.Name, after);
+            var hidesBefore = IsSecretValue(context.Model.BeforeJson, row.Name, before)
+                || (hidesAfter && string.Equals(row.Before, row.After, StringComparison.Ordinal));
             if (hidesBefore || hidesAfter)
             {
                 rows[index] = ToMasked(row, hidesBefore, hidesAfter);
@@ -41,13 +42,13 @@ internal static class AzureDevOpsSecretRows
     }
 
     /// <summary>
-    /// Returns whether a path names the value of a secret variable.
+    /// Returns whether a path names the value of a variable that is secret in a state.
     /// </summary>
-    private static bool IsSecretValue(ResourceChangeModel change, string path, IReadOnlySet<string> secretNames)
+    private static bool IsSecretValue(object? state, string path, IReadOnlySet<string> secretNames)
         => path.EndsWith(".secret_value", StringComparison.Ordinal)
             || (path.EndsWith(".value", StringComparison.Ordinal)
                 && (AzureDevOpsCompositionSupport.MatchesBlockPath(path, "secret_variable")
-                    || AzureDevOpsCompositionSupport.IsSecretVariableAttribute(change, path, secretNames)));
+                    || AzureDevOpsCompositionSupport.IsSecretVariableAttribute(path, secretNames, state)));
 
     /// <summary>
     /// Copies a row without its values. A missing value stays missing, so an added or removed value stays visible as such.

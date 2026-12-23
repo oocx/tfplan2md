@@ -13,9 +13,6 @@ internal static class ElementTableBuilder
     /// <summary>The attribute that names an element, shown as the row header.</summary>
     internal const string NameAttribute = "name";
 
-    /// <summary>The prefix of the text of a value known only after apply.</summary>
-    private const string KnownAfterApplyPrefix = "(known after apply";
-
     /// <summary>
     /// Builds the table of the named elements of one list.
     /// </summary>
@@ -165,9 +162,7 @@ internal static class ElementTableBuilder
     /// <returns>The part.</returns>
     private static ElementCellPart Part(string attribute, IReadOnlyList<string> before, IReadOnlyList<string> after, List<AttributeChangeModel> owned)
     {
-        var unknown = owned.Select(row => row.After).OfType<string>()
-            .Select(text => text.StartsWith(SensitiveValueTokens.UnknownPrefix, StringComparison.Ordinal) ? text[(SensitiveValueTokens.UnknownPrefix.Length - 1)..] : text)
-            .Where(text => text.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal))
+        var unknown = owned.Select(row => SensitiveValueTokens.KnownAfterApplyLabel(row.After)).OfType<string>()
             .Distinct(StringComparer.Ordinal)
             .ToList();
         return new ElementCellPart(attribute, before, after, unknown, owned) { Large = owned.Find(row => row.IsLarge) };

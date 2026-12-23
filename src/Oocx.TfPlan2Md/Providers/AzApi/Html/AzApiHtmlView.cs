@@ -83,7 +83,7 @@ internal sealed class AzApiHtmlView(
         }
 
         var type = facts.Count > 0 ? AzApiMetadataExtractor.Extract(change).Type : null;
-        var condition = Condition(context, change, type);
+        var condition = Condition(context, expanded, type);
         var sections = payloads.Select(payload => (payload.Heading, Payload: JsonPayloadBuilder.Build(
             expanded,
             change,
@@ -124,7 +124,7 @@ internal sealed class AzApiHtmlView(
     /// Builds the condition section of a role assignment body.
     /// </summary>
     /// <param name="context">The report context.</param>
-    /// <param name="change">The resource.</param>
+    /// <param name="change">The resource with its payloads expanded, because only then the values inside JSON text share their marks.</param>
     /// <param name="type">The AzAPI type.</param>
     /// <returns>The section, or <c>null</c> when the resource has no condition to show.</returns>
     private ConditionSectionModel? Condition(HtmlReportContext context, ResourceChangeModel change, string? type)

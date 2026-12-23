@@ -47,3 +47,10 @@
 - **Artifacts Produced:** docs/issues/174-json-text-leak-and-duplicate-variables/code-review.md
 - **Problems Encountered:** None
 - **Cost:** 170684 tokens, 175s
+
+### UAT Tester
+
+- **Date:** 2026-12-23
+- **Summary:** Created the UAT pull requests GitHub #142 and Azure DevOps #127 (create-only, left open). Preconditions passed; the Maintainer's decision is pending.
+- **Artifacts Produced:** docs/issues/174-json-text-leak-and-duplicate-variables/uat-report.md
+- **Problems Encountered:** None

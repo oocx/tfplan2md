@@ -79,3 +79,11 @@
 - **Artifacts Produced:** None
 - **Problems Encountered:** None
 - **Cost:** unavailable (no UAT run, recorded by the driving session)
+
+### Release Manager
+
+- **Date:** 2026-12-23
+- **Summary:** Wrote the release notes, retired UAT PRs GitHub #142 and Azure DevOps #127, recorded the UAT approval and opened PR 726 with the title and body the Maintainer approved ('Create and merge'). Merge follows a green PR Validation run on the final head.
+- **Artifacts Produced:** docs/issues/174-json-text-leak-and-duplicate-variables/release-notes.md; docs/issues/174-json-text-leak-and-duplicate-variables/uat-report.md; https://github.com/oocx/tfplan2md/pull/726
+- **Problems Encountered:** PR Validation run 51407824985 failed: job 'Validate Native ARM64 AOT Container', step 'Smoke test native ARM64 scratch image', image 1769592 bytes over the 1760000 limit. Not re-run; the Maintainer raised the limit to 2,200,000.
+- **Cost:** unavailable (recorded before the merge, usage not known yet)

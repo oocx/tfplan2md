@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Reporting.Tables;
@@ -96,10 +97,7 @@ internal static class ElementTableBuilder
                 {
                     var owned = elementRows.Where(item => ElementRowPaths.BelongsTo(item.Relative!, attribute)).Select(item => item.Row).ToList();
                     claimed.UnionWith(owned);
-                    var sensitive = !change.ShowSensitive
-                        && ((element.ExistsBefore && ElementState.IsSensitiveAt(change.BeforeSensitive, element.BeforeSourcePath + "." + attribute))
-                            || (element.ExistsAfter && ElementState.IsSensitiveAt(change.AfterSensitive, element.AfterSourcePath + "." + attribute)));
-                    parts.Add(Part(attribute, read(before, attribute), read(after, attribute), owned, sensitive));
+                    parts.Add(Part(attribute, read(before, attribute), read(after, attribute), owned));
                 }
 
                 cells.Add(new ElementCell(column, parts));
@@ -158,23 +156,21 @@ internal static class ElementTableBuilder
 
     /// <summary>
     /// Returns the part of one attribute. The known values come from the masked state; each value known only after apply
-    /// keeps its own label from the model. A sensitive row masks both sides, as the generic row does, so a value that
-    /// moved between positions cannot show from the side whose position is not marked.
+    /// keeps its own label from the model. The masked state hides each value on the side that marks it.
     /// </summary>
     /// <param name="attribute">The attribute.</param>
     /// <param name="before">The values before the change.</param>
     /// <param name="after">The known values after the change.</param>
     /// <param name="owned">The claimed rows of the attribute.</param>
-    /// <param name="sensitive">Whether Terraform marks the attribute sensitive at the element's position on either side.</param>
     /// <returns>The part.</returns>
-    private static ElementCellPart Part(string attribute, IReadOnlyList<string> before, IReadOnlyList<string> after, List<AttributeChangeModel> owned, bool sensitive)
+    private static ElementCellPart Part(string attribute, IReadOnlyList<string> before, IReadOnlyList<string> after, List<AttributeChangeModel> owned)
     {
         var unknown = owned.Select(row => row.After).OfType<string>()
+            .Select(text => text.StartsWith(SensitiveValueTokens.UnknownPrefix, StringComparison.Ordinal) ? text[(SensitiveValueTokens.UnknownPrefix.Length - 1)..] : text)
             .Where(text => text.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal))
             .Distinct(StringComparer.Ordinal)
             .ToList();
-        var part = new ElementCellPart(attribute, before, after, unknown, owned) { Large = owned.Find(row => row.IsLarge) };
-        return sensitive || owned.Exists(row => row.IsSensitive) ? part.Masked() : part;
+        return new ElementCellPart(attribute, before, after, unknown, owned) { Large = owned.Find(row => row.IsLarge) };
     }
 
     /// <summary>

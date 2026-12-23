@@ -57,34 +57,6 @@ internal static class AzApiRoleAssignmentConditionInput
     }
 
     /// <summary>
-    /// Creates the condition input with every sensitivity mark that covers the condition or its version, a mark on the
-    /// whole resource included. The markdown report uses <see cref="TryCreate"/>, whose text must not change on the 2.x
-    /// branch.
-    /// </summary>
-    /// <param name="change">The resource change.</param>
-    /// <param name="type">The AzAPI type.</param>
-    /// <returns>The input, or <c>null</c> for any other type.</returns>
-    internal static ConditionInput? TryCreateMasked(ResourceChangeModel change, string? type)
-    {
-        if (TryCreate(change, type) is not { } input)
-        {
-            return null;
-        }
-
-        return input with { Before = Mark(input.Before, change.BeforeSensitive), After = Mark(input.After, change.AfterSensitive) };
-
-        static ConditionSide Mark(ConditionSide side, object? sensitive)
-        {
-            var paths = AzApiSensitivityHelper.Flatten(AzApiMetadataExtractor.AttributeSensitivity(sensitive, BodyAttribute));
-            return side with
-            {
-                IsSensitive = side.IsSensitive || AzApiSensitivityHelper.IsPathSensitive(ConditionPath, paths),
-                IsVersionSensitive = side.IsVersionSensitive || AzApiSensitivityHelper.IsPathSensitive(ConditionVersionPath, paths),
-            };
-        }
-    }
-
-    /// <summary>
     /// Reads one side from the body, which may be an object or a JSON string.
     /// </summary>
     /// <param name="state">The before or after state.</param>

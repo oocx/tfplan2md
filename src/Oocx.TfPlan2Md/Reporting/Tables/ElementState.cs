@@ -83,8 +83,7 @@ internal static class ElementState
     /// </summary>
     /// <param name="value">The value.</param>
     /// <returns><c>true</c> for a sensitive-value token or placeholder.</returns>
-    internal static bool IsMasked(string value)
-        => SensitiveValueTokens.IsToken(value) || string.Equals(value, SensitiveValueTokens.Placeholder, StringComparison.Ordinal);
+    internal static bool IsMasked(string value) => SensitiveValueTokens.IsHidden(value);
 
     /// <summary>
     /// Returns whether a sensitivity tree marks a value sensitive: the value itself, any part of it, or a block that

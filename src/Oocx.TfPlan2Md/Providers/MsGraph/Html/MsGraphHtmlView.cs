@@ -112,7 +112,7 @@ internal sealed class MsGraphHtmlView(string resourceType) : IHtmlResourceView
         foreach (var (attribute, label, value, row) in settings)
         {
             html.Start("div").Element("dt", label).Start("dd");
-            FactValueView.Write(context, change, attribute, value, row);
+            FactValueView.Write(context, change, attribute, value);
             ElementTableView.WriteMarkers(context, change, [row]);
             html.End().End();
         }

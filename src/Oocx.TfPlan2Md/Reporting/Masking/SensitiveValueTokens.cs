@@ -23,6 +23,9 @@ internal static partial class SensitiveValueTokens
     /// <summary>The placeholder a token renders as, the same text the attribute tables use.</summary>
     internal const string Placeholder = "(sensitive)";
 
+    /// <summary>The first characters of the label of a sensitive value that is known only after apply.</summary>
+    internal const string UnknownPrefix = "🔒(";
+
     /// <summary>First character of a token (Unicode private use area: markdown helpers keep it; HTML encoders and compact JSON writers escape it, which <see cref="TokenRegex"/> matches).</summary>
     private const char TokenStart = '';
 
@@ -53,6 +56,14 @@ internal static partial class SensitiveValueTokens
     /// <returns><c>true</c> when <paramref name="value"/> is a token.</returns>
     internal static bool IsToken(string? value)
         => value is { Length: > 2 } && value[0] == TokenStart && value[^1] == TokenEnd;
+
+    /// <summary>
+    /// Returns whether a text stands for a hidden value.
+    /// </summary>
+    /// <param name="value">The text.</param>
+    /// <returns><c>true</c> for a token or the placeholder.</returns>
+    internal static bool IsHidden(string value)
+        => IsToken(value) || string.Equals(value, Placeholder, StringComparison.Ordinal);
 
     /// <summary>
     /// Replaces every token in <paramref name="text"/> with <see cref="Placeholder"/>.

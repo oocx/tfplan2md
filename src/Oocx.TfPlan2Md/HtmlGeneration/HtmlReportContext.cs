@@ -143,18 +143,8 @@ internal sealed class HtmlReportContext
     internal string ModuleHeadingId(ModuleChangeGroup module) => _moduleHeadingIds[module];
 
     /// <summary>
-    /// Returns whether a value must show as <c>(sensitive)</c>: Terraform marks it sensitive, or a provider always hides
-    /// it.
-    /// </summary>
-    /// <param name="change">The resource.</param>
-    /// <param name="row">The attribute row.</param>
-    /// <returns><c>true</c> when the value is hidden.</returns>
-    internal bool IsMasked(ResourceChangeModel change, AttributeChangeModel row)
-        => Values.IsMasked(change, row);
-
-    /// <summary>
-    /// Returns the large rows of a resource in display order. A hidden value is never large: its row shows
-    /// <c>(sensitive)</c> in the table.
+    /// Returns the large rows of a resource in display order. A row that hides both sides is never large; when it
+    /// hides one side, that side reads <c>(sensitive)</c> in the large value.
     /// </summary>
     /// <param name="change">The resource.</param>
     /// <returns>The rows.</returns>
@@ -198,7 +188,7 @@ internal sealed class HtmlReportContext
     private void AssignLargeValueIds(ResourceChangeModel change, string key)
     {
         var largeRows = change.AttributeChanges.Concat(change.MergedInlineAttributeChanges).Concat(change.SecondaryAttributeChanges)
-            .Where(row => row.IsLarge && !IsMasked(change, row))
+            .Where(row => row.IsLarge)
             .ToList();
         _largeRows[change] = largeRows;
         for (var index = 0; index < largeRows.Count; index++)

@@ -157,14 +157,7 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
 
             html.Text(label);
 
-            // A value masked on either side masks both, so a collection that moved cannot show the value from the side
-            // whose position Terraform did not mark (R7), as rule cells do.
-            if (IsMasked(context, change, collection, attribute))
-            {
-                ValueView.WriteScalar(html, Reporting.Masking.SensitiveValueTokens.Placeholder, isSensitive: true);
-                continue;
-            }
-
+            // The values come from the masked state, which hides each one on the side that marks it.
             if (unknown is not null)
             {
                 if (before is not null)
@@ -188,24 +181,6 @@ internal sealed class FirewallPolicyRuleCollectionGroupHtmlView : IHtmlResourceV
 
             ElementCellView.WriteItem(context, change, formatAs, (after ?? before)!, edit: null);
         }
-    }
-
-    /// <summary>
-    /// Returns whether a heading value is masked: its claimed row is masked, or Terraform marks it sensitive at the
-    /// collection's position on either side.
-    /// </summary>
-    /// <param name="context">The report context.</param>
-    /// <param name="change">The rule collection group.</param>
-    /// <param name="collection">The collection.</param>
-    /// <param name="attribute">The heading attribute.</param>
-    /// <returns><c>true</c> when the value must not be shown.</returns>
-    private static bool IsMasked(HtmlReportContext context, ResourceChangeModel change, Collection collection, string attribute)
-    {
-        var element = collection.Element;
-        return collection.Heading.Any(row => string.Equals(row.RelativeName, attribute, StringComparison.Ordinal) && context.Values.IsMasked(change, row))
-            || (!change.ShowSensitive
-                && ((element.ExistsBefore && ElementState.IsSensitiveAt(change.BeforeSensitive, element.BeforeSourcePath + "." + attribute))
-                    || (element.ExistsAfter && ElementState.IsSensitiveAt(change.AfterSensitive, element.AfterSourcePath + "." + attribute))));
     }
 
     /// <summary>

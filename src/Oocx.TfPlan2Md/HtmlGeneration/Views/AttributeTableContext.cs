@@ -31,13 +31,6 @@ internal sealed record AttributeTableContext(ResourceChangeModel Change, HtmlRep
             && (row.Name.StartsWith("tags.", StringComparison.Ordinal) || row.Name.StartsWith("tags[\"", StringComparison.Ordinal));
 
     /// <summary>
-    /// Returns whether a row's value must show as <c>(sensitive)</c>.
-    /// </summary>
-    /// <param name="row">The row.</param>
-    /// <returns><c>true</c> when Terraform or a provider hides the value.</returns>
-    internal bool IsMasked(AttributeChangeModel row) => Report.IsMasked(Change, row);
-
-    /// <summary>
     /// Formats a visible scalar value of a row.
     /// </summary>
     /// <param name="row">The row.</param>

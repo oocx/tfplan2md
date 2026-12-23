@@ -29,7 +29,6 @@ internal static class ElementCellView
     /// <returns><c>true</c> when the cell had values.</returns>
     internal static bool WriteCell(HtmlReportContext context, ResourceChangeModel change, ElementRow row, ElementCell cell, bool twoSided, RuleCellStyle style = RuleCellStyle.Normal, string? label = null, bool skipEmpty = false)
     {
-        cell = Masked(context, change, cell);
         var large = cell.Parts.Select(part => part.Large).OfType<AttributeChangeModel>().ToList();
         if (large.Count > 0)
         {
@@ -156,25 +155,6 @@ internal static class ElementCellView
     /// <returns>The formatted value, or <c>null</c>.</returns>
     private static DisplayValue? Format(HtmlReportContext context, ResourceChangeModel change, ElementCell cell, string attribute, string value)
         => ElementState.IsMasked(value) ? null : context.Values.Format(change, cell.Column.FormatAs ?? attribute, value);
-
-    /// <summary>
-    /// Masks the parts whose claimed rows the report masks (a sensitive row or the secret policy), as the generic table
-    /// masks those rows.
-    /// </summary>
-    /// <param name="context">The report context.</param>
-    /// <param name="change">The resource.</param>
-    /// <param name="cell">The cell.</param>
-    /// <returns>The cell with the masked parts replaced by placeholders.</returns>
-    private static ElementCell Masked(HtmlReportContext context, ResourceChangeModel change, ElementCell cell)
-    {
-        if (!cell.Parts.Any(part => part.Rows.Any(row => context.Values.IsMasked(change, row))))
-        {
-            return cell;
-        }
-
-        var parts = cell.Parts.Select(part => part.Rows.Any(row => context.Values.IsMasked(change, row)) ? part.Masked() : part).ToList();
-        return cell with { Parts = parts };
-    }
 
     /// <summary>
     /// Returns the values of a cell: one side, or the removed values then the after values with the added ones marked.

@@ -2,7 +2,6 @@ using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.HtmlGeneration.Assets;
 using Oocx.TfPlan2Md.HtmlGeneration.Sections;
 using Oocx.TfPlan2Md.Reporting;
-using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration;
@@ -25,25 +24,19 @@ internal sealed class HtmlReportRenderer
     /// <summary>The provider HTML views, by resource type.</summary>
     private readonly IReadOnlyDictionary<string, Views.IHtmlResourceView> _views;
 
-    /// <summary>The provider rules for values that stay hidden without a Terraform sensitivity mark.</summary>
-    private readonly IAttributeSecretPolicy? _secretPolicy;
-
     /// <summary>The formatter of icons, Azure resource IDs and resolved names, or <c>null</c>.</summary>
     private readonly IValueDisplayFormatter? _valueFormatter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportRenderer"/> class.
     /// </summary>
-    /// <param name="secretPolicy">The provider rules for values that stay hidden without a Terraform sensitivity mark.</param>
     /// <param name="valueFormatter">The formatter of icons, Azure resource IDs and resolved names, or <c>null</c> to show values as they are.</param>
     /// <param name="views">The provider HTML views; <c>null</c> for none.</param>
     internal HtmlReportRenderer(
-        IAttributeSecretPolicy? secretPolicy = null,
         IValueDisplayFormatter? valueFormatter = null,
         IEnumerable<Views.IHtmlResourceView>? views = null)
     {
         _views = (views ?? []).ToDictionary(view => view.ResourceType, StringComparer.OrdinalIgnoreCase);
-        _secretPolicy = secretPolicy;
         _valueFormatter = valueFormatter;
     }
 
@@ -63,7 +56,7 @@ internal sealed class HtmlReportRenderer
         WriteHead(html, title);
         html.Start("body");
 
-        ReportBody.Write(new HtmlReportContext(html, model, new HtmlValues(_valueFormatter, _secretPolicy), _views), title, diagnostics);
+        ReportBody.Write(new HtmlReportContext(html, model, new HtmlValues(_valueFormatter), _views), title, diagnostics);
         ReportAssets.WriteScript(html);
 
         html.End();

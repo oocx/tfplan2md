@@ -1,5 +1,4 @@
 using Oocx.TfPlan2Md.Reporting;
-using Oocx.TfPlan2Md.Reporting.Helpers;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -24,12 +23,8 @@ internal static class AttributeCellView
     {
         html.Start("td");
         var value = beforeSide ? row.Before : row.After;
-        if (!row.IsSensitive && table.IsMasked(row))
-        {
-            // A provider secret without a Terraform mark: its text is the raw value, so only the placeholder is shown.
-            ValueView.WriteScalar(html, string.IsNullOrEmpty(value) ? value : CollectionElementText.SensitivePlaceholder, isSensitive: true, edit);
-        }
-        else if (row.IsLarge && !row.IsSensitive)
+        var hidden = row.IsHidden(beforeSide);
+        if (row.IsLarge && !hidden)
         {
             if (string.IsNullOrEmpty(value))
             {
@@ -46,8 +41,8 @@ internal static class AttributeCellView
         }
         else
         {
-            // A Terraform-sensitive row already holds the masked text.
-            ValueView.WriteValue(html, row.IsSensitive ? null : table.Display(row, value, beforeSide), value, row.IsSensitive, edit, table.Report.Popovers, Ports(table, row));
+            // A hidden side already holds the masked text.
+            ValueView.WriteValue(html, hidden ? null : table.Display(row, value, beforeSide), value, hidden, edit, table.Report.Popovers, Ports(table, row));
         }
 
         html.End();

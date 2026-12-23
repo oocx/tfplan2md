@@ -61,7 +61,7 @@ internal static class JsonPayloadView
                 nameAttribute: list.ByName ? "name" : "index");
         }
 
-        foreach (var row in payload.LargeRows.Where(row => !table.IsMasked(row)))
+        foreach (var row in payload.LargeRows)
         {
             LargeValueView.Write(context, change, row);
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
@@ -48,10 +49,11 @@ internal static class AzApiJsonTextExpander
 
         before = Parsed(before, expanded);
         after = Parsed(after, expanded);
+        var (beforeMarks, afterMarks) = Marks(change, before, after);
         var rows = change.AttributeChanges.Where(row => !expanded.Any(payload => PayloadPaths.MatchesPathPrefix(row.Name, payload))).ToList();
         foreach (var payload in payloads.Where(expanded.Contains))
         {
-            rows.AddRange(Rows(change, before, after, payload, ignoreAzureIdCaseChanges, includeUnchanged));
+            rows.AddRange(Rows(change, (before, beforeMarks), (after, afterMarks), payload, ignoreAzureIdCaseChanges, includeUnchanged));
         }
 
         return new ResourceChangeModel
@@ -67,8 +69,8 @@ internal static class AzApiJsonTextExpander
             AttributeChanges = rows,
             BeforeJson = before,
             AfterJson = after,
-            BeforeSensitive = change.BeforeSensitive,
-            AfterSensitive = change.AfterSensitive,
+            BeforeSensitive = beforeMarks,
+            AfterSensitive = afterMarks,
             AfterUnknown = change.AfterUnknown,
             ShowSensitive = change.ShowSensitive,
             ReplacePaths = change.ReplacePaths,
@@ -176,22 +178,37 @@ internal static class AzApiJsonTextExpander
     }
 
     /// <summary>
-    /// Compares the two sides of a payload value by value. A value marked sensitive on either side is masked on both.
+    /// Returns the marks of both parsed states. The report shares the marks of equal values before it renders, but it
+    /// sees JSON text as one value, so the values inside it are shared here.
     /// </summary>
-    /// <param name="change">The resource, whose sensitivity marks apply.</param>
+    /// <param name="change">The resource.</param>
     /// <param name="before">The parsed state before the change.</param>
     /// <param name="after">The parsed state after the change.</param>
+    /// <returns>The marks before and after the change.</returns>
+    private static (object? Before, object? After) Marks(ResourceChangeModel change, JsonElement? before, JsonElement? after)
+    {
+        var states = new[] { new SensitiveState(before, change.BeforeSensitive), new SensitiveState(after, change.AfterSensitive) };
+        SensitiveState.HideOldValues(states);
+        return (states[0].ResultingMarks(), states[1].ResultingMarks());
+    }
+
+    /// <summary>
+    /// Compares the two sides of a payload value by value. A value is masked on the side that marks it.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="before">The parsed state before the change and its sensitivity marks.</param>
+    /// <param name="after">The parsed state after the change and its sensitivity marks.</param>
     /// <param name="payload">The payload attribute.</param>
     /// <param name="ignoreAzureIdCaseChanges">Whether resource IDs that differ only in casing count as equal.</param>
     /// <param name="includeUnchanged">Whether unchanged values get rows.</param>
     /// <returns>The rows, in path order of the after side and then the before side.</returns>
-    private static IEnumerable<AttributeChangeModel> Rows(ResourceChangeModel change, JsonElement? before, JsonElement? after, string payload, bool ignoreAzureIdCaseChanges, bool includeUnchanged)
+    private static IEnumerable<AttributeChangeModel> Rows(ResourceChangeModel change, (JsonElement? State, object? Marks) before, (JsonElement? State, object? Marks) after, string payload, bool ignoreAzureIdCaseChanges, bool includeUnchanged)
     {
-        var oldValues = Leaves(before, payload);
-        var newValues = Leaves(after, payload);
+        var oldValues = Leaves(before.State, payload);
+        var newValues = Leaves(after.State, payload);
         AddUnknown(Property(change.AfterUnknown as JsonElement?, payload), string.Empty, newValues);
-        var marks = new[] { change.BeforeSensitive, change.AfterSensitive }
-            .Select(sensitive => AzApiSensitivityHelper.Flatten(AzApiMetadataExtractor.AttributeSensitivity(sensitive, payload))).ToList();
+        var beforeMarks = AzApiSensitivityHelper.Flatten(AzApiMetadataExtractor.AttributeSensitivity(before.Marks, payload));
+        var afterMarks = AzApiSensitivityHelper.Flatten(AzApiMetadataExtractor.AttributeSensitivity(after.Marks, payload));
         var oneSided = change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget;
         foreach (var path in newValues.Keys.Concat(oldValues.Keys.Where(path => !newValues.ContainsKey(path))))
         {
@@ -203,15 +220,22 @@ internal static class AzApiJsonTextExpander
                 continue;
             }
 
-            var sensitive = marks.Exists(mark => AzApiSensitivityHelper.IsPathSensitive(path, mark));
-            var masked = sensitive && !change.ShowSensitive;
+            var hidden = change.ShowSensitive
+                ? (Before: false, After: false)
+                : SensitivityHelper.HiddenSides(
+                    AzApiSensitivityHelper.IsPathSensitive(path, beforeMarks),
+                    AzApiSensitivityHelper.IsPathSensitive(path, afterMarks),
+                    oldValue is not null,
+                    newValue is not null);
+            var shownOld = Mask(oldValue, hidden.Before);
+            var shownNew = Mask(newValue, hidden.After);
             yield return new AttributeChangeModel
             {
                 Name = payload + "." + path,
-                Before = Mask(oldValue, masked),
-                After = Mask(newValue, masked),
-                IsSensitive = masked,
-                IsLarge = !masked && (PayloadPaths.IsLarge(oldValue) || PayloadPaths.IsLarge(newValue)),
+                Before = shownOld,
+                After = shownNew,
+                IsSensitive = hidden.Before || hidden.After,
+                IsLarge = PayloadPaths.IsLarge(shownOld) || PayloadPaths.IsLarge(shownNew),
                 IsUnchanged = equal,
             };
         }

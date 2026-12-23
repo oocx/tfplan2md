@@ -25,7 +25,9 @@ internal sealed class SensitiveState
     /// <summary>
     /// Initializes a new instance of the <see cref="SensitiveState"/> class.
     /// </summary>
-    private SensitiveState(object? value, object? marks)
+    /// <param name="value">The state.</param>
+    /// <param name="marks">Its marks.</param>
+    internal SensitiveState(object? value, object? marks)
     {
         _value = value;
         _original = marks;

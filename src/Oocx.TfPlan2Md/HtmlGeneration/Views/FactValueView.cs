@@ -19,10 +19,9 @@ internal static class FactValueView
     /// <param name="change">The resource.</param>
     /// <param name="attribute">The attribute path, which selects the formatting.</param>
     /// <param name="value">The value from the masked state or the row.</param>
-    /// <param name="row">The attribute row the fact shows, or <c>null</c>.</param>
-    internal static void Write(HtmlReportContext context, ResourceChangeModel change, string attribute, string value, AttributeChangeModel? row)
+    internal static void Write(HtmlReportContext context, ResourceChangeModel change, string attribute, string value)
     {
-        if (ElementState.IsMasked(value) || (row is not null && context.IsMasked(change, row)))
+        if (ElementState.IsMasked(value))
         {
             ValueView.WriteScalar(context.Writer, SensitiveValueTokens.Placeholder, isSensitive: true);
         }

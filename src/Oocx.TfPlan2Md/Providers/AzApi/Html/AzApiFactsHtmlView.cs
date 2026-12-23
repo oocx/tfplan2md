@@ -38,7 +38,7 @@ internal static class AzApiFactsHtmlView
         foreach (var fact in facts.Fields)
         {
             html.Start("div").Element("dt", fact.Label).Start("dd");
-            FactValueView.Write(context, change, fact.Attribute, fact.Value, fact.Row);
+            FactValueView.Write(context, change, fact.Attribute, fact.Value);
             if (fact.Row is { } row)
             {
                 ElementTableView.WriteMarkers(context, change, [row]);

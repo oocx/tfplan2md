@@ -1,3 +1,5 @@
+using Oocx.TfPlan2Md.Reporting.Masking;
+
 namespace Oocx.TfPlan2Md.Reporting;
 
 /// <summary>
@@ -31,6 +33,18 @@ public class AttributeChangeModel
     /// Gets a value indicating whether this attribute contains sensitive data.
     /// </summary>
     public bool IsSensitive { get; init; }
+
+    /// <summary>
+    /// Returns whether one side of the row is hidden. The model masks each side on its own, so the text of that side is
+    /// the placeholder, or the label of a sensitive value known only after apply; the other side stays visible.
+    /// Related issue: docs/issues/173-markdown-sensitive-leaks/analysis.md (the rule).
+    /// </summary>
+    /// <param name="beforeSide">Whether to look at the side before the change.</param>
+    /// <returns><c>true</c> when the side must read <c>(sensitive)</c>.</returns>
+    internal bool IsHidden(bool beforeSide)
+        => IsSensitive
+            && (beforeSide ? Before : After) is { } text
+            && (SensitiveValueTokens.IsHidden(text) || text.StartsWith(SensitiveValueTokens.UnknownPrefix, StringComparison.Ordinal));
 
     /// <summary>
     /// Gets a value indicating whether the attribute value should be rendered as a large value block (collapsible section).

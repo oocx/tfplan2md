@@ -85,7 +85,7 @@ internal sealed class BuildDefinitionHtmlView(AzdoRepositoryMapper? repositoryMa
     {
         if (ElementState.IsMasked(value) || KnownAfterApplyChip.Is(value))
         {
-            FactValueView.Write(context, change, attribute, value, row: null);
+            FactValueView.Write(context, change, attribute, value);
             return;
         }
 

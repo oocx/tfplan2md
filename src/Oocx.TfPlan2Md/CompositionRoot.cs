@@ -335,7 +335,6 @@ internal sealed class CompositionRoot(CliOptions options)
     /// <param name="valueFormatterRegistry">The value formatters, which the HTML report shares with the markdown report.</param>
     /// <param name="iconProviderRegistry">The icon providers.</param>
     /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
-    /// <remarks>The Azure DevOps secret rules keep provider-defined secrets out of the generic HTML rows (R7).</remarks>
     internal HtmlReportRenderer? CreateHtmlReportRenderer(
         ProviderContributionSet providerContributionSet,
         ValueFormatterRegistry valueFormatterRegistry,
@@ -352,7 +351,6 @@ internal sealed class CompositionRoot(CliOptions options)
             .SelectMany(provider => provider.CreateHtmlResourceViews())
             .ToList();
         return new HtmlReportRenderer(
-            new AzureDevOpsSecretPolicy(),
             new ValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers),
             views);
     }

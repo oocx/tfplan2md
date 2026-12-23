@@ -1,4 +1,3 @@
-using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Reporting.Tables;
@@ -46,19 +45,6 @@ internal sealed record ElementCellPart(string Attribute, IReadOnlyList<string> B
 
     /// <summary>Gets a value indicating whether the two sides differ.</summary>
     internal bool IsChanged => Unknown.Count > 0 || !Before.SequenceEqual(After, StringComparer.Ordinal);
-
-    /// <summary>
-    /// Returns the part with each side that has values replaced by the sensitive placeholder; a masked value is never large.
-    /// </summary>
-    /// <returns>The masked part.</returns>
-    internal ElementCellPart Masked() => this with { Before = Mask(Before), After = Mask(After), Large = null };
-
-    /// <summary>
-    /// Masks the values of one side.
-    /// </summary>
-    /// <param name="values">The values.</param>
-    /// <returns>One placeholder, or no value.</returns>
-    private static IReadOnlyList<string> Mask(IReadOnlyList<string> values) => values.Count > 0 ? [SensitiveValueTokens.Placeholder] : [];
 }
 
 /// <summary>

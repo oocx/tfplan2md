@@ -15,8 +15,8 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 /// </summary>
 /// <remarks>
 /// The values, the secret rules and the name pairing are those of the markdown view
-/// (<see cref="AzureDevOpsVariablePairs"/>, <see cref="VariableExtrasMasking"/>): a secret variable on either side, a
-/// per-element sensitivity mark and every <c>secret_value</c> stay hidden, and a whole-list mark is ignored. The table
+/// (<see cref="AzureDevOpsVariablePairs"/>, <see cref="VariableExtrasMasking"/>): the value of a secret variable, a
+/// value with a sensitivity mark of its own and every <c>secret_value</c> stay hidden on their side of the change, and a whole-list mark is ignored. The table
 /// therefore carries its own masked values; its cell parts hold no attribute rows, so no row mark can widen or narrow
 /// that rule. Related feature: docs/features/171-html-output/architecture.md (§3.3, §3.7 step 4).
 /// </remarks>
@@ -32,9 +32,6 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
 
     /// <summary>The write-only list of a variable group.</summary>
     private const string SecretList = "secret_variable";
-
-    /// <summary>The secret rule of the generic rows.</summary>
-    private static readonly AzureDevOpsSecretPolicy SecretPolicy = new();
 
     /// <summary>
     /// Builds the table of a variable group.
@@ -155,8 +152,8 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
             current.TryGetValue(name, out var now);
             var mapped = rowsOfName.GetValueOrDefault(name) ?? [];
             // A large row the cell links to stays with the generic table, which shows the full value below.
-            claimed.UnionWith(mapped.Where(item => !item.Row.IsLarge || IsHiddenByPosition(change, item.Row)).Select(item => item.Row));
-            var cells = columns.Select(column => new ElementCell(column, [.. column.Attributes.Select(attribute => Part(change, attribute, was, now, mapped, twoSided))])).ToList();
+            claimed.UnionWith(mapped.Where(item => !IsLinked(item.Row)).Select(item => item.Row));
+            var cells = columns.Select(column => new ElementCell(column, [.. column.Attributes.Select(attribute => Part(attribute, was, now, mapped, twoSided))])).ToList();
             var element = Element(was, now);
             var status = Status(was, now, cells);
             rows.Add(new ElementRow(element, status, cells, [.. mapped.Select(item => item.Row)]));
@@ -169,12 +166,12 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
     }
 
     /// <summary>
-    /// Builds the row header of a variable: its name, or the placeholder when either side marks the name sensitive.
+    /// Builds the row header of a variable: its name, or the placeholder when the side it is taken from marks the name sensitive.
     /// </summary>
     private static NamedElementModel Element(Variable? was, Variable? now)
     {
         var shown = now ?? was!;
-        var name = (was?.NameMasked ?? false) || shown.NameMasked ? SensitiveValueTokens.Placeholder : shown.Name;
+        var name = shown.NameMasked ? SensitiveValueTokens.Placeholder : shown.Name;
         return new NamedElementModel(shown.Name, VariableList, VariableList, name, null, was is not null, now is not null, null, null);
     }
 
@@ -199,13 +196,15 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
     }
 
     /// <summary>
-    /// Builds one cell value of a variable: hidden values as placeholders, as two different tokens when a hidden value
+    /// Builds one cell value of a variable: a hidden side as a placeholder, two hidden sides as two different tokens when a hidden value
     /// changes, so the change stays visible as it does in the generic table.
     /// </summary>
-    private static ElementCellPart Part(ResourceChangeModel change, string attribute, Variable? was, Variable? now, IReadOnlyList<(AttributeChangeModel Row, string Field)> mapped, bool twoSided)
+    private static ElementCellPart Part(string attribute, Variable? was, Variable? now, IReadOnlyList<(AttributeChangeModel Row, string Field)> mapped, bool twoSided)
     {
-        var hidden = Hides(was, attribute) || Hides(now, attribute);
-        var (beforeValue, afterValue) = hidden ? Masked(attribute, was, now, twoSided) : (was?.Value(attribute), now?.Value(attribute));
+        var hides = (Before: Hides(was, attribute), After: Hides(now, attribute));
+        var (maskedBefore, maskedAfter) = Masked(attribute, was, now, twoSided);
+        var beforeValue = hides.Before ? maskedBefore : was?.Value(attribute);
+        var afterValue = hides.After ? maskedAfter : now?.Value(attribute);
 
         var unknown = mapped
             .Where(item => string.Equals(item.Field, attribute, StringComparison.Ordinal))
@@ -214,10 +213,9 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
             .Where(text => text.StartsWith(KnownAfterApplyPrefix, StringComparison.Ordinal))
             .Distinct(StringComparer.Ordinal)
             .ToList();
-        var large = hidden
+        var large = hides.Before || hides.After
             ? null
-            : mapped.Where(item => item.Row is { IsLarge: true, IsSensitive: false } && !IsHiddenByPosition(change, item.Row)
-                    && string.Equals(item.Field, attribute, StringComparison.Ordinal))
+            : mapped.Where(item => IsLinked(item.Row) && string.Equals(item.Field, attribute, StringComparison.Ordinal))
                 .Select(item => item.Row)
                 .FirstOrDefault();
         return new ElementCellPart(attribute, List(beforeValue), List(afterValue), unknown, []) { Large = large };
@@ -226,12 +224,10 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
     }
 
     /// <summary>
-    /// Returns whether the generic secret rule hides a row, so the report has no full value to link to. That rule reads
-    /// positions, so it also hides a plain variable that took the position of a secret one; the cell, which reads names,
-    /// then shows the value itself.
+    /// Returns whether a cell links to a row's full value below the table. The generic rows also honour a mark on the
+    /// whole list, which this table ignores; the cell of a row that hides a side therefore shows its own values.
     /// </summary>
-    private static bool IsHiddenByPosition(ResourceChangeModel change, AttributeChangeModel row)
-        => SecretPolicy.IsSecret(change, row);
+    private static bool IsLinked(AttributeChangeModel row) => row is { IsLarge: true, IsSensitive: false };
 
     /// <summary>
     /// Returns whether one side hides a field: a sensitivity mark covers it, or it is the value of a secret variable.

@@ -51,7 +51,7 @@ internal sealed class RoleAssignmentHtmlView(IRoleDefinitionResolver roleResolve
             : change.AttributeChanges.Where(row => row.Name is AzureRoleAssignmentAttributes.Condition or AzureRoleAssignmentAttributes.ConditionVersion);
         var claimed = new HashSet<AttributeChangeModel>(conditionRows, ReferenceEqualityComparer.Instance);
 
-        var description = Description(context, change, claimed);
+        var description = Description(change, claimed);
         return new HtmlResourceViewParts
         {
             Claimed = claimed,
@@ -85,16 +85,15 @@ internal sealed class RoleAssignmentHtmlView(IRoleDefinitionResolver roleResolve
     /// Returns the description the paragraph shows, and claims its row: a small, unmasked description that this change
     /// does not change. A changed one stays a diff row of the attribute table.
     /// </summary>
-    /// <param name="context">The report context.</param>
     /// <param name="change">The role assignment.</param>
     /// <param name="claimed">The claimed rows.</param>
     /// <returns>The description, or <c>null</c> for no paragraph.</returns>
-    private static string? Description(HtmlReportContext context, ResourceChangeModel change, HashSet<AttributeChangeModel> claimed)
+    private static string? Description(ResourceChangeModel change, HashSet<AttributeChangeModel> claimed)
     {
         var useBefore = change.Action is TerraformActions.Delete or TerraformActions.Forget;
         var row = change.AttributeChanges.FirstOrDefault(row => string.Equals(row.Name, DescriptionAttribute, StringComparison.Ordinal));
         var twoSided = change.Action is not (TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget);
-        if (row is not null && (row.IsLarge || context.Values.IsMasked(change, row)
+        if (row is not null && (row.IsLarge
             || (twoSided && !row.IsUnchanged && !string.Equals(row.Before, row.After, StringComparison.Ordinal))))
         {
             return null;

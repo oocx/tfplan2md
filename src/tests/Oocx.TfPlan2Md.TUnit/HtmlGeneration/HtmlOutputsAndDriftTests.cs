@@ -89,7 +89,7 @@ public class HtmlOutputsAndDriftTests
     [Arguments(true, true)]
     [Arguments(true, false)]
     [Arguments(false, true)]
-    public void MaskedDrift_ShowsNeitherValueNorName(bool beforeSensitive, bool afterSensitive)
+    public void MaskedDrift_HidesOnlyTheMarkedSide(bool beforeSensitive, bool afterSensitive)
     {
         var scalar = Example(beforeSensitive ? SecretId : UnmappedId, afterSensitive ? OtherSecretId : JaneId) with
         {
@@ -105,17 +105,22 @@ public class HtmlOutputsAndDriftTests
         foreach (var html in new[] { Drift(scalar), Drift(collection) })
         {
             html.Should().Contain("(sensitive)").And.NotContain(SecretId).And.NotContain(OtherSecretId).And.NotContain("SENTINEL-171");
+            html.Contains(UnmappedId, StringComparison.Ordinal).Should().Be(!beforeSensitive, because: "a side without a mark stays visible");
+            html.Contains("Jane Doe", StringComparison.Ordinal).Should().Be(!afterSensitive, because: "a side without a mark stays visible");
         }
 
         static string Members(string id) => $"[\"{id}\"]";
     }
 
+    /// <summary>A name that is sensitive after the drift is hidden; one that is no longer sensitive is visible.</summary>
     [Test]
     public void MaskedNameOfADriftedResource_IsNotShown()
     {
-        var group = Group($"[\"{UnmappedId}\"]", $"[\"{JaneId}\"]", "SENTINEL-171-GROUP") with { BeforeSensitive = """{"display_name":true}""" };
-
+        var group = Group($"[\"{UnmappedId}\"]", $"[\"{JaneId}\"]", "SENTINEL-171-GROUP") with { AfterSensitive = """{"display_name":true}""" };
         Drift(group).Should().Contain("azuread_group.ops").And.NotContain("SENTINEL-171");
+
+        var opened = Group($"[\"{UnmappedId}\"]", $"[\"{JaneId}\"]", "Former secret") with { BeforeSensitive = """{"display_name":true}""" };
+        Drift(opened).Should().Contain("Former secret");
     }
 
     private static string Output(string after, string sensitive = "false")

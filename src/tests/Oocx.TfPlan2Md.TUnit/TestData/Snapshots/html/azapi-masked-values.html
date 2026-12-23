@@ -169,7 +169,7 @@
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr><th scope="row">secretText</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table>
+<tr><th scope="row">secretText</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code>OPEN-171-AZAPI-NEW-BEFORE</code></ins></td></tr></tbody></table>
 <section class="rule-table" aria-label="siteConfig.appSettings of azapi_resource.before_only" tabindex="0">
 <table>
 <caption>siteConfig.appSettings</caption>
@@ -177,14 +177,16 @@
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">name</th><th scope="col">value</th></tr></thead>
 <tbody>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 HIDDEN</code></th><td data-label="value">
-<div><code data-kind="sensitive">(sensitive)</code></div></td></tr></tbody></table></section></section>
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code>OPEN-171-AZAPI-NEW-BEFORE</code></ins></li></ul></td></tr></tbody></table></section></section>
 <section class="payload" aria-label="Output values of azapi_resource.before_only">
 <p><strong>Output values</strong></p>
 <table class="attr-table" data-sides="2" aria-label="Output values">
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr><th scope="row">token</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table></section>
+<tr><th scope="row">token</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code>OPEN-171-AZAPI-OUT-NEW-BEFORE</code></ins></td></tr></tbody></table></section>
 <div class="value-popover" popover id="rid-1" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-after_only" data-action="update" data-address="azapi_resource.after_only" data-fp="0" data-ft="1">
@@ -202,7 +204,7 @@
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr><th scope="row">secretText</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table>
+<tr><th scope="row">secretText</th><td><del><code>OPEN-171-AZAPI-OLD-AFTER</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table>
 <section class="rule-table" aria-label="siteConfig.appSettings of azapi_resource.after_only" tabindex="0">
 <table>
 <caption>siteConfig.appSettings</caption>
@@ -210,13 +212,15 @@
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">name</th><th scope="col">value</th></tr></thead>
 <tbody>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 HIDDEN</code></th><td data-label="value">
-<div><code data-kind="sensitive">(sensitive)</code></div></td></tr></tbody></table></section></section>
+<ul class="collection">
+<li><del><code>OPEN-171-AZAPI-OLD-AFTER</code></del></li>
+<li><ins><code data-kind="sensitive">(sensitive)</code></ins></li></ul></td></tr></tbody></table></section></section>
 <div class="value-popover" popover id="rid-2" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-moved_item" data-action="update" data-address="azapi_resource.moved_item" data-fp="0" data-ft="1">
 <details>
 <summary>
-<h4><strong>🔄 Change</strong> <span>azapi_resource</span> <code>moved_item</code></h4><span> — <code>🆔 moved</code> <code>🌍 westeurope</code></span> <small>3 🔧 changed</small></summary>
+<h4><strong>🔄 Change</strong> <span>azapi_resource</span> <code>moved_item</code></h4><span> — <code>🆔 moved</code> <code>🌍 westeurope</code></span> <small>4 🔧 changed</small></summary>
 <div><dl class="rule-header">
 <div><dt>Type</dt><dd><code>Microsoft.Web/sites@2024-04-01</code> <a href="https://learn.microsoft.com/rest/api/appservice/web-apps" target="_blank" rel="noopener noreferrer">📚 API reference</a></dd></div>
 <div><dt>Name</dt><dd><code>🆔 moved</code></dd></div>
@@ -235,7 +239,11 @@
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 a</code></th><td data-label="value">
 <ul class="collection">
 <li><del><code>one</code></del></li>
-<li><ins><code data-kind="sensitive">(sensitive)</code></ins></li></ul></td></tr></tbody></table></section></section>
+<li><ins><code>two</code></ins></li></ul></td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 b</code></th><td data-label="value">
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code>OPEN-171-AZAPI-MOVED</code></ins></li></ul></td></tr></tbody></table></section></section>
 <div class="value-popover" popover id="rid-3" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-positional" data-action="create" data-address="azapi_resource.positional" data-fp="0" data-ft="1">
@@ -278,7 +286,7 @@
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr><th scope="row">policy</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table>
+<tr><th scope="row">policy</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><a href="#lv-azapi_resource-large-0" interestfor="lvp-0">large value, shown below</a></td></tr></tbody></table>
 <section class="rule-table" aria-label="settings of azapi_resource.large" tabindex="0">
 <table>
 <caption>settings</caption>
@@ -286,10 +294,36 @@
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">name</th><th scope="col">value</th><th scope="col">more</th></tr></thead>
 <tbody>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 x</code></th><td data-label="value">
-<div><code data-kind="sensitive">(sensitive)</code></div></td><td data-label="more">
+<div><a href="#lv-azapi_resource-large-1" interestfor="lvp-1">large value, shown below</a></div></td><td data-label="more">
 <ul class="collection">
 <li><del><code>m</code></del></li>
-<li><ins><code>n</code></ins></li></ul></td></tr></tbody></table></section></section>
+<li><ins><code>n</code></ins></li></ul></td></tr></tbody></table></section>
+<details class="large-value" id="lv-azapi_resource-large-0">
+<summary>body.properties.policy — 2 lines, 2 changes</summary>
+<div><button type="button" commandfor="lvd-0" command="show-modal">⤢ Full view</button>
+<dialog id="lvd-0" aria-label="body.properties.policy">
+<label><input type="checkbox"> Wrap lines</label><button type="button" commandfor="lvd-0" command="close">✕ Close</button>
+<pre><code><span data-hunk><del>(sensitive)
+</del><ins>OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW 
+</ins></span></code></pre></dialog></div></details>
+<div class="value-popover" popover="hint" id="lvp-0" role="tooltip" aria-label="Preview of body.properties.policy">
+<p><strong>body.properties.policy</strong> — first changed lines, 2 lines changed</p>
+<pre><code><del>- (sensitive)
+</del><ins>+ OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW OPEN-171-AZAPI-LARGE-NEW …
+</ins></code></pre></div>
+<details class="large-value" id="lv-azapi_resource-large-1">
+<summary>body.properties.settings["x"].value — 2 lines, 2 changes</summary>
+<div><button type="button" commandfor="lvd-1" command="show-modal">⤢ Full view</button>
+<dialog id="lvd-1" aria-label="body.properties.settings[&quot;x&quot;].value">
+<label><input type="checkbox"> Wrap lines</label><button type="button" commandfor="lvd-1" command="close">✕ Close</button>
+<pre><code><span data-hunk><del>(sensitive)
+</del><ins>OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW 
+</ins></span></code></pre></dialog></div></details>
+<div class="value-popover" popover="hint" id="lvp-1" role="tooltip" aria-label="Preview of body.properties.settings[&quot;x&quot;].value">
+<p><strong>body.properties.settings["x"].value</strong> — first changed lines, 2 lines changed</p>
+<pre><code><del>- (sensitive)
+</del><ins>+ OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-AZAPI-LARGE-CELL-NEW OPEN-171-A…
+</ins></code></pre></div></section>
 <div class="value-popover" popover id="rid-5" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-json_text" data-action="update" data-address="azapi_resource.json_text" data-fp="0" data-ft="1">
@@ -307,35 +341,50 @@
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr><th scope="row">secretText</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table>
+<tr><th scope="row">secretText</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code>OPEN-171-AZAPI-JSON-NEW</code></ins></td></tr></tbody></table>
 <section class="rule-table" aria-label="siteConfig.appSettings of azapi_resource.json_text" tabindex="0">
 <table>
 <caption>siteConfig.appSettings</caption>
 <thead>
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Index</th><th scope="col">name</th><th scope="col">value</th></tr></thead>
 <tbody>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>[0]</code></th><td data-label="name">
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code>🆔 PUBLIC</code></ins></li></ul></td><td data-label="value">
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code>visible-setting</code></ins></li></ul></td></tr>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>[1]</code></th><td data-label="name">
-<div><code data-kind="sensitive">(sensitive)</code></div></td><td data-label="value">
-<div><code data-kind="sensitive">(sensitive)</code></div></td></tr></tbody></table></section></section>
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code>🆔 HIDDEN</code></ins></li></ul></td><td data-label="value">
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code>OPEN-171-AZAPI-JSON-NEW</code></ins></li></ul></td></tr></tbody></table></section></section>
 <section class="payload" aria-label="Output values of azapi_resource.json_text">
 <p><strong>Output values</strong></p>
 <table class="attr-table" data-sides="2" aria-label="Output values">
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr><th scope="row">token</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table></section>
+<tr><th scope="row">token</th><td><del><code>OPEN-171-AZAPI-JSON-OUT-OLD</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table></section>
 <div class="value-popover" popover id="rid-6" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-condition" data-action="update" data-address="azapi_resource.condition" data-fp="0" data-ft="1">
 <details>
 <summary>
-<h4><strong>🔄 Change</strong> <span>azapi_resource</span> <code>condition</code></h4><span> — <code>🆔 condition</code></span> <small>1 🔧 changed</small></summary>
+<h4><strong>🔄 Change</strong> <span>azapi_resource</span> <code>condition</code></h4><span> — <code>🆔 condition</code></span> <small>2 🔧 changed</small></summary>
 <div><dl class="rule-header">
 <div><dt>Type</dt><dd><code data-wrap="long">Microsoft.Authorization/roleAssignments@2022-04-01</code></dd></div>
 <div><dt>Name</dt><dd><code>🆔 condition</code></dd></div>
 <div><dt>Parent</dt><dd><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-shop-prod</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 12345678-1234-1234-1234-123456789012</code> <button type="button" interestfor="rid-7" popovertarget="rid-7" popovertargetaction="show" aria-label="Show full ID">🔗</button></dd></div></dl>
 <section class="condition" aria-label="Condition of azapi_resource.condition">
-<p><strong>Condition (ABAC version (sensitive)):</strong> (sensitive)</p></section>
+<p><strong>Condition (ABAC version (sensitive) → vOPEN-171-AZAPI-VERSION):</strong> (sensitive) → not summarised</p>
+<details class="raw-condition">
+<summary>Raw condition</summary>
+<pre><code><span>@Resource[a] StringEquals 'OPEN-171-AZAPI-CONDITION-NEW'
+</span></code></pre></details></section>
 <div class="value-popover" popover id="rid-7" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource-version" data-action="create" data-address="azapi_resource.version" data-fp="0" data-ft="1">
@@ -432,7 +481,7 @@
 <article class="resource" id="r-azapi_output_values-values" data-action="update" data-address="azapi_output_values.values" data-fp="0" data-ft="0">
 <details>
 <summary>
-<h4><strong>🔄 Change</strong> <span>azapi_output_values</span> <code>values</code></h4> <small>2 🔧 changed</small></summary>
+<h4><strong>🔄 Change</strong> <span>azapi_output_values</span> <code>values</code></h4> <small>3 🔧 changed</small></summary>
 <div>
 <section class="payload" aria-label="Output values of azapi_output_values.values">
 <p><strong>Output values</strong></p>
@@ -440,7 +489,7 @@
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr><th scope="row">token</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table>
+<tr><th scope="row">token</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code>OPEN-171-AZAPI-VALUES-NEW</code></ins></td></tr></tbody></table>
 <section class="rule-table" aria-label="output list of azapi_output_values.values" tabindex="0">
 <table>
 <caption>output list</caption>
@@ -448,7 +497,9 @@
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">name</th><th scope="col">value</th><th scope="col">kind</th></tr></thead>
 <tbody>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 a</code></th><td data-label="value">
-<div><code data-kind="sensitive">(sensitive)</code></div></td><td data-label="kind">
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code>OPEN-171-AZAPI-VALUES-ITEM</code></ins></li></ul></td><td data-label="kind">
 <ul class="collection">
 <li><del><code>k</code></del></li>
 <li><ins><code>n</code></ins></li></ul></td></tr></tbody></table></section></section></div></details></article>
@@ -512,7 +563,9 @@
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">name</th><th scope="col">value</th></tr></thead>
 <tbody>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 HIDDEN</code></th><td data-label="value">
-<div><code data-kind="sensitive">(sensitive)</code></div></td></tr></tbody></table></section></section>
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code data-kind="sensitive">(sensitive)</code></ins></li></ul></td></tr></tbody></table></section></section>
 <div class="value-popover" popover id="rid-11" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_update_resource-update_resource" data-action="update" data-address="azapi_update_resource.update_resource" data-fp="0" data-ft="3">
@@ -528,7 +581,7 @@
 <thead>
 <tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 <tbody>
-<tr><th scope="row">secretText</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table>
+<tr><th scope="row">secretText</th><td><del><code>OPEN-171-AZAPI-UPD-OLD</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table>
 <section class="rule-table" aria-label="siteConfig.appSettings of azapi_update_resource.update_resource" tabindex="0">
 <table>
 <caption>siteConfig.appSettings</caption>
@@ -536,7 +589,9 @@
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">name</th><th scope="col">value</th></tr></thead>
 <tbody>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 HIDDEN</code></th><td data-label="value">
-<div><code data-kind="sensitive">(sensitive)</code></div></td></tr></tbody></table></section></section>
+<ul class="collection">
+<li><del><code>OPEN-171-AZAPI-UPD-OLD</code></del></li>
+<li><ins><code data-kind="sensitive">(sensitive)</code></ins></li></ul></td></tr></tbody></table></section></section>
 <div class="value-popover" popover id="rid-12" data-print role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Web/sites/x</code></p></div></div></details></article>
 <article class="resource" id="r-azapi_resource_action-keys" data-action="update" data-address="azapi_resource_action.keys" data-fp="0" data-ft="2">

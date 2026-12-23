@@ -7,6 +7,7 @@ using AwesomeAssertions;
 using Oocx.TfPlan2Md.HtmlGeneration.Assets;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration.Sensitivity;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
@@ -152,7 +153,7 @@ public partial class HtmlReportInvariantTests
     }
 
     /// <summary>
-    /// The AzAPI views hide every value that Terraform marks sensitive on either side, in objects and in JSON text: body
+    /// The AzAPI views hide every value on the side that Terraform marks sensitive, in objects and in JSON text: body
     /// paths, list objects that move, large values, output values, a whole resource, metadata, tags and the ABAC condition
     /// with its version.
     /// </summary>
@@ -253,9 +254,58 @@ public partial class HtmlReportInvariantTests
         html.Should().NotContain("SENTINEL-171-AZDO")
             .And.Contain("visible-plain")
             .And.Contain("visible-build-value")
-            // A variable that stops being secret stays hidden on both sides of that change, as in markdown.
-            .And.NotContain("now-visible-plain");
+            .And.Contain("now-visible-plain", because: "a variable that stops being secret shows its new value");
         SelfContainmentProblems(html).Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// A value that only the other state marks sensitive stays visible (the rule of issue 173): every <c>OPEN-</c> value of
+    /// the secrets plans is in the report, in the modes that show the resource's attributes.
+    /// </summary>
+    /// <param name="planName">The plan file under <c>TestData/Html/</c>.</param>
+    /// <param name="extraArgs">Further CLI arguments, separated by spaces.</param>
+    [Test]
+    [MatrixDataSource]
+    public void SecretsPlans_PublicValuesStayVisible(
+        [Matrix("azapi-view-secrets-plan", "azdo-provider-secrets-plan", "azurerm-view-secrets-plan")] string planName,
+        [Matrix("", "--show-unchanged-values", "--no-resolve-guids")] string extraArgs)
+    {
+        var json = File.ReadAllText(Path.Combine("TestData", "Html", $"{planName}.json"));
+        var values = PublicValueRegex().Matches(json).Select(match => match.Value).Distinct(StringComparer.Ordinal).ToList();
+        values.Should().NotBeEmpty();
+
+        var (_, html) = HtmlTestSupport.Render(new TerraformPlanParser().Parse(json), mappingPath: null, extraArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+        values.Where(value => !html.Contains(value, StringComparison.Ordinal)).Should().BeEmpty();
+        html.Should().NotContain("SENTINEL");
+        IdProblems(html).Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// A mark that a change adds to a JSON text body hides the value in the old text too, where it is the same, even after
+    /// its list moved; an old value that differs was public and stays visible.
+    /// </summary>
+    [Test]
+    public void AzApiJsonText_MarkAddedToSameValue_HidesBothSides()
+    {
+        static string Body(string password, string other, bool reversed)
+        {
+            string[] items = ["{\\\"id\\\":\\\"" + password + "\\\"}", "{\\\"id\\\":\\\"" + other + "\\\"}"];
+            return "{\\\"properties\\\":{\\\"password\\\":\\\"" + password + "\\\",\\\"pin\\\":\\\"" + other + "\\\",\\\"items\\\":[" + string.Join(',', reversed ? items.Reverse() : items) + "]}}";
+        }
+
+        var plan = SensitiveRenderTestSupport.Plan(
+            "azapi_resource",
+            "registry.terraform.io/azure/azapi",
+            ["update"],
+            $$"""{"type":"Microsoft.Foo/bars@2024-01-01","name":"n","body":"{{Body("SENTINEL-171-SAME", "OPEN-171-OLD", reversed: false)}}"}""",
+            $$"""{"type":"Microsoft.Foo/bars@2024-01-01","name":"n","body":"{{Body("SENTINEL-171-SAME", "SENTINEL-171-NEW", reversed: true)}}"}""",
+            "{}",
+            """{"body":true}""");
+
+        var (_, html) = HtmlTestSupport.Render(new TerraformPlanParser().Parse(plan), mappingPath: null, "--show-unchanged-values");
+
+        html.Should().NotContain("SENTINEL-171").And.Contain("OPEN-171-OLD");
     }
 
     /// <summary>
@@ -383,6 +433,9 @@ public partial class HtmlReportInvariantTests
 
         return AttributeCompletenessTestSupport.FlattenJsonLeaves(value, valueSensitive, null, isBeforeSide: false);
     }
+
+    [GeneratedRegex("OPEN-171-[A-Za-z0-9-]*[A-Za-z0-9]", RegexOptions.None, 1000)]
+    private static partial Regex PublicValueRegex();
 
     [GeneratedRegex("<meta http-equiv=\"Content-Security-Policy\" content=\"([^\"]*)\">", RegexOptions.None, 1000)]
     private static partial Regex CspRegex();

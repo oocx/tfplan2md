@@ -53,7 +53,7 @@
           "display_name": "Jane Doe",
           "user_principal_name": "jane.doe@example.com",
           "job_title": "Principal Engineer",
-          "password": "SENTINEL-171-AAD-PASSWORD-ROTATED",
+          "password": "OPEN-171-AAD-PASSWORD-ROTATED",
           "other_mails": [
             "jane@example.org"
           ]

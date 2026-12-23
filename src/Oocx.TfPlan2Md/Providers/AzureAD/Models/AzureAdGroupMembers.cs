@@ -3,7 +3,6 @@ using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Providers.Shared.Models;
 using Oocx.TfPlan2Md.Reporting;
-using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Models;
 using Oocx.TfPlan2Md.Reporting.Tables;
 
@@ -120,8 +119,8 @@ internal sealed record AzureAdGroupMembers(
             TerraformActions.Update or TerraformActions.Replace => (ElementRowChange.Changed, true, true),
             _ => (ElementRowChange.Unchanged, false, true),
         };
-        var before = hasBefore ? Value(child.MaskedBeforeJson, row, row?.Before) : null;
-        var after = hasAfter ? Value(child.MaskedAfterJson, row, row?.After) ?? UnknownMemberLabel.For(child, MemberAttribute) : null;
+        var before = hasBefore ? Value(child.MaskedBeforeJson, row?.Before) : null;
+        var after = hasAfter ? Value(child.MaskedAfterJson, row?.After) ?? UnknownMemberLabel.For(child, MemberAttribute) : null;
         if (before is null && after is null)
         {
             return null;
@@ -131,19 +130,13 @@ internal sealed record AzureAdGroupMembers(
     }
 
     /// <summary>
-    /// Returns a member value: the placeholder of a sensitive row, the row's text, or else the value of the masked state.
+    /// Returns a member value: the row's text, which is masked when its side is sensitive, or else the value of the masked state.
     /// </summary>
     /// <param name="state">The masked state.</param>
-    /// <param name="row">The row, or <c>null</c>.</param>
     /// <param name="text">The row's value on this side.</param>
     /// <returns>The value, or <c>null</c>.</returns>
-    private static string? Value(object? state, AttributeChangeModel? row, string? text)
+    private static string? Value(object? state, string? text)
     {
-        if (row?.IsSensitive == true)
-        {
-            return SensitiveValueTokens.Placeholder;
-        }
-
         var value = text;
         if (string.IsNullOrEmpty(value) && ElementState.Navigate(state, MemberAttribute) is { } node)
         {

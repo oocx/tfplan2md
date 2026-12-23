@@ -144,12 +144,13 @@ internal static class ResourceSummaryLine
     private static string? Value(ResourceChangeModel change, string name)
     {
         var row = change.AttributeChanges.FirstOrDefault(row => string.Equals(row.Name, name, StringComparison.Ordinal));
-        if (row is not { IsSensitive: false, IsLarge: false })
+        if (row is not { IsLarge: false })
         {
             return null;
         }
 
-        var value = change.Action is TerraformActions.Delete or TerraformActions.Forget ? row.Before : row.After ?? row.Before;
-        return string.IsNullOrWhiteSpace(value) || value.StartsWith("(known after apply", StringComparison.Ordinal) ? null : value;
+        var beforeSide = change.Action is TerraformActions.Delete or TerraformActions.Forget || row.After is null;
+        var value = beforeSide ? row.Before : row.After;
+        return string.IsNullOrWhiteSpace(value) || row.IsHidden(beforeSide) || value.StartsWith("(known after apply", StringComparison.Ordinal) ? null : value;
     }
 }

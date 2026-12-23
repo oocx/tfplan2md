@@ -35,6 +35,40 @@ public class HtmlAzureDevOpsViewTests
         html.Should().Contain(LargeValue).And.NotContain("SENTINEL-171");
     }
 
+    /// <summary>
+    /// Each side of a variable follows its own secret flag: an old public value and a new one stay visible, a secret value
+    /// is hidden, also where the old state still shows it without the flag. A mark on the whole list is ignored.
+    /// </summary>
+    [Test]
+    [Arguments("{}", "{}")]
+    [Arguments("""{"variable":true}""", "{}")]
+    [Arguments("{}", """{"variable":true}""")]
+    public void VariableThatChangesItsSecretFlag_HidesOnlyTheSecretSide(string beforeSensitive, string afterSensitive)
+    {
+        foreach (var type in new[] { "azuredevops_variable_group", "azuredevops_build_definition" })
+        {
+            var html = Render(
+                type,
+                """
+                "actions": ["update"],
+                "before": { "name": "vg", "variable": [
+                  { "name": "opened", "value": "SENTINEL-171-opened", "is_secret": true },
+                  { "name": "closed", "value": "OPEN-171-closed", "is_secret": false },
+                  { "name": "flagged", "value": "SENTINEL-171-flagged", "is_secret": false },
+                  { "name": "large", "value": "SENTINEL-171-large", "is_secret": true } ] },
+                "after": { "name": "vg", "variable": [
+                  { "name": "opened", "value": "OPEN-171-opened", "is_secret": false },
+                  { "name": "closed", "value": "SENTINEL-171-closed", "is_secret": true },
+                  { "name": "flagged", "value": "SENTINEL-171-flagged", "is_secret": true },
+                  { "name": "large", "value": "LARGE", "is_secret": false } ] },
+                """.Replace("LARGE", LargeValue, StringComparison.Ordinal)
+                + $"\"before_sensitive\": {beforeSensitive}, \"after_sensitive\": {afterSensitive}");
+
+            html.Should().NotContain("SENTINEL-171")
+                .And.Contain("OPEN-171-opened").And.Contain("OPEN-171-closed").And.Contain(LargeValue, because: type);
+        }
+    }
+
     /// <summary>A rotated secret of a build definition variable stays visible as a change, with both values hidden.</summary>
     [Test]
     public void RotatedBuildVariableSecret_StaysVisible()

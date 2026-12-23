@@ -39,7 +39,9 @@ public class HtmlEntraViewTests
         html.Should().NotContain("SENTINEL-171").And.Contain("(sensitive");
     }
 
-    /// <summary>Every known, non-sensitive value of the view plans is shown.</summary>
+    /// <summary>
+    /// Every known, non-sensitive value of the view plans is shown, also when the other side of its change is sensitive.
+    /// </summary>
     [Test]
     [Arguments(AzureAdViews)]
     [Arguments(MsGraphViews)]
@@ -47,11 +49,6 @@ public class HtmlEntraViewTests
     {
         var plan = Load(planName);
         var (model, html) = HtmlTestSupport.Render(plan, Mapping, "--show-unchanged-values");
-
-        // A value marked sensitive on one side only is hidden on both, as in markdown.
-        var hidden = planName == AzureAdViews
-            ? "azuread_user.jane | after.password"
-            : "msgraph_resource.hook | after.body.notificationUrl";
 
         AttributeCompletenessTestSupport.FindUnexpectedMissingLeaves(
                 planName,
@@ -61,7 +58,7 @@ public class HtmlEntraViewTests
                 AzureMappingFileLoader.Load(Mapping, diagnosticContext: null),
                 showUnchangedValues: false)
             .Select(f => $"{f.ResourceAddress} | {f.Side}.{f.Path}")
-            .Should().Equal(hidden);
+            .Should().BeEmpty();
     }
 
     /// <summary>With identity resolution off, a mapped member shows its name and its ID side by side.</summary>

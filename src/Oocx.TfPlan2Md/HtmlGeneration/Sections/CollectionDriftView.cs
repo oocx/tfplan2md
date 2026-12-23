@@ -41,7 +41,8 @@ internal static class CollectionDriftView
     }
 
     /// <summary>
-    /// Writes both sides of a drifted collection. When one side is masked, both are hidden, as in the markdown report.
+    /// Writes both sides of a drifted collection. A masked side shows the placeholder and the other one stays
+    /// visible; one placeholder stands for two masked sides, as in the markdown report.
     /// </summary>
     /// <param name="context">The report context.</param>
     /// <param name="values">The entry's values.</param>
@@ -49,7 +50,7 @@ internal static class CollectionDriftView
     private static void WriteCollection(HtmlReportContext context, DriftValues values, CollectionDriftPath path)
     {
         var html = context.Writer;
-        if (IsMasked(path.Collection))
+        if (path.Collection is { BeforeState: CollectionState.Masked, AfterState: CollectionState.Masked })
         {
             ValueView.WriteScalar(html, CollectionElementText.SensitivePlaceholder, isSensitive: true);
             return;
@@ -58,7 +59,7 @@ internal static class CollectionDriftView
         var attribute = new AttributeChangeModel { Name = path.Path, Collection = path.Collection };
         html.Text("Before: ");
         ValueView.WriteCollection(html, attribute, beforeSide: true, withMarkers: true, (_, text) => values.Format(path.Path, text), context.Popovers, ports: null);
-        html.Text("After: ");
+        html.Text(" After: ");
         ValueView.WriteCollection(html, attribute, beforeSide: false, withMarkers: true, (_, text) => values.Format(path.Path, text), context.Popovers, ports: null);
     }
 
@@ -68,17 +69,7 @@ internal static class CollectionDriftView
     /// <param name="path">The collection.</param>
     /// <returns>The path and text of each element that is not masked.</returns>
     private static IEnumerable<(string Path, string? Value)> ShownElements(CollectionDriftPath path)
-        => IsMasked(path.Collection)
-            ? []
-            : path.Collection.Before.Concat(path.Collection.After)
-                .Where(element => !element.IsMasked)
-                .Select(element => (path.Path, (string?)CollectionElementText.Of(element, path.Collection.HasMixedKinds)));
-
-    /// <summary>
-    /// Returns whether a side of a collection is masked.
-    /// </summary>
-    /// <param name="collection">The collection.</param>
-    /// <returns><c>true</c> when nothing of it may be shown.</returns>
-    private static bool IsMasked(CollectionChangeModel collection)
-        => collection.BeforeState == CollectionState.Masked || collection.AfterState == CollectionState.Masked;
+        => path.Collection.Before.Concat(path.Collection.After)
+            .Where(element => !element.IsMasked)
+            .Select(element => (path.Path, (string?)CollectionElementText.Of(element, path.Collection.HasMixedKinds)));
 }

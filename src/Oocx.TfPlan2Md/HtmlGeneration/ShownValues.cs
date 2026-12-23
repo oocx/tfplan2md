@@ -36,12 +36,11 @@ internal static class ShownValues
     /// Returns the attribute values the report shows for a resource, before and after, without masked ones.
     /// </summary>
     /// <param name="change">The resource.</param>
-    /// <param name="isMasked">Whether a row's value is hidden.</param>
     /// <returns>The attribute paths and values.</returns>
-    internal static List<KeyValuePair<string, string>> Of(ResourceChangeModel change, Func<AttributeChangeModel, bool> isMasked)
+    internal static List<KeyValuePair<string, string>> Of(ResourceChangeModel change)
     {
         var shown = new List<KeyValuePair<string, string>>();
-        foreach (var row in change.AttributeChanges.Where(row => !isMasked(row)))
+        foreach (var row in change.AttributeChanges)
         {
             if (row.Collection is { } collection)
             {

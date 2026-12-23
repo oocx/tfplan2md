@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Tests.HtmlGeneration;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Sensitivity.SensitiveRenderTestSupport;
 
@@ -10,7 +12,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Sensitivity;
 /// <summary>
 /// Invariant over every resource type in the TestData plans: a value that is marked sensitive in one state only is not
 /// shown when every list of the resource changes its order. Terraform marks values by position, while the report finds
-/// list elements by name or value, so a view that reads the marks by position shows the value.
+/// list elements by name or value, so a view that reads the marks by position shows the value. It holds for both formats.
 /// Related issue: docs/issues/173-markdown-sensitive-leaks/analysis.md.
 /// </summary>
 public class MovedValueInvariantTests
@@ -25,11 +27,16 @@ public class MovedValueInvariantTests
     /// Verifies the invariant for every string attribute of every resource type, marked before or after the change.
     /// </summary>
     /// <param name="markedBefore">Whether the value is marked in the state before the change, or in the one after it.</param>
+    /// <param name="sameValue">Whether both states have the same value.</param>
+    /// <param name="html">Whether the HTML report is checked instead of the markdown report.</param>
     [Test]
-    [Arguments(true, false)]
-    [Arguments(false, false)]
-    [Arguments(false, true)]
-    public void AllResourceTypes_ValueMarkedInOneState_HidesOnlyThatValueWhenListsAreReordered(bool markedBefore, bool sameValue)
+    [Arguments(true, false, false)]
+    [Arguments(false, false, false)]
+    [Arguments(false, true, false)]
+    [Arguments(true, false, true)]
+    [Arguments(false, false, true)]
+    [Arguments(false, true, true)]
+    public void AllResourceTypes_ValueMarkedInOneState_HidesOnlyThatValueWhenListsAreReordered(bool markedBefore, bool sameValue, bool html)
     {
         var failures = new ConcurrentBag<string>();
         var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 4) };
@@ -48,15 +55,18 @@ public class MovedValueInvariantTests
             string PlanWith(string beforeMarks, string afterMarks)
                 => Plan(testCase.Type, testCase.Provider, ["update"], before.ToJsonString(), after.ToJsonString(), beforeMarks, afterMarks);
 
-            var markdown = Render(PlanWith(markedBefore ? marks : "{}", markedBefore ? "{}" : marks), "--show-unchanged-values");
-            if (markdown.Contains(Marker, StringComparison.Ordinal))
+            string Report(string plan) => html
+                ? HtmlTestSupport.Render(new TerraformPlanParser().Parse(plan), mappingPath: null, "--show-unchanged-values").Html
+                : Render(plan, "--show-unchanged-values");
+            var report = Report(PlanWith(markedBefore ? marks : "{}", markedBefore ? "{}" : marks));
+            if (report.Contains(Marker, StringComparison.Ordinal))
             {
                 failures.Add($"shown: {testCase.Type}: {string.Join('.', testCase.Path)}");
             }
 
             if (!sameValue
-                && !markdown.Contains(Public, StringComparison.Ordinal)
-                && Render(PlanWith("{}", "{}"), "--show-unchanged-values").Contains(Public, StringComparison.Ordinal))
+                && !report.Contains(Public, StringComparison.Ordinal)
+                && Report(PlanWith("{}", "{}")).Contains(Public, StringComparison.Ordinal))
             {
                 failures.Add($"hidden without need: {testCase.Type}: {string.Join('.', testCase.Path)}");
             }

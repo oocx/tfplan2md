@@ -129,7 +129,7 @@ internal sealed class AzApiHtmlView(
     /// <returns>The section, or <c>null</c> when the resource has no condition to show.</returns>
     private ConditionSectionModel? Condition(HtmlReportContext context, ResourceChangeModel change, string? type)
     {
-        var input = AzApiRoleAssignmentConditionInput.TryCreateMasked(change, type);
+        var input = AzApiRoleAssignmentConditionInput.TryCreate(change, type);
         var options = new ConditionSectionOptions(context.Model.ShowSensitive, context.Model.ShowUnchangedValues, scopeFormatter?.Identity);
         return input?.HasCondition == true ? ConditionSectionBuilder.Build(input, options, roleResolver, principalMapper) : null;
     }

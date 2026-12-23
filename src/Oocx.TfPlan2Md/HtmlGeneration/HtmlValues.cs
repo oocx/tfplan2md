@@ -12,9 +12,8 @@ namespace Oocx.TfPlan2Md.HtmlGeneration;
 /// Related feature: docs/features/171-html-output/specification.md (§2.4) and architecture.md (§3.4, identities).
 /// </remarks>
 /// <param name="formatter">The value formatter, or <c>null</c> to show every value as it is.</param>
-/// <param name="secretPolicy">The provider rules for values that stay hidden without a Terraform sensitivity mark.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "The one gate between the HTML views and the value formatter: resources, outputs and drift.")]
-internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSecretPolicy? secretPolicy = null)
+internal sealed class HtmlValues(IValueDisplayFormatter? formatter)
 {
     /// <summary>The legends of the resources being written, innermost last.</summary>
     private readonly Stack<List<DisplayIdentity>> _legends = new();
@@ -28,18 +27,8 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSe
     {
         var legend = new List<DisplayIdentity>();
         _legends.Push(legend);
-        return new ResourceValueScope(this, legend, formatter?.BeginResource(change, ShownValues.Of(change, row => IsMasked(change, row))));
+        return new ResourceValueScope(this, legend, formatter?.BeginResource(change, ShownValues.Of(change)));
     }
-
-    /// <summary>
-    /// Returns whether a value must show as <c>(sensitive)</c>: Terraform marks it sensitive, or a provider always hides
-    /// it.
-    /// </summary>
-    /// <param name="change">The resource.</param>
-    /// <param name="row">The attribute row.</param>
-    /// <returns><c>true</c> when the value is hidden.</returns>
-    internal bool IsMasked(ResourceChangeModel change, AttributeChangeModel row)
-        => row.IsSensitive || (secretPolicy?.IsSecret(change, row) ?? false);
 
     /// <summary>
     /// Formats a visible value. Never call it with a masked value.
@@ -108,7 +97,8 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter, IAttributeSe
     /// <param name="value">The text.</param>
     /// <returns><c>true</c> for a placeholder.</returns>
     internal static bool IsPlaceholder(string value)
-        => value.StartsWith("(known after apply", StringComparison.Ordinal) || value.StartsWith("(sensitive", StringComparison.Ordinal);
+        => value.StartsWith("(known after apply", StringComparison.Ordinal) || value.StartsWith("(sensitive", StringComparison.Ordinal)
+            || value.StartsWith(SensitiveValueTokens.UnknownPrefix, StringComparison.Ordinal);
 
     /// <summary>
     /// Adds the identifiers of a display value to the legend of the resource being written.

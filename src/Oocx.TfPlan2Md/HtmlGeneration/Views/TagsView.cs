@@ -1,5 +1,4 @@
 using Oocx.TfPlan2Md.Reporting;
-using Oocx.TfPlan2Md.Reporting.Helpers;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -27,16 +26,10 @@ internal static class TagsView
         html.Start("ul", "tags").Attribute("aria-label", "Tags");
         foreach (var tag in tags)
         {
-            var value = table.Change.Action is TerraformActions.Delete or TerraformActions.Forget ? tag.Before : tag.After;
-            var masked = table.IsMasked(tag);
-            if (masked)
-            {
-                value = string.IsNullOrEmpty(value) ? value : CollectionElementText.SensitivePlaceholder;
-            }
-
-            var text = TagKey(tag.Name) + ": " + (value ?? string.Empty);
+            var beforeSide = table.Change.Action is TerraformActions.Delete or TerraformActions.Forget;
+            var text = TagKey(tag.Name) + ": " + ((beforeSide ? tag.Before : tag.After) ?? string.Empty);
             html.Start("li").StartCode(text);
-            if (masked)
+            if (tag.IsHidden(beforeSide))
             {
                 html.Attribute("data-kind", "sensitive");
             }

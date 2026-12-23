@@ -1,7 +1,7 @@
 {
   "type": "fix",
   "slug": "173-markdown-sensitive-leaks",
-  "stage": "uat-tester",
+  "stage": "code-reviewer",
   "status": "running",
   "gates": {
     "spec": "n/a",
@@ -9,7 +9,7 @@
     "uat": "n/a"
   },
   "attempts": {
-    "developer": 5
+    "developer": 6
   },
   "open_questions": [
     {

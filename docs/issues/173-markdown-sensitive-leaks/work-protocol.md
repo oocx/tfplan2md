@@ -106,3 +106,11 @@
 - **Artifacts Produced:** state.json (accepted_findings)
 - **Problems Encountered:** Four review rounds each found rarer variants of the same kind of leak.
 - **Cost:** unavailable (no review was run for this entry)
+
+### Developer (round 7)
+
+- **Date:** 2026-12-23
+- **Summary:** The Maintainer decided on 2026-12-23: sensitive values must always be hidden, values that are not sensitive must always be visible, everywhere. Every view now hides a value only in the state that marks it. An old value that the plan marks as sensitive without changing it is hidden too, because it is the sensitive value now. The rules that shared marks both ways are removed. Outputs behave as on main again. This also answers the open question about entries of plain lists: they follow the same rule. Of the five accepted leaks, the drift of a parent with a new secret child is fixed; in the other four the new value is not marked, so it is visible on purpose. Evidence for commit 0391a5d0: Release build 0 warnings; full suite 3804 tests, 0 failed (3784 without Docker, 20 Docker tests ran and passed); coverage line 95.60 %, branch 87.44 %; format clean; markdown of all plans in TestData and examples without sensitive values byte-identical to main in five modes; MovedValueInvariantTests checks for every string attribute of every resource type that the secret is hidden and the public value in the other state is visible; amd64 image 1,924,825 bytes against 1,903,901 for 1.54.2.
+- **Artifacts Produced:** SensitiveSameValue.cs; SensitivityHelper.cs; MaskedStates.cs; SecretVariableValues.cs; provider views; tests; docs; demo reports
+- **Problems Encountered:** None
+- **Cost:** unavailable (work was done in the driving session, which reports no usage per role)

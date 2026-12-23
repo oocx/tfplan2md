@@ -73,4 +73,11 @@
 - **Artifacts Produced:** SensitiveJsonValue.cs; SensitiveMovedValues.cs; SensitiveMarkSharing.cs; SensitiveChildRows.cs; RenamedSecretVariables.cs; TestData/Sensitivity; release-notes.md; uat-plan.md; demo reports
 - **Problems Encountered:** Three review rounds each found further leaks of the same kinds.
 - **Cost:** unavailable (work was done in the driving session, which reports no usage per role)
+
+### Developer (round 5)
+
+- **Date:** 2026-12-23
+- **Summary:** The Maintainer granted one more attempt after the third review. Closed the findings that were still open. Names, member ids and values that only a child resource marks are now hidden in the table and in the drift section of the parent; the drift groups stay as they are. This replaces the comparison of table cells, so a public text that mentions the placeholder cannot match any more. The report-wide test now compares each resource section with its --show-sensitive form: no row may disappear, and a section with a secret must show a placeholder. Evidence for commit aac71c73: Release build with 0 warnings; full suite 3785 passed, 0 failed; coverage line 95.62 %, branch 87.60 %; Docker tests: ran, 20 passed; dotnet format --verify-no-changes: clean. Byte comparison in 5 modes: no existing plan in TestData or examples differs. 1500 routes that become resources: 2.1 s, main 1.6 s. No UAT pull requests were created.
+- **Artifacts Produced:** SensitiveChildMarks.cs; SensitiveChildElements.cs; SensitiveChildResource.cs; DriftCollectionContext.cs; SecretsPlanSensitivityTests.cs; TestData/Sensitivity; demo reports
+- **Problems Encountered:** None
 - **Cost:** unavailable (work was done in the driving session, which reports no usage per role)

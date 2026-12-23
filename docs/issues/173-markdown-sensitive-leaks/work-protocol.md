@@ -114,3 +114,19 @@
 - **Artifacts Produced:** SensitiveSameValue.cs; SensitivityHelper.cs; MaskedStates.cs; SecretVariableValues.cs; provider views; tests; docs; demo reports
 - **Problems Encountered:** None
 - **Cost:** unavailable (work was done in the driving session, which reports no usage per role)
+
+### Code Reviewer (round 6)
+
+- **Date:** 2026-12-23
+- **Summary:** Reviewed against origin/main in codex (gpt-6.2-sol). Verdict: REWORK. Findings: 6 Blocker, 3 Major, 2 Minor, 1 Suggestion
+- **Artifacts Produced:** docs/issues/173-markdown-sensitive-leaks/code-review.md
+- **Problems Encountered:** None
+- **Cost:** unavailable (reviewer CLI reported no usage)
+
+### Developer (round 8)
+
+- **Date:** 2026-12-23
+- **Summary:** Fixed the valid findings of the fifth review in commit e1d59857: IDs of a sensitive role condition are no longer listed as referenced IDs; flags count as values when a plan marks an old value; names with a dot are not mistaken for nested attributes; an empty public list is visible when the other side is sensitive; the drift section shows a public value that differs from the secret of the managed child; unused helpers removed; style guide corrected; the UAT plan has a role condition with an ID, a named value, a msgraph resource, a route name and a group member. Not changed: (1) a removed old value that the new state also shows without a mark is public; (2) API Management named values with secret=false stay visible although the provider marks every value (decision of issue 167, D6); (3) names in secret_variable stay visible although the provider marks the whole set (decision of issue 167, D2); (4) the Maintainer asked for the model change in the same session. No reviewer has seen commit e1d59857. Evidence: full suite 3809 tests, 0 failed, 20 Docker tests among them; coverage line 95.62 %, branch 87.51 %; markdown of plans without sensitive values byte-identical to main.
+- **Artifacts Produced:** ConditionSectionBuilder.cs; SensitiveSameValue.cs; ObjectCollectionClassifier.cs; ResourceChangeStage.CollectionSensitivity.cs; uat-plan.json; tests; demo reports
+- **Problems Encountered:** None
+- **Cost:** unavailable (work was done in the driving session, which reports no usage per role)

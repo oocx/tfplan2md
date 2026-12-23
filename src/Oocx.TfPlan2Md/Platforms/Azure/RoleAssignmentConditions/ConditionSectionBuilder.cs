@@ -55,8 +55,8 @@ internal static class ConditionSectionBuilder
         }
 
         var references = ConditionReferenceResolver.Resolve(
-            before.HasText ? before.Text : null,
-            after.HasText ? after.Text : null,
+            VisibleText(before, context),
+            VisibleText(after, context),
             roleResolver,
             principalMapper,
             input.ResourceAddress,
@@ -248,6 +248,13 @@ internal static class ConditionSectionBuilder
             return isMarked && !context.ShowSensitive;
         }
     }
+
+    /// <summary>
+    /// Returns the text of a condition that the report may show. The IDs in a sensitive condition must not be resolved,
+    /// because they would be listed as referenced IDs and in the debug output.
+    /// </summary>
+    private static string? VisibleText(ConditionSide side, IRenderContext context)
+        => side.HasText && (context.ShowSensitive || !side.IsSensitive) ? side.Text : null;
 
     /// <summary>
     /// Returns whether a changed condition is sensitive on one side only, so that the other side stays visible.

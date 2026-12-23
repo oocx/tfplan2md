@@ -198,6 +198,35 @@ public class MovedValueSensitivityTests
     }
 
     /// <summary>
+    /// Verifies that the IDs in a sensitive condition are not listed, neither in the section nor in the debug output.
+    /// </summary>
+    /// <param name="markedBefore">Whether the before state has the mark.</param>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public void RoleAssignment_ConditionMarkedInOneState_HidesItsIds(bool markedBefore)
+    {
+        const string secretId = "7b93efb6-c293-44a7-a598-2cc53a884eee";
+        const string openId = "2a2b9908-6ea1-4ae2-8e65-a410df84e7d1";
+        string State(string id) => $$"""{"scope":"/subscriptions/00000000-0000-0000-0000-000000000000","role_definition_name":"Reader","principal_id":"p","condition":"@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {{{id}}}","condition_version":"2.0"}""";
+        const string marks = """{"condition":true}""";
+
+        var markdown = Render(
+            Plan("azurerm_role_assignment", AzureRm, ["update"], State(markedBefore ? secretId : openId), State(markedBefore ? openId : secretId), markedBefore ? marks : "{}", markedBefore ? "{}" : marks),
+            "--debug");
+
+        markdown.Should().NotContain(secretId).And.Contain(openId);
+    }
+
+    /// <summary>
+    /// Verifies that an empty list without a mark is visible when the other side is sensitive as a whole.
+    /// </summary>
+    [Test]
+    public void TextList_EmptyWithoutMark_IsVisible()
+        => Render(Plan("foo_thing", Generic, ["update"], """{"items":["LEAK"]}""", """{"items":[]}""", """{"items":true}""", "{}"))
+            .Should().Contain("| items | `(sensitive)` | `[]` |");
+
+    /// <summary>
     /// Verifies that an API Management named value is hidden only in the state in which it is a secret.
     /// </summary>
     /// <param name="secretBefore">Whether the value is a secret before the change, or after it.</param>

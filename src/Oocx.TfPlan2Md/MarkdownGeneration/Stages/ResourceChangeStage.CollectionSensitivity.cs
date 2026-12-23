@@ -56,8 +56,8 @@ internal sealed partial class ResourceChangeStage
         var hidden = SensitivityHelper.HiddenSides(
             beforeMarks is null || SensitivityHelper.IsSensitiveAttribute(beforePath, null, beforeSensitive, NoMarks),
             afterMarks is null || SensitivityHelper.IsSensitiveAttribute(null, afterPath, NoMarks, afterSensitive),
-            beforeCount > 0,
-            afterCount > 0);
+            collection.Before is { ValueKind: JsonValueKind.Array },
+            collection.After is { ValueKind: JsonValueKind.Array });
         return new CollectionSensitivity(
             hidden.Before,
             hidden.After,

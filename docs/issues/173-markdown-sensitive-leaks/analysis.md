@@ -63,8 +63,7 @@ longer sensitive, so it was replaced.
 
 All views now read the marks of each side separately (`SensitivityHelper.HiddenSides`, `MaskedStates`). One small pass at
 the start of `ReportModelBuilder.Build` covers the values that a newer state marks (`SensitivePlanMarks`,
-`SensitiveSameValue`). It compares texts and numbers at the same attribute path and ignores list positions. Flags are left
-out, because `true` does not identify a value. The pass also covers the drift of the same resource.
+`SensitiveSameValue`). It compares values at the same attribute path and ignores list positions. The pass also covers the drift of the same resource.
 `SensitivePriorState` and `SensitivePriorMarks` align the marks of the prior state with those of the changes, because
 both describe the same moment. `SensitiveChildMarks` does the same for the two forms of a child.
 

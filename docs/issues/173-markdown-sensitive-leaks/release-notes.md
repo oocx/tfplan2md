@@ -34,3 +34,4 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md:latest > plan.md
 - `fix: hide names and values in a parent that only the child resource marks`
 - `fix: show changed build definition secrets and public values of blocks with equal names`
 - `fix: show values that are not sensitive on their side of a change`
+- `fix: hide IDs of sensitive role conditions and other findings of the fifth review`

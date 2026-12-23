@@ -16,7 +16,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 internal static class SensitiveSameValue
 {
     /// <summary>
-    /// Marks the texts and numbers of the older state that the newer state marks in the same attribute. List indices do not
+    /// Marks the values of the older state that the newer state marks in the same attribute. List indices do not
     /// matter, because elements can move. A value that the newer state also shows without a mark is public and stays visible.
     /// </summary>
     /// <param name="newer">The newer state, or another copy of the same state.</param>
@@ -43,7 +43,8 @@ internal static class SensitiveSameValue
     }
 
     /// <summary>
-    /// Calls an action for every text and number. Flags and empty texts are left out: they do not identify a value.
+    /// Calls an action for every single value. The path has the length of each name, so that a name with a dot is not mistaken
+    /// for a nested attribute.
     /// </summary>
     private static void Visit(
         JsonElement value,
@@ -58,7 +59,7 @@ internal static class SensitiveSameValue
             case JsonValueKind.Object:
                 foreach (var property in value.EnumerateObject())
                 {
-                    Visit(property.Value, marks.Property(property.Name), $"{path}.{property.Name}", isMarked, action);
+                    Visit(property.Value, marks.Property(property.Name), $"{path}.{property.Name.Length}:{property.Name}", isMarked, action);
                 }
 
                 break;
@@ -70,8 +71,7 @@ internal static class SensitiveSameValue
                 }
 
                 break;
-            case JsonValueKind.Number:
-            case JsonValueKind.String when !value.ValueEquals(string.Empty):
+            case JsonValueKind.Number or JsonValueKind.String or JsonValueKind.True or JsonValueKind.False:
                 action($"{path}\n{value.GetRawText()}", marks, isMarked);
                 break;
         }

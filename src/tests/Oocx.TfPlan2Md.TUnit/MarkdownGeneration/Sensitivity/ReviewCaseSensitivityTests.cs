@@ -38,7 +38,7 @@ public class ReviewCaseSensitivityTests
     [Arguments("ResourceWithPublicNameBecomesInlineRoute", "azurerm_route.r")]
     [Arguments("ManagedChildWithSecretNameInDrift", "drift matches managed")]
     [Arguments("ManagedChildWithSecretNameDiffersInDrift", "differs from managed")]
-    [Arguments("ManagedChildWithSecretValueInDrift", "next_hop_in_ip_address")]
+    [Arguments("ManagedChildWithSecretValueInDrift", "<code>OPEN-0</code> → <code>(sensitive)</code>")]
     [Arguments("ManagedMemberWithSecretIdInDrift", "azuread_group_member.r")]
     [Arguments("InlineMemberBecomesResource", "members attribute")]
     [Arguments("BuildSecretTakesOverVariable", "PUBLIC")]

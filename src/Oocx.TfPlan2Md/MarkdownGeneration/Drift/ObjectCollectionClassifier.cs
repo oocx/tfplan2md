@@ -159,7 +159,11 @@ internal static class ObjectCollectionClassifier
 
         return new DriftAttributeLine(relativeName, Hide(row.Before), Hide(row.After), differs, lacks, managedValue);
 
-        string? Hide(string? value) => isHidden && !string.IsNullOrEmpty(value) ? CollectionValues.SensitivePlaceholder : value;
+        string? Hide(string? value) => isHidden && !string.IsNullOrEmpty(value) && !DiffersFromChild(value) ? CollectionValues.SensitivePlaceholder : value;
+
+        // Another value than the sensitive one of the child is public. Lists and blocks are not compared and stay hidden.
+        bool DiffersFromChild(string value) => DriftJson.Property(child!.Values, property) is { ValueKind: JsonValueKind.String or JsonValueKind.Number } childValue
+            && !string.Equals(childValue.ToString(), value, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

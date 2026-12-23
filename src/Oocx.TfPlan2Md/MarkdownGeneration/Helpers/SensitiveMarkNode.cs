@@ -78,19 +78,6 @@ internal sealed class SensitiveMarkNode
     }
 
     /// <summary>
-    /// Returns a text that is equal for two structures exactly when they mark the same values.
-    /// </summary>
-    /// <returns>The text; empty when nothing is marked.</returns>
-    internal string Signature()
-        => IsMarked
-            ? "*"
-            : string.Concat(
-                _items.Select((item, index) => (Key: $"[{index}", Marks: item.Signature()))
-                    .Concat(_properties.OrderBy(property => property.Key, StringComparer.Ordinal).Select(property => (Key: $"{{{property.Key}", Marks: property.Value.Signature())))
-                    .Where(entry => entry.Marks.Length > 0)
-                    .Select(entry => $"{entry.Key}:{entry.Marks}}}"));
-
-    /// <summary>
     /// Counts the marks. Marks are only ever added, so an equal count means nothing changed.
     /// </summary>
     /// <returns>The number of marked nodes.</returns>

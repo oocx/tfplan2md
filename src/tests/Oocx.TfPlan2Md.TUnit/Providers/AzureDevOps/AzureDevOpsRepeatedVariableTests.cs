@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Sensitivity.SensitiveRenderTestSupport;
@@ -27,8 +28,8 @@ public class AzureDevOpsRepeatedVariableTests
     {
         var block = Update(type, [Variable("dup", "LEAK_OLD", true), Variable("dup", "OPEN-x")], [Variable("dup", "OPEN-new"), Variable("dup", "OPEN-x")]);
 
-        block.Should().NotContain("LEAK").And.Contain("OPEN-new").And.NotContain("OPEN-x");
-        Rows(block, "dup").Should().ContainSingle().Which.Should().Contain("🔄").And.Contain("sensitive");
+        block.Should().NotContain("LEAK").And.NotContain("OPEN-x");
+        Rows(block, "dup").Should().ContainSingle().Which.Should().Contain("🔄").And.Contain("(sensitive / hidden)").And.Contain("OPEN-new");
     }
 
     /// <summary>
@@ -107,10 +108,13 @@ public class AzureDevOpsRepeatedVariableTests
         => ResourceBlock(Render(Plan(type, "registry.terraform.io/microsoft/azuredevops", ["update"], State(before), State(after), marks, marks), extraArgs), "ex");
 
     /// <summary>
-    /// Returns the table rows of the variables with exactly this name.
+    /// Returns the table rows of the variables with exactly this name, without the markup of the differences and icons.
     /// </summary>
     private static List<string> Rows(string block, string name)
-        => block.Split('\n').Where(line => line.StartsWith('|') && line.Contains($"| `{name}` |", StringComparison.Ordinal)).ToList();
+        => Regex.Replace(block, "<[^>]+>|🆔\u00a0", string.Empty, RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(5))
+            .Split('\n')
+            .Where(line => line.StartsWith('|') && line.Contains($"| `{name}` |", StringComparison.Ordinal))
+            .ToList();
 
     /// <summary>
     /// Returns the state of a resource with variables.

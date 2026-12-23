@@ -46,8 +46,8 @@ public class AzApiJsonTextSensitivityTests
         {
             var block = ResourceBlock(markdown, "ex");
             markdown.Should().NotContain("LEAK");
-            block.Should().Contain("| password | `(sensitive)` | `(sensitive)` |");
-            block.Should().Contain("| port | `(sensitive)` | `(sensitive)` |", "1.0 and 1 are the same number");
+            block.Should().Contain("| password | (sensitive) | (sensitive) |");
+            block.Should().Contain("| port | (sensitive) | (sensitive) |", "1.0 and 1 are the same number");
             block.Should().Contain("| pin | `OPEN_OLD` | `(sensitive)` |");
         }
     }

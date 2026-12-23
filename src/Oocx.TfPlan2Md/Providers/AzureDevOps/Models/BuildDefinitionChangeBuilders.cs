@@ -29,9 +29,7 @@ internal static class BuildDefinitionChangeBuilders
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
-        var beforeNames = new HashSet<string>(beforeVariables.Select(v => v.Name), StringComparer.OrdinalIgnoreCase);
-        return afterVariables
-            .Where(variable => !beforeNames.Contains(variable.Name))
+        return Match(beforeVariables, afterVariables).Added
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
             .Select(variable => BuildDefinitionFormatters.CreateAddedRow(variable, providerName, valueFormatterRegistry))
             .ToList();
@@ -51,9 +49,7 @@ internal static class BuildDefinitionChangeBuilders
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
-        var afterNames = new HashSet<string>(afterVariables.Select(v => v.Name), StringComparer.OrdinalIgnoreCase);
-        return beforeVariables
-            .Where(variable => !afterNames.Contains(variable.Name))
+        return Match(beforeVariables, afterVariables).Removed
             .OrderBy(variable => variable.Name, StringComparer.Ordinal)
             .Select(variable => BuildDefinitionFormatters.CreateRemovedRow(variable, providerName, valueFormatterRegistry))
             .ToList();
@@ -75,12 +71,9 @@ internal static class BuildDefinitionChangeBuilders
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
-        var beforeLookup = beforeVariables.ToDictionary(v => v.Name, StringComparer.OrdinalIgnoreCase);
-
-        return afterVariables
-            .Where(after => beforeLookup.TryGetValue(after.Name, out var before) && !VariablesEqual(before!, after))
-            .OrderBy(variable => variable.Name, StringComparer.Ordinal)
-            .Select(after => BuildDefinitionFormatters.CreateDiffRow(beforeLookup[after.Name], after, largeValueFormat, providerName, valueFormatterRegistry))
+        return Match(beforeVariables, afterVariables).Changed
+            .OrderBy(pair => pair.After.Name, StringComparer.Ordinal)
+            .Select(pair => BuildDefinitionFormatters.CreateDiffRow(pair.Before, pair.After, largeValueFormat, providerName, valueFormatterRegistry))
             .ToList();
     }
 
@@ -98,14 +91,20 @@ internal static class BuildDefinitionChangeBuilders
         string? providerName,
         ValueFormatterRegistry? valueFormatterRegistry = null)
     {
-        var beforeLookup = beforeVariables.ToDictionary(v => v.Name, StringComparer.OrdinalIgnoreCase);
-
-        return afterVariables
-            .Where(after => beforeLookup.TryGetValue(after.Name, out var before) && VariablesEqual(before!, after))
-            .OrderBy(variable => variable.Name, StringComparer.Ordinal)
-            .Select(variable => BuildDefinitionFormatters.CreateUnchangedRow(variable, providerName, valueFormatterRegistry))
+        return Match(beforeVariables, afterVariables).Unchanged
+            .OrderBy(pair => pair.After.Name, StringComparer.Ordinal)
+            .Select(pair => BuildDefinitionFormatters.CreateUnchangedRow(pair.After, providerName, valueFormatterRegistry))
             .ToList();
     }
+
+    /// <summary>
+    /// Pairs the variables of both states.
+    /// </summary>
+    /// <param name="beforeVariables">Variables from the before state.</param>
+    /// <param name="afterVariables">Variables from the after state.</param>
+    /// <returns>The pairs and the variables without a partner.</returns>
+    private static AzureDevOpsVariableMatches<BuildDefinitionVariableValues> Match(IReadOnlyList<BuildDefinitionVariableValues> beforeVariables, IReadOnlyList<BuildDefinitionVariableValues> afterVariables)
+        => AzureDevOpsVariableMatches<BuildDefinitionVariableValues>.Create(beforeVariables, afterVariables, variable => variable.Name, VariablesEqual);
 
     /// <summary>
     /// Determines if two variables are equal by comparing standard and uncolumned attributes.

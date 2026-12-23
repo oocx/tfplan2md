@@ -35,8 +35,8 @@ internal sealed class SensitiveChildResource
         _isDrift = isDrift;
         Index = index;
         _resource = resource;
-        _before = SensitiveState.Before(resource.Change);
-        _after = SensitiveState.After(resource.Change);
+        _before = SensitiveState.Before(resource.Change, resource.Type);
+        _after = SensitiveState.After(resource.Change, resource.Type);
         States = Array.FindAll([_before, _after], state => state.Exists);
         HasMarks = Array.Exists(States, state => state.Marks.HasMarks);
     }

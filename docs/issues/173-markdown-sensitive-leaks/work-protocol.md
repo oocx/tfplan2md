@@ -81,3 +81,12 @@
 - **Artifacts Produced:** SensitiveChildMarks.cs; SensitiveChildElements.cs; SensitiveChildResource.cs; DriftCollectionContext.cs; SecretsPlanSensitivityTests.cs; TestData/Sensitivity; demo reports
 - **Problems Encountered:** None
 - **Cost:** unavailable (work was done in the driving session, which reports no usage per role)
+
+### Code Reviewer (round 4)
+
+- **Date:** 2026-12-23
+- **Summary:** Reviewed against origin/main in codex (gpt-6.2-sol). Verdict: REWORK. Findings: 5 Blocker, 4 Major, 1 Minor
+- **Artifacts Produced:** docs/issues/173-markdown-sensitive-leaks/code-review.md
+- **Problems Encountered:** None
+- **Cost:** unavailable (reviewer CLI reported no usage)
+- **Cost:** unavailable (codex exec reports no usage to the session)

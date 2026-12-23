@@ -1,0 +1,21 @@
+{
+  "type": "fix",
+  "slug": "174-json-text-leak-and-duplicate-variables",
+  "stage": "developer",
+  "status": "running",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": [
+    {
+      "q": "Should the fix also cover JSON text in other resource types (for example jsonencode in a policy attribute)? Those views show the text as one value, so hiding one unchanged secret in it means hiding the whole old text.",
+      "assumed": "No. The fix covers the body of AzApi resources, which includes their drift. Other resource types keep the rule of item 173: the old text stays visible unless its own state marks it.",
+      "raised_by": "issue-analyst",
+      "raised_at": "2026-12-23",
+      "visible": true
+    }
+  ]
+}

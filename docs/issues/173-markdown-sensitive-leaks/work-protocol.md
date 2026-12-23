@@ -56,3 +56,20 @@
 - **Artifacts Produced:** SensitivePriorMarks.cs; SensitiveChildRows.cs; SensitiveState.cs; TestData/Sensitivity; uat-plan.json
 - **Problems Encountered:** None
 - **Cost:** unavailable (work was done in the driving session, which reports no usage per role)
+
+### Code Reviewer (round 3)
+
+- **Date:** 2026-12-23
+- **Summary:** Reviewed against origin/main in codex (gpt-6.2-sol). Verdict: REWORK. Findings: 5 Blocker, 4 Major, 1 Minor
+- **Artifacts Produced:** docs/issues/173-markdown-sensitive-leaks/code-review.md
+- **Problems Encountered:** None
+- **Cost:** unavailable (reviewer CLI reported no usage)
+- **Cost:** unavailable (codex exec reports no usage to the session)
+
+### Developer (round 4)
+
+- **Date:** 2026-12-23
+- **Summary:** Worked on the findings of the third review round (Codex, gpt-6.2-sol, verdict REWORK). This was the third rework, so the run is blocked for the Maintainer and no reviewer has seen these fixes. Fixed, with a test each: a mixed list that becomes a plain list, a block renamed together with its secret attribute, an existing variable that takes over a removed secret, and a public text that mentions the placeholder. Reading wide objects no longer takes quadratic time (20000 keys: 2.9 s, main 2.4 s). OPEN, two findings rated Blocker: when only a child resource marks its own name, the block of the same name in the parent still shows that name, in the child table and in the drift section; see 'Not covered' in analysis.md. OPEN, one Major: the report-wide test does not check the rows of each resource; single leaks have their own tests. Evidence for commit 6ed6327f: Release build clean; full suite 3778 passed, 0 failed; coverage line 95.63 %, branch 87.57 %; Docker tests: ran, 20 passed; dotnet format --verify-no-changes: clean. Byte comparison in 5 modes: no existing plan in TestData or examples differs. No UAT pull requests were created.
+- **Artifacts Produced:** SensitiveJsonValue.cs; SensitiveMovedValues.cs; SensitiveMarkSharing.cs; SensitiveChildRows.cs; RenamedSecretVariables.cs; TestData/Sensitivity; release-notes.md; uat-plan.md; demo reports
+- **Problems Encountered:** Three review rounds each found further leaks of the same kinds.
+- **Cost:** unavailable (work was done in the driving session, which reports no usage per role)

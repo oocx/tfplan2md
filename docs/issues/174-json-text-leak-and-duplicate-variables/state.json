@@ -8,7 +8,9 @@
     "arch": "n/a",
     "uat": "n/a"
   },
-  "attempts": {},
+  "attempts": {
+    "developer": 1
+  },
   "open_questions": [
     {
       "q": "Should the fix also cover JSON text in other resource types (for example jsonencode in a policy attribute)? Those views show the text as one value, so hiding one unchanged secret in it means hiding the whole old text.",

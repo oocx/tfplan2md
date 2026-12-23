@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
@@ -28,19 +27,15 @@ public class MovedValueInvariantTests
     /// </summary>
     /// <param name="markedBefore">Whether the value is marked in the state before the change, or in the one after it.</param>
     /// <param name="sameValue">Whether both states have the same value.</param>
-    /// <param name="html">Whether the HTML report is checked instead of the markdown report.</param>
     [Test]
-    [Arguments(true, false, false)]
-    [Arguments(false, false, false)]
-    [Arguments(false, true, false)]
-    [Arguments(true, false, true)]
-    [Arguments(false, false, true)]
-    [Arguments(false, true, true)]
-    public void AllResourceTypes_ValueMarkedInOneState_HidesOnlyThatValueWhenListsAreReordered(bool markedBefore, bool sameValue, bool html)
+    [Arguments(true, false)]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    public void AllResourceTypes_ValueMarkedInOneState_HidesOnlyThatValueWhenListsAreReordered(bool markedBefore, bool sameValue)
     {
-        var failures = new ConcurrentBag<string>();
-        var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 4) };
-        Parallel.ForEach(CollectCases(), options, testCase =>
+        // One thread for each argument set: with code coverage, more threads compete for the same counters and take longer.
+        var failures = new List<string>();
+        foreach (var testCase in CollectCases())
         {
             var marked = testCase.State.DeepClone();
             Set(marked, testCase.Path, 0, Marker);
@@ -55,22 +50,27 @@ public class MovedValueInvariantTests
             string PlanWith(string beforeMarks, string afterMarks)
                 => Plan(testCase.Type, testCase.Provider, ["update"], before.ToJsonString(), after.ToJsonString(), beforeMarks, afterMarks);
 
-            string Report(string plan) => html
-                ? HtmlTestSupport.Render(new TerraformPlanParser().Parse(plan), mappingPath: null, "--show-unchanged-values").Html
-                : Render(plan, "--show-unchanged-values");
-            var report = Report(PlanWith(markedBefore ? marks : "{}", markedBefore ? "{}" : marks));
-            if (report.Contains(Marker, StringComparison.Ordinal))
+            (string Format, string Text)[] Reports(string plan)
             {
-                failures.Add($"shown: {testCase.Type}: {string.Join('.', testCase.Path)}");
+                var (markdown, html) = HtmlTestSupport.RenderBoth(new TerraformPlanParser().Parse(plan), "--show-unchanged-values");
+                return [("markdown", markdown), ("HTML", html)];
             }
 
-            if (!sameValue
-                && !report.Contains(Public, StringComparison.Ordinal)
-                && Report(PlanWith("{}", "{}")).Contains(Public, StringComparison.Ordinal))
+            foreach (var (format, report) in Reports(PlanWith(markedBefore ? marks : "{}", markedBefore ? "{}" : marks)))
             {
-                failures.Add($"hidden without need: {testCase.Type}: {string.Join('.', testCase.Path)}");
+                if (report.Contains(Marker, StringComparison.Ordinal))
+                {
+                    failures.Add($"shown in {format}: {testCase.Type}: {string.Join('.', testCase.Path)}");
+                }
+
+                if (!sameValue
+                    && !report.Contains(Public, StringComparison.Ordinal)
+                    && Reports(PlanWith("{}", "{}")).Single(other => other.Format == format).Text.Contains(Public, StringComparison.Ordinal))
+                {
+                    failures.Add($"hidden in {format} without need: {testCase.Type}: {string.Join('.', testCase.Path)}");
+                }
             }
-        });
+        }
 
         string.Join(Environment.NewLine, failures.Order(StringComparer.Ordinal)).Should().BeEmpty();
     }

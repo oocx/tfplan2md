@@ -29,6 +29,19 @@ internal static partial class HtmlTestSupport
     }
 
     /// <summary>
+    /// Renders both reports of a plan from one model, as a run with <c>--output</c> and <c>--html-output</c> does.
+    /// </summary>
+    /// <param name="plan">The parsed plan.</param>
+    /// <param name="extraArgs">Further CLI arguments.</param>
+    /// <returns>The markdown report and the HTML report.</returns>
+    internal static (string Markdown, string Html) RenderBoth(TerraformPlan plan, params string[] extraArgs)
+    {
+        var services = new CompositionRoot(CliParser.Parse([.. extraArgs, "--output", "report.md", "--html-output", "report.html", "plan.json"])).ComposeServices();
+        var model = services.ModelBuilder.Build(plan);
+        return (services.Renderer.Render(model), services.HtmlRenderer!.Render(model));
+    }
+
+    /// <summary>
     /// Builds the model of a plan and composes the HTML renderer as <c>--format html</c> does.
     /// </summary>
     /// <param name="plan">The parsed plan.</param>

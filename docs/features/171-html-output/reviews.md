@@ -187,3 +187,23 @@ one is rejected. No hidden value and no markdown difference was found.
 
 **Next review:** #14, Antigravity (`gemini-4-neon`), from the commit "chore(release): refuse staged changes in the 2.x
 pre-release script", which holds the first review #13 fixes and is not reviewed yet.
+
+**Review #14** (Antigravity `gemini-4-neon` from `3edc6eeb^`: review #13 fixes, the 1.54.3 merge with `1d94fdc1`, and the
+per-side rule in HTML; [report](reviews/14-gemini.md)): REWORK, 1 Blocker, 1 Major, 2 Minor. All were checked against the
+code and are valid. No change of the 173 fix was lost in the merge.
+
+- Blocker, HTML part fixed: a secret condition inside a JSON text body was shown when the new state marks the body and
+  another value of it changes. The condition section now reads the expanded body, where equal values share their marks.
+- Blocker, markdown part **open, also in 1.54.3:** in the same case the "Before" column of the body table shows unchanged
+  secret values. Reproduced with 1.54.3. It needs a fix on `main`, so the markdown of both versions stays the same.
+- Major: a value that is sensitive and known only after apply (`🔒(known after apply)`) was dropped from Azure DevOps variable
+  tables, build definition blocks and firewall headings, and a JSON text body read as removed. One shared helper now
+  reads the label in all places.
+- Minor, fixed: a variable matched by position (its name is known only after apply) that stops being secret kept its new
+  public value hidden. Each side now follows its own state. The markdown table already showed the value.
+- Found while checking, **open, also in 1.54.2 and 1.54.3:** a variable group with two variables of the same name ends
+  with "Argument_AddingDuplicateWithKey" and no report, in both formats.
+- Minor, **not done:** `AzApiJsonTextExpander.cs` has 348 lines, above the 300-line guideline.
+
+**Next review:** #15, Codex (`gpt-6.2-sol`), from the commit "fix(html): hide conditions in JSON text bodies and keep
+unknown sensitive values".

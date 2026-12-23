@@ -1,0 +1,66 @@
+# Code Review: 171-html-output
+
+**Reviewer:** gemini (gemini-4-neon) · **Base:** `3edc6eeb^` · **Date:** 2026-12-23
+
+## Summary
+
+Reviewed 3edc6eeb^...HEAD for feature 171 (review #13 fixes, NativeAOT size optimization, CI/browser-test updates, the 1.54.3 / issue 173 merge including unreviewed main commit 1d94fdc1, and HTML per-side sensitivity commit 6cec2ac6). The review #13 script/test fixes, NativeAOT optimization, browser-test isolation, and merge conflict resolutions are clean, and most of the per-side sensitivity rule works well. However, tracing AzAPI JSON-string bodies and sensitive computed values revealed a Blocker secret leak in both HTML ABAC conditions and Markdown AzAPI body/condition rendering when after_sensitive adds a mark to a JSON-string body, plus a Major data-loss bug where sensitive unknown-after-apply values (🔒 prefix) are dropped in AzAPI JSON-text expansion and Azure DevOps variable tables.
+
+## Verification Results
+
+From docs/features/171-html-output/decisions.md (2026-12-23 handoff after 8ecb46bc and 6cec2ac6):
+
+- scripts/test-2x.sh --all: 4,196 of 4,196 passed.
+- Differential check across 224 plans in 4 modes (896 runs): Markdown matches 1.54.3 with 0 differences; HTML differs from pre-merge only on plans with sensitive values.
+- html-validate 11.29.0: passed on all 896 generated HTML reports.
+- Demo report size: artifacts/comprehensive-demo.html regenerated at 6cec2ac (139,552 bytes, ≤ 300 KB).
+- Prior 2026-12-22 handoff (at 1fc626f0, before the 1.54.3 merge): full CI run 51095720906 passed (4,056 tests, ARM64 image 1,987,272 bytes vs 2,200,000 limit, 20 Docker tests).
+
+Absent / unverified after the 1.54.3 merge (8ecb46bc / 6cec2ac6):
+
+- dotnet format --verify-no-changes is not recorded for the post-merge commits.
+- Local Docker-category tests (scripts/run-docker-tests.sh), CoverageEnforcer, and post-merge ARM64 NativeAOT binary size (after adding 173's Sensitive*.cs helpers and AzureDevOpsSecretRows.cs) are not recorded after 6cec2ac6.
+- Read-only review pass did not execute tests, build, or linters; verified via code inspection and git diff --check.
+
+## Specification Compliance
+
+- R1–R2, §2.3 CLI: unchanged in this range.
+- R3, §2.4 Parity & ADR-013 completeness: mostly preserved across 6cec2ac6 and d3518142, and verified by HtmlEntraViewTests, HtmlOutputsAndDriftTests, HtmlAzureDevOpsViewTests, and MovedValueInvariantTests. Gap (Major): sensitive unknown-after-apply values prefixed with 🔒(known after apply…) are dropped or misrendered in AzApiJsonTextExpander.IsExpandable (AzApiJsonTextExpander.cs:95), AzureDevOpsVariableTable.Part (AzureDevOpsVariableTable.cs:213), BuildDefinitionBlocks.cs:107, and FirewallPolicyRuleCollectionGroupHtmlView.cs:249, with no tests covering that combination.
+- R4–R6 (offline, CSS-first, no network): unchanged; browser changed-only filter test strengthened in 6410ca3a (HtmlInteractivityTests.cs:155-162).
+- R7 (sensitivity masking & 2026-12-23 per-side rule): implemented across HtmlValues, AttributeChangeModel.IsHidden, AttributeCellView, CollectionDriftView, ElementCellView, ElementTableBuilder, ResourceSummaryLine, TagsView, RoleAssignmentHtmlView, AzApiJsonTextExpander, AzureAdGroupMembers, AzureDevOpsVariableTable, and ConditionSectionBuilder; covered by MovedValueInvariantTests (now both formats), HtmlReportInvariantTests.SecretsPlans_PublicValuesStayVisible / AzApiJsonText_MarkAddedToSameValue_HidesBothSides, HtmlAzureDevOpsViewTests, HtmlEntraViewTests, and HtmlOutputsAndDriftTests. Gap (Blocker): unchanged secrets inside an AzAPI JSON-string body leak in HTML ABAC conditions (AzApiHtmlView.cs:86 -> ConditionSectionBuilder.cs:69-135) and in Markdown body/condition views (AzApiBodyRenderPlanner.Helpers.cs:117-159, ConditionSectionBuilder.cs:69-135) when after_sensitive adds {"body": true} alongside another body change; no test covers this for ABAC conditions or Markdown. Minor gap: indexed Azure DevOps variable fallback over-masks public values when is_secret changes (AzureDevOpsSecretRows.cs:31-32).
+- R8 (report size): comprehensive-demo.html regenerated at 6cec2ac and recorded at 139,552 bytes (≤ 300 KB).
+- R9 (Markdown compatibility & snapshots): zero Markdown snapshots changed; HTML snapshot updates in 6cec2ac6 carry SNAPSHOT_UPDATE_OK with justification; 896 Markdown runs recorded identical to 1.54.3.
+- R10 (binary size & zero new runtime deps): no runtime NuGet packages added; specification.md, decisions.md, and .github/workflows/pr-validation.yml updated to the maintainer-approved 2,200,000-byte ARM64 limit (4de81894), with d3518142 trimming ~32 KB of generic code.
+- R11–R12, §2.5 (accessibility, Chromium): HtmlInteractivityTests fixed in 6410ca3a; browser tests isolated in ParallelGroup("Browser") in 1fc626f0.
+- Review #13 script fixes: scripts/prerelease-2x.sh tested by src/tests/shell/prerelease_2x_test.sh (wired in pr-validation.yml); scripts/update-test-snapshots.sh restores deleted snapshots via EXIT trap.
+
+## What I Tried To Break
+
+1. Review #13 fixes (3edc6eeb, 6410ca3a, 355c5d48): checked scripts/prerelease-2x.sh clean-tree check (both git diff --quiet and git diff --cached --quiet) and path-scoped commit, src/tests/shell/prerelease_2x_test.sh scratch repo test, scripts/update-test-snapshots.sh EXIT trap restore and find/cp handling for one-format failures, and HtmlInteractivityTests.ChangedOnly_HidesUnchangedRows (.attr-table tbody tr:not([data-change]) assertion) — all clean.
+2. NativeAOT size optimization (d3518142) and browser test isolation (1fc626f0): verified FacetSlots, ReportFacets, ElementCellView, WellKnownPorts (strictly ascending 61-port table), NamedElementTree, JsonPayloadBuilder, and ElementTableBuilder preserve identical ordering and behavior; verified BrowserLimit ParallelGroup isolation on all three browser test classes — clean.
+3. Merge commit 8ecb46bc (1.54.3 / issue 173 into 2.0) and unreviewed main commit 1d94fdc1: audited git show --cc 8ecb46bc and diff against 772e980f for lost 173 fixes; checked SensitiveSameValue (length-prefixed paths, booleans, empty strings, nested dots/arrays), ObjectCollectionClassifier.DiffersFromChild (null safety on child!, nested objects, case-insensitivity), ResourceChangeStage.CollectionSensitivity (empty list vs masked whole list), and ConditionSectionBuilder.VisibleText — found no lost merge hunks, but traced a Blocker leak in ConditionSectionBuilder.BuildUpdate + AzApiHtmlView + AzApiBodyRenderPlanner for JSON-string bodies when after_sensitive adds a mark.
+4. Per-side HTML sensitivity commit (6cec2ac6): traced AttributeChangeModel.IsHidden, AttributeCellView, LargeValueView, ResourceSummaryLine, TagsView, RoleAssignmentHtmlView.Description, CollectionDriftView, ShownValues, AzureAdGroupMembers, AzureDevOpsVariableTable, AzureDevOpsSecretRows, ElementTableBuilder, FirewallPolicyRuleCollectionGroupHtmlView, BuildDefinitionBlocks, and AzApiJsonTextExpander against one-sided marks, equal-value marks, large values, and sensitive unknown-after-apply values — found the Major 🔒(known after apply) prefix omissions in AzApiJsonTextExpander, AzureDevOpsVariableTable, BuildDefinitionBlocks, and FirewallPolicyRuleCollectionGroupHtmlView, plus the Minor indexed over-masking in AzureDevOpsSecretRows.
+5. Artifacts, snapshots, and whitespace: verified SNAPSHOT_UPDATE_OK with justification on 6cec2ac6, zero Markdown snapshot changes, regenerated comprehensive-demo.html and artifacts/*.md matching 6cec2ac, and git diff --check (only expected fixture trailing spaces inside \<pre>\<code> in azapi-masked-values.html).
+
+## Issues Found
+
+### Blockers
+
+- **Unchanged secret in AzAPI JSON-string body leaks in HTML ABAC conditions and Markdown body/condition views when after_sensitive adds a mark** — `src/Oocx.TfPlan2Md/Providers/AzApi/Html/AzApiHtmlView.cs:86`
+  When an azapi_resource or azapi_update_resource updates a JSON-string body (e.g., body = jsonencode(...)) where after_sensitive adds {"body": true} while another field in the JSON string also changes, SensitivePlanMarks.Share sees two different raw JSON strings and cannot propagate the mark into before_sensitive. Three paths then leak unchanged sensitive values: (1) AzApiHtmlView.Prepare (AzApiHtmlView.cs:86) computes expanded via AzApiJsonTextExpander.Expand (which shares marks across the parsed JSON objects) but passes the unexpanded change to Condition(context, change, type), so the HTML ABAC condition still sees before.IsSensitive == false and after.IsSensitive == true. (2) ConditionSectionBuilder.cs:69-135 does not mask an unchanged condition when before.IsSensitive == false and after.IsSensitive == true: MaskedVerdict returns null (HiddenSides(false, true, true, true) is (false, true)), VisibleText(before, context) passes the secret condition to ConditionReferenceResolver.Resolve (leaking unmapped GUIDs into --debug even when BuildUpdate returns null), ShowsOneSide returns false because before.Text == after.Text, and BuildUpdate (line 128) emits after.Text, its summary table, and referenced IDs in plain text whenever --show-unchanged-values is set or conditionVersion changes — affecting both HTML and Markdown. (3) In Markdown, AzApiBodyRenderPlanner.Compare (AzApiBodyRenderPlanner.Helpers.cs:117-159) flattens both raw JSON strings without sharing marks across equal parsed values, so hidden is (Before: false, After: true) and line 144 renders every unchanged secret field in plain text in the Before column. Fix: pass expanded to Condition(...) in AzApiHtmlView.cs:86; share marks across parsed JSON-string payloads for Markdown as well (AzApiBodyRenderPlanner and AzApiRoleAssignmentConditionInput, or a shared pre-pass); treat an unchanged condition with after.IsSensitive == true as masked in ConditionSectionBuilder.MaskedVerdict before resolving references; and add regression tests for both HTML and Markdown (including --show-unchanged-values and --debug).
+
+### Majors
+
+- **Sensitive unknown-after-apply values (🔒 prefix) are dropped in AzAPI JSON-text expansion and Azure DevOps variable tables** — `src/Oocx.TfPlan2Md/Providers/AzApi/Helpers/AzApiJsonTextExpander.cs:95`
+  ResourceChangeStage.Helpers.cs:186 formats a sensitive attribute that is unknown after apply as "🔒(known after apply)" or "🔒(known after apply: \<ref>)" (SensitiveValueTokens.UnknownPrefix). Commit 6cec2ac6 updated ElementTableBuilder.cs:169 and HtmlValues.cs:101 to recognize this prefix, but several provider helpers still check only StartsWith("(known after apply"): (1) In AzApiJsonTextExpander.IsExpandable (AzApiJsonTextExpander.cs:95), when before.body is a JSON string and after_unknown + after_sensitive both mark body: true, row.After starts with "🔒(", so IsExpandable returns true, removes the body row, and AddUnknown ignores path.Length == 0; every property of before.body is falsely rendered as removed and the unknown after-state is lost (violating R3 / ADR-013). (2) In AzureDevOpsVariableTable.Part (AzureDevOpsVariableTable.cs:213), real Terraform plans set after_sensitive: {"variable": true}; a non-secret variable whose value is unknown after apply has row.After starting with "🔒(", so unknown is empty and the cell renders "-" on create or removes the old value on update instead of showing known-after-apply. (3) The same prefix mismatch causes BuildDefinitionBlocks.cs:107 to drop a sensitive unknown block field and FirewallPolicyRuleCollectionGroupHtmlView.cs:249 to lose the reference label on a sensitive unknown heading attribute. Fix: handle SensitiveValueTokens.UnknownPrefix alongside "(known after apply" in all four places and add regression tests for sensitive unknown-after-apply AzAPI JSON-string bodies and Azure DevOps variables under a whole-list mark.
+
+### Minors
+
+- **Indexed Azure DevOps variable fallback hides public values on the non-secret side of an is_secret change** — `src/Oocx.TfPlan2Md/Providers/AzureDevOps/Models/AzureDevOpsSecretRows.cs:31`
+  AzureDevOpsSecretRows.Mask computes hidesBefore and hidesAfter separately per side, but when a variable falls back to an indexed path (variable[0].value, used when variable names are unknown after apply or duplicated), IsSecretValue delegates to AzureDevOpsCompositionSupport.IsSecretVariableAttribute (AzureDevOpsCompositionSupport.cs:233-242), which ORs IsIndexedVariableSecret(change.AfterJson, idx, secretVariableNames) with IsIndexedVariableSecret(change.BeforeJson, idx, secretVariableNames) and treats is_secret == true on either side as secret. When an indexed variable stops being secret, hidesAfter still returns true and hides the new public value (over-masking, no leak), diverging from the per-side rule of issue 173 / R7.
+- **AzApiJsonTextExpander.cs grew to 348 lines (above ~300-line guideline)** — `src/Oocx.TfPlan2Md/Providers/AzApi/Helpers/AzApiJsonTextExpander.cs:1`
+  Adding Marks and per-side masking in 6cec2ac6 grew AzApiJsonTextExpander.cs from 324 to 348 lines, further above the ~300-line coding rule (already noted in decisions.md known gaps). Extracting the JSON-text parsing and mark-sharing logic into a small helper would bring the file under the limit and let Markdown AzAPI views share the same mark-propagation logic for Finding 1.
+
+## Decision
+
+`VERDICT: REWORK`

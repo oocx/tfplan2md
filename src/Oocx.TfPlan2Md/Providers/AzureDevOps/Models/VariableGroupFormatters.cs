@@ -144,15 +144,15 @@ internal static class VariableGroupFormatters
             && (IsLargeValue(before, providerName, valueFormatterRegistry)
                 || IsLargeValue(after, providerName, valueFormatterRegistry));
 
-        // Mask when either side is secret or marked sensitive to prevent leaking values during transitions.
+        // Mask the side on which a variable is secret or marked; the other side stays visible.
         string valueDisplay;
-        if (before.IsSecret || after.IsSecret)
+        if (HidesValue(before) || HidesValue(after))
         {
-            valueDisplay = "`(sensitive / hidden)`";
-        }
-        else if (before.IsValueMasked || after.IsValueMasked)
-        {
-            valueDisplay = MaskedCell;
+            valueDisplay = VariableSensitivity.ValueCell(
+                HidesValue(before) ? null : before.Value ?? string.Empty,
+                HidesValue(after) ? null : after.Value ?? string.Empty,
+                before.IsSecret || after.IsSecret,
+                format);
         }
         else if (isLarge)
         {
@@ -167,12 +167,12 @@ internal static class VariableGroupFormatters
         {
             Change = ModifiedChange,
             ChangeIcon = ActionIcons.Update,
-            Name = before.IsNameMasked ? FormatName(before) : FormatName(after),
+            Name = FormatName(after),
             Value = valueDisplay,
-            Enabled = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "enabled", () => FormatEnabledDiff(before.Enabled, after.Enabled, format)),
-            ContentType = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "content_type", () => FormatOptionalDiff(before.ContentType, after.ContentType, format)),
+            Enabled = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "enabled", FormatEnabledDiff(before.Enabled, after.Enabled, format), ConvertBoolToString(before.Enabled), ConvertBoolToString(after.Enabled), format),
+            ContentType = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "content_type", FormatOptionalDiff(before.ContentType, after.ContentType, format), before.ContentType, after.ContentType, format),
             Expires = AppendMaskedExtrasDiff(
-                VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "expires", () => FormatOptionalDiff(before.Expires, after.Expires, format)),
+                VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "expires", FormatOptionalDiff(before.Expires, after.Expires, format), before.Expires, after.Expires, format),
                 before.ExtraAttributes,
                 after.ExtraAttributes,
                 before.MaskedFields,

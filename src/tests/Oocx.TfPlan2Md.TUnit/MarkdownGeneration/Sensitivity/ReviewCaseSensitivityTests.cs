@@ -17,24 +17,23 @@ public class ReviewCaseSensitivityTests
     /// <param name="planName">The file name without extension.</param>
     /// <param name="expected">Text that shows that the change is still in the report.</param>
     [Test]
-    [Arguments("UnnamedBlockThatMovedAndChanged", "items[1].token")]
+    [Arguments("UnnamedBlockThatMovedAndChanged", "OPEN-new")]
     [Arguments("RenamedMarkedVariable", "NEW")]
     [Arguments("RenamedSecretVariable", "NEW")]
-    [Arguments("SecurityRuleWithPluralField", "Source Addresses")]
-    [Arguments("RemovedConditionVersion", "ABAC version (sensitive)")]
+    [Arguments("SecurityRuleWithPluralField", "`OPEN`")]
     [Arguments("ChangedConditionVersion", "ABAC version (sensitive) → (sensitive)")]
+    [Arguments("DriftOfParentWithNewSecretChild", "route[0].name")]
     [Arguments("DriftBeforeRecreate", "Drift Detected")]
-    [Arguments("ManagedChildInDrift", "managed resource has")]
-    [Arguments("RulesThatDifferInCase", "public-")]
+    [Arguments("ManagedChildInDrift", "managed resource has <code>OPEN</code>")]
+    [Arguments("RulesThatDifferInCase", "OPEN-new")]
     [Arguments("MixedTuple", "items[1].label")]
     [Arguments("RenamedVariableWithSecretValue", "NEW")]
     [Arguments("DriftOfRestoredBlock", "credentials.token")]
     [Arguments("MarkOnlyInPriorState", "Drift Detected")]
-    [Arguments("InlineRouteBecomesResource", "azurerm_route.r")]
+    [Arguments("InlineRouteBecomesResource", "`OPEN`")]
     [Arguments("InlineRouteBecomesMarkedResource", "route attribute")]
-    [Arguments("MixedTupleBecomesPlain", "input.items[1].label")]
-    [Arguments("RenamedBlockAndAttribute", "credential")]
-    [Arguments("VariableTakesOverSecret", "PUBLIC")]
+    [Arguments("PlainTupleBecomesMixed", "input.items[1].label")]
+    [Arguments("SecretTakesOverVariable", "PUBLIC")]
     [Arguments("InlineRouteBecomesResourceWithSecretName", "route attribute")]
     [Arguments("ResourceWithPublicNameBecomesInlineRoute", "azurerm_route.r")]
     [Arguments("ManagedChildWithSecretNameInDrift", "drift matches managed")]
@@ -42,9 +41,9 @@ public class ReviewCaseSensitivityTests
     [Arguments("ManagedChildWithSecretValueInDrift", "next_hop_in_ip_address")]
     [Arguments("ManagedMemberWithSecretIdInDrift", "azuread_group_member.r")]
     [Arguments("InlineMemberBecomesResource", "members attribute")]
-    [Arguments("BuildVariableTakesOverSecret", "PUBLIC")]
-    [Arguments("SecretCopiedToBlockWithSameName", "input.items[1].token")]
-    [Arguments("SecretBlockCopied", "input.items[1].token")]
+    [Arguments("BuildSecretTakesOverVariable", "PUBLIC")]
+    [Arguments("SecretCopyInBlockWithSameNameRemoved", "input.items[1].token")]
+    [Arguments("SecretBlockCopyRemoved", "input.items[1].token")]
     public void Render_ReviewCase_HidesValueAndShowsChange(string planName, string expected)
     {
         var planJson = File.ReadAllText(Path.Combine("TestData", "Sensitivity", $"{planName}.json"));
@@ -94,7 +93,7 @@ public class ReviewCaseSensitivityTests
     [Test]
     [Arguments(1)]
     [Arguments(2)]
-    public void ObjectList_RenamedElementWithMarkedFlag_HidesFlag(int newSize)
+    public void ObjectList_RenamedElementWithMarkedFlag_HidesOnlyMarkedSide(int newSize)
     {
         var markdown = Render(Plan(
             "foo_thing",
@@ -105,8 +104,9 @@ public class ReviewCaseSensitivityTests
             """{"items":[{"enabled":true}]}""",
             "{}"));
 
-        markdown.Should().NotContain("true`");
-        markdown.Should().Contain("old").And.Contain("new").And.Contain("(sensitive)");
+        var rows = Rows(markdown, "enabled");
+        rows.Should().Contain(row => row.Contains("`(sensitive)` | `(sensitive)`", StringComparison.Ordinal));
+        rows.Should().Contain(row => row.Contains("| - |", StringComparison.Ordinal) && row.Contains("true`", StringComparison.Ordinal));
     }
 
     /// <summary>

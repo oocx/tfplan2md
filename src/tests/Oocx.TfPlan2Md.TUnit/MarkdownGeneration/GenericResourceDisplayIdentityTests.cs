@@ -140,11 +140,11 @@ public class GenericResourceDisplayIdentityTests
     public void Build_SkipsSensitiveIdentityUnlessSensitiveValuesAreShown()
     {
         const string after = "{\"displayName\":\"classified\",\"body\":{\"name\":\"public fallback\"}}";
-        var hidden = BuildResource(after, beforeSensitiveJson: "{\"displayName\":true}");
+        var hidden = BuildResource(after, afterSensitiveJson: "{\"displayName\":true}");
         var visible = BuildResource(
             after,
             new ReportModelBuilderOptions(ShowSensitive: true),
-            beforeSensitiveJson: "{\"displayName\":true}");
+            afterSensitiveJson: "{\"displayName\":true}");
 
         hidden.Summary.Should().Contain("public fallback");
         hidden.Summary.Should().NotContain("classified");

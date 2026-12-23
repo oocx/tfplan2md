@@ -15,47 +15,31 @@
         "before": {
           "input": {
             "items": [
-              {
-                "name": "x",
-                "token": "LEAK",
-                "k": 1
-              },
-              {
-                "name": "x",
-                "token": "p",
-                "k": 2
-              }
+              "public",
+              "LEAK"
             ]
           }
         },
         "after": {
           "input": {
             "items": [
+              "LEAK",
               {
-                "name": "x",
-                "token": "LEAK",
-                "k": 1
-              },
-              {
-                "name": "x",
-                "token": "LEAK",
-                "k": 2
+                "label": "public"
               }
             ]
           }
         },
         "after_unknown": {},
-        "before_sensitive": {
+        "before_sensitive": {},
+        "after_sensitive": {
           "input": {
             "items": [
-              {
-                "token": true
-              },
+              true,
               {}
             ]
           }
-        },
-        "after_sensitive": {}
+        }
       }
     }
   ]

@@ -72,6 +72,11 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
     private const string SensitiveMask = "(sensitive)";
 
     /// <summary>
+    /// An empty sensitivity map, used to read the marks of one side only.
+    /// </summary>
+    private static readonly Dictionary<AttributePath, string?> NoMarks = [];
+
+    /// <summary>
     /// Root identity and provider settings that do not establish meaningful imported state.
     /// </summary>
     private static readonly ImmutableHashSet<string> ImportStateHousekeepingRootPaths =
@@ -392,11 +397,15 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
         var sourcePath = afterPath ?? beforePath ?? key;
         var sourcePathDisplay = sourcePath.FormatDisplay();
 
-        var isSensitive = SensitivityHelper.IsSensitiveAttribute(beforePath, afterPath, beforeSensitiveDict, afterSensitiveDict);
+        var hidden = SensitivityHelper.HiddenSides(
+            SensitivityHelper.IsSensitiveAttribute(beforePath, null, beforeSensitiveDict, NoMarks),
+            SensitivityHelper.IsSensitiveAttribute(null, afterPath, NoMarks, afterSensitiveDict),
+            beforeValue is not null,
+            afterValue is not null);
+        var isSensitive = hidden.Before || hidden.After;
         var valuesEqual = AreScalarEntriesEqual(hasBefore, beforeEntry, hasAfter, afterEntry);
         var (beforeDisplay, afterDisplay) = ResolveScalarDisplayValues(
-            isSensitive,
-            _showSensitive,
+            _showSensitive ? (false, false) : hidden,
             valuesEqual,
             hasBefore,
             beforeEntry,
@@ -411,7 +420,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             configurationReferences,
             key,
             afterPath,
-            isSensitive,
+            hidden,
             ref beforeDisplay,
             ref afterDisplay,
             ref valuesEqual);

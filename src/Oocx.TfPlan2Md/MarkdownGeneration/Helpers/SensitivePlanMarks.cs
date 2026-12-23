@@ -7,9 +7,9 @@ using Oocx.TfPlan2Md.Parsing;
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 /// <summary>
-/// Applies <see cref="SensitiveMarkSharing"/> to every resource of a plan. The drift of a resource and its planned change
-/// describe the same resource at three points in time, so they share their marks too: a value hidden in the planned
-/// change must not be shown in the drift section.
+/// Applies <see cref="SensitiveSameValue"/> to every resource of a plan. The drift of a resource and its planned change
+/// describe the same resource at three points in time: a value that the planned change marks must not be shown in the
+/// drift section.
 /// Related issue: docs/issues/173-markdown-sensitive-leaks/analysis.md.
 /// </summary>
 internal static class SensitivePlanMarks
@@ -47,7 +47,7 @@ internal static class SensitivePlanMarks
             }
         }
 
-        // Drift without a planned change was not reached above. Sharing twice changes nothing.
+        // Drift without a planned change was not reached above. Doing it twice changes nothing.
         drift = drift?.ConvertAll(resource => resource with { Change = Share(resource.Change) });
         return plan with
         {
@@ -68,7 +68,7 @@ internal static class SensitivePlanMarks
         }
 
         var states = new[] { SensitiveState.Before(change), SensitiveState.After(change) };
-        SensitiveState.ShareAlong(states);
+        SensitiveState.HideOldValues(states);
         return Apply(change, states[0], states[1]);
     }
 
@@ -83,7 +83,10 @@ internal static class SensitivePlanMarks
         }
 
         var states = new[] { SensitiveState.Before(drift), SensitiveState.After(drift), SensitiveState.Before(planned), SensitiveState.After(planned) };
-        SensitiveState.ShareAlong(states);
+        SensitiveState.HideOldValues(states);
+
+        // The end of the drift is the start of the planned change, so their marks count for each other.
+        states[1].HideIn(states[2]);
         return (Apply(drift, states[0], states[1]), Apply(planned, states[2], states[3]));
     }
 

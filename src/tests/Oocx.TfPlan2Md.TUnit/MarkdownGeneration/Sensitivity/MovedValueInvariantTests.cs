@@ -18,14 +18,18 @@ public class MovedValueInvariantTests
     /// <summary>The value that must not appear in a report.</summary>
     private const string Marker = "SENTINEL-173-MOVED";
 
+    /// <summary>The value of the state without marks when the two values differ.</summary>
+    private const string Public = "PUBLIC-173-OTHER";
+
     /// <summary>
     /// Verifies the invariant for every string attribute of every resource type, marked before or after the change.
     /// </summary>
     /// <param name="markedBefore">Whether the value is marked in the state before the change, or in the one after it.</param>
     [Test]
-    [Arguments(true)]
-    [Arguments(false)]
-    public void AllResourceTypes_ValueMarkedInOneState_IsHiddenWhenListsAreReordered(bool markedBefore)
+    [Arguments(true, false)]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    public void AllResourceTypes_ValueMarkedInOneState_HidesOnlyThatValueWhenListsAreReordered(bool markedBefore, bool sameValue)
     {
         var failures = new ConcurrentBag<string>();
         var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 4) };
@@ -34,20 +38,27 @@ public class MovedValueInvariantTests
             var marked = testCase.State.DeepClone();
             Set(marked, testCase.Path, 0, Marker);
             var other = Reorder(marked, testCase.Path, string.Empty)!;
+            if (!sameValue)
+            {
+                other = JsonNode.Parse(other.ToJsonString().Replace(Marker, Public, StringComparison.Ordinal))!;
+            }
+
             var (before, after) = markedBefore ? (marked, other) : (other, marked);
             var marks = Marks(testCase.Path, 0).ToJsonString();
-            var plan = Plan(
-                testCase.Type,
-                testCase.Provider,
-                ["update"],
-                before.ToJsonString(),
-                after.ToJsonString(),
-                markedBefore ? marks : "{}",
-                markedBefore ? "{}" : marks);
+            string PlanWith(string beforeMarks, string afterMarks)
+                => Plan(testCase.Type, testCase.Provider, ["update"], before.ToJsonString(), after.ToJsonString(), beforeMarks, afterMarks);
 
-            if (Render(plan, "--show-unchanged-values").Contains(Marker, StringComparison.Ordinal))
+            var markdown = Render(PlanWith(markedBefore ? marks : "{}", markedBefore ? "{}" : marks), "--show-unchanged-values");
+            if (markdown.Contains(Marker, StringComparison.Ordinal))
             {
-                failures.Add($"{testCase.Type}: {string.Join('.', testCase.Path)}");
+                failures.Add($"shown: {testCase.Type}: {string.Join('.', testCase.Path)}");
+            }
+
+            if (!sameValue
+                && !markdown.Contains(Public, StringComparison.Ordinal)
+                && Render(PlanWith("{}", "{}"), "--show-unchanged-values").Contains(Public, StringComparison.Ordinal))
+            {
+                failures.Add($"hidden without need: {testCase.Type}: {string.Join('.', testCase.Path)}");
             }
         });
 

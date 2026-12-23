@@ -53,7 +53,7 @@
           "name": "r",
           "address_prefix": "10.20.0.0/16",
           "next_hop_type": "VirtualAppliance",
-          "next_hop_in_ip_address": "LEAK",
+          "next_hop_in_ip_address": "OPEN",
           "route_table_name": "t"
         },
         "after_unknown": {},

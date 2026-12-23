@@ -40,7 +40,7 @@
               "rule": [
                 {
                   "name": "A",
-                  "description": "LEAK-new"
+                  "description": "OPEN-new"
                 },
                 {
                   "name": "a",

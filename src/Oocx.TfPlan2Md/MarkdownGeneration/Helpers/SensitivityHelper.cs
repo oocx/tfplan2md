@@ -17,6 +17,18 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 internal static class SensitivityHelper
 {
     /// <summary>
+    /// Returns which sides of a row are hidden. Each side follows its own mark; a side without a value follows the other one,
+    /// so that a row with one value looks the same on both sides.
+    /// </summary>
+    /// <param name="beforeMarked">Whether the before state marks the value.</param>
+    /// <param name="afterMarked">Whether the after state marks the value.</param>
+    /// <param name="hasBefore">Whether there is a value before the change.</param>
+    /// <param name="hasAfter">Whether there is a value after the change.</param>
+    /// <returns>Whether the before and the after side are hidden.</returns>
+    internal static (bool Before, bool After) HiddenSides(bool beforeMarked, bool afterMarked, bool hasBefore, bool hasAfter)
+        => (beforeMarked || (afterMarked && !hasBefore), afterMarked || (beforeMarked && !hasAfter));
+
+    /// <summary>
     /// Checks if a structured attribute path is marked as sensitive on either side (including ancestors and root).
     /// </summary>
     /// <param name="beforePath">The structured before-side path, or <c>null</c>.</param>

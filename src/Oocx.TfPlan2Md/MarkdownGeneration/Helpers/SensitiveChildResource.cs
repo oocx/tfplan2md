@@ -12,6 +12,9 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// </summary>
 internal sealed class SensitiveChildResource
 {
+    /// <summary>Whether both states are older than the planned change.</summary>
+    private readonly bool _isDrift;
+
     /// <summary>The original change.</summary>
     private readonly ResourceChange _resource;
 
@@ -26,8 +29,10 @@ internal sealed class SensitiveChildResource
     /// </summary>
     /// <param name="index">The position in the plan.</param>
     /// <param name="resource">The resource change.</param>
-    internal SensitiveChildResource(int index, ResourceChange resource)
+    /// <param name="isDrift">Whether the change is a drift, so that both states are older than the planned change.</param>
+    internal SensitiveChildResource(int index, ResourceChange resource, bool isDrift = false)
     {
+        _isDrift = isDrift;
         Index = index;
         _resource = resource;
         _before = SensitiveState.Before(resource.Change);
@@ -44,6 +49,16 @@ internal sealed class SensitiveChildResource
 
     /// <summary>Gets the states in which the resource exists.</summary>
     internal SensitiveState[] States { get; }
+
+    /// <summary>
+    /// Returns whether a state is the one after the planned change.
+    /// </summary>
+    /// <param name="state">One of <see cref="States"/>.</param>
+    /// <returns><see langword="true"/> for the state after the change.</returns>
+    internal bool IsAfter(SensitiveState state) => !_isDrift && ReferenceEquals(state, _after);
+
+    /// <summary>Gets a value indicating whether the planned change creates the resource.</summary>
+    internal bool IsNew => !_before.Exists;
 
     /// <summary>Gets a value indicating whether the plan marks a value of the resource.</summary>
     internal bool HasMarks { get; }
@@ -81,7 +96,7 @@ internal sealed class SensitiveChildResource
     /// <returns>The resource change.</returns>
     internal ResourceChange Result()
     {
-        SensitiveState.ShareAlong([_before, _after]);
+        SensitiveState.HideOldValues([_before, _after]);
         return _resource with { Change = SensitivePlanMarks.Apply(_resource.Change, _before, _after) };
     }
 

@@ -16,7 +16,7 @@
           "name": "v",
           "variable": [
             {
-              "name": "OLD",
+              "name": "NEW",
               "value": "LEAK"
             }
           ]
@@ -25,21 +25,21 @@
           "name": "v",
           "variable": [
             {
-              "name": "NEW",
+              "name": "OLD",
               "value": "LEAK"
             }
           ]
         },
         "after_unknown": {},
         "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
           "variable": [
             {
               "value": true
             }
           ]
-        },
-        "after_sensitive": {
-          "variable": true
         }
       }
     }

@@ -16,7 +16,10 @@ internal sealed class BuildDefinitionSummaryFactory : IResourceViewModelFactory
     {
         ArgumentNullException.ThrowIfNull(context);
         var variables = AzureDevOpsVariablePairs.BuildDefinition(context.ResourceChange.Change, context.ShowSensitive);
-        AzureDevOpsSecretRows.Mask(context, variables.Before.Concat(variables.After).Where(variable => variable.IsSecret || variable.MaskedFields.Contains("value")).Select(variable => variable.Name));
+        AzureDevOpsSecretRows.Mask(
+            context,
+            variables.Before.Where(variable => variable.IsSecret || variable.IsValueMasked).Select(variable => variable.Name),
+            variables.After.Where(variable => variable.IsSecret || variable.IsValueMasked).Select(variable => variable.Name));
         var summary = AzureDevOpsVariableSummary.Build(
             context,
             ["variable"],
@@ -45,7 +48,10 @@ internal sealed class VariableGroupSummaryFactory : IResourceViewModelFactory
     {
         ArgumentNullException.ThrowIfNull(context);
         var variables = AzureDevOpsVariablePairs.VariableGroup(context.ResourceChange.Change, context.ShowSensitive);
-        AzureDevOpsSecretRows.Mask(context, variables.Before.Concat(variables.After).Where(variable => variable.IsSecret || variable.MaskedFields.Contains("value")).Select(variable => variable.Name));
+        AzureDevOpsSecretRows.Mask(
+            context,
+            variables.Before.Where(variable => variable.IsSecret || variable.IsValueMasked).Select(variable => variable.Name),
+            variables.After.Where(variable => variable.IsSecret || variable.IsValueMasked).Select(variable => variable.Name));
         var summary = AzureDevOpsVariableSummary.Build(
             context,
             ["variable", "secret_variable"],

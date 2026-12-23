@@ -17,9 +17,9 @@ public class PlanWideSensitivityTests
     /// <param name="beforeSensitive">The mark before the change.</param>
     /// <param name="afterSensitive">The mark after the change.</param>
     [Test]
-    [Arguments("true", "false")]
-    [Arguments("false", "true")]
-    public void Output_MarkedInOneState_IsHidden(string beforeSensitive, string afterSensitive)
+    [Arguments("true", "false", "PUBLIC_NEW")]
+    [Arguments("false", "true", "(sensitive value)")]
+    public void Output_MarkedInOneState_FollowsTheNewState(string beforeSensitive, string afterSensitive, string expected)
     {
         var markdown = Render($$"""
         {
@@ -30,7 +30,7 @@ public class PlanWideSensitivityTests
             "connection": {
               "actions": ["update"],
               "before": "LEAK_OLD",
-              "after": "LEAK_NEW",
+              "after": "{{(afterSensitive == "true" ? "LEAK_NEW" : "PUBLIC_NEW")}}",
               "after_unknown": false,
               "before_sensitive": {{beforeSensitive}},
               "after_sensitive": {{afterSensitive}}
@@ -40,46 +40,60 @@ public class PlanWideSensitivityTests
         """);
 
         markdown.Should().NotContain("LEAK");
-        markdown.Should().Contain("connection").And.Contain("(sensitive value)");
+        markdown.Should().Contain("connection").And.Contain(expected);
     }
 
     /// <summary>
-    /// Verifies that a value that the planned change marks is hidden in the drift section too, and the other way round.
+    /// Verifies that the drift section does not show a value that the planned change marks as sensitive, and that other
+    /// values of the same attribute stay visible.
     /// </summary>
-    /// <param name="driftMarks">The marks of both drift states.</param>
-    /// <param name="changeMarks">The marks of both planned states.</param>
     [Test]
-    [Arguments("{}", """{"items":[{"token":true},{}]}""")]
-    [Arguments("""{"items":[{"token":true},{}]}""", "{}")]
-    public void DriftAndPlannedChange_MarkedInOnePart_AreBothHidden(string driftMarks, string changeMarks)
+    public void Drift_SameValueMarkedInPlannedChange_IsHidden()
     {
-        const string old = """{"name":"thing","items":[{"name":"a","token":"LEAK_1"},{"name":"b","token":"plain-1"}]}""";
-        const string actual = """{"name":"thing","items":[{"name":"a","token":"LEAK_2"},{"name":"b","token":"plain-2"}]}""";
-        const string planned = """{"name":"thing","items":[{"name":"a","token":"LEAK_3"},{"name":"b","token":"plain-3"}]}""";
+        const string old = """{"name":"thing","items":[{"name":"a","token":"public-old"},{"name":"b","token":"plain-1"}]}""";
+        const string actual = """{"name":"thing","items":[{"name":"a","token":"LEAK"},{"name":"b","token":"plain-2"}]}""";
+        const string planned = """{"name":"thing","items":[{"name":"b","token":"plain-3"},{"name":"a","token":"LEAK"}]}""";
 
         var markdown = Render($$"""
         {
           "format_version": "1.2",
           "terraform_version": "1.14.0",
-          "resource_drift": [{{Resource(old, actual, driftMarks)}}],
-          "resource_changes": [{{Resource(actual, planned, changeMarks)}}]
+          "resource_drift": [{{Resource(old, actual, "{}", "{}")}}],
+          "resource_changes": [{{Resource(actual, planned, "{}", """{"items":[{},{"token":true}]}""")}}]
         }
         """);
 
         markdown.Should().NotContain("LEAK");
-        markdown.Should().Contain("Drift").And.Contain("plain-1").And.Contain("plain-3").And.Contain("(sensitive)");
+        markdown.Should().Contain("Drift").And.Contain("public-old").And.Contain("plain-1").And.Contain("plain-3").And.Contain("(sensitive)");
+    }
+
+    /// <summary>
+    /// Verifies that a value of the drift that is marked there does not hide a new value without a mark.
+    /// </summary>
+    [Test]
+    public void PlannedChange_MarkRemovedAfterDrift_ShowsNewValue()
+    {
+        const string marks = """{"token":true}""";
+
+        var markdown = Render($$"""
+        {
+          "format_version": "1.2",
+          "terraform_version": "1.14.0",
+          "resource_drift": [{{Resource("""{"token":"LEAK_1"}""", """{"token":"LEAK_2"}""", marks, marks)}}],
+          "resource_changes": [{{Resource("""{"token":"LEAK_2"}""", """{"token":"public-new"}""", marks, "{}")}}]
+        }
+        """);
+
+        markdown.Should().NotContain("LEAK");
+        markdown.Should().Contain("| token | `(sensitive)` | `public-new` |");
     }
 
     /// <summary>
     /// Verifies that the drift section does not take a resource name from the prior state, which has no mark, when the
     /// change or the drift marks the name.
     /// </summary>
-    /// <param name="driftMarks">The marks of both drift states.</param>
-    /// <param name="changeMarks">The marks of the planned state.</param>
     [Test]
-    [Arguments("{}", """{"display_name":true}""")]
-    [Arguments("""{"display_name":true}""", "{}")]
-    public void DriftName_UnmarkedInPriorState_IsHidden(string driftMarks, string changeMarks)
+    public void DriftName_UnmarkedInPriorState_IsHidden()
     {
         const string id = "22222222-2222-2222-2222-222222222222";
         const string member = "44444444-4444-4444-4444-444444444444";
@@ -92,10 +106,10 @@ public class PlanWideSensitivityTests
           "format_version": "1.2",
           "terraform_version": "1.14.0",
           "resource_drift": [
-            { {{group}}, "change": { "actions": ["update"], "before": {{planned}}, "after": {{actual}}, "after_unknown": {}, "before_sensitive": {{driftMarks}}, "after_sensitive": {{driftMarks}} } }
+            { {{group}}, "change": { "actions": ["update"], "before": {{planned}}, "after": {{actual}}, "after_unknown": {}, "before_sensitive": {}, "after_sensitive": {} } }
           ],
           "resource_changes": [
-            { {{group}}, "change": { "actions": ["update"], "before": {{actual}}, "after": {{planned}}, "after_unknown": {}, "before_sensitive": {}, "after_sensitive": {{changeMarks}} } }
+            { {{group}}, "change": { "actions": ["update"], "before": {{actual}}, "after": {{planned}}, "after_unknown": {}, "before_sensitive": {}, "after_sensitive": {"display_name":true} } }
           ],
           "prior_state": {
             "format_version": "1.0",
@@ -111,12 +125,12 @@ public class PlanWideSensitivityTests
     /// <summary>
     /// Builds one entry of <c>resource_drift</c> or <c>resource_changes</c> whose states have the same marks.
     /// </summary>
-    private static string Resource(string before, string after, string marks)
+    private static string Resource(string before, string after, string beforeMarks, string afterMarks)
         => $$"""
         {
           "address": "foo_thing.ex", "mode": "managed", "type": "foo_thing", "name": "ex",
           "provider_name": "registry.terraform.io/acme/foo",
-          "change": { "actions": ["update"], "before": {{before}}, "after": {{after}}, "after_unknown": {}, "before_sensitive": {{marks}}, "after_sensitive": {{marks}} }
+          "change": { "actions": ["update"], "before": {{before}}, "after": {{after}}, "after_unknown": {}, "before_sensitive": {{beforeMarks}}, "after_sensitive": {{afterMarks}} }
         }
         """;
 }

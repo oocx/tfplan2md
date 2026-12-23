@@ -55,11 +55,13 @@ internal partial class ReportModelBuilder
             // Check if value is computed
             var isComputed = AfterUnknownHelper.IsWholeResourceUnknownAfterApply(outputChange.AfterUnknown);
 
-            // An output is sensitive when the configuration or either side of the change marks it, so a value stays
-            // hidden in the plan that removes the mark (docs/issues/173-markdown-sensitive-leaks/analysis.md).
-            var isSensitive = configSensitive
-                || IsSensitiveValue(outputChange.BeforeSensitive)
-                || IsSensitiveValue(outputChange.AfterSensitive);
+            // Detect sensitivity from multiple sources with precedence:
+            // 1. after_sensitive (for create/update/no-op)
+            // 2. before_sensitive (for delete)
+            // 3. configuration.sensitive (fallback)
+            var isSensitive = action == "delete"
+                ? IsSensitiveValue(outputChange.BeforeSensitive) || configSensitive
+                : IsSensitiveValue(outputChange.AfterSensitive) || configSensitive;
 
             // Determine if value should be masked (sensitive AND --show-sensitive is NOT set)
             var isMasked = isSensitive && !_showSensitive;

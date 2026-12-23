@@ -11,8 +11,8 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 /// report shows both forms in one table, so a value that one of them marks must be hidden in the other too.
 /// </summary>
 /// <remarks>
-/// The drift of a parent gets no marks here, because a marked name would take its elements out of the groups of the drift
-/// section. The drift classifiers read the marks of the child instead.
+/// The drift of a parent gets marks only from children that the plan creates. Marks of existing children would take marked
+/// names out of the groups of the drift section; there the drift classifiers read the marks of the child instead.
 /// Related issue: docs/issues/173-markdown-sensitive-leaks/analysis.md.
 /// </remarks>
 internal static class SensitiveChildMarks
@@ -28,18 +28,33 @@ internal static class SensitiveChildMarks
         var resources = plan.ResourceChanges
             .Select((change, index) => new SensitiveChildResource(index, change))
             .ToList();
-        var byType = resources.ToLookup(resource => resource.Type, StringComparer.Ordinal);
-        foreach (var parents in byType)
+        var drift = (plan.ResourceDrift ?? [])
+            .Select((change, index) => new SensitiveChildResource(index, change, isDrift: true))
+            .ToList();
+        ShareWithParents(resources, resources.ToLookup(resource => resource.Type, StringComparer.Ordinal), registry);
+        ShareWithParents(drift, resources.Where(resource => resource.IsNew).ToLookup(resource => resource.Type, StringComparer.Ordinal), registry);
+        return plan with
+        {
+            ResourceChanges = resources.ConvertAll(resource => resource.Result()),
+            ResourceDrift = plan.ResourceDrift is null ? null : drift.ConvertAll(resource => resource.Result())
+        };
+    }
+
+    /// <summary>
+    /// Shares the marks between parents and their children.
+    /// </summary>
+    private static void ShareWithParents(
+        List<SensitiveChildResource> resources,
+        ILookup<string, SensitiveChildResource> children,
+        IParentChildRelationshipRegistry registry)
+    {
+        foreach (var parents in resources.GroupBy(resource => resource.Type, StringComparer.Ordinal))
         {
             foreach (var relationship in registry.GetRelationshipsForParent(parents.Key).Where(IsInlineRelationship))
             {
-                Share(parents, byType[relationship.ChildResourceType], relationship);
+                Share(parents, children[relationship.ChildResourceType], relationship);
             }
         }
-
-        var changes = plan.ResourceChanges.ToList();
-        resources.ForEach(resource => changes[resource.Index] = resource.Result());
-        return plan with { ResourceChanges = changes };
     }
 
     /// <summary>

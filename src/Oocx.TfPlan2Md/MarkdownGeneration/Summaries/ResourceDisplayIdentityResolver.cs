@@ -168,7 +168,7 @@ internal static class ResourceDisplayIdentityResolver
         bool showSensitive,
         bool stateIsAfter)
     {
-        if (!showSensitive && SensitivityHelper.IsSensitiveAttribute(path, beforeSensitiveValues, afterSensitiveValues))
+        if (!showSensitive && SensitivityHelper.IsSensitiveAttribute(path, stateIsAfter ? afterSensitiveValues : beforeSensitiveValues, []))
         {
             return null;
         }

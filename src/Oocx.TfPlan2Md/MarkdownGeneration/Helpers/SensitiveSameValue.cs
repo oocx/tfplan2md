@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+
+namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+
+/// <summary>
+/// Hides an old value that a newer state marks as sensitive.
+/// </summary>
+/// <remarks>
+/// Terraform marks each state on its own, and every view hides the values that their own state marks. Only one case needs
+/// more: when a plan adds a mark, the old state still has the same value without a mark. A mark never goes the other way,
+/// so a value that is no longer sensitive is visible.
+/// Related issue: docs/issues/173-markdown-sensitive-leaks/analysis.md.
+/// </remarks>
+internal static class SensitiveSameValue
+{
+    /// <summary>
+    /// Marks the texts and numbers of the older state that the newer state marks in the same attribute. List indices do not
+    /// matter, because elements can move. A value that the newer state also shows without a mark is public and stays visible.
+    /// </summary>
+    /// <param name="newer">The newer state, or another copy of the same state.</param>
+    /// <param name="newerMarks">The marks of the newer state.</param>
+    /// <param name="older">The older state.</param>
+    /// <param name="olderMarks">The marks of the older state, to which marks are added.</param>
+    internal static void Hide(JsonElement newer, SensitiveMarkNode newerMarks, JsonElement older, SensitiveMarkNode olderMarks)
+    {
+        if (!newerMarks.HasMarks)
+        {
+            return;
+        }
+
+        var secrets = new HashSet<string>(StringComparer.Ordinal);
+        var visible = new HashSet<string>(StringComparer.Ordinal);
+        Visit(newer, newerMarks, string.Empty, isMarked: false, (key, _, isMarked) => (isMarked ? secrets : visible).Add(key));
+        Visit(older, olderMarks, string.Empty, isMarked: false, (key, marks, isMarked) =>
+        {
+            if (!isMarked && secrets.Contains(key) && !visible.Contains(key))
+            {
+                marks.Mark();
+            }
+        });
+    }
+
+    /// <summary>
+    /// Calls an action for every text and number. Flags and empty texts are left out: they do not identify a value.
+    /// </summary>
+    private static void Visit(
+        JsonElement value,
+        SensitiveMarkNode marks,
+        string path,
+        bool isMarked,
+        Action<string, SensitiveMarkNode, bool> action)
+    {
+        isMarked |= marks.IsMarked;
+        switch (value.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var property in value.EnumerateObject())
+                {
+                    Visit(property.Value, marks.Property(property.Name), $"{path}.{property.Name}", isMarked, action);
+                }
+
+                break;
+            case JsonValueKind.Array:
+                var index = 0;
+                foreach (var item in value.EnumerateArray())
+                {
+                    Visit(item, marks.Item(index++), $"{path}[]", isMarked, action);
+                }
+
+                break;
+            case JsonValueKind.Number:
+            case JsonValueKind.String when !value.ValueEquals(string.Empty):
+                action($"{path}\n{value.GetRawText()}", marks, isMarked);
+                break;
+        }
+    }
+}

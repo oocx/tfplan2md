@@ -136,15 +136,15 @@ internal static class BuildDefinitionFormatters
             && (IsLargeValue(before, providerName, valueFormatterRegistry)
                 || IsLargeValue(after, providerName, valueFormatterRegistry));
 
-        // SECURITY: Always mask secret or sensitive-marked variables on either side of an update transition.
+        // SECURITY: Mask the side on which a variable is secret or marked; the other side stays visible.
         string valueDisplay;
-        if (before.IsSecret || after.IsSecret)
+        if (HidesValue(before) || HidesValue(after))
         {
-            valueDisplay = "`(sensitive / hidden)`";
-        }
-        else if (before.IsValueMasked || after.IsValueMasked)
-        {
-            valueDisplay = MaskedCell;
+            valueDisplay = VariableSensitivity.ValueCell(
+                HidesValue(before) ? null : before.Value ?? string.Empty,
+                HidesValue(after) ? null : after.Value ?? string.Empty,
+                before.IsSecret || after.IsSecret,
+                format);
         }
         else if (isLarge)
         {
@@ -159,11 +159,11 @@ internal static class BuildDefinitionFormatters
         {
             Change = ModifiedChange,
             ChangeIcon = ActionIcons.Update,
-            Name = FormatName(before.IsNameMasked ? before : after, providerName),
+            Name = FormatName(after, providerName),
             Value = valueDisplay,
-            IsSecret = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "is_secret", () => FormatBooleanDiff(before.IsSecret, after.IsSecret, format)),
+            IsSecret = VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "is_secret", FormatBooleanDiff(before.IsSecret, after.IsSecret, format), ConvertBoolToString(before.IsSecret), ConvertBoolToString(after.IsSecret), format),
             AllowOverride = AppendMaskedExtrasDiff(
-                VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "allow_override", () => FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format)),
+                VariableSensitivity.DiffCell(before.MaskedFields, after.MaskedFields, "allow_override", FormatBooleanDiff(before.AllowOverride, after.AllowOverride, format), ConvertBoolToString(before.AllowOverride), ConvertBoolToString(after.AllowOverride), format),
                 before.ExtraAttributes,
                 after.ExtraAttributes,
                 before.MaskedFields,

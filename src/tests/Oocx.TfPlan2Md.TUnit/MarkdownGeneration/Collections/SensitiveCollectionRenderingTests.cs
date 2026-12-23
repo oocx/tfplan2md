@@ -55,13 +55,13 @@ public class SensitiveCollectionRenderingTests
     }
 
     [Test]
-    public void Update_VisibleBecomesMasked_SameValue_ShowsRemovedAndAdded()
+    public void Update_VisibleBecomesMasked_HidesOnlyTheSameValue()
     {
-        var same = RenderUpdate(["x"], [false], ["x"], [true]);
+        var same = RenderUpdate(["x", "y"], [false, false], ["x"], [true]);
         var other = RenderUpdate(["x"], [false], ["something-else"], [true]);
 
-        Row(same).Should().Be($"| items | ➖{Nbsp}`x` | ➕{Nbsp}`(sensitive)` |");
-        same.Should().Be(other);
+        Row(same).Should().Be($"| items | `(sensitive)`<br>➖{Nbsp}`y` | `(sensitive)` |");
+        Row(other).Should().Be($"| items | ➖{Nbsp}`x` | ➕{Nbsp}`(sensitive)` |");
     }
 
     [Test]
@@ -199,7 +199,7 @@ public class SensitiveCollectionRenderingTests
 
         markdown.Should().NotContainEquivalentOf("SENTINEL");
         markdown.Should().Contain($"| changed | `a`<br>➖{Nbsp}`(sensitive)`<br>➖{Nbsp}`b` | `a`<br>➕{Nbsp}`(sensitive)`<br>➕{Nbsp}`c` |");
-        markdown.Should().Contain($"| visible_to_masked | ➖{Nbsp}`x` | ➕{Nbsp}`(sensitive)` |");
+        markdown.Should().NotContain("visible_to_masked", "the value did not change, and it is sensitive now");
         markdown.Should().Contain("| whole | `(sensitive)` | `(sensitive)` |");
         markdown.Should().Contain($"| ids_case_masked | ➖{Nbsp}`(sensitive)` | ➕{Nbsp}`(sensitive)` |");
         markdown.Should().Contain("`🔒(known after apply)`");

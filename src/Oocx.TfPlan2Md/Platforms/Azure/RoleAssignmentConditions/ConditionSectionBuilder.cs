@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
@@ -66,6 +67,14 @@ internal static class ConditionSectionBuilder
         if (isCreate)
         {
             return BuildSingle(afterCondition, after.Text, raiseWarnings: true, versionText, references);
+        }
+
+        if (ShowsOneSide(before, after, context))
+        {
+            var visible = before.IsSensitive
+                ? BuildSingle(afterCondition, after.Text, raiseWarnings: true, versionText, references)
+                : BuildSingle(beforeCondition, before.Text, raiseWarnings: false, versionText, references);
+            return visible with { Verdict = before.IsSensitive ? $"(sensitive) → {visible.Verdict}" : $"{visible.Verdict} → (sensitive)" };
         }
 
         if (isDelete)
@@ -160,7 +169,8 @@ internal static class ConditionSectionBuilder
     /// <returns>The verdict, or <c>null</c> when the condition can be shown.</returns>
     private static string? MaskedVerdict(ConditionSide before, ConditionSide after, IRenderContext context)
     {
-        if ((before.IsSensitive || after.IsSensitive) && !context.ShowSensitive)
+        var hidden = SensitivityHelper.HiddenSides(before.IsSensitive, after.IsSensitive, before.HasText, after.HasText);
+        if (hidden is { Before: true, After: true } && !context.ShowSensitive)
         {
             return "(sensitive)";
         }
@@ -214,20 +224,38 @@ internal static class ConditionSectionBuilder
     /// <returns>The version text, or <c>null</c>.</returns>
     private static string? FormatVersion(ConditionSide before, ConditionSide after, IRenderContext context)
     {
-        var versions = new[] { before, after }
+        var sides = new[] { before, after }
             .Where(side => (side.HasText || side.IsUnknown) && !string.IsNullOrWhiteSpace(side.Version))
-            .Select(side => side.Version!)
-            .Distinct(StringComparer.Ordinal)
             .ToList();
-
-        var isSensitive = !context.ShowSensitive && (before.IsVersionSensitive || after.IsVersionSensitive);
-        return versions.Count switch
+        if (sides.Count == 0)
         {
-            0 => null,
-            1 when isSensitive => "ABAC version (sensitive)",
-            _ when isSensitive => "ABAC version (sensitive) → (sensitive)",
-            1 => $"ABAC v{versions[0]}",
-            _ => $"ABAC v{versions[0]} → v{versions[1]}",
-        };
+            return null;
+        }
+
+        // An unchanged version takes the marks of the newest side.
+        if (sides.Count == 2 && string.Equals(sides[0].Version, sides[1].Version, StringComparison.Ordinal))
+        {
+            sides.RemoveAt(0);
+        }
+
+        var hidden = SensitivityHelper.HiddenSides(before.IsVersionSensitive, after.IsVersionSensitive, !string.IsNullOrWhiteSpace(before.Version), !string.IsNullOrWhiteSpace(after.Version));
+        var text = string.Join(" → ", sides.Select(side => IsHidden(side) ? "(sensitive)" : $"v{side.Version}"));
+        return IsHidden(sides[0]) ? $"ABAC version {text}" : $"ABAC {text}";
+
+        bool IsHidden(ConditionSide side)
+        {
+            var isMarked = ReferenceEquals(side, before) ? hidden.Before : hidden.After;
+            return isMarked && !context.ShowSensitive;
+        }
     }
+
+    /// <summary>
+    /// Returns whether a changed condition is sensitive on one side only, so that the other side stays visible.
+    /// </summary>
+    private static bool ShowsOneSide(ConditionSide before, ConditionSide after, IRenderContext context)
+        => !context.ShowSensitive
+            && before.IsSensitive != after.IsSensitive
+            && before.HasText
+            && after.HasText
+            && !string.Equals(before.Text, after.Text, StringComparison.Ordinal);
 }

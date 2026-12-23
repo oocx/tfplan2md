@@ -17,14 +17,19 @@ internal static class AzureDevOpsVariablePairs
     /// <param name="showSensitive">Whether sensitivity marks are ignored (<c>--show-sensitive</c>).</param>
     /// <returns>The before and after variables.</returns>
     internal static (IReadOnlyList<VariableValues> Before, IReadOnlyList<VariableValues> After) VariableGroup(Change change, bool showSensitive)
-        => RenamedSecretVariables.Share(VariableSensitivity.ShareMasks(
-            VariableGroupExtractors.ExtractVariables(change.Before, showSensitive ? null : change.BeforeSensitive),
-            VariableGroupExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive),
-            variable => variable.Name,
-            variable => variable.MaskedFields,
-            (variable, masks) => variable with { MaskedFields = masks }),
-            variable => new RenamedSecretVariables.NamedValue(variable.Name, variable.Value, variable.IsSecret && !showSensitive, variable.MaskedFields, showSensitive ? null : variable.SecretValue),
-            (variable, masks) => variable with { MaskedFields = masks });
+    {
+        var before = VariableGroupExtractors.ExtractVariables(change.Before, showSensitive ? null : change.BeforeSensitive);
+        var after = VariableGroupExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive);
+        return showSensitive
+            ? (before, after)
+            : (SecretVariableValues.HideIn(
+                before,
+                after,
+                variable => variable.Value,
+                variable => variable.SecretValue,
+                variable => variable.IsSecret || variable.IsValueMasked,
+                variable => variable with { MaskedFields = new HashSet<string>(variable.MaskedFields) { "value" } }), after);
+    }
 
     /// <summary>
     /// Extracts the build definition variables of both sides.
@@ -33,12 +38,17 @@ internal static class AzureDevOpsVariablePairs
     /// <param name="showSensitive">Whether sensitivity marks are ignored (<c>--show-sensitive</c>).</param>
     /// <returns>The before and after variables.</returns>
     internal static (IReadOnlyList<BuildDefinitionVariableValues> Before, IReadOnlyList<BuildDefinitionVariableValues> After) BuildDefinition(Change change, bool showSensitive)
-        => RenamedSecretVariables.Share(VariableSensitivity.ShareMasks(
-            BuildDefinitionExtractors.ExtractVariables(change.Before, showSensitive ? null : change.BeforeSensitive),
-            BuildDefinitionExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive),
-            variable => variable.Name,
-            variable => variable.MaskedFields,
-            (variable, masks) => variable with { MaskedFields = masks }),
-            variable => new RenamedSecretVariables.NamedValue(variable.Name, variable.Value, variable.IsSecret && !showSensitive, variable.MaskedFields, showSensitive ? null : variable.SecretValue),
-            (variable, masks) => variable with { MaskedFields = masks });
+    {
+        var before = BuildDefinitionExtractors.ExtractVariables(change.Before, showSensitive ? null : change.BeforeSensitive);
+        var after = BuildDefinitionExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive);
+        return showSensitive
+            ? (before, after)
+            : (SecretVariableValues.HideIn(
+                before,
+                after,
+                variable => variable.Value,
+                variable => variable.SecretValue,
+                variable => variable.IsSecret || variable.IsValueMasked,
+                variable => variable with { MaskedFields = new HashSet<string>(variable.MaskedFields) { "value" } }), after);
+    }
 }

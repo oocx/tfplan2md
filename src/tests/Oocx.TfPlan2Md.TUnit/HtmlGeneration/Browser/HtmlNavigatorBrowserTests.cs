@@ -33,6 +33,64 @@ public class HtmlNavigatorBrowserTests
     }
 
     [Test]
+    [Arguments(true, "xs-default")]
+    [Arguments(false, "xs-default")]
+    [Arguments(true, "xs-closed")]
+    [Arguments(false, "xs-closed")]
+    public async Task ClickedEntry_OpensItsCard_AlsoInsideAClosedParent(bool scripts, string sections, CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts, width: 1400, cancellationToken: cancellationToken);
+        var page = report.Page;
+        if (sections != "xs-default")
+        {
+            await page.Locator("button[popovertarget=view]").ClickAsync();
+            await page.Locator("#" + sections).CheckAsync();
+            await page.Keyboard.PressAsync("Escape");
+        }
+
+        // A closed card of its own, then a card inside the card of its parent group.
+        foreach (var id in new[] { "r-azurerm_resource_group-core", "r-azuread_group_member-platform_admin_member" })
+        {
+            var content = page.Locator($"#{id} > details > div");
+            (await BrowserProbes.VisibleCountAsync(page, $"#{id} .attr-table")).Should().Be(0, because: "the card starts closed");
+
+            await page.Locator($".navigator a[href='#{id}']").ClickAsync();
+
+            await Microsoft.Playwright.Assertions.Expect(content).ToBeVisibleAsync();
+            await Microsoft.Playwright.Assertions.Expect(content).ToBeInViewportAsync();
+        }
+    }
+
+    [Test]
+    public async Task ClickedEntry_WithScripts_CanBeClosedAndOpenedAgain(CancellationToken cancellationToken)
+    {
+        const string id = "r-azurerm_resource_group-core";
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: true, width: 1400, cancellationToken: cancellationToken);
+        var page = report.Page;
+        var details = page.Locator($"#{id} > details");
+        var link = page.Locator($".navigator a[href='#{id}']");
+
+        await link.ClickAsync();
+        await details.Locator("> summary").ClickAsync();
+        (await details.EvaluateAsync<bool>("e => e.open")).Should().BeFalse(because: "the card's own toggle still works");
+        await link.ClickAsync();
+
+        (await details.EvaluateAsync<bool>("e => e.open")).Should().BeTrue(because: "the same entry opens the card again");
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task LinkToAResource_OpensItsCard(bool scripts, CancellationToken cancellationToken)
+    {
+        const string id = "r-azurerm_resource_group-core";
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts, width: 1100, fragment: id, cancellationToken: cancellationToken);
+
+        (await BrowserProbes.VisibleCountAsync(report.Page, $"#{id} .attr-table")).Should().Be(1);
+        (await report.Page.Locator($"#{id} > details").EvaluateAsync<bool>("e => e.open")).Should().Be(scripts, because: "without the script the stylesheet shows the content");
+    }
+
+    [Test]
     public async Task ModuleHeader_StaysInView_AndItsBarShowsTheMix(CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1400, cancellationToken: cancellationToken);

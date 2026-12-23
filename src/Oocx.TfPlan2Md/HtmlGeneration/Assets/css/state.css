@@ -37,7 +37,7 @@
     }
   }
 
-  :root:not([data-script]) body:has(#xs-closed:checked) .resource > details {
+  :root:not([data-script]) body:has(#xs-closed:checked) .resource:not(:target, :has(:target)) > details {
     &::details-content {
       content-visibility: hidden;
       block-size: 0;
@@ -45,6 +45,19 @@
 
     & > summary {
       list-style-type: disclosure-closed;
+    }
+  }
+
+  /* A link to a resource, such as its navigator entry, also opens its card. The script sets open instead, so the card
+     can be closed again while it is the target. */
+  :root:not([data-script]) .resource:target > details {
+    &::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+
+    & > summary {
+      list-style-type: disclosure-open;
     }
   }
 

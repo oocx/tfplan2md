@@ -1,5 +1,5 @@
-// tfplan2md HTML report script: search, copy to clipboard, keyboard navigation and expand or collapse all (171
-// architecture §3.4, §3.5.1).
+// tfplan2md HTML report script: search, copy to clipboard, keyboard navigation, expand or collapse all, and opening
+// the card a link points to (171 architecture §3.4, §3.5.1).
 //
 // The report is complete without this script (R5): the server renders every fact, and CSS does the filters, toggles,
 // popovers and dialogs. The script only adds what CSS cannot do, and it may be blocked at any time, so nothing else
@@ -38,6 +38,33 @@
     radio.addEventListener("click", apply);
     radio.addEventListener("change", apply);
   });
+
+  // A link to a resource opens its card and the cards around it: on a click in the navigator (also a repeated one, which
+  // changes no hash), and when the page opens with, or goes to, a resource's address. Without the script the
+  // stylesheet opens the target.
+  function openCard(hash) {
+    var target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    if (!target || !target.matches("article.resource")) {
+      return;
+    }
+    var details = target.querySelector(":scope > details");
+    while (details) {
+      details.open = true;
+      details = details.parentElement.closest("details");
+    }
+  }
+
+  var nav = document.querySelector(".navigator");
+  if (nav) {
+    nav.addEventListener("click", function (event) {
+      var link = event.target.closest("a");
+      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        openCard(link.hash);
+      }
+    });
+  }
+  window.addEventListener("hashchange", function () { openCard(window.location.hash); });
+  openCard(window.location.hash);
 
   // The navigator and the tally list the resources in the same order as the cards (depth first, merged children
   // after their parent). Each search result is applied to all three, so the live count and the navigator follow.

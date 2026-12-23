@@ -487,9 +487,11 @@ jobs:
 
       - name: Smoke test native ARM64 scratch image
         env:
-          # Measured size 1,734,804 plus half of what the smallest removed component adds (run-time regular
-          # expressions, 69,828), rounded down. See docs/features/170-reduce-binary-size/measurements.md.
-          MAX_IMAGE_BYTES: "1760000"
+          # Maintainer decision 2026-12-23 (fix 174): the same limit as on the 2.0 branch. Measured 1,769,592 at 293ab5f0;
+          # the limit of 170 was 1,760,000. With this reserve the check no longer finds a single returned component (run-time
+          # regular expressions 69,828, JsonSerializer 176,768, Brotli 291,872) by itself, so compare the printed size with
+          # the last run. See docs/features/170-reduce-binary-size/measurements.md.
+          MAX_IMAGE_BYTES: "2200000"
         run: |
           set -euo pipefail
           image_size=$(docker image inspect tfplan2md-arm64-native:latest --format '{{.Size}}')

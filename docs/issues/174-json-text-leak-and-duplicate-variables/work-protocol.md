@@ -55,3 +55,11 @@
 - **Artifacts Produced:** docs/issues/174-json-text-leak-and-duplicate-variables/uat-report.md
 - **Problems Encountered:** None
 - **Cost:** unavailable (the hand-back reported no usage)
+
+### Developer (round 3)
+
+- **Date:** 2026-12-23
+- **Summary:** Raised MAX_IMAGE_BYTES to 2,200,000 after PR Validation run 51407824985 failed on size (1,769,592 bytes, limit 1,760,000). The Maintainer decided this on 2026-12-23: 'Raise the limit to 2,200,000, just like in the 2.0 branch'. A subagent had started to make the code smaller; it was stopped, and its unfinished edits were discarded, so src/ is the reviewed and UAT-approved code. The limit change was made in the driving session.
+- **Artifacts Produced:** .github/workflows/pr-validation.yml; docs/features/170-reduce-binary-size/measurements.md
+- **Problems Encountered:** With the larger reserve the size check no longer finds a returned Regex, JsonSerializer or Brotli by itself.
+- **Cost:** unavailable (stopped subagent and driving session report no usage)

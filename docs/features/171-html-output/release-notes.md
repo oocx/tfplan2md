@@ -35,7 +35,7 @@ parts may not work.
 
 ```bash
 # Markdown for the comment and HTML for the details, from one run
-docker run --rm -v "$(pwd):/data" oocx/tfplan2md:2.0.0-beta.1 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd):/data" oocx/tfplan2md:2.0.0-beta.1 \
   /data/plan.json --output /data/plan.md --html-output /data/plan.html
 
 # Attach the HTML report to a GitHub pull request (PR Artifacts, public preview)

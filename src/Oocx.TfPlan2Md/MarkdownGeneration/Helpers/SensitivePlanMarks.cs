@@ -90,7 +90,11 @@ internal static class SensitivePlanMarks
     /// <summary>
     /// Returns the change with the marks of its two states. Unchanged marks keep their original structure.
     /// </summary>
-    private static Change Apply(Change change, SensitiveState before, SensitiveState after)
+    /// <param name="change">The change.</param>
+    /// <param name="before">The state before the change.</param>
+    /// <param name="after">The state after the change.</param>
+    /// <returns>The change with the marks.</returns>
+    internal static Change Apply(Change change, SensitiveState before, SensitiveState after)
         => change with { BeforeSensitive = before.ResultingMarks(), AfterSensitive = after.ResultingMarks() };
 
     /// <summary>

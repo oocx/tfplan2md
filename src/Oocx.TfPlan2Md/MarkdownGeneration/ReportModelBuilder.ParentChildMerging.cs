@@ -48,7 +48,6 @@ internal partial class ReportModelBuilder
             {
                 var allInlineRows = BuildInlineRows(parent, relationship);
                 var allSeparateRows = BuildSeparateRows(parent, relationship, changesByType, removedChildren);
-                SensitiveChildRows.Share(allInlineRows, allSeparateRows, relationship.TableColumns);
                 var inlineRows = HideUnchangedRows(parent, allInlineRows);
                 var separateRows = HideUnchangedRows(parent, allSeparateRows);
 

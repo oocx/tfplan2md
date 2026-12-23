@@ -35,6 +35,13 @@ public class ReviewCaseSensitivityTests
     [Arguments("MixedTupleBecomesPlain", "input.items[1].label")]
     [Arguments("RenamedBlockAndAttribute", "credential")]
     [Arguments("VariableTakesOverSecret", "PUBLIC")]
+    [Arguments("InlineRouteBecomesResourceWithSecretName", "route attribute")]
+    [Arguments("ResourceWithPublicNameBecomesInlineRoute", "azurerm_route.r")]
+    [Arguments("ManagedChildWithSecretNameInDrift", "drift matches managed")]
+    [Arguments("ManagedChildWithSecretNameDiffersInDrift", "differs from managed")]
+    [Arguments("ManagedChildWithSecretValueInDrift", "next_hop_in_ip_address")]
+    [Arguments("ManagedMemberWithSecretIdInDrift", "azuread_group_member.r")]
+    [Arguments("InlineMemberBecomesResource", "members attribute")]
     public void Render_ReviewCase_HidesValueAndShowsChange(string planName, string expected)
     {
         var planJson = File.ReadAllText(Path.Combine("TestData", "Sensitivity", $"{planName}.json"));

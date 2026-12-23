@@ -46,6 +46,12 @@ internal sealed class SensitiveState
     /// <summary>Gets a value indicating whether the resource exists in this state.</summary>
     internal bool Exists => _value is JsonElement { ValueKind: JsonValueKind.Object };
 
+    /// <summary>Gets the attributes of the resource; undefined when it does not exist in this state.</summary>
+    internal JsonElement Value => Exists ? (JsonElement)_value! : default;
+
+    /// <summary>Gets the marks of the attributes.</summary>
+    internal SensitiveMarkNode Marks => _marks;
+
     /// <summary>Shares the marks of two states with each other.</summary>
     /// <param name="other">The other state.</param>
     internal void ShareWith(SensitiveState other)

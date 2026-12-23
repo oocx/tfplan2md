@@ -36,6 +36,8 @@ The code review found more cases of the same kind, which are fixed as well:
 - a value that only the prior state marks;
 - a secret variable that is removed while another existing variable takes over its value;
 - a block that is renamed together with its secret attribute;
+- a name or member id that only the child resource marks, in the table of its parent;
+- a name, member id or value that only the managed child resource marks, in the drift section of its parent;
 - a value of a child, such as a route, that moves between a block in its parent and a resource of its own.
 
 "Since" is the first release with the code that causes the leak, found in the git history. Only 1.54.2 was run.
@@ -72,8 +74,9 @@ drift of the same resource. `SensitiveMarkSharing` decides what belongs together
 When nothing says which elements belong together, a mark on an attribute counts for all of these elements.
 `SensitivePriorState` adds the marks of changed and drifted resources to the prior state, from which the report reads
 resource names and managed child resources. `SensitivePriorMarks` does the opposite and brings marks that only the prior
-state has to the changes. `SensitiveChildRows` hides a cell in both rows of a child that moves between a block in its
-parent and a resource of its own.
+state has to the changes. `SensitiveChildMarks` shares the marks between the two forms of a child: a block or member in its
+parent, and a resource of its own. The drift section groups the elements of a parent with their managed children; there
+the classifiers read the marks of the child, so the groups stay as they are.
 
 Marks are only ever added, so the rule can only hide more. With `--show-sensitive` it does not run. A plan without
 marks is passed through unchanged. All views keep their own code and read complete marks.
@@ -115,9 +118,7 @@ The condition heading shows `Condition (ABAC version (sensitive))`, the same tex
 - Provider tables that hide the public neighbour of a moved secret (see above). Reading only the marks of the own side
   there needs a separate change, because per-side entries of plain lists would then be shown that are hidden today.
 - Equal values in **different** resources are not linked, for example a secret of one resource that another resource
-  carries without a mark. The only exception is a child with the same name in the table of its parent. This includes the
-  **name** of a child: when only the child resource marks its name, the block of the same name in the parent still
-  shows it, in the table and in the drift section. Terraform itself does not mark the name in the parent.
+  carries without a mark. The only exception is a child that is also written in its parent, such as a route or a group member.
 - The **names of map keys** below a map that is sensitive as a whole are shown in the attribute column and under "Other
   plan inputs". Only the values are hidden. This is an old behaviour that concerns names, not values, and hiding the
   names changes the rows. It is proposed as a follow-up.

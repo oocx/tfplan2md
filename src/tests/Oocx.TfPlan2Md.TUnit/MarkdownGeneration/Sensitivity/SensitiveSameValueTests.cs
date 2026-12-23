@@ -27,7 +27,9 @@ public class SensitiveSameValueTests
     [Arguments("""{"a":["p","x"]}""", """{"a":[false,true]}""", """{"a":["x","p"]}""", """{"a":[true]}""")]
     [Arguments("""{"a":[{"v":"x"}]}""", """{"a":true}""", """{"a":[{"v":"p"},{"v":"x"}]}""", """{"a":[false,{"v":true}]}""")]
     [Arguments("""{"a":[{"v":"x"},{"v":"x"}]}""", """{"a":[{"v":true},{}]}""", """{"a":[{"v":"x"}]}""", "{}")]
-    [Arguments("""{"a":5,"b":true,"c":""}""", "true", """{"a":5,"b":true,"c":""}""", """{"a":true}""")]
+    [Arguments("""{"a":5,"b":true,"c":""}""", "true", """{"a":5,"b":true,"c":""}""", """{"a":true,"b":true,"c":true}""")]
+    [Arguments("""{"a.b":"y","a":{"b":"x"}}""", """{"a":{"b":true}}""", """{"a.b":"x","a":{"b":"z"}}""", "{}")]
+    [Arguments("[false,true]", "[false,true]", "[true]", "[true]")]
     public void Hide_ValueMarkedInNewerState_MarksOnlyTheSameOldValue(string newer, string newerMarks, string older, string expected)
     {
         var olderMarks = SensitiveMarkJson.Read(Json("{}"));

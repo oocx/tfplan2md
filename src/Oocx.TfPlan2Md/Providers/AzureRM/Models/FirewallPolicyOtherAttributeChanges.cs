@@ -144,14 +144,6 @@ internal static class FirewallPolicyOtherAttributeChanges
     }
 
     /// <summary>
-    /// Recursively collects all attribute rows inside <paramref name="node"/> and its nested child elements.
-    /// </summary>
-    /// <param name="node">The starting element node.</param>
-    /// <returns>All attribute rows in the subtree.</returns>
-    private static IEnumerable<AttributeChangeModel> SubtreeRows(NamedElementNode node)
-        => node.Rows.Concat(node.Children.SelectMany(SubtreeRows));
-
-    /// <summary>
     /// Formats an uncolumned rule attribute value compactly, returning <c>-</c> when absent or null.
     /// </summary>
     /// <param name="rule">The raw rule JSON object.</param>

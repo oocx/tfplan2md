@@ -38,6 +38,7 @@
 - **Summary:** Rework after the first review, process findings only, no change in src/. Added the UAT plan: 17 updates and one drift entry; values that must be hidden start with SENTINEL-174, values that must be visible start with OPEN-174, and the rendered plan contains no SENTINEL value and no GUID of the condition. Committed the demo artifacts generated from bd170d0a; only their version line changed. Correction to the entry above: UAT is required; that gate check ran before src/ was committed. Verification on bd170d0a: Release build 0 warnings, 0 errors; dotnet format --verify-no-changes clean; coverage by CoverageEnforcer line 95.63% (threshold 84.48%), branch 87.55% (threshold 72.80%), measured without the Docker category as in CI (3812 passed, 0 failed, 0 skipped); markdownlint 0 issues in uat-plan.md and the 24 regenerated artifacts.
 - **Artifacts Produced:** docs/issues/174-json-text-leak-and-duplicate-variables/uat-plan.json, docs/issues/174-json-text-leak-and-duplicate-variables/uat-plan.md, artifacts/, examples/
 - **Problems Encountered:** Found and not fixed, because this branch did not cause it: an azapi_resource update without a body writes the line 'Body: (no changes or missing data)' directly below the attribute table, without a blank line (MD055, MD056). The UAT plan avoids it by giving that resource a body. Removed the duplicate 'Cost: unavailable' lines, which came from the driver.
+- **Cost:** 205k tokens, 4 min (the resumed subagent still had the first round in its context)
 
 ### Code Reviewer (round 2)
 

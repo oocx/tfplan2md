@@ -14,7 +14,6 @@
 - **Summary:** Confirmed both bugs on 1.54.3 (772e980f) with synthetic plans, including the role assignment condition, build definitions and names that differ only in case. Found one more place of the leak: the drift section shows the whole old JSON text. Documented the shared root cause and one fix per bug.
 - **Artifacts Produced:** docs/issues/174-json-text-leak-and-duplicate-variables/analysis.md
 - **Problems Encountered:** None
-- **Cost:** unavailable (the harness reported no usage for the subagent)
 - **Cost:** 97k tokens, 2 min
 
 ### Developer
@@ -23,3 +22,19 @@
 - **Summary:** Fixed the JSON text leak in the shared marks step (SensitivePlanMarks): body and output of AzApi resources are compared value by value, and views that show the text as one value hide it when it contains a marked value. Fixed the crash with one pairing helper (AzureDevOpsVariableMatches) for the variables table and the summary line. Tests written first: 21 of 23 failed before the fix. Full suite: 3832 passed, 0 skipped. Docker tests: ran, 20 passed. The markdown of 224 plans in 4 modes is identical to 1.54.3.
 - **Artifacts Produced:** src/, AzApiJsonTextSensitivityTests, AzureDevOpsRepeatedVariableTests, docs/features.md, docs/architecture.md. Skipped: README.md, docs/report-style-guide.md and docs/testing-strategy.md (no new option, format or test pattern); demo artifacts were regenerated but differ only in the version line, so they are not committed; workflow-gate.sh uat reports that no UAT is required
 - **Problems Encountered:** None. The fix also covers the output attribute, which has the same leak as body. After the merge into feature/171-html-output, AzureDevOpsVariableTable there still pairs by name with ToDictionary and should use AzureDevOpsVariableMatches; SensitiveState now needs the resource type, which AzApiJsonTextExpander.Marks does not pass (it can be dropped)
+- **Cost:** 181k tokens, 12 min
+
+### Code Reviewer
+
+- **Date:** 2026-12-23
+- **Summary:** Reviewed against origin/main in gemini via agy (gemini-4-neon). Verdict: REWORK. Findings: 1 Blocker, 2 Major, 1 Minor
+- **Artifacts Produced:** docs/issues/174-json-text-leak-and-duplicate-variables/code-review.md
+- **Problems Encountered:** None
+- **Cost:** 284894 tokens, 375s
+
+### Developer (round 2)
+
+- **Date:** 2026-12-23
+- **Summary:** Rework after the first review, process findings only, no change in src/. Added the UAT plan: 17 updates and one drift entry; values that must be hidden start with SENTINEL-174, values that must be visible start with OPEN-174, and the rendered plan contains no SENTINEL value and no GUID of the condition. Committed the demo artifacts generated from bd170d0a; only their version line changed. Correction to the entry above: UAT is required; that gate check ran before src/ was committed. Verification on bd170d0a: Release build 0 warnings, 0 errors; dotnet format --verify-no-changes clean; coverage by CoverageEnforcer line 95.63% (threshold 84.48%), branch 87.55% (threshold 72.80%), measured without the Docker category as in CI (3812 passed, 0 failed, 0 skipped); markdownlint 0 issues in uat-plan.md and the 24 regenerated artifacts.
+- **Artifacts Produced:** docs/issues/174-json-text-leak-and-duplicate-variables/uat-plan.json, docs/issues/174-json-text-leak-and-duplicate-variables/uat-plan.md, artifacts/, examples/
+- **Problems Encountered:** Found and not fixed, because this branch did not cause it: an azapi_resource update without a body writes the line 'Body: (no changes or missing data)' directly below the attribute table, without a blank line (MD055, MD056). The UAT plan avoids it by giving that resource a body. Removed the duplicate 'Cost: unavailable' lines, which came from the driver.

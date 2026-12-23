@@ -746,8 +746,15 @@ Artifacts). Other browsers show the content, but some interactive parts may not 
 
 ### Attaching it to a GitHub pull request
 
-GitHub shows HTML files in the *Artifacts* tab of a pull request
-([PR Artifacts](https://github.com/github/gh-pr-artifact), a public preview that each account enables for itself):
+The recommended setup is a short summary as a pull request comment, with a link to the full HTML report. One run
+creates both files, because `--template` only affects the markdown:
+
+```bash
+tfplan2md plan.json --render-target github --template summary --output summary.md --html-output plan.html
+```
+
+The HTML report is published with [PR Artifacts](https://github.com/github/gh-pr-artifact), a public preview that each
+account enables for itself. GitHub shows it in the *Artifacts* tab of the pull request. To try it by hand:
 
 ```bash
 gh extension install github/gh-pr-artifact
@@ -758,13 +765,183 @@ Publishing a file with the same name again adds a new version. Each version belo
 request, and GitHub marks it as outdated after a new push. PR Artifacts accepts files of about 4 MB: the report of a
 plan with 1,000 changed resources stays below that, but a plan with many very large values can exceed it.
 
+#### One plan
+
+Add the credentials and variables that your providers need. Later runs update the same artifact and the same comment.
+
+```yaml
+name: Terraform plan
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+concurrency: terraform-plan-${{ github.event.pull_request.number }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - name: Create the plan
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -out=plan.tfplan
+          terraform show -json plan.tfplan > plan.json
+      - name: Create both reports
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" oocx/tfplan2md:2.0.0-beta.1 \
+            /data/plan.json --render-target github --report-title "Terraform plan" \
+            --template summary --output /data/summary.md --html-output /data/plan.html
+      - name: Publish the HTML report and link it in the summary
+        run: |
+          gh extension install github/gh-pr-artifact
+          gh pr-artifact publish "$PR" "plan.html#plan.html"
+          url=$(gh pr-artifact list "$PR" --json name,url,creator --jq \
+            '.[] | select(.name == "plan.html" and .creator.login == "github-actions[bot]") | .url')
+          test -n "$url"
+          printf '\n**[Open the full report](%s)**\n' "$url" >> summary.md
+      - name: Create or update the comment
+        env:
+          MARKER: "<!-- tfplan2md -->"
+        run: |
+          { echo "$MARKER"; cat summary.md; } > comment.md
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@comment.md --silent
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -F body=@comment.md --silent
+          fi
+```
+
+- The hidden marker in the first line of the comment identifies it. `gh pr comment --edit-last` is shorter, but it can
+  overwrite the comment of another workflow, because all workflows post as `github-actions[bot]`.
+- `--user` lets the container write into the checkout, which belongs to the user of the runner.
+- `terraform_wrapper: false` keeps the output of the wrapper script out of `plan.json`.
+- Do not upload `plan.json` or `plan.tfplan` as an artifact: unlike the reports, they contain sensitive values.
+- For a pull request from a fork, `GITHUB_TOKEN` is read-only by default, so the workflow cannot publish or comment.
+
+#### Several Terraform roots, one comment for each
+
+Every plan needs its own artifact name and its own marker; otherwise the plans overwrite each other. A matrix sets both
+from the name of the root. Keep everything above `jobs:` from the first example:
+
+```yaml
+jobs:
+  plan:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: network, path: infra/network }
+          - { name: app, path: infra/app }
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - name: Create the plan
+        working-directory: ${{ matrix.path }}
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -out=plan.tfplan
+          terraform show -json plan.tfplan > plan.json
+      - name: Create both reports
+        working-directory: ${{ matrix.path }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" oocx/tfplan2md:2.0.0-beta.1 \
+            /data/plan.json --render-target github --report-title "Terraform plan: ${{ matrix.name }}" \
+            --template summary --output /data/summary.md --html-output /data/plan.html
+      - name: Publish the HTML report and link it in the summary
+        working-directory: ${{ matrix.path }}
+        run: |
+          gh extension install github/gh-pr-artifact
+          gh pr-artifact publish "$PR" "plan.html#plan-${{ matrix.name }}.html"
+          url=$(gh pr-artifact list "$PR" --json name,url,creator --jq \
+            '.[] | select(.name == "plan-${{ matrix.name }}.html" and .creator.login == "github-actions[bot]") | .url')
+          test -n "$url"
+          printf '\n**[Open the full report](%s)**\n' "$url" >> summary.md
+      - name: Create or update the comment
+        working-directory: ${{ matrix.path }}
+        env:
+          MARKER: "<!-- tfplan2md:${{ matrix.name }} -->"
+        run: |
+          { echo "$MARKER"; cat summary.md; } > comment.md
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@comment.md --silent
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -F body=@comment.md --silent
+          fi
+```
+
+This suits a few roots with different reviewers. To plan the same root for several environments, add an entry for each
+environment with its own `name`, and pass its variables to `terraform plan`.
+
+#### Several Terraform roots, one comment for all
+
+With many roots, a single comment keeps the pull request readable. In the example above, replace the step *Create or
+update the comment* with an upload of the summary:
+
+```yaml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tfplan2md-summary-${{ matrix.name }}
+          path: ${{ matrix.path }}/summary.md
+```
+
+Then add a second job, which joins the summaries in the order of their names:
+
+```yaml
+  comment:
+    needs: plan
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tfplan2md-summary-*
+          path: summaries
+      - name: Create or update the comment
+        env:
+          MARKER: "<!-- tfplan2md -->"
+        run: |
+          { echo "$MARKER"; cat summaries/*/summary.md; } > comment.md
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@comment.md --silent
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -F body=@comment.md --silent
+          fi
+```
+
+The comment is updated only when all plans succeed. GitHub limits a comment to 65,536 characters, which is enough for
+the summaries of many roots, but not for full markdown reports.
+
 ### Attaching it to an Azure DevOps pipeline run
 
 ```yaml
 steps:
   - script: |
       terraform show -json plan.tfplan > plan.json
-      docker run --rm -v "$(System.DefaultWorkingDirectory):/data" oocx/tfplan2md:2.0.0-beta.1 \
+      docker run --rm --user "$(id -u):$(id -g)" \
+        -v "$(System.DefaultWorkingDirectory):/data" oocx/tfplan2md:2.0.0-beta.1 \
         /data/plan.json --output /data/plan.md --html-output /data/plan.html
     displayName: Create plan reports
   - publish: $(System.DefaultWorkingDirectory)/plan.html

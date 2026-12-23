@@ -257,15 +257,17 @@ The report is one file without external references, so it works offline and need
 current Chromium-based browsers (Chrome, Edge). It is complete without JavaScript; scripts only add search, copy
 buttons, keyboard navigation and per-card Expand all.
 
-Attach it to a GitHub pull request with
-[PR Artifacts](https://github.com/github/gh-pr-artifact) (public preview, enabled per account):
+For a GitHub pull request, post a short summary as a comment and link it to the full HTML report, published with
+[PR Artifacts](https://github.com/github/gh-pr-artifact) (public preview, enabled per account). One run creates both:
 
 ```bash
-gh extension install github/gh-pr-artifact
-gh pr-artifact publish 123 plan.html
+tfplan2md plan.json --render-target github --template summary --output summary.md --html-output plan.html
 ```
 
-or publish it with an Azure DevOps pipeline run:
+[Complete workflows](docs/features.md#attaching-it-to-a-github-pull-request) for one plan and for several Terraform
+roots are in the documentation.
+
+In Azure DevOps, publish the report with the pipeline run:
 
 ```yaml
 - publish: $(System.DefaultWorkingDirectory)/plan.html

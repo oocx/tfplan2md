@@ -947,6 +947,10 @@ was checked, what remains uncertain, and one suggested next step.
     compared as one value, so a secret inside a changed text can show in the old value when only the new state marks it.
   - **Next:** the beta, `scripts/prerelease-2x.sh 2.0.0-beta.1 --push`; the dry run passes. Review #15 (Codex) starts from
     `31909d09` and includes this merge; the HTML part of it is not reviewed yet.
+- **2026-12-23** — The recommended GitHub setup is documented in `docs/features.md`: a summary comment that links to the HTML
+  artifact, from one run, for one plan and for several Terraform roots. The three workflows ran twice on GitHub runners with an
+  image built from this branch and the normal `GITHUB_TOKEN`; the second run updated the comments. The trigger, the PR number
+  and some names were changed for the test. **Not verified:** pull requests from forks, and readers without the PR Artifacts preview.
 
 ## 4. Maintainer decisions
 

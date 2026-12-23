@@ -13,23 +13,28 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 internal static class AzureDevOpsSecretRows
 {
     /// <summary>
-    /// Replaces the values of secret variables in the resource's attribute rows, unless sensitive values are shown.
+    /// Hides the values of secret variables in the attribute rows, on the side on which they are secret.
     /// </summary>
-    /// <param name="context">The view model context of a variable group or build definition.</param>
-    /// <param name="secretNames">The names of the variables whose value is hidden before or after the change.</param>
-    internal static void Mask(ApplyViewModelContext context, IEnumerable<string> secretNames)
+    /// <param name="context">The view model context.</param>
+    /// <param name="secretsBefore">The names of the variables with a hidden value before the change.</param>
+    /// <param name="secretsAfter">The names of the variables with a hidden value after the change.</param>
+    internal static void Mask(ApplyViewModelContext context, IEnumerable<string> secretsBefore, IEnumerable<string> secretsAfter)
     {
         if (context.ShowSensitive || context.AttributeChanges is not List<AttributeChangeModel> rows)
         {
             return;
         }
 
-        var names = secretNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var before = secretsBefore.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var after = secretsAfter.ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (var index = 0; index < rows.Count; index++)
         {
-            if (!rows[index].IsSensitive && IsSecretValue(context.Model, rows[index].Name, names))
+            var row = rows[index];
+            var hidesBefore = IsSecretValue(context.Model, row.Name, before);
+            var hidesAfter = IsSecretValue(context.Model, row.Name, after);
+            if (hidesBefore || hidesAfter)
             {
-                rows[index] = ToMasked(rows[index]);
+                rows[index] = ToMasked(row, hidesBefore, hidesAfter);
             }
         }
     }
@@ -46,12 +51,12 @@ internal static class AzureDevOpsSecretRows
     /// <summary>
     /// Copies a row without its values. A missing value stays missing, so an added or removed value stays visible as such.
     /// </summary>
-    private static AttributeChangeModel ToMasked(AttributeChangeModel row)
+    private static AttributeChangeModel ToMasked(AttributeChangeModel row, bool hidesBefore, bool hidesAfter)
         => new()
         {
             Name = row.Name,
-            Before = Mask(row.Before),
-            After = Mask(row.After),
+            Before = hidesBefore ? Mask(row.Before) : row.Before,
+            After = hidesAfter ? Mask(row.After) : row.After,
             IsSensitive = true,
             SourcePath = row.SourcePath,
             ElementPath = row.ElementPath,

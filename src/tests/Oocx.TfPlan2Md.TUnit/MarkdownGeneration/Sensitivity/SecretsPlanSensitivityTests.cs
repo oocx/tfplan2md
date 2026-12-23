@@ -36,6 +36,7 @@ public class SecretsPlanSensitivityTests
 
                 Lines(markdown).Should().BeEmpty($"mode '{string.Join(' ', mode)}' with mapping '{mapping}' must hide every sensitive value");
                 markdown.Should().Contain("(sensitive)");
+                markdown.Should().Contain("OPEN-171", "a value that is only sensitive in the other state stays visible");
 
                 // Hiding a value must not remove a resource or a row from the report.
                 var shown = RenderPlan(planName, mapping, [.. mode, "--render-target", renderTarget, "--show-sensitive"]);

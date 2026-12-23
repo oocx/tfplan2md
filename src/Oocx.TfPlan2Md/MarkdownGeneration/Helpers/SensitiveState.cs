@@ -52,13 +52,13 @@ internal sealed class SensitiveState
     /// <summary>Gets the marks of the attributes.</summary>
     internal SensitiveMarkNode Marks => _marks;
 
-    /// <summary>Shares the marks of two states with each other.</summary>
-    /// <param name="other">The other state.</param>
-    internal void ShareWith(SensitiveState other)
+    /// <summary>Hides the values of an older state that this state marks as sensitive.</summary>
+    /// <param name="older">The older state.</param>
+    internal void HideIn(SensitiveState older)
     {
-        if (_value is JsonElement value && other._value is JsonElement otherValue)
+        if (_value is JsonElement value && older._value is JsonElement olderValue)
         {
-            SensitiveMarkSharing.Share(value, _marks, otherValue, other._marks);
+            SensitiveSameValue.Hide(value, _marks, olderValue, older._marks);
         }
     }
 
@@ -67,24 +67,17 @@ internal sealed class SensitiveState
     internal object? ResultingMarks() => _marks.CountMarks() == _originalCount ? _original : SensitiveMarkJson.ToJson(_marks);
 
     /// <summary>
-    /// Shares the marks between all states that exist, so a mark reaches every state.
+    /// Hides in every state the values that a newer state marks as sensitive.
     /// </summary>
     /// <param name="states">The states in the order of time.</param>
-    internal static void ShareAlong(SensitiveState[] states)
+    internal static void HideOldValues(SensitiveState[] states)
     {
-        // A resource that was deleted and is created again has no state in between; the marks must still cross that gap.
         var existing = Array.FindAll(states, state => state.Exists);
-        for (var index = 1; index < existing.Length; index++)
+        for (var newer = existing.Length - 1; newer > 0; newer--)
         {
-            existing[index - 1].ShareWith(existing[index]);
-        }
-
-        // A block can also be missing in the states in between, so with more than two states every pair is shared.
-        for (var distance = existing.Length - 1; existing.Length > 2 && distance > 0; distance--)
-        {
-            for (var index = 0; index + distance < existing.Length; index++)
+            for (var older = 0; older < newer; older++)
             {
-                existing[index].ShareWith(existing[index + distance]);
+                existing[newer].HideIn(existing[older]);
             }
         }
     }

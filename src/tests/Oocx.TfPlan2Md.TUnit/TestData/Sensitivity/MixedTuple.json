@@ -14,28 +14,28 @@
         ],
         "before": {
           "items": [
-            "LEAK",
-            {
-              "label": "public"
-            }
-          ]
-        },
-        "after": {
-          "items": [
             {
               "label": "public"
             },
             "LEAK"
           ]
         },
+        "after": {
+          "items": [
+            "LEAK",
+            {
+              "label": "public"
+            }
+          ]
+        },
         "after_unknown": {},
-        "before_sensitive": {
+        "before_sensitive": {},
+        "after_sensitive": {
           "items": [
             true,
             {}
           ]
-        },
-        "after_sensitive": {}
+        }
       }
     }
   ]

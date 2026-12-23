@@ -15,7 +15,7 @@
         "before": {
           "name": "r",
           "route_table_name": "t",
-          "next_hop_in_ip_address": "LEAK"
+          "next_hop_in_ip_address": "OPEN"
         },
         "after": {
           "name": "r",
@@ -78,7 +78,7 @@
             "values": {
               "name": "r",
               "route_table_name": "t",
-              "next_hop_in_ip_address": "LEAK"
+              "next_hop_in_ip_address": "OPEN"
             },
             "sensitive_values": {}
           }

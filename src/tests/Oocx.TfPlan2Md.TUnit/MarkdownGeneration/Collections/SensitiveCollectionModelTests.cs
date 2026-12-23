@@ -101,11 +101,9 @@ public class SensitiveCollectionModelTests
     }
 
     [Test]
-    [Arguments("{\"items\":true}", "{\"items\":[false,false]}")]
-    [Arguments("{\"items\":[false]}", "{\"items\":true}")]
     [Arguments("{\"items\":true}", "{\"items\":true}")]
-    [Arguments("true", "{}")]
-    public void Update_CollectionMarkedAsWholeOnEitherSide_MasksBothSidesWithoutElements(string beforeSensitive, string afterSensitive)
+    [Arguments("true", "true")]
+    public void Update_CollectionMarkedAsWhole_MasksBothSidesWithoutElements(string beforeSensitive, string afterSensitive)
     {
         var row = Row(Res(["update"], Items(Secret1), Items(Secret1, Secret2),
             beforeSensitive: beforeSensitive, afterSensitive: afterSensitive));
@@ -121,14 +119,14 @@ public class SensitiveCollectionModelTests
     }
 
     [Test]
-    public void Update_VisibleValueBecomesMaskedWithSameValue_IsRemovedAndAdded()
+    public void Update_VisibleValueBecomesMaskedWithSameValue_IsMaskedOnBothSides()
     {
-        var row = Row(Res(["update"], Items("x"), Items("x"), beforeSensitive: Flags(false), afterSensitive: Flags(true)));
+        var row = Row(Res(["update"], Items("x"), Items("x", "y"), beforeSensitive: Flags(false), afterSensitive: Flags(true, false)));
 
-        row.Collection!.Before.Single().Status.Should().Be(CollectionElementStatus.Removed);
-        row.Collection.Before.Single().IsMasked.Should().BeFalse();
-        row.Collection.After.Single().Status.Should().Be(CollectionElementStatus.Added);
-        row.Collection.After.Single().IsMasked.Should().BeTrue();
+        row.Collection!.Before.Single().IsMasked.Should().BeTrue();
+        row.Collection.After[0].IsMasked.Should().BeTrue();
+        row.Collection.After[0].Status.Should().Be(CollectionElementStatus.Unchanged);
+        row.Collection.After[1].Status.Should().Be(CollectionElementStatus.Added);
     }
 
     [Test]

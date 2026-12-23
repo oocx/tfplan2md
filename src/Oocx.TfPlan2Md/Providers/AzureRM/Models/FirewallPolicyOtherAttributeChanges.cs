@@ -53,14 +53,14 @@ internal static class FirewallPolicyOtherAttributeChanges
         // Nested named lists (for example http_headers matched by name) report their changes as nested elements.
         var nested = rule.Children
             .Where(child => child.Status != NamedElementStatus.Unchanged)
-            .Select(child => (Attribute: TopAttribute(child.Element.ListName), IsSensitive: SubtreeRows(child).Any(row => row.IsSensitive)));
+            .Select(child => TopAttribute(child.Element.ListName));
         var others = rule.Rows
             .Where(row => !row.IsUnchanged)
-            .Select(row => (Attribute: TopAttribute(row.RelativeName), row.IsSensitive))
+            .Select(row => TopAttribute(row.RelativeName))
             .Concat(nested)
-            .Where(entry => !consumed.Contains(entry.Attribute))
-            .GroupBy(entry => entry.Attribute, System.StringComparer.Ordinal)
-            .OrderBy(group => group.Key, System.StringComparer.Ordinal)
+            .Where(attribute => !consumed.Contains(attribute))
+            .Distinct(System.StringComparer.Ordinal)
+            .Order(System.StringComparer.Ordinal)
             .ToList();
         if (others.Count == 0)
         {
@@ -69,17 +69,18 @@ internal static class FirewallPolicyOtherAttributeChanges
 
         var beforeLines = new List<string>();
         var afterLines = new List<string>();
-        foreach (var group in others)
+        foreach (var attribute in others)
         {
-            var beforePath = rule.Element.BeforeSourcePath is { } beforeSource ? $"{beforeSource}.{group.Key}" : null;
-            var afterPath = rule.Element.AfterSourcePath is { } afterSource ? $"{afterSource}.{group.Key}" : null;
-            var isSensitive = group.Any(entry => entry.IsSensitive)
-                || SensitivityHelper.IsSensitiveAttribute(beforePath, afterPath, beforeSensitive, afterSensitive)
-                || (beforePath is not null && SensitivityHelper.HasPathOrDescendantSensitivity(beforePath, beforeSensitive))
-                || (afterPath is not null && SensitivityHelper.HasPathOrDescendantSensitivity(afterPath, afterSensitive));
-            var masked = !options.ShowSensitive && isSensitive;
-            beforeLines.Add($"{group.Key}: {(masked ? FirewallPolicyRuleRowBuilder.SensitivePlaceholder : Compact(before, group.Key))}");
-            afterLines.Add($"{group.Key}: {(masked ? FirewallPolicyRuleRowBuilder.SensitivePlaceholder : Compact(after, group.Key))}");
+            var beforePath = rule.Element.BeforeSourcePath is { } beforeSource ? $"{beforeSource}.{attribute}" : null;
+            var afterPath = rule.Element.AfterSourcePath is { } afterSource ? $"{afterSource}.{attribute}" : null;
+            beforeLines.Add($"{attribute}: {Text(before, beforePath, beforeSensitive)}");
+            afterLines.Add($"{attribute}: {Text(after, afterPath, afterSensitive)}");
+
+            string Text(JsonElement? state, string? path, Dictionary<string, string?> marks)
+                => !options.ShowSensitive && path is not null
+                    && (SensitivityHelper.IsSensitiveAttribute(path, marks, []) || SensitivityHelper.HasPathOrDescendantSensitivity(path, marks))
+                    ? FirewallPolicyRuleRowBuilder.SensitivePlaceholder
+                    : Compact(state, attribute);
         }
 
         var diff = MarkdownHelpers.FormatItemListDiff(beforeLines, afterLines, options.Format);

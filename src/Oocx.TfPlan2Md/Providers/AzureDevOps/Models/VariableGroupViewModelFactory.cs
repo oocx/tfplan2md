@@ -116,7 +116,7 @@ internal record VariableValues(
     public string? SecretValue { get; init; }
 
     /// <summary>
-    /// Gets the column and extra fields covered by a sensitivity mark on either side; their cells show <c>(sensitive)</c>
+    /// Gets the column and extra fields covered by a sensitivity mark of this state; their cells show <c>(sensitive)</c>
     /// (docs/issues/167-rendering-fixes/analysis.md, D2/D3).
     /// </summary>
     public IReadOnlySet<string> MaskedFields { get; init; } = new HashSet<string>();

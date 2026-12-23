@@ -39,20 +39,25 @@ internal static class VariableExtrasMasking
         {
             string? beforeValue = null;
             string? afterValue = null;
-            var inBefore = displayBefore?.TryGetValue(key, out beforeValue) == true;
-            var inAfter = displayAfter?.TryGetValue(key, out afterValue) == true;
-            var changed = inBefore && inAfter && !string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
-            if (inBefore)
-            {
-                displayBefore![key] = changed ? SensitiveValueTokens.Create() : VariableSensitivity.MaskedText;
-            }
-
-            if (inAfter)
-            {
-                displayAfter![key] = changed ? SensitiveValueTokens.Create() : VariableSensitivity.MaskedText;
-            }
+            var changed = displayBefore?.TryGetValue(key, out beforeValue) == true
+                && displayAfter?.TryGetValue(key, out afterValue) == true
+                && !string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
+            Hide(displayBefore, beforeMasked, key, changed);
+            Hide(displayAfter, afterMasked, key, changed);
         }
 
         return (displayBefore, displayAfter);
+    }
+
+    /// <summary>
+    /// Hides one attribute when its side marks it. Two hidden values that differ get different tokens, so that the change
+    /// still shows.
+    /// </summary>
+    private static void Hide(Dictionary<string, string>? extras, IReadOnlySet<string> masked, string key, bool changed)
+    {
+        if (extras?.ContainsKey(key) == true && masked.Contains(key))
+        {
+            extras[key] = changed ? SensitiveValueTokens.Create() : VariableSensitivity.MaskedText;
+        }
     }
 }

@@ -153,7 +153,7 @@ internal static class ObjectCollectionClassifier
         string? managedValue = null;
         if (differs && !lacks && child is not null)
         {
-            var masked = isHidden || (!context.ShowSensitive && row.IsSensitive);
+            var masked = isHidden || string.Equals(row.After, CollectionValues.SensitivePlaceholder, StringComparison.Ordinal);
             managedValue = masked ? CollectionValues.SensitivePlaceholder : DriftJson.ValueAt(child.Values, relativeName, property);
         }
 

@@ -20,13 +20,22 @@ internal sealed class MaskedStates(object? beforeSensitive, object? afterSensiti
     private readonly Dictionary<string, string> _tokens = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Masks the sensitive values of a state unless sensitive values are shown.
+    /// Masks the values of the before state that Terraform marks there.
     /// </summary>
-    /// <param name="state">The before or after state.</param>
-    /// <param name="keepRaw">Top-level attributes copied unmasked because the caller masks them itself.</param>
-    /// <returns>The state to display.</returns>
-    internal object? Mask(object? state, IReadOnlyCollection<string> keepRaw)
-        => showSensitive ? state : SensitiveStateMasker.Mask(state, beforeSensitive, afterSensitive, TokenFor, keepRaw);
+    /// <param name="state">The before state.</param>
+    /// <param name="keepRaw">The top-level attributes that stay as they are.</param>
+    /// <returns>The masked state.</returns>
+    internal object? MaskBefore(object? state, IReadOnlyCollection<string> keepRaw)
+        => showSensitive ? state : SensitiveStateMasker.Mask(state, beforeSensitive, null, TokenFor, keepRaw);
+
+    /// <summary>
+    /// Masks the values of the after state that Terraform marks there.
+    /// </summary>
+    /// <param name="state">The after state.</param>
+    /// <param name="keepRaw">The top-level attributes that stay as they are.</param>
+    /// <returns>The masked state.</returns>
+    internal object? MaskAfter(object? state, IReadOnlyCollection<string> keepRaw)
+        => showSensitive ? state : SensitiveStateMasker.Mask(state, null, afterSensitive, TokenFor, keepRaw);
 
     /// <summary>
     /// Returns the token for a raw scalar value of this resource.

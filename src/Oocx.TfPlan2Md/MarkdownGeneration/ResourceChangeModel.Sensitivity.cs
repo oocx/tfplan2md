@@ -42,7 +42,7 @@ public partial class ResourceChangeModel
     internal bool ShowSensitive { get; init; }
 
     /// <summary>
-    /// Gets the before state with every value marked sensitive on either side masked. Equals <see cref="BeforeJson"/>
+    /// Gets the before state with every value that it marks sensitive masked. Equals <see cref="BeforeJson"/>
     /// when sensitive values are shown or nothing is marked.
     /// </summary>
     internal object? MaskedBeforeJson
@@ -55,7 +55,7 @@ public partial class ResourceChangeModel
     }
 
     /// <summary>
-    /// Gets the after state with every value marked sensitive on either side masked. Equals <see cref="AfterJson"/>
+    /// Gets the after state with every value that it marks sensitive masked. Equals <see cref="AfterJson"/>
     /// when sensitive values are shown or nothing is marked.
     /// </summary>
     internal object? MaskedAfterJson
@@ -104,8 +104,8 @@ public partial class ResourceChangeModel
         {
             Change = change.Change with
             {
-                Before = Masking().Mask(change.Change.Before, keepRaw),
-                After = Masking().Mask(change.Change.After, keepRaw)
+                Before = Masking().MaskBefore(change.Change.Before, keepRaw),
+                After = Masking().MaskAfter(change.Change.After, keepRaw)
             }
         };
 
@@ -119,8 +119,8 @@ public partial class ResourceChangeModel
             return;
         }
 
-        _maskedBefore = Masking().Mask(BeforeJson, []);
-        _maskedAfter = Masking().Mask(AfterJson, []);
+        _maskedBefore = Masking().MaskBefore(BeforeJson, []);
+        _maskedAfter = Masking().MaskAfter(AfterJson, []);
         _hasMaskedJson = true;
     }
 

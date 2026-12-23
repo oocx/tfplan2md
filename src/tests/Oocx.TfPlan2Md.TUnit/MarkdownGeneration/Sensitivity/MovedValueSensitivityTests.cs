@@ -37,7 +37,7 @@ public class MovedValueSensitivityTests
         var markdown = RenderMoved("azurerm_network_security_group", AzureRm, original, moved, """{"security_rule":[{"description":true},{}]}""", markedBefore);
 
         markdown.Should().NotContain("LEAK");
-        markdown.Should().Contain("allow-web").And.Contain("8443").And.Contain("(sensitive)");
+        markdown.Should().Contain("allow-web").And.Contain("8443").And.Contain("(sensitive)").And.Contain("OPEN_RULE");
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public class MovedValueSensitivityTests
             markedBefore: true);
 
         markdown.Should().NotContain("LEAK");
-        markdown.Should().Contain("c.example").And.Contain("(sensitive)");
+        markdown.Should().Contain("c.example").And.Contain("(sensitive)").And.Contain("OPEN_APP");
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public class MovedValueSensitivityTests
             markedBefore: true);
 
         markdown.Should().NotContain("LEAK");
-        markdown.Should().Contain("old").And.Contain("new").And.Contain("(sensitive)");
+        markdown.Should().Contain("old").And.Contain("new").And.Contain("(sensitive)").And.Contain("OPEN_RENAMED");
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public class MovedValueSensitivityTests
             markedBefore: true);
 
         markdown.Should().NotContain("LEAK");
-        markdown.Should().Contain("public-text").And.Contain("(sensitive)");
+        markdown.Should().Contain("public-text").And.Contain("(sensitive)").And.Contain("OPEN_VAR");
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public class MovedValueSensitivityTests
         var secret = $"LEAK_{new string('x', 300)}";
         var plain = $"PLAIN_{new string('y', 300)}";
         string State(string suffix, bool isSecret)
-            => $$"""{"name":"vg","variable":[{"name":"BIG","value":"{{secret}}{{suffix}}","is_secret":{{(isSecret ? "true" : "false")}}},{"name":"OTHER","value":"{{plain}}{{suffix}}","is_secret":false}]}""";
+            => $$"""{"name":"vg","variable":[{"name":"BIG","value":"{{(isSecret ? secret : plain)}}{{suffix}}","is_secret":{{(isSecret ? "true" : "false")}}},{"name":"OTHER","value":"{{plain}}{{suffix}}","is_secret":false}]}""";
 
         var markdown = Render(Plan("azuredevops_variable_group", AzureDevOps, ["update"], State("1", secretBefore), State("2", !secretBefore), "{}", "{}"));
 
@@ -166,17 +166,98 @@ public class MovedValueSensitivityTests
     [Test]
     [Arguments(true)]
     [Arguments(false)]
-    public void RoleAssignment_ConditionVersionMarkedInOneState_IsHidden(bool markedBefore)
+    public void RoleAssignment_ConditionVersionMarkedInOneState_HidesOnlyThatSide(bool markedBefore)
     {
         const string state = """{"scope":"/subscriptions/00000000-0000-0000-0000-000000000000","role_definition_name":"Reader","principal_id":"11111111-1111-1111-1111-111111111111","condition":"@Resource[Microsoft.Storage/storageAccounts/blobServices/containers:name] StringEquals 'NAME'","condition_version":"VERSION"}""";
-        var before = state.Replace("NAME", "logs", StringComparison.Ordinal).Replace("VERSION", "LEAK_OLD", StringComparison.Ordinal);
-        var after = state.Replace("NAME", "data", StringComparison.Ordinal).Replace("VERSION", "LEAK_NEW", StringComparison.Ordinal);
+        var before = state.Replace("NAME", "logs", StringComparison.Ordinal).Replace("VERSION", markedBefore ? "LEAK_OLD" : "OPEN_OLD", StringComparison.Ordinal);
+        var after = state.Replace("NAME", "data", StringComparison.Ordinal).Replace("VERSION", markedBefore ? "OPEN_NEW" : "LEAK_NEW", StringComparison.Ordinal);
         const string marks = """{"condition_version":true}""";
 
         var markdown = Render(Plan("azurerm_role_assignment", AzureRm, ["update"], before, after, markedBefore ? marks : "{}", markedBefore ? "{}" : marks));
 
         markdown.Should().NotContain("LEAK");
-        markdown.Should().Contain("**Condition (ABAC version (sensitive) → (sensitive)):**").And.Contain("data");
+        markdown.Should().Contain(markedBefore ? "**Condition (ABAC version (sensitive) → vOPEN\\_NEW):**" : "**Condition (ABAC vOPEN\\_OLD → (sensitive)):**").And.Contain("data");
+    }
+
+    /// <summary>
+    /// Verifies that a condition that is sensitive in one state shows the text of the other state.
+    /// </summary>
+    /// <param name="markedBefore">Whether the before state has the mark.</param>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public void RoleAssignment_ConditionMarkedInOneState_ShowsOtherSide(bool markedBefore)
+    {
+        string State(bool marked) => $$"""{"scope":"/subscriptions/00000000-0000-0000-0000-000000000000","role_definition_name":"Reader","principal_id":"p","condition":"@Resource[a] StringEquals '{{(marked ? "LEAK" : "OPEN")}}'","condition_version":"2.0"}""";
+        const string marks = """{"condition":true}""";
+
+        var markdown = Render(Plan("azurerm_role_assignment", AzureRm, ["update"], State(markedBefore), State(!markedBefore), markedBefore ? marks : "{}", markedBefore ? "{}" : marks));
+
+        markdown.Should().NotContain("LEAK");
+        markdown.Should().Contain("OPEN").And.Contain(markedBefore ? "(sensitive) → " : " → (sensitive)");
+    }
+
+    /// <summary>
+    /// Verifies that an API Management named value is hidden only in the state in which it is a secret.
+    /// </summary>
+    /// <param name="secretBefore">Whether the value is a secret before the change, or after it.</param>
+    /// <param name="publicValue">The value in the other state.</param>
+    /// <param name="isVisible">Whether the other value is visible.</param>
+    [Test]
+    [Arguments(true, "OPEN", true)]
+    [Arguments(false, "OPEN", true)]
+    [Arguments(false, "LEAK", false)]
+    public void ApimNamedValue_SecretInOneState_ShowsOtherSide(bool secretBefore, string publicValue, bool isVisible)
+    {
+        string State(bool secret) => $$"""{"name":"n","display_name":"n","secret":{{(secret ? "true" : "false")}},"value":"{{(secret ? "LEAK" : publicValue)}}"}""";
+        const string marks = """{"value":true}""";
+
+        var markdown = Render(Plan("azurerm_api_management_named_value", AzureRm, ["update"], State(secretBefore), State(!secretBefore), marks, marks), "--show-unchanged-values");
+
+        markdown.Should().NotContain("LEAK").And.Contain("(sensitive)");
+        markdown.Contains("OPEN", StringComparison.Ordinal).Should().Be(isVisible);
+    }
+
+    /// <summary>
+    /// Verifies that each attribute shows the state without a mark, in the generic, the AzApi and the Microsoft Graph view.
+    /// </summary>
+    /// <param name="type">The resource type.</param>
+    /// <param name="provider">The provider.</param>
+    /// <param name="state">The state, with <c>VALUE</c> for the value.</param>
+    /// <param name="marks">The marks.</param>
+    /// <param name="markedBefore">Whether the before state has the mark.</param>
+    [Test]
+    [MethodDataSource(nameof(OneSidedCases))]
+    public void Update_MarkedInOneState_ShowsOtherSide(string type, string provider, string state, string marks, bool markedBefore)
+    {
+        var secret = state.Replace("VALUE", "LEAK", StringComparison.Ordinal);
+        var open = state.Replace("VALUE", "OPEN", StringComparison.Ordinal);
+
+        var markdown = Render(Plan(type, provider, ["update"], markedBefore ? secret : open, markedBefore ? open : secret, markedBefore ? marks : "{}", markedBefore ? "{}" : marks));
+
+        markdown.Should().NotContain("LEAK");
+        markdown.Should().Contain("OPEN").And.Contain("(sensitive)");
+    }
+
+    /// <summary>
+    /// Returns the cases of <see cref="Update_MarkedInOneState_ShowsOtherSide"/>.
+    /// </summary>
+    /// <returns>The cases.</returns>
+    public static IEnumerable<(string Type, string Provider, string State, string Marks, bool MarkedBefore)> OneSidedCases()
+    {
+        foreach (var markedBefore in new[] { true, false })
+        {
+            yield return ("foo_thing", Generic, """{"token":"VALUE"}""", """{"token":true}""", markedBefore);
+            yield return ("foo_thing", Generic, """{"items":["x","VALUE"]}""", """{"items":true}""", markedBefore);
+            yield return ("foo_thing", Generic, """{"nested":{"token":"VALUE"}}""", """{"nested":true}""", markedBefore);
+            yield return ("azapi_resource", "registry.terraform.io/azure/azapi", """{"type":"Microsoft.Foo/bars@2024-01-01","name":"n","body":{"properties":{"token":"VALUE"}}}""", """{"body":{"properties":{"token":true}}}""", markedBefore);
+            yield return ("azapi_resource", "registry.terraform.io/azure/azapi", """{"type":"Microsoft.Foo/bars@2024-01-01","name":"n","body":{"properties":{"token":"VALUE"}}}""", """{"body":true}""", markedBefore);
+            yield return ("msgraph_resource", "registry.terraform.io/microsoft/msgraph", """{"url":"groups","api_version":"VALUE","body":{"displayName":"d"}}""", """{"api_version":true}""", markedBefore);
+            yield return ("azuredevops_variable_group", AzureDevOps, """{"name":"vg","variable":[{"name":"A","value":"v","content_type":"VALUE"}]}""", """{"variable":[{"content_type":true}]}""", markedBefore);
+            yield return ("azuredevops_variable_group", AzureDevOps, """{"name":"vg","variable":[{"name":"A","value":"v","note":"VALUE"}]}""", """{"variable":[{"note":true}]}""", markedBefore);
+            yield return ("azuredevops_build_definition", AzureDevOps, """{"name":"b","variable":[{"name":"A","value":"VALUE"}]}""", """{"variable":[{"value":true}]}""", markedBefore);
+            yield return ("azurerm_firewall_policy_rule_collection_group", AzureRm, """{"name":"g","priority":100,"application_rule_collection":[{"name":"c","priority":1,"action":"Allow","rule":[{"name":"r","web_categories":["VALUE"]}]}]}""", """{"application_rule_collection":[{"rule":[{"web_categories":true}]}]}""", markedBefore);
+        }
     }
 
     /// <summary>
@@ -191,6 +272,8 @@ public class MovedValueSensitivityTests
     /// <returns>The report.</returns>
     private static string RenderMoved(string type, string provider, string marked, string other, string marks, bool markedBefore)
     {
+        // The state without marks has another value, which is public.
+        other = other.Replace("LEAK", "OPEN", StringComparison.Ordinal);
         var (before, after) = markedBefore ? (marked, other) : (other, marked);
         return Render(Plan(type, provider, ["update"], before, after, markedBefore ? marks : "{}", markedBefore ? "{}" : marks));
     }

@@ -951,6 +951,11 @@ was checked, what remains uncertain, and one suggested next step.
   artifact, from one run, for one plan and for several Terraform roots. The three workflows ran twice on GitHub runners with an
   image built from this branch and the normal `GITHUB_TOKEN`; the second run updated the comments. The trigger, the PR number
   and some names were changed for the test. **Not verified:** pull requests from forks, and readers without the PR Artifacts preview.
+- **2026-12-23** — Review #15 (Antigravity instead of Codex, which had reached its limit) approved the branch; its findings are fixed in
+  `654b708d`, the demos regenerated in `1901e258`. Suite: 4,232 of 4,232. Markdown is still the same as in 1.54.4 (224 plans, four modes).
+  [Run 51444967711](https://github.com/oocx/tfplan2md/actions/runs/51444967711) on `1901e258` passed with every job run; native ARM64 image
+  2,025,444 of 2,200,000 bytes; coverage 95.94 % of lines, 88.73 % of branches. The dry run for `2.0.0-beta.1` passes.
+  - **Next:** publish the beta, then open and merge the pull request of `website/175-2-0-beta` (beta readme and web page), which links to it.
 
 ## 4. Maintainer decisions
 

@@ -1,0 +1,13 @@
+{
+  "type": "website",
+  "slug": "175-2-0-beta",
+  "stage": "release-manager",
+  "status": "running",
+  "gates": {
+    "spec": "n/a",
+    "arch": "n/a",
+    "uat": "n/a"
+  },
+  "attempts": {},
+  "open_questions": []
+}

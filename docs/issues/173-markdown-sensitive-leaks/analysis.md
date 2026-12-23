@@ -120,6 +120,8 @@ The condition heading shows `Condition (ABAC version (sensitive))`, the same tex
   there needs a separate change, because per-side entries of plain lists would then be shown that are hidden today.
 - A change of only `secret_value` in a build definition had no row at all, although variable groups show it. The
   Maintainer asked to fix this here too; the row shows a hidden value.
+- Five unusual plans from the fourth review still show a value; the Maintainer accepted them as follow-ups in
+  [issue 724](https://github.com/oocx/tfplan2md/issues/724).
 - Equal values in **different** resources are not linked, for example a secret of one resource that another resource
   carries without a mark. The only exception is a child that is also written in its parent, such as a route or a group member.
 - The **names of map keys** below a map that is sensitive as a whole are shown in the attribute column and under "Other

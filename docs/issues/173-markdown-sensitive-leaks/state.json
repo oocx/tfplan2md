@@ -1,8 +1,8 @@
 {
   "type": "fix",
   "slug": "173-markdown-sensitive-leaks",
-  "stage": "code-reviewer",
-  "status": "blocked",
+  "stage": "uat-tester",
+  "status": "running",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",
@@ -25,6 +25,43 @@
       "raised_by": "developer",
       "raised_at": "2026-12-23",
       "visible": true
+    }
+  ],
+  "accepted_findings": [
+    {
+      "finding": "Round 4 Blocker: a secret that moves to another block and another attribute at once is shown",
+      "follow_up": "https://github.com/oocx/tfplan2md/issues/724",
+      "accepted_at": "2026-12-23"
+    },
+    {
+      "finding": "Round 4 Blocker: a wholly sensitive plain list is shown when its block is renamed and changed",
+      "follow_up": "https://github.com/oocx/tfplan2md/issues/724",
+      "accepted_at": "2026-12-23"
+    },
+    {
+      "finding": "Round 4 Blocker: a public build definition variable that takes over the old value of a rotated secret shows it",
+      "follow_up": "https://github.com/oocx/tfplan2md/issues/724",
+      "accepted_at": "2026-12-23"
+    },
+    {
+      "finding": "Round 4 Blocker: a public variable group variable that takes over the old value of a rotated secret shows it",
+      "follow_up": "https://github.com/oocx/tfplan2md/issues/724",
+      "accepted_at": "2026-12-23"
+    },
+    {
+      "finding": "Round 4 Blocker: the drift of a parent shows a child name that only a planned create marks",
+      "follow_up": "https://github.com/oocx/tfplan2md/issues/724",
+      "accepted_at": "2026-12-23"
+    },
+    {
+      "finding": "Round 4 Major: the report-wide test does not check the expected row of each resource",
+      "follow_up": "https://github.com/oocx/tfplan2md/issues/724",
+      "accepted_at": "2026-12-23"
+    },
+    {
+      "finding": "Round 4 Major: the UAT plan has no route name and no group member that only the child resource marks",
+      "follow_up": "https://github.com/oocx/tfplan2md/issues/724",
+      "accepted_at": "2026-12-23"
     }
   ]
 }

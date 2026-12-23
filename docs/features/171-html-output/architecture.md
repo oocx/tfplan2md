@@ -120,7 +120,7 @@ New boundary tests: `Reporting ↛ {MarkdownGeneration, HtmlGeneration, Provider
   generic table already show what markdown shows.
 - **Azure DevOps views.** `AzureDevOpsVariableTable`, `AzureDevOpsMembers` and `BuildDefinitionBlocks`
   (`Providers/AzureDevOps/Models`) are neutral models over the attribute rows and the masked state. The variable table
-  follows markdown's secret rules (`AzureDevOpsVariablePairs`, `VariableSensitivity`, `VariableExtrasMasking`), so a
+  shows the rows that the shared model already masks for both formats (`AzureDevOpsSecretRows`), so a
   plan that marks the whole `variable` set sensitive still shows the values of variables that are no secrets. A build
   definition block becomes facts only when it is one-sided or unchanged; a changed block stays in the attribute table.
   Groups, teams and membership resources share `MemberTableView` with `azuread_group`. Other types keep the generic card.

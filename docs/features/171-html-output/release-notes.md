@@ -19,8 +19,9 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
   side-by-side layout for the diffs of large values.
 - **Works without JavaScript:** scripts only add search, copy buttons and keyboard navigation. Light and dark theme, and
   a print layout.
-- **Sensitive values stay out:** they never appear anywhere in the HTML file. `--show-sensitive` is rejected when it is
-  combined with HTML output.
+- **Sensitive values stay out:** they never appear anywhere in the HTML file. Each side of a change is hidden only when
+  Terraform marks that side, so a public value next to a secret one stays visible, as in markdown since 1.54.3.
+  `--show-sensitive` is rejected when it is combined with HTML output.
 
 The report targets current Chromium-based browsers (Chrome, Edge). Other browsers show the content, but some interactive
 parts may not work.

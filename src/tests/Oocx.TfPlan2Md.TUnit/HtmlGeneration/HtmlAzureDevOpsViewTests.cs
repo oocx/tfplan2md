@@ -65,6 +65,75 @@ public class HtmlAzureDevOpsViewTests
     }
 
     /// <summary>
+    /// Verifies that a value that is known only after apply is not shown as removed or missing when the name of its variable
+    /// occurs more than once, whether or not another variable of that name is secret (review #15).
+    /// </summary>
+    /// <param name="type">The resource type.</param>
+    /// <param name="secret">Whether the other variable is secret.</param>
+    /// <param name="isUpdate">Whether the resource is updated instead of created.</param>
+    [Test]
+    [MatrixDataSource]
+    public void UnknownValueOfRepeatedName_IsNotShownAsRemoved(
+        [Matrix("azuredevops_variable_group", "azuredevops_build_definition")] string type,
+        [Matrix(true, false)] bool secret,
+        [Matrix(true, false)] bool isUpdate)
+    {
+        var flag = secret ? "true" : "false";
+        var before = $$"""{ "name": "vg", "variable": [ { "name": "dup", "value": "SENTINEL-15", "is_secret": {{flag}} }, { "name": "dup", "value": "OPEN-15-old", "is_secret": false } ] }""";
+        var html = Render(
+            type,
+            $$"""
+            "actions": ["{{(isUpdate ? "update" : "create")}}"],
+            "before": {{(isUpdate ? before : "null")}},
+            "after": { "name": "vg", "variable": [
+              { "name": "dup", "value": "SENTINEL-15", "is_secret": {{flag}} },
+              { "name": "dup", "is_secret": false } ] },
+            "after_unknown": { "variable": [ {}, { "value": true } ] },
+            "before_sensitive": {}, "after_sensitive": {}
+            """);
+
+        var article = html[html.IndexOf("<article", StringComparison.Ordinal)..];
+        if (secret)
+        {
+            article.Should().NotContain("SENTINEL-15");
+        }
+
+        if (!isUpdate)
+        {
+            // A new resource lists no unknown values, so the variables keep their own table.
+            article.Should().Contain("dup").And.NotContain("variable[", because: "no variable is left to the generic table");
+            return;
+        }
+
+        article.Should().Contain("variable[1].value", because: "the generic table shows which variable has the unknown value")
+            .And.NotContain("<del>OPEN-15-old</del></td>");
+        if (!secret)
+        {
+            article.Should().Contain("known after apply");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a large value of a repeated name is shown once, in the variables table (review #15).
+    /// </summary>
+    [Test]
+    public void LargeValueOfRepeatedName_IsShownOnce()
+    {
+        var large = string.Join("\\n", Enumerable.Range(1, 12).Select(line => $"LARGE-15-{line:00}"));
+        var html = Render(
+            "azuredevops_variable_group",
+            $$"""
+            "actions": ["create"], "before": null,
+            "after": { "name": "vg", "variable": [
+              { "name": "dup", "value": "{{large}}", "is_secret": false },
+              { "name": "dup", "value": "small", "is_secret": false } ] },
+            "after_unknown": {}, "before_sensitive": {}, "after_sensitive": {}
+            """);
+
+        html.Split("LARGE-15-12").Should().HaveCount(2, because: "the value is in the report once");
+    }
+
+    /// <summary>
     /// Verifies that each side of a variable follows its own secret flag when the names are known only after apply, so
     /// that the variables are matched by position (review #14).
     /// </summary>

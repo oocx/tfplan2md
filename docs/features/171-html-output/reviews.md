@@ -209,3 +209,20 @@ code and are valid. No change of the 173 fix was lost in the merge.
 unknown sensitive values".
 
 **Update 2026-12-23:** the two points marked as open in 1.54.3 under review #14 are fixed in 1.54.4 and merged here (`db5ded41`).
+
+**Review #15** (Antigravity `gemini-4-neon` from `31909d09`: review #14 fixes, the 1.54.4 merge and the documentation of the
+summary comment; [report](reviews/15-gemini.md)): APPROVED, 1 Major, 2 Minor, 1 Suggestion. It was the turn of Codex, which had
+reached its usage limit; the maintainer chose Antigravity instead. No secret leak was found.
+
+- Major, fixed: when a variable name occurs more than once and one of the variables is secret, a public value that becomes known
+  only after apply was shown as removed. The check now reads the marks of the plan instead of the hidden rows. New resources
+  keep the variables table, because neither format lists their unknown values.
+- Minor, fixed: a large value of a repeated name was in the report twice.
+- Minor, fixed for `AzureDevOpsVariableTable.cs` (287 lines, rows moved to `AzureDevOpsVariableRows.cs`); **not done** for
+  `AzApiJsonTextExpander.cs`.
+- Suggestion, partly done: the drift test of AzApi JSON text now covers HTML too. The separator between joined summaries is not
+  needed: every summary starts with an empty line (seen in the test run on GitHub).
+- Seen while checking, **also in 1.54.4, open:** the markdown variables table shows a value that becomes known only after apply
+  as removed, without the text "known after apply".
+
+**Next review:** #16, Codex (`gpt-6.2-sol`), from the commit "fix(html): keep unknown values of repeated variable names".

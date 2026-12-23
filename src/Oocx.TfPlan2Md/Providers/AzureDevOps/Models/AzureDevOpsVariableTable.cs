@@ -38,7 +38,7 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
     internal static AzureDevOpsVariableTable? ForVariableGroup(ResourceChangeModel change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        if (change.ResourceChange is not { Change: { } raw } || !IsReadable(change, [VariableList, SecretList]))
+        if (change.ResourceChange is not { Change: { } raw } || !AzureDevOpsVariableRows.IsReadable(change, [VariableList, SecretList]))
         {
             return null;
         }
@@ -69,7 +69,7 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
     internal static AzureDevOpsVariableTable? ForBuildDefinition(ResourceChangeModel change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        if (change.MaskedResourceChange(VariableList) is not { Change: { } raw } || !IsReadable(change, [VariableList]))
+        if (change.MaskedResourceChange(VariableList) is not { Change: { } raw } || !AzureDevOpsVariableRows.IsReadable(change, [VariableList]))
         {
             return null;
         }
@@ -93,24 +93,6 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
     }
 
     /// <summary>
-    /// Returns whether the lists are readable: a list, or a variable name, that is known only after apply cannot be
-    /// matched by name, and the table would then report variables as removed.
-    /// </summary>
-    private static bool IsReadable(ResourceChangeModel change, IReadOnlyList<string> lists)
-    {
-        if (change.ResourceChange!.Change.AfterUnknown is not JsonElement { ValueKind: JsonValueKind.Object } unknown)
-        {
-            return change.ResourceChange.Change.AfterUnknown is not JsonElement { ValueKind: JsonValueKind.True };
-        }
-
-        return !lists.Any(list => unknown.TryGetProperty(list, out var marks)
-            && (marks.ValueKind == JsonValueKind.True
-                || (marks.ValueKind == JsonValueKind.Array && marks.EnumerateArray().Any(element =>
-                    element.ValueKind == JsonValueKind.True
-                    || (element.ValueKind == JsonValueKind.Object && element.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.True)))));
-    }
-
-    /// <summary>
     /// Pairs the variables by name and builds the rows, in the order of the markdown table: added, changed, removed,
     /// unchanged.
     /// </summary>
@@ -128,11 +110,11 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
 
         var oneSidedBefore = change.Action is TerraformActions.Delete or TerraformActions.Forget;
         var twoSided = !oneSidedBefore && change.Action is not TerraformActions.Create;
-        var rowsOfName = MapRows(change, lists);
+        var rowsOfName = AzureDevOpsVariableRows.Map(change, lists);
         var repeated = Repeated(before).Concat(Repeated(after)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (repeated.Any(name => rowsOfName.GetValueOrDefault(name)?.Exists(item => SensitiveValueTokens.KnownAfterApplyLabel(item.Row.After) is not null) == true))
+        if (twoSided && AzureDevOpsVariableRows.HasUnknownValue(change, lists, repeated))
         {
-            // The rows of a repeated name do not tell which of its variables has the unknown value.
+            // The table would show the old value as removed. A new resource lists no unknown values in either format.
             return null;
         }
 
@@ -152,9 +134,11 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
         {
             var name = (now ?? was)!.Name;
             var mapped = rowsOfName.GetValueOrDefault(name) ?? [];
-            // A large row the cell links to stays with the generic table, which shows the full value below.
-            claimed.UnionWith(mapped.Where(item => !IsLinked(item.Row)).Select(item => item.Row));
-            var cells = columns.Select(column => new ElementCell(column, [.. column.Attributes.Select(attribute => Part(attribute, was, now, repeated.Contains(name) ? [] : mapped, twoSided))])).ToList();
+            // A large row the cell links to stays with the generic table, which shows the full value below. The cells of a
+            // repeated name link to no row, they show the full value.
+            var isRepeated = repeated.Contains(name);
+            claimed.UnionWith(mapped.Where(item => isRepeated || !IsLinked(item.Row)).Select(item => item.Row));
+            var cells = columns.Select(column => new ElementCell(column, [.. column.Attributes.Select(attribute => Part(attribute, was, now, isRepeated ? [] : mapped, twoSided))])).ToList();
             var element = Element(was, now);
             var status = Status(was, now, cells);
             rows.Add(new ElementRow(element, status, cells, [.. mapped.Select(item => item.Row)]));
@@ -272,54 +256,6 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
 
             return changed ? SensitiveValueTokens.Create() : SensitiveValueTokens.Placeholder;
         }
-    }
-
-    /// <summary>
-    /// Assigns the attribute rows of the variable lists to variable names. A row of the whole list, or of an element
-    /// without a readable name, is assigned to none and stays in the generic table.
-    /// </summary>
-    private static Dictionary<string, List<(AttributeChangeModel Row, string Field)>> MapRows(ResourceChangeModel change, IReadOnlyList<string> lists)
-    {
-        var mapped = new Dictionary<string, List<(AttributeChangeModel Row, string Field)>>(StringComparer.OrdinalIgnoreCase);
-        var named = change.NamedElements.Where(element => lists.Contains(element.ListName)).ToDictionary(element => element.Path, element => element.Name, StringComparer.Ordinal);
-        foreach (var row in change.AttributeChanges.Concat(change.MergedInlineAttributeChanges).Distinct(ReferenceEqualityComparer.Instance).Cast<AttributeChangeModel>())
-        {
-            string? name = null;
-            var field = string.Empty;
-            if (row.ElementPath is { } path && named.TryGetValue(path, out var elementName))
-            {
-                (name, field) = (elementName, row.RelativeName);
-            }
-            else if (lists.FirstOrDefault(list => row.Name.StartsWith(list + "[", StringComparison.Ordinal)) is { } list
-                && row.Name.IndexOf("].", list.Length, StringComparison.Ordinal) is var end and > 0
-                && int.TryParse(row.Name.AsSpan(list.Length + 1, end - list.Length - 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index))
-            {
-                (name, field) = (NameAt(change.AfterJson, list, index) ?? NameAt(change.BeforeJson, list, index), row.Name[(end + 2)..]);
-            }
-
-            if (name is null)
-            {
-                continue;
-            }
-
-            if (!mapped.TryGetValue(name, out var rows))
-            {
-                mapped[name] = rows = [];
-            }
-
-            rows.Add((row, field));
-        }
-
-        return mapped;
-
-        static string? NameAt(object? state, string list, int index)
-            => ElementState.Navigate(state, list) is { ValueKind: JsonValueKind.Array } array
-                && index < array.GetArrayLength()
-                && array[index].ValueKind == JsonValueKind.Object
-                && array[index].TryGetProperty("name", out var name)
-                && name.ValueKind == JsonValueKind.String
-                    ? name.GetString()
-                    : null;
     }
 
     /// <summary>Turns a nullable flag into the text of the state.</summary>

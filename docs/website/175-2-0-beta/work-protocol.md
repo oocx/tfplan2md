@@ -15,3 +15,11 @@
 - **Artifacts Produced:** README-2.0-beta.md, website/src/pages/2-0.njk, website/src/assets/reports/
 - **Problems Encountered:** None
 - **Cost:** 257k tokens, 5 min
+
+### Release Manager
+
+- **Date:** 2026-12-23
+- **Summary:** Published 2.0.0-beta.1 first, then opened pull request 727 for the readme and the website page. The Maintainer approved the merge and the deployment. The driving session did this stage itself.
+- **Artifacts Produced:** release-notes.md, pull request 727
+- **Problems Encountered:** The first CI run failed because release-notes.md was missing; added.
+- **Cost:** unavailable (done in the driving session)

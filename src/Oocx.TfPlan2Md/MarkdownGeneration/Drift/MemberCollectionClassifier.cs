@@ -69,7 +69,9 @@ internal static class MemberCollectionClassifier
             (_, not null) => DriftElementClass.Differs,
             _ => context.HasChildren ? DriftElementClass.Matches : DriftElementClass.NotManaged
         };
-        var label = CollectionValues.ElementDisplayText(member, quoteAmbiguous);
+        var label = context.HidesValueOf(child, context.Matching.ChildMemberAttribute!)
+            ? CollectionValues.SensitivePlaceholder
+            : CollectionValues.ElementDisplayText(member, quoteAmbiguous);
         return new ClassifiedDriftElement(change, elementClass, label, label, child?.Address, []);
     }
 

@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<a name="1.54.3"></a>
+## [1.54.3](https://github.com/oocx/tfplan2md/compare/v1.54.2...v1.54.3) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* follow sensitive values through renames, drift and prior state ([da2b591](https://github.com/oocx/tfplan2md/commit/da2b591fb2b4f58bb0abdce3616520b79ba1dc4d))
+* hide IDs of sensitive role conditions and other findings of the fifth review ([1d94fdc](https://github.com/oocx/tfplan2md/commit/1d94fdc1bf0cccb64aa68b21a3fa426e5d5c1735))
+* hide names and values in a parent that only the child resource marks ([c967b47](https://github.com/oocx/tfplan2md/commit/c967b471b93bd8ed928457d3983d66029817ef4b))
+* hide secrets that another block, attribute or variable takes over ([b3a7941](https://github.com/oocx/tfplan2md/commit/b3a7941f203f704067060d3ad1098ac293320da0))
+* hide sensitive values that only the prior state or a child resource marks ([895ed69](https://github.com/oocx/tfplan2md/commit/895ed6910fe39134237c136f9009fc7cc3e37683))
+* hide values that are sensitive on only one side of a change ([133fecf](https://github.com/oocx/tfplan2md/commit/133fecfd63239c932761f5cbf6833c2025fa43d3))
+* show changed build definition secrets and public values of blocks with equal names ([6d978ec](https://github.com/oocx/tfplan2md/commit/6d978eccc65e9a64ab14fa5d51643cbd18e43909))
+* show values that are not sensitive on their side of a change ([86b1905](https://github.com/oocx/tfplan2md/commit/86b19055ee2f5dbeeff5e3c6fbc11fe05bace453))
+
+### 📚 Documentation
+
+* add retrospective for 170-reduce-binary-size [skip ci] ([2787fe0](https://github.com/oocx/tfplan2md/commit/2787fe095d1dfb2aba5c9267657939f995ac6da6))
+* complete the fourth attempt entry of the 173 work protocol ([fcc582a](https://github.com/oocx/tfplan2md/commit/fcc582a5690260638b2e8f506731a45cbe74e7ad))
+* record the accepted review findings of 173-markdown-sensitive-leaks ([a1afed7](https://github.com/oocx/tfplan2md/commit/a1afed7239f427c5acf97da9e3dec93536610a19))
+* record the fifth review of 173-markdown-sensitive-leaks ([61d469f](https://github.com/oocx/tfplan2md/commit/61d469fb3e32d51e1dc2e7b6450b8b03dff48fa3))
+* record the first review round for 173-markdown-sensitive-leaks ([8788c64](https://github.com/oocx/tfplan2md/commit/8788c64dab58ebce397c62f187aa447d9b0f10d2))
+* record the fixes the Maintainer asked for in 173-markdown-sensitive-leaks ([59e9c8e](https://github.com/oocx/tfplan2md/commit/59e9c8e844b4f73312d9a58e32e67fb872e7665d))
+* record the fourth review round for 173-markdown-sensitive-leaks ([4883a99](https://github.com/oocx/tfplan2md/commit/4883a993b05941c083d36917d27f9b6b1f5fe12f))
+* record the granted fourth attempt for 173-markdown-sensitive-leaks ([972bed5](https://github.com/oocx/tfplan2md/commit/972bed5d6dc62558a8ae5a19c970e785d5b2d6f2))
+* record the rule for values that are sensitive on one side ([bff1612](https://github.com/oocx/tfplan2md/commit/bff16123d34bfbf70cac068a25201d8cc1bdb662))
+* record the second review round for 173-markdown-sensitive-leaks ([b1cf947](https://github.com/oocx/tfplan2md/commit/b1cf9476c56a7d4789032988353befc95887f462))
+* record the third review round for 173-markdown-sensitive-leaks ([7740025](https://github.com/oocx/tfplan2md/commit/7740025441149c3b4d6d3963fed6daf10af76696))
+* restore the first round entries of the 173 work protocol ([d61d0c6](https://github.com/oocx/tfplan2md/commit/d61d0c6d127239fc7b1aca436e050ae003a05af2))
+
 <a name="1.54.2"></a>
 ## [1.54.2](https://github.com/oocx/tfplan2md/compare/v1.54.1...v1.54.2) (2026-12-12)
 

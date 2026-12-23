@@ -208,14 +208,20 @@ internal sealed class PlanIdentityIndex
             var beforeSensitiveValues = JsonFlattener.ConvertToFlatDictionary(beforeSensitive);
             var afterSensitiveValues = JsonFlattener.ConvertToFlatDictionary(afterSensitive);
             var category = kind?.Category ?? IdentityCategory.None;
-            foreach (var attribute in IndexedAttributes.Where(attribute => showSensitive || !SensitivityHelper.IsSensitiveAttribute(attribute, beforeSensitiveValues, afterSensitiveValues)))
+            foreach (var attribute in IndexedAttributes)
             {
-                foreach (var id in ReadGuids(attribute, before, after))
+                foreach (var id in ReadGuids(attribute, Visible(attribute, before, beforeSensitiveValues), Visible(attribute, after, afterSensitiveValues)))
                 {
                     AddEntry(id, new PlanIdentityEntry(address, type, attribute, name, kind?.Icon, category));
                 }
             }
         }
+
+        /// <summary>
+        /// Returns the state, or nothing when it marks the attribute as sensitive.
+        /// </summary>
+        private object? Visible(string attribute, object? state, Dictionary<string, string?> marks)
+            => showSensitive || !SensitivityHelper.IsSensitiveAttribute(attribute, marks, []) ? state : null;
 
         /// <summary>
         /// Reads the GUID values of one attribute from both states.

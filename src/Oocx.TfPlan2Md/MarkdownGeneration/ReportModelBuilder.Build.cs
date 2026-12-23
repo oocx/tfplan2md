@@ -1,4 +1,5 @@
 using System.Linq;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Reporting;
@@ -24,6 +25,12 @@ internal partial class ReportModelBuilder
         Justification = "Build remains the orchestration boundary while explicit report stages are extracted incrementally.")]
     public ReportModel Build(TerraformPlan plan)
     {
+        // Share the marks first, so no stage or view shows a value that is sensitive on the other side (issue 173).
+        if (!_showSensitive)
+        {
+            plan = SensitiveChildMarks.Share(SensitivePlanMarks.Share(plan), _parentChildRelationshipRegistry);
+        }
+
         // Index plan resources before any formatting, so every stage resolves against this plan (feature 147).
         _resolvedProviderContributions?.Identity?.LoadPlan(plan, _resolvedProviderContributions, _showSensitive, _summaryNameAttributes);
 

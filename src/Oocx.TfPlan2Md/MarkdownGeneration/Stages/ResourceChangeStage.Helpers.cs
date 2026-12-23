@@ -154,7 +154,7 @@ internal sealed partial class ResourceChangeStage
     /// The indexed after-side path checked against <c>after_unknown</c>, or <c>null</c> when the value does not exist
     /// after (docs/features/158-name-matched-object-lists/design.md, section 4).
     /// </param>
-    /// <param name="isSensitive">Whether the attribute is sensitive.</param>
+    /// <param name="hidden">The sides that are hidden.</param>
     /// <param name="beforeDisplay">The display before value to update when needed.</param>
     /// <param name="afterDisplay">The display after value to update.</param>
     /// <param name="valuesEqual">Equality flag to update when value should be forced as changed.</param>
@@ -163,7 +163,7 @@ internal sealed partial class ResourceChangeStage
         IReadOnlyDictionary<string, IReadOnlyList<string>> configurationReferences,
         AttributePath key,
         AttributePath? unknownPath,
-        bool isSensitive,
+        (bool Before, bool After) hidden,
         ref string? beforeDisplay,
         ref string? afterDisplay,
         ref bool valuesEqual)
@@ -178,15 +178,8 @@ internal sealed partial class ResourceChangeStage
         }
 
         var displayLabel = ResolveKnownAfterApplyLabel(configurationReferences, key);
-        if (isSensitive)
-        {
-            beforeDisplay = SensitiveMask;
-            afterDisplay = $"🔒{displayLabel}";
-        }
-        else
-        {
-            afterDisplay = displayLabel;
-        }
+        beforeDisplay = hidden.Before ? SensitiveMask : beforeDisplay;
+        afterDisplay = hidden.After ? $"🔒{displayLabel}" : displayLabel;
 
         valuesEqual = false;
     }
@@ -242,17 +235,16 @@ internal sealed partial class ResourceChangeStage
     /// Computes the masked or type-disambiguated display values for a scalar attribute row.
     /// </summary>
     private static (string? Before, string? After) ResolveScalarDisplayValues(
-        bool isSensitive,
-        bool showSensitive,
+        (bool Before, bool After) hidden,
         bool valuesEqual,
         bool hasBefore,
         NamedFlatPathEntry beforeEntry,
         bool hasAfter,
         NamedFlatPathEntry afterEntry)
     {
-        if (isSensitive && !showSensitive)
+        if (hidden.Before || hidden.After)
         {
-            return (SensitiveMask, SensitiveMask);
+            return (hidden.Before ? SensitiveMask : beforeEntry.Value, hidden.After ? SensitiveMask : afterEntry.Value);
         }
 
         if (valuesEqual || !hasBefore || !hasAfter)

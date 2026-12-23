@@ -258,7 +258,7 @@ A primitive collection (see [Compact Collection Diffs](features.md#compact-colle
 - **Markers sit outside the code span**, so element text cannot imitate a marker.
 - **Kept occurrences carry no marker.** The `order changed` line is the only signal for a reorder, so a reorder is never shown as removed and added values.
 - **Placeholders** use the same plain or code forms as elsewhere: `-` (absent), `null`, `[]` (empty), `(known after apply)` for unknown elements, and `(sensitive)` for a collection marked sensitive as a whole and for each masked entry.
-- **Masked entries keep their markers.** A masked entry shows `(sensitive)` in its position with ➖ or ➕ like any entry. It is never compared with a visible entry, so a visible value that becomes masked shows as ➖ and ➕ rather than as unchanged. It carries no marker only when it equals a masked entry on the other side. Masked entries are never labelled as duplicates of each other.
+- **Masked entries keep their markers.** A masked entry shows `(sensitive)` in its position with ➖ or ➕ like any entry. It is never compared with a visible entry, so a visible value that changes to a masked one shows as ➖ and ➕. A visible value that only becomes sensitive is masked on both sides and counts as unchanged. It carries no marker only when it equals a masked entry on the other side. Masked entries are never labelled as duplicates of each other.
 - **Quoting** is the same as in the feature description: an empty or whitespace-only string is always quoted, and a string that looks like a number, boolean or `null` is quoted only when the collection mixes JSON kinds.
 - **Large collections** move to the large-value section as `text` blocks with one element per line and the same markers. On an update, the Before and After sides are separate blocks labelled `Before:` and `After:`, and an element-less side shows `-`, `null` or `[]`. A create or delete shows one unlabelled block without markers. The summary counts each changed element once, a wholly unknown side as one change, and a changed order as one more.
 
@@ -533,7 +533,7 @@ Custom templates (e.g., Firewall, NSG, Role Assignments) must adhere to these gu
 **Role assignment condition section** (`azurerm_role_assignment`, azapi role assignments and PIM schedule requests with an ABAC condition):
 
 - Placed after the attribute or body table (and before azapi output values). The condition and its version are never table rows.
-- Heading line: bold label with the version and a plain verdict, for example `**Condition (ABAC v2.0):** role assignment delegation` or `**Condition (ABAC v1.0 → v2.0):** changed`.
+- Heading line: bold label with the version and a plain verdict, for example `**Condition (ABAC v2.0):** role assignment delegation` or `**Condition (ABAC v1.0 → v2.0):** changed`. A sensitive version shows as `**Condition (ABAC version (sensitive)):** ...`, a change of it as `**Condition (ABAC version (sensitive) → (sensitive)):** ...`. When only one side is sensitive, the other one stays visible, for example `ABAC version (sensitive) → v2.0`. The same applies to the condition: `(sensitive) → role assignment delegation`.
 - Warnings follow as one bullet each, in the code-analysis style: severity icon, bold severity, finding text, for example `- ⚠️ **High:** ...`, `- ℹ️ **Low:** ...`. Action names in warnings are code-formatted (`` `Assign roles` ``).
 - On update, `Changes:` is followed by one bullet per change, `Action — dimension: added X; removed Y`.
 - The summary table has the columns Action, Allowed roles, Allowed principal types, Allowed principals. Resolved values are plain text with their icon (`🛡️` role, `👤`/`👥`/`💻` principal); unresolved GUIDs are code spans. A row without a clause shows `not restricted by this condition` in its second cell and leaves the others empty.
@@ -937,7 +937,7 @@ Variable groups display with a custom format showing the group name, description
 
 Variable entries in the summary are matched by name, like the table rows, also when Terraform marks the whole `variable` list sensitive. Build definitions summarise their variables the same way.
 
-Masked variable cells use two placeholders. `(sensitive / hidden)` is the value of a secret variable (`secret_variable`, or `is_secret: true` on either side). `(sensitive)` is any cell marked sensitive per element, including the name; a masked name also shows as ``variable <code>(sensitive)</code>`` in the summary. A mark on the whole `variable` set masks nothing by itself, so non-secret variables stay readable.
+Masked variable cells use two placeholders. `(sensitive / hidden)` is the value of a secret variable (`secret_variable`, or `is_secret: true`). A change shows the placeholder only on the side on which the variable is secret. `(sensitive)` is any cell marked sensitive per element, including the name; a masked name also shows as ``variable <code>(sensitive)</code>`` in the summary. A mark on the whole `variable` set masks nothing by itself, so non-secret variables stay readable.
 
 **Content structure:**
 ```markdown

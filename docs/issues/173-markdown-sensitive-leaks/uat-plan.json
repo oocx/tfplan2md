@@ -1,0 +1,980 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_firewall_policy_rule_collection_group.moved",
+      "mode": "managed",
+      "type": "azurerm_firewall_policy_rule_collection_group",
+      "name": "moved",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "rcg",
+          "priority": 100,
+          "firewall_policy_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Network/firewallPolicies/fp",
+          "application_rule_collection": [],
+          "nat_rule_collection": [],
+          "network_rule_collection": [
+            {
+              "name": "C1",
+              "priority": 100,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "r1",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "10.0.0.1"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.0.0.2"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "80"
+                  ],
+                  "description": "one"
+                },
+                {
+                  "name": "r2",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "10.0.0.1"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.0.0.2"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "443"
+                  ],
+                  "description": "SENTINEL-171-VIEW-RULE"
+                }
+              ]
+            },
+            {
+              "name": "C2",
+              "priority": 200,
+              "action": "SENTINEL-171-VIEW-ACTION",
+              "rule": [
+                {
+                  "name": "r3",
+                  "protocols": [
+                    "UDP"
+                  ],
+                  "source_addresses": [
+                    "10.0.0.3"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.0.0.4"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "53"
+                  ],
+                  "description": "three"
+                }
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "rcg",
+          "priority": 100,
+          "firewall_policy_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Network/firewallPolicies/fp",
+          "application_rule_collection": [],
+          "nat_rule_collection": [],
+          "network_rule_collection": [
+            {
+              "name": "C2",
+              "priority": 90,
+              "action": "OPEN-171-VIEW-ACTION",
+              "rule": [
+                {
+                  "name": "r3",
+                  "protocols": [
+                    "UDP"
+                  ],
+                  "source_addresses": [
+                    "10.0.0.3"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.0.0.4"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "53"
+                  ],
+                  "description": "three"
+                }
+              ]
+            },
+            {
+              "name": "C1",
+              "priority": 100,
+              "action": "Allow",
+              "rule": [
+                {
+                  "name": "r2",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "10.0.0.1"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.0.0.2"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "8443"
+                  ],
+                  "description": "OPEN-171-VIEW-RULE"
+                },
+                {
+                  "name": "r1",
+                  "protocols": [
+                    "TCP"
+                  ],
+                  "source_addresses": [
+                    "10.0.0.1"
+                  ],
+                  "source_ip_groups": [],
+                  "destination_addresses": [
+                    "10.0.0.2"
+                  ],
+                  "destination_ip_groups": [],
+                  "destination_fqdns": [],
+                  "destination_ports": [
+                    "80"
+                  ],
+                  "description": "one"
+                }
+              ]
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "network_rule_collection": [
+            {
+              "rule": [
+                {},
+                {
+                  "description": true
+                }
+              ]
+            },
+            {
+              "action": true,
+              "rule": [
+                {}
+              ]
+            }
+          ]
+        },
+        "after_sensitive": {
+          "network_rule_collection": [
+            {
+              "rule": [
+                {}
+              ]
+            },
+            {
+              "rule": [
+                {},
+                {}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.versioned",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "versioned",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "role_definition_name": "Reader",
+          "principal_id": "11111111-1111-1111-1111-111111111111",
+          "principal_type": "ServicePrincipal",
+          "condition": "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {2a2b9908-6ea1-4ae2-8e65-a410df84e7d1}))",
+          "condition_version": "SENTINEL-171-VIEW-VERSION",
+          "description": "visible description"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "condition_version": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.moved_item",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "moved_item",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "Microsoft.Web/sites@2024-04-01",
+          "name": "moved",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "list": [
+                {
+                  "name": "a",
+                  "value": "one"
+                },
+                {
+                  "name": "b",
+                  "value": "SENTINEL-171-AZAPI-MOVED"
+                }
+              ]
+            }
+          },
+          "location": "westeurope"
+        },
+        "after": {
+          "type": "Microsoft.Web/sites@2024-04-01",
+          "name": "moved",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "list": [
+                {
+                  "name": "b",
+                  "value": "OPEN-171-AZAPI-MOVED"
+                },
+                {
+                  "name": "a",
+                  "value": "two"
+                },
+                {
+                  "name": "c",
+                  "value": "three"
+                }
+              ]
+            }
+          },
+          "location": "westeurope"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "body": {
+            "properties": {
+              "list": [
+                {},
+                {
+                  "value": true
+                }
+              ]
+            }
+          }
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azapi_resource.version",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "version",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.Authorization/roleAssignments@2022-04-01",
+          "name": "version",
+          "parent_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod",
+          "body": {
+            "properties": {
+              "principalId": "p",
+              "condition": "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe, 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1}))",
+              "conditionVersion": "SENTINEL-171-AZAPI-VERSION-ONLY"
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "body": {
+            "properties": {
+              "conditionVersion": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.created",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "created",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "vg-created",
+          "project_id": "proj",
+          "allow_access": false,
+          "variable": [
+            {
+              "name": "PLAIN",
+              "value": "visible-plain",
+              "is_secret": false,
+              "secret_value": "SENTINEL-171-AZDO-secret-value-field"
+            },
+            {
+              "name": "FLAGGED",
+              "value": "SENTINEL-171-AZDO-flagged",
+              "is_secret": true
+            },
+            {
+              "name": "BIG",
+              "value": "SENTINEL-171-AZDO-large-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "is_secret": true
+            }
+          ],
+          "secret_variable": [
+            {
+              "name": "TOKEN",
+              "value": "SENTINEL-171-AZDO-secret-variable"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.renamed_secret",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "renamed_secret",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "vg",
+          "project_id": "proj",
+          "variable": [],
+          "secret_variable": [
+            {
+              "name": "OLD_NAME",
+              "value": "SENTINEL-171-AZDO-renamed-old",
+              "is_secret": false
+            }
+          ]
+        },
+        "after": {
+          "name": "vg",
+          "project_id": "proj",
+          "variable": [],
+          "secret_variable": [
+            {
+              "name": "NEW_NAME",
+              "value": "SENTINEL-171-AZDO-renamed-new",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.secu_ex",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "secu_ex",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "n",
+          "security_rule": [
+            {
+              "name": "r",
+              "source_address_prefix": "LEAK",
+              "source_address_prefixes": [],
+              "priority": 100
+            }
+          ]
+        },
+        "after": {
+          "name": "n",
+          "security_rule": [
+            {
+              "name": "r",
+              "source_address_prefix": null,
+              "source_address_prefixes": [
+                "OPEN"
+              ],
+              "priority": 200
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "security_rule": [
+            {
+              "source_address_prefix": true
+            }
+          ]
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuredevops_variable_group.rena_ex",
+      "mode": "managed",
+      "type": "azuredevops_variable_group",
+      "name": "rena_ex",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "v",
+          "variable": [
+            {
+              "name": "OLD",
+              "value": "LEAK",
+              "is_secret": true
+            }
+          ]
+        },
+        "after": {
+          "name": "v",
+          "variable": [
+            {
+              "name": "NEW",
+              "value": "OPEN",
+              "is_secret": false
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "variable": true
+        },
+        "after_sensitive": {
+          "variable": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.chan_ex",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "chan_ex",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "principal_id": "p",
+          "role_definition_name": "Reader",
+          "condition": "@Resource[a] StringEquals 'x'",
+          "condition_version": "LEAK1"
+        },
+        "after": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "principal_id": "p",
+          "role_definition_name": "Reader",
+          "condition": "@Resource[a] StringEquals 'x'",
+          "condition_version": "LEAK2"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "condition_version": true
+        },
+        "after_sensitive": {
+          "condition_version": true
+        }
+      }
+    },
+    {
+      "address": "foo_thing.drif_ex",
+      "mode": "managed",
+      "type": "foo_thing",
+      "name": "drif_ex",
+      "provider_name": "registry.terraform.io/acme/foo",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "token": "LEAK"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "token": true
+        }
+      }
+    },
+    {
+      "address": "azuredevops_build_definition.pipeline",
+      "mode": "managed",
+      "type": "azuredevops_build_definition",
+      "name": "pipeline",
+      "provider_name": "registry.terraform.io/microsoft/azuredevops",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "pipeline",
+          "project_id": "proj",
+          "variable": [
+            {
+              "name": "API_KEY",
+              "value": "SENTINEL-171-AZDO-build-before",
+              "is_secret": true,
+              "allow_override": false
+            }
+          ]
+        },
+        "after": {
+          "name": "pipeline",
+          "project_id": "proj",
+          "variable": [
+            {
+              "name": "API_KEY",
+              "value": "SENTINEL-171-AZDO-build-after",
+              "is_secret": true,
+              "allow_override": false
+            },
+            {
+              "name": "VISIBLE",
+              "value": "visible-build-value",
+              "is_secret": false,
+              "allow_override": true
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route.r",
+      "mode": "managed",
+      "type": "azurerm_route",
+      "name": "r",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "r",
+          "route_table_name": "t",
+          "next_hop_in_ip_address": "OPEN"
+        },
+        "after": {
+          "name": "r",
+          "route_table_name": "t",
+          "next_hop_in_ip_address": "LEAK8"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "next_hop_in_ip_address": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_route_table.moved_t",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "moved_t",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "moved",
+          "route": [
+            {
+              "name": "r",
+              "address_prefix": "10.20.0.0/16",
+              "next_hop_type": "VirtualAppliance",
+              "next_hop_in_ip_address": "LEAK"
+            }
+          ]
+        },
+        "after": {
+          "name": "moved",
+          "route": []
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "route": [
+            {
+              "next_hop_in_ip_address": true
+            }
+          ]
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route.moved_r",
+      "mode": "managed",
+      "type": "azurerm_route",
+      "name": "moved_r",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "r",
+          "address_prefix": "10.20.0.0/16",
+          "next_hop_type": "VirtualAppliance",
+          "next_hop_in_ip_address": "OPEN",
+          "route_table_name": "moved"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.condition_no_longer_sensitive",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "condition_no_longer_sensitive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "role_definition_name": "Reader",
+          "principal_id": "11111111-1111-1111-1111-111111111111",
+          "condition": "@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {7b93efb6-c293-44a7-a598-2cc53a884eee}",
+          "condition_version": "2.0"
+        },
+        "after": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "role_definition_name": "Reader",
+          "principal_id": "11111111-1111-1111-1111-111111111111",
+          "condition": "@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {2a2b9908-6ea1-4ae2-8e65-a410df84e7d1}",
+          "condition_version": "2.0"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "condition": true
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_api_management_named_value.no_longer_secret",
+      "mode": "managed",
+      "type": "azurerm_api_management_named_value",
+      "name": "no_longer_secret",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "n",
+          "secret": true,
+          "value": "LEAK"
+        },
+        "after": {
+          "name": "n",
+          "secret": false,
+          "value": "OPEN"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "value": true
+        },
+        "after_sensitive": {
+          "value": true
+        }
+      }
+    },
+    {
+      "address": "msgraph_resource.no_longer_sensitive",
+      "mode": "managed",
+      "type": "msgraph_resource",
+      "name": "no_longer_sensitive",
+      "provider_name": "registry.terraform.io/microsoft/msgraph",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "url": "groups",
+          "api_version": "LEAK",
+          "body": {
+            "displayName": "d"
+          }
+        },
+        "after": {
+          "url": "groups",
+          "api_version": "OPEN",
+          "body": {
+            "displayName": "d"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "api_version": true
+        },
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route_table.secret_name",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "secret_name",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "s",
+          "route": [
+            {
+              "name": "LEAK",
+              "address_prefix": "10.30.0.0/16",
+              "next_hop_type": "VnetLocal"
+            }
+          ]
+        },
+        "after": {
+          "name": "s",
+          "route": []
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route.secret_name",
+      "mode": "managed",
+      "type": "azurerm_route",
+      "name": "secret_name",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "LEAK",
+          "address_prefix": "10.30.0.0/16",
+          "next_hop_type": "VnetLocal",
+          "route_table_name": "s"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "name": true
+        }
+      }
+    },
+    {
+      "address": "azuread_group.team",
+      "mode": "managed",
+      "type": "azuread_group",
+      "name": "team",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "display_name": "team",
+          "object_id": "22222222-2222-2222-2222-222222222222",
+          "members": [
+            "44444444-4444-4444-4444-444444444444"
+          ],
+          "id": "/groups/22222222-2222-2222-2222-222222222222"
+        },
+        "after": {
+          "display_name": "team",
+          "object_id": "22222222-2222-2222-2222-222222222222",
+          "members": [],
+          "id": "/groups/22222222-2222-2222-2222-222222222222"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azuread_group_member.secret_member",
+      "mode": "managed",
+      "type": "azuread_group_member",
+      "name": "secret_member",
+      "provider_name": "registry.terraform.io/hashicorp/azuread",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "group_object_id": "/groups/22222222-2222-2222-2222-222222222222",
+          "member_object_id": "44444444-4444-4444-4444-444444444444"
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "member_object_id": true
+        }
+      }
+    }
+  ],
+  "resource_drift": [
+    {
+      "address": "foo_thing.drif_ex",
+      "mode": "managed",
+      "type": "foo_thing",
+      "name": "drif_ex",
+      "provider_name": "registry.terraform.io/acme/foo",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "token": "OPEN"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": false
+      }
+    },
+    {
+      "address": "azurerm_route_table.t",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "t",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "t",
+          "route": [
+            {
+              "name": "r",
+              "next_hop_in_ip_address": "10.0.0.1"
+            }
+          ]
+        },
+        "after": {
+          "name": "t",
+          "route": [
+            {
+              "name": "r",
+              "next_hop_in_ip_address": "10.0.0.2"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "prior_state": {
+    "format_version": "1.0",
+    "values": {
+      "root_module": {
+        "resources": [
+          {
+            "address": "azurerm_route.r",
+            "mode": "managed",
+            "type": "azurerm_route",
+            "name": "r",
+            "values": {
+              "name": "r",
+              "route_table_name": "t",
+              "next_hop_in_ip_address": "OPEN"
+            },
+            "sensitive_values": {}
+          }
+        ]
+      }
+    }
+  },
+  "output_changes": {
+    "connection": {
+      "actions": [
+        "update"
+      ],
+      "before": "LEAK-old",
+      "after": "OPEN-new",
+      "after_unknown": false,
+      "before_sensitive": true,
+      "after_sensitive": false
+    }
+  }
+}

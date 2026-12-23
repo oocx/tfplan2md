@@ -160,28 +160,26 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
         Dictionary<string, string?> afterSensitive,
         bool isUnknownAfter)
     {
-        var isSensitive = SensitivityHelper.IsSensitiveAttribute(settingName, beforeSensitive, afterSensitive);
+        var hidden = SensitivityHelper.HiddenSides(
+            SensitivityHelper.IsSensitiveAttribute(settingName, beforeSensitive, []),
+            SensitivityHelper.IsSensitiveAttribute(settingName, afterSensitive, []),
+            beforeValue is not null,
+            afterValue is not null);
+        var isSensitive = hidden.Before || hidden.After;
         var beforeDisplay = hasBefore ? beforeValue : null;
         var afterDisplay = hasAfter ? afterValue : null;
 
-        if (isSensitive && !context.ShowSensitive)
+        if (!context.ShowSensitive)
         {
-            if (hasBefore)
-            {
-                beforeDisplay = "(sensitive)";
-            }
-
-            if (hasAfter)
-            {
-                afterDisplay = "(sensitive)";
-            }
+            beforeDisplay = Mask(hidden.Before && hasBefore, beforeDisplay);
+            afterDisplay = Mask(hidden.After && hasAfter, afterDisplay);
         }
 
         if (isUnknownAfter && hasAfter)
         {
             var knownAfterApply = ResolveKnownAfterApplyLabel(context.Model, settingName);
-            beforeDisplay = isSensitive ? "(sensitive)" : beforeDisplay;
-            afterDisplay = isSensitive ? $"🔒{knownAfterApply}" : knownAfterApply;
+            beforeDisplay = Mask(hidden.Before, beforeDisplay);
+            afterDisplay = hidden.After ? $"🔒{knownAfterApply}" : knownAfterApply;
         }
 
         return new AttributeChangeModel
@@ -224,4 +222,9 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
 
         return "(known after apply)";
     }
+
+    /// <summary>
+    /// Returns the placeholder for a hidden value, or the value.
+    /// </summary>
+    private static string? Mask(bool isHidden, string? value) => isHidden ? "(sensitive)" : value;
 }

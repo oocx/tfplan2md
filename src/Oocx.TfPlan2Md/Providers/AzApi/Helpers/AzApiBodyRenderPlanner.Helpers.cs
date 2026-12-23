@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
+using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Payloads;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
@@ -134,9 +135,21 @@ internal static partial class AzApiBodyRenderPlanner
 
             // A mark on an ancestor (for example "body": true) masks every property beneath it, as on create/delete
             // (docs/issues/167-rendering-fixes/analysis.md, D5).
-            var isSensitive = AzApiSensitivityHelper.IsPathSensitive(path, beforeSensitivePaths)
-                || AzApiSensitivityHelper.IsPathSensitive(path, afterSensitivePaths);
+            var hidden = SensitivityHelper.HiddenSides(
+                AzApiSensitivityHelper.IsPathSensitive(path, beforeSensitivePaths),
+                AzApiSensitivityHelper.IsPathSensitive(path, afterSensitivePaths),
+                before is not null,
+                after is not null);
+            var isSensitive = hidden.Before && hidden.After;
             var isChanged = !AreEqual(before, after, ignoreAzureIdCaseChanges);
+            if (hidden.Before != hidden.After && !showSensitive)
+            {
+                // Only one side is sensitive, so the other one stays visible.
+                isChanged = true;
+                before = hidden.Before ? SensitiveValueTokens.Placeholder : before;
+                after = hidden.After ? SensitiveValueTokens.Placeholder : after;
+            }
+
             if (!isChanged && isSensitive && !showSensitive && before is not null && after is not null)
             {
                 isChanged = true;

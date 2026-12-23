@@ -1,0 +1,39 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_role_assignment.ex",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "ex",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "principal_id": "p",
+          "role_definition_name": "Reader",
+          "condition": "@Resource[a] StringEquals 'x'",
+          "condition_version": "LEAK1"
+        },
+        "after": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "principal_id": "p",
+          "role_definition_name": "Reader",
+          "condition": "@Resource[a] StringEquals 'x'",
+          "condition_version": "LEAK2"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "condition_version": true
+        },
+        "after_sensitive": {
+          "condition_version": true
+        }
+      }
+    }
+  ]
+}

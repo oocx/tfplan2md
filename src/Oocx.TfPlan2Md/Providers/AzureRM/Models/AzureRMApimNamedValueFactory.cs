@@ -38,7 +38,7 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
     }
 
     /// <summary>
-    /// Overrides the masked named value when the resource's secret flag is false on both sides.
+    /// Overrides the masked named value on each side on which the resource's secret flag is not true.
     /// </summary>
     /// <param name="resourceChange">The resource change data.</param>
     /// <param name="attributeChanges">The attribute changes computed by the core builder.</param>
@@ -48,7 +48,8 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
         IReadOnlyList<AttributeChangeModel> attributeChanges,
         ValueFormatterRegistry? valueFormatterRegistry)
     {
-        if (IsSecretOnEitherSide(resourceChange))
+        var (hideBefore, hideAfter) = ReadSecretFlags(resourceChange);
+        if (hideBefore && hideAfter)
         {
             return;
         }
@@ -72,6 +73,12 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
         beforeValues.TryGetValue(ValueAttributeName, out var beforeValue);
         afterValues.TryGetValue(ValueAttributeName, out var afterValue);
 
+        // An old value that is the secret value now stays hidden (docs/issues/173-markdown-sensitive-leaks/analysis.md).
+        hideBefore |= hideAfter && string.Equals(beforeValue, afterValue, StringComparison.Ordinal);
+        var row = mutableChanges[valueIndex];
+        beforeValue = hideBefore ? row.Before : beforeValue;
+        afterValue = hideAfter ? row.After : afterValue;
+
         var isLarge = IsLargeValue(beforeValue, resourceChange.ProviderName, resourceChange.Type, ValueAttributeName, valueFormatterRegistry)
             || IsLargeValue(afterValue, resourceChange.ProviderName, resourceChange.Type, ValueAttributeName, valueFormatterRegistry);
 
@@ -80,23 +87,22 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
             Name = ValueAttributeName,
             Before = beforeValue,
             After = afterValue,
-            IsSensitive = false,
+            IsSensitive = hideBefore || hideAfter,
             IsLarge = isLarge
         };
     }
 
     /// <summary>
-    /// Checks whether the named value is secret on either side. The value may only be unmasked when every side that has
-    /// a <c>secret</c> flag says <c>false</c>: going from <c>secret = true</c> to <c>false</c> would otherwise show the
-    /// former secret in the before column (docs/issues/167-rendering-fixes/analysis.md, D6).
+    /// Reads on which sides the value stays hidden: where the <c>secret</c> flag is <c>true</c>, or on both sides when
+    /// there is no flag at all.
     /// </summary>
     /// <param name="resourceChange">The resource change.</param>
-    /// <returns><c>true</c> when either side is secret or neither side has a <c>secret</c> flag.</returns>
-    private static bool IsSecretOnEitherSide(ResourceChange resourceChange)
+    /// <returns>Whether the value before and the value after the change stay hidden.</returns>
+    private static (bool Before, bool After) ReadSecretFlags(ResourceChange resourceChange)
     {
         var hasBefore = TryGetBooleanValue(JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.Before), SecretAttributeName, out var beforeSecret);
         var hasAfter = TryGetBooleanValue(JsonFlattener.ConvertToFlatDictionary(resourceChange.Change.After), SecretAttributeName, out var afterSecret);
-        return (!hasBefore && !hasAfter) || beforeSecret || afterSecret;
+        return !hasBefore && !hasAfter ? (true, true) : (beforeSecret, afterSecret);
     }
 
     /// <summary>

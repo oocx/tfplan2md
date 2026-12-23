@@ -117,6 +117,7 @@ internal static class BuildDefinitionChangeBuilders
     {
         return before.Value == after.Value
             && before.IsSecret == after.IsSecret
+            && before.SecretValue == after.SecretValue
             && before.AllowOverride == after.AllowOverride
             && AzureDevOpsFormatterHelpers.ExtrasEqual(before.ExtraAttributes, after.ExtraAttributes);
     }

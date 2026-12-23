@@ -46,7 +46,7 @@ internal sealed partial class ResourceChangeStage
         var afterPath = collection.AfterPath;
         var pathDisplay = path.FormatDisplay();
         var sourcePath = (afterPath ?? collection.BeforePath ?? path).FormatDisplay();
-        var sensitivity = ReadSensitivity(collection.BeforePath, afterPath, beforeSensitive, afterSensitive);
+        var sensitivity = ReadSensitivity(collection, beforeSensitive, afterSensitive);
         var wholeSensitive = sensitivity.Whole;
         var isSensitive = sensitivity.Any;
         var wholeMasked = wholeSensitive && !_showSensitive;
@@ -84,11 +84,12 @@ internal sealed partial class ResourceChangeStage
                 afterMarks);
             (beforeDisplay, afterDisplay) = CanonicalTexts(collection, model, maskEntries && isSensitive, wholeUnknown);
             valuesEqual = !IsCollectionChanged(model);
+            MaskWholeSide(maskEntries, sensitivity, ref model, ref beforeDisplay, ref afterDisplay);
         }
 
         // Only whole-collection sensitivity takes part: with per-entry masking a wholly unknown after side must not
         // turn the visible entries of the before side into one masked value.
-        ApplyComputedKnownAfterApplyOverride(change, configurationReferences, path, afterPath, wholeSensitive, ref beforeDisplay, ref afterDisplay, ref valuesEqual);
+        ApplyComputedKnownAfterApplyOverride(change, configurationReferences, path, afterPath, (sensitivity.WholeBefore, sensitivity.WholeAfter), ref beforeDisplay, ref afterDisplay, ref valuesEqual);
         afterDisplay ??= "-";
 
         if (!_showUnchangedValues && valuesEqual)
@@ -214,6 +215,7 @@ internal sealed partial class ResourceChangeStage
             OrderChanged = diff.OrderChanged
         };
     }
+
 
     /// <summary>
     /// Zips prepared elements with their statuses into model records.

@@ -34,7 +34,7 @@ internal sealed record ApplyViewModelContext(
     ValueFormatterRegistry? ValueFormatterRegistry = null)
 {
     /// <summary>
-    /// Gets <see cref="ResourceChange"/> with every value marked sensitive on either side masked, for summary factories
+    /// Gets <see cref="ResourceChange"/> with every value masked in the state that marks it, for summary factories
     /// that read state (docs/issues/167-rendering-fixes/analysis.md, scope D).
     /// </summary>
     internal ResourceChange MaskedResourceChange => Model.Mask(ResourceChange, []);

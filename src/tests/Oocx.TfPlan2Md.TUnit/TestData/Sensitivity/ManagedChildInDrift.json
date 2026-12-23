@@ -1,0 +1,89 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_route.r",
+      "mode": "managed",
+      "type": "azurerm_route",
+      "name": "r",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "r",
+          "route_table_name": "t",
+          "next_hop_in_ip_address": "OPEN"
+        },
+        "after": {
+          "name": "r",
+          "route_table_name": "t",
+          "next_hop_in_ip_address": "LEAK8"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "next_hop_in_ip_address": true
+        }
+      }
+    }
+  ],
+  "resource_drift": [
+    {
+      "address": "azurerm_route_table.t",
+      "mode": "managed",
+      "type": "azurerm_route_table",
+      "name": "t",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "t",
+          "route": [
+            {
+              "name": "r",
+              "next_hop_in_ip_address": "10.0.0.1"
+            }
+          ]
+        },
+        "after": {
+          "name": "t",
+          "route": [
+            {
+              "name": "r",
+              "next_hop_in_ip_address": "10.0.0.2"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "prior_state": {
+    "format_version": "1.0",
+    "values": {
+      "root_module": {
+        "resources": [
+          {
+            "address": "azurerm_route.r",
+            "mode": "managed",
+            "type": "azurerm_route",
+            "name": "r",
+            "values": {
+              "name": "r",
+              "route_table_name": "t",
+              "next_hop_in_ip_address": "OPEN"
+            },
+            "sensitive_values": {}
+          }
+        ]
+      }
+    }
+  }
+}

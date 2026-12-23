@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
@@ -15,6 +16,10 @@ internal sealed class BuildDefinitionSummaryFactory : IResourceViewModelFactory
     {
         ArgumentNullException.ThrowIfNull(context);
         var variables = AzureDevOpsVariablePairs.BuildDefinition(context.ResourceChange.Change, context.ShowSensitive);
+        AzureDevOpsSecretRows.Mask(
+            context,
+            variables.Before.Where(variable => variable.IsSecret || variable.IsValueMasked).Select(variable => variable.Name),
+            variables.After.Where(variable => variable.IsSecret || variable.IsValueMasked).Select(variable => variable.Name));
         var summary = AzureDevOpsVariableSummary.Build(
             context,
             ["variable"],
@@ -43,6 +48,10 @@ internal sealed class VariableGroupSummaryFactory : IResourceViewModelFactory
     {
         ArgumentNullException.ThrowIfNull(context);
         var variables = AzureDevOpsVariablePairs.VariableGroup(context.ResourceChange.Change, context.ShowSensitive);
+        AzureDevOpsSecretRows.Mask(
+            context,
+            variables.Before.Where(variable => variable.IsSecret || variable.IsValueMasked).Select(variable => variable.Name),
+            variables.After.Where(variable => variable.IsSecret || variable.IsValueMasked).Select(variable => variable.Name));
         var summary = AzureDevOpsVariableSummary.Build(
             context,
             ["variable", "secret_variable"],

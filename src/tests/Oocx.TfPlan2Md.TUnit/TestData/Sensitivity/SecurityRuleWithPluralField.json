@@ -1,0 +1,51 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_network_security_group.ex",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "ex",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "n",
+          "security_rule": [
+            {
+              "name": "r",
+              "source_address_prefix": "LEAK",
+              "source_address_prefixes": [],
+              "priority": 100
+            }
+          ]
+        },
+        "after": {
+          "name": "n",
+          "security_rule": [
+            {
+              "name": "r",
+              "source_address_prefix": null,
+              "source_address_prefixes": [
+                "OPEN"
+              ],
+              "priority": 200
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "security_rule": [
+            {
+              "source_address_prefix": true
+            }
+          ]
+        },
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

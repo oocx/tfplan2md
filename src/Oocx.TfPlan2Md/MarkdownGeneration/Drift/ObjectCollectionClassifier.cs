@@ -86,7 +86,9 @@ internal static class ObjectCollectionClassifier
             .Where(row => !string.Equals(row.Relative, NameAttribute, StringComparison.Ordinal))
             .Select(row => BuildLine(context, row.Row, row.Relative, child, differences))
             .ToList();
-        return new ClassifiedDriftElement(change, elementClass, element.Name, element.Path, child?.Address, attributes);
+        return context.HidesValueOf(child, NameAttribute)
+            ? new ClassifiedDriftElement(change, elementClass, CollectionValues.SensitivePlaceholder, $"{element.ListPath}[{CollectionValues.SensitivePlaceholder}]", child?.Address, attributes)
+            : new ClassifiedDriftElement(change, elementClass, element.Name, element.Path, child?.Address, attributes);
     }
 
     /// <summary>
@@ -150,14 +152,21 @@ internal static class ObjectCollectionClassifier
         var property = TopLevel(relativeName);
         var lacks = differences.Lacking.Contains(property);
         var differs = lacks || differences.Differing.Contains(property);
+        var isHidden = context.HidesValueOf(child, property);
         string? managedValue = null;
         if (differs && !lacks && child is not null)
         {
-            var masked = !context.ShowSensitive && (row.IsSensitive || DriftJson.IsSensitive(child.SensitiveValues, property));
+            var masked = isHidden || string.Equals(row.After, CollectionValues.SensitivePlaceholder, StringComparison.Ordinal);
             managedValue = masked ? CollectionValues.SensitivePlaceholder : DriftJson.ValueAt(child.Values, relativeName, property);
         }
 
-        return new DriftAttributeLine(relativeName, row.Before, row.After, differs, lacks, managedValue);
+        return new DriftAttributeLine(relativeName, Hide(row.Before), Hide(row.After), differs, lacks, managedValue);
+
+        string? Hide(string? value) => isHidden && !string.IsNullOrEmpty(value) && !DiffersFromChild(value) ? CollectionValues.SensitivePlaceholder : value;
+
+        // Another value than the sensitive one of the child is public. Lists and blocks are not compared and stay hidden.
+        bool DiffersFromChild(string value) => DriftJson.Property(child!.Values, property) is { ValueKind: JsonValueKind.String or JsonValueKind.Number } childValue
+            && !string.Equals(childValue.ToString(), value, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

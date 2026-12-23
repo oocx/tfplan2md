@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -20,15 +22,21 @@ internal sealed partial class ResourceChangeStage
     /// The sensitivity of one collection: whether it is marked as a whole, whether anything in it is marked, and the
     /// entry indices each side marks.
     /// </summary>
-    private sealed record CollectionSensitivity(bool Whole, bool Any, HashSet<int> BeforeMarks, HashSet<int> AfterMarks);
+    private sealed record CollectionSensitivity(bool WholeBefore, bool WholeAfter, HashSet<int> BeforeMarks, HashSet<int> AfterMarks)
+    {
+        /// <summary>Gets a value indicating whether both sides are marked as a whole.</summary>
+        public bool Whole => WholeBefore && WholeAfter;
+
+        /// <summary>Gets a value indicating whether anything in the collection is marked.</summary>
+        public bool Any => WholeBefore || WholeAfter || BeforeMarks.Count > 0 || AfterMarks.Count > 0;
+    }
 
     /// <summary>
     /// Reads the sensitivity of a collection. A mark beneath the path that is not a plain entry index cannot be
     /// mapped to one entry, so the whole collection is then treated as sensitive rather than risking that a marked
     /// value is shown.
     /// </summary>
-    /// <param name="beforePath">The structured indexed before-side collection path, or <c>null</c> when absent.</param>
-    /// <param name="afterPath">The structured indexed after-side collection path, or <c>null</c> when absent.</param>
+    /// <param name="collection">The detected collection.</param>
     /// <param name="beforeSensitive">Flattened before-state sensitivity map.</param>
     /// <param name="afterSensitive">Flattened after-state sensitivity map.</param>
     /// <returns>The resolved collection sensitivity flags and per-side entry indices.</returns>
@@ -38,20 +46,61 @@ internal sealed partial class ResourceChangeStage
     /// path means the collection does not exist on that side.
     /// </remarks>
     private static CollectionSensitivity ReadSensitivity(
-        AttributePath? beforePath,
-        AttributePath? afterPath,
+        DetectedCollection collection,
         Dictionary<AttributePath, string?> beforeSensitive,
         Dictionary<AttributePath, string?> afterSensitive)
     {
+        var (beforePath, afterPath) = (collection.BeforePath, collection.AfterPath);
         var beforeMarks = beforePath is null ? [] : ReadEntryMarks(beforePath, beforeSensitive);
         var afterMarks = afterPath is null ? [] : ReadEntryMarks(afterPath, afterSensitive);
-        if (beforeMarks is null || afterMarks is null || SensitivityHelper.IsSensitiveAttribute(beforePath, afterPath, beforeSensitive, afterSensitive))
+        var beforeCount = CountEntries(collection.Before);
+        var afterCount = CountEntries(collection.After);
+        var hidden = SensitivityHelper.HiddenSides(
+            beforeMarks is null || SensitivityHelper.IsSensitiveAttribute(beforePath, null, beforeSensitive, NoMarks),
+            afterMarks is null || SensitivityHelper.IsSensitiveAttribute(null, afterPath, NoMarks, afterSensitive),
+            collection.Before is { ValueKind: JsonValueKind.Array },
+            collection.After is { ValueKind: JsonValueKind.Array });
+        return new CollectionSensitivity(
+            hidden.Before,
+            hidden.After,
+            hidden.Before ? [.. Enumerable.Range(0, beforeCount)] : beforeMarks!,
+            hidden.After ? [.. Enumerable.Range(0, afterCount)] : afterMarks!);
+    }
+
+    /// <summary>
+    /// Replaces the side that is sensitive as a whole by one placeholder. The other side stays visible.
+    /// </summary>
+    private static void MaskWholeSide(
+        bool maskEntries,
+        CollectionSensitivity sensitivity,
+        ref CollectionChangeModel model,
+        ref string? beforeDisplay,
+        ref string? afterDisplay)
+    {
+        var maskBefore = maskEntries && sensitivity.WholeBefore;
+        var maskAfter = maskEntries && sensitivity.WholeAfter && model.AfterState != CollectionState.Unknown;
+        if (!maskBefore && !maskAfter)
         {
-            return new CollectionSensitivity(true, true, [], []);
+            return;
         }
 
-        return new CollectionSensitivity(false, beforeMarks.Count > 0 || afterMarks.Count > 0, beforeMarks, afterMarks);
+        beforeDisplay = maskBefore ? SensitiveMask : beforeDisplay;
+        afterDisplay = maskAfter ? SensitiveMask : afterDisplay;
+        model = new CollectionChangeModel
+        {
+            BeforeState = maskBefore ? CollectionState.Masked : model.BeforeState,
+            AfterState = maskAfter ? CollectionState.Masked : model.AfterState,
+            Before = maskBefore ? [] : model.Before,
+            After = maskAfter ? [] : model.After,
+            IsUnresolved = model.IsUnresolved && !maskAfter
+        };
     }
+
+    /// <summary>
+    /// Counts the entries of one side of a collection.
+    /// </summary>
+    private static int CountEntries(JsonElement? collection)
+        => collection is { ValueKind: JsonValueKind.Array } array ? array.GetArrayLength() : 0;
 
     /// <summary>
     /// Reads the entry indices that one side's sensitivity map marks as sensitive beneath a collection path.

@@ -48,7 +48,7 @@ internal static class CollectionDriftRenderer
     /// </summary>
     private static List<string> BuildLines(CollectionChangeModel collection, Func<string?, string> formatValue)
     {
-        if (collection.BeforeState == CollectionState.Masked || collection.AfterState == CollectionState.Masked)
+        if (collection.BeforeState == CollectionState.Masked && collection.AfterState == CollectionState.Masked)
         {
             return [DriftSectionRenderer.FormatDriftCode("(sensitive)")];
         }
@@ -66,12 +66,23 @@ internal static class CollectionDriftRenderer
                 : formatValue(CollectionValues.ElementDisplayText(element, quoteAmbiguous));
 
         var lines = new List<string>();
+        var masked = DriftSectionRenderer.FormatDriftCode(CollectionValues.SensitivePlaceholder);
+        if (collection.BeforeState == CollectionState.Masked)
+        {
+            lines.Add($"{DefaultResourceRenderer.RemovedMarker} {masked}");
+        }
+
         lines.AddRange(collection.Before
             .Where(element => element.Status == CollectionElementStatus.Removed)
             .Select(element => $"{DefaultResourceRenderer.RemovedMarker} {FormatElement(element)}"));
         lines.AddRange(collection.After
             .Where(element => element.Status == CollectionElementStatus.Added)
             .Select(element => $"{DefaultResourceRenderer.AddedMarker} {FormatElement(element)}"));
+
+        if (collection.AfterState == CollectionState.Masked)
+        {
+            lines.Add($"{DefaultResourceRenderer.AddedMarker} {masked}");
+        }
 
         if (collection.OrderChanged)
         {

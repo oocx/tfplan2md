@@ -37,23 +37,6 @@ internal static class AzureDevOpsVariableRows
     }
 
     /// <summary>
-    /// Returns whether a variable with one of the names has a value that is known only after apply. The marks of the plan
-    /// tell which one; the rows do not, because a secret variable hides the rows of all variables with its name.
-    /// </summary>
-    /// <param name="change">The resource.</param>
-    /// <param name="lists">The names of the variable lists.</param>
-    /// <param name="names">The variable names.</param>
-    /// <returns>Whether there is such a value.</returns>
-    internal static bool HasUnknownValue(ResourceChangeModel change, IReadOnlyList<string> lists, HashSet<string> names)
-        => names.Count > 0
-            && change.ResourceChange!.Change is { AfterUnknown: JsonElement { ValueKind: JsonValueKind.Object } unknown } raw
-            && lists.Any(list => unknown.TryGetProperty(list, out var marks)
-                && marks.ValueKind == JsonValueKind.Array
-                && marks.EnumerateArray()
-                    .Select((mark, index) => (mark, Name: NameAt(raw.After, list, index)))
-                    .Any(item => item.Name is not null && names.Contains(item.Name) && HasTrue(item.mark)));
-
-    /// <summary>
     /// Assigns the attribute rows of the variable lists to variable names. A row of the whole list, or of an element
     /// without a readable name, is assigned to none and stays in the generic table.
     /// </summary>
@@ -94,15 +77,6 @@ internal static class AzureDevOpsVariableRows
 
         return mapped;
     }
-
-    /// <summary>Returns whether a mark, or a mark below it, is set.</summary>
-    private static bool HasTrue(JsonElement mark) => mark.ValueKind switch
-    {
-        JsonValueKind.True => true,
-        JsonValueKind.Object => mark.EnumerateObject().Any(property => HasTrue(property.Value)),
-        JsonValueKind.Array => mark.EnumerateArray().Any(HasTrue),
-        _ => false,
-    };
 
     /// <summary>Returns the name of the variable at a position of a list.</summary>
     private static string? NameAt(object? state, string list, int index)

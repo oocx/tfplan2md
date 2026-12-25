@@ -105,12 +105,9 @@ public class HtmlAzureDevOpsViewTests
             return;
         }
 
-        article.Should().Contain("variable[1].value", because: "the generic table shows which variable has the unknown value")
-            .And.NotContain("<del>OPEN-15-old</del></td>");
-        if (!secret)
-        {
-            article.Should().Contain("known after apply");
-        }
+        article.Should().Contain("OPEN-15-old", because: "the old value is public, whatever other variables of that name are")
+            .And.Contain("known after apply")
+            .And.NotContain("variable[", because: "no variable is left to the generic table");
     }
 
     /// <summary>

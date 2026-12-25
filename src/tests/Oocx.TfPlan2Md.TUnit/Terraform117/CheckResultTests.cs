@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.Terraform117.Terraform117TestSupport;
 
@@ -104,6 +105,28 @@ public class CheckResultTests
 
         markdown.Should().Contain(row);
         html.Should().Contain("checks-heading").And.NotContain("<script>x");
+    }
+
+    /// <summary>Verifies that an address with a pipe stays in its cell on every platform.</summary>
+    /// <param name="target">The render target.</param>
+    /// <param name="cell">The expected cell.</param>
+    [Test]
+    [Arguments("github", "<code>terraform&#95;data.app&#91;&#34;a&#124;b&#34;&#93;</code>")]
+    [Arguments("azuredevops", "<code>terraform&#95;data.app&#91;&#34;a&#124;b&#34;&#93;</code>")]
+    [Arguments("bitbucket", "`terraform_data.app[\"a\\|b\"]`")]
+    public void AddressWithPipe_StaysInItsCell(string target, string cell)
+    {
+        var (markdown, _) = RenderJson(
+            PlanWithChecks("""[{"address":{"to_display":"terraform_data.app[\"a|b\"]"},"status":"fail"}]"""),
+            "--render-target",
+            target);
+
+        if (target == "bitbucket")
+        {
+            markdown = BitbucketMarkdownPostProcessor.Process(markdown);
+        }
+
+        markdown.Should().Contain($"| {cell} | ❌ Failed | No message. The pipeline log may explain it. |");
     }
 
     /// <summary>Verifies the verdict: failures link to the section, and results without an evaluation are named on their own.</summary>

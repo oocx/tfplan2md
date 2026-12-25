@@ -58,7 +58,8 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
             variable.MaskedFields,
             Lookup(("value", variable.Value), ("enabled", Text(variable.Enabled)), ("content_type", variable.ContentType), ("expires", variable.Expires)),
             variable.SecretValue,
-            variable.ExtraAttributes);
+            variable.ExtraAttributes,
+            variable.UnknownFields);
     }
 
     /// <summary>
@@ -89,7 +90,8 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
             variable.MaskedFields,
             Lookup(("value", variable.Value), ("is_secret", Text(variable.IsSecret)), ("allow_override", Text(variable.AllowOverride))),
             variable.SecretValue,
-            variable.ExtraAttributes);
+            variable.ExtraAttributes,
+            variable.UnknownFields);
     }
 
     /// <summary>
@@ -112,14 +114,8 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
         var twoSided = !oneSidedBefore && change.Action is not TerraformActions.Create;
         var rowsOfName = AzureDevOpsVariableRows.Map(change, lists);
         var repeated = Repeated(before).Concat(Repeated(after)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (twoSided && AzureDevOpsVariableRows.HasUnknownValue(change, lists, repeated))
-        {
-            // The table would show the old value as removed. A new resource lists no unknown values in either format.
-            return null;
-        }
-
         var extraKeys = before.Concat(after)
-            .SelectMany(variable => variable.Extras?.Keys ?? [])
+            .SelectMany(variable => (variable.Extras?.Keys ?? []).Concat(twoSided && repeated.Contains(variable.Name) ? variable.Unknown.Where(IsExtra) : []))
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)
             .ToList();
@@ -138,13 +134,15 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
             // repeated name link to no row, they show the full value.
             var isRepeated = repeated.Contains(name);
             claimed.UnionWith(mapped.Where(item => isRepeated || !IsLinked(item.Row)).Select(item => item.Row));
-            var cells = columns.Select(column => new ElementCell(column, [.. column.Attributes.Select(attribute => Part(attribute, was, now, isRepeated ? [] : mapped, twoSided))])).ToList();
+            var cells = columns.Select(column => new ElementCell(column, [.. column.Attributes.Select(attribute => Part(attribute, was, now, isRepeated ? null : mapped, twoSided))])).ToList();
             var element = Element(was, now);
             var status = Status(was, now, cells);
             rows.Add(new ElementRow(element, status, cells, [.. mapped.Select(item => item.Row)]));
         }
 
         return new AzureDevOpsVariableTable(new ElementTable(columns, [.. rows.OrderBy(row => row.Change)], claimed));
+
+        bool IsExtra(string field) => field is not ("name" or "is_secret" or "secret_value") && !columns.Any(column => column.Attributes.Contains(field));
 
         static IEnumerable<string> Repeated(IReadOnlyList<Variable> variables)
             => variables.GroupBy(variable => variable.Name, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1).Select(group => group.Key);
@@ -164,6 +162,7 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
         bool IsSame(Variable was, Variable now)
             => was.Secret == now.Secret
                 && string.Equals(was.SecretValue, now.SecretValue, StringComparison.Ordinal)
+                && !attributes.Any(now.Unknown.Contains)
                 && attributes.All(attribute => string.Equals(was.Value(attribute), now.Value(attribute), StringComparison.Ordinal));
     }
 
@@ -199,30 +198,38 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
 
     /// <summary>
     /// Builds one cell value of a variable: a hidden side as a placeholder, two hidden sides as two different tokens when a hidden value
-    /// changes, so the change stays visible as it does in the generic table.
+    /// changes, so the change stays visible as it does in the generic table. The rows of a repeated name
+    /// (<paramref name="mapped"/> is <c>null</c>) belong to several variables, so the marks of the plan tell what is unknown.
     /// </summary>
-    private static ElementCellPart Part(string attribute, Variable? was, Variable? now, IReadOnlyList<(AttributeChangeModel Row, string Field)> mapped, bool twoSided)
+    private static ElementCellPart Part(string attribute, Variable? was, Variable? now, IReadOnlyList<(AttributeChangeModel Row, string Field)>? mapped, bool twoSided)
     {
         var hides = (Before: Hides(was, attribute), After: Hides(now, attribute));
         var (maskedBefore, maskedAfter) = Masked(attribute, was, now, twoSided);
         var beforeValue = hides.Before ? maskedBefore : was?.Value(attribute);
         var afterValue = hides.After ? maskedAfter : now?.Value(attribute);
 
-        var unknown = mapped
-            .Where(item => string.Equals(item.Field, attribute, StringComparison.Ordinal))
-            .Select(item => SensitiveValueTokens.KnownAfterApplyLabel(item.Row.After))
-            .OfType<string>()
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
+        var isUnknown = twoSided && !hides.After && now?.Unknown.Contains(attribute) == true;
+        var unknown = mapped is null ? RepeatedNameLabels(isUnknown) : RowLabels(mapped, attribute);
         var large = hides.Before || hides.After
             ? null
-            : mapped.Where(item => IsLinked(item.Row) && string.Equals(item.Field, attribute, StringComparison.Ordinal))
+            : mapped?.Where(item => IsLinked(item.Row) && string.Equals(item.Field, attribute, StringComparison.Ordinal))
                 .Select(item => item.Row)
                 .FirstOrDefault();
         return new ElementCellPart(attribute, List(beforeValue), List(afterValue), unknown, []) { Large = large };
 
         static IReadOnlyList<string> List(string? value) => string.IsNullOrEmpty(value) ? [] : [value];
     }
+
+    /// <summary>Returns the label of a value that the marks of the plan call unknown.</summary>
+    private static List<string> RepeatedNameLabels(bool isUnknown) => isUnknown ? ["(known after apply)"] : [];
+
+    /// <summary>Returns the labels of the attribute rows whose new value is unknown.</summary>
+    private static List<string> RowLabels(IReadOnlyList<(AttributeChangeModel Row, string Field)> mapped, string attribute)
+        => [.. mapped
+            .Where(item => string.Equals(item.Field, attribute, StringComparison.Ordinal))
+            .Select(item => SensitiveValueTokens.KnownAfterApplyLabel(item.Row.After))
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal)];
 
     /// <summary>
     /// Returns whether a cell links to a row's full value below the table. The generic rows also honour a mark on the
@@ -278,7 +285,8 @@ internal sealed record AzureDevOpsVariableTable(ElementTable Table)
         IReadOnlySet<string> Marks,
         IReadOnlyDictionary<string, string?> Columns,
         string? SecretValue,
-        IReadOnlyDictionary<string, string>? Extras)
+        IReadOnlyDictionary<string, string>? Extras,
+        IReadOnlySet<string> Unknown)
     {
         /// <summary>Gets a field's raw value, from the columns or the extra attributes.</summary>
         internal string? Value(string attribute)

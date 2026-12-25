@@ -39,7 +39,7 @@
     radio.addEventListener("change", apply);
   });
 
-  // A link to a resource opens its card and the cards around it: on a click in the navigator (also a repeated one, which
+  // A link to a resource opens its card and the cards around it: on a click (also a repeated one, which
   // changes no hash), and when the page opens with, or goes to, a resource's address. Without the script the
   // stylesheet opens the target.
   function openCard(hash) {
@@ -52,19 +52,13 @@
       details.open = true;
       details = details.parentElement.closest("details");
     }
+    // A link outside the navigator, such as a failed check, can lead to a resource that a filter or the search hides.
+    var summary = target.querySelector(":scope > details > summary");
+    if (summary && !summary.checkVisibility()) {
+      showAll();
+      target.scrollIntoView({ block: "start" });
+    }
   }
-
-  var nav = document.querySelector(".navigator");
-  if (nav) {
-    nav.addEventListener("click", function (event) {
-      var link = event.target.closest("a");
-      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-        openCard(link.hash);
-      }
-    });
-  }
-  window.addEventListener("hashchange", function () { openCard(window.location.hash); });
-  openCard(window.location.hash);
 
   // The navigator and the tally list the resources in the same order as the cards (depth first, merged children
   // after their parent). Each search result is applied to all three, so the live count and the navigator follow.
@@ -93,6 +87,27 @@
       });
     });
   }
+
+  // Removes every filter and the search.
+  function showAll() {
+    var form = document.querySelector("#filters form");
+    if (form) {
+      form.reset();
+    }
+    if (search) {
+      search.value = "";
+      applySearch();
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest("a[href^='#']");
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      openCard(link.hash);
+    }
+  });
+  window.addEventListener("hashchange", function () { openCard(window.location.hash); });
+  openCard(window.location.hash);
 
   if (search) {
     search.parentElement.hidden = false;

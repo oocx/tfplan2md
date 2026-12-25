@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Reporting.Values;
 
@@ -51,7 +49,7 @@ internal static class ChangeNotes
             notes.Add(reason);
         }
 
-        var paths = (change.ReplacePaths ?? []).Select(FormatPath).Where(path => path.Length > 0).ToList();
+        var paths = (change.ReplacePaths ?? []).Select(path => ReplacePathText.Format(ReplacePathText.Visible(change, path))).Distinct(StringComparer.Ordinal).Where(path => path.Length > 0).ToList();
         if (paths.Count > 0)
         {
             var parts = paths.SelectMany((path, index) => new[] { DisplayPart.Plain(index == 0 ? "Replacement forced by " : ", "), DisplayPart.Code(path) });
@@ -59,30 +57,6 @@ internal static class ChangeNotes
         }
 
         return notes;
-    }
-
-    /// <summary>
-    /// Formats a Terraform replace path such as <c>["network_rule", 0, "name"]</c> as <c>network_rule[0].name</c>.
-    /// </summary>
-    /// <param name="path">The path segments.</param>
-    /// <returns>The attribute path.</returns>
-    internal static string FormatPath(IReadOnlyList<object> path)
-    {
-        var text = new StringBuilder();
-        foreach (var segment in path)
-        {
-            var value = segment is JsonElement element ? element : default;
-            if (segment is int or long || value.ValueKind == JsonValueKind.Number)
-            {
-                text.Append('[').Append(segment is JsonElement number ? number.GetRawText() : Convert.ToString(segment, CultureInfo.InvariantCulture)).Append(']');
-                continue;
-            }
-
-            var name = value.ValueKind == JsonValueKind.String ? value.GetString() : Convert.ToString(segment, CultureInfo.InvariantCulture);
-            text.Append(text.Length == 0 ? string.Empty : ".").Append(name);
-        }
-
-        return text.ToString();
     }
 
     /// <summary>

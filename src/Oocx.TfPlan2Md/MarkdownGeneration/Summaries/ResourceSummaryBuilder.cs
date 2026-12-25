@@ -243,7 +243,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
         if (change.ReplacePaths is { Count: > 0 })
         {
             var formatted = change.ReplacePaths
-                .Select(ResourceSummaryPathFormatter.FormatReplacePath)
+                .Select(path => ResourceSummaryPathFormatter.FormatReplacePath(ReplacePathText.Visible(change, path)))
                 .Where(p => !string.IsNullOrEmpty(p))
                 .Take(3)
                 .ToList();

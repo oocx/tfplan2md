@@ -65,7 +65,7 @@ internal static class NavigatorSection
             html.Start("li").Attribute("data-action", change.Action);
             ResourceFacetKeys.WriteAttributes(html, context.Facets, change);
             var (name, type) = labels.Of(change);
-            html.Start("a").Attribute("href", "#" + context.ResourceId(change)).Attribute("title", change.ModuleRelativeHeadingScope);
+            html.Start("a").Attribute("href", "#" + context.ResourceId(change)).Attribute("title", change.FullHeadingScope);
             html.Start("span").Element("em", name).Text(" ");
             if (type.Length > 0)
             {

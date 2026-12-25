@@ -50,7 +50,21 @@ public partial class ResourceChangeModel
     /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 7).
     /// </summary>
     internal string ModuleRelativeHeadingScope
-        => string.IsNullOrWhiteSpace(Deposed) ? ModuleRelativeAddress : $"{ModuleRelativeAddress} (deposed {Deposed})";
+        => WithDeposedKey(ModuleRelativeAddress);
+
+    /// <summary>
+    /// Gets the full address, appending <c>(deposed &lt;key&gt;)</c> for deposed objects.
+    /// Related feature: docs/features/171-html-output/decisions.md (navigator design "Quiet tree").
+    /// </summary>
+    internal string FullHeadingScope => WithDeposedKey(Address);
+
+    /// <summary>
+    /// Appends the key of a deposed object to an address.
+    /// </summary>
+    /// <param name="address">The address.</param>
+    /// <returns>The address, unique among live and deposed objects.</returns>
+    private string WithDeposedKey(string address)
+        => string.IsNullOrWhiteSpace(Deposed) ? address : $"{address} (deposed {Deposed})";
 
     /// <summary>
     /// Gets the optional deposed object key emitted by Terraform for <c>create_before_destroy</c> predecessors.

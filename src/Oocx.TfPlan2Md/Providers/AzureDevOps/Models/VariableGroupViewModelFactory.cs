@@ -123,6 +123,12 @@ internal record VariableValues(
     public IReadOnlySet<string> MaskedFields { get; init; } = new HashSet<string>();
 
     /// <summary>
+    /// Gets the fields of this instance that are known only after apply. The HTML report shows them when a name occurs more
+    /// than once.
+    /// </summary>
+    public IReadOnlySet<string> UnknownFields { get; init; } = new HashSet<string>();
+
+    /// <summary>
     /// Gets a value indicating whether a per-element sensitivity mark covers the name.
     /// </summary>
     public bool IsNameMasked => MaskedFields.Contains("name");

@@ -58,4 +58,40 @@ public class HtmlTerraform117BrowserTests
         (await BrowserProbes.ComputedStyleAsync(report.Page, ".checks tbody tr", "display")).Should().NotBe("table-row");
         (await report.Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(360);
     }
+
+    /// <summary>Verifies that the link of a failed check leads to its resource, also when a filter or the search hides it.</summary>
+    /// <param name="hiddenBy">What hides the resource.</param>
+    /// <param name="cancellationToken">The test's timeout token.</param>
+    [Test]
+    [Arguments("nothing")]
+    [Arguments("filter")]
+    [Arguments("search")]
+    public async Task CheckLink_ShowsItsResource(string hiddenBy, CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync("tf117/failed-conditions-plan.json", scripts: true, width: 1400, cancellationToken: cancellationToken);
+        var page = report.Page;
+        var link = page.Locator(".checks a").First;
+        var id = (await link.GetAttributeAsync("href"))!;
+        if (hiddenBy == "filter")
+        {
+            var action = await page.Locator(id).GetAttributeAsync("data-action");
+            await page.Locator("button[popovertarget=filters]").ClickAsync();
+            await page.Locator("#fa-" + action).UncheckAsync();
+            await page.Keyboard.PressAsync("Escape");
+        }
+        else if (hiddenBy == "search")
+        {
+            await page.Locator("#search").FillAsync("no such resource");
+        }
+
+        // Not IsVisibleAsync: it reads the computed style of the hidden heading, and Chromium then keeps that style.
+        var heading = id + " > details > summary";
+        (await BrowserProbes.VisibleCountAsync(page, heading)).Should().Be(hiddenBy == "nothing" ? 1 : 0);
+        await link.ClickAsync();
+
+        (await BrowserProbes.VisibleCountAsync(page, heading)).Should().Be(1);
+        (await page.Locator(id + " > details").GetAttributeAsync("open")).Should().NotBeNull();
+        (await page.Locator("#search").InputValueAsync()).Should().BeEmpty();
+        report.ScriptErrors.Should().BeEmpty();
+    }
 }

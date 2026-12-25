@@ -963,6 +963,32 @@ was checked, what remains uncertain, and one suggested next step.
     the filters, search, both themes, no scripts, contrast, and a plan with 1,000 resources (1.13 MB, 4 % more than before).
   - **Known gap:** an entry whose card cannot scroll to the top (the last ones on the page) can still highlight a neighbour.
   - **Next:** the maintainer's look at the navigator, then review #16 (Codex), from "fix(html): keep unknown values of repeated variable names".
+- **2026-12-25** — Terraform 1.16 and 1.17 plan support
+  ([specification](specification-terraform-1-17.md)) is built in both formats: `e8b4020a` (code, tests, docs) and `545ee674`
+  (the comprehensive demo). The pull request was ready for review, not a draft, when the work started.
+  - **Model:** the new normalized action is `TerraformActions.ReplaceKeep` (`replace-keep`). `ChangeNotes`,
+    `CheckReportBuilder` and `ActionFailureText` in `Reporting` hold the texts for both formats.
+  - **Readings of the specification:** an object with `destroy = false` that leaves the configuration has the same reasons,
+    worded "No longer managed because …". The `summary` template shows the Checks section too. If checks were only not
+    evaluated, "Review before applying" says so; next to failed checks it counts only the failed ones. A checked object
+    with `count = 0` counts as one passed check. Check results alone do not make a JSON file a plan, because state files
+    have them too. A merged child row in markdown has the mark `♻️⏏️` and no reason, because it has no details there.
+  - **Tests:** plans of Terraform 1.17.3 are in `TestData/tf117/`; only the two action plans are hand-written, and the
+    deposed objects were added to the local state by hand. `ReplaceKeepTests` turns every update and replacement of all test
+    plans into both kinds of replacement and requires the same report apart from the marks, in both formats.
+  - **Markdown:** of 246 test and example plans in four modes, 15 changed, only by the lines the specification asks for:
+    "Replacement forced by", "Destroyed because", and in `ephemeral-open-plan.json`, which has `create`/`forget` pairs, the
+    new summary row, mark and note.
+  - **Checked at `545ee674`:** suite 4,345 of 4,345; 20 Docker tests; html-validate 11.29.0 on 232 reports, and it rejects a
+    broken file; coverage 96.07 % of lines and 88.96 % of branches; demo 150,390 bytes.
+  - **Review #16** (Codex, REWORK) is handled in the commit "fix: handle the findings of review #16"; each finding and its fix is in
+    [reviews.md](reviews.md). Two fixes change markdown: a replace path stops at a sensitive value, and on Bitbucket a `|` in a code
+    span of a table row is escaped. A resource link now removes the filters and the search if they hide its target.
+  - **Open:** the action details in markdown write `**Config**` as a line of its own, which markdownlint reports (MD036).
+    That is older than this feature, so the demo action has no config. On a phone the sticky toolbar wraps and covers the
+    heading that a link jumps to. Without scripts, a link to a filtered resource still leads nowhere. An action whose triggering
+    resource has no change in the plan is not shown; that was seen only with a hand-made plan.
+  - **Next:** review #17 (Antigravity).
 
 ## 4. Maintainer decisions
 

@@ -31,6 +31,17 @@ public class HtmlNavigatorTests
     public void Entry_TypeWithoutPrefix_KeepsItsType()
         => Navigator(Plan(Resource("thing.one", "thing"))).Should().Contain("<em>one</em> <small>thing</small>");
 
+    /// <summary>Verifies that the tooltip is the full address, so equal names in different modules can be told apart.</summary>
+    [Test]
+    public void Entry_Tooltip_IsTheFullAddress()
+    {
+        var resource = Resource("module.network.azurerm_subnet.app", "azurerm_subnet", "delete");
+        resource["module_address"] = "module.network";
+        resource["deposed"] = "abcd1234";
+
+        Navigator(Plan(resource)).Should().Contain("title=\"module.network.azurerm_subnet.app (deposed abcd1234)\"");
+    }
+
     [Test]
     public void Entry_DeposedObject_ShowsItsKey()
     {

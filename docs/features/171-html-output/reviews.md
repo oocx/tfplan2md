@@ -15,6 +15,7 @@ Add one row per review. Put the full report in `reviews/NN-<reviewer>.md`.
 | 7 | 2026-12-21 | Codex (`gpt-6.2-sol`) | `9fc1ad61..8c65869c` | REWORK (3 Blocker, 5 Major), fixed on the branch except the UAT plan file, see below | [reviews/07-codex.md](reviews/07-codex.md) |
 | 8 | 2026-12-21 | Antigravity (`gemini-4-neon`) | `8c65869c..bec63f76` | REWORK (1 Blocker, 3 Major, 2 Minor, 1 Suggestion), fixed on the branch except the file-size Minor, see below | [reviews/08-gemini.md](reviews/08-gemini.md) |
 | 9 | 2026-12-21 | Codex (`gpt-6.2-sol`) | `bec63f76..4e77eabb` | REWORK (3 Blocker, 3 Major, 1 Minor), all fixed on the branch | [reviews/09-codex.md](reviews/09-codex.md) |
+| 16 | 2026-12-25 | Codex (`gpt-6.2-sol`) | `d669e5fa..545ee674` | REWORK (2 Blocker, 3 Major, 1 Minor), all fixed on the branch; reviews 10 to 15 are recorded below only | [reviews/16-codex.md](reviews/16-codex.md) |
 
 **Review #3 fixes** (`8520c8d0`): Azure DevOps provider secrets are hidden in the HTML rows (sentinel
 test), the clear verdict names output and action changes, every id goes through one allocator (whole-document
@@ -226,3 +227,25 @@ reached its usage limit; the maintainer chose Antigravity instead. No secret lea
   as removed, without the text "known after apply".
 
 **Next review:** #16, Codex (`gpt-6.2-sol`), from the commit "fix(html): keep unknown values of repeated variable names".
+
+**Review #16** (Codex `gpt-6.2-sol`, `d669e5fa..545ee674`: the new navigator and the Terraform 1.16 and 1.17 plan data;
+[report](reviews/16-codex.md)): REWORK, 2 Blocker, 3 Major, 1 Minor. Each finding was checked against the code; all six are valid.
+
+**Review #16 fixes:**
+
+- Blocker, fixed in both formats: "Replacement forced by" printed every part of a replace path. A key below a sensitive
+  attribute is now left out, and so is an object that selects an element of a set; the name of the attribute stays. The
+  older markdown summary ("recreate … changed: force replacement") had the same leak. No plan of Terraform with such a path is
+  known; the test plans are hand-written.
+- Blocker, fixed as far as possible: `35add64f` changed 18 HTML snapshots without the marker that the snapshot rule asks for.
+  The maintainer had approved that navigator (decision of 2026-12-24), and the commit is already pushed, so the marker with
+  this reason is in the commit of these fixes.
+- Major, fixed: with a secret and a public variable of the same name, the HTML report hid the old value of the public one and
+  the text "known after apply". Such variables now keep the variables table, and each one shows its own values.
+- Major, fixed: on Bitbucket, an address with a `|` split the table cell. Pipes in code spans of table rows are now escaped.
+  This was wrong for every table with such a value, not only for the Checks section.
+- Major, fixed with the script: a link to a resource that a filter or the search hides now removes both and shows the resource.
+  Without scripts the filter stays, and the link leads nowhere.
+- Minor, fixed: the tooltip of a navigator entry is the full address, with the module and the key of a deposed object.
+
+**Next review:** #17, Antigravity (`gemini-4-neon`), from the commit "fix: handle the findings of review #16".

@@ -80,8 +80,9 @@ internal static class VariableGroupExtractors
     /// </summary>
     /// <param name="state">Terraform state object containing variable arrays.</param>
     /// <param name="sensitivity">The same side's sensitivity structure, or <c>null</c> when sensitive values are shown.</param>
+    /// <param name="unknown">The <c>after_unknown</c> structure when the state is the one after the change.</param>
     /// <returns>Collection of extracted variable values.</returns>
-    public static IReadOnlyList<VariableValues> ExtractVariables(object? state, object? sensitivity = null)
+    public static IReadOnlyList<VariableValues> ExtractVariables(object? state, object? sensitivity = null, object? unknown = null)
     {
         if (state is not JsonElement element || element.ValueKind != JsonValueKind.Object)
         {
@@ -89,8 +90,8 @@ internal static class VariableGroupExtractors
         }
 
         var variables = new List<VariableValues>();
-        ExtractVariablesFromArray(element, "variable", isSecret: false, sensitivity, variables);
-        ExtractVariablesFromArray(element, "secret_variable", isSecret: true, sensitivity, variables);
+        ExtractVariablesFromArray(element, "variable", isSecret: false, sensitivity, unknown, variables);
+        ExtractVariablesFromArray(element, "secret_variable", isSecret: true, sensitivity, unknown, variables);
 
         return variables;
     }
@@ -144,12 +145,14 @@ internal static class VariableGroupExtractors
     /// <param name="propertyName">Either <c>variable</c> or <c>secret_variable</c>.</param>
     /// <param name="isSecret">Whether items in this array are secret variables.</param>
     /// <param name="sensitivity">The same side's sensitivity structure, or <c>null</c> when sensitive values are shown.</param>
+    /// <param name="unknown">The <c>after_unknown</c> structure when the state is the one after the change.</param>
     /// <param name="target">Output list receiving extracted variables.</param>
     private static void ExtractVariablesFromArray(
         JsonElement root,
         string propertyName,
         bool isSecret,
         object? sensitivity,
+        object? unknown,
         List<VariableValues> target)
     {
         if (!root.TryGetProperty(propertyName, out var varsElement) || varsElement.ValueKind != JsonValueKind.Array)
@@ -180,7 +183,8 @@ internal static class VariableGroupExtractors
             {
                 ListName = propertyName,
                 SecretValue = GetString(varElement, "secret_value"),
-                MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys.Concat(extras.Keys))
+                MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys.Concat(extras.Keys)),
+                UnknownFields = VariableSensitivity.MarkedFields(VariableSensitivity.ElementMarks(unknown, propertyName, index), VariableColumnKeys)
             });
         }
     }

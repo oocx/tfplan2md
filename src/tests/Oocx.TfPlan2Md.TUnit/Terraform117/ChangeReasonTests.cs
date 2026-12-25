@@ -86,6 +86,32 @@ public class ChangeReasonTests
         html.Contains(">♻️ Replaced because the resource is tainted</p>", StringComparison.Ordinal).Should().Be(hasTaintNote);
     }
 
+    /// <summary>
+    /// Verifies that a path names the attribute, but no key of a sensitive map and no element of a set, in either format.
+    /// </summary>
+    /// <param name="sensitivity">The sensitivity marks before the change.</param>
+    /// <param name="path">The replace path.</param>
+    /// <param name="shown">The expected text.</param>
+    [Test]
+    [Arguments("""{"input":true}""", """["input","SENTINEL-key"]""", "input")]
+    [Arguments("""{"input":{"keys":true}}""", """["input","keys","SENTINEL-key",0]""", "input.keys")]
+    [Arguments("""{"input":[{},{"map":true}]}""", """["input",1,"map","SENTINEL-key"]""", "input[1].map")]
+    [Arguments("{}", """["rule",{"password":"SENTINEL-value"},"name"]""", "rule")]
+    [Arguments("""{"input":{"other":true}}""", """["input","open"]""", "input.open")]
+    public void ReplacePath_ShowsNoSensitivePart(string sensitivity, string path, string shown)
+    {
+        foreach (var side in new[] { "before", "after" })
+        {
+            var plan = PlanWith("""["delete","create"]""")
+                .Replace($"\"{side}_sensitive\": {{}}", $"\"{side}_sensitive\": {sensitivity}, \"replace_paths\": [{path}]", StringComparison.Ordinal);
+
+            var (markdown, html) = RenderJson(plan);
+
+            markdown.Should().Contain($"> ♻️ Replacement forced by `{shown}`\n").And.NotContain("SENTINEL");
+            html.Should().Contain($">♻️ Replacement forced by <code>{shown}</code></p>").And.NotContain("SENTINEL");
+        }
+    }
+
     /// <summary>Verifies that a key with markup is shown as text.</summary>
     [Test]
     public void KeyWithMarkup_IsShownAsText()

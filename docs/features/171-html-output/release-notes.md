@@ -23,6 +23,8 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
 - **Sensitive values stay out:** they never appear anywhere in the HTML file. Each side of a change is hidden only when
   Terraform marks that side, so a public value next to a secret one stays visible, as in markdown since 1.54.3.
   `--show-sensitive` is rejected when it is combined with HTML output.
+- **Secrets in JSON text (new since 2.0.0-beta.1, both formats):** when a plan makes an attribute with JSON text (`jsonencode`)
+  sensitive, the old text no longer shows the secrets in it that did not change. The rest of the old text stays visible.
 
 The report targets current Chromium-based browsers (Chrome, Edge). Other browsers show the content, but some interactive
 parts may not work.

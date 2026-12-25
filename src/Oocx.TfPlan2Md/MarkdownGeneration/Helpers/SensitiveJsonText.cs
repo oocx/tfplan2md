@@ -7,8 +7,9 @@ using Oocx.TfPlan2Md.Reporting.Masking;
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 /// <summary>
-/// Handles attributes that the plan holds as JSON text (<c>jsonencode</c>) and that views show value by value. Terraform
-/// marks such a text only as a whole, so the values in it are compared one by one, and the marks are kept below the text.
+/// Handles attributes that the plan holds as JSON text (<c>jsonencode</c>). Terraform marks such a text only as a whole, so
+/// the values in it are compared one by one. Views show the AzApi payloads value by value, so their marks are kept below
+/// the text; in every other text, <see cref="SensitiveTextMask"/> replaces the hidden values.
 /// Related issue: docs/issues/174-json-text-leak-and-duplicate-variables/analysis.md.
 /// </summary>
 internal static class SensitiveJsonText
@@ -28,25 +29,46 @@ internal static class SensitiveJsonText
         => resourceType?.StartsWith(AzApiTypePrefix, StringComparison.Ordinal) == true ? AzApiPayloads : [];
 
     /// <summary>
-    /// Parses JSON text that holds an object.
+    /// Parses JSON text that holds an object or a list.
     /// </summary>
-    /// <param name="value">The attribute value.</param>
-    /// <returns>The object, or <c>null</c> for any other value.</returns>
-    internal static JsonElement? TryParse(JsonElement value)
+    /// <param name="text">The text.</param>
+    /// <returns>The object or list, or <c>null</c> for any other text.</returns>
+    internal static JsonElement? TryParse(string? text)
     {
-        if (value.ValueKind != JsonValueKind.String)
+        if (text is null || text.AsSpan().TrimStart() is not ['{' or '[', ..])
         {
             return null;
         }
 
         try
         {
-            using var document = JsonDocument.Parse(value.GetString()!);
-            return document.RootElement.ValueKind == JsonValueKind.Object ? document.RootElement.Clone() : null;
+            using var document = JsonDocument.Parse(text);
+            return IsReadable(document.RootElement) ? document.RootElement.Clone() : null;
         }
         catch (JsonException)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Returns whether all names and texts can be read. JSON allows an escape for half of a surrogate pair, which is no text.
+    /// </summary>
+    private static bool IsReadable(JsonElement value)
+    {
+        try
+        {
+            return value.ValueKind switch
+            {
+                JsonValueKind.Object => value.EnumerateObject().All(property => property.Name is not null && IsReadable(property.Value)),
+                JsonValueKind.Array => value.EnumerateArray().All(IsReadable),
+                JsonValueKind.String => value.GetString() is not null,
+                _ => true
+            };
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
         }
     }
 

@@ -992,6 +992,15 @@ was checked, what remains uncertain, and one suggested next step.
     heading that a link jumps to. Without scripts, a link to a filtered resource still leads nowhere. An action whose triggering
     resource has no change in the plan is not shown; that was seen only with a hand-made plan.
   - **Next:** review #17 (Antigravity).
+- **2026-12-25** — The known gap of 2026-12-23 is closed, in 2.0 only (maintainer decision; 1.x keeps the leak): when only the new state marks a
+  JSON text, the old text showed the secrets in it that did not change. It showed in every attribute, nested block, map, list and in the drift
+  section, in both formats, and for JSON text nested in an AzApi body.
+  - **Fix:** `SensitiveSameValue` compares the values in every JSON text, and `SensitiveTextMask` replaces the hidden ones in the old text with
+    `(sensitive)`. The rest of the text keeps its values and its format. AzApi payloads that are shown value by value work as before.
+  - **Checked:** suite 4,377 of 4,377; markdown and HTML of 266 test and example plans are unchanged in four modes; 300 random plans show no unchanged
+    secret and hide no other old value (the build before the fix leaks in 41 of 60).
+  - **Known gap:** text in other formats, such as YAML (`yamlencode`) or a connection string, is still compared as one value.
+  - **Next:** review #17 (Antigravity), from "fix: handle the findings of review #16", includes this fix. The full CI has not run on it.
 
 ## 4. Maintainer decisions
 

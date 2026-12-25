@@ -1096,6 +1096,7 @@ All summary values are automatically escaped to ensure valid markdown output.
 - Sensitive values are **masked by default** for security
 - Each side of a change follows its own mark: a value that is only sensitive before the change is hidden there, and the new value is visible, and the other way round
 - When a plan makes a value sensitive without changing it, the old value is hidden too, because it is the sensitive value now
+- The same applies inside JSON text (`jsonencode`), in every attribute: when a plan makes the text sensitive, the values in it that stay the same are replaced by `(sensitive)` in the old text, and the rest of the old text stays visible. Other formats, such as YAML or connection strings, are compared as one value
 - Use `--show-sensitive` flag to reveal sensitive values in the output
 
 Masking is applied comprehensively across all rendering paths:

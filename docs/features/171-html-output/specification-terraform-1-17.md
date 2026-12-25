@@ -1,6 +1,6 @@
 # Feature: Terraform 1.16 and 1.17 Plan Support
 
-**Status:** proposed on 2026-12-25. The Maintainer has answered Q1 to Q5 and approves after seeing an HTML preview. Part of work item 171, for a 2.0 beta after
+**Status:** approved by the Maintainer on 2026-12-25, together with an HTML preview of the design. Part of work item 171, for a 2.0 beta after
 `2.0.0-beta.1`. The general rules in [specification.md](specification.md) apply, including R6 (no network) and R7
 (sensitive values).
 

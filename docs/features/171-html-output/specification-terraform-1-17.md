@@ -1,6 +1,6 @@
 # Feature: Terraform 1.16 and 1.17 Plan Support
 
-**Status:** proposed on 2026-12-25, waiting for the Maintainer's approval. Part of work item 171, for a 2.0 beta after
+**Status:** proposed on 2026-12-25. The Maintainer has answered Q1 to Q5 and approves after seeing an HTML preview. Part of work item 171, for a 2.0 beta after
 `2.0.0-beta.1`. The general rules in [specification.md](specification.md) apply, including R6 (no network) and R7
 (sensitive values).
 
@@ -20,7 +20,6 @@ hand-written plans with the 2.0 branch (`4b40d26d`) in both formats.
 | 2. Check results | `checks[]` | Before 1.14 | Nothing |
 | 3. Reasons for replacements and deletions | `action_reason`, `replace_paths` | Before 1.14 | HTML names the attributes that force a replacement, markdown does not; neither shows `action_reason` |
 | 4. Action details | `on_failure`, `calling_resource_address` | 1.16 | Action without these details |
-| 5. Deferred changes (proposed to drop, Q1) | `deferred_changes[]` | Before 1.14, experimental | "Plan is incomplete", without the resources |
 
 ## User Goals
 
@@ -87,13 +86,7 @@ hand-written plans with the 2.0 branch (`4b40d26d`) in both formats.
   forms are accepted too. Any other value is shown as it is.
 - An action started with `-invoke` shows the resource it was called for, if the plan names one.
 
-#### 5. Deferred changes (only if Q1 is answered with "keep")
-
-- Each entry of `deferred_changes[]` is listed with its address, the planned action and the reason in plain words. It is
-  not counted as a change of this plan.
-- A plan that only has deferred changes no longer says "No changes".
-
-#### 6. Compatibility and documentation
+#### 5. Compatibility and documentation
 
 - Older plans, and OpenTofu plans, that lack this data render as before. Markdown changes only through parts 1 to 4.
 - Tests with plans from Terraform 1.17 confirm that imports inside modules and the `store` block of `terraform_data`
@@ -102,6 +95,7 @@ hand-written plans with the 2.0 branch (`4b40d26d`) in both formats.
 
 ### Out of Scope
 
+- **Deferred changes** (`deferred_changes[]`). Only experimental Terraform builds accept `-allow-deferral` (Q1).
 - **Terraform Policy results.** They are not in the plan JSON and would need a second input file. This needs its own
   investigation.
 - **Generated configuration of imports** (`generated_config`), and the resource identity before and after a change.
@@ -141,12 +135,13 @@ HTML adds to "Review before applying": "⏏️ 1 replaced object stays in place 
 ```markdown
 ## 🧪 Checks
 
-❌ 2 failed · ⏳ 1 known after apply · ✅ 12 passed
+❌ 2 failed · ⚠️ 1 not evaluated · ⏳ 1 known after apply · ✅ 12 passed
 
 | Check | Result | Message |
 | ----- | ------ | ------- |
 | `check.certificate` | ❌ Failed | The certificate expires in 5 days. |
 | `module.web.azurerm_linux_web_app.app["blue"]` | ❌ Failed | The app must use at least TLS 1.2. |
+| `check.health` | ⚠️ Not evaluated | No message. The pipeline log may explain it. |
 ```
 
 ### Reasons
@@ -193,14 +188,14 @@ Missing or `null` data hides the part it belongs to. A wrong JSON type is report
       changed snapshot is reviewed.
 - [ ] The image stays within 2,200,000 bytes, and the report size budgets of R8 are met.
 
-## Open Questions and Assumptions
+## Maintainer Decisions
 
-The specification is written against the assumption in each row.
+Answered on 2026-12-25.
 
-| # | Question | Assumption and reason |
+| # | Question | Decision |
 |---|---|---|
-| Q1 | Keep part 5, deferred changes? | **Drop it.** The option that allows deferrals, `-allow-deferral`, is accepted only by experimental Terraform builds, so ordinary plans should not contain deferred changes. |
+| Q1 | Keep deferred changes? | **No.** Ordinary plans should not contain them, because only experimental Terraform builds allow deferrals. |
 | Q2 | Show a replacement that keeps the old object in its own summary row? | **Yes.** A note in the details alone is easy to miss when the resource is collapsed. |
 | Q3 | Show the Checks section when nothing failed? | **No.** Conditions on variables would otherwise add a section to many plans that need no attention. |
 | Q4 | Show the reasons in markdown too? | **Yes.** This adds a line to each replaced or destroyed resource in markdown, inside its details. |
-| Q5 | Also fix part 1 in 1.x? | **No, 2.0 only.** The 1.x code treats these plans the same way, so 1.x stays misleading until users move to 2.0. |
+| Q5 | Also fix part 1 in 1.x? | **No, 2.0 only.** The 1.x code treats these plans the same way and stays as it is. |

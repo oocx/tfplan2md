@@ -16,7 +16,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 public class HtmlInteractivityTests
 {
     /// <summary>The resources of the demo, merged children included.</summary>
-    private const int DemoResources = 41;
+    private const int DemoResources = 42;
 
     /// <summary>The cards of the demo's resource changes.</summary>
     private const string Cards = ".changes article.resource";

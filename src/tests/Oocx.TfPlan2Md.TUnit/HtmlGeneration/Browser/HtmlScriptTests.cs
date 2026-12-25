@@ -71,7 +71,7 @@ public class HtmlScriptTests
         (await BrowserProbes.VisibleCountAsync(page, ".navigator li[data-action]")).Should().Be(visible.Length);
 
         await search.PressAsync("Escape");
-        (await BrowserProbes.ShownCountAsync(page)).Should().Be(41);
+        (await BrowserProbes.ShownCountAsync(page)).Should().Be(42);
     }
 
     [Test]

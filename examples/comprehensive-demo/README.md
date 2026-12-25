@@ -15,7 +15,10 @@ This directory contains a handcrafted Terraform plan JSON that demonstrates all 
 | Area | Covered By |
 |------|------------|
 | Module grouping (root, module.network, module.security, nested monitoring) | Multiple resources across modules |
-| Action types (create, update, replace, destroy, no-op) | Resource mix in `plan.json` |
+| Action types (create, update, replace, replace and keep the old object, destroy, no-op) | Resource mix in `plan.json` |
+| Reasons for replacements and deletions | `action_reason` and `replace_paths` of the replaced and destroyed resources |
+| Check results | `checks`: one failed, one known after apply, one passed |
+| Action that does not stop the run on failure | `action.azapi_resource_action.rotate_key` |
 | Resource type breakdown | Diverse Azure resources (RG, VNet, Subnet, Storage, Key Vault, Role Assignments, Firewall, Log Analytics) |
 | Sensitive handling | Storage access keys, Key Vault secret value |
 | Attribute tables (create/delete/update/replace) | Resource mix with rich attributes |

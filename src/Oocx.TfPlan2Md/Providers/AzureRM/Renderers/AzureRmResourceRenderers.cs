@@ -68,7 +68,7 @@ internal abstract class AzureRmDelegatingRenderer(string resourceType) : IResour
     /// <returns>The rows to show.</returns>
     protected static IReadOnlyList<T> VisibleChanges<T>(ResourceChangeModel change, IReadOnlyList<T> rows, IRenderContext context, Func<T, string?> icon)
     {
-        if (context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace))
+        if (context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep))
         {
             return rows;
         }

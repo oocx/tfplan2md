@@ -23,7 +23,7 @@ internal static class AttributeMarkers
     {
         var change = table.Change;
         if (change.ReplacePaths is { Count: > 0 } paths
-            && paths.Any(path => string.Equals(ResourceNotes.FormatPath(path), row.SourcePath, StringComparison.Ordinal)))
+            && paths.Any(path => string.Equals(ChangeNotes.FormatPath(path), row.SourcePath, StringComparison.Ordinal)))
         {
             html.Text(" ").Element("small", "♻️\u00A0forces replacement");
         }

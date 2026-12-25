@@ -29,7 +29,8 @@ internal static class TerraformPlanRecognizer
 
     /// <summary>
     /// Checks whether a document without resource changes is a plan. State files have versions too, so at least one
-    /// section that only plans have is required: a state file must not become a report that says "No changes".
+    /// section that only plans have is required: a state file must not become a report that says "No changes". Check
+    /// results do not count, because <c>terraform show -json</c> writes them for a state file too.
     /// </summary>
     /// <param name="plan">The document as read.</param>
     /// <returns><c>true</c> for a plan.</returns>

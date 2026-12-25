@@ -26,6 +26,13 @@ internal sealed record SummaryModel
     public required ActionSummary ToReplace { get; init; }
 
     /// <summary>
+    /// Gets the summary of resources that are replaced while the old object stays in place, unmanaged. They are not part
+    /// of <see cref="ToReplace"/>.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md.
+    /// </summary>
+    public ActionSummary ToReplaceKeep { get; init; } = new(0, []);
+
+    /// <summary>
     /// Gets the summary of resources to be forgotten (removed from state without being destroyed).
     /// </summary>
     public ActionSummary ToForget { get; init; } = new(0, []);

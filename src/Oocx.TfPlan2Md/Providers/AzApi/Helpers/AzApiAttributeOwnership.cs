@@ -49,5 +49,5 @@ internal static class AzApiAttributeOwnership
     /// <param name="action">Normalized Terraform action name.</param>
     /// <returns><c>true</c> for update or replace actions; otherwise <c>false</c>.</returns>
     internal static bool IsTwoSidedAction(string action)
-        => action is TerraformActions.Update or TerraformActions.Replace;
+        => action is TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep;
 }

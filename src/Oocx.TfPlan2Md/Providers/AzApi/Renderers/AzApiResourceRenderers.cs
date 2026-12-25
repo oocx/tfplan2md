@@ -208,7 +208,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         var afterSensitiveBody = AzApiMetadataExtractor.AttributeSensitivity(change.AfterSensitive, "body");
         var beforeSensitiveBody = AzApiMetadataExtractor.AttributeSensitivity(change.BeforeSensitive, "body");
 
-        if (change.Action == ReplaceAction && beforeBody is not null && afterBody is not null)
+        if (change.Action is ReplaceAction or TerraformActions.ReplaceKeep && beforeBody is not null && afterBody is not null)
         {
             AzApiBodyRenderer.RenderUpdateBody(
                 writer,
@@ -222,7 +222,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             return;
         }
 
-        if (change.Action is "create" or ReplaceAction)
+        if (change.Action is "create" or ReplaceAction or TerraformActions.ReplaceKeep)
         {
             if (afterBody is null)
             {
@@ -230,7 +230,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
                 return;
             }
 
-            var heading = change.Action == ReplaceAction ? "Body (replacing existing resource)" : "Body";
+            var heading = change.Action is ReplaceAction or TerraformActions.ReplaceKeep ? "Body (replacing existing resource)" : "Body";
             AzApiBodyRenderer.RenderCreateDeleteBody(writer, heading, afterBody, afterSensitiveBody, context, excludedPaths);
             return;
         }
@@ -288,11 +288,11 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             return;
         }
 
-        if (change.Action is "create" or ReplaceAction)
+        if (change.Action is "create" or ReplaceAction or TerraformActions.ReplaceKeep)
         {
             if (IsUnknown(outputUnknown))
             {
-                if (hasBeforeOutput && change.Action == ReplaceAction)
+                if (hasBeforeOutput && change.Action is ReplaceAction or TerraformActions.ReplaceKeep)
                 {
                     AzApiBodyRenderer.RenderCreateDeleteBody(writer, OutputValuesHeading, beforeOutput!, beforeSensitiveOutput, context);
                     writer.Paragraph("_Output values are not known until after apply._");

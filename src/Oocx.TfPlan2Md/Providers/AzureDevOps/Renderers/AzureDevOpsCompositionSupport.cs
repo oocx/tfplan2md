@@ -126,7 +126,7 @@ internal static class AzureDevOpsCompositionSupport
     /// <param name="change">The resource change model.</param>
     /// <returns><c>true</c> for update or replace actions; otherwise <c>false</c>.</returns>
     internal static bool IsUpdateOrReplace(ResourceChangeModel change)
-        => change.Action is TerraformActions.Update or TerraformActions.Replace;
+        => change.Action is TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep;
 
     /// <summary>
     /// Checks whether any flattened attribute change at or under <paramref name="blockName"/> is classified as large.

@@ -112,7 +112,7 @@ internal static class VariableGroupTableWriter
             return;
         }
 
-        if (action is TerraformActions.Update or TerraformActions.Replace)
+        if (action is TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep)
         {
             return;
         }

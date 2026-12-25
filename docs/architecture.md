@@ -266,7 +266,8 @@ tfplan2md/
 │   │   ├── DefaultResourceRenderPolicy.cs  # Scenario heuristics for default rendering
 │   │   ├── DefaultResourceRenderer.cs # Composable default renderer and fallback for unmapped attributes/types
 │   │   ├── DefaultResourceRendererOptions.cs # Provider-neutral customization hooks for custom renderers (ADR-013)
-│   │   ├── ForgetActionNoteRenderer.cs # Shared callout note for forget actions
+│   │   ├── ChangeNotesRenderer.cs    # Notes on kept objects and reasons
+│   │   ├── ChecksSectionRenderer.cs  # Failed checks
 │   │   └── CodeAnalysisSectionRenderer.cs  # Code analysis section
 │   ├── Models/                  # Core model interfaces and data types
 │   │   ├── IResourceViewModelFactory.cs
@@ -626,6 +627,7 @@ classDiagram
         +ActionSummary ToChange
         +ActionSummary ToDestroy
         +ActionSummary ToReplace
+        +ActionSummary ToReplaceKeep
         +ActionSummary ToForget
         +ActionSummary NoOp
         +int Total

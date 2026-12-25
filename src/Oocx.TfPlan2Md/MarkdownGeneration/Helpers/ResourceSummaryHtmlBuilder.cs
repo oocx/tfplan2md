@@ -30,6 +30,11 @@ internal static class ResourceSummaryHtmlBuilder
     private const string MsGraphDisplayNamePath = "body.displayName";
 
     /// <summary>
+    /// The mark of a replacement that keeps the old object.
+    /// </summary>
+    private const string OldObjectKept = "*Old object is kept*";
+
+    /// <summary>
     /// Determines whether the resolved display identity of an msgraph resource is its <c>body.displayName</c>.
     /// Related issue: docs/issues/168-issue-674-review-fixes/analysis.md (defect 1).
     /// </summary>
@@ -66,8 +71,8 @@ internal static class ResourceSummaryHtmlBuilder
     {
         var markers = ResourceValueFormatters.Get(model)?.Identity?.Markers;
         var leadHtml = lead is null ? string.Empty : $" {DisplayValueMarkdown.Summary(lead, markers)}";
-        var detailsHtml = details is null ? string.Empty : $" — {DisplayValueMarkdown.Summary(details, markers)}";
-        model.SummaryHtml = $"{BuildSummaryPrefix(model)}{leadHtml}{detailsHtml}";
+        var detailsHtml = details is null ? null : DisplayValueMarkdown.Summary(details, markers);
+        model.SummaryHtml = AppendDetails(model, $"{BuildSummaryPrefix(model)}{leadHtml}", detailsHtml);
         model.SummaryDetails = lead is null ? details : new DisplayValue([.. lead.Parts, DisplayPart.Separator, .. details?.Parts ?? []]);
     }
 
@@ -188,6 +193,24 @@ internal static class ResourceSummaryHtmlBuilder
     }
 
     /// <summary>
+    /// Adds the details of a provider's own summary line to its prefix, after the mark of a replacement that keeps the old
+    /// object: a collapsed resource must not look like an ordinary replacement.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md (Part 1).
+    /// </summary>
+    /// <param name="model">The resource.</param>
+    /// <param name="prefix">The action, type and name.</param>
+    /// <param name="details">The details, or <c>null</c> for none.</param>
+    /// <returns>The summary line.</returns>
+    internal static string AppendDetails(ResourceChangeModel model, string prefix, string? details)
+        => (model.Action == TerraformActions.ReplaceKeep, details) switch
+        {
+            (true, null) => $"{prefix} — {OldObjectKept}",
+            (true, _) => $"{prefix} — {OldObjectKept}{DisplayPart.SeparatorText}{details}",
+            (false, null) => prefix,
+            _ => $"{prefix} — {details}",
+        };
+
+    /// <summary>
     /// Builds the leading <c>&lt;summary&gt;</c> prefix containing action icon, encoded type, local name with suffix,
     /// and any <c>(deposed &lt;code&gt;key&lt;/code&gt;)</c> marker distinguishing deposed objects from live instances.
     /// Related issue: docs/issues/169-runtime-review-fixes/analysis.md (Finding 7).
@@ -213,7 +236,8 @@ internal static class ResourceSummaryHtmlBuilder
     private static string BuildRefactoringContext(ResourceChangeModel model)
     {
         var isForget = string.Equals(model.Action, "forget", StringComparison.Ordinal);
-        if (!model.HasImport && model.MovedFromAddress is null && !isForget)
+        var keepsOldObject = model.Action == TerraformActions.ReplaceKeep;
+        if (!model.HasImport && model.MovedFromAddress is null && !isForget && !keepsOldObject)
         {
             return string.Empty;
         }
@@ -234,6 +258,11 @@ internal static class ResourceSummaryHtmlBuilder
         if (isForget)
         {
             parts.Add("*Removed from state*");
+        }
+
+        if (keepsOldObject)
+        {
+            parts.Add(OldObjectKept);
         }
 
         return string.Join(" | ", parts);

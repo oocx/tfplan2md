@@ -15,6 +15,7 @@
     :scope[data-action="create"] { --action: var(--create); }
     :scope[data-action="update"] { --action: var(--update); }
     :scope[data-action="replace"] { --action: var(--replace); }
+    :scope[data-action="replace-keep"] { --action: var(--replace); border-inline-start-style: dashed; }
     :scope[data-action="delete"] { --action: var(--delete); }
     :scope[data-action="read"] { --action: var(--read); }
 

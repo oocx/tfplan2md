@@ -1,7 +1,8 @@
 # HTML report (2.0.0-beta.1)
 
 First pre-release of tfplan2md 2.0. It adds a self-contained, interactive HTML report next to the markdown report, for
-attaching to pull requests and pipeline runs. Markdown output is the same as in 1.x.
+attaching to pull requests and pipeline runs. Markdown output is the same as in 1.x, except for the additions for Terraform
+1.16 and 1.17 below.
 
 This is a beta: it is not tagged `latest` on Docker Hub and not published to Homebrew. Please report problems in
 [GitHub issues](https://github.com/oocx/tfplan2md/issues).
@@ -25,6 +26,15 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
 
 The report targets current Chromium-based browsers (Chrome, Edge). Other browsers show the content, but some interactive
 parts may not work.
+
+- **Terraform 1.16 and 1.17 (new since 2.0.0-beta.1):** both formats show more of what a plan contains.
+  - A replacement that keeps the old object (`destroy = false`) is its own kind of change, "⏏️ Replace, keep old". Before, it
+    looked like an ordinary replacement, although the old object stays in place without Terraform.
+  - Failed checks have their own section after the summary, with their messages: `check` blocks, preconditions,
+    postconditions, and conditions of variables and outputs.
+  - Replaced and destroyed resources say why, for example "Replacement forced by `location`" or "Destroyed because the
+    resource is no longer in the configuration".
+  - Actions say what happens when they fail, and which resource an invoked action was called for.
 
 ## 🚨 Breaking changes
 

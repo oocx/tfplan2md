@@ -33,13 +33,13 @@ internal static class PlanContextSection
         if (other!.InvokeActions.Count > 0)
         {
             html.Element("h3", "Invoke actions");
-            ActionInvocationView.WriteAll(html, other.InvokeActions);
+            ActionInvocationView.WriteAll(context, other.InvokeActions);
         }
 
         if (other.LifecycleOrphanActions.Count > 0)
         {
             html.Element("h3", "Lifecycle actions without a matching resource change");
-            ActionInvocationView.WriteAll(html, other.LifecycleOrphanActions);
+            ActionInvocationView.WriteAll(context, other.LifecycleOrphanActions);
         }
 
         html.End();

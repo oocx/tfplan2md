@@ -85,7 +85,7 @@ The debug information section (enabled with `--debug` flag) is displayed in a co
 
 ### Concise Summary Table
 
-The Summary table only includes rows for actions and refactoring operations whose count is greater than zero, and adds dedicated rows for `⏏️ Forget` (resources removed from Terraform state via `removed` blocks with `destroy = false`, separate from `❌ Destroy`), `📥 Import`, and `🔀 Move` operations when present. When no row would have any content, the table is replaced by a simple "No changes" message instead of being shown empty.
+The Summary table only includes rows for actions and refactoring operations whose count is greater than zero, and adds dedicated rows for `⏏️ Replace, keep old` (replacements that leave the old object in place, separate from `♻️ Replace`), `⏏️ Forget` (resources removed from Terraform state via `removed` blocks with `destroy = false`, separate from `❌ Destroy`), `📥 Import`, and `🔀 Move` operations when present. When no row would have any content, the table is replaced by a simple "No changes" message instead of being shown empty.
 
 **Refactoring & Deposed Instance Handling:**
 
@@ -729,7 +729,8 @@ The default stays markdown. The file extension never changes the format: `--outp
 
 ### What it offers
 
-- **Verdict** at the top: destroyed and replaced resources, critical and high findings, and plan errors
+- **Verdict** at the top: destroyed and replaced resources, replaced objects that stay in place without Terraform,
+  failed checks, critical and high findings, and plan errors
 - **Navigator** beside the report on wide pages: each module with its change counts and a bar of their mix, each
   resource with a link of its own that also opens its section, and a mark with the number and highest severity of its
   findings
@@ -989,7 +990,7 @@ The summary table includes a "Resource Types" column that shows which resource t
 - Resource types are sorted alphabetically within each action
 - Each resource type appears on its own line using HTML `<br/>` tags
 - Empty when an action has 0 resources
-- The Total row shows only the sum of displayed actions (Add + Change + Replace + Destroy + Forget), excluding no-op resources
+- The Total row shows only the sum of displayed actions (Add + Change + Replace + Replace, keep old + Destroy + Forget), excluding no-op resources
 
     - **`bitbucket`**: Markdown-only output that removes HTML-only constructs and rewrites them into plain markdown for Bitbucket comments.
 **Example:**
@@ -1021,6 +1022,7 @@ Resources are displayed with emoji symbols indicating the action. These symbols 
 - `🔄` - update (modify existing resource)
 - `❌` - delete (remove resource)
 - `♻️` - replace (delete and recreate resource)
+- `♻️` with *Old object is kept* - replace without destroying the old object (`destroy = false`, Terraform 1.16+; shown in its own `⏏️ Replace, keep old` summary row, not counted in Replace or Destroy)
 - `⏏️` - forget (remove resource from Terraform state without destroying infrastructure, Terraform 1.7+; shown in its own Forget summary row, not counted in Destroy)
 - `⚠️` - unknown (unrecognized action combination; reported as a warning in debug output)
 
@@ -4002,6 +4004,65 @@ Variables and outputs marked `deprecated` in `configuration.root_module` now pro
 Plans from Terraform 1.13 and all earlier supported versions that lack any of the new fields render identically to previous versions of tfplan2md. All new fields are optional in the parsed model; missing fields are treated as absent and produce no output.
 
 See [docs/features/130-terraform-1-15-support/](features/130-terraform-1-15-support/) for the full specification, ADRs, and implementation details.
+
+## Terraform 1.16 / 1.17 Plan-JSON Support (2.0 pre-release)
+
+**Status:** ✅ Implemented for 2.0
+
+Both formats show the following whenever the plan contains it. There is no option for it.
+
+### Replacement that keeps the old object
+
+With `destroy = false` (Terraform 1.16), Terraform creates a replacement but leaves the old object in place, unmanaged. The
+report shows this as its own kind of change, not as an ordinary replacement:
+
+- The summary has the row `⏏️ Replace, keep old`. It counts once in the total, and not as replaced or destroyed.
+- The resource line says *Old object is kept*, and a note in the details explains it.
+- HTML also counts it in "Review before applying" and has a filter for it.
+
+### Checks
+
+When at least one check failed or could not be evaluated, a `🧪 Checks` section follows the summary, in the `summary` template
+too. It covers `check` blocks, preconditions, postconditions, and conditions of variables and outputs, in all modules:
+
+```markdown
+## 🧪 Checks
+
+❌ 2 failed · ⚠️ 1 not evaluated · ⏳ 1 known after apply · ✅ 12 passed
+
+| Check | Result | Message |
+| ----- | ------ | ------- |
+| `check.certificate` | ❌ Failed | The certificate expires in 5 days. |
+| `module.web.azurerm_linux_web_app.app["blue"]` | ❌ Failed | The app must use at least TLS 1.2. |
+| `check.health` | ⚠️ Not evaluated | No message. The pipeline log may explain it. |
+```
+
+- Checks that passed or are only known after apply are counted, not listed. If nothing failed, there is no section.
+- Terraform leaves the message out when it refers to a sensitive or ephemeral value. It never writes why a condition could
+  not be evaluated. In both cases the report points to the pipeline log.
+- In HTML, "Review before applying" links to the section, and addresses link to resources that the report contains.
+
+### Reasons for replacements and deletions
+
+The details of a replaced or destroyed resource say why Terraform changes it, for example:
+
+- `♻️ Replacement forced by` with all attributes from `replace_paths`
+- `♻️ Replaced because the resource is tainted`, on request (`-replace`), or because of `replace_triggered_by`
+- `❌ Destroyed because` the resource or its module is no longer in the configuration, its index or key is gone, the resource
+  now uses, or no longer uses, `count` or `for_each`, or it was moved to an address that is not in the configuration
+- `❌ Destroyed because it is left over from a replacement that failed partway` for a deposed object
+
+An object with `destroy = false` that leaves the configuration has the same reasons, but starts with "No longer managed
+because". Reasons that tfplan2md does not know are left out. Child resources that markdown shows as rows of their parent's
+table have no details, so their reasons are only in the HTML report.
+
+### Action details
+
+- **If it fails:** shown when an action does not stop the run: "Stop and mark the resource as tainted" (`taint`) or "Show a
+  warning and continue" (`continue`). The default (`halt`) is not shown.
+- **Called for:** the resource that an action started with `-invoke` was called for, if the plan names it.
+
+See the [specification](features/171-html-output/specification-terraform-1-17.md) for the full rules.
 
 ## Generic Resource Review Clarity (Feature 146)
 

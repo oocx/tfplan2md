@@ -123,7 +123,7 @@ internal static class ResourceSummaryLine
     /// <param name="change">The resource.</param>
     private static void WriteChangedCount(HtmlWriter html, ResourceChangeModel change)
     {
-        if (change.Action is not (TerraformActions.Update or TerraformActions.Replace))
+        if (change.Action is not (TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep))
         {
             return;
         }

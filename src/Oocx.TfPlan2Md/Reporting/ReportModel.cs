@@ -10,6 +10,7 @@ namespace Oocx.TfPlan2Md.Reporting;
 /// <summary>
 /// Represents the data model used by markdown renderers.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Holds every part of the report (docs/features/171-html-output/).")]
 internal class ReportModel
 {
     /// <summary>
@@ -202,4 +203,10 @@ internal class ReportModel
     /// Related feature: docs/features/122-terraform-1-15-support/adr-003-inline-action-rendering.md.
     /// </summary>
     public OtherActionsModel? OtherActions { get; init; }
+
+    /// <summary>
+    /// Gets the check results, or <c>null</c> when no check failed.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md (Part 2).
+    /// </summary>
+    public CheckReportModel? Checks { get; init; }
 }

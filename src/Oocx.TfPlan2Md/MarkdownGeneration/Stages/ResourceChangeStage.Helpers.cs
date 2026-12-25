@@ -100,7 +100,7 @@ internal sealed partial class ResourceChangeStage
 
         if (actions.Contains(CreateAction) && actions.Contains(ForgetAction))
         {
-            return ReplaceAction;
+            return TerraformActions.ReplaceKeep;
         }
 
         if (actions.Contains(CreateAction))

@@ -119,7 +119,7 @@ internal sealed partial class DefaultResourceRenderer : IResourceRenderer
         var largeAttributes = shownAttributes.Where(attribute => attribute.IsLarge).ToArray();
 
         ImportPriorStateNoteRenderer.Render(writer, change);
-        ForgetActionNoteRenderer.Render(writer, change);
+        ChangeNotesRenderer.Render(writer, change);
         _renderPreTableSection?.Invoke(writer, change, context);
         RenderAttributeTable(writer, change, smallAttributes, policy.UseKnownAfterApplyFormatting, context.ValueFormatterRegistry, context.IconProviderRegistry, _useResourceTypeForAttributeIcons, context.ShowUnchangedValues, pathExclusion);
         _renderAdditionalSection?.Invoke(writer, change, context);

@@ -61,6 +61,7 @@ internal static class ToolbarSection
         {
             (TerraformActions.Delete, summary.ToDestroy.Count),
             (TerraformActions.Replace, summary.ToReplace.Count),
+            (TerraformActions.ReplaceKeep, summary.ToReplaceKeep.Count),
             (TerraformActions.Update, summary.ToChange.Count),
             (TerraformActions.Create, summary.ToAdd.Count),
             (TerraformActions.Forget, summary.ToForget.Count),

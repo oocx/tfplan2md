@@ -1,12 +1,12 @@
 using System.Globalization;
-using System.Text;
-using System.Text.Json;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
 /// <summary>
-/// Writes the notes of a resource above its attribute table: import and forget notes, replacement reasons and the
+/// Writes the notes of a resource above its attribute table: import notes, what happens to the old object, the reasons for
+/// a replacement or deletion, and the
 /// upstream attributes a replaced or destroyed resource depends on.
 /// </summary>
 /// <remarks>
@@ -23,58 +23,30 @@ internal static class ResourceNotes
     internal static void Write(HtmlWriter html, ResourceChangeModel change)
     {
         WriteImport(html, change);
-        if (change.Action == TerraformActions.Forget)
-        {
-            Note(html, $"{ActionIcons.Forget}\u00A0This resource will no longer be managed by Terraform, but will not be destroyed.");
-        }
-
         if (change.HasWholeResourceUnknownAfterApply)
         {
             Note(html, "⏳\u00A0All values of this resource are known after apply.");
         }
 
-        WriteReplacementReasons(html, change);
+        WriteChangeNotes(html, change);
         WriteAnnotations(html, change);
     }
 
     /// <summary>
     /// Writes the lifecycle actions attached to the resource, with their details.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context.</param>
     /// <param name="change">The resource.</param>
-    internal static void WriteActions(HtmlWriter html, ResourceChangeModel change)
+    internal static void WriteActions(HtmlReportContext context, ResourceChangeModel change)
     {
+        var html = context.Writer;
         if (change.Actions.Count > 0)
         {
             html.Start("section", "resource-actions");
             html.Element("p", $"🎬\u00A0Actions ({change.Actions.Count.ToString(CultureInfo.InvariantCulture)})");
-            ActionInvocationView.WriteAll(html, change.Actions);
+            ActionInvocationView.WriteAll(context, change.Actions);
             html.End();
         }
-    }
-
-    /// <summary>
-    /// Formats a Terraform replace path such as <c>["network_rule", 0, "name"]</c> as <c>network_rule[0].name</c>.
-    /// </summary>
-    /// <param name="path">The path segments.</param>
-    /// <returns>The attribute path.</returns>
-    internal static string FormatPath(IReadOnlyList<object> path)
-    {
-        var text = new StringBuilder();
-        foreach (var segment in path)
-        {
-            var value = segment is JsonElement element ? element : default;
-            if (segment is int or long || value.ValueKind == JsonValueKind.Number)
-            {
-                text.Append('[').Append(segment is JsonElement number ? number.GetRawText() : Convert.ToString(segment, CultureInfo.InvariantCulture)).Append(']');
-                continue;
-            }
-
-            var name = value.ValueKind == JsonValueKind.String ? value.GetString() : Convert.ToString(segment, CultureInfo.InvariantCulture);
-            text.Append(text.Length == 0 ? string.Empty : ".").Append(name);
-        }
-
-        return text.ToString();
     }
 
     /// <summary>
@@ -106,24 +78,35 @@ internal static class ResourceNotes
     }
 
     /// <summary>
-    /// Writes the attributes that force the replacement of the resource.
+    /// Writes what happens to the old object and why the resource is replaced or destroyed.
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="change">The resource.</param>
-    private static void WriteReplacementReasons(HtmlWriter html, ResourceChangeModel change)
+    private static void WriteChangeNotes(HtmlWriter html, ResourceChangeModel change)
     {
-        if (change.ReplacePaths is not { Count: > 0 } paths)
+        foreach (var note in ChangeNotes.For(change))
         {
-            return;
-        }
+            html.Start("p", "note").Attribute("role", "note");
+            if (note.IsWarning)
+            {
+                html.Attribute("data-tone", "warning");
+            }
 
-        html.Start("p", "note").Attribute("role", "note").Text("♻️\u00A0Replacement forced by ");
-        for (var index = 0; index < paths.Count; index++)
-        {
-            html.Text(index == 0 ? string.Empty : ", ").Code(FormatPath(paths[index]));
-        }
+            html.Text(note.Icon + "\u00A0");
+            foreach (var part in note.Parts)
+            {
+                if (part.Kind == DisplayPartKind.Code)
+                {
+                    html.Code(part.Text);
+                }
+                else
+                {
+                    html.Text(part.Text);
+                }
+            }
 
-        html.End();
+            html.End();
+        }
     }
 
     /// <summary>

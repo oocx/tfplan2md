@@ -284,7 +284,7 @@ internal partial class ReportModelBuilder
     /// <returns>The rows to show.</returns>
     private List<ChildResourceRow> HideUnchangedRows(ResourceChangeModel parent, List<ChildResourceRow> rows)
     {
-        if (_showUnchangedValues || parent.Action is not (UpdateAction or ReplaceAction))
+        if (_showUnchangedValues || parent.Action is not (UpdateAction or ReplaceAction or TerraformActions.ReplaceKeep))
         {
             return rows;
         }
@@ -652,6 +652,7 @@ internal partial class ReportModelBuilder
             ActionIcons.Add,
             ActionIcons.Update,
             ActionIcons.Replace,
+            ActionIcons.ReplaceKeepRow,
             ActionIcons.Delete,
             ActionIcons.Forget
         ];
@@ -1085,6 +1086,7 @@ internal partial class ReportModelBuilder
         return action switch
         {
             CreateAction or DeleteAction or ForgetAction or UpdateAction or ReplaceAction => TerraformActions.GetSymbol(action),
+            TerraformActions.ReplaceKeep => ActionIcons.ReplaceKeepRow,
             _ => ActionIcons.Unchanged
         };
     }

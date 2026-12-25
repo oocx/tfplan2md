@@ -46,6 +46,11 @@
       --glyph: "±" / "Replace: ";
     }
 
+    [data-action="replace-keep"] {
+      --tone: var(--replace);
+      --glyph: "⊘" / "Replace, keep old: ";
+    }
+
     [data-action="delete"] {
       --tone: var(--delete);
       --glyph: "−" / "Destroy: ";
@@ -163,7 +168,7 @@
       background: color-mix(in oklab, var(--tone) 5%, transparent);
     }
 
-    li:is([data-action="delete"], [data-action="replace"]) > a::before {
+    li:is([data-action="delete"], [data-action="replace"], [data-action="replace-keep"]) > a::before {
       color: var(--bg);
       background: var(--tone);
     }

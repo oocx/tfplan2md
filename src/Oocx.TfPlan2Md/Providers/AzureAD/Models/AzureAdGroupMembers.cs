@@ -116,7 +116,7 @@ internal sealed record AzureAdGroupMembers(
         {
             TerraformActions.Create => (ElementRowChange.Added, false, true),
             TerraformActions.Delete or TerraformActions.Forget => (ElementRowChange.Removed, true, false),
-            TerraformActions.Update or TerraformActions.Replace => (ElementRowChange.Changed, true, true),
+            TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep => (ElementRowChange.Changed, true, true),
             _ => (ElementRowChange.Unchanged, false, true),
         };
         var before = hasBefore ? Value(child.MaskedBeforeJson, row?.Before) : null;

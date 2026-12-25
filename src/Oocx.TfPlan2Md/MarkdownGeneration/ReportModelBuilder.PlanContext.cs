@@ -92,7 +92,7 @@ internal partial class ReportModelBuilder
 
         // Build replaced/destroyed address set for IsChangingInThisPlan detection
         var replacedOrDestroyed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var rc in allChanges.Where(rc => rc.Action is TerraformActions.Replace or TerraformActions.Delete))
+        foreach (var rc in allChanges.Where(rc => rc.Action is TerraformActions.Replace or TerraformActions.ReplaceKeep or TerraformActions.Delete))
         {
             replacedOrDestroyed.Add(rc.Address);
         }
@@ -102,7 +102,7 @@ internal partial class ReportModelBuilder
 
         foreach (var rc in allChanges)
         {
-            if (rc.Action is not (TerraformActions.Replace or TerraformActions.Delete))
+            if (rc.Action is not (TerraformActions.Replace or TerraformActions.ReplaceKeep or TerraformActions.Delete))
             {
                 // Only replaced/destroyed resources receive inline annotations (spec SC-5, SC-6)
                 continue;

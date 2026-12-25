@@ -1,0 +1,55 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "resource_changes": [
+    {
+      "address": "example_app.quiet",
+      "mode": "managed",
+      "type": "example_app",
+      "name": "quiet",
+      "provider_name": "registry.terraform.io/example/example",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "name": "quiet"
+        },
+        "after": {
+          "name": "quiet"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "action_invocations": [
+    {
+      "address": "action.example_notify.called",
+      "type": "example_notify",
+      "name": "called",
+      "provider_name": "registry.terraform.io/example/example",
+      "config_values": {
+        "channel": "ops"
+      },
+      "config_sensitive": {},
+      "config_unknown": {},
+      "invoke_action_trigger": {
+        "calling_resource_address": "example_app.quiet"
+      }
+    },
+    {
+      "address": "action.example_notify.alone",
+      "type": "example_notify",
+      "name": "alone",
+      "provider_name": "registry.terraform.io/example/example",
+      "config_values": {
+        "channel": "ops"
+      },
+      "config_sensitive": {},
+      "config_unknown": {},
+      "invoke_action_trigger": {}
+    }
+  ]
+}

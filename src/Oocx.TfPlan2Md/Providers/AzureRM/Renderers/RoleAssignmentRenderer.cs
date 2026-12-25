@@ -157,9 +157,7 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer, ISumma
     private static string BuildEnrichedSummary(ResourceChangeModel change, string? summaryText)
     {
         var baseSummary = MarkdownGeneration.Helpers.ResourceSummaryHtmlBuilder.BuildSummaryPrefix(change);
-        return !string.IsNullOrWhiteSpace(summaryText)
-            ? $"{baseSummary} — {summaryText}"
-            : baseSummary;
+        return MarkdownGeneration.Helpers.ResourceSummaryHtmlBuilder.AppendDetails(change, baseSummary, string.IsNullOrWhiteSpace(summaryText) ? null : summaryText);
     }
 
     /// <summary>

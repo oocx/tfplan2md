@@ -117,7 +117,7 @@ public class ReportModelBuilderActionClassificationTests
     }
 
     [Test]
-    public void Build_ForgetThenCreateAction_ClassifiedAsReplace()
+    public void Build_ForgetThenCreateAction_ClassifiedAsReplaceKeep()
     {
         var plan = new TerraformPlan(
             "1.0",
@@ -136,13 +136,13 @@ public class ReportModelBuilderActionClassificationTests
         var model = new ReportModelBuilder().Build(plan);
 
         var change = model.Changes.Should().ContainSingle().Subject;
-        change.Action.Should().Be(TerraformActions.Replace);
+        change.Action.Should().Be(TerraformActions.ReplaceKeep);
         change.Action.Should().NotBe(TerraformActions.Create);
         change.ActionSymbol.Should().Be(ActionIcons.Replace);
     }
 
     [Test]
-    public void Build_CreateThenForgetAction_ClassifiedAsReplace()
+    public void Build_CreateThenForgetAction_ClassifiedAsReplaceKeep()
     {
         var plan = new TerraformPlan(
             "1.0",
@@ -161,7 +161,7 @@ public class ReportModelBuilderActionClassificationTests
         var model = new ReportModelBuilder().Build(plan);
 
         var change = model.Changes.Should().ContainSingle().Subject;
-        change.Action.Should().Be(TerraformActions.Replace);
+        change.Action.Should().Be(TerraformActions.ReplaceKeep);
         change.Action.Should().NotBe(TerraformActions.Create);
         change.ActionSymbol.Should().Be(ActionIcons.Replace);
     }

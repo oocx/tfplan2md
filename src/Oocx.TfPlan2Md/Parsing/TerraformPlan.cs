@@ -20,7 +20,8 @@ public record TerraformPlan(
     bool? Complete = null,
     bool? Errored = null,
     IReadOnlyDictionary<string, JsonElement>? Variables = null,
-    JsonElement? PriorState = null
+    JsonElement? PriorState = null,
+    IReadOnlyList<CheckResult>? Checks = null
 )
 {
     /// <summary>
@@ -44,7 +45,8 @@ public record ResourceChange(
     Change Change,
     string? ActionReason = null,
     string? PreviousAddress = null,
-    string? Deposed = null
+    string? Deposed = null,
+    JsonElement? Index = null
 );
 
 /// <summary>

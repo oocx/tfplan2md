@@ -101,7 +101,7 @@ internal sealed class AzureRMPrivateDnsARecordFactory : IResourceViewModelFactor
             " ",
             recordValues.Select(value => $"{RecordValueIcon}{NonBreakingSpace}{value}").Prepend(fqdn).Select(DisplayValue.Code));
 
-        model.SummaryHtml = $"{prefix} — {DisplayValueMarkdown.Summary(details, null)}";
+        model.SummaryHtml = ResourceSummaryHtmlBuilder.AppendDetails(model, prefix, DisplayValueMarkdown.Summary(details, null));
         model.SummaryDetails = details;
     }
 

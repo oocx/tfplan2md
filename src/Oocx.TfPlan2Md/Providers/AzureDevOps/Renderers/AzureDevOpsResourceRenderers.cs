@@ -33,7 +33,7 @@ internal class AzureDevOpsDelegatingRenderer(string resourceType) : IResourceRen
     /// <param name="change">The resource change.</param>
     /// <returns><c>true</c> for update and replace.</returns>
     protected static bool IsUpdateOrReplace(ResourceChangeModel change)
-        => change.Action is TerraformActions.Update or TerraformActions.Replace;
+        => change.Action is TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep;
 
     /// <summary>
     /// Returns the change rows to show: unchanged rows only with <c>--show-unchanged-values</c> (U1).

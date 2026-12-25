@@ -1,5 +1,6 @@
 using System.Globalization;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.Models;
 
@@ -45,6 +46,11 @@ internal static class ActionInvocationDetailsFactory
                 rows.Add(new ActionPropertyRow("Triggered by", address, IsCode: true));
             }
 
+            if (ActionFailureText.For(trigger.OnFailure) is { } effect)
+            {
+                rows.Add(new ActionPropertyRow("If it fails", effect));
+            }
+
             if (trigger.ActionTriggerBlockIndex is { } blockIndex)
             {
                 rows.Add(new ActionPropertyRow("Action block index", blockIndex.ToString(CultureInfo.InvariantCulture)));
@@ -55,9 +61,13 @@ internal static class ActionInvocationDetailsFactory
                 rows.Add(new ActionPropertyRow("Actions list index", listIndex.ToString(CultureInfo.InvariantCulture)));
             }
         }
-        else if (invocation.InvokeActionTrigger is not null)
+        else if (invocation.InvokeActionTrigger is { } invoke)
         {
             rows.Add(new ActionPropertyRow("Trigger", "invoke"));
+            if (invoke.CallingResourceAddress is { Length: > 0 } caller)
+            {
+                rows.Add(new ActionPropertyRow("Called for", caller, IsCode: true) { IsResource = true });
+            }
         }
 
         if (isDeferred)

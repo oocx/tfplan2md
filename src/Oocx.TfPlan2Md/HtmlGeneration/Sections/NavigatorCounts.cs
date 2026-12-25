@@ -51,9 +51,10 @@ internal static class NavigatorCounts
     {
         TerraformActions.Delete => 0,
         TerraformActions.Replace => 1,
-        TerraformActions.Update => 2,
-        TerraformActions.Create => 3,
-        TerraformActions.Forget => 4,
-        _ => 5,
+        TerraformActions.ReplaceKeep => 2,
+        TerraformActions.Update => 3,
+        TerraformActions.Create => 4,
+        TerraformActions.Forget => 5,
+        _ => 6,
     };
 }

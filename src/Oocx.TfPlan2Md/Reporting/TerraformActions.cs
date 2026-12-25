@@ -43,6 +43,14 @@ internal static class TerraformActions
     internal const string Replace = "replace";
 
     /// <summary>
+    /// Name for a replacement that does not destroy the old object: Terraform creates the new object and forgets the old
+    /// one (<c>destroy = false</c>). Its values behave like those of <see cref="Replace"/>. The name is not a Terraform
+    /// action, because Terraform writes such a change as <c>create</c> and <c>forget</c>.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md.
+    /// </summary>
+    internal const string ReplaceKeep = "replace-keep";
+
+    /// <summary>
     /// Terraform action name used when the input action set is unknown.
     /// </summary>
     internal const string Unknown = "unknown";
@@ -67,7 +75,7 @@ internal static class TerraformActions
             Read => ActionIcons.Add,
             Open => ActionIcons.Add,
             Forget => ActionIcons.Forget,
-            Replace => ActionIcons.Replace,
+            Replace or ReplaceKeep => ActionIcons.Replace,
             Unknown => "⚠️",
             _ => ActionIcons.NoOp
         };

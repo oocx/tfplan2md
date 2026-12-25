@@ -21,7 +21,13 @@ internal enum ActionConfigValueKind
 /// <param name="Name">The property name.</param>
 /// <param name="Value">The value.</param>
 /// <param name="IsCode">Whether the value is an address or identifier shown as code.</param>
-internal sealed record ActionPropertyRow(string Name, string Value, bool IsCode = false);
+internal sealed record ActionPropertyRow(string Name, string Value, bool IsCode = false)
+{
+    /// <summary>
+    /// Gets a value indicating whether the value is the address of a resource elsewhere in the report, which HTML links to.
+    /// </summary>
+    internal bool IsResource { get; init; }
+}
 
 /// <summary>
 /// One config value of an action invocation. A masked or unknown value holds only its placeholder text.

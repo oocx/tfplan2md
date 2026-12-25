@@ -4,11 +4,19 @@ using Oocx.TfPlan2Md.Reporting;
 namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 
 /// <summary>
+/// A fact that the verdict calls out.
+/// </summary>
+/// <param name="Icon">The icon.</param>
+/// <param name="Text">The sentence.</param>
+/// <param name="TargetId">The id of the section with the details, or <c>null</c>.</param>
+internal sealed record VerdictItem(string Icon, string Text, string? TargetId = null);
+
+/// <summary>
 /// Writes the report header: the title, the metadata line, the plan status and the verdict banner.
 /// </summary>
 /// <remarks>
-/// The verdict lists what a reviewer must look at before approving: plan errors, destroys, replacements and critical
-/// or high findings. It is never filterable (§3.5.1).
+/// The verdict lists what a reviewer must look at before approving: plan errors, destroys, replacements, failed
+/// checks and critical or high findings. It is never filterable (§3.5.1).
 /// Related feature: docs/features/016 (title), 087 (metadata), 130 (plan status), docs/features/171-html-output/specification.md (§2.5 verdict banner).
 /// </remarks>
 internal static class ReportHeaderSection
@@ -58,7 +66,17 @@ internal static class ReportHeaderSection
             html.Start("ul");
             foreach (var item in items)
             {
-                html.Element("li", item);
+                html.Start("li").Text(item.Icon + "\u00A0");
+                if (item.TargetId is { } target)
+                {
+                    html.Link(target, item.Text);
+                }
+                else
+                {
+                    html.Text(item.Text);
+                }
+
+                html.End();
             }
 
             html.End();
@@ -72,11 +90,21 @@ internal static class ReportHeaderSection
     /// </summary>
     /// <param name="model">The review model.</param>
     /// <returns>One sentence per fact.</returns>
-    internal static List<string> VerdictItems(ReportModel model)
+    internal static List<VerdictItem> VerdictItems(ReportModel model)
     {
         var items = PlanStatusItems(model);
         AddCount(items, model.Summary.ToDestroy.Count, "❌", "resource is destroyed", "resources are destroyed");
         AddCount(items, model.Summary.ToReplace.Count, "♻️", "resource is replaced", "resources are replaced");
+        AddCount(items, model.Summary.ToReplaceKeep.Count, ActionIcons.Forget, "replaced object stays in place without Terraform", "replaced objects stay in place without Terraform");
+        if (model.Checks is { Failed: > 0 } checks)
+        {
+            AddCount(items, checks.Failed, "🧪", "check failed", "checks failed", ChecksSection.HeadingId);
+        }
+        else
+        {
+            AddCount(items, model.Checks?.NotEvaluated ?? 0, "🧪", "check was not evaluated", "checks were not evaluated", ChecksSection.HeadingId);
+        }
+
         var findings = model.CodeAnalysis?.Summary;
         if (findings is not null)
         {
@@ -92,9 +120,9 @@ internal static class ReportHeaderSection
     /// </summary>
     /// <param name="model">The review model.</param>
     /// <returns>The sentences.</returns>
-    private static List<string> PlanStatusItems(ReportModel model)
+    private static List<VerdictItem> PlanStatusItems(ReportModel model)
     {
-        var items = new List<string>();
+        var items = new List<VerdictItem>();
         var status = model.PlanStatus;
         if (status is null)
         {
@@ -104,17 +132,17 @@ internal static class ReportHeaderSection
         var isNoChangesBaseline = model.Summary.Total == 0 && !model.HasDrift;
         if (status.Errored == true)
         {
-            items.Add("🛑\u00A0Plan errored — Terraform encountered errors while computing this plan.");
+            items.Add(new("🛑", "Plan errored — Terraform encountered errors while computing this plan."));
         }
 
         if (status.Applyable == false && (status.Errored == true || !isNoChangesBaseline))
         {
-            items.Add("⛔\u00A0Plan is not applyable — Terraform refused to apply this plan.");
+            items.Add(new("⛔", "Plan is not applyable — Terraform refused to apply this plan."));
         }
 
         if (status.Complete == false)
         {
-            items.Add("⚠️\u00A0Plan is incomplete — this plan does not represent the full intended state.");
+            items.Add(new("⚠️", "Plan is incomplete — this plan does not represent the full intended state."));
         }
 
         return items;
@@ -128,11 +156,12 @@ internal static class ReportHeaderSection
     /// <param name="icon">The icon.</param>
     /// <param name="singular">The text after the count for one.</param>
     /// <param name="plural">The text after the count for more than one.</param>
-    private static void AddCount(List<string> items, int count, string icon, string singular, string plural)
+    /// <param name="targetId">The id of the section with the details, or <c>null</c>.</param>
+    private static void AddCount(List<VerdictItem> items, int count, string icon, string singular, string plural, string? targetId = null)
     {
         if (count > 0)
         {
-            items.Add($"{icon}\u00A0{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}");
+            items.Add(new(icon, $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}", targetId));
         }
     }
 }

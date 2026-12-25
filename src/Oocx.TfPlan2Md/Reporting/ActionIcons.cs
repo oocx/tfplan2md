@@ -37,6 +37,13 @@ internal static class ActionIcons
     internal const string Replace = "♻️";
 
     /// <summary>
+    /// Icon used in a child row for a replacement that keeps the old object. A row has no room for the words, so it shows
+    /// both symbols: replaced, and no longer managed.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md.
+    /// </summary>
+    internal const string ReplaceKeepRow = Replace + Forget;
+
+    /// <summary>
     /// Placeholder icon for no-op actions.
     /// </summary>
     internal const string NoOp = " ";

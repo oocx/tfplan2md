@@ -107,6 +107,7 @@ internal partial class ReportModelBuilder
                 MatchedDrift = driftModels.Matched,
                 RelevantAttributes = uncorrelatedRelevantAttributes,
                 OtherActions = otherActions,
+                Checks = CheckReportBuilder.Build(plan.Checks),
                 HasActionableChanges = hasActionableChanges
             });
     }

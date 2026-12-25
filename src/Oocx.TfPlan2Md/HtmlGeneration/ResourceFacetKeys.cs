@@ -17,8 +17,8 @@ internal static class ResourceFacetKeys
     /// <summary>The action groups with a fixed filter rule, in the order of the summary table.</summary>
     internal static readonly string[] ActionGroups =
     [
-        TerraformActions.Create, TerraformActions.Update, TerraformActions.Replace, TerraformActions.Delete,
-        TerraformActions.Forget, TerraformActions.Read, OtherActions,
+        TerraformActions.Create, TerraformActions.Update, TerraformActions.Replace, TerraformActions.ReplaceKeep,
+        TerraformActions.Delete, TerraformActions.Forget, TerraformActions.Read, OtherActions,
     ];
 
     /// <summary>

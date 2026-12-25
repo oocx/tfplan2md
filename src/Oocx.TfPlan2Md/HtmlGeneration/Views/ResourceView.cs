@@ -56,7 +56,7 @@ internal static class ResourceView
         IdentityLegendView.Write(context, values.Legend);
         ChildResourcesView.Write(context, change, headingLevel);
         FindingsSection.WriteResourceFindings(html, change);
-        ResourceNotes.WriteActions(html, change);
+        ResourceNotes.WriteActions(context, change);
         html.End();
 
         html.End();

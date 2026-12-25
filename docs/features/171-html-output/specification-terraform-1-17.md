@@ -170,23 +170,23 @@ Missing or `null` data hides the part it belongs to. A wrong JSON type is report
 
 ## Success Criteria
 
-- [ ] Plans with `["create","forget"]` and with `["forget","create"]` show the new kind of change in both formats, with
+- [x] Plans with `["create","forget"]` and with `["forget","create"]` show the new kind of change in both formats, with
       its own summary row, and do not count it as an ordinary replacement or a deletion.
-- [ ] The default and the `summary` template use the same summary row.
-- [ ] A failed `check` block, precondition, postcondition, variable condition and output condition each appear in the
+- [x] The default and the `summary` template use the same summary row.
+- [x] A failed `check` block, precondition, postcondition, variable condition and output condition each appear in the
       Checks section with all messages, in the root module and in a child module.
-- [ ] Results `error` and `unknown`, a result without instances, and an empty message are covered by tests.
-- [ ] A plan whose checks all passed or are unknown has no Checks section.
-- [ ] Check messages with markdown, HTML and line breaks are shown as text and break neither format.
-- [ ] Each reason in the table of part 3 has a test in both formats. An unknown reason changes nothing.
-- [ ] Markdown names the attributes that force a replacement, as HTML does.
-- [ ] `taint` and `continue` are shown for actions, `halt` is not, and an invoked action names its calling resource.
-- [ ] Sensitive values stay hidden in all new places, checked by the existing sentinel tests in both formats.
-- [ ] Test plans created with Terraform 1.17 cover every part that the built-in `terraform_data` resource can produce.
+- [x] Results `error` and `unknown`, a result without instances, and an empty message are covered by tests.
+- [x] A plan whose checks all passed or are unknown has no Checks section.
+- [x] Check messages with markdown, HTML and line breaks are shown as text and break neither format.
+- [x] Each reason in the table of part 3 has a test in both formats. An unknown reason changes nothing.
+- [x] Markdown names the attributes that force a replacement, as HTML does.
+- [x] `taint` and `continue` are shown for actions, `halt` is not, and an invoked action names its calling resource.
+- [x] Sensitive values stay hidden in all new places, checked by the existing sentinel tests in both formats.
+- [x] Test plans created with Terraform 1.17 cover every part that the built-in `terraform_data` resource can produce.
       Hand-written plans are used only for the rest.
-- [ ] Markdown of existing test and example plans changes only where a plan contains data from parts 1 to 4. Each
+- [x] Markdown of existing test and example plans changes only where a plan contains data from parts 1 to 4. Each
       changed snapshot is reviewed.
-- [ ] The image stays within 2,200,000 bytes, and the report size budgets of R8 are met.
+- [x] The image stays within 2,200,000 bytes, and the report size budgets of R8 are met.
 
 ## Maintainer Decisions
 

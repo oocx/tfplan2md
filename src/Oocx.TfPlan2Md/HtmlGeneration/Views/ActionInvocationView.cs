@@ -12,15 +12,16 @@ internal static class ActionInvocationView
     /// <summary>
     /// Writes the invocations as a list.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context.</param>
     /// <param name="actions">The invocations.</param>
-    internal static void WriteAll(HtmlWriter html, IReadOnlyList<ActionInvocationModel> actions)
+    internal static void WriteAll(HtmlReportContext context, IReadOnlyList<ActionInvocationModel> actions)
     {
+        var html = context.Writer;
         html.Start("ul", "actions");
         foreach (var action in actions)
         {
             html.Start("li").Attribute("data-deferred", action.IsDeferred ? "true" : "false");
-            Write(html, action);
+            Write(context, action);
             html.End();
         }
 
@@ -30,10 +31,11 @@ internal static class ActionInvocationView
     /// <summary>
     /// Writes one invocation.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context.</param>
     /// <param name="action">The invocation.</param>
-    private static void Write(HtmlWriter html, ActionInvocationModel action)
+    private static void Write(HtmlReportContext context, ActionInvocationModel action)
     {
+        var html = context.Writer;
         var details = action.Details;
         if (details is null)
         {
@@ -50,7 +52,7 @@ internal static class ActionInvocationView
                 .Text("⏳\u00A0Deferred — will run on a subsequent apply.").End();
         }
 
-        WriteTable(html, "Property", details.Properties, row => html.Text(row.Name), row => WriteProperty(html, row));
+        WriteTable(html, "Property", details.Properties, row => html.Text(row.Name), row => WriteProperty(context, row));
         if (details.Config.Count > 0)
         {
             html.Element("p", "Config");
@@ -105,11 +107,16 @@ internal static class ActionInvocationView
     /// <summary>
     /// Writes a property value.
     /// </summary>
-    /// <param name="html">The writer.</param>
+    /// <param name="context">The report context.</param>
     /// <param name="row">The property.</param>
-    private static void WriteProperty(HtmlWriter html, ActionPropertyRow row)
+    private static void WriteProperty(HtmlReportContext context, ActionPropertyRow row)
     {
-        if (row.IsCode)
+        var html = context.Writer;
+        if (row.IsResource)
+        {
+            context.WriteResourceAddress(row.Value);
+        }
+        else if (row.IsCode)
         {
             html.Code(row.Value);
         }

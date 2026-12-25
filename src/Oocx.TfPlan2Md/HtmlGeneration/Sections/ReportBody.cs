@@ -23,6 +23,7 @@ internal static class ReportBody
         context.Writer.Start("main");
         ToolbarSection.Write(context);
         SummarySection.Write(context);
+        ChecksSection.Write(context);
         ResourceChangesSection.Write(context);
         FindingsSection.WriteOtherFindings(context);
         PlanContextSection.WriteOtherActions(context);

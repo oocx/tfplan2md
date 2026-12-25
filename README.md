@@ -60,6 +60,7 @@ Terraform plans are notoriously difficult to review in pull requests:
 - 📚 **Azure API documentation links** - Reliable links to Microsoft Learn REST API documentation for 92 Azure resource types (AzAPI provider)
 - 🔇 **Case-insensitive Azure ID filter** - Azure resource ID attribute changes that differ only in casing (ARM API quirk) are suppressed by default (`--ignore-azure-id-case-changes`), reducing noise in reports
 - 🎬 **Terraform 1.14/1.15 plan-JSON support** - Action invocations (`action_invocations[]`, `deferred_action_invocations[]`) rendered inline under their triggering resource; plan-context sections for drift detection (`🌀 Drift Detected`, with grouped and configurable drift entries; parent-collection drift checked against managed child resources, likely provider read-back grouped, and accepted drift removed with ignore rules), relevant attributes, and plan-status banners (errored / incomplete / not applyable when actionable); deprecation warnings for variables and outputs flagged `deprecated` in Terraform 1.15 plans
+- ♻️ **Terraform 1.16/1.17 plan-JSON support** (2.0 pre-release) - Replacements that keep the old object (`destroy = false`), failed checks with their messages, the reasons for replacements and deletions, and what happens when an action fails; see [Terraform 1.16 / 1.17](docs/features.md#terraform-116--117-plan-json-support-20-pre-release)
 
 ## Installation
 
@@ -771,7 +772,7 @@ dotnet run --project src/Oocx.TfPlan2Md/Oocx.TfPlan2Md.csproj -- \
 
 The demo includes:
 - Module grouping (root, module.network, module.security, nested modules)
-- All action types (create, update, replace, delete, no-op, forget)
+- All action types (create, update, replace, replace and keep the old object, delete, no-op, forget)
 - Firewall rule semantic diffing
 - Network security group rule semantic diffing
 - Role assignments with principal mapping

@@ -82,10 +82,11 @@
     body:has(#fa-create:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="create"],
     body:has(#fa-update:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="update"],
     body:has(#fa-replace:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="replace"],
+    body:has(#fa-replace-keep:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="replace-keep"],
     body:has(#fa-delete:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="delete"],
     body:has(#fa-forget:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="forget"],
     body:has(#fa-read:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="read"],
-    body:has(#fa-other:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action]:not([data-action="create"], [data-action="update"], [data-action="replace"], [data-action="delete"], [data-action="forget"], [data-action="read"]),
+    body:has(#fa-other:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action]:not([data-action="create"], [data-action="update"], [data-action="replace"], [data-action="replace-keep"], [data-action="delete"], [data-action="forget"], [data-action="read"]),
     body:has(#ff:checked) :is(.resource, .navigator li, .tally li)[data-action]:not([data-findings]),
     [data-search="miss"] {
       --filtered: 1;

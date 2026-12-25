@@ -328,7 +328,7 @@ internal static class RoleAssignmentViewModelFactory
 
         return action switch
         {
-            "replace" => new([DisplayPart.Plain("recreate as "), principalPart, DisplayPart.Plain(" → "), rolePart, DisplayPart.Plain(" on "), .. scopeParts]),
+            ReplaceAction or TerraformActions.ReplaceKeep => new([DisplayPart.Plain("recreate as "), principalPart, DisplayPart.Plain(" → "), rolePart, DisplayPart.Plain(" on "), .. scopeParts]),
             DeleteAction => new([DisplayPart.Plain("remove "), rolePart, DisplayPart.Plain(" on "), .. scopeParts, DisplayPart.Plain(" from "), principalPart]),
             TerraformActions.Forget => new([DisplayPart.Plain("forget "), rolePart, DisplayPart.Plain(" on "), .. scopeParts, DisplayPart.Plain(" from "), principalPart]),
             _ => new([principalPart, DisplayPart.Plain(" → "), rolePart, DisplayPart.Plain(" on "), .. scopeParts]),
@@ -679,7 +679,7 @@ internal static class RoleAssignmentViewModelFactory
     /// <param name="attributeChanges">Precomputed attribute changes.</param>
     /// <returns><c>true</c> for non-update/replace actions when <paramref name="attributeChanges"/> is empty.</returns>
     private static bool ShouldUseDefaultAttributes(string action, IReadOnlyList<AttributeChangeModel> attributeChanges)
-        => attributeChanges.Count == 0 && action != UpdateAction && action != ReplaceAction;
+        => attributeChanges.Count == 0 && action is not (UpdateAction or ReplaceAction or TerraformActions.ReplaceKeep);
 
     /// <summary>
     /// Attempts to read a string property from a JSON element.

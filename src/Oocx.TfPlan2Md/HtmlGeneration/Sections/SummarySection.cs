@@ -28,6 +28,7 @@ internal static class SummarySection
             (ActionLabels.Label(TerraformActions.Create), summary.ToAdd),
             (ActionLabels.Label(TerraformActions.Update), summary.ToChange),
             (ActionLabels.Label(TerraformActions.Replace), summary.ToReplace),
+            (ActionLabels.Label(TerraformActions.ReplaceKeep), summary.ToReplaceKeep),
             (ActionLabels.Label(TerraformActions.Delete), summary.ToDestroy),
             (ActionLabels.Label(TerraformActions.Forget), summary.ToForget),
             ("📥\u00A0Import", summary.Imports),

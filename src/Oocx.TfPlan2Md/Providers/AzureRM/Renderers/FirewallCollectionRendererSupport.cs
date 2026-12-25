@@ -105,7 +105,7 @@ internal static class FirewallCollectionRendererSupport
         IRenderContext context,
         Func<T, string?> icon)
     {
-        if (context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace))
+        if (context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep))
         {
             return rows is List<T> list ? list : [.. rows];
         }

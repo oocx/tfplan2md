@@ -74,6 +74,7 @@ internal sealed class ReportRenderer
         {
             _headerRenderer.Render(writer, model);
             SummaryRenderer.Render(writer, model.Summary, boldTotal: true);
+            ChecksSectionRenderer.Render(writer, model.Checks);
             CodeAnalysisSectionRenderer.RenderSummary(writer, model.CodeAnalysis);
         }
 

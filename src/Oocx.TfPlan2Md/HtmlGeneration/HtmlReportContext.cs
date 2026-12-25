@@ -16,12 +16,15 @@ internal sealed class HtmlReportContext
     /// <summary>The fixed ids of the report's sections, reserved before any id is derived from an address.</summary>
     private static readonly string[] FixedIds =
     [
-        "navigator-heading", "summary-heading", "code-analysis-heading", "changes-heading", "other-findings-heading",
+        "navigator-heading", "summary-heading", "checks-heading", "code-analysis-heading", "changes-heading", "other-findings-heading",
         "other-actions-heading", "drift-heading", "plan-inputs-heading", "refactoring-heading", "debug-heading",
     ];
 
     /// <summary>The id of each resource, by resource model.</summary>
     private readonly Dictionary<ResourceChangeModel, string> _resourceIds = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The id of the resource with an address. A deposed object does not hide the current one.</summary>
+    private readonly Dictionary<string, string> _idsByAddress = new(StringComparer.Ordinal);
 
     /// <summary>The id of each module section, by module.</summary>
     private readonly Dictionary<ModuleChangeGroup, string> _moduleIds = new(ReferenceEqualityComparer.Instance);
@@ -129,6 +132,23 @@ internal sealed class HtmlReportContext
     internal string ResourceId(ResourceChangeModel change) => _resourceIds[change];
 
     /// <summary>
+    /// Writes the address of a resource, as a link to it when the report contains it.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md (Parts 2 and 4).
+    /// </summary>
+    /// <param name="address">The address.</param>
+    internal void WriteResourceAddress(string address)
+    {
+        if (_idsByAddress.TryGetValue(address, out var id))
+        {
+            Writer.Start("a").Attribute("href", "#" + id).Code(address).End();
+        }
+        else
+        {
+            Writer.Code(address);
+        }
+    }
+
+    /// <summary>
     /// Returns the id of a module's section.
     /// </summary>
     /// <param name="module">The module.</param>
@@ -172,6 +192,11 @@ internal sealed class HtmlReportContext
     {
         var key = string.IsNullOrWhiteSpace(change.Deposed) ? change.Address : change.Address + " deposed " + change.Deposed;
         _resourceIds[change] = Ids.Create("r", key);
+        if (string.IsNullOrWhiteSpace(change.Deposed))
+        {
+            _idsByAddress.TryAdd(change.Address, _resourceIds[change]);
+        }
+
         AssignLargeValueIds(change, key);
 
         foreach (var child in change.MergedChildResources)

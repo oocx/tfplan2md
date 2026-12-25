@@ -984,6 +984,9 @@ was checked, what remains uncertain, and one suggested next step.
   - **Review #16** (Codex, REWORK) is handled in the commit "fix: handle the findings of review #16"; each finding and its fix is in
     [reviews.md](reviews.md). Two fixes change markdown: a replace path stops at a sensitive value, and on Bitbucket a `|` in a code
     span of a table row is escaped. A resource link now removes the filters and the search if they hide its target.
+  - **Checked at `f0e0990d`:** suite 4,360 of 4,360; 20 Docker tests; html-validate on 232 reports; coverage 96.08 % of lines and
+    89.01 % of branches; demo 151,039 bytes. Markdown is the same as at `545ee674` for 253 plans in four modes and on Bitbucket.
+    `545ee674` passed the full CI (run 51843250204), with every job run.
   - **Open:** the action details in markdown write `**Config**` as a line of its own, which markdownlint reports (MD036).
     That is older than this feature, so the demo action has no config. On a phone the sticky toolbar wraps and covers the
     heading that a link jumps to. Without scripts, a link to a filtered resource still leads nowhere. An action whose triggering

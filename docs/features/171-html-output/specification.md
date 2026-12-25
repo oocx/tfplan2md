@@ -4,6 +4,9 @@
 
 Section numbers are shared by the four documents of this work item: [specification.md](specification.md) (§0, §2), [workflow.md](workflow.md) (§1), [architecture.md](architecture.md) (§3) and [decisions.md](decisions.md) (§4).
 
+Proposed addition to the 2.0 scope: [Terraform 1.16 and 1.17 plan support](specification-terraform-1-17.md), waiting for
+approval since 2026-12-25.
+
 ## 0. What GitHub actually ships (affects every decision below)
 
 The feature that attaches HTML to a pull request is **Pull Request Artifacts** (public preview,

@@ -11,6 +11,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 /// <remarks>
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 3).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes every part of the section (docs/features/171-html-output/).")]
 internal static class ReplacementCausesSection
 {
     /// <summary>The id of the heading.</summary>
@@ -48,15 +49,16 @@ internal static class ReplacementCausesSection
 
             WriteBranch(context, chain, isStart: true);
             html.End();
+            CauseTable.Write(context, chain);
         }
 
         if (causes.Unexplained.Count > 0)
         {
-            html.Element("h3", "Replaced without a cause that the plan names");
+            html.Element("h3", "Replaced, but the plan does not name the full cause");
             html.Start("ul", "chain").Attribute("data-single");
             foreach (var node in causes.Unexplained)
             {
-                WriteBranch(context, new CauseBranch(node, IsLink: false, []), isStart: false);
+                WriteBranch(context, new CauseBranch(node, [], IsLink: false, []), isStart: false);
             }
 
             html.End();

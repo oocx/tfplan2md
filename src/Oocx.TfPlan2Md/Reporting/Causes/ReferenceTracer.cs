@@ -203,6 +203,7 @@ internal sealed class ReferenceTracer
                     trace.Sources[source] = found = [];
                 }
 
+                trace.Values++;
                 if (!found.Contains(instance))
                 {
                     found.Add(instance);

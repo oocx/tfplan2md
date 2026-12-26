@@ -38,6 +38,19 @@ public class HtmlSameChangeTests
             "Show the 6 resources");
     }
 
+    /// <summary>Resources that form a group of their own still differ from a group with a part of their changes.</summary>
+    [Test]
+    public void GroupWithMoreChanges_IsListedInTheOneWithAPartOfThem()
+    {
+        var html = Render(Many(6, _ => Tls, _ => "\"tls\": \"1.2\"").Concat(Many(5, _ => $"{Tls}, \"days\": 7", _ => "\"tls\": \"1.2\", \"days\": 14", "more")));
+
+        InsightPlans.SectionText(html, Section).Split('\n').Should().ContainInOrder(
+            "🔄 Change test_thing 11 resources — in one module", "⚠️ 5 differ", "6 change in exactly this way",
+            "⚠️ 5 also change something else", "5 resources that change in the same way", "days | 7 | 14", "Show the 6 resources",
+            "🔄 Change test_thing 5 resources — in one module", "5 change in exactly this way");
+        HtmlTestSupport.ResourceTextByAddress(html)["test_thing.more0"].Should().Contain("Same change as 4 others");
+    }
+
     [Test]
     public void ThirtyEightEqualAndThreeDifferent_FormOneGroup_AndEveryResourceKeepsItsCard()
     {

@@ -742,7 +742,7 @@ The default stays markdown. The file extension never changes the format: `--outp
 - **Change map** at the end of the summary, from 50 resources: one square per resource, grouped by module and sorted by
   risk, with a mark for findings. A square opens the resource's card. Resources hidden by a filter are dimmed
 - **Replacement causes:** if one replacement leads to other replacements or changes, a drawing connects them and starts
-  with the edit that comes first, with its old and new value. References through module inputs and outputs are followed
+  with the edit that comes first, with its old and new value. A table below it has the same data. References through module inputs and outputs are followed
 - **Same change, many resources:** five or more resources of one type that change in the same way form a group. It shows
   the change once and lists the resources that also change something else. Each resource keeps its own card, and a
   filter can hide the equal ones

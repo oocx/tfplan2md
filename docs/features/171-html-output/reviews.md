@@ -266,3 +266,25 @@ valid. A test failed before each fix.
 - Suggestion, done: only an attribute named exactly `cron_expression` is explained as a schedule, not `my_cron_expression`.
 
 **Next review:** #18, Codex (`gpt-6.2-sol`), from the commit "fix: handle the findings of review #17".
+
+**Review #18** (Codex `gpt-6.2-sol`, `91e0cb54..c82ab1cd`: the faster test suite and step 2 of the new views;
+[report](reviews/18-codex.md)): REWORK, 3 Blocker, 3 Major. Each finding was checked against the code; all six are valid. A test failed
+before each fix, except for the example report.
+
+**Review #18 fixes:**
+
+- Blocker, fixed: the report ended with an error when a changed resource got one new value from an added resource and another one from a
+  replaced resource, and the added one came first. Such an added resource is now drawn too, after the replacements.
+- Blocker, fixed: an attribute that refers to a replaced resource and to a local value named the resource as the proven cause. It now says
+  that the value can come from either. The same was wrong for several resources with fewer new values than references.
+- Blocker, fixed: a drawing had no table with the same data (rule 5 of the specification). Each one now has a closed table below it.
+- Major, fixed: a replacement path through an element of a set was not followed. The report shows the attribute, never the value that selects
+  the element. This was already fixed in the working copy when the review ended.
+- Major, fixed: a group whose resources have all changes of another group and more was not listed there as different.
+- Major, fixed as far as it applies: the example report was generated before step 2 and is regenerated. Its plan has no five equal changes
+  and no replacement that leads to another one, so it shows neither view, and changing it would change the markdown demo reports and their snapshots. The preview
+  report of step 2 on the pull request shows both.
+- Found while checking the first one, fixed: a resource with two causes showed the new values of both below the first cause. Each place now
+  names only the value that comes from there, and says when another resource gives a further one.
+
+**Next review:** #19, Antigravity (`gemini-4-neon`), from the commit "fix(html): handle the findings of review #18".

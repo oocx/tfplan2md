@@ -19,7 +19,7 @@ internal sealed record ConfigurationExpression(IReadOnlyList<string> References,
     /// Finds the expression of an attribute.
     /// </summary>
     /// <param name="expressions">The <c>expressions</c> of the resource.</param>
-    /// <param name="path">The attribute path: names and list positions.</param>
+    /// <param name="path">The attribute path: names, list positions, and values that select an element of a set.</param>
     /// <param name="planned">The planned state of the resource, which has the real number of blocks.</param>
     /// <returns>
     /// The expression, or <c>null</c> if the configuration does not tell. That includes a list of blocks whose length
@@ -37,7 +37,7 @@ internal sealed record ConfigurationExpression(IReadOnlyList<string> References,
 
             if (current.ValueKind == JsonValueKind.Array)
             {
-                if (planned is not { } blocks || !IsComplete(current, planned) || path[index] is not int)
+                if (planned is not { } blocks || !IsComplete(current, planned) || path[index] is string)
                 {
                     return null;
                 }

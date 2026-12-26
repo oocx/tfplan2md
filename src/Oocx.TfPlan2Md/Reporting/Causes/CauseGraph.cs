@@ -60,22 +60,48 @@ internal sealed class CauseGraph
     internal IEnumerable<CauseBranch> Chains()
     {
         var drawn = new HashSet<CauseNode>();
-        var starts = _nodes.Where(node => !node.IsResult && node.Results.Count > 0);
+        var starts = _nodes.FindAll(node => !node.IsResult && node.Results.Count > 0);
 
         // A plan has no circles. If one appears anyway, it starts at its first resource instead of getting lost.
         foreach (var start in starts.Concat(_nodes.Where(node => node.IsResult)))
         {
-            if (drawn.Contains(start))
+            if (!drawn.Contains(start) && Leads(start, node => node.Instances.Any(CauseFinder.IsReplaced)))
             {
-                continue;
-            }
-
-            var chain = Branch(start, drawn);
-            if (chain.Drawn().Any(branch => branch.Node.Instances.Any(CauseFinder.IsReplaced)))
-            {
-                yield return chain;
+                yield return Branch(start, [], drawn);
             }
         }
+
+        // An added resource that replaces nothing is drawn only if it is a further cause of something in the chains above.
+        while (starts.Find(start => !drawn.Contains(start) && Leads(start, drawn.Contains)) is { } further)
+        {
+            yield return Branch(further, [], drawn);
+        }
+    }
+
+    /// <summary>
+    /// Tells whether a node, or one that follows from it, meets a condition.
+    /// </summary>
+    /// <param name="start">The node.</param>
+    /// <param name="condition">The condition.</param>
+    /// <returns><c>true</c> if at least one of them does.</returns>
+    private static bool Leads(CauseNode start, Func<CauseNode, bool> condition)
+    {
+        var seen = new HashSet<CauseNode> { start };
+        var next = new Stack<CauseNode>(seen);
+        while (next.TryPop(out var node))
+        {
+            if (condition(node))
+            {
+                return true;
+            }
+
+            foreach (var result in node.Results.Where(result => seen.Add(result.Node)))
+            {
+                next.Push(result.Node);
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -91,10 +117,13 @@ internal sealed class CauseGraph
     /// Draws a node with everything below it.
     /// </summary>
     /// <param name="node">The node.</param>
+    /// <param name="attributes">The attributes that get their new value from the node before it.</param>
     /// <param name="drawn">The nodes drawn before.</param>
     /// <returns>The branch, or a link if the node is drawn already.</returns>
-    private static CauseBranch Branch(CauseNode node, HashSet<CauseNode> drawn)
-        => drawn.Add(node) ? new CauseBranch(node, IsLink: false, [.. node.Results.Select(result => Branch(result, drawn))]) : new CauseBranch(node, IsLink: true, []);
+    private static CauseBranch Branch(CauseNode node, IReadOnlyList<string> attributes, HashSet<CauseNode> drawn)
+        => drawn.Add(node)
+            ? new CauseBranch(node, attributes, IsLink: false, [.. node.Results.Select(result => Branch(result.Node, result.Attributes, drawn))])
+            : new CauseBranch(node, attributes, IsLink: true, []);
 
     /// <summary>
     /// Connects a node with its causes.
@@ -104,13 +133,22 @@ internal sealed class CauseGraph
     private void Connect(CauseNode node, List<(string Attribute, List<ResourceChangeModel> Sources)> causes)
     {
         node.NewValues = [.. causes.Select(cause => cause.Attribute).Distinct(StringComparer.Ordinal)];
-        foreach (var (_, sources) in causes)
+        foreach (var (attribute, sources) in causes)
         {
             var source = sources.Count == 1 ? Single(sources[0]) : _groups[Key(sources)];
-            if (source != node && !source.Results.Contains(node))
+            if (source == node)
             {
-                source.Results.Add(node);
-                node.IsResult = true;
+                continue;
+            }
+
+            node.IsResult = true;
+            if (source.Results.Find(result => result.Node == node) is not { } known)
+            {
+                source.Results.Add(new CauseResult(node, [attribute]));
+            }
+            else if (!known.Attributes.Contains(attribute, StringComparer.Ordinal))
+            {
+                known.Attributes.Add(attribute);
             }
         }
     }

@@ -40,7 +40,7 @@ public class HtmlReplacementCauseTests
     [Arguments("terraform_data triggered", "Because of replace_triggered_by. The plan does not name the resource.")]
     [Arguments("terraform_data projected in module.app", "triggers_replace can come from terraform_data.network or terraform_data.zone. The plan does not say which one.")]
     public void TerraformPlan_SaysWhichCausesItDoesNotName(string resource, string text)
-        => After(Lines(InsightPlans.RenderFile(InsightPlans.CausesPlanPath)), "Replaced without a cause that the plan names").Should().ContainInOrder(resource, text);
+        => After(Lines(InsightPlans.RenderFile(InsightPlans.CausesPlanPath)), "Replaced, but the plan does not name the full cause").Should().ContainInOrder(resource, text);
 
     [Test]
     public void ResourceWithTwoCauses_IsDrawnOnce_AndLinkedFromTheSecond()
@@ -48,7 +48,7 @@ public class HtmlReplacementCauseTests
         var text = InsightPlans.SectionText(InsightPlans.RenderFile(InsightPlans.GroupsPlanPath), Section);
 
         text.Split("azurerm_role_assignment pull").Should().HaveCount(3);
-        text.Split('\n').Should().ContainInOrder("azurerm_container_registry images", "gets a new scope, principal_id", "azurerm_user_assigned_identity jobs", "has several causes, shown with the first one");
+        text.Split('\n').Should().ContainInOrder("azurerm_container_registry images", "gets a new scope", "and a new principal_id from another resource", "azurerm_user_assigned_identity jobs", "gets a new principal_id", "has several causes, shown with the first one");
     }
 
     [Test]
@@ -96,7 +96,7 @@ public class HtmlReplacementCauseTests
 
         var lines = Lines(RenderWithExpressions(changes, "{\"test_app.b\": {\"net_id\": {\"references\": [\"test_net.a.id\"]}}, \"test_app.c\": {\"rule\": [{\"net_id\": {\"references\": [\"test_net.a.id\"]}}]}}"));
 
-        After(lines, "Replaced without a cause that the plan names").Should().ContainInOrder("test_app c", "The plan does not name the cause.");
+        After(lines, "Replaced, but the plan does not name the full cause").Should().ContainInOrder("test_app c", "The plan does not name the cause.");
     }
 
     [Test]
@@ -108,6 +108,93 @@ public class HtmlReplacementCauseTests
         var html = InsightPlans.RenderWithReferences([Source(), changed, both], ("test_app.c", "net_id", "test_net.a.id"), ("test_app.c", "key", "test_key.k.version"));
 
         Lines(html).Should().ContainInOrder("test_net a", "test_app c", "gets a new net_id", "Through test_key.k, which is changed in place.");
+    }
+
+    [Test]
+    public void SourceThatIsReadDuringApply_IsNamedOutsideTheChains()
+    {
+        var data = InsightPlans.Change("data.test_key.k", "read", null, "{}", "{\"id\": true}");
+        data["mode"] = "data";
+        data.Remove("module_address");
+        var app = InsightPlans.Change("test_app.c", "replace", "{\"key\": \"1\"}", "{}", "{\"key\": true}", replacePaths: "[[\"key\"]]");
+
+        var html = InsightPlans.RenderWithReferences([Source(), Result(), data, app], ("test_app.b", "net_id", "test_net.a.id"), ("test_app.c", "key", "data.test_key.k.id"));
+
+        After(Lines(html), "Replaced, but the plan does not name the full cause").Should().ContainInOrder("test_app c", "Through data.test_key.k, which is read during apply.");
+    }
+
+    /// <summary>A path into a set names the element by its value, which can be a secret, and never by a position.</summary>
+    [Test]
+    public void ReferenceInASet_IsFollowed_WithoutTheValueThatSelectsTheElement()
+    {
+        var app = InsightPlans.Change(
+            "test_app.b", "replace", "{\"rule\": [{\"net_id\": \"SENTINEL\"}]}", "{\"rule\": [{}]}", "{\"rule\": [{\"net_id\": true}]}", "{\"rule\": true}", "{\"rule\": true}", "[[\"rule\", {\"net_id\": \"SENTINEL\"}, \"net_id\"]]");
+
+        var html = RenderWithExpressions([Source(), app], "{\"test_app.b\": {\"rule\": [{\"net_id\": {\"references\": [\"test_net.a.id\"]}}]}}");
+
+        Lines(html).Should().ContainInOrder("test_net a", "test_app b", "gets a new rule");
+        html.Should().NotContain("SENTINEL");
+    }
+
+    /// <summary>The change belongs to two chains, and the one that starts with an added resource replaces nothing.</summary>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public void ChangeWithTwoCauses_IsDrawnForBoth_WhicheverComesFirst(bool addedFirst)
+    {
+        var added = InsightPlans.Change("test_key.k", "create", null, "{\"name\": \"k\"}", "{\"id\": true}");
+        var changed = InsightPlans.Change("test_app.c", "update", "{\"net_id\": \"1\", \"key_id\": \"1\"}", "{}", "{\"net_id\": true, \"key_id\": true}");
+        JsonObject[] changes = addedFirst ? [added, Source(), changed] : [Source(), added, changed];
+
+        var lines = Lines(InsightPlans.RenderWithReferences(changes, ("test_app.c", "net_id", "test_net.a.id"), ("test_app.c", "key_id", "test_key.k.id")));
+
+        lines.Should().ContainInOrder(
+            "test_net a", "test_app c", "gets a new net_id, stays in place", "and a new key_id from another resource",
+            "test_key k", "test_app c", "gets a new key_id, stays in place", "has several causes, shown with the first one");
+    }
+
+    /// <summary>
+    /// A conditional such as <c>var.x ? test_net.a.id : local.other</c> has the same references as a text that contains both.
+    /// </summary>
+    [Test]
+    [Arguments("[\"test_net.a.id\", \"test_net.a\", \"local.other\"]", "true", "net_id can come from test_net.a or local.other. The plan does not say which one.")]
+    [Arguments("[\"test_net.a.id\", \"test_net.z.id\"]", "true", "net_id can come from test_net.a or test_net.z. The plan does not say which one.")]
+    [Arguments("[\"test_net.a.id\", \"test_net.a.key\", \"test_net.z.id\"]", "[true, true]", "net_id can come from test_net.a or test_net.z. The plan does not say which one.")]
+    [Arguments("[\"test_net.a.id\", \"test_net.z.id\", \"local.other\"]", "[true, true]", "net_id can come from test_net.a or test_net.z or local.other. The plan does not say which one.")]
+    public void ValueThatCanComeFromSomethingElse_HasNoProvenCause(string references, string unknown, string text)
+    {
+        var app = InsightPlans.Change("test_app.c", "replace", "{\"net_id\": \"1\"}", "{}", $"{{\"net_id\": {unknown}}}", replacePaths: "[[\"net_id\"]]");
+
+        var lines = Lines(RenderWithExpressions(
+            [Net("a"), Net("z"), Result(), app],
+            $"{{\"test_app.b\": {{\"net_id\": {{\"references\": [\"test_net.a.id\"]}}}}, \"test_app.c\": {{\"net_id\": {{\"references\": {references}}}}}}}"));
+
+        After(lines, "Replaced, but the plan does not name the full cause").Should().ContainInOrder("test_app c", text);
+    }
+
+    [Test]
+    public void ListWithAValueFromEachSource_HasBothAsCauses()
+    {
+        var app = InsightPlans.Change("test_app.c", "replace", "{\"net_ids\": [\"1\", \"2\"]}", "{}", "{\"net_ids\": [true, true]}", replacePaths: "[[\"net_ids\"]]");
+
+        var lines = Lines(RenderWithExpressions([Net("a"), Net("z"), app], "{\"test_app.c\": {\"net_ids\": {\"references\": [\"test_net.a.id\", \"test_net.z.id\"]}}}"));
+
+        lines.Should().ContainInOrder("test_net a", "test_app c", "gets a new net_ids", "test_net z", "test_app c", "has several causes, shown with the first one");
+    }
+
+    /// <summary>Every drawing has a table with the same data (rule 5 of the specification).</summary>
+    [Test]
+    public void EachDrawing_HasATable_WithEachResourceAndTheOneBeforeIt()
+    {
+        var html = InsightPlans.RenderFile(InsightPlans.GroupsPlanPath);
+
+        var chains = html.Split("<ul class=\"chain\"").Skip(1).Where(part => !part.StartsWith(" data-single", StringComparison.Ordinal)).ToList();
+        chains.Should().OnlyContain(part => part.Contains("<summary>Show as table</summary>", StringComparison.Ordinal));
+        Lines(html).Should().ContainInOrder(
+            "Show as table",
+            "♻️ Replace module.network.azurerm_subnet.app | - |", "Start: name 🆔 snet-app → 🆔 snet-apps",
+            "♻️ Replace module.app.azurerm_private_endpoint.sql | module.network.azurerm_subnet.app |", "gets a new subnet_id",
+            "🔄 Change module.app.azurerm_private_dns_a_record.sql | module.app.azurerm_private_endpoint.sql |", "gets a new records, stays in place");
     }
 
     [Test]
@@ -175,6 +262,12 @@ public class HtmlReplacementCauseTests
         "test_net.a", "replace", "{\"id\": \"1\", \"name\": \"old\"}", "{\"name\": \"new\"}", "{\"id\": true}", replacePaths: "[[\"name\"]]");
 
     /// <summary>
+    /// Builds a replaced resource with an edit of its own and two values that are known only after apply.
+    /// </summary>
+    private static JsonObject Net(string name) => InsightPlans.Change(
+        $"test_net.{name}", "replace", "{\"id\": \"1\", \"key\": \"1\", \"name\": \"old\"}", "{\"name\": \"new\"}", "{\"id\": true, \"key\": true}", replacePaths: "[[\"name\"]]");
+
+    /// <summary>
     /// Builds a resource that is replaced because of a new <c>net_id</c>.
     /// </summary>
     private static JsonObject Result() => InsightPlans.Change("test_app.b", "replace", "{\"net_id\": \"1\"}", "{}", "{\"net_id\": true}", replacePaths: "[[\"net_id\"]]");
@@ -211,7 +304,7 @@ public class HtmlReplacementCauseTests
     {
         lines.Should().Contain(heading);
         return lines.SkipWhile(line => line != heading).Skip(1)
-            .TakeWhile(line => !(char.IsAsciiDigit(line[0]) && line.Contains(" edit", StringComparison.Ordinal)) && !line.StartsWith("Replaced without", StringComparison.Ordinal))
+            .TakeWhile(line => !(char.IsAsciiDigit(line[0]) && line.Contains(" edit", StringComparison.Ordinal)) && !line.StartsWith("Replaced, but", StringComparison.Ordinal))
             .ToList();
     }
 }

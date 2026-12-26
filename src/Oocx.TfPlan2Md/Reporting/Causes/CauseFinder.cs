@@ -58,6 +58,8 @@ internal sealed class CauseFinder(ReferenceTracer tracer)
             }
         }
 
+        // A source that is read during apply or changed in place is named, but not why it has a new value.
+        finding.HasGap |= finding.Texts.Count > 0;
         AddReason(finding, change);
         return finding;
     }
@@ -181,14 +183,15 @@ internal sealed class CauseFinder(ReferenceTracer tracer)
     /// <param name="trace">The sources.</param>
     /// <param name="unknownValues">How many values of the attribute are known only after apply.</param>
     /// <returns>
-    /// <c>true</c> for a single source, unless the attribute is a part of something that also refers to a local value.
-    /// Several sources count only if the attribute itself refers to them and has a new value for each.
+    /// <c>true</c> for a single source, unless the value can also come from something that the plan does not explain:
+    /// <c>var.x ? test.a.id : local.b</c> has the same references as a text with both. Several sources count only if the
+    /// attribute itself refers to them and has a new value for each reference.
     /// </returns>
-    private static bool IsProven(ReferenceTrace trace, int unknownValues) => trace.Sources.Count switch
+    private static bool IsProven(ReferenceTrace trace, int unknownValues) => trace.Unresolved.Count == 0 && trace.Sources.Count switch
     {
         0 => false,
-        1 => !trace.IsPart || trace.Unresolved.Count == 0,
-        _ => trace is { IsPart: false, IsIndirect: false } && unknownValues >= trace.Sources.Count,
+        1 => true,
+        _ => trace is { IsPart: false, IsIndirect: false } && unknownValues >= trace.Values,
     };
 
     /// <summary>
@@ -200,7 +203,7 @@ internal sealed class CauseFinder(ReferenceTracer tracer)
     private static void AddGap(CauseFinding finding, ReferenceTrace trace, string name)
     {
         finding.HasGap = true;
-        if (trace.Unresolved.Count > 0)
+        if (trace.Sources.Count == 0)
         {
             foreach (var reference in trace.Unresolved)
             {
@@ -211,7 +214,7 @@ internal sealed class CauseFinder(ReferenceTracer tracer)
         }
 
         var parts = new List<string> { string.Empty, name, " can come from " };
-        foreach (var address in trace.Sources.Keys)
+        foreach (var address in trace.Sources.Keys.Concat(trace.Unresolved).Distinct(StringComparer.Ordinal))
         {
             parts.Add(address);
             parts.Add(" or ");

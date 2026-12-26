@@ -49,16 +49,34 @@ internal static class SameChangeTable
 
             ResourceSummaryLine.WriteDetails(html, resource, context.Values.SummaryDetails(resource));
             html.End().End();
-            WriteChanges(context, resource, extra.Take(MaxListed));
-            if (extra.Count > MaxListed)
-            {
-                WriteFact(html, $"{HtmlWriterExtensions.Number(extra.Count - MaxListed)} more changes in its card");
-            }
+            WriteExtra(context, resource, extra);
+            html.End();
+        }
 
+        foreach (var (larger, extra) in group.Larger)
+        {
+            html.Start("tbody").Start("tr").Attribute("data-element").Start("th").Attribute("scope", "rowgroup").Attribute("colspan", "3");
+            html.Link(context.PlanInsights.Id(larger), $"{HtmlWriterExtensions.Number(larger.Equal.Count)} resources").Text(" that change in the same way").End().End();
+            WriteExtra(context, larger.Equal[0], extra);
             html.End();
         }
 
         html.End();
+    }
+
+    /// <summary>
+    /// Writes the changes that a group does not have, and how many are left out.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="resource">The resource that has them.</param>
+    /// <param name="extra">The changes.</param>
+    private static void WriteExtra(HtmlReportContext context, ResourceChangeModel resource, IReadOnlyList<ComparedChange> extra)
+    {
+        WriteChanges(context, resource, extra.Take(MaxListed));
+        if (extra.Count > MaxListed)
+        {
+            WriteFact(context.Writer, $"{HtmlWriterExtensions.Number(extra.Count - MaxListed)} more changes in its card");
+        }
     }
 
     /// <summary>

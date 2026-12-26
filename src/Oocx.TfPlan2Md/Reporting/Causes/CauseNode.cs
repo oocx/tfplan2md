@@ -28,7 +28,7 @@ internal sealed record CauseNode(IReadOnlyList<ResourceChangeModel> Instances)
     internal IReadOnlyList<string> NewValues { get; set; } = [];
 
     /// <summary>Gets the nodes that are replaced or changed because of this one.</summary>
-    internal List<CauseNode> Results { get; } = [];
+    internal List<CauseResult> Results { get; } = [];
 
     /// <summary>Gets or sets a value indicating whether the node is the result of another one.</summary>
     internal bool IsResult { get; set; }
@@ -48,6 +48,13 @@ internal sealed record CauseNode(IReadOnlyList<ResourceChangeModel> Instances)
 }
 
 /// <summary>
+/// A connection from a cause to its result.
+/// </summary>
+/// <param name="Node">The node that is replaced or changed.</param>
+/// <param name="Attributes">Its attributes that get their new value from the cause.</param>
+internal sealed record CauseResult(CauseNode Node, List<string> Attributes);
+
+/// <summary>
 /// An edit that forces a replacement.
 /// </summary>
 /// <param name="Attribute">The attribute path as the card shows it.</param>
@@ -58,9 +65,10 @@ internal sealed record CauseEdit(string Attribute, AttributeChangeModel? Row);
 /// A node at its place in the drawing.
 /// </summary>
 /// <param name="Node">The node.</param>
+/// <param name="Attributes">The attributes that get their new value from the node before it; none at the start.</param>
 /// <param name="IsLink">Whether the node is drawn elsewhere and this place only links to it.</param>
 /// <param name="Branches">What is replaced or changed because of the node.</param>
-internal sealed record CauseBranch(CauseNode Node, bool IsLink, IReadOnlyList<CauseBranch> Branches)
+internal sealed record CauseBranch(CauseNode Node, IReadOnlyList<string> Attributes, bool IsLink, IReadOnlyList<CauseBranch> Branches)
 {
     /// <summary>
     /// Returns the branch and all branches below it.

@@ -112,7 +112,7 @@ public partial class HtmlViewSwitchTests
         var none = Size(InsightPlans.AllOff);
 
         ((Size([.. InsightPlans.AllOff, "--html-same-changes"]) - none) / Resources).Should().BeInRange(1, 190);
-        ((Size([.. InsightPlans.AllOff, "--html-replacement-causes"]) - none) / Resources).Should().BeInRange(1, 335);
+        ((Size([.. InsightPlans.AllOff, "--html-replacement-causes"]) - none) / Resources).Should().BeInRange(1, 510);
     }
 
     /// <summary>

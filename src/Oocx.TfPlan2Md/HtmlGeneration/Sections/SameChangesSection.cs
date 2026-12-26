@@ -49,8 +49,8 @@ internal static class SameChangesSection
     private static void WriteGroup(HtmlReportContext context, SameChangeGroup group)
     {
         var html = context.Writer;
-        var different = group.Different.Count;
-        var modules = group.Equal.Concat(group.Different.Select(entry => entry.Resource)).Select(resource => resource.ModuleAddress).Distinct(StringComparer.Ordinal).Count();
+        var different = group.DifferentCount;
+        var modules = group.Resources().Select(resource => resource.ModuleAddress).Distinct(StringComparer.Ordinal).Count();
         html.Start("article").Attribute("id", context.PlanInsights.Id(group)).Start("details").Attribute("open");
         html.Start("summary").Start("h3").Element("strong", ActionLabels.Label(TerraformActions.Update)).Text(" ").Text(group.Type).Text(" ")
             .Count(group.Equal.Count + different).Text(" resources").End();
@@ -81,11 +81,11 @@ internal static class SameChangesSection
     /// <param name="group">The group.</param>
     private static void WriteStrip(HtmlWriter html, SameChangeGroup group)
     {
-        html.Start("div", "strip").Attribute("role", "img").Attribute("aria-label", $"{Number(group.Equal.Count)} equal, {Number(group.Different.Count)} different");
-        for (var index = 0; index < group.Different.Count + group.Equal.Count; index++)
+        html.Start("div", "strip").Attribute("role", "img").Attribute("aria-label", $"{Number(group.Equal.Count)} equal, {Number(group.DifferentCount)} different");
+        for (var index = 0; index < group.DifferentCount + group.Equal.Count; index++)
         {
             html.Start("i");
-            if (index < group.Different.Count)
+            if (index < group.DifferentCount)
             {
                 html.Attribute("data-odd");
             }

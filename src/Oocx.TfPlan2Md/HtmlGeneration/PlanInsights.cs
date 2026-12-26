@@ -139,9 +139,13 @@ internal sealed class PlanInsights
             _equal[resource] = group;
         }
 
-        foreach (var different in group.Different)
+        foreach (var resource in group.Different.Select(different => different.Resource))
         {
-            _different[different.Resource] = group;
+            // The card names the group with which the resource shares most.
+            if (!_different.TryGetValue(resource, out var known) || known.Common.Count < group.Common.Count)
+            {
+                _different[resource] = group;
+            }
         }
     }
 

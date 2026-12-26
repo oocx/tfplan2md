@@ -6,6 +6,36 @@
       margin-block: 1rem 0.5rem;
     }
 
+    > details {
+      margin-block-start: 0.6rem;
+    }
+
+    /* The table with the same data as a drawing. */
+    td > small {
+      display: block;
+      font-size: inherit;
+    }
+
+    th > code, td code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    tbody th {
+      font-weight: 400;
+    }
+
+    @container (width < 36rem) {
+      tbody th {
+        font-weight: 600;
+      }
+
+      td:nth-of-type(1)::before {
+        content: "Because of: ";
+        color: var(--fg-muted);
+      }
+    }
+
     li > code, li > a > code {
       white-space: normal;
       overflow-wrap: anywhere;

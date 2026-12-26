@@ -42,6 +42,7 @@ internal static class CauseNodeView
         html.Start("p").Text(node.Resource.Type + " ");
         WriteName(context, node);
         html.End();
+        WriteNewValues(html, branch);
         if (branch.IsLink)
         {
             html.Start("small").Text("has several causes, ").Link(context.PlanInsights.Id(node), "shown with the first one").End();
@@ -102,25 +103,51 @@ internal static class CauseNodeView
     }
 
     /// <summary>
-    /// Writes why the resource is replaced or changed.
+    /// Writes which attributes get a new value from the resource before this one, and which from another one.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="branch">The node with its place in the drawing.</param>
+    internal static void WriteNewValues(HtmlWriter html, CauseBranch branch)
+    {
+        if (branch.Attributes.Count > 0)
+        {
+            WriteAttributes(html, "gets a new ", branch.Attributes, branch.Node.Resource.Action == TerraformActions.Update ? ", stays in place" : string.Empty);
+        }
+
+        var others = branch.Node.NewValues.Except(branch.Attributes, StringComparer.Ordinal).ToList();
+        if (!branch.IsLink && others.Count > 0)
+        {
+            WriteAttributes(html, branch.Attributes.Count > 0 ? "and a new " : "gets a new ", others, " from another resource");
+        }
+    }
+
+    /// <summary>
+    /// Writes a line with attribute names.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="before">The text before the names.</param>
+    /// <param name="attributes">The names.</param>
+    /// <param name="after">The text after the names.</param>
+    private static void WriteAttributes(HtmlWriter html, string before, IReadOnlyList<string> attributes, string after)
+    {
+        html.Start("small").Text(before);
+        for (var index = 0; index < attributes.Count; index++)
+        {
+            html.Text(index == 0 ? string.Empty : ", ").Code(attributes[index]);
+        }
+
+        html.Text(after).End();
+    }
+
+    /// <summary>
+    /// Writes the resource's own edits and the reasons that are no other resource.
     /// </summary>
     /// <param name="context">The report context.</param>
     /// <param name="node">The node.</param>
     /// <param name="isStart">Whether it starts the chain.</param>
-    private static void WriteReasons(HtmlReportContext context, CauseNode node, bool isStart)
+    internal static void WriteReasons(HtmlReportContext context, CauseNode node, bool isStart)
     {
         var html = context.Writer;
-        if (node.NewValues.Count > 0)
-        {
-            html.Start("small").Text("gets a new ");
-            for (var index = 0; index < node.NewValues.Count; index++)
-            {
-                html.Text(index == 0 ? string.Empty : ", ").Code(node.NewValues[index]);
-            }
-
-            html.Text(node.Resource.Action == TerraformActions.Update ? ", stays in place" : string.Empty).End();
-        }
-
         using var values = context.Values.BeginResource(node.Resource);
         var table = new AttributeTableContext(node.Resource, context);
         foreach (var edit in node.Edits)

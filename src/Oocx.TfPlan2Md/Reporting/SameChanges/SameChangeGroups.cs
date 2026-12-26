@@ -6,6 +6,7 @@ namespace Oocx.TfPlan2Md.Reporting.SameChanges;
 /// <remarks>
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 2).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Compares changes and relates the groups (docs/features/171-html-output/).")]
 internal static class SameChangeGroups
 {
     /// <summary>The smallest number of equal resources that form a group.</summary>
@@ -22,7 +23,7 @@ internal static class SameChangeGroups
             .GroupBy(resource => resource.Type, StringComparer.Ordinal)
             .Where(type => type.Count() >= MinResources)
             .SelectMany(type => OfType(type.Key, [.. type.Select(resource => new Candidate(resource, ComparedChanges.Of(resource)))]))
-            .OrderByDescending(group => group.Equal.Count + group.Different.Count)];
+            .OrderByDescending(group => group.Equal.Count + group.DifferentCount)];
 
     /// <summary>
     /// Finds the groups of one resource type.
@@ -42,17 +43,27 @@ internal static class SameChangeGroups
             .ToList();
         var grouped = groups.SelectMany(entry => entry.Group.Equal).ToHashSet<ResourceChangeModel>(ReferenceEqualityComparer.Instance);
 
-        // A resource that has more than one group's changes belongs to the one it shares most with, so its card names one.
-        foreach (var candidate in candidates.Where(candidate => !grouped.Contains(candidate.Resource)))
+        foreach (var (first, group) in groups)
         {
-            var (first, group) = groups.Find(entry => entry.First.Keys.IsSubsetOf(candidate.Keys));
-            group?.Different.Add(new DifferentResource(
-                candidate.Resource,
-                Listed([.. candidate.Changes.Where(change => change.Key is null || !first.Keys.Contains(change.Key))])));
+            group.Different.AddRange(candidates
+                .Where(candidate => !grouped.Contains(candidate.Resource) && first.Keys.IsSubsetOf(candidate.Keys))
+                .Select(candidate => new DifferentResource(candidate.Resource, Extra(candidate, first))));
+            group.Larger.AddRange(groups
+                .Where(other => first.Keys.IsProperSubsetOf(other.First.Keys))
+                .Select(other => new LargerChangeGroup(other.Group, Extra(other.First, first))));
         }
 
         return [.. groups.Select(entry => entry.Group)];
     }
+
+    /// <summary>
+    /// Returns the changes that a group does not have.
+    /// </summary>
+    /// <param name="candidate">The resource with more changes.</param>
+    /// <param name="first">A resource of the group.</param>
+    /// <returns>The changes to list.</returns>
+    private static List<ComparedChange> Extra(Candidate candidate, Candidate first)
+        => Listed([.. candidate.Changes.Where(change => change.Key is null || !first.Keys.Contains(change.Key))]);
 
     /// <summary>
     /// Leaves out the details that belong to a listed change.

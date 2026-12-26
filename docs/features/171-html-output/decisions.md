@@ -1070,6 +1070,44 @@ was checked, what remains uncertain, and one suggested next step.
     chosen cases without drift: the reports hide the same values with and without the step. It stays as a second barrier.
   - **Next:** delivery step 2 of the new views, as described in the entry above.
 
+- **2026-12-26** — Delivery step 2 of the new views is built: the groups of equal changes (`--html-same-changes`), the replacement causes
+  (`--html-replacement-causes`) and the shared mechanism for review notes. **It waits for the Maintainer's approval of the preview.**
+  - **Leftovers of step 1:** a preview now stays on a phone screen. Its position rules had never applied, because `value-popover.css` comes
+    later in the bundle with the same specificity. The report of 5 MB is on the pull request as
+    [artifact 32](https://github.com/oocx/tfplan2md/pull/722/artifacts/32). **Open:** nobody has confirmed that it displays completely (1,245
+    resources, last card `module.m9.azurerm_key_vault.r1239`), so `LargePlanBudget` and R8 stay at 4,194,304 bytes.
+  - **Where the code is:** `Reporting/SameChanges`, `Reporting/Causes`, `Parsing/ConfigurationModule` and `ConfigurationExpression`,
+    `HtmlGeneration/PlanInsights` (what the views found, with ids, before anything is written), `ReviewNoteSource`. A view with review notes
+    adds a source through `IHtmlInsightProvider.CreateReviewNoteSources`. Step 2 has no notes of its own, so a test source tests it.
+  - **Choices the specification leaves open, equal changes:** an import, a move and actions count as changes. An attribute that changes without
+    a row, such as a new empty block, counts too, so it is never hidden in a group. A resource with all changes of several groups is listed in
+    each of them, and its card names the one it shares most with. A group whose resources have all changes of another group and more is one entry
+    there. A resource that has only a part of a group's changes is not listed. With scripts, a link to a card that the
+    new filter hides resets all filters, as every such link does; without scripts it shows this card.
+  - **Choices, causes:** a cause counts only if the plan names no other source. If an attribute also refers to a local value, uses a part of an object
+    or of several blocks, or has fewer new values than references, the report names the candidates and says that the plan does not say which
+    one. So `"${local.prefix}-${test.a.id}"` has no proven cause: a conditional with both has the same references. A list with one new value per
+    reference counts as proven. **Known limit:** a conditional that repeats one reference, such as `var.x ? [a.id, a.id] : [b.id]`, looks like
+    such a list. A value from a
+    resource that is read during apply or changed in place is named, but starts no chain. An added resource can start a chain. If the plan
+    does not say which instance is meant, the instances share one node; an instance that is a cause by itself also has its own. More than
+    twelve results of one resource are folded. The nodes have no resource previews. Each drawing has a closed table with the same data (rule 5), which the approved design does not show.
+  - **Report size**, 1,000 resources (limit 4,194,304 bytes until artifact 32 is confirmed):
+
+    | Plan | All off | Same changes | Causes | All on | Left |
+    |---|---|---|---|---|---|
+    | Test plan of R8 | 3,867,763 | +0 | +0 | 4,039,210 | 155,094 |
+    | The same with 400 links between resources | 3,833,887 | +76,786 | +0 | 4,193,186 | 1,118 |
+    | 600 equal changes, 210 replacements, 190 results in place | 1,723,777 | +115,729 | +247,183 | 2,338,630 | 1,855,674 |
+
+    An equal resource costs about 190 bytes, a resource in a drawing about 620, of which its row in the table is 230. The plan with links has no room left below the old limit, so
+    step 3 needs the new one.
+  - **Checked:** markdown of 232 plans is byte-identical to the build of `f39f7294`; with the two views off, the body of the HTML report is
+    identical too, and with them on, removing exactly their parts gives the same body. One test plan of the causes was made by Terraform 1.14.9
+    from a configuration with every kind of reference (`replacement-causes-plan.json`).
+  - **Review #18** (Codex): REWORK, six findings, all fixed ([reviews.md](reviews.md)).
+  - **Next:** the Maintainer's answers (preview of step 2, artifact 32), then delivery step 3.
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.

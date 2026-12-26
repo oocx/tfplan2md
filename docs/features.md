@@ -752,6 +752,16 @@ The default stays markdown. The file extension never changes the format: `--outp
 - **Network map:** the card of a virtual network shows its address space and subnets to scale, before and after the change,
   from inline and separate `azurerm_subnet` resources. It warns about subnets that overlap or are outside the address
   space, and about a peered network with the same addresses
+- **Traffic matrix:** the card of a network security group shows which source reaches which port, before and after the
+  change, for both directions. It counts Azure's default rules and separate `azurerm_network_security_rule` resources.
+  Each result names the rule that decides it, and opens the rule on hover, focus or click. If the plan does not show
+  whether a rule applies, the result is "Not certain". It warns if the plan opens port 22, 3389, 5985 or 5986 to the
+  Internet, and if a changed rule never takes effect because earlier rules cover all of its traffic
+- **Access tree:** if a plan changes at least one of two or more Azure role assignments, a section before the resource
+  changes shows management groups, subscriptions, resource groups and resources with their role assignments, also
+  eligible ones. Select an identity to see each scope it reaches, and which access is inherited from where. It warns if
+  an identity gets a role at a wider scope than before, or a role that can give access to others: Owner, User Access
+  Administrator or Role Based Access Control Administrator
 - **Conditional Access flow:** the card of a policy (`azuread_conditional_access_policy`, or the same policy as
   `msgraph_resource`) shows who, to what, when and then, with what is excluded. It warns if a user, group or role is newly
   excluded, a grant control is removed, or a policy no longer works because it is off or report-only
@@ -759,7 +769,7 @@ The default stays markdown. The file extension never changes the format: `--outp
   tier and when it deletes it, before and after. It warns if data is deleted earlier, if a rule that deletes data applies
   to more data, for example because a prefix is removed, or if data leaves a tier before its minimum time, which costs a
   fee. A new limit that counts from another event, such as creation instead of the last change, is noted with both limits
-- **Review notes:** the warnings of these three views stand in the card, and "Review before applying" links to them
+- **Review notes:** the warnings of these five views stand in the card, and "Review before applying" links to them
 - **Value explanations** for IPv4 ranges, durations such as `P14D`, the schedules of Container Apps jobs, storage
   replication types and App Service plan sizes. If the value changes, the explanation compares both sides
 - **Search**, copy buttons and keyboard navigation (`/`, `j`, `k`, `e`)
@@ -778,6 +788,8 @@ During the beta, all of these views are on. Each has two options:
 | Replacement causes | `--html-replacement-causes` | `--no-html-replacement-causes` |
 | Resource previews | `--html-resource-previews` | `--no-html-resource-previews` |
 | Network map | `--html-network-map` | `--no-html-network-map` |
+| Traffic matrix | `--html-traffic-matrix` | `--no-html-traffic-matrix` |
+| Access tree | `--html-access-tree` | `--no-html-access-tree` |
 | Conditional Access flow | `--html-conditional-access-flow` | `--no-html-conditional-access-flow` |
 | Lifecycle timeline | `--html-lifecycle-timeline` | `--no-html-lifecycle-timeline` |
 | Value explanations | `--html-value-explanations` | `--no-html-value-explanations` |
@@ -797,6 +809,15 @@ During the beta, all of these views are on. Each has two options:
   says so otherwise.
 - A map shows only subnets in this plan: others can use space that looks empty. A range that is sensitive or known only
   after apply is named, but neither drawn nor compared. IPv6 ranges are compared, but shown only in the table.
+- A traffic matrix shows what the rules of one group do. Routes, other groups and rules outside the plan can change the
+  result. Membership in a service tag or an application security group is not in a plan, and a private range may or may
+  not be part of the virtual network, so results that depend on it are "Not certain". A group that needs more than 12
+  rows, 12 columns or 6 tables per direction shows only its rules. If a group has hundreds of rules for the same port,
+  some checks for warnings are left out, and the card says so.
+- An access tree shows only role assignments in this plan. Access that was granted elsewhere is missing, and members of
+  a group are not listed one by one. A subscription stands inside a management group only if the plan says so. If a scope
+  is known only after apply, the tree says what it refers to, and what it *may* inherit. The list has at most 12
+  identities, those with changes first; the table has all.
 - A flow shows what happens under this policy; other policies can apply too. A policy that is only partly in the plan
   (`msgraph_update_resource`) has no flow. Settings that the flow does not know are named and stay in the attribute table.
 - A timeline never compares days that count from different events (creation, last change, last access). Other rules can

@@ -249,7 +249,7 @@ copy the values.
 `tokens.css`, `base.css`, `layout.css`, one file per component in `components/` (named after
 its root class), `state.css`, `utilities.css` and `print.css`. Native nesting means no
 preprocessor. The build writes the `@layer` order statement first, appends the files in
-layer order, strips comments and whitespace, embeds the result as one `<style>` element and
+layer order, strips comments, whitespace and other characters without a meaning, embeds the result as one `<style>` element and
 puts its hash in the CSP (§3.4). There is no PostCSS or Lightning CSS (R10). Stylelint may
 run in PR Validation next to `html-validate`, never in the .NET build.
 

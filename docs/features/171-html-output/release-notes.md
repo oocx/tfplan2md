@@ -26,7 +26,7 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
 - **Secrets in JSON text (new since 2.0.0-beta.1, both formats):** when a plan makes an attribute with JSON text (`jsonencode`)
   sensitive, the old text no longer shows the secrets in it that did not change. The rest of the old text stays visible.
 
-- **Eight new views (new since 2.0.0-beta.1, HTML only):** all are on by default during the beta.
+- **Ten new views (new since 2.0.0-beta.1, HTML only):** all are on by default during the beta.
   - A **change map** ends the summary of plans with 50 resources or more: one square per resource, by module and risk.
     `--no-html-change-map` switches it off.
   - **Same change, many resources** shows a change that five or more resources of one type have in common only once, and
@@ -38,6 +38,12 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
     assignments and members. `--no-html-resource-previews` switches them off.
   - **Network map** draws the address space and the subnets of a virtual network to scale, before and after, and warns
     about overlaps, also with peered networks in the plan. `--no-html-network-map` switches it off.
+  - **Traffic matrix** shows what a network security group allows and blocks, before and after, with the rule that
+    decides. It warns about management ports that open to the Internet and about rules that never take effect.
+    `--no-html-traffic-matrix` switches it off.
+  - **Access tree** shows who gets access to what through Azure role assignments, including inherited access. It warns
+    about roles that move to a wider scope and about roles that can give access to others. `--no-html-access-tree`
+    switches it off.
   - **Conditional Access flow** shows a policy as who, to what, when and then, for `azuread` and `msgraph`. It warns about
     new exclusions, removed grant controls and policies that are switched off or to report-only.
     `--no-html-conditional-access-flow` switches it off.

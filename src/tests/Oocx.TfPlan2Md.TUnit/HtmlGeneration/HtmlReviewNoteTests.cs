@@ -8,7 +8,7 @@ using TUnit.Core;
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 
 /// <summary>
-/// Tests the review notes with a source made for the test. The first view with notes of its own is the network map.
+/// Tests how the report shows review notes, with a source made for the test. The tests of each view check its own notes.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (Rules for all views, Review notes).
 /// </summary>
 public class HtmlReviewNoteTests
@@ -26,6 +26,23 @@ public class HtmlReviewNoteTests
 
     [Test]
     public void OneNote_IsSingular() => InsightPlans.SectionText(Render(new HtmlViewOptions(), address => address == "test_net.b" ? 1 : 0), "verdict").Should().Contain("🔎 1 review note: test_net.b");
+
+    [Test]
+    [Arguments(10, false)]
+    [Arguments(11, true)]
+    public void NotesOnManyResources_FoldAfterTen(int resources, bool folds)
+    {
+        var changes = Enumerable.Range(0, resources).Select(index => InsightPlans.Change($"azurerm_virtual_network.n{index:d2}", "update", Network("10.0.0.0/8"), Network("10.0.0.0/16")));
+
+        var html = InsightPlans.Render(changes);
+        var verdict = InsightPlans.SectionText(html, "verdict");
+
+        verdict.Should().Contain($"🔎 {resources} review notes: azurerm_virtual_network.n00, ").And.Contain($"azurerm_virtual_network.n{resources - 1:d2}");
+        verdict.Contains("Show 1 more", StringComparison.Ordinal).Should().Be(folds);
+        html.Split("aria-label=\"Preview of azurerm_virtual_network").Length.Should().Be(11, because: "only the links before the fold have previews");
+
+        static string Network(string space) => $"{{\"name\": \"n\", \"address_space\": [\"{space}\"], \"subnet\": [{{\"name\": \"s\", \"address_prefixes\": [\"10.1.0.0/24\"]}}]}}";
+    }
 
     [Test]
     public void ViewThatIsOff_AddsNoNotes()

@@ -32,11 +32,44 @@
         display: none;
       }
 
+      td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--fg-muted);
+      }
+
+      /* A table that names its columns once (Views/DataTableView.cs). */
+      :scope[data-c2] {
+        --c2: attr(data-c2);
+        --c3: attr(data-c3);
+        --c4: attr(data-c4);
+
+        td::before {
+          color: var(--fg-muted);
+        }
+
+        td:nth-child(2)::before {
+          content: var(--c2) ": ";
+        }
+
+        td:nth-child(3)::before {
+          content: var(--c3) ": ";
+        }
+
+        td:nth-child(4)::before {
+          content: var(--c4) ": ";
+        }
+      }
+
       /* As a box of its own, a value moves to the next line as a whole and breaks only when it is wider than the line. */
       :is(th, td) code {
         display: inline-block;
         max-inline-size: 100%;
         white-space: normal;
+      }
+
+      /* The line through a removed value does not reach into a box of its own. */
+      :is(del, ins) code {
+        display: inline;
       }
     }
   }

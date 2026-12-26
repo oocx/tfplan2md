@@ -131,6 +131,7 @@ internal sealed class AzureADModule : IProvider, IValueFormatterProvider, IIconR
     [
         new AzureAdGroupHtmlView(_principalMapper, () => _formatters?.Identity is { Enabled: true }),
         .. AzureAdHtmlView.CreateAll(),
+        new ConditionalAccessPolicyHtmlView(),
     ];
 
     /// <summary>
@@ -171,6 +172,10 @@ internal sealed class AzureADModule : IProvider, IValueFormatterProvider, IIconR
     {
         builder.RegisterPostMergeCallback(AzureAdGroupSummaryRebuilder.UpdateGroupSummaries);
     }
+
+    /// <inheritdoc/>
+    public IEnumerable<HtmlGeneration.ReviewNoteSource> CreateReviewNoteSources()
+        => [new(options => options.ConditionalAccessFlow, model => Shared.ConditionalAccess.PolicyNotes.Find(model, ConditionalAccessPolicyHtmlView.ReadPolicy))];
 
     /// <summary>
     /// Creates the directory roles and members that previews of identities and groups list

@@ -52,6 +52,12 @@ internal sealed record DisplayPart(DisplayPartKind Kind, string Text)
     internal bool IsVerbatimInMarkdown { get; init; }
 
     /// <summary>
+    /// Gets the attribute path whose value the text is, so that a view can write it like that value elsewhere: with its
+    /// name and popover. <c>null</c> for any other text.
+    /// </summary>
+    internal string? ValueOf { get; init; }
+
+    /// <summary>
     /// Creates a code part.
     /// </summary>
     /// <param name="text">The text.</param>

@@ -21,7 +21,20 @@ internal sealed record HtmlInsights(
 {
     /// <summary>Gets the insights of a report without any switchable view.</summary>
     internal static HtmlInsights None { get; } = new(
-        new HtmlViewOptions { ChangeMap = false, SameChanges = false, ReplacementCauses = false, ResourcePreviews = false, ValueExplanations = false }, [], [], []);
+        new HtmlViewOptions
+        {
+            ChangeMap = false,
+            SameChanges = false,
+            ReplacementCauses = false,
+            NetworkMap = false,
+            ConditionalAccessFlow = false,
+            LifecycleTimeline = false,
+            ResourcePreviews = false,
+            ValueExplanations = false,
+        },
+        [],
+        [],
+        []);
 
     /// <summary>Gets the insights with every view on, without knowledge of any provider.</summary>
     internal static HtmlInsights Default { get; } = Create(new HtmlViewOptions(), [], [], []);

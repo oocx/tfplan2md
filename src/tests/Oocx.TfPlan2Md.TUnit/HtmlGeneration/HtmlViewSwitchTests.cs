@@ -19,6 +19,9 @@ public partial class HtmlViewSwitchTests
         ["change-map"] = "id=\"change-map-heading\"",
         ["same-changes"] = "id=\"sc-0\"",
         ["replacement-causes"] = "id=\"rc-0\"",
+        ["network-map"] = "Address map of",
+        ["conditional-access-flow"] = "class=\"flow\"",
+        ["lifecycle-timeline"] = "Timeline of rule",
         ["resource-previews"] = "id=\"rp-0\"",
         ["value-explanations"] = "id=\"ex-0\"",
     };
@@ -26,22 +29,25 @@ public partial class HtmlViewSwitchTests
     [Test]
     public void AllOff_WritesNoneOfTheViews()
     {
-        var html = InsightPlans.RenderShop(InsightPlans.AllOff) + InsightPlans.RenderFile(InsightPlans.GroupsPlanPath, InsightPlans.AllOff);
+        var html = InsightPlans.RenderShop(InsightPlans.AllOff) + InsightPlans.RenderFile(InsightPlans.GroupsPlanPath, InsightPlans.AllOff) + InsightPlans.RenderFile(InsightPlans.ResourceViewsPlanPath, InsightPlans.AllOff);
 
         Marks.Values.Should().OnlyContain(mark => !html.Contains(mark, StringComparison.Ordinal));
         html.Should().NotContain(" data-same").And.NotContain("id=\"fs\"");
     }
 
     [Test]
-    [Arguments("change-map", false)]
-    [Arguments("same-changes", true)]
-    [Arguments("replacement-causes", true)]
-    [Arguments("resource-previews", false)]
-    [Arguments("value-explanations", false)]
-    public void EachView_WorksAsTheOnlyOne(string name, bool groupsPlan)
+    [Arguments("change-map", "insight-views-plan.json")]
+    [Arguments("same-changes", "insight-groups-plan.json")]
+    [Arguments("replacement-causes", "insight-groups-plan.json")]
+    [Arguments("network-map", "insight-resources-plan.json")]
+    [Arguments("conditional-access-flow", "insight-resources-plan.json")]
+    [Arguments("lifecycle-timeline", "insight-resources-plan.json")]
+    [Arguments("resource-previews", "insight-views-plan.json")]
+    [Arguments("value-explanations", "insight-views-plan.json")]
+    public void EachView_WorksAsTheOnlyOne(string name, string plan)
     {
         string[] options = [.. InsightPlans.AllOff, "--html-" + name];
-        var html = groupsPlan ? InsightPlans.RenderFile(InsightPlans.GroupsPlanPath, options) : InsightPlans.RenderShop(options);
+        var html = InsightPlans.RenderFile(Path.Combine("TestData", "Html", plan), options);
 
         Marks.Should().OnlyContain(mark => html.Contains(mark.Value, StringComparison.Ordinal) == (mark.Key == name));
         LinkProblems(html).Should().BeEmpty();
@@ -87,7 +93,7 @@ public partial class HtmlViewSwitchTests
 
         var none = Size(InsightPlans.AllOff);
 
-        // Seven more views follow within 4 MB for 1,000 resources, so these guards sit about a tenth above the sizes measured
+        // More views follow within 5 MB for 1,000 resources, so these guards sit about a tenth above the sizes measured
         // on 2026-12-26: 104 and 102 bytes. With 1,000 resources they take 73 and 98, because larger groups share more.
         BytesPerResource("change-map", none).Should().BeInRange(1, 114);
         BytesPerResource("value-explanations", none).Should().BeInRange(1, 112);
@@ -113,6 +119,56 @@ public partial class HtmlViewSwitchTests
 
         ((Size([.. InsightPlans.AllOff, "--html-same-changes"]) - none) / Resources).Should().BeInRange(1, 190);
         ((Size([.. InsightPlans.AllOff, "--html-replacement-causes"]) - none) / Resources).Should().BeInRange(1, 510);
+    }
+
+    /// <summary>
+    /// Guards the bytes of the views of networks, policies and storage rules with a tenth of a plan that has nothing else:
+    /// 10 networks with 40 subnets and 10 peerings, 20 policies, and 60 rules that all delete earlier. Measured on
+    /// 2026-12-26; with 1,000 resources the report has 4,998,548 bytes, so it is at the limit of 5 MB.
+    /// </summary>
+    [Test]
+    public void ManyNetworksAndPolicies_EachViewStaysSmall()
+    {
+        var changes = Enumerable.Range(0, 10).SelectMany(NetworkChanges).Concat(Enumerable.Range(0, 20).SelectMany(PolicyChanges)).ToList();
+        int Size(params string[] args) => Encoding.UTF8.GetByteCount(InsightPlans.Render(changes.Select(change => change.DeepClone().AsObject()), args));
+
+        var none = Size(InsightPlans.AllOff);
+
+        using var all = new AwesomeAssertions.Execution.AssertionScope();
+        ((Size([.. InsightPlans.AllOff, "--html-network-map"]) - none) / 10).Should().BeInRange(1, 3_560);
+        ((Size([.. InsightPlans.AllOff, "--html-conditional-access-flow"]) - none) / 20).Should().BeInRange(1, 2_490);
+        ((Size([.. InsightPlans.AllOff, "--html-lifecycle-timeline"]) - none) / 60).Should().BeInRange(1, 3_850);
+        Size().Should().BeLessThanOrEqualTo(585_000);
+    }
+
+    /// <summary>
+    /// Returns a network that grows, with four subnets and a peering.
+    /// </summary>
+    private static IEnumerable<System.Text.Json.Nodes.JsonObject> NetworkChanges(int index)
+    {
+        string Space(int length) => $$"""{"name": "vnet-{{index}}", "resource_group_name": "rg-net", "address_space": ["10.{{index}}.0.0/{{length}}"]}""";
+        string Subnet(int subnet, int length) => $$"""{"name": "snet-{{subnet}}", "resource_group_name": "rg-net", "virtual_network_name": "vnet-{{index}}", "address_prefixes": ["10.{{index}}.{{subnet}}.0/{{length}}"]}""";
+
+        yield return InsightPlans.Change($"azurerm_virtual_network.v{index}", "update", Space(22), Space(21));
+        for (var subnet = 0; subnet < 4; subnet++)
+        {
+            yield return InsightPlans.Change($"azurerm_subnet.v{index}s{subnet}", "update", Subnet(subnet, 26), Subnet(subnet, 24));
+        }
+
+        yield return InsightPlans.Change($"azurerm_virtual_network_peering.p{index}", "create", null, $$"""{"name": "peer", "resource_group_name": "rg-net", "virtual_network_name": "vnet-{{index}}", "remote_virtual_network_id": "/subscriptions/s/resourceGroups/rg-net/providers/Microsoft.Network/virtualNetworks/vnet-{{(index + 1) % 10}}"}""");
+    }
+
+    /// <summary>
+    /// Returns a policy that is switched to report-only and a storage policy whose three rules delete earlier.
+    /// </summary>
+    private static IEnumerable<System.Text.Json.Nodes.JsonObject> PolicyChanges(int index)
+    {
+        string Policy(string state, string control) => $$"""{"display_name": "Policy {{index}}", "state": "{{state}}", "conditions": [{"client_app_types": ["all"], "applications": [{"included_applications": ["All"]}], "users": [{"included_users": ["All"], "excluded_groups": ["00000000-0000-0000-0000-{{index:d12}}"]}]}], "grant_controls": [{"operator": "OR", "built_in_controls": [{{control}}]}]}""";
+        string Rule(string name, int days) => $$"""{"name": "{{name}}", "enabled": true, "filters": [{"blob_types": ["blockBlob"], "prefix_match": ["{{name}}/"]}], "actions": [{"base_blob": [{"tier_to_cool_after_days_since_modification_greater_than": 30, "tier_to_archive_after_days_since_modification_greater_than": 90, "delete_after_days_since_modification_greater_than": {{days}}}], "snapshot": [{"delete_after_days_since_creation_greater_than": {{days}}}]}]}""";
+        string Rules(int days) => $$"""{"storage_account_id": "st{{index}}", "rule": [{{Rule("logs", days)}}, {{Rule("exports", days + 20)}}, {{Rule("backup", days + 400)}}]}""";
+
+        yield return InsightPlans.Change($"azuread_conditional_access_policy.c{index}", "update", Policy("enabled", "\"mfa\", \"compliantDevice\""), Policy("enabledForReportingButNotEnforced", "\"mfa\""));
+        yield return InsightPlans.Change($"azurerm_storage_management_policy.l{index}", "update", Rules(400), Rules(300));
     }
 
     /// <summary>

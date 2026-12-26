@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.HtmlGeneration.Views;
+using Oocx.TfPlan2Md.Providers.Shared.ConditionalAccess;
+using Oocx.TfPlan2Md.Providers.Shared.Html;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Payloads;
 
@@ -57,6 +59,7 @@ internal sealed class MsGraphHtmlView(string resourceType) : IHtmlResourceView
         return new HtmlResourceViewParts
         {
             Claimed = claimed,
+            WriteBeforeTable = context.Insights.Options.ConditionalAccessFlow && ReadPolicy(change) is { } policy ? report => PolicyFlowView.Write(report, policy) : null,
             WriteAfterTable = report =>
             {
                 foreach (var (heading, payload) in sections)
@@ -68,6 +71,18 @@ internal sealed class MsGraphHtmlView(string resourceType) : IHtmlResourceView
             },
         };
     }
+
+    /// <summary>
+    /// Reads a Conditional Access policy. <c>msgraph_update_resource</c> can have a part of one, which would be misleading
+    /// as a flow, because it does not say what the rest of the policy is.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <returns>The policy, or <c>null</c> for another resource.</returns>
+    internal static PolicyFlow? ReadPolicy(ResourceChangeModel change)
+        => string.Equals(change.Type, "msgraph_resource", StringComparison.OrdinalIgnoreCase)
+            && MsGraphObjectKinds.Resolve((change.MaskedAfterJson ?? change.MaskedBeforeJson) as System.Text.Json.JsonElement?) == MsGraphObjectKinds.ConditionalAccessPolicy
+                ? PolicyFlow.Read(change, isGraph: true)
+                : null;
 
     /// <summary>
     /// Returns the settings that have one value: the ones the report set aside from the diff, and those of a destroyed

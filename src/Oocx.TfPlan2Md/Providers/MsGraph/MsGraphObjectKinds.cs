@@ -27,13 +27,16 @@ internal sealed record MsGraphObjectKind(string Icon, string Label, IdentityCate
 /// </remarks>
 internal static class MsGraphObjectKinds
 {
+    /// <summary>Gets the kind of a Conditional Access policy.</summary>
+    internal static MsGraphObjectKind ConditionalAccessPolicy { get; } = new("🔐", "CA policy", IdentityCategory.None);
+
     /// <summary>API version prefixes ignored in URLs.</summary>
     private static readonly string[] ApiVersions = ["v1.0/", "beta/"];
 
     /// <summary>The kinds by normalized URL.</summary>
     private static readonly Dictionary<string, MsGraphObjectKind> Kinds = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["identity/conditionalAccess/policies"] = new("🔐", "CA policy", IdentityCategory.None),
+        ["identity/conditionalAccess/policies"] = ConditionalAccessPolicy,
         ["identity/conditionalAccess/namedLocations"] = new("📍", "Named location", IdentityCategory.NamedLocations),
         ["policies/crossTenantAccessPolicy/partners"] = new("🤝", "Cross-tenant partner", IdentityCategory.None),
         ["groups"] = new("👥", "Group", IdentityCategory.Groups),

@@ -1,0 +1,68 @@
+/* A Conditional Access policy in four steps (Providers/Shared/Html/PolicyFlowView.cs): side by side, or from top to
+   bottom in a narrow card. The last step is green only while the policy is enforced. */
+@layer components {
+  @scope (.flow) {
+    :scope {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.75rem;
+      margin-block: 0.75rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    > li {
+      position: relative;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      overflow-wrap: anywhere;
+    }
+
+    > li + li::before {
+      content: "→" / "";
+      position: absolute;
+      inset-block-start: 0.5rem;
+      inset-inline-start: -1.45rem;
+      color: var(--fg-muted);
+    }
+
+    :scope[data-active] > li:last-child {
+      border-color: var(--create);
+      background: var(--ins-bg);
+    }
+
+    p {
+      margin-block: 0.5rem 0.1rem;
+      color: var(--fg-muted);
+      font-size: 0.875rem;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    button {
+      text-align: start;
+    }
+
+    code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    @container (width < 48rem) {
+      :scope {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      > li + li::before {
+        content: "↓" / "";
+        inset: -1.65rem auto auto 0.8rem;
+      }
+    }
+  }
+}

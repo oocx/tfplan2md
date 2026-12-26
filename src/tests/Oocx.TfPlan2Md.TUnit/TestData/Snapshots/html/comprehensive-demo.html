@@ -721,6 +721,16 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azurerm_virtual_network</span> <code>hub</code></h4><span> — <code>🆔 vnet-hub</code> in <code>📁 rg-tfplan2md-demo</code> <code>🌍 eastus</code> <code>🌐 10.0.0.0/16</code></span> <small>ℹ️ 1 finding</small></summary>
 <div>
+<div class="scale-drawing"><svg viewbox="0 0 960 88" role="img" aria-label="Address map of vnet-hub, 10.0.0.0/16"><g class="quiet"><text x="150" y="14">10.0.0.0</text><text x="350" y="14">10.0.64.0</text><text x="550" y="14">10.0.128.0</text><text x="750" y="14">10.0.192.0</text><path d="M150 22V80M350 22V80M550 22V80M750 22V80"></path></g><g transform="translate(0 54)"><text y="-8">New</text><text class="quiet" y="9">10.0.0.0/16</text><rect class="space" x="150" width="800"></rect></g></svg></div>
+<details>
+<summary>Show as table</summary>
+<table class="stacked" aria-label="Address space, subnets and peered networks" data-c2="Range" data-c3="Usable addresses" data-c4="Change">
+<thead>
+<tr><th scope="col">Subnet</th><th scope="col">Range</th><th scope="col">Usable addresses</th><th scope="col">Change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Address space</th><td><code>10.0.0.0/16</code></td><td>-</td><td>➕ Add</td></tr></tbody></table></details>
+<ul class="remarks">
+<li>This shows only subnets in this plan. Other subnets can use space that looks empty.</li></ul>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -742,6 +752,20 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azurerm_virtual_network</span> <code>spoke</code></h4><span> — <code>🆔 vnet-spoke</code> in <code>📁 rg-tfplan2md-demo</code> <code>🌍 eastus</code> <code>🌐 10.1.0.0/16</code> | ➕ 1 subnets | ♻️ 1 subnets</span></summary>
 <div>
+<div class="scale-drawing"><svg viewbox="0 0 960 88" role="img" aria-label="Address map of vnet-spoke, 10.1.0.0/16"><g class="quiet"><text x="150" y="14">10.1.0.0</text><text x="350" y="14">10.1.64.0</text><text x="550" y="14">10.1.128.0</text><text x="750" y="14">10.1.192.0</text><path d="M150 22V80M350 22V80M550 22V80M750 22V80"></path></g><g transform="translate(0 54)"><text y="-8">New</text><text class="quiet" y="9">10.1.0.0/16</text><rect class="space" x="150" width="800"></rect><g data-kind="create">
+<title>snet-app 10.1.1.0/24, 256 addresses</title><rect x="153.1" width="3.1"></rect></g><g data-kind="create">
+<title>snet-db 10.1.20.0/24, 256 addresses</title><rect x="212.5" width="3.1"></rect></g></g></svg></div>
+<details open>
+<summary>Show as table</summary>
+<table class="stacked" aria-label="Address space, subnets and peered networks" data-c2="Range" data-c3="Usable addresses" data-c4="Change">
+<thead>
+<tr><th scope="col">Subnet</th><th scope="col">Range</th><th scope="col">Usable addresses</th><th scope="col">Change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Address space</th><td><code>10.1.0.0/16</code></td><td>-</td><td>➕ Add</td></tr>
+<tr><th scope="row"><a href="#r-module-network-azurerm_subnet-app"><code>snet-app</code></a></th><td><code>10.1.1.0/24</code></td><td>251</td><td>➕ Add</td></tr>
+<tr><th scope="row"><a href="#r-module-network-azurerm_subnet-db"><code>snet-db</code></a></th><td><code>10.1.20.0/24</code></td><td>251</td><td>➕ Add</td></tr></tbody></table></details>
+<ul class="remarks">
+<li>This shows only subnets in this plan. Other subnets can use space that looks empty.</li></ul>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -839,6 +863,17 @@
 <summary>
 <h4><strong>🔄 Change</strong> <span>azurerm_virtual_network</span> <code>branch</code></h4><span> — <code>🆔 vnet-branch</code> in <code>📁 rg-tfplan2md-demo</code> <code>🌍 eastus</code> <code>🌐 10.2.0.0/16</code></span> <small>1 🔧 changed</small></summary>
 <div>
+<div class="scale-drawing"><svg viewbox="0 0 960 88" role="img" aria-label="Address map of vnet-branch, 10.2.0.0/16"><g class="quiet"><text x="150" y="14">10.2.0.0</text><text x="350" y="14">10.2.64.0</text><text x="550" y="14">10.2.128.0</text><text x="750" y="14">10.2.192.0</text><path d="M150 22V80M350 22V80M550 22V80M750 22V80"></path></g><g transform="translate(0 54)"><text y="-8">No change</text><text class="quiet" y="9">10.2.0.0/16</text><rect class="space" x="150" width="800"></rect></g></svg></div>
+<div class="scale-drawing"><svg viewbox="0 0 960 88" role="img" aria-label="Address map of vnet-branch, 10.3.0.0/16"><g class="quiet"><text x="150" y="14">10.3.0.0</text><text x="350" y="14">10.3.64.0</text><text x="550" y="14">10.3.128.0</text><text x="750" y="14">10.3.192.0</text><path d="M150 22V80M350 22V80M550 22V80M750 22V80"></path></g><g transform="translate(0 54)"><text y="-8">After</text><text class="quiet" y="9">10.3.0.0/16</text><rect class="space" x="150" width="800"></rect></g></svg></div>
+<details>
+<summary>Show as table</summary>
+<table class="stacked" aria-label="Address space, subnets and peered networks" data-c2="Range" data-c3="Usable addresses" data-c4="Change">
+<thead>
+<tr><th scope="col">Subnet</th><th scope="col">Range</th><th scope="col">Usable addresses</th><th scope="col">Change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Address space</th><td><code>10.2.0.0/16</code>, <ins><code>10.3.0.0/16</code></ins></td><td>-</td><td>🔄 Change</td></tr></tbody></table></details>
+<ul class="remarks">
+<li>This shows only subnets in this plan. Other subnets can use space that looks empty.</li></ul>
 <table class="attr-table" data-sides="2" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
@@ -961,6 +996,16 @@
 <h4><strong>❌ Destroy</strong> <span>azurerm_virtual_network</span> <code>decom</code></h4><span> — <code>🆔 vnet-old</code> in <code>📁 rg-old</code> <code>🌍 eastus</code> <code>🌐 10.50.0.0/16</code></span></summary>
 <div>
 <p class="note" role="note">❌ Destroyed because the resource is no longer in the configuration</p>
+<div class="scale-drawing"><svg viewbox="0 0 960 88" role="img" aria-label="Address map of vnet-old, 10.50.0.0/16"><g class="quiet"><text x="150" y="14">10.50.0.0</text><text x="350" y="14">10.50.64.0</text><text x="550" y="14">10.50.128.0</text><text x="750" y="14">10.50.192.0</text><path d="M150 22V80M350 22V80M550 22V80M750 22V80"></path></g><g transform="translate(0 54)"><text y="-8">Destroyed</text><text class="quiet" y="9">10.50.0.0/16</text><rect class="space" x="150" width="800"></rect></g></svg></div>
+<details>
+<summary>Show as table</summary>
+<table class="stacked" aria-label="Address space, subnets and peered networks" data-c2="Range" data-c3="Usable addresses" data-c4="Change">
+<thead>
+<tr><th scope="col">Subnet</th><th scope="col">Range</th><th scope="col">Usable addresses</th><th scope="col">Change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Address space</th><td><code>10.50.0.0/16</code></td><td>-</td><td>❌ Destroy</td></tr></tbody></table></details>
+<ul class="remarks">
+<li>This shows only subnets in this plan. Other subnets can use space that looks empty.</li></ul>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>

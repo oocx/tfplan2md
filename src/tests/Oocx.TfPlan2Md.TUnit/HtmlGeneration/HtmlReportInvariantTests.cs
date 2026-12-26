@@ -392,7 +392,10 @@ public partial class HtmlReportInvariantTests
     private static IEnumerable<string> SelfContainmentProblems(string html)
     {
         string[] forbiddenTokens = ["<link", "<iframe", "<img", "<object", "<embed", "<base", " src=", " style=", "url(", "@import"];
-        foreach (var forbidden in forbiddenTokens.Where(token => html.Contains(token, StringComparison.OrdinalIgnoreCase)))
+
+        // The hatching of a drawing refers to a pattern in the same drawing. Any other address is forbidden.
+        var withoutPatterns = html.Replace(" fill=\"url(#ht-", " fill=\"(#ht-", StringComparison.Ordinal);
+        foreach (var forbidden in forbiddenTokens.Where(token => withoutPatterns.Contains(token, StringComparison.OrdinalIgnoreCase)))
         {
             yield return $"contains '{forbidden}'";
         }

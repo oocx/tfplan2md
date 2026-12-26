@@ -1,0 +1,123 @@
+/* Rows of bars on a common scale (Views/ScaleDrawing.cs): the map of a virtual network and the timeline of a storage
+   management policy. A narrow card scrolls the drawing; the table below it has the same data. */
+@layer components {
+  @scope (.scale-drawing) {
+    :scope {
+      overflow-x: auto;
+      margin-block: 0.75rem 0.25rem;
+    }
+
+    svg {
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 44rem;
+    }
+
+    text {
+      fill: var(--fg);
+      font-size: 13px;
+    }
+
+    .quiet, .quiet text {
+      fill: var(--fg-muted);
+    }
+
+    /* The name of a row, and the line at its end. */
+    [transform] > text:first-child {
+      font-weight: 600;
+    }
+
+    .quiet path {
+      stroke: var(--border);
+    }
+
+    /* A row's origin is the baseline of its name. */
+    g > rect {
+      y: -26px;
+      height: 44px;
+    }
+
+    .space {
+      fill: var(--bg-inset);
+      stroke: var(--border);
+    }
+
+    [transform] > path {
+      stroke: var(--delete);
+      stroke-width: 2;
+    }
+
+    .hatch rect {
+      fill: var(--del-bg);
+    }
+
+    .hatch path {
+      stroke: var(--delete);
+      stroke-width: 3;
+    }
+
+    .clash {
+      stroke: var(--delete);
+    }
+
+    [data-kind] {
+      --tone: var(--fg-muted);
+    }
+
+    [data-kind="create"] {
+      --tone: var(--create);
+    }
+
+    [data-kind="update"] {
+      --tone: var(--update);
+    }
+
+    [data-kind="replace"] {
+      --tone: var(--replace);
+    }
+
+    [data-kind="delete"] {
+      --tone: var(--delete);
+    }
+
+    [data-kind] > rect {
+      y: -18px;
+      height: 28px;
+      rx: 4px;
+      fill: color-mix(in oklab, var(--tone) 20%, var(--bg));
+      stroke: var(--tone);
+    }
+
+    /* From light to dark, the colder the tier. The names are in the bars, their titles and the table. */
+    [data-kind="start"] {
+      --tone: #84b9f3;
+      --on: #10233a;
+    }
+
+    [data-kind="cool"] {
+      --tone: #5ba3f0;
+      --on: #0b1a2c;
+    }
+
+    [data-kind="cold"] {
+      --tone: #2f6fc4;
+      --on: #fff;
+    }
+
+    [data-kind="archive"] {
+      --tone: #174a92;
+      --on: #fff;
+    }
+
+    [data-kind="start"], [data-kind="cool"], [data-kind="cold"], [data-kind="archive"] {
+      rect {
+        fill: var(--tone);
+        stroke: none;
+      }
+
+      text {
+        fill: var(--on);
+      }
+    }
+  }
+}

@@ -37,7 +37,18 @@ internal static class InsightNotes
         foreach (var note in insights.NotesOf(change))
         {
             html.Start("p", "note").Attribute("role", "note").Attribute("data-tone", "warning").Text("⚠️\u00A0");
-            WriteParts(html, note.Parts);
+            foreach (var part in note.Parts)
+            {
+                if (part.ValueOf is { } path)
+                {
+                    FactValueView.Write(context, change, path, part.Text);
+                }
+                else
+                {
+                    WriteParts(html, [part]);
+                }
+            }
+
             html.End();
         }
 

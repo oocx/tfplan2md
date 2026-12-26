@@ -17,6 +17,9 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM;
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider registration module naturally references all provider-specific types (mappers, factories, formatters, icon providers). Coupling is marginally over threshold (22 vs 21) after mapper registry refactoring.")]
 internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IParentChildRelationshipProvider, IHtmlResourceViewProvider, IHtmlInsightProvider
 {
+    /// <summary>The virtual networks of the plan that is being rendered.</summary>
+    private readonly Networks.NetworkMaps _networkMaps = new();
+
     private readonly LargeValueFormat _largeValueFormat;
     private readonly IPrincipalMapper _principalMapper;
     private readonly EnrichedAzureScopeFormatter? _scopeFormatter;
@@ -91,7 +94,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
     /// </summary>
     /// <returns>The views.</returns>
     public IEnumerable<HtmlGeneration.Views.IHtmlResourceView> CreateHtmlResourceViews()
-        => [Html.FirewallRuleCollectionHtmlView.Network, Html.FirewallRuleCollectionHtmlView.Application, Html.NetworkSecurityGroupHtmlView.Instance, Html.FirewallPolicyRuleCollectionGroupHtmlView.Instance, new Html.RoleAssignmentHtmlView(_roleDefinitionResolver, _principalMapper, _scopeFormatter)];
+        => [Html.FirewallRuleCollectionHtmlView.Network, Html.FirewallRuleCollectionHtmlView.Application, Html.NetworkSecurityGroupHtmlView.Instance, Html.FirewallPolicyRuleCollectionGroupHtmlView.Instance, new Html.RoleAssignmentHtmlView(_roleDefinitionResolver, _principalMapper, _scopeFormatter), new Html.NetworkMapHtmlView("azurerm_virtual_network", _networkMaps), new Html.NetworkMapHtmlView("azurerm_subnet", _networkMaps), new Html.LifecycleTimelineHtmlView()];
 
     /// <summary>
     /// Creates the explainers of AzureRM values (docs/features/171-html-output/specification-html-insights.md, view 10).
@@ -99,6 +102,10 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
     /// <returns>The explainers.</returns>
     public IEnumerable<HtmlGeneration.Explanations.IValueExplainer> CreateValueExplainers()
         => [new Html.Explanations.SubnetExplainer(), new Html.Explanations.ContainerAppJobScheduleExplainer(), Html.Explanations.KnownValueExplainer.StorageReplication, Html.Explanations.KnownValueExplainer.AppServicePlanSize];
+
+    /// <inheritdoc/>
+    public IEnumerable<HtmlGeneration.ReviewNoteSource> CreateReviewNoteSources()
+        => [new(options => options.NetworkMap, _networkMaps.Notes), new(options => options.LifecycleTimeline, Lifecycle.LifecycleNotes.Find)];
 
     /// <summary>
     /// Creates the role assignments that previews of identities and groups list

@@ -45,6 +45,14 @@
       overflow: visible;
     }
 
+    .scale-drawing {
+      overflow: visible;
+
+      svg {
+        min-inline-size: 0;
+      }
+    }
+
     .rule-table table {
       table-layout: fixed;
     }

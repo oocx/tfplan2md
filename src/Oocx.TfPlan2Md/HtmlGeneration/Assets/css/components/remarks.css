@@ -1,0 +1,16 @@
+/* What a view leaves out or cannot know, below its drawing (Views/RemarksView.cs). */
+@layer components {
+  @scope (.remarks) {
+    :scope {
+      margin-block: 0.4rem 1rem;
+      padding-inline-start: 1.1rem;
+      color: var(--fg-muted);
+      font-size: 0.875rem;
+    }
+
+    code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}

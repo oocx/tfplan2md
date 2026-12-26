@@ -13,7 +13,8 @@
 <p>⚠️ Review before applying:</p>
 <ul>
 <li>❌ 1 resource is destroyed</li>
-<li>♻️ 1 resource is replaced</li></ul></section></header>
+<li>♻️ 1 resource is replaced</li>
+<li>🔎 1 review note: <a href="#r-msgraph_resource-block_legacy" interestfor="rp-0"><code>msgraph_resource.block_legacy</code></a></li></ul></section></header>
 <nav class="navigator" aria-labelledby="navigator-heading">
 <h2 id="navigator-heading">Resources</h2>
 <ol>
@@ -100,6 +101,33 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>msgraph_resource</span> <code>require_mfa</code></h4><span> — <code>🔐 CA policy</code> <code data-wrap="words">Require MFA for administrators</code> <code>🧪 Report-only</code></span></summary>
 <div>
+<ol class="flow" aria-label="Steps of the policy">
+<li><strong>👤 Who</strong>
+<ul>
+<li><button type="button" interestfor="idp-0" popovertarget="idp-0" popovertargetaction="show" aria-label="🛡️ Global Administrator, show ID"><code>🛡️ Global Administrator</code></button></li>
+<li><button type="button" interestfor="idp-1" popovertarget="idp-1" popovertargetaction="show" aria-label="🛡️ Security Administrator, show ID"><code data-wrap="words">🛡️ Security Administrator</code></button></li></ul>
+<p>Except</p>
+<ul>
+<li><button type="button" interestfor="idp-2" popovertarget="idp-2" popovertargetaction="show" aria-label="👤 Break Glass Account, show ID"><code>👤 Break Glass Account</code></button></li>
+<li><button type="button" interestfor="idp-3" popovertarget="idp-3" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li></ul></li>
+<li><strong>🖥️ To what</strong>
+<ul>
+<li><button type="button" interestfor="idp-4" popovertarget="idp-4" popovertargetaction="show" aria-label="All cloud apps, show ID"><code>All cloud apps</code></button></li></ul></li>
+<li><strong>🌍 When</strong>
+<ul>
+<li>Any device platform</li>
+<li>Location: <code data-kind="unknown">⏳ known after apply</code></li>
+<li>Any client app</li></ul></li>
+<li><strong>🔒 Then</strong>
+<ul>
+<li>Require multifactor authentication</li></ul>
+<p>State</p>
+<ul>
+<li><span>🧪 Report-only</span></li>
+<li>Report-only: this policy does not block anything.</li></ul></li></ol>
+<ul class="remarks">
+<li>This is what happens under this policy. Other policies can apply too.</li>
+<li>The policy has more settings, which are only in the table: <code>conditions.locations</code>.</li></ul>
 <section class="payload" aria-label="Body of msgraph_resource.require_mfa">
 <p><strong>Body</strong></p>
 <table class="attr-table" data-sides="1" aria-label="Body">
@@ -108,7 +136,7 @@
 <tbody>
 <tr><th scope="row"><span>conditions.<wbr>applications.<wbr></span>includeApplications</th><td>
 <ul class="collection">
-<li><button type="button" interestfor="idp-0" popovertarget="idp-0" popovertargetaction="show" aria-label="All cloud apps, show ID"><code>All cloud apps</code></button></li></ul></td></tr>
+<li><button type="button" interestfor="idp-4" popovertarget="idp-4" popovertargetaction="show" aria-label="All cloud apps, show ID"><code>All cloud apps</code></button></li></ul></td></tr>
 <tr><th scope="row"><span>conditions.<wbr></span>clientAppTypes</th><td>
 <ul class="collection">
 <li><code>all</code></li></ul></td></tr>
@@ -122,14 +150,14 @@
 <tr data-element="group"><th scope="rowgroup" colspan="2"><span>conditions.<wbr></span>users</th></tr>
 <tr data-depth="1"><th scope="row">excludeGroups</th><td>
 <ul class="collection">
-<li><button type="button" interestfor="idp-1" popovertarget="idp-1" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li></ul></td></tr>
+<li><button type="button" interestfor="idp-3" popovertarget="idp-3" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li></ul></td></tr>
 <tr data-depth="1"><th scope="row">excludeUsers</th><td>
 <ul class="collection">
 <li><button type="button" interestfor="idp-2" popovertarget="idp-2" popovertargetaction="show" aria-label="👤 Break Glass Account, show ID"><code>👤 Break Glass Account</code></button></li></ul></td></tr>
 <tr data-depth="1"><th scope="row">includeRoles</th><td>
 <ul class="collection">
-<li><button type="button" interestfor="idp-3" popovertarget="idp-3" popovertargetaction="show" aria-label="🛡️ Global Administrator, show ID"><code>🛡️ Global Administrator</code></button></li>
-<li><button type="button" interestfor="idp-4" popovertarget="idp-4" popovertargetaction="show" aria-label="🛡️ Security Administrator, show ID"><code data-wrap="words">🛡️ Security Administrator</code></button></li></ul></td></tr></tbody></table></section>
+<li><button type="button" interestfor="idp-0" popovertarget="idp-0" popovertargetaction="show" aria-label="🛡️ Global Administrator, show ID"><code>🛡️ Global Administrator</code></button></li>
+<li><button type="button" interestfor="idp-1" popovertarget="idp-1" popovertargetaction="show" aria-label="🛡️ Security Administrator, show ID"><code data-wrap="words">🛡️ Security Administrator</code></button></li></ul></td></tr></tbody></table></section>
 <p><strong>Provider settings</strong></p><dl class="rule-header">
 <div><dt>API version</dt><dd><code>v1.0</code></dd></div>
 <div><dt>URL</dt><dd><code>identity/conditionalAccess/policies</code></dd></div>
@@ -140,36 +168,62 @@
 <thead>
 <tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
 <tbody>
-<tr><td>All cloud apps</td><td><code>All</code></td><td>built-in keyword</td></tr>
-<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr>
-<tr><td>Break Glass Account</td><td><code>11111111-1111-4111-8111-111111111111</code></td><td>mapping: users</td></tr>
 <tr><td>Global Administrator</td><td><code>62e90394-69f5-4237-9190-012177145e10</code></td><td>built-in</td></tr>
-<tr><td>Security Administrator</td><td><code>194ae4cb-b126-40b2-bd5b-6091b380977d</code></td><td>built-in</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-0" role="group" aria-label="ID of All cloud apps">
-<p><strong>All cloud apps</strong></p>
-<p>ID <code data-copy>All</code></p>
-<p>Source: built-in keyword</p></div>
-<div class="value-popover" popover id="idp-1" role="group" aria-label="ID of Service Desk">
-<p><strong>Service Desk</strong></p>
-<p>ID <code data-copy>23232323-2323-4323-8323-232323232323</code></p>
-<p>Source: mapping: groups</p></div>
+<tr><td>Security Administrator</td><td><code>194ae4cb-b126-40b2-bd5b-6091b380977d</code></td><td>built-in</td></tr>
+<tr><td>Break Glass Account</td><td><code>11111111-1111-4111-8111-111111111111</code></td><td>mapping: users</td></tr>
+<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr>
+<tr><td>All cloud apps</td><td><code>All</code></td><td>built-in keyword</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-0" role="group" aria-label="ID of Global Administrator">
+<p><strong>Global Administrator</strong></p>
+<p>ID <code data-copy>62e90394-69f5-4237-9190-012177145e10</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="idp-1" role="group" aria-label="ID of Security Administrator">
+<p><strong>Security Administrator</strong></p>
+<p>ID <code data-copy>194ae4cb-b126-40b2-bd5b-6091b380977d</code></p>
+<p>Source: built-in</p></div>
 <div class="value-popover" popover id="idp-2" role="group" aria-label="ID of Break Glass Account">
 <p><strong>Break Glass Account</strong></p>
 <p>ID <code data-copy>11111111-1111-4111-8111-111111111111</code></p>
 <p>Source: mapping: users</p></div>
-<div class="value-popover" popover id="idp-3" role="group" aria-label="ID of Global Administrator">
-<p><strong>Global Administrator</strong></p>
-<p>ID <code data-copy>62e90394-69f5-4237-9190-012177145e10</code></p>
-<p>Source: built-in</p></div>
-<div class="value-popover" popover id="idp-4" role="group" aria-label="ID of Security Administrator">
-<p><strong>Security Administrator</strong></p>
-<p>ID <code data-copy>194ae4cb-b126-40b2-bd5b-6091b380977d</code></p>
-<p>Source: built-in</p></div></div></details></article>
+<div class="value-popover" popover id="idp-3" role="group" aria-label="ID of Service Desk">
+<p><strong>Service Desk</strong></p>
+<p>ID <code data-copy>23232323-2323-4323-8323-232323232323</code></p>
+<p>Source: mapping: groups</p></div>
+<div class="value-popover" popover id="idp-4" role="group" aria-label="ID of All cloud apps">
+<p><strong>All cloud apps</strong></p>
+<p>ID <code data-copy>All</code></p>
+<p>Source: built-in keyword</p></div></div></details></article>
 <article class="resource" id="r-msgraph_resource-block_legacy" data-action="update" data-address="msgraph_resource.block_legacy" data-fp="0" data-ft="0">
 <details>
 <summary>
 <h4><strong>🔄 Change</strong> <span>msgraph_resource</span> <code>block_legacy</code></h4><span> — <code>🔐 CA policy</code> <code data-wrap="words">Block legacy authentication</code> <code>🧪 Report-only → 🟢 On</code></span> <small>2 🔧 changed</small></summary>
 <div>
+<p class="note" role="note" data-tone="warning">⚠️ Newly excluded: <button type="button" interestfor="idp-5" popovertarget="idp-5" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button>. This policy does not apply to them, even if it also includes them.</p>
+<ol class="flow" aria-label="Steps of the policy" data-active>
+<li><strong>👤 Who</strong>
+<ul>
+<li><button type="button" interestfor="idp-6" popovertarget="idp-6" popovertargetaction="show" aria-label="All users, show ID"><code>All users</code></button></li></ul>
+<p>Except</p>
+<ul>
+<li><button type="button" interestfor="idp-7" popovertarget="idp-7" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li>
+<li><ins>➕ <button type="button" interestfor="idp-5" popovertarget="idp-5" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></ins></li></ul></li>
+<li><strong>🖥️ To what</strong>
+<ul>
+<li>Not set</li></ul></li>
+<li><strong>🌍 When</strong>
+<ul>
+<li>Any device platform</li>
+<li>Any location</li>
+<li>Client app: Exchange ActiveSync clients</li>
+<li>Client app: Other clients</li></ul></li>
+<li><strong>🔒 Then</strong>
+<ul>
+<li>Block access</li></ul>
+<p>State</p>
+<ul>
+<li><del>🧪 Report-only</del> → <ins>🟢 On</ins></li></ul></li></ol>
+<ul class="remarks">
+<li>This is what happens under this policy. Other policies can apply too.</li></ul>
 <section class="payload" aria-label="Body of msgraph_resource.block_legacy">
 <p><strong>Body</strong></p>
 <table class="attr-table" data-sides="2" aria-label="Body">
@@ -178,30 +232,35 @@
 <tbody>
 <tr><th scope="row"><span>conditions.<wbr>users.<wbr></span>excludeGroups</th><td>
 <ul class="collection">
-<li><button type="button" interestfor="idp-5" popovertarget="idp-5" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li></ul></td><td>
+<li><button type="button" interestfor="idp-7" popovertarget="idp-7" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li></ul></td><td>
 <ul class="collection">
-<li><button type="button" interestfor="idp-5" popovertarget="idp-5" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li>
-<li><ins><button type="button" interestfor="idp-6" popovertarget="idp-6" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></ins></li></ul></td></tr>
+<li><button type="button" interestfor="idp-7" popovertarget="idp-7" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></li>
+<li><ins><button type="button" interestfor="idp-5" popovertarget="idp-5" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></ins></li></ul></td></tr>
 <tr><th scope="row">state</th><td><del><code>enabledForReportingButNotEnforced</code></del></td><td><ins><code>enabled</code></ins></td></tr></tbody></table></section>
 <p><strong>Provider settings</strong></p><dl class="rule-header">
 <div><dt>API version</dt><dd><code>v1.0</code></dd></div>
 <div><dt>URL</dt><dd><code>identity/conditionalAccess/policies</code></dd></div>
 <div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl>
 <details class="identifiers">
-<summary>🆔 Identifiers (2)</summary>
+<summary>🆔 Identifiers (3)</summary>
 <table>
 <thead>
 <tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
 <tbody>
-<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr>
-<tr><td>Platform Engineers</td><td><code>22222222-2222-4222-8222-222222222222</code></td><td>mapping: groups</td></tr></tbody></table></details>
-<div class="value-popover" popover id="idp-5" role="group" aria-label="ID of Service Desk">
-<p><strong>Service Desk</strong></p>
-<p>ID <code data-copy>23232323-2323-4323-8323-232323232323</code></p>
-<p>Source: mapping: groups</p></div>
-<div class="value-popover" popover id="idp-6" role="group" aria-label="ID of Platform Engineers">
+<tr><td>Platform Engineers</td><td><code>22222222-2222-4222-8222-222222222222</code></td><td>mapping: groups</td></tr>
+<tr><td>All users</td><td><code>All</code></td><td>built-in keyword</td></tr>
+<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-5" role="group" aria-label="ID of Platform Engineers">
 <p><strong>Platform Engineers</strong></p>
 <p>ID <code data-copy>22222222-2222-4222-8222-222222222222</code></p>
+<p>Source: mapping: groups</p></div>
+<div class="value-popover" popover id="idp-6" role="group" aria-label="ID of All users">
+<p><strong>All users</strong></p>
+<p>ID <code data-copy>All</code></p>
+<p>Source: built-in keyword</p></div>
+<div class="value-popover" popover id="idp-7" role="group" aria-label="ID of Service Desk">
+<p><strong>Service Desk</strong></p>
+<p>ID <code data-copy>23232323-2323-4323-8323-232323232323</code></p>
 <p>Source: mapping: groups</p></div></div></details></article>
 <article class="resource" id="r-msgraph_resource-app" data-action="create" data-address="msgraph_resource.app" data-fp="0" data-ft="0">
 <details>
@@ -329,6 +388,13 @@
 <div><dt>API version</dt><dd><code>v1.0</code></dd></div>
 <div><dt>URL</dt><dd><code>policies/crossTenantAccessPolicy/partners</code></dd></div>
 <div><dt>Ignore missing property</dt><dd><code>✅ true</code></dd></div></dl></div></details></article></section></section></main>
+<div class="value-popover preview" popover id="rp-0" data-print role="group" aria-label="Preview of msgraph_resource.block_legacy">
+<p><strong>🔄 Change</strong> msgraph_resource <code>block_legacy</code></p>
+<table>
+<tbody>
+<tr><th scope="row">body.conditions.users.excludeGroups</th><td><ins><code>22222222-2222-4222-8222-222222222222</code></ins> </td></tr>
+<tr><th scope="row">body.state</th><td><del><code>enabledForReportingButNotEnforced</code></del> → <ins><code>enabled</code></ins></td></tr></tbody></table>
+<p><a href="#r-msgraph_resource-block_legacy">Open resource</a></p></div>
 <div class="value-popover" popover="hint" id="ex-0" role="tooltip">
 <p><strong>198.51.100.0/24</strong> 198.51.100.0 – 198.51.100.255, 256 addresses</p></div>
 <script>/* script */</script></body></html>

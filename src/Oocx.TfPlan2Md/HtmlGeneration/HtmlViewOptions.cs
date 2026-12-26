@@ -18,6 +18,15 @@ internal sealed record HtmlViewOptions
     /// <summary>Gets a value indicating whether the report shows which edit causes which replacements.</summary>
     internal bool ReplacementCauses { get; init; } = true;
 
+    /// <summary>Gets a value indicating whether the card of a virtual network shows its address space to scale.</summary>
+    internal bool NetworkMap { get; init; } = true;
+
+    /// <summary>Gets a value indicating whether the card of a Conditional Access policy shows the policy step by step.</summary>
+    internal bool ConditionalAccessFlow { get; init; } = true;
+
+    /// <summary>Gets a value indicating whether the card of a storage management policy shows how long data stays where.</summary>
+    internal bool LifecycleTimeline { get; init; } = true;
+
     /// <summary>Gets a value indicating whether a name or ID of another resource opens a preview of that resource.</summary>
     internal bool ResourcePreviews { get; init; } = true;
 

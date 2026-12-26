@@ -51,6 +51,9 @@ internal static class ReportBrowser
     /// <summary>The TestData plan with groups of equal changes and with replacement chains.</summary>
     internal const string Groups = "Html/insight-groups-plan.json";
 
+    /// <summary>The TestData plan with networks, Conditional Access policies and storage rules.</summary>
+    internal const string ResourceViews = "Html/insight-resources-plan.json";
+
     /// <summary>The TestData plan with a role assignment whose ABAC condition has a summary table.</summary>
     internal const string ConditionSummary = "issue-695-condition-plan.json";
 

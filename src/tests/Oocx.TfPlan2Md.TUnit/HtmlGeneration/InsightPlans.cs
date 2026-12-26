@@ -10,7 +10,10 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 internal static class InsightPlans
 {
     /// <summary>The options that switch every view off.</summary>
-    internal static readonly string[] AllOff = ["--no-html-change-map", "--no-html-same-changes", "--no-html-replacement-causes", "--no-html-resource-previews", "--no-html-value-explanations"];
+    internal static readonly string[] AllOff = ["--no-html-change-map", "--no-html-same-changes", "--no-html-replacement-causes", "--no-html-network-map", "--no-html-conditional-access-flow", "--no-html-lifecycle-timeline", "--no-html-resource-previews", "--no-html-value-explanations"];
+
+    /// <summary>What can follow the notes and the view of a resource in its card.</summary>
+    private static readonly string[] ViewEnds = ["<table class=\"attr-table\"", "<p>No attribute changes", "</article>"];
 
     /// <summary>The TestData plan with 57 changes in four modules that shows every view of the first delivery step.</summary>
     internal static readonly string ShopPlanPath = Path.Combine("TestData", "Html", "insight-views-plan.json");
@@ -20,6 +23,11 @@ internal static class InsightPlans
 
     /// <summary>The TestData plan with groups of equal changes and with replacement chains.</summary>
     internal static readonly string GroupsPlanPath = Path.Combine("TestData", "Html", "insight-groups-plan.json");
+
+    /// <summary>
+    /// The TestData plan with networks, Conditional Access policies and storage rules. The preview report shows it too.
+    /// </summary>
+    internal static readonly string ResourceViewsPlanPath = Path.Combine("TestData", "Html", "insight-resources-plan.json");
 
     /// <summary>
     /// The plan that Terraform 1.14.9 made from a configuration with every kind of reference: direct, through a local
@@ -145,6 +153,28 @@ internal static class InsightPlans
 
         return change;
     }
+
+    /// <summary>
+    /// Returns the card of a resource without what comes after its first attribute table.
+    /// </summary>
+    /// <param name="html">The report.</param>
+    /// <param name="address">The address.</param>
+    /// <returns>The markup of the notes and of the resource's own view; empty if there is no such card.</returns>
+    internal static string ViewMarkup(string html, string address)
+    {
+        var start = html.IndexOf($"data-address=\"{System.Net.WebUtility.HtmlEncode(address)}\"", StringComparison.Ordinal);
+        var end = start < 0 ? -1 : ViewEnds.Select(marker => html.IndexOf(marker, start, StringComparison.Ordinal)).Where(index => index >= 0).Min();
+        return start < 0 ? string.Empty : html[start..end];
+    }
+
+    /// <summary>
+    /// Returns the texts of the review notes in the cards.
+    /// </summary>
+    /// <param name="html">The report.</param>
+    /// <returns>The notes in the order of the report.</returns>
+    internal static List<string> Notes(string html)
+        => html.Split("<p class=\"note\" role=\"note\" data-tone=\"warning\">").Skip(1).Select(part => Text(part[..part.IndexOf("</p>", StringComparison.Ordinal)]))
+            .Where(note => !note.Contains("managed both inline and as separate resources", StringComparison.Ordinal)).ToList();
 
     /// <summary>
     /// Parses a plan built from resource changes and references.

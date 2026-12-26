@@ -52,6 +52,9 @@ public static class HelpTextProvider
             ("--html-change-map", "Map of all resources at the end of the summary, from 50 resources."),
             ("--html-same-changes", "Groups of 5 or more resources with the same change, and the ones that differ."),
             ("--html-replacement-causes", "The edit that starts a chain of replacements, and what it replaces or changes."),
+            ("--html-network-map", "Address space and subnets of a virtual network, drawn to scale."),
+            ("--html-conditional-access-flow", "Conditional Access policy in four steps: who, to what, when, then."),
+            ("--html-lifecycle-timeline", "Days that blobs stay in each storage tier until they are deleted."),
             ("--html-resource-previews", "Preview of the resource behind a name or ID."),
             ("--html-value-explanations", "Explanation of address ranges, durations, schedules, storage replication and App Service plan sizes."),
         };

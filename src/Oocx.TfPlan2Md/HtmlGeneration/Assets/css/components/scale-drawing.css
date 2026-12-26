@@ -120,4 +120,9 @@
       }
     }
   }
+
+  /* Below the table of a drawing and its remarks, the next rule starts. */
+  .scale-drawing ~ :is(details, .remarks) + p {
+    margin-block-start: 1.75rem;
+  }
 }

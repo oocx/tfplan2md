@@ -61,6 +61,26 @@ public class HtmlResourceViewBrowserTests
         (await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('.stacked[data-c2=Range] td'), '::before').content")).Should().Contain("Range", because: "each cell shows the name of its column");
     }
 
+    /// <summary>
+    /// The title of a storage rule must not look like a part of the closed table of the rule above it.
+    /// </summary>
+    [Test]
+    public async Task NextRule_HasSpaceAboveItsTitle(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.ResourceViews, scripts: false, cancellationToken: cancellationToken);
+        await report.Page.EvaluateAsync(OpenAll);
+
+        var gaps = await report.Page.EvaluateAsync<double[]>(
+            """
+            () => [false, true].flatMap(isOpen => [...document.querySelectorAll('.scale-drawing ~ :is(details, .remarks)')].filter(table => table.nextElementSibling?.matches('p')).map(table => {
+              table.open = isOpen;
+              return table.nextElementSibling.getBoundingClientRect().top - table.getBoundingClientRect().bottom;
+            }))
+            """);
+
+        gaps.Should().HaveCountGreaterThan(4).And.OnlyContain(gap => gap >= 24);
+    }
+
     [Test]
     public async Task Drawing_ScrollsByKeyboard_OnAPhone(CancellationToken cancellationToken)
     {

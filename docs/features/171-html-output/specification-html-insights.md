@@ -1,8 +1,8 @@
 # Feature: Ten New Views for the HTML Report
 
-**Status:** proposed on 2026-12-26, waiting for the Maintainer's approval. Part of work item 171, for the 2.0 betas. The
-general rules in [specification.md](specification.md) apply, above all R4 (one file), R5 (complete without scripts), R6
-(no network), R7 (sensitive values), R8 (report size), R10 (binary size) and R11 (accessibility).
+**Status:** approved by the Maintainer on 2026-12-26, together with the HTML preview. Part of work item 171, for the 2.0
+betas. The general rules in [specification.md](specification.md) apply, above all R4 (one file), R5 (complete without
+scripts), R6 (no network), R7 (sensitive values), R8 (report size), R10 (binary size) and R11 (accessibility).
 
 **Design:** [preview-html-insights.html](preview-html-insights.html) has a working example of each view, with invented
 data. Open it in a browser. Where the preview and this text differ, this text is right.
@@ -321,9 +321,11 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
 
 - [ ] `docs/features.md`, `--help`, the 2.0 release notes and the example report describe the views and their options.
 
-## Open Questions
+## Maintainer Decisions
 
-| # | Question | Recommendation |
+Answered on 2026-12-26.
+
+| # | Question | Decision |
 |---|---|---|
 | Q1 | Are option names like `--html-change-map` and `--no-html-change-map` right? | **Yes.** The common prefix shows that they affect only HTML and keeps them together in `--help`. |
 | Q2 | Reject these options when a run writes no HTML? | **Yes.** An option without effect hides a mistake in a pipeline. Markdown-only options already behave this way. |

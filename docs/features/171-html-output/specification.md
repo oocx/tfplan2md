@@ -7,8 +7,8 @@ Section numbers are shared by the four documents of this work item: [specificati
 Addition to the 2.0 scope: [Terraform 1.16 and 1.17 plan support](specification-terraform-1-17.md), approved on
 2026-12-25.
 
-Proposed addition, not approved yet: [ten new views for the HTML report](specification-html-insights.md), each with its
-own option (2026-12-26). It takes the cause chain, the NSG rule matrix, the role-assignment scope tree and
+Second addition: [ten new views for the HTML report](specification-html-insights.md), each with its own option,
+approved on 2026-12-26. It takes the cause chain, the NSG rule matrix, the role-assignment scope tree and
 fingerprinting from the list in §2.6.
 
 ## 0. What GitHub actually ships (affects every decision below)

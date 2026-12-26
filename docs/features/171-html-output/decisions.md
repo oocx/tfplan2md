@@ -1001,6 +1001,10 @@ was checked, what remains uncertain, and one suggested next step.
     secret and hide no other old value (the build before the fix leaks in 41 of 60).
   - **Known gap:** text in other formats, such as YAML (`yamlencode`) or a connection string, is still compared as one value.
   - **Next:** review #17 (Antigravity), from "fix: handle the findings of review #16", includes this fix. The full CI has not run on it.
+- **2026-12-26** — Ten new views for the HTML report are specified and approved
+  ([specification](specification-html-insights.md), [preview](preview-html-insights.html)). No code yet.
+  - **Next:** delivery step 1: the options, 1 Change map, 4 Resource previews and 10 Value explanations. Review #17 (Antigravity) runs at the
+    end of that step, still from "fix: handle the findings of review #16". `2.0.0-beta.2` is not prepared.
 
 ## 4. Maintainer decisions
 
@@ -1044,6 +1048,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-23 | — | Sensitive values are always hidden and values that are not sensitive are always visible, separately for each side of a change, in both formats (rule of 173, released in 1.54.3). A mark that is removed hides only the old value; a mark that is added hides only the new value, or both when the value is the same. Supersedes, of the 2026-12-22 parity decision, "a drifted collection that is sensitive on one side hides both sides", and makes the 2026-12-22 choice about large values in rows hidden by position obsolete, because no row is hidden by position any more. Unchanged: the mark on the whole Azure DevOps `variable` set is ignored, and API Management named values with `secret = false` stay visible. |
 | 2026-12-24 | — | Navigator design "Quiet tree", chosen from six rendered ideas: the name leads and the type steps back, module headers stay in view and show their mix of changes as a bar, and a mark at the right edge shows the number of findings and their highest severity. The type leaves out only the most common provider prefix of the report; the tooltip is the full address. Selecting an entry also opens its card (a few lines of script, with a `:target` rule as the no-script fallback). |
 | 2026-12-25 | — | 2.0 gets more features besides HTML: Terraform 1.16 and 1.17 plan support, specified in [specification-terraform-1-17.md](specification-terraform-1-17.md). Four parts: replacements that keep the old object, check results, reasons for replacements and deletions, action details. Deferred changes are out, and 1.x does not get the fix for replacements. Design approved from an HTML preview: "⏏️ Replace, keep old" uses the colour of a replacement with a dashed edge, and every destroyed resource shows its reason. |
+| 2026-12-26 | — | Ten new views for the HTML report, specified in [specification-html-insights.md](specification-html-insights.md). Each has its own option, `--html-<name>` and `--no-html-<name>`, and all are on during the beta; before the first release candidate each one stays on, becomes opt-in or is removed. The options are rejected in a run without HTML output, review notes count in "Review before applying", and grouped resources keep their cards. Delivery in four steps, each with a preview for approval. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

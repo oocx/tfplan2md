@@ -84,8 +84,9 @@ internal sealed class SensitiveTextMask
                 }
 
                 break;
+            // A value that never changes is not read: it can hold half of a surrogate pair, which is no valid text.
             case JsonTokenType.String or JsonTokenType.Number or JsonTokenType.True or JsonTokenType.False
-                when Replacement(reader.TokenType == JsonTokenType.String ? reader.GetString() : null, marks, isKeptText) is { } text:
+                when marks.HasMarks && !(marks.IsMarked && _keepsValues) && Replacement(reader.TokenType == JsonTokenType.String ? reader.GetString() : null, marks, isKeptText) is { } text:
                 _output.AddRange(_source.AsSpan(_done, (int)reader.TokenStartIndex - _done));
                 _output.AddRange(Encoding.UTF8.GetBytes($"\"{JsonEncodedText.Encode(text)}\""));
                 _done = (int)reader.BytesConsumed;
@@ -104,11 +105,11 @@ internal sealed class SensitiveTextMask
     {
         if (marks.IsMarked)
         {
-            return _keepsValues || text?.Length == 0 ? null : SensitiveValueTokens.Placeholder;
+            return text?.Length == 0 ? null : SensitiveValueTokens.Placeholder;
         }
 
         // Marks below a text that is no JSON stay, so that the text is hidden as a whole.
-        if (!marks.HasMarks || SensitiveJsonText.TryParse(text) is null)
+        if (SensitiveJsonText.TryParse(text) is null)
         {
             return null;
         }

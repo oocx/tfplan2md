@@ -23,7 +23,8 @@ internal sealed class Ipv4RangeExplainer : IValueExplainer
     {
         var difference = Ipv4Range.TryParse(after)!.Count - Ipv4Range.TryParse(before)!.Count;
         var direction = difference > 0 ? "more" : "fewer";
-        return difference == 0 ? "The number of addresses stays the same." : $"{Number(Math.Abs(difference))} {direction} addresses.";
+        var noun = Math.Abs(difference) == 1 ? "address" : "addresses";
+        return difference == 0 ? "The number of addresses stays the same." : $"{Number(Math.Abs(difference))} {direction} {noun}.";
     }
 
     /// <summary>

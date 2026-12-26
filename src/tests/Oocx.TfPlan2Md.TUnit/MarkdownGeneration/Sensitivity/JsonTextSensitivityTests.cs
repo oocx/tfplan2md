@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Tests.HtmlGeneration;
 using TUnit.Core;
@@ -176,6 +177,19 @@ public class JsonTextSensitivityTests
 
         Render(Plan("custom_thing", Generic, ["update"], With(state, """{"a":"\ud800","b":"OPEN_OLD"}"""), With(state, """{"a":"\ud800"}"""), "{}", """{"policy": true}"""))
             .Should().Contain("OPEN_OLD");
+    }
+
+    /// <summary>
+    /// Verifies that such a text in another attribute, next to a JSON text with a hidden value, does not end the masking.
+    /// </summary>
+    [Test]
+    public void UnreadableSibling_StaysAsItIs()
+    {
+        using var state = JsonDocument.Parse("""{"odd": "\ud800", "policy": "{\"a\":\"LEAK\"}"}""");
+        using var sensitive = JsonDocument.Parse("""{"policy": {"a": true}}""");
+
+        SensitiveTextMask.MaskState(state.RootElement.GetRawText(), SensitiveMarkJson.Read(sensitive.RootElement), [])
+            .Should().Contain("\\ud800").And.NotContain("LEAK");
     }
 
     /// <summary>

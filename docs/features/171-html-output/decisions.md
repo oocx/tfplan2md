@@ -1029,6 +1029,7 @@ was checked, what remains uncertain, and one suggested next step.
 
     The test plan of R8 has no links between resources, so it does not show what previews cost. The seven views to come have to fit into what is
     left. Possible saving, not done because it changes existing markup: `type="button"` on every popover button.
+  - **Review #17** (Antigravity): APPROVED, five small findings fixed ([reviews.md](reviews.md)).
   - **Checked:** markdown of 230 test and example plans is byte-identical to the build before this step, with the views on and off; with the
     views off, the body of the HTML report is identical too. With them on, no copyable value is lost and every link has its target. Chromium
     tests run without scripts, by keyboard, at 390 px, in both colour modes and in print.

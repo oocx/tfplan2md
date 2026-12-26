@@ -107,9 +107,7 @@ internal static class ResourcePreviewView
 
         if (change.Action is not (TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep))
         {
-            html.Start("p");
-            ResourceSummaryLine.WriteDetails(html, change, context.Values.SummaryDetails(change), separator: string.Empty);
-            html.End();
+            ResourceSummaryLine.WriteDetails(html, change, context.Values.SummaryDetails(change), separator: string.Empty, element: "p");
             return;
         }
 

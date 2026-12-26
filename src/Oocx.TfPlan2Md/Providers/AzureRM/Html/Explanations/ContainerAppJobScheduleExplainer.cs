@@ -16,7 +16,7 @@ internal sealed class ContainerAppJobScheduleExplainer : IValueExplainer
     public ValueDescription? Describe(string resourceType, string path, string value)
     {
         if (!string.Equals(resourceType, "azurerm_container_app_job", StringComparison.OrdinalIgnoreCase)
-            || !path.EndsWith("cron_expression", StringComparison.Ordinal)
+            || !("." + path).EndsWith(".cron_expression", StringComparison.Ordinal)
             || CronSchedule.TryParse(value) is not { } schedule)
         {
             return null;

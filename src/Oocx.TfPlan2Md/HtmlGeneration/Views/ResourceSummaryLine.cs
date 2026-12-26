@@ -60,17 +60,18 @@ internal static class ResourceSummaryLine
     /// <param name="change">The resource.</param>
     /// <param name="details">The provider's details, or <c>null</c> for the facts of the attribute rows.</param>
     /// <param name="separator">The text before the details.</param>
-    internal static void WriteDetails(HtmlWriter html, ResourceChangeModel change, DisplayValue? details, string separator = " — ")
+    /// <param name="element">The element around the details; it is not written without any.</param>
+    internal static void WriteDetails(HtmlWriter html, ResourceChangeModel change, DisplayValue? details, string separator = " — ", string element = "span")
     {
         if (details is not null)
         {
-            html.Start("span").Text(separator);
+            html.Start(element).Text(separator);
             ValueView.WriteParts(html, details);
             html.End();
         }
         else
         {
-            WriteFacts(html, change, separator);
+            WriteFacts(html, change, separator, element);
         }
     }
 
@@ -80,7 +81,8 @@ internal static class ResourceSummaryLine
     /// <param name="html">The writer.</param>
     /// <param name="change">The resource.</param>
     /// <param name="separator">The text before the facts.</param>
-    private static void WriteFacts(HtmlWriter html, ResourceChangeModel change, string separator)
+    /// <param name="element">The element around the facts.</param>
+    private static void WriteFacts(HtmlWriter html, ResourceChangeModel change, string separator, string element)
     {
         var displayName = change.SummaryDisplayIdentity ?? NameAttributes.Select(name => Value(change, name)).FirstOrDefault(value => value is not null);
         var resourceGroup = Value(change, "resource_group_name");
@@ -90,7 +92,7 @@ internal static class ResourceSummaryLine
             return;
         }
 
-        html.Start("span").Text(separator);
+        html.Start(element).Text(separator);
         if (displayName is not null)
         {
             html.Code(displayName);

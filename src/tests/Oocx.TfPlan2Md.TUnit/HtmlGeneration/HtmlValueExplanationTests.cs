@@ -45,6 +45,21 @@ public partial class HtmlValueExplanationTests
         => (new Ipv4RangeExplainer().Describe("t", path, "10.0.0.0/8") is not null).Should().Be(expected);
 
     [Test]
+    [Arguments("10.0.0.0/32", "10.0.0.0/31", "1 more address.")]
+    [Arguments("10.0.0.0/31", "10.0.0.0/32", "1 fewer address.")]
+    [Arguments("10.0.0.0/30", "10.0.0.0/32", "3 fewer addresses.")]
+    [Arguments("10.0.0.0/24", "10.0.1.0/24", "The number of addresses stays the same.")]
+    public void Ipv4Range_ComparesTheNumberOfAddresses(string before, string after, string expected)
+        => new Ipv4RangeExplainer().Compare(before, after).Should().Be(expected);
+
+    [Test]
+    [Arguments("schedule_trigger_config[0].cron_expression", true)]
+    [Arguments("cron_expression", true)]
+    [Arguments("tags.my_cron_expression", false)]
+    public void Schedule_IsExplained_OnlyInItsAttribute(string path, bool expected)
+        => (new ContainerAppJobScheduleExplainer().Describe("azurerm_container_app_job", path, "0 2 * * *") is not null).Should().Be(expected);
+
+    [Test]
     [Arguments("P14D", "14 days")]
     [Arguments("P1D", "1 day")]
     [Arguments("P2W", "2 weeks")]

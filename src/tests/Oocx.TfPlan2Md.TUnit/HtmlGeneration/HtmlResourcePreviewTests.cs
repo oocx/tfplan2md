@@ -80,6 +80,35 @@ public partial class HtmlResourcePreviewTests
     }
 
     [Test]
+    public void ReferenceToOneInstance_LinksItsName()
+    {
+        var instances = Enumerable.Range(0, 2).Select(index => InsightPlans.Change(
+            $"azurerm_resource_group.a[{index}]", "create", null, $$"""{"name":"rg-{{index}}"}"""));
+        var vault = InsightPlans.Change("azurerm_key_vault.a", "create", null, """{"name":"kv","resource_group_name":"rg-1"}""");
+
+        var html = InsightPlans.RenderWithReferences(
+            [.. instances, vault],
+            ("azurerm_key_vault.a", "resource_group_name", "azurerm_resource_group.a[1].name"),
+            ("azurerm_key_vault.a", "resource_group_name", "azurerm_resource_group.a[1]"),
+            ("azurerm_key_vault.a", "resource_group_name", "azurerm_resource_group.a"));
+
+        PreviewOf(html, "azurerm_resource_group.a[1]").Should().Contain("rg-1");
+    }
+
+    [Test]
+    public void ResourceWithoutFacts_HasNoEmptyLine()
+    {
+        var html = InsightPlans.RenderWithReferences(
+            [
+                InsightPlans.Change("terraform_data.a", "create", null, "{}", """{"id":true}"""),
+                InsightPlans.Change("azurerm_key_vault_secret.s", "replace", """{"key_vault_id":"/old"}""", "{}", """{"key_vault_id":true}"""),
+            ],
+            ("azurerm_key_vault_secret.s", "key_vault_id", "terraform_data.a"));
+
+        PreviewOf(html, "terraform_data.a").Should().NotContain("<p></p>");
+    }
+
+    [Test]
     public void PrincipalPreview_ListsItsRoleAssignments()
     {
         var html = InsightPlans.RenderShop();

@@ -94,8 +94,18 @@ internal sealed class PlanResourceIndex
             return null;
         }
 
-        // Terraform lists a reference together with each of its prefixes, so several references can name one resource.
-        var targets = references.Select(reference => ByReference(source, reference)).Distinct().ToList();
+        // Terraform lists a reference together with each of its prefixes: "a.b[0].id", "a.b[0]" and "a.b". Only the longest
+        // names the instance.
+        var targets = references.Where(reference => !references.Any(other => IsPrefix(reference, other))).Select(reference => ByReference(source, reference)).Distinct().ToList();
         return targets.Count == 1 ? targets[0] : null;
     }
+
+    /// <summary>
+    /// Returns whether a reference is the beginning of a longer one.
+    /// </summary>
+    /// <param name="reference">The reference.</param>
+    /// <param name="other">The other reference.</param>
+    /// <returns><c>true</c> when <paramref name="other"/> continues with an attribute or an instance key.</returns>
+    private static bool IsPrefix(string reference, string other)
+        => other.Length > reference.Length && other.StartsWith(reference, StringComparison.Ordinal) && other[reference.Length] is '.' or '[';
 }

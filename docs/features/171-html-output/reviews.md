@@ -16,6 +16,7 @@ Add one row per review. Put the full report in `reviews/NN-<reviewer>.md`.
 | 8 | 2026-12-21 | Antigravity (`gemini-4-neon`) | `8c65869c..bec63f76` | REWORK (1 Blocker, 3 Major, 2 Minor, 1 Suggestion), fixed on the branch except the file-size Minor, see below | [reviews/08-gemini.md](reviews/08-gemini.md) |
 | 9 | 2026-12-21 | Codex (`gpt-6.2-sol`) | `bec63f76..4e77eabb` | REWORK (3 Blocker, 3 Major, 1 Minor), all fixed on the branch | [reviews/09-codex.md](reviews/09-codex.md) |
 | 16 | 2026-12-25 | Codex (`gpt-6.2-sol`) | `d669e5fa..545ee674` | REWORK (2 Blocker, 3 Major, 1 Minor), all fixed on the branch; reviews 10 to 15 are recorded below only | [reviews/16-codex.md](reviews/16-codex.md) |
+| 17 | 2026-12-26 | Antigravity (`gemini-4-neon`) | `f0e0990d..556bba81` | APPROVED (4 Minor, 1 Suggestion), all fixed on the branch | [reviews/17-gemini.md](reviews/17-gemini.md) |
 
 **Review #3 fixes** (`8520c8d0`): Azure DevOps provider secrets are hidden in the HTML rows (sentinel
 test), the clear verdict names output and action changes, every id goes through one allocator (whole-document
@@ -249,3 +250,19 @@ reached its usage limit; the maintainer chose Antigravity instead. No secret lea
 - Minor, fixed: the tooltip of a navigator entry is the full address, with the module and the key of a deposed object.
 
 **Next review:** #17, Antigravity (`gemini-4-neon`), from the commit "fix: handle the findings of review #16".
+
+**Review #17** (Antigravity `gemini-4-neon`, `f0e0990d..556bba81`: secrets in JSON text of every attribute, and step 1 of the new
+views; [report](reviews/17-gemini.md)): APPROVED, 4 Minor, 1 Suggestion. Each finding was checked against the code; all five are
+valid. A test failed before each fix.
+
+**Review #17 fixes:**
+
+- Minor, fixed: masking a JSON text read every other text of the resource too. One with half of a surrogate pair (`\ud800`) ended
+  the run. Only values that masking can change are read now.
+- Minor, fixed: the preview of a resource without name, group and location had an empty line.
+- Minor, fixed: a name whose configuration references one instance (`azurerm_subnet.app[0].name`) had no preview when the resource
+  has several instances, because Terraform also lists the reference without the instance.
+- Minor, fixed: "1 more addresses" is now "1 more address".
+- Suggestion, done: only an attribute named exactly `cron_expression` is explained as a schedule, not `my_cron_expression`.
+
+**Next review:** #18, Codex (`gpt-6.2-sol`), from the commit "fix: handle the findings of review #17".

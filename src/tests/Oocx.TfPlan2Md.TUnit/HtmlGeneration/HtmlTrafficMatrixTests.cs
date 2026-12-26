@@ -265,6 +265,79 @@ public class HtmlTrafficMatrixTests
         InsightPlans.Notes(html).Should().BeEmpty();
     }
 
+    /// <summary>
+    /// The plan hides the group of a rule that exists before the change. So the rule may have allowed the traffic already.
+    /// </summary>
+    /// <param name="action">What happens to the rule.</param>
+    /// <param name="hasId">Whether the rule has an ID, and the group a sensitive one.</param>
+    [Test]
+    [Arguments("delete", false)]
+    [Arguments("no-op", false)]
+    [Arguments("delete", true)]
+    public void OldRuleThatMayBelongToTheGroup_MakesTheOldResultsUncertain(string action, bool hasId)
+    {
+        const string marks = """{"network_security_group_name":true}""";
+        var old = Separate("old", "delete", "app", Rule("old", 200, "22", "*"), null)["change"]!["before"]!.AsObject();
+        var group = Nsg("app", "update", [], [Rule("ssh", 100, "22", "*")]);
+        if (hasId)
+        {
+            old["id"] = $"{Subscription}rg/providers/Microsoft.Network/networkSecurityGroups/nsg-app/securityRules/old";
+            group["change"]!["before_sensitive"] = new JsonObject { ["id"] = true, ["name"] = true };
+            group["change"]!["after_sensitive"] = new JsonObject { ["id"] = true, ["name"] = true };
+        }
+
+        var html = InsightPlans.Render([group, InsightPlans.Change("azurerm_network_security_rule.old", action, old.ToJsonString(), action == "delete" ? null : old.ToJsonString(), beforeSensitive: marks, afterSensitive: action == "delete" ? "{}" : marks)]);
+
+        InsightPlans.Text(InsightPlans.ViewMarkup(html, Group)).Should().Contain("❔ Not certain → ✅ Allowed").And.NotContain("🚫 Blocked → ✅ Allowed")
+            .And.Contain("azurerm_network_security_rule.old may belong to this security group");
+        InsightPlans.Notes(html).Should().ContainSingle().Which.Should().Contain("Whether that was so before is not certain.");
+    }
+
+    /// <summary>
+    /// Only the configuration says to which group the rule belongs, and it is about the state after the change.
+    /// </summary>
+    [Test]
+    public void UnchangedRuleWithAHiddenGroup_IsInTheGroupOfItsReferenceOnBothSides()
+    {
+        const string marks = """{"network_security_group_name":true}""";
+        var rule = Separate("ssh", "delete", "app", Rule("ssh", 200, "22", "*"), null)["change"]!["before"]!.ToJsonString();
+        var html = HtmlTestSupport.Render(InsightPlans.Parse(
+        [
+            Nsg("app", "update", [Rule("web", 100, "80", "*")], [Rule("web", 100, "81", "*")]),
+            InsightPlans.Change("azurerm_network_security_rule.ssh", "no-op", rule, rule, beforeSensitive: marks, afterSensitive: marks),
+        ],
+        [("azurerm_network_security_rule.ssh", "network_security_group_name", Group + ".name")]), mappingPath: null).Html;
+
+        InsightPlans.Text(InsightPlans.ViewMarkup(html, Group)).Should().Contain("rule 200").And.NotContain("Not certain").And.NotContain("may belong");
+        InsightPlans.Notes(html).Should().BeEmpty();
+    }
+
+    [Test]
+    public void RuleOfAnotherExistingGroup_DoesNotBelongToANewOne()
+    {
+        var old = Separate("old", "delete", "app", Rule("old", 200, "22", "*"), null)["change"]!["before"]!.AsObject();
+        old["id"] = $"{Subscription}rg/providers/Microsoft.Network/networkSecurityGroups/nsg-old/securityRules/old";
+        var group = InsightPlans.Change(Group, "create", null, Nsg("app", "create", null, [Rule("web", 100, "443", "*")])["change"]!["after"]!.ToJsonString(), """{"id":true,"name":true}""");
+        group["change"]!["after"]!.AsObject().Remove("name");
+        group["change"]!["after"]!.AsObject().Remove("id");
+
+        var html = InsightPlans.Render([group, InsightPlans.Change("azurerm_network_security_rule.old", "no-op", old.ToJsonString(), old.ToJsonString())]);
+
+        InsightPlans.Text(InsightPlans.ViewMarkup(html, Group)).Should().Contain("✅ Allowed").And.NotContain("may belong");
+    }
+
+    /// <summary>
+    /// The addresses of a part of a service tag are not in the row of the whole tag.
+    /// </summary>
+    [Test]
+    public void ServiceTagInsideAnother_HasARowOfItsOwn()
+    {
+        var html = InsightPlans.Render([Nsg("app", "update", [], [Rule("west", 100, "443", "Storage.WestUS", access: "Deny"), Rule("storage", 110, "443", "Storage")])]);
+
+        var text = InsightPlans.Text(InsightPlans.ViewMarkup(html, Group));
+        text.Should().MatchRegex(@"Storage\s+all other addresses \| 🚫 Blocked → ✅ Allowed\s+now rule 110").And.MatchRegex(@"Storage\.WestUS\s+service tag \| 🚫 Blocked\s+rule 100");
+    }
+
     [Test]
     public void NewDestroyedAndReplacedGroups_HaveTheResultsOfTheirSides()
     {
@@ -370,6 +443,8 @@ public class HtmlTrafficMatrixTests
         var view = InsightPlans.ViewMarkup(html, Group);
 
         InsightPlans.Text(view).Should().Contain("❔ Not certain").And.NotContain("→ ✅ Allowed");
+        var explanations = InsightPlans.Text(html[html.LastIndexOf("</main>", StringComparison.Ordinal)..]);
+        explanations.Should().Contain(isSensitive ? " sensitive" : "known only after apply").And.NotContain("ICMPv6");
         InsightPlans.Notes(html).Should().BeEmpty();
         if (isSensitive && attribute.Contains('r', StringComparison.Ordinal) && attribute is not ("protocol" or "direction"))
         {

@@ -38,9 +38,12 @@ internal static class PacketNoteCheck
                 // plan does not show whether an address has a tag, so a rule for a tag must not matter.
                 var untagged = address.Single(other => other.Tags.Length == 0);
 
-                // The addresses of an application security group are not known either, so all its members must be alike.
+                // The addresses of an application security group are not known either, and a member can be in another one too, so
+                // all members must be alike.
                 var hasGroups = owns.Exists(own => own.Groups.Length > 0);
-                foreach (var target in owns.Where(own => own.IsIpv6 == untagged.IsIpv6).GroupBy(own => hasGroups ? string.Join(',', own.Groups) : own.Address))
+                string Alone(Host own) => hasGroups ? string.Empty : own.Address;
+                string[] Keys(Host own) => own.Groups.Length > 0 ? own.Groups : [Alone(own)];
+                foreach (var target in owns.Where(own => own.IsIpv6 == untagged.IsIpv6).SelectMany(own => Keys(own), (own, key) => (own, key)).GroupBy(pair => pair.key, pair => pair.own))
                 {
                     isReachable |= target.Any(own => PortProtocols.Any(protocol => Always(worldsAfter, protocol, own, untagged, allows: true)));
                     opens |= PortProtocols.Any(protocol => target.All(own => address.All(other => Always(worldsAfter, protocol, own, other, allows: true))))

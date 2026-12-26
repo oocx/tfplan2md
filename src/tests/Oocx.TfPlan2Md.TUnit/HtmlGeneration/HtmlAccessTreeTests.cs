@@ -262,6 +262,48 @@ public class HtmlAccessTreeTests
     }
 
     [Test]
+    public void ScopesThatOnlyInherit_AreShownAtEveryLevel()
+    {
+        JsonObject[] resources = [.. Enumerable.Range(1, 6).Select(index => Resource($"azurerm_storage_account.s{index}", new() { ["id"] = $"{Sub}/resourceGroups/other/providers/Microsoft.Storage/storageAccounts/st{index}" }))];
+        var page = Page([Grant("a", (Rg, Alice, "Reader"), (Sub, Alice, "Reader")), Grant("b", null, (Rg, Bob, "Reader")), .. resources]);
+
+        string[] expected = [SubName, "Resource group rg-app", "Resource group other", "Storage Account st1", "Storage Account st2", "Storage Account st3", "Storage Account st4"];
+        page.Marked(Alice).Select(name => name.Split(" and ")[0]).Should().Equal(expected);
+        page.Scopes.Should().HaveCount(expected.Length);
+        page.Text.Should().Contain("and 2 more inside, without a role assignment of their own", because: "the tree does not name every resource of a large plan");
+    }
+
+    /// <summary>
+    /// Two roles can have the same name in the mapping, or in different tenants. The ID tells them apart.
+    /// </summary>
+    [Test]
+    public void RolesWithTheSameNameAndOtherIds_AreDifferentRoles()
+    {
+        var other = Grant("b", (Sub, Bob, "Reader"), (Sub, Bob, "Reader"));
+        var first = With(Grant("a", (Rg, Alice, "Deploy"), (Rg, Alice, "Deploy")), "11111111-0000-0000-0000-000000000001", "11111111-0000-0000-0000-000000000002");
+        var same = With(Grant("a", (Rg, Alice, "Deploy"), (Rg, Alice, "Deploy")), "11111111-0000-0000-0000-000000000001", "11111111-0000-0000-0000-000000000001");
+        first["change"]!["actions"] = new JsonArray("delete", "create");
+        same["change"]!["actions"] = new JsonArray("delete", "create");
+
+        Page(first, other).Find("Resource group rg-app").Grants.Should().Equal($"delete: Destroy {Alice} Deploy", $"create: Add {Alice} Deploy");
+        Page(same, other.DeepClone().AsObject()).Find("Resource group rg-app").Grants.Should().ContainSingle();
+
+        var owner = Grant("c", null, (Rg, Alice, "Owner"));
+        owner["change"]!["after"]!["role_definition_id"] = OwnerId;
+        owner["change"]!["after_unknown"] = new JsonObject();
+        var fake = Grant("a", (Rg, Alice, "Owner"), null);
+        fake["change"]!["before"]!["role_definition_id"] = "/providers/Microsoft.Authorization/roleDefinitions/11111111-0000-0000-0000-000000000001";
+        InsightPlans.Notes(InsightPlans.Render([owner, fake, other.DeepClone().AsObject()])).Should().ContainSingle(because: "the old role only had the same name");
+
+        static JsonObject With(JsonObject grant, string before, string after)
+        {
+            grant["change"]!["before"]!["role_definition_id"] = "/providers/Microsoft.Authorization/roleDefinitions/" + before;
+            grant["change"]!["after"]!["role_definition_id"] = $"{Sub}/providers/Microsoft.Authorization/roleDefinitions/{after.ToUpperInvariant()}";
+            return grant;
+        }
+    }
+
+    [Test]
     [Arguments(Vault, Rg, true)]
     [Arguments(Rg, GroupA, true)]
     [Arguments(Sub, "/", true)]
@@ -291,6 +333,8 @@ public class HtmlAccessTreeTests
     [Arguments("Contributor", null, false)]
     [Arguments("Storage Blob Data Owner", null, false)]
     [Arguments(null, "/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c", false)]
+    [Arguments("Owner", "/providers/Microsoft.Authorization/roleDefinitions/11111111-0000-0000-0000-000000000001", false)]
+    [Arguments("Owner", "unexpected", true)]
     [Arguments(null, null, false)]
     public void RoleThatGivesAccessToOthers_IsNoted(string? role, string? id, bool noted)
     {

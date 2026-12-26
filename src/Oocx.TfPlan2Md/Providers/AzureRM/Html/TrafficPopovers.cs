@@ -53,16 +53,17 @@ internal sealed class TrafficPopovers(HtmlReportContext context)
 
         return context.TextPopovers.IdOf("tm", "Deciding rule", lines);
 
-        CompactList<NoteText> Explain(Verdict verdict) => ExplainSide(verdict, rule => WriteReasons(rule, verdict, traffic, own, other, kind));
+        CompactList<NoteText> Explain(Verdict verdict) => ExplainSide(verdict, kind.Protocol == "ICMP" && Slice.FamilyOf(own, other) != IpFamily.V4 && traffic.HasIpv6, rule => WriteReasons(rule, verdict, traffic, own, other, kind));
     }
 
     /// <summary>
     /// Explains the result on one side of the change.
     /// </summary>
     /// <param name="verdict">The result.</param>
+    /// <param name="isIcmpv6">Whether the traffic can be ICMPv6.</param>
     /// <param name="reasons">Returns why a rule may or may not apply.</param>
     /// <returns>The lines.</returns>
-    private static CompactList<NoteText> ExplainSide(Verdict verdict, Func<RuleState, string> reasons)
+    private static CompactList<NoteText> ExplainSide(Verdict verdict, bool isIcmpv6, Func<RuleState, string> reasons)
     {
         var lines = new CompactList<NoteText>();
         foreach (var rule in verdict.Maybe)
@@ -78,16 +79,25 @@ internal sealed class TrafficPopovers(HtmlReportContext context)
             lines.Add(line.Text($". This rule may apply{(verdict.Allowed is null ? string.Empty : ", with the same result")}: {reasons(rule)}."));
         }
 
-        if (verdict.Allowed is null && verdict.Maybe.Count == 0)
+        if (isIcmpv6 && verdict.Allowed is null)
         {
             lines.Add(new NoteText().Text("The documentation of Azure does not say how security groups treat ICMPv6."));
         }
 
         var last = new NoteText().Text(verdict.Maybe.Count > 0 ? "Otherwise: " : string.Empty);
         WriteRule(last, verdict.Rule);
-        lines.Add(last.Text("."));
+        lines.Add(last.Text(verdict.Rule.Allows is null ? $". Its access is {Gap(verdict.Rule, "access")}." : "."));
         return lines;
     }
+
+    /// <summary>
+    /// Returns why an attribute of a rule cannot be read.
+    /// </summary>
+    /// <param name="rule">The rule.</param>
+    /// <param name="attribute">The attribute.</param>
+    /// <returns>The reason.</returns>
+    private static string Gap(RuleState rule, string attribute)
+        => RemarksView.Reasons(rule.Node![attribute].Gap is var gap and not StateGap.None ? gap : StateGap.Unexpected);
 
     /// <summary>
     /// Writes what a rule says.
@@ -165,8 +175,7 @@ internal sealed class TrafficPopovers(HtmlReportContext context)
         {
             if (applies)
             {
-                var gap = rule.Node![attribute].Gap;
-                reasons.Add($"its {attribute} is {RemarksView.Reasons(gap == StateGap.None ? StateGap.Unexpected : gap)}");
+                reasons.Add($"its {attribute} is {Gap(rule, attribute)}");
             }
         }
 

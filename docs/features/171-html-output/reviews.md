@@ -313,3 +313,25 @@ the code, except for the comparison of two unknown values, which had no visible 
   show unchanged ones.
 
 **Next review:** #20, Codex (`gpt-6.2-sol`), from the commit "fix(html): handle the findings of review #19".
+
+**Review #20** (Codex `gpt-6.2-sol`, `3b87b3fc..522648e8`: step 4 of the new views, and the changes to step 3 after review #19;
+[report](reviews/20-codex.md)): REWORK, 2 Blocker, 5 Major. Each finding was checked against the code; all are valid. A test failed before each
+fix of the code.
+
+**Review #20 fixes:**
+
+- Blocker, fixed: whether a subnet or a rule was in the card of its parent said whether the sensitive name of a parent was equal to another name. Sensitive
+  names are no longer compared. An ID or the configuration still proves the parent.
+- Blocker, fixed: a rule whose old security group cannot be read was missing on the side before the change. The matrix could then say
+  "Blocked → Allowed" although the traffic may have been allowed already. Both sides now have the rules that may belong to the group. The
+  same is true for a group with a sensitive ID.
+- Major, fixed: the access tree left out known resources inside a resource group that has no role assignment of its own. It shows up to four such
+  scopes at every level and counts the others.
+- Major, fixed: two roles with the same name and different IDs counted as the same role. IDs are now compared if both are known. The note about Owner and
+  the two administrator roles depends on the ID too, so a custom role with such a name has no note.
+- Major, fixed: `Storage` and `Storage.WestUS` had rows that overlapped. The larger tag now has "all other addresses".
+- Major, fixed: the explanation of a rule with an unreadable `access` was about ICMPv6. It now gives the real reason.
+- Major, done: the demo reports are generated after the last change of the code.
+- Found while checking, fixed: the separate check of single packets was too strict for members of two application security groups.
+
+**Next review:** #21, Antigravity (`gemini-4-neon`), from the commit "fix(html): handle the findings of review #20".

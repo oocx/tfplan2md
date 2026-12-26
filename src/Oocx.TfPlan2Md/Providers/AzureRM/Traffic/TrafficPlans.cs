@@ -66,7 +66,7 @@ internal sealed class TrafficPlans
             var cards = groups.Count == 0 ? [] : ResourceFacetKeys.CardAddresses(model);
             foreach (var group in groups.Cast<SecurityGroup>())
             {
-                if (group.Rules.Exists(rule => rule.IsChanged && rule.After is not { MayApply: true }) && CardOf(group, cards) is { } card)
+                if (group.Rules.Exists(rule => rule.IsChanged && (rule.After ?? rule.Before) is not { MayApply: true }) && CardOf(group, cards) is { } card)
                 {
                     _groups.Add(new GroupCard(group, card));
                 }

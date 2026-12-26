@@ -118,13 +118,10 @@ internal sealed class AccessTreeSection
         html.Start("p");
         WriteName(scope);
         var shown = scope.Children.FindAll(child => child.HasGrants);
-        if (scope.HasGrants || scope.Parent is null)
+        var others = scope.Children.FindAll(child => !child.HasGrants);
+        for (var index = 0; index < others.Count && shown.Count < Others; index++)
         {
-            var others = scope.Children.FindAll(child => !child.HasGrants);
-            for (var index = 0; index < others.Count && shown.Count < Others; index++)
-            {
-                shown.Add(others[index]);
-            }
+            shown.Add(others[index]);
         }
 
         var hidden = scope.Children.Count - shown.Count;

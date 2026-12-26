@@ -97,6 +97,9 @@ internal sealed class AccessName(string attribute, string value, string? key, St
     /// <summary>Gets what tells it apart from others, or <c>null</c>.</summary>
     internal string? Key { get; } = key;
 
+    /// <summary>Gets the ID of a role, if the plan shows it. Two roles can have the same name, but not the same ID.</summary>
+    internal string? Id { get; init; }
+
     /// <summary>Gets a value indicating whether the value is sensitive.</summary>
     internal bool IsSensitive { get; } = gap == StateGap.Sensitive;
 
@@ -112,14 +115,14 @@ internal sealed class AccessName(string attribute, string value, string? key, St
     /// </summary>
     /// <param name="other">The other one.</param>
     /// <returns><c>true</c> if they are.</returns>
-    internal bool IsSame(AccessName other) => Key is not null && Key == other.Key;
+    internal bool IsSame(AccessName other) => Id is not null && other.Id is not null ? Id == other.Id : Key is not null && Key == other.Key;
 
     /// <summary>
     /// Tells whether both are certainly not the same. A value that is known only after apply can turn out to be the known one.
     /// </summary>
     /// <param name="other">The other one.</param>
     /// <returns><c>true</c> if they are not.</returns>
-    internal bool Differs(AccessName other) => _hasValue && other._hasValue && Key != other.Key;
+    internal bool Differs(AccessName other) => _hasValue && other._hasValue && !IsSame(other);
 
     /// <summary>
     /// Tells whether both look the same to the reader.

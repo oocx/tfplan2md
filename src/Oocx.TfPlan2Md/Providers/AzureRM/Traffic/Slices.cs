@@ -84,7 +84,8 @@ internal static class Slices
     {
         foreach (var peer in Different(peers, peer => peer.Kind == kind && peer.Key.Length > 0))
         {
-            slices.Add(new Slice(kind == PeerKind.Tag ? SliceKind.Tag : SliceKind.Group, peer, IpFamily.Any, isOwn) { Networks = networks });
+            var isRest = kind == PeerKind.Tag && peers.Exists(other => other.Kind == kind && other.Key != peer.Key && peer.Contains(other));
+            slices.Add(new Slice(kind == PeerKind.Tag ? SliceKind.Tag : SliceKind.Group, peer, IpFamily.Any, isOwn) { Networks = networks, IsRest = isRest });
         }
     }
 

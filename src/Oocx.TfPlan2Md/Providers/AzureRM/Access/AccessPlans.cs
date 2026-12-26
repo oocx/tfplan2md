@@ -82,7 +82,7 @@ internal sealed class AccessPlans(IRoleDefinitionResolver roles)
     /// <param name="role">The role.</param>
     /// <returns><c>true</c> for Owner, User Access Administrator and Role Based Access Control Administrator.</returns>
     private static bool IsPrivileged(AccessName role)
-        => role.Key is { } key && PrivilegedAzureRoles.All.Any(known => string.Equals(known.Name, key, StringComparison.OrdinalIgnoreCase) || string.Equals(known.Id, key, StringComparison.OrdinalIgnoreCase));
+        => (role.Id ?? role.Key) is { } key && PrivilegedAzureRoles.All.Any(known => string.Equals(known.Name, key, StringComparison.OrdinalIgnoreCase) || string.Equals(known.Id, key, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Adds the name of an identity or a role to a note.

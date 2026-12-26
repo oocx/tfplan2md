@@ -27,8 +27,17 @@ internal abstract class PlanOwner(ResourceChangeModel resource)
     /// <summary>Gets the names, in the form of <see cref="NameOf"/>, of the children with a resource of their own.</summary>
     internal HashSet<string> SeparateChildren { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>Gets the child resources of which the plan does not prove the owner.</summary>
+    /// <summary>Gets the child resources of which the plan does not prove the owner after the change.</summary>
     internal List<ResourceChangeModel> PossibleChildren { get; } = [];
+
+    /// <summary>Gets the child resources of which the plan does not prove the owner before the change.</summary>
+    internal List<ResourceChangeModel> PossibleOldChildren { get; } = [];
+
+    /// <summary>
+    /// Returns the child resources of which the plan does not prove the owner on one side of the change or on both.
+    /// </summary>
+    /// <returns>The child resources, each once.</returns>
+    internal List<ResourceChangeModel> AllPossibleChildren() => PossibleOldChildren.Union(PossibleChildren).ToList();
 
     /// <summary>
     /// Returns the name of a resource for the reader.

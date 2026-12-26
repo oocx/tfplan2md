@@ -461,7 +461,7 @@ internal partial class ReportModelBuilder
 
             var childState = ResolveStateForAction(child);
             var childReference = GetFlatValue(childState, relationship.ChildReferenceAttribute!);
-            if (!string.Equals(childReference, parentId, StringComparison.OrdinalIgnoreCase)
+            if (!(string.Equals(childReference, parentId, StringComparison.OrdinalIgnoreCase) || IsNameHidden(parent, child, relationship))
                 || !IsParentOf(parent, child, relationship, changesByType[parent.Type]))
             {
                 continue;

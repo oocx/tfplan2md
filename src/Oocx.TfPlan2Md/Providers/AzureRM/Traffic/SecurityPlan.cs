@@ -50,7 +50,11 @@ internal sealed class SecurityPlan
         foreach (var group in Groups.Cast<SecurityGroup>())
         {
             AddInlineRules(group);
-            group.PossibleChildren.ForEach(rule => group.Rules.Add(new SecurityRule(rule, null, State(rule, StateNode.Of(rule, before: false), true))));
+            foreach (var rule in group.AllPossibleChildren())
+            {
+                group.Rules.Add(new SecurityRule(rule, Possible(group.PossibleOldChildren, rule, isBefore: true), Possible(group.PossibleChildren, rule, isBefore: false)));
+            }
+
             group.Complete(networks);
         }
     }
@@ -65,6 +69,16 @@ internal sealed class SecurityPlan
     /// <returns>The groups; empty for a plan without one.</returns>
     internal static List<PlanOwner> Read(ReportModel model)
         => PlanOwner.OfType(model.PlanResources, GroupType).Any() ? new SecurityPlan(model).Groups : [];
+
+    /// <summary>
+    /// Reads one side of a rule that may belong to a security group.
+    /// </summary>
+    /// <param name="rules">The rules that may belong to it on this side.</param>
+    /// <param name="rule">The rule.</param>
+    /// <param name="isBefore">Whether it is the side before the change.</param>
+    /// <returns>The state, or <c>null</c> if the rule does not belong to it on this side.</returns>
+    private RuleState? Possible(List<ResourceChangeModel> rules, ResourceChangeModel rule, bool isBefore)
+        => rules.Contains(rule) ? State(rule, StateNode.Of(rule, isBefore), true) : null;
 
     /// <summary>
     /// Adds the rules inside a group.

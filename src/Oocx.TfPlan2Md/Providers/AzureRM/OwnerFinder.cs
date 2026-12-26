@@ -94,14 +94,22 @@ internal sealed class OwnerFinder
         var after = StateNode.Of(child, before: false);
         var old = before is null ? null : Owner(child, before, attribute, isBefore: true);
         var current = after is null ? null : Owner(child, after, attribute, isBefore: false);
+        if (child.Action == TerraformActions.NoOp && old is null && current?.Before is not null)
+        {
+            // Only the side after the change has a reference. A child that does not change stays where it is.
+            old = current;
+        }
+
         Add(old, before, ReferenceEquals(old, current) ? after : null);
         Add(ReferenceEquals(old, current) ? null : current, null, after);
+        if (before is not null && old is null)
+        {
+            PossibleOwners(before, attribute, isBefore: true).ForEach(owner => owner.PossibleOldChildren.Add(child));
+        }
+
         if (after is not null && current is null)
         {
-            foreach (var owner in PossibleOwners(after, attribute))
-            {
-                owner.PossibleChildren.Add(child);
-            }
+            PossibleOwners(after, attribute, isBefore: false).ForEach(owner => owner.PossibleChildren.Add(child));
         }
 
         void Add(PlanOwner? owner, StateNode? removed, StateNode? added)
@@ -146,11 +154,16 @@ internal sealed class OwnerFinder
     /// <summary>
     /// Returns the owners that a child resource may belong to, because the plan does not say its owner or resource group.
     /// </summary>
-    /// <param name="state">The state of the child after the change.</param>
+    /// <param name="state">The state of the child on one side of the change.</param>
     /// <param name="attribute">The attribute with the name of the owner.</param>
+    /// <param name="isBefore">Whether it is the side before the change.</param>
     /// <returns>The owners that nothing rules out.</returns>
-    private IEnumerable<PlanOwner> PossibleOwners(StateNode state, string attribute)
-        => state["id"].Text is { Length: > 0 } ? [] : _owners.Where(owner => Matches(owner, state, attribute, isBefore: false) != false);
+    private List<PlanOwner> PossibleOwners(StateNode state, string attribute, bool isBefore)
+    {
+        // A child with an ID exists, so its owner does too. It is none of those with a known ID, or that would have proved it.
+        var hasId = state["id"].Text is { Length: > 0 };
+        return _owners.Where(owner => Matches(owner, state, attribute, isBefore) != false && (!hasId || (owner.Before is not null && !_byId.ContainsValue(owner)))).ToList();
+    }
 
     /// <summary>
     /// Finds the owner that an attribute names with its ID.

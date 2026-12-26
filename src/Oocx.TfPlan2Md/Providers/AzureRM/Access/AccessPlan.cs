@@ -170,7 +170,11 @@ internal sealed class AccessPlan
         {
             var role = _roles.GetRoleDefinition(known, name.Text is { Length: > 0 } text ? text : null);
             var resolved = role.Name == role.Id && _finder.WithId(known) is { } definition ? PlanOwner.NameIn(definition) : role.Name;
-            return resolved == role.Id ? new AccessName(RoleId, known, role.Id.ToUpperInvariant(), StateGap.None) : new AccessName(RoleName, resolved, resolved.ToUpperInvariant(), StateGap.None);
+            var key = role.Id.ToUpperInvariant();
+            var roleId = Guid.TryParse(key, out _) ? key : null;
+            return resolved == role.Id
+                ? new AccessName(RoleId, known, key, StateGap.None) { Id = roleId }
+                : new AccessName(RoleName, resolved, resolved.ToUpperInvariant(), StateGap.None) { Id = roleId };
         }
 
         if (name.Text is { Length: > 0 } given && id.Gap != StateGap.Sensitive)

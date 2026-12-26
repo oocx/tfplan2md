@@ -185,8 +185,9 @@ internal sealed class Slice(SliceKind kind, Peer peer, IpFamily family, bool isO
     {
         _ when isOwn => Fit.Part,
 
-        // "Storage" has all addresses of "Storage.WestUS".
-        SliceKind.Tag => (Peer.Key + ".").StartsWith(tag.Key + ".", StringComparison.Ordinal) ? Fit.Full : Fit.Part,
+        // "Storage" has all addresses of "Storage.WestUS", which is a part of its own.
+        SliceKind.Tag when tag.Contains(Peer) => Fit.Full,
+        SliceKind.Tag => Peer.Contains(tag) ? Fit.None : Fit.Part,
         SliceKind.Range => HasPublic || IsLoadBalancer || tag.IsPlatform ? Fit.Part : Fit.None,
         _ => Fit.None,
     };

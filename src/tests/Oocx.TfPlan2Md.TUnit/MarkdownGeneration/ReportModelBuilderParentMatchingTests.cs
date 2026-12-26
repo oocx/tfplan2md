@@ -112,6 +112,57 @@ public class ReportModelBuilderParentMatchingTests
         Parents(Create(Network + ".blue", Parent("rg-blue")), Create(Network + ".green", Parent("rg-green")), subnet).Should().Equal("azurerm_subnet.a alone");
     }
 
+    /// <summary>
+    /// The place of a card must not say whether a sensitive name equals another one. Only a reference or an ID does.
+    /// </summary>
+    /// <param name="name">The sensitive name.</param>
+    [Test]
+    [Arguments("same")]
+    [Arguments("other")]
+    public void SensitiveName_DoesNotDecide(string name)
+    {
+        const string marks = """{"name": true}""";
+        var hidden = InsightPlans.Change(Network + ".hidden", "create", null, Parent("rg").Replace("same", name, StringComparison.Ordinal), afterSensitive: marks);
+        var subnet = Create(Subnet + ".a", Child("rg"));
+
+        Parents((JsonObject)hidden.DeepClone(), (JsonObject)subnet.DeepClone()).Should().Equal("azurerm_subnet.a alone");
+        Parents(Create(Network + ".blue", Parent("rg")), (JsonObject)hidden.DeepClone(), (JsonObject)subnet.DeepClone()).Should().Equal("azurerm_subnet.a alone");
+        Parents(Create(Network + ".blue", Parent("rg-blue")), (JsonObject)hidden.DeepClone(), Create(Subnet + ".a", Child("rg-blue"))).Should().Equal("azurerm_subnet.a in azurerm_virtual_network.blue");
+    }
+
+    /// <summary>
+    /// The same for the name that the subnet refers to.
+    /// </summary>
+    /// <param name="name">The sensitive name.</param>
+    [Test]
+    [Arguments("same")]
+    [Arguments("other")]
+    public void SensitiveNameOfTheNetworkOfASubnet_DoesNotDecide(string name)
+    {
+        var subnet = InsightPlans.Change(Subnet + ".a", "create", null, Child("rg").Replace("same", name, StringComparison.Ordinal), afterSensitive: """{"virtual_network_name": true}""");
+
+        Parents(Create(Network + ".blue", Parent("rg")), subnet).Should().Equal("azurerm_subnet.a alone");
+    }
+
+    /// <summary>
+    /// The configuration proves the network, whatever the sensitive name is.
+    /// </summary>
+    /// <param name="name">The sensitive name.</param>
+    [Test]
+    [Arguments("same")]
+    [Arguments("other")]
+    public void SensitiveNames_WithAReference_AreMerged(string name)
+    {
+        JsonObject[] changes =
+        [
+            InsightPlans.Change(Network + ".blue", "create", null, Parent("rg").Replace("same", name, StringComparison.Ordinal), afterSensitive: """{"name": true}"""),
+            Create(Network + ".green", Parent("rg")),
+            InsightPlans.Change(Subnet + ".a", "create", null, Child("rg"), afterSensitive: """{"virtual_network_name": true}"""),
+        ];
+
+        Parents(changes, (Subnet + ".a", "virtual_network_name", Network + ".blue.name")).Should().Equal("azurerm_subnet.a in azurerm_virtual_network.blue");
+    }
+
     [Test]
     public void UnexpectedValues_NeverEndTheRun()
         => Parents(

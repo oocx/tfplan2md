@@ -77,9 +77,9 @@ internal static class TrafficMatrixView
             remarks.Next().Code("0.0.0.0/0").Text(" may not include IPv6 addresses, so the results are only for IPv4.");
         }
 
-        if (group.PossibleChildren.Count > 0)
+        if (group.AllPossibleChildren() is { Count: > 0 } possible)
         {
-            remarks.WriteNames(string.Empty, group.PossibleChildren.ConvertAll(rule => rule.Address), " may belong to this security group. The plan does not say it, so the results that depend on it are not certain.");
+            remarks.WriteNames(string.Empty, possible.ConvertAll(rule => rule.Address), " may belong to this security group. The plan does not say it, so the results that depend on it are not certain.");
         }
 
         remarks.End();

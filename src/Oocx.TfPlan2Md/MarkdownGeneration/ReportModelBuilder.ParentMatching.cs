@@ -17,7 +17,8 @@ internal partial class ReportModelBuilder
     /// <summary>
     /// Tells whether a child belongs to a parent that has the name the child refers to. A name is unique only within its
     /// scope, for example a resource group. If several parents fit equally well, the child belongs to none of them, so
-    /// that it is never shown in the wrong one.
+    /// that it is never shown in the wrong one. A sensitive name can be any name. So the place of the child does not say
+    /// whether two names are equal, unless an ID or the configuration says it anyway.
     /// </summary>
     /// <param name="parent">The parent.</param>
     /// <param name="child">The child.</param>
@@ -37,16 +38,17 @@ internal partial class ReportModelBuilder
             return false;
         }
 
-        var name = TextOf(child, isBefore, relationship.ChildReferenceAttribute!, isMasked: false);
+        var name = TextOf(child, isBefore, relationship.ChildReferenceAttribute!);
         var candidates = parents.FindAll(candidate => ReferenceEquals(candidate, parent)
-            || (string.Equals(TextOf(candidate, isBefore, relationship.ParentIdAttribute, isMasked: false), name, StringComparison.OrdinalIgnoreCase) && CanOwn(candidate)));
+            || ((string.Equals(TextOf(candidate, isBefore, relationship.ParentIdAttribute), name, StringComparison.OrdinalIgnoreCase) || IsNameHidden(candidate, child, relationship)) && CanOwn(candidate)));
         Prefer(candidate => (isBefore ? candidate.BeforeJson : candidate.AfterJson) is not null);
         Prefer(candidate => candidate.Deposed is null);
         Prefer(candidate => ContainsId(candidate, child, isBefore) == true);
         Prefer(candidate => SharesScope(candidate, child, isBefore, scope) == true);
         Prefer(candidate => RefersTo(child, candidate, relationship));
         Prefer(candidate => string.Equals(candidate.ModuleAddress, child.ModuleAddress, StringComparison.Ordinal));
-        return candidates is [var only] && ReferenceEquals(only, parent);
+        return candidates is [var only] && ReferenceEquals(only, parent)
+            && (!IsNameHidden(parent, child, relationship) || ContainsId(parent, child, isBefore) == true || RefersTo(child, parent, relationship));
 
         bool CanOwn(ResourceChangeModel candidate)
             => SharesScope(candidate, child, isBefore, scope) != false && ContainsId(candidate, child, isBefore) != false;
@@ -58,6 +60,23 @@ internal partial class ReportModelBuilder
                 candidates = better;
             }
         }
+    }
+
+    /// <summary>
+    /// Tells whether the name of a parent, or the name that a child refers to, is sensitive. Such names are not compared.
+    /// </summary>
+    /// <param name="parent">The parent.</param>
+    /// <param name="child">The child.</param>
+    /// <param name="relationship">The relationship.</param>
+    /// <returns><c>true</c> if one of them is.</returns>
+    private static bool IsNameHidden(ResourceChangeModel parent, ResourceChangeModel child, ParentChildRelationship relationship)
+    {
+        var isBefore = child.Action is DeleteAction or ForgetAction;
+        return relationship.SharedScopeAttribute is not null
+            && (IsHidden(child, relationship.ChildReferenceAttribute!) || IsHidden(parent, relationship.ParentIdAttribute));
+
+        bool IsHidden(ResourceChangeModel resource, string attribute)
+            => TextOf(resource, isBefore, attribute) is null && TextOf(resource, isBefore, attribute, isMasked: false) is not null;
     }
 
     /// <summary>

@@ -251,7 +251,7 @@ internal static class PacketCheck
                     "VirtualNetwork" => host.InNetwork && host.IsIpv6 == family && !isNamed && host.Groups.Length == 0 && host.Address != Probe,
                     "AzureLoadBalancer" => host.Address == Probe,
                     _ when char.IsAsciiDigit(name[0]) || name.Contains("::", StringComparison.Ordinal) => IsIn(host.Address, name) && !ranges.Exists(range => Length(range) > Length(name) && IsIn(host.Address, range)) && !(host.Address == Probe && name != Probe),
-                    _ => (host.Tags.Contains(name, StringComparer.OrdinalIgnoreCase) && host.Address != Probe) || host.Groups.Contains(name, StringComparer.OrdinalIgnoreCase),
+                    _ => (host.Tags.Contains(name, StringComparer.OrdinalIgnoreCase) && !host.Tags.Any(tag => tag.StartsWith(name + ".", StringComparison.OrdinalIgnoreCase)) && host.Address != Probe) || host.Groups.Contains(name, StringComparer.OrdinalIgnoreCase),
                 };
             }
         }

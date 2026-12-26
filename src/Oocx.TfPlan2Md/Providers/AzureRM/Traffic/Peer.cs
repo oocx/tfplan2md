@@ -77,6 +77,13 @@ internal sealed class Peer(PeerKind kind, string text, string key)
     internal bool IsPlatform => Kind == PeerKind.Tag && Key.StartsWith("AZUREPLATFORM", StringComparison.Ordinal);
 
     /// <summary>
+    /// Tells whether a service tag is another one or its part for a region: <c>Storage</c> has <c>Storage.WestUS</c>.
+    /// </summary>
+    /// <param name="tag">The other service tag.</param>
+    /// <returns><c>true</c> if all addresses of the other one belong to it.</returns>
+    internal bool Contains(Peer tag) => (tag.Key + ".").StartsWith(Key + ".", StringComparison.Ordinal);
+
+    /// <summary>
     /// Creates a value that cannot be read.
     /// </summary>
     /// <param name="kind">The kind, which the attribute can tell.</param>

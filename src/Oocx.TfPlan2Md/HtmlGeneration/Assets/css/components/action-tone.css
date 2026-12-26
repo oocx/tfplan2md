@@ -1,7 +1,8 @@
-/* One color and one symbol per action, for the views that draw them: the navigator and the change map. The symbols are
+/* One color and one symbol per action, for the views that draw them: the navigator, the change map and the drawing of
+   replacement causes. The symbols are
    generated content with an alternative text, so a screen reader reads the word. */
 @layer components {
-  @scope (.navigator, .change-map) {
+  @scope (.navigator, .change-map, .chain) {
     [data-action] {
       --tone: var(--fg-muted);
       --glyph: "·" / "No change: ";

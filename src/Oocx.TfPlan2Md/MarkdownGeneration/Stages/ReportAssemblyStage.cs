@@ -87,7 +87,8 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
             RelevantAttributes = relevantAttributes,
             OtherActions = input.OtherActions,
             Checks = input.Checks,
-            PlanResources = input.PlanResources
+            PlanResources = input.PlanResources,
+            Configuration = input.Plan.Configuration
         };
     }
 

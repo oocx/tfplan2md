@@ -108,4 +108,11 @@ public class AttributeChangeModel
     /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 6).
     /// </summary>
     internal bool IsNullToValue { get; init; }
+
+    /// <summary>
+    /// Gets the JSON kinds of the old and the new scalar value. The texts <c>1</c> and <c>true</c> are the same for a
+    /// string and for a number or a boolean, so a comparison of two resources needs the kind too.
+    /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 2).
+    /// </summary>
+    internal (System.Text.Json.JsonValueKind Before, System.Text.Json.JsonValueKind After) Kinds { get; init; }
 }

@@ -90,6 +90,7 @@
     body:has(#fa-other:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action]:not([data-action="create"], [data-action="update"], [data-action="replace"], [data-action="replace-keep"], [data-action="delete"], [data-action="forget"], [data-action="read"]),
     body:has(#ff:checked) :is(.resource, .navigator li, .tally li)[data-action]:not([data-findings]),
     body:has(#ff:checked) .change-map a:not([data-findings]),
+    body:has(#fs:checked) :is(.resource:not(:target), .navigator li, .tally li, .change-map a)[data-same],
     [data-search="miss"] {
       --filtered: 1;
     }
@@ -139,6 +140,11 @@
       .navigator li > ol {
         display: contents;
       }
+    }
+
+    /* A link from the group of equal resources shows its card although the filter hides the others. */
+    body:has(#fs:checked):has(.resource[data-same]:target) .toolbar {
+      counter-increment: shown;
     }
 
     .tally li[data-action] {

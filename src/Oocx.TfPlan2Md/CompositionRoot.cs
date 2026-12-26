@@ -357,7 +357,8 @@ internal sealed class CompositionRoot(CliOptions options)
             HtmlInsights.Create(
                 options.HtmlViews,
                 insightProviders.SelectMany(provider => provider.CreateValueExplainers()),
-                insightProviders.SelectMany(provider => provider.CreatePreviewRelations())));
+                insightProviders.SelectMany(provider => provider.CreatePreviewRelations()),
+                insightProviders.SelectMany(provider => provider.CreateReviewNoteSources())));
     }
 
     /// <summary>

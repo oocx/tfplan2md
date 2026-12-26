@@ -256,6 +256,13 @@ public partial class ResourceChangeModel
     internal bool AllChangesSuppressedByFilter { get; set; }
 
     /// <summary>
+    /// Gets or sets the names of the attribute changes that a display filter removed: Azure IDs that differ only in
+    /// letter case, which the whole report does not count as changes.
+    /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 2).
+    /// </summary>
+    internal IReadOnlyList<string> SuppressedChanges { get; set; } = [];
+
+    /// <summary>
     /// Gets or sets the original resource change from parsing.
     /// Used by resource model mappers to create provider-specific view models.
     /// Internal only - not exposed to templates.

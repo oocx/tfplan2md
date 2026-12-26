@@ -50,6 +50,8 @@ public static class HelpTextProvider
         var htmlViews = new (string Option, string Description)[]
         {
             ("--html-change-map", "Map of all resources at the end of the summary, from 50 resources."),
+            ("--html-same-changes", "Groups of 5 or more resources with the same change, and the ones that differ."),
+            ("--html-replacement-causes", "The edit that starts a chain of replacements, and what it replaces or changes."),
             ("--html-resource-previews", "Preview of the resource behind a name or ID."),
             ("--html-value-explanations", "Explanation of address ranges, durations, schedules, storage replication and App Service plan sizes."),
         };

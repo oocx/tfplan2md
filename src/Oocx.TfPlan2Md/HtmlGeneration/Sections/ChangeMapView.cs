@@ -130,6 +130,11 @@ internal static class ChangeMapView
             html.Attribute("data-findings", HtmlWriterExtensions.Number(findings));
         }
 
+        if (context.Facets.HasSameChange(change))
+        {
+            html.Attribute("data-same");
+        }
+
         html.Start("i").Text(change.ModuleRelativeHeadingScope[prefixLength..]);
         if (findings > 0)
         {

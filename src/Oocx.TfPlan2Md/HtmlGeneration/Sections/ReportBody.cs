@@ -8,6 +8,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 /// <remarks>
 /// Related feature: docs/features/171-html-output/architecture.md (§3.5.2 markup: header, nav, main).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Calls every section of the report (docs/features/171-html-output/).")]
 internal static class ReportBody
 {
     /// <summary>
@@ -16,6 +17,7 @@ internal static class ReportBody
     /// <param name="context">The report context.</param>
     /// <param name="title">The report title.</param>
     /// <param name="diagnostics">The <c>--debug</c> diagnostics, or <c>null</c>.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Calls every section of the report.")]
     internal static void Write(HtmlReportContext context, string title, DiagnosticReport? diagnostics)
     {
         ReportHeaderSection.Write(context, title);
@@ -24,6 +26,8 @@ internal static class ReportBody
         ToolbarSection.Write(context);
         SummarySection.Write(context);
         ChecksSection.Write(context);
+        ReplacementCausesSection.Write(context);
+        SameChangesSection.Write(context);
         ResourceChangesSection.Write(context);
         FindingsSection.WriteOtherFindings(context);
         PlanContextSection.WriteOtherActions(context);

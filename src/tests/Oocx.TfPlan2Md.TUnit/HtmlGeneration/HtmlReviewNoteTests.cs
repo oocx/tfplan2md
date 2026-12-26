@@ -1,0 +1,58 @@
+using AwesomeAssertions;
+using Oocx.TfPlan2Md.HtmlGeneration;
+using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
+using TUnit.Core;
+
+namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
+
+/// <summary>
+/// Tests the review notes with a source made for the test. The first view with notes of its own is the network map.
+/// Related feature: docs/features/171-html-output/specification-html-insights.md (Rules for all views, Review notes).
+/// </summary>
+public class HtmlReviewNoteTests
+{
+    [Test]
+    public void Notes_AreCountedInTheVerdict_AndShownInTheCards()
+    {
+        var html = Render(new HtmlViewOptions(), address => address == "test_net.b" ? 2 : 1);
+
+        var verdict = InsightPlans.SectionText(html, "verdict");
+        verdict.Should().Contain("Review before applying").And.Contain("🔎 3 review notes: test_net.a, test_net.b");
+        html.Should().Contain("<a href=\"#r-test_net-b\"").And.Contain("data-verdict=\"attention\"");
+        HtmlTestSupport.ResourceTextByAddress(html)["test_net.b"].Should().Contain("Note 1 about &lt;b&gt;").And.Contain("Note 2 about &lt;b&gt;");
+    }
+
+    [Test]
+    public void OneNote_IsSingular() => InsightPlans.SectionText(Render(new HtmlViewOptions(), address => address == "test_net.b" ? 1 : 0), "verdict").Should().Contain("🔎 1 review note: test_net.b");
+
+    [Test]
+    public void ViewThatIsOff_AddsNoNotes()
+    {
+        var html = Render(new HtmlViewOptions { ChangeMap = false }, _ => 1);
+
+        html.Should().NotContain("review note").And.NotContain("Note 1").And.Contain("data-verdict=\"clear\"");
+    }
+
+    /// <summary>
+    /// Renders two resources with notes that belong to the change map.
+    /// </summary>
+    private static string Render(HtmlViewOptions options, Func<string, int> notes)
+    {
+        var plan = new System.Text.Json.Nodes.JsonObject
+        {
+            ["format_version"] = "1.2",
+            ["terraform_version"] = "1.14.0",
+            ["resource_changes"] = new System.Text.Json.Nodes.JsonArray(
+                InsightPlans.Change("test_net.a", "update", "{\"x\": 1}", "{\"x\": 2}"),
+                InsightPlans.Change("test_net.b", "update", "{\"x\": 1}", "{\"x\": 2}")),
+        };
+        var model = HtmlTestSupport.Render(new TerraformPlanParser().Parse(plan.ToJsonString()), mappingPath: null).Model;
+        var source = new ReviewNoteSource(
+            views => views.ChangeMap,
+            report => report.PlanResources.SelectMany(resource => Enumerable.Range(1, notes(resource.Address))
+                .Select(number => new ReviewNote(resource, [DisplayPart.Plain($"Note {number} about "), DisplayPart.Code("<b>")]))));
+        return new HtmlReportRenderer(insights: HtmlInsights.Create(options, [], [], [source])).Render(model);
+    }
+}

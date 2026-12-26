@@ -1,7 +1,7 @@
 namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 
 /// <summary>
-/// Writes the toolbar's filter panel: a popover with one checkbox per action group, findings, module, provider and resource type.
+/// Writes the toolbar's filter panel: a popover with one checkbox per action group, findings, same change, module, provider and resource type.
 /// </summary>
 /// <remarks>
 /// The stylesheet hides what an unchecked box names (§3.5.1); "Show all" is a reset button, so it needs no script either.
@@ -10,7 +10,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 internal static class FilterPanel
 {
     /// <summary>
-    /// Writes the filter panel: one checkbox per action group, findings, module, provider and type.
+    /// Writes the filter panel: one checkbox per action group, findings, same change, module, provider and type.
     /// </summary>
     /// <param name="context">The report context.</param>
     internal static void Write(HtmlReportContext context)
@@ -32,6 +32,13 @@ internal static class FilterPanel
         {
             html.Start("fieldset").Element("legend", "Findings");
             FormControls.Checkbox(html, ToolbarIds.FindingsOnly, isChecked: false, "Only resources with findings", facets.WithFindings);
+            html.End();
+        }
+
+        if (facets.WithSameChange > 0)
+        {
+            html.Start("fieldset").Element("legend", "Same change");
+            FormControls.Checkbox(html, ToolbarIds.HideSame, isChecked: false, "Hide resources with the same change", facets.WithSameChange);
             html.End();
         }
 

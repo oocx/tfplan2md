@@ -35,6 +35,8 @@ internal sealed class HtmlViewSwitches
         var views = !option.StartsWith(prefix, StringComparison.Ordinal) ? null : option[prefix.Length..] switch
         {
             "change-map" => Views with { ChangeMap = on },
+            "same-changes" => Views with { SameChanges = on },
+            "replacement-causes" => Views with { ReplacementCauses = on },
             "resource-previews" => Views with { ResourcePreviews = on },
             "value-explanations" => Views with { ValueExplanations = on },
             _ => null,

@@ -1,0 +1,160 @@
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Causes;
+using Oocx.TfPlan2Md.Reporting.Helpers;
+
+namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
+
+/// <summary>
+/// Writes one resource in the drawing of replacement causes: its action, its name with a link to its card, and why it is
+/// replaced or changed.
+/// </summary>
+/// <remarks>
+/// Related feature: docs/features/171-html-output/specification-html-insights.md (view 3).
+/// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Shows every kind of reason with the shared value views (docs/features/171-html-output/).")]
+internal static class CauseNodeView
+{
+    /// <summary>The most instances that are linked; the cards of all of them link to the node.</summary>
+    private const int MaxInstances = 10;
+
+    /// <summary>
+    /// Writes a node.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="branch">The node with its place in the drawing.</param>
+    /// <param name="isStart">Whether it starts the chain.</param>
+    internal static void Write(HtmlReportContext context, CauseBranch branch, bool isStart)
+    {
+        var html = context.Writer;
+        var node = branch.Node;
+        html.Start("div", "node").Attribute("data-action", node.Resource.Action);
+        if (!branch.IsLink)
+        {
+            html.Attribute("id", context.PlanInsights.Id(node));
+        }
+
+        if (isStart)
+        {
+            html.Attribute("data-start");
+        }
+
+        html.Element("strong", ActionLabels.Label(node.Resource.Action));
+        html.Start("p").Text(node.Resource.Type + " ");
+        WriteName(context, node);
+        html.End();
+        if (branch.IsLink)
+        {
+            html.Start("small").Text("has several causes, ").Link(context.PlanInsights.Id(node), "shown with the first one").End();
+        }
+        else
+        {
+            WriteReasons(context, node, isStart);
+        }
+
+        html.End();
+    }
+
+    /// <summary>
+    /// Writes the name of the resource, or the name without an index and the instances it stands for.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="node">The node.</param>
+    private static void WriteName(HtmlReportContext context, CauseNode node)
+    {
+        var html = context.Writer;
+        var resource = node.Resource;
+        if (!node.IsGroup)
+        {
+            context.WriteCardLink(resource, resource.NameWithInstanceSuffix);
+            WriteModule(html, resource.ModuleAddress);
+            return;
+        }
+
+        html.Code(resource.Name);
+        var modules = node.Instances.Select(instance => instance.ModuleAddress).Distinct(StringComparer.Ordinal).ToList();
+        if (modules.Count == 1)
+        {
+            WriteModule(html, modules[0]);
+        }
+
+        html.End().Start("small").Count(node.Instances.Count).Text(resource.Action == TerraformActions.Create ? " added instances: " : " replaced instances: ");
+        for (var index = 0; index < Math.Min(node.Instances.Count, MaxInstances); index++)
+        {
+            var instance = node.Instances[index];
+            html.Text(index == 0 ? string.Empty : ", ");
+            context.WriteCardLink(instance, modules.Count == 1 ? TerraformResourceAddressFormatter.GetFinalResourceInstanceSuffix(instance.Address) : instance.Address);
+        }
+
+        html.Text(node.Instances.Count > MaxInstances ? $" and {HtmlWriterExtensions.Number(node.Instances.Count - MaxInstances)} more" : string.Empty);
+    }
+
+    /// <summary>
+    /// Writes the module of a resource.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="module">The module address.</param>
+    private static void WriteModule(HtmlWriter html, string? module)
+    {
+        if (!string.IsNullOrEmpty(module))
+        {
+            html.Text(" in ").Code(module);
+        }
+    }
+
+    /// <summary>
+    /// Writes why the resource is replaced or changed.
+    /// </summary>
+    /// <param name="context">The report context.</param>
+    /// <param name="node">The node.</param>
+    /// <param name="isStart">Whether it starts the chain.</param>
+    private static void WriteReasons(HtmlReportContext context, CauseNode node, bool isStart)
+    {
+        var html = context.Writer;
+        if (node.NewValues.Count > 0)
+        {
+            html.Start("small").Text("gets a new ");
+            for (var index = 0; index < node.NewValues.Count; index++)
+            {
+                html.Text(index == 0 ? string.Empty : ", ").Code(node.NewValues[index]);
+            }
+
+            html.Text(node.Resource.Action == TerraformActions.Update ? ", stays in place" : string.Empty).End();
+        }
+
+        using var values = context.Values.BeginResource(node.Resource);
+        var table = new AttributeTableContext(node.Resource, context);
+        foreach (var edit in node.Edits)
+        {
+            html.Start("small").Element("b", isStart ? "Start: " : "Own edit: ").Code(edit.Attribute);
+            WriteEdit(table, edit);
+            html.End();
+        }
+
+        foreach (var text in node.Texts)
+        {
+            html.Start("small");
+            InsightNotes.WriteParts(html, text);
+            html.End();
+        }
+    }
+
+    /// <summary>
+    /// Writes the old and the new value of an edit. A list or a large value stays in the card.
+    /// </summary>
+    /// <param name="table">The resource.</param>
+    /// <param name="edit">The edit.</param>
+    private static void WriteEdit(AttributeTableContext table, CauseEdit edit)
+    {
+        var html = table.Report.Writer;
+        if (edit.Row is not { IsLarge: false, Collection: null } row)
+        {
+            html.Text(" changes");
+            return;
+        }
+
+        html.Text(" ");
+        SameChangeTable.WriteSide(table, row, beforeSide: true, "del");
+        html.Text(" → ");
+        SameChangeTable.WriteSide(table, row, beforeSide: false, "ins");
+    }
+}

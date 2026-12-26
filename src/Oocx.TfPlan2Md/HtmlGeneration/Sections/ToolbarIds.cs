@@ -20,6 +20,9 @@ internal static class ToolbarIds
     /// <summary>The "only resources with findings" checkbox.</summary>
     internal const string FindingsOnly = "ff";
 
+    /// <summary>The "hide resources with the same change" checkbox.</summary>
+    internal const string HideSame = "fs";
+
     /// <summary>The search field, shown by the script.</summary>
     internal const string Search = "search";
 
@@ -40,7 +43,7 @@ internal static class ToolbarIds
 
     /// <summary>Gets every fixed id of the toolbar, the slot ids of the facet filters included.</summary>
     internal static IEnumerable<string> All =>
-        new[] { FiltersPanel, ViewPanel, FindingsOnly, Search, ChangedOnly, KeyboardHelp }
+        new[] { FiltersPanel, ViewPanel, FindingsOnly, HideSame, Search, ChangedOnly, KeyboardHelp }
             .Concat(Sections).Concat(DiffLayouts).Concat(Themes)
             .Concat(ResourceFacetKeys.ActionGroups.Select(Action))
             .Concat(Slots("fm", EmbeddedStylesheet.ModuleSlots))

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
@@ -455,7 +456,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             IsLarge = largeness.IsLarge,
             HasCompactDisplay = largeness.HasCompactDisplay,
             IsUnchanged = valuesEqual,
-            IsNullToValue = isNullToValue
+            IsNullToValue = isNullToValue,
+            Kinds = (hasBefore ? beforeEntry.Kind : JsonValueKind.Undefined, hasAfter ? afterEntry.Kind : JsonValueKind.Undefined)
         }, key, sourcePathDisplay);
     }
 

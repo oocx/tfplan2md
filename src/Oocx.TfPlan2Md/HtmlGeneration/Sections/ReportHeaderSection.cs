@@ -16,9 +16,10 @@ internal sealed record VerdictItem(string Icon, string Text, string? TargetId = 
 /// </summary>
 /// <remarks>
 /// The verdict lists what a reviewer must look at before approving: plan errors, destroys, replacements, failed
-/// checks and critical or high findings. It is never filterable (§3.5.1).
+/// checks, critical or high findings, and review notes. It is never filterable (§3.5.1).
 /// Related feature: docs/features/016 (title), 087 (metadata), 130 (plan status), docs/features/171-html-output/specification.md (§2.5 verdict banner).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Collects the facts of the verdict from every part of the model (docs/features/171-html-output/).")]
 internal static class ReportHeaderSection
 {
     /// <summary>
@@ -55,8 +56,9 @@ internal static class ReportHeaderSection
     {
         var html = context.Writer;
         var items = VerdictItems(context.Model);
-        html.Start("section", "verdict").Attribute("aria-label", "Verdict").Attribute("data-verdict", items.Count == 0 ? "clear" : "attention");
-        if (items.Count == 0)
+        var isClear = items.Count == 0 && !ReviewNotesLine.IsNeeded(context);
+        html.Start("section", "verdict").Attribute("aria-label", "Verdict").Attribute("data-verdict", isClear ? "clear" : "attention");
+        if (isClear)
         {
             html.Element("p", ClearVerdictText.For(context.Model));
         }
@@ -79,6 +81,7 @@ internal static class ReportHeaderSection
                 html.End();
             }
 
+            ReviewNotesLine.Write(context);
             html.End();
         }
 

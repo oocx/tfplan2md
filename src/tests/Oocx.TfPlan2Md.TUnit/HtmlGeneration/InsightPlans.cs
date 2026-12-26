@@ -10,13 +10,56 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 internal static class InsightPlans
 {
     /// <summary>The options that switch every view off.</summary>
-    internal static readonly string[] AllOff = ["--no-html-change-map", "--no-html-resource-previews", "--no-html-value-explanations"];
+    internal static readonly string[] AllOff = ["--no-html-change-map", "--no-html-same-changes", "--no-html-replacement-causes", "--no-html-resource-previews", "--no-html-value-explanations"];
 
     /// <summary>The TestData plan with 57 changes in four modules that shows every view of the first delivery step.</summary>
     internal static readonly string ShopPlanPath = Path.Combine("TestData", "Html", "insight-views-plan.json");
 
     /// <summary>The findings of that plan.</summary>
     internal static readonly string ShopFindingsPath = Path.Combine("TestData", "Html", "insight-views.sarif");
+
+    /// <summary>The TestData plan with groups of equal changes and with replacement chains.</summary>
+    internal static readonly string GroupsPlanPath = Path.Combine("TestData", "Html", "insight-groups-plan.json");
+
+    /// <summary>
+    /// The plan that Terraform 1.14.9 made from a configuration with every kind of reference: direct, through a local
+    /// value, a module input, an object, a module output, <c>count</c>, <c>for_each</c> and <c>replace_triggered_by</c>.
+    /// </summary>
+    internal static readonly string CausesPlanPath = Path.Combine("TestData", "Html", "replacement-causes-plan.json");
+
+    /// <summary>
+    /// Renders a TestData plan.
+    /// </summary>
+    /// <param name="path">The path of the plan.</param>
+    /// <param name="extraArgs">Further CLI arguments.</param>
+    /// <returns>The HTML report.</returns>
+    internal static string RenderFile(string path, params string[] extraArgs)
+        => HtmlTestSupport.Render(new TerraformPlanParser().Parse(File.ReadAllText(path)), mappingPath: null, extraArgs).Html;
+
+    /// <summary>
+    /// Cuts a section out of a report.
+    /// </summary>
+    /// <param name="html">The report.</param>
+    /// <param name="cssClass">The class of the section.</param>
+    /// <returns>The markup without tags, one line per block; empty if the report has no such section.</returns>
+    internal static string SectionText(string html, string cssClass)
+    {
+        var start = html.IndexOf($"<section class=\"{cssClass}\"", StringComparison.Ordinal);
+        return start < 0 ? string.Empty : Text(html[start..html.IndexOf("</section>", start, StringComparison.Ordinal)]);
+    }
+
+    /// <summary>
+    /// Turns markup into text.
+    /// </summary>
+    /// <param name="markup">The markup.</param>
+    /// <returns>The text; each heading, list item, paragraph, row and note starts a new line.</returns>
+    internal static string Text(string markup)
+    {
+        var lines = System.Text.RegularExpressions.Regex.Replace(markup, "<(?:h[2-6]|li|p|div|tr|small|summary)\\b[^>]*>", "\n", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+        var text = System.Text.RegularExpressions.Regex.Replace(lines, "</t[dh]><t[dh][^>]*>", " | ", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+        text = System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", string.Empty, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+        return string.Join('\n', System.Net.WebUtility.HtmlDecode(text).Replace('\u00A0', ' ').Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+    }
 
     /// <summary>
     /// Renders the TestData plan with its findings.
@@ -45,7 +88,17 @@ internal static class InsightPlans
     /// <param name="references">The references of root module attributes: resource, attribute, reference.</param>
     /// <returns>The HTML report.</returns>
     internal static string RenderWithReferences(IEnumerable<JsonObject> changes, params (string Address, string Attribute, string Reference)[] references)
-        => HtmlTestSupport.Render(Parse(changes, references), mappingPath: null).Html;
+        => RenderWithReferences(changes, references, []);
+
+    /// <summary>
+    /// Renders a plan with configuration references and further options.
+    /// </summary>
+    /// <param name="changes">The changes.</param>
+    /// <param name="references">The references of root module attributes: resource, attribute, reference.</param>
+    /// <param name="extraArgs">Further CLI arguments.</param>
+    /// <returns>The HTML report.</returns>
+    internal static string RenderWithReferences(IEnumerable<JsonObject> changes, (string Address, string Attribute, string Reference)[] references, string[] extraArgs)
+        => HtmlTestSupport.Render(Parse(changes, references), mappingPath: null, extraArgs).Html;
 
     /// <summary>
     /// Builds a resource change.
@@ -57,8 +110,9 @@ internal static class InsightPlans
     /// <param name="unknown">The <c>after_unknown</c> tree as JSON.</param>
     /// <param name="beforeSensitive">The <c>before_sensitive</c> tree as JSON.</param>
     /// <param name="afterSensitive">The <c>after_sensitive</c> tree as JSON.</param>
+    /// <param name="replacePaths">The <c>replace_paths</c> as JSON, or <c>null</c>.</param>
     /// <returns>The change.</returns>
-    internal static JsonObject Change(string address, string action, string? before, string? after, string unknown = "{}", string beforeSensitive = "{}", string afterSensitive = "{}")
+    internal static JsonObject Change(string address, string action, string? before, string? after, string unknown = "{}", string beforeSensitive = "{}", string afterSensitive = "{}", string? replacePaths = null)
     {
         var parts = address.Split('.');
         var type = parts[^2];
@@ -79,6 +133,11 @@ internal static class InsightPlans
                 ["after_sensitive"] = JsonNode.Parse(afterSensitive),
             },
         };
+        if (replacePaths is not null)
+        {
+            change["change"]!["replace_paths"] = JsonNode.Parse(replacePaths);
+        }
+
         if (parts.Length > 2)
         {
             change["module_address"] = string.Join('.', parts[..^2]);

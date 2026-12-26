@@ -1,0 +1,99 @@
+/* The groups of resources that change in the same way: a card per group, with one square per resource. */
+@layer components {
+  @scope (.same-changes) {
+    article {
+      container-type: inline-size;
+      margin-block: 0 0.6rem;
+      border: 1px solid var(--border);
+      border-inline-start: 0.3rem solid var(--update);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    article:target {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    article > details > summary {
+      padding: 0.5rem 0.75rem;
+      line-height: 1.7;
+    }
+
+    article > details[open] > summary {
+      border-block-end: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    h3 {
+      display: inline;
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 400;
+    }
+
+    h4 {
+      margin-block: 0.75rem 0.25rem;
+      font-size: 0.9375rem;
+    }
+
+    summary > span {
+      color: var(--fg-muted);
+    }
+
+    summary > small {
+      padding: 0 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    article > details > div {
+      padding: 0.75rem;
+    }
+
+    ul {
+      columns: 14rem;
+      margin: 0;
+      padding: 0;
+      font-size: 0.875rem;
+      list-style: none;
+    }
+
+    li {
+      break-inside: avoid;
+      padding-block: 0.1rem;
+      font-family: var(--font-code);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @scope (.strip) {
+    :scope {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    i {
+      inline-size: 0.9rem;
+      block-size: 0.9rem;
+      border-radius: 0.2rem;
+      background: color-mix(in oklab, var(--update) 35%, var(--bg));
+      print-color-adjust: exact;
+    }
+
+    /* A frame, so the colour is not the only sign. */
+    i[data-odd] {
+      border: 0.25rem solid var(--delete);
+      background: var(--bg);
+    }
+
+    @media (forced-colors: active) {
+      i {
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

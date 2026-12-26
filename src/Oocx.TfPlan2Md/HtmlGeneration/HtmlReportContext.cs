@@ -16,7 +16,7 @@ internal sealed class HtmlReportContext
     /// <summary>The fixed ids of the report's sections, reserved before any id is derived from an address.</summary>
     private static readonly string[] FixedIds =
     [
-        "navigator-heading", "summary-heading", "change-map-heading", "checks-heading", "code-analysis-heading", "changes-heading", "other-findings-heading",
+        "navigator-heading", "summary-heading", "change-map-heading", "checks-heading", "replacement-causes-heading", "same-changes-heading", "code-analysis-heading", "changes-heading", "other-findings-heading",
         "other-actions-heading", "drift-heading", "plan-inputs-heading", "refactoring-heading", "debug-heading",
     ];
 
@@ -73,13 +73,14 @@ internal sealed class HtmlReportContext
         Values = values;
         Model = model;
         // The toolbar's fixed ids (Sections.ToolbarIds) need no reservation: every derived id starts with a prefix of its
-        // own (r-, m-, mh-, lv-, lvd-, lvp-, idp-, rid-, fnd-, pt-, ex-, rp-) that no toolbar id uses.
+        // own (r-, m-, mh-, lv-, lvd-, lvp-, idp-, rid-, fnd-, pt-, ex-, rp-, sc-, rc-) that no toolbar id uses.
         foreach (var fixedId in FixedIds)
         {
             Ids.Reserve(fixedId);
         }
 
-        Facets = new ReportFacets(model);
+        PlanInsights = new PlanInsights(Insights, model, Ids);
+        Facets = new ReportFacets(model, PlanInsights);
 
         foreach (var module in model.ModuleChanges)
         {
@@ -120,6 +121,9 @@ internal sealed class HtmlReportContext
     /// <summary>Gets the switchable views and what they need from the providers.</summary>
     internal HtmlInsights Insights { get; }
 
+    /// <summary>Gets what the views that compare or connect resources found.</summary>
+    internal PlanInsights PlanInsights { get; }
+
     /// <summary>Gets the filter values of the report and the slot of each module, provider and type.</summary>
     internal ReportFacets Facets { get; }
 
@@ -148,6 +152,23 @@ internal sealed class HtmlReportContext
     /// <param name="change">The resource.</param>
     /// <returns>The id.</returns>
     internal string ResourceId(ResourceChangeModel change) => _resourceIds[change];
+
+    /// <summary>
+    /// Writes a link to the card of a resource, or only its name if it has no card.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="text">The name to show.</param>
+    internal void WriteCardLink(ResourceChangeModel change, string text)
+    {
+        if (_resourceIds.TryGetValue(change, out var id))
+        {
+            Writer.Start("a").Attribute("href", "#" + id).Code(text).End();
+        }
+        else
+        {
+            Writer.Code(text);
+        }
+    }
 
     /// <summary>
     /// Finds the resource with an address among the resources that have a card.

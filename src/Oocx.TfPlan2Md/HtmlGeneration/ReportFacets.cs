@@ -25,12 +25,17 @@ internal sealed class ReportFacets
     /// <summary>The type slot of each resource type.</summary>
     private readonly Dictionary<string, int> _typeSlots;
 
+    /// <summary>What the views that compare resources found.</summary>
+    private readonly PlanInsights _insights;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="ReportFacets"/> class.
     /// </summary>
     /// <param name="model">The review model.</param>
-    internal ReportFacets(ReportModel model)
+    /// <param name="insights">What the views that compare resources found.</param>
+    internal ReportFacets(ReportModel model, PlanInsights insights)
     {
+        _insights = insights;
         var all = model.ModuleChanges.SelectMany(module => module.Changes.SelectMany(ResourceFacetKeys.WithMergedChildren)).ToList();
         Total = all.Count;
         WithFindings = all.Count(change => change.CodeAnalysisFindings.Count > 0);
@@ -57,6 +62,9 @@ internal sealed class ReportFacets
 
     /// <summary>Gets the number of resources with code analysis findings.</summary>
     internal int WithFindings { get; }
+
+    /// <summary>Gets the number of resources that change in the same way as others.</summary>
+    internal int WithSameChange => _insights.EqualCount;
 
     /// <summary>Gets the action groups present, with their counts; the slot is unused (-1).</summary>
     internal IReadOnlyList<FacetValue> Actions { get; }
@@ -85,6 +93,10 @@ internal sealed class ReportFacets
     /// <returns>The slot number.</returns>
     internal int TypeSlot(ResourceChangeModel change) => _typeSlots[change.Type];
 
+    /// <summary>Tells whether a resource changes in the same way as others.</summary>
+    /// <param name="change">The resource change.</param>
+    /// <returns><c>true</c> if it belongs to a group and does not differ from it.</returns>
+    internal bool HasSameChange(ResourceChangeModel change) => _insights.EqualIn(change) is not null;
 }
 
 /// <summary>

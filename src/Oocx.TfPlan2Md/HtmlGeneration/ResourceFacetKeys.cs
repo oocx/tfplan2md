@@ -73,7 +73,7 @@ internal static class ResourceFacetKeys
 
     /// <summary>
     /// Writes the attributes the filters match on: the provider and type slots and, when the resource or a merged child
-    /// has findings, <c>data-findings</c>. The action filter reads <c>data-action</c>, which the caller writes.
+    /// has findings, <c>data-findings</c>, and <c>data-same</c> when it changes in the same way as others. The action filter reads <c>data-action</c>, which the caller writes.
     /// </summary>
     /// <param name="html">The writer, with the start tag open.</param>
     /// <param name="facets">The report's facets, which know the slots.</param>
@@ -84,6 +84,11 @@ internal static class ResourceFacetKeys
         if (HasFindings(change))
         {
             html.Attribute("data-findings");
+        }
+
+        if (facets.HasSameChange(change))
+        {
+            html.Attribute("data-same");
         }
     }
 }

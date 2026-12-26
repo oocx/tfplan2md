@@ -42,10 +42,12 @@ internal static class ResourceView
 
         html.Start("summary");
         ResourceSummaryLine.Write(html, change, headingLevel, context.Values.SummaryDetails(change));
+        InsightNotes.WriteFlag(context, change);
         html.End();
 
         html.Start("div");
         ResourceNotes.Write(html, change);
+        InsightNotes.Write(context, change);
         parts?.WriteBeforeTable?.Invoke(context);
         AttributeTableView.Write(context, change, parts);
         parts?.WriteAfterTable?.Invoke(context);

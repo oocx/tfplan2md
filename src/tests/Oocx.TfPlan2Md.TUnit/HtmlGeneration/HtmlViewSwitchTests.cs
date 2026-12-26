@@ -17,6 +17,8 @@ public partial class HtmlViewSwitchTests
     private static readonly Dictionary<string, string> Marks = new()
     {
         ["change-map"] = "id=\"change-map-heading\"",
+        ["same-changes"] = "id=\"sc-0\"",
+        ["replacement-causes"] = "id=\"rc-0\"",
         ["resource-previews"] = "id=\"rp-0\"",
         ["value-explanations"] = "id=\"ex-0\"",
     };
@@ -24,19 +26,22 @@ public partial class HtmlViewSwitchTests
     [Test]
     public void AllOff_WritesNoneOfTheViews()
     {
-        var html = InsightPlans.RenderShop(InsightPlans.AllOff);
+        var html = InsightPlans.RenderShop(InsightPlans.AllOff) + InsightPlans.RenderFile(InsightPlans.GroupsPlanPath, InsightPlans.AllOff);
 
         Marks.Values.Should().OnlyContain(mark => !html.Contains(mark, StringComparison.Ordinal));
-        LinkProblems(html).Should().BeEmpty();
+        html.Should().NotContain(" data-same").And.NotContain("id=\"fs\"");
     }
 
     [Test]
-    [Arguments("change-map")]
-    [Arguments("resource-previews")]
-    [Arguments("value-explanations")]
-    public void EachView_WorksAsTheOnlyOne(string name)
+    [Arguments("change-map", false)]
+    [Arguments("same-changes", true)]
+    [Arguments("replacement-causes", true)]
+    [Arguments("resource-previews", false)]
+    [Arguments("value-explanations", false)]
+    public void EachView_WorksAsTheOnlyOne(string name, bool groupsPlan)
     {
-        var html = InsightPlans.RenderShop([.. InsightPlans.AllOff, "--html-" + name]);
+        string[] options = [.. InsightPlans.AllOff, "--html-" + name];
+        var html = groupsPlan ? InsightPlans.RenderFile(InsightPlans.GroupsPlanPath, options) : InsightPlans.RenderShop(options);
 
         Marks.Should().OnlyContain(mark => html.Contains(mark.Value, StringComparison.Ordinal) == (mark.Key == name));
         LinkProblems(html).Should().BeEmpty();
@@ -87,6 +92,27 @@ public partial class HtmlViewSwitchTests
         BytesPerResource("change-map", none).Should().BeInRange(1, 114);
         BytesPerResource("value-explanations", none).Should().BeInRange(1, 112);
         BytesPerResource("resource-previews", none).Should().Be(0, because: "no resource of this plan links to another");
+    }
+
+    /// <summary>
+    /// Guards the bytes that the two views of groups add, measured on 2026-12-26 with 100 resources and about a tenth of room.
+    /// </summary>
+    [Test]
+    public void ManyEqualChangesAndReplacements_EachViewStaysSmall()
+    {
+        const int Resources = 100;
+        var equal = Enumerable.Range(0, Resources).Select(index => InsightPlans.Change($"test_thing.t{index}", "update", "{\"tls\": \"1.0\"}", "{\"tls\": \"1.2\"}"));
+        var replaced = Enumerable.Range(0, Resources).Select(index => InsightPlans.Change(
+            $"test_app.a{index}", "replace", "{\"net_id\": \"1\"}", "{}", "{\"net_id\": true}", replacePaths: "[[\"net_id\"]]"));
+        var source = InsightPlans.Change("test_net.a", "replace", "{\"id\": \"1\", \"name\": \"o\"}", "{\"name\": \"n\"}", "{\"id\": true}", replacePaths: "[[\"name\"]]");
+        var references = Enumerable.Range(0, Resources).Select(index => ($"test_app.a{index}", "net_id", "test_net.a.id")).ToArray();
+        var changes = equal.Concat(replaced).Append(source).ToList();
+        int Size(params string[] args) => Encoding.UTF8.GetByteCount(InsightPlans.RenderWithReferences(changes.Select(change => change.DeepClone().AsObject()), references, args));
+
+        var none = Size(InsightPlans.AllOff);
+
+        ((Size([.. InsightPlans.AllOff, "--html-same-changes"]) - none) / Resources).Should().BeInRange(1, 190);
+        ((Size([.. InsightPlans.AllOff, "--html-replacement-causes"]) - none) / Resources).Should().BeInRange(1, 335);
     }
 
     /// <summary>

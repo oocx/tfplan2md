@@ -21,4 +21,10 @@ internal interface IHtmlInsightProvider
     /// </summary>
     /// <returns>The relations.</returns>
     IEnumerable<HtmlGeneration.Previews.PreviewRelation> CreatePreviewRelations() => [];
+
+    /// <summary>
+    /// Creates the sources of the review notes that the provider's views add to cards.
+    /// </summary>
+    /// <returns>The sources.</returns>
+    IEnumerable<HtmlGeneration.ReviewNoteSource> CreateReviewNoteSources() => [];
 }

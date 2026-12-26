@@ -41,6 +41,7 @@ internal sealed partial class ResourceChangeStage
             Collection = row.Collection,
             IsUnchanged = row.IsUnchanged,
             IsNullToValue = row.IsNullToValue,
+            Kinds = row.Kinds,
             SourcePath = sourcePath,
             ElementPath = element?.Model.Path,
             RelativeName = element is null ? row.Name : keyedPath.RelativeTo(element.Path).FormatDisplay()

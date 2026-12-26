@@ -256,12 +256,12 @@ resource.
 
 ## Size
 
-Both limits are close, so each delivery step measures them with all views on.
+The Maintainer raised both limits on 2026-12-26, after step 1. Each delivery step still measures them with all views on.
 
 | Limit | Allowed | Last measured | Left |
 |---|---|---|---|
-| Report with 1,000 resources (R8) | 4,194,304 bytes | 3,810,619 bytes (`8d1eb78e`) | about 384,000 bytes |
-| Native ARM64 image (R10) | 2,200,000 bytes | 2,048,816 bytes (`a7b59627`) | about 151,000 bytes |
+| Report with 1,000 resources (R8) | 5,000,000 bytes, once a report of that size displays as a PR Artifact; 4,194,304 until then | 4,108,238 bytes (`cbca2102`, with 400 links between resources) | about 892,000 bytes |
+| Native ARM64 image (R10) | 2,350,000 bytes | 2,116,452 bytes (after step 1) | about 234,000 bytes |
 
 If a step would exceed a limit, work stops there and the Maintainer decides. The report must never drop a view silently
 to save space. The change map and the resource previews add the most to the report, because they grow with the number of

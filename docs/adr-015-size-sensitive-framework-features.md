@@ -56,7 +56,7 @@ Code under `src/Oocx.TfPlan2Md/` follows these rules. Tools and tests do not shi
 | Embedded data | plain bytes; UPX compresses the binary | `BrotliStream` or other compression streams |
 
 PR Validation fails when the native ARM64 image exceeds its size limit. The limit sits just above the
-measured size, below the size with any one component added back. Since 2026-12-23 the limit is 2,200,000 bytes (Maintainer decision, fix 174), so it no longer finds one returned component by itself; compare the size that PR Validation prints with the last run. If a change grows the binary for a good
+measured size, below the size with any one component added back. Since 2026-12-26 the limit is 2,350,000 bytes (Maintainer decision, feature 171), so it no longer finds one returned component by itself; compare the size that PR Validation prints with the last run. If a change grows the binary for a good
 reason, the same pull request raises the limit and states the new size.
 
 ## Consequences

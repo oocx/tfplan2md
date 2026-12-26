@@ -524,11 +524,11 @@ jobs:
 
       - name: Smoke test native ARM64 scratch image
         env:
-          # The limit for 2.0 (maintainer decision 2026-12-22, feature 171); 1.x had 1,760,000. Measured 1,987,272 at
-          # 77ed33c2. The growth is HTML code, its stylesheet and code moved into Reporting; the linker maps have no
+          # The limit for 2.0 (maintainer decision 2026-12-26, feature 171); 1.x had 1,760,000. Measured 2,116,452
+          # after the first three of ten new report views. The growth is HTML code, its stylesheet and code moved into Reporting; the linker maps have no
           # run-time regular expression, JsonSerializer or Brotli (ADR-015). See
           # docs/features/170-reduce-binary-size/measurements.md for 1.x.
-          MAX_IMAGE_BYTES: "2200000"
+          MAX_IMAGE_BYTES: "2350000"
         run: |
           set -euo pipefail
           image_size=$(docker image inspect tfplan2md-arm64-native:latest --format '{{.Size}}')

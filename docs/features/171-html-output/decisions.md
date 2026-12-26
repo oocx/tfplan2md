@@ -1006,7 +1006,7 @@ was checked, what remains uncertain, and one suggested next step.
   - **Next:** delivery step 1: the options, 1 Change map, 4 Resource previews and 10 Value explanations. Review #17 (Antigravity) runs at the
     end of that step, still from "fix: handle the findings of review #16". `2.0.0-beta.2` is not prepared.
 - **2026-12-26** — Delivery step 1 of the [new views](specification-html-insights.md) is built: the options, 1 Change map, 4 Resource
-  previews and 10 Value explanations. Not approved yet; steps 2 to 4 are not started.
+  previews and 10 Value explanations. Approved on 2026-12-26 (§4); steps 2 to 4 are not started.
   - **Options:** each option is added together with its view, so the seven options of the later views are unknown options until then. An option
     that is accepted and does nothing would hide a typing error or a wrong expectation. `CLI/HtmlViewSwitches` holds the table; add one line
     per new view. The renderer gets `HtmlViewOptions` inside `HtmlInsights`.
@@ -1041,6 +1041,12 @@ was checked, what remains uncertain, and one suggested next step.
   - **Checked:** markdown of 230 test and example plans is byte-identical to the build before this step, with the views on and off; with the
     views off, the body of the HTML report is identical too. With them on, no copyable value is lost and every link has its target. Chromium
     tests run without scripts, by keyboard, at 390 px, in both colour modes and in print.
+- **2026-12-26** — Step 1 of the new views is approved, and both size limits are raised (§4). `MAX_IMAGE_BYTES` is 2,350,000 now.
+  - **Next, before any new feature:** make the test suite faster, in its own session: one agent analyzes what to remove, merge, move to a
+    cheaper test type or optimize, a second one implements it. The test step of CI took 324 of its 360 seconds.
+  - **Then delivery step 2:** 2 Same change, 3 Replacement causes and the review notes. It starts with two leftovers: show that a report of
+    5 MB displays as a PR Artifact and then set `LargePlanBudget` in `HtmlOutputSizeTests` to 5,000,000; and keep a long preview on the
+    screen at 390 px (in the preview of step 1, `rp-2` can end 83 px below it).
 
 ## 4. Maintainer decisions
 
@@ -1085,6 +1091,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-24 | — | Navigator design "Quiet tree", chosen from six rendered ideas: the name leads and the type steps back, module headers stay in view and show their mix of changes as a bar, and a mark at the right edge shows the number of findings and their highest severity. The type leaves out only the most common provider prefix of the report; the tooltip is the full address. Selecting an entry also opens its card (a few lines of script, with a `:target` rule as the no-script fallback). |
 | 2026-12-25 | — | 2.0 gets more features besides HTML: Terraform 1.16 and 1.17 plan support, specified in [specification-terraform-1-17.md](specification-terraform-1-17.md). Four parts: replacements that keep the old object, check results, reasons for replacements and deletions, action details. Deferred changes are out, and 1.x does not get the fix for replacements. Design approved from an HTML preview: "⏏️ Replace, keep old" uses the colour of a replacement with a dashed edge, and every destroyed resource shows its reason. |
 | 2026-12-26 | — | Ten new views for the HTML report, specified in [specification-html-insights.md](specification-html-insights.md). Each has its own option, `--html-<name>` and `--no-html-<name>`, and all are on during the beta; before the first release candidate each one stays on, becomes opt-in or is removed. The options are rejected in a run without HTML output, review notes count in "Review before applying", and grouped resources keep their cards. Delivery in four steps, each with a preview for approval. |
+| 2026-12-26 | — | Delivery step 1 of the new views (options, change map, resource previews, value explanations) is approved in the HTML preview. The size limits rise: the native ARM64 image to 2,350,000 bytes (supersedes 2,200,000 of 2026-12-22), and a report with 1,000 resources to 5,000,000 bytes once a report of that size displays as a PR Artifact (supersedes 4,194,304). Before more features are built, the test suite gets faster. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

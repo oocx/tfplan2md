@@ -1047,6 +1047,27 @@ was checked, what remains uncertain, and one suggested next step.
   - **Then delivery step 2:** 2 Same change, 3 Replacement causes and the review notes. It starts with two leftovers: show that a report of
     5 MB displays as a PR Artifact and then set `LargePlanBudget` in `HtmlOutputSizeTests` to 5,000,000; and keep a long preview on the
     screen at 390 px (in the preview of step 1, `rp-2` can end 83 px below it).
+- **2026-12-26** — The test suite is faster ([analysis, plan and result](test-speed.md)). The CI command takes 40 instead of 130 seconds on
+  four local processors; the test step of CI takes 71 instead of 324 seconds (run 51968310366, every job ran). No test was removed, two were added.
+  - **Cause:** not the tests. Threads that run the same code at the same time fight over the counters of the code coverage. Most of it came
+    from `PatternMatchingRegistry.ResolveAll`, which tested every icon and format rule for every value.
+  - **Changes:** the registry keeps the rules that match provider, type and attribute name, and each icon file is read once (`f4664bee`; users
+    get faster reports too). 281 of 357 cases of `JsonCompatibilityTests` run in the test process (`3971b4a6`).
+    `DriftIgnoreFilterTests.Build_WithDriftIgnore_PlannedChangesIdentical` no longer depends on the clock (`03483ca4`).
+  - **Checked:** five full runs without a failure, 20 Docker tests, reports of 258 plans byte-identical, coverage the same (96.15 % of lines,
+    89.40 % of branches).
+  - **Rules for cheap tests:**
+    1. When the suite gets slow, measure with coverage on four processors (command in `test-speed.md`). Durations in a `.trx` file include
+       waiting, so run a slow class alone before you change it.
+    2. Look for slow product code first. A small loop that runs for every value costs far more with coverage than without it.
+    3. Start a process or a browser only when the test needs one. A test in the test process costs milliseconds, a process about 85 ms.
+    4. A test that replaces the console, or makes the product write to it, needs `[NotInParallel("CLI")]` (`docs/testing-strategy.md`).
+    5. A test that compares two reports renders them with `HideMetadata`, because the metadata line contains the time.
+    6. A sweep over all plans is fine for sensitive values. For other questions, use the smallest plan that shows the behaviour.
+  - **Left:** more browser pages at once (P4 in `test-speed.md`) would save about 6 seconds locally, but these tests were unstable in CI before.
+    `SensitivePlanMarks.Share` has a step for changes without drift that no test needs: leaving it out makes no test fail. Either it is
+    redundant or a test is missing; not investigated.
+  - **Next:** delivery step 2 of the new views, as described in the entry above.
 
 ## 4. Maintainer decisions
 

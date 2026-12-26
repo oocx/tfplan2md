@@ -633,10 +633,13 @@ The application has its own JSON binding and pattern matcher ([ADR-015](adr-015-
 
 Use `CliProcess` (`CLI/CliProcess.cs`) when a test needs the exact texts of the published command: it starts `tfplan2md.dll` in its own process with its `runtimeconfig.json`. Tests that call the code directly see other framework messages.
 
+`JsonCompatibilityTests` runs the recorded cases in the test process. Only a case whose recorded text contains a resource key of the framework, such as `ZeroDepthAtEnd`, starts a process.
+
 Every started process costs time on a build server with few cores, so:
 
 - Start one process per test, and only when the test needs the exact error texts or standard input. Use `InProcessCli` (`CLI/InProcessCli.cs`) when it needs only the report, for example to compare two inputs.
 - All tests in the test process share the console, the current directory and environment variables. `InProcessCli` therefore renders for GitHub (the default target Azure DevOps writes a pipeline variable to the console) and must only get absolute paths and input without warnings or errors. Pass `InProcessCli.ReportOptions` to `CliProcess` when a test compares both. A test that checks console output of an in-process run captures the console and needs `[NotInParallel("CLI")]`.
+- A test that replaces the console (`Console.SetOut`, `Console.SetError`, or `ProgramMainTests.RunMainAsync`), or that makes the product or a tool write to it, for example a warning or an error, needs `[NotInParallel("CLI")]`, even when it does not check the text. Otherwise its text ends up in the capture of another test, or its own capture takes the text of another test away, and tests fail at random. `[NotInParallel]` without a key is also safe.
 - Add `[ParallelLimiter<CliProcessLimit>]` and `[Timeout(CliProcessLimit.TestTimeout)]` to every test that uses `CliProcess`. The limiter runs one such test per core. The longer timeout is necessary because long synchronous tests can occupy the thread pool for more than the 10 seconds that other tests have.
 
 ### Markdown Snapshot Tests (`MarkdownGeneration/MarkdownSnapshotTests.cs`)

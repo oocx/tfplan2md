@@ -68,6 +68,7 @@ public class ReportModelBuilderActionClassificationTests
     }
 
     [Test]
+    [NotInParallel("CLI")]
     public void Build_UnknownAction_ActionIsUnknown()
     {
         var plan = new TerraformPlan(

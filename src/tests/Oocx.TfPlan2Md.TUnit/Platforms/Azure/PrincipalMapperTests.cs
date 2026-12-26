@@ -102,6 +102,7 @@ public class PrincipalMapperTests
     /// Verifies diagnostics capture missing mapping files.
     /// </summary>
     [Test]
+    [NotInParallel("CLI")]
     public void LoadMappings_MissingFile_RecordsDiagnostics()
     {
         var missingPath = Path.Combine(GetTempRoot(), "missing", "principals.json");
@@ -118,6 +119,7 @@ public class PrincipalMapperTests
     /// Verifies missing files within existing directories are reported.
     /// </summary>
     [Test]
+    [NotInParallel("CLI")]
     public void LoadMappings_FileMissingInExistingDirectory_RecordsFileNotFound()
     {
         var directory = Path.Combine(GetTempRoot(), "existing");
@@ -135,6 +137,7 @@ public class PrincipalMapperTests
     /// Verifies invalid JSON is captured as a parsing error.
     /// </summary>
     [Test]
+    [NotInParallel("CLI")]
     public void LoadMappings_InvalidJson_RecordsParseError()
     {
         var filePath = GetTempPath($"invalid-mapping-{Guid.NewGuid():N}.json");
@@ -160,6 +163,7 @@ public class PrincipalMapperTests
     /// Verifies null mapping files are treated as empty and reported.
     /// </summary>
     [Test]
+    [NotInParallel("CLI")]
     public void LoadMappings_NullPayload_RecordsEmptyFile()
     {
         var filePath = GetTempPath($"null-mapping-{Guid.NewGuid():N}.json");

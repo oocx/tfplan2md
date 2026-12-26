@@ -1005,6 +1005,33 @@ was checked, what remains uncertain, and one suggested next step.
   ([specification](specification-html-insights.md), [preview](preview-html-insights.html)). No code yet.
   - **Next:** delivery step 1: the options, 1 Change map, 4 Resource previews and 10 Value explanations. Review #17 (Antigravity) runs at the
     end of that step, still from "fix: handle the findings of review #16". `2.0.0-beta.2` is not prepared.
+- **2026-12-26** — Delivery step 1 of the [new views](specification-html-insights.md) is built: the options, 1 Change map, 4 Resource
+  previews and 10 Value explanations. Not approved yet; steps 2 to 4 are not started.
+  - **Options:** each option is added together with its view, so the seven options of the later views are unknown options until then. An option
+    that is accepted and does nothing would hide a typing error or a wrong expectation. `CLI/HtmlViewSwitches` holds the table; add one line
+    per new view. The renderer gets `HtmlViewOptions` inside `HtmlInsights`.
+  - **Where to extend:** `IValueExplainer` and `PreviewRelation`, contributed by a provider through `IHtmlInsightProvider`. `PlanResourceIndex`
+    finds the plan resource behind an ID, reference or name, and can serve the later views.
+  - **Choices the specification leaves open:** a name links to a resource only when the attribute's configuration references exactly one plan
+    resource that shows this name, so equal names never lead to the wrong one. A resource counts as the owner of a `principal_id` only when it
+    also has a `client_id`. A data source that exists only in the prior state has no preview. Several changed ranges in one list are explained one
+    by one and not compared, because the plan does not say which belong together. Cron names (`MON`), `7` for Sunday, and a day of the month
+    together with a day of the week get no explanation. Drift and outputs have no explanations.
+  - **Sources of the tables** (checked 2026-12-26, named in the code): replication types and the five addresses Azure reserves per subnet come
+    from Microsoft Learn. Learn does not list cores and memory of the App Service plan sizes, so they come from the Azure pricing pages, except
+    the `EP` sizes. `I1`–`I3`, `WS1`–`WS3`, `Y1` and `FC1` have no explanation, because no checked page states their values.
+  - **Report size**, 1,000 resources (limit 4,194,304 bytes; before this step 3,859,347):
+
+    | Plan | All off | Change map | Explanations | Previews | All on | Left |
+    |---|---|---|---|---|---|---|
+    | Test plan of R8 | 3,863,381 | +73,043 | +98,404 | +0 | 4,034,828 | 159,476 |
+    | The same with 400 links between resources | 3,829,505 | +72,905 | +58,952 | +140,656 | 4,102,018 | 92,286 |
+
+    The test plan of R8 has no links between resources, so it does not show what previews cost. The seven views to come have to fit into what is
+    left. Possible saving, not done because it changes existing markup: `type="button"` on every popover button.
+  - **Checked:** markdown of 230 test and example plans is byte-identical to the build before this step, with the views on and off; with the
+    views off, the body of the HTML report is identical too. With them on, no copyable value is lost and every link has its target. Chromium
+    tests run without scripts, by keyboard, at 390 px, in both colour modes and in print.
 
 ## 4. Maintainer decisions
 

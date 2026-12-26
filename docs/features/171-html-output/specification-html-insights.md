@@ -302,12 +302,12 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
 
 ### Single views
 
-- [ ] **Change map:** absent at 49 resources, present at 50. The squares per action match the summary.
+- [x] **Change map:** absent at 49 resources, present at 50. The squares per action match the summary.
 - [ ] **Same change:** 38 equal resources and 3 different ones give one group with 3 listed differences. Every resource is
       still found by link, search and filter.
 - [ ] **Replacement causes:** a plan created with Terraform covers a direct reference, a module input, a module output, a
       local value and `replace_triggered_by`. No connection appears that the plan does not prove.
-- [ ] **Previews:** a resource with several links has one preview. What the popovers contain today is still there.
+- [x] **Previews:** a resource with several links has one preview. What the popovers contain today is still there.
 - [ ] **Network map:** the three review notes, a network with two address ranges, and a peered network outside the plan.
 - [ ] **Traffic matrix:** the results equal those of a simple, separate check of single packets for at least 1,000 random
       rule sets. "Allowed" and "Blocked" are never wrong; "Not certain" is allowed only for the listed reasons.
@@ -315,7 +315,7 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
       subscription are shown as reached.
 - [ ] **Conditional Access:** the same policy as `azuread` and as `msgraph` resource gives the same flow.
 - [ ] **Lifecycle:** all three kinds of start date, all tiers, snapshots and versions.
-- [ ] **Explanations:** every kind in the table, before and after, and values that only look similar.
+- [x] **Explanations:** every kind in the table, before and after, and values that only look similar.
 
 ### Documentation
 

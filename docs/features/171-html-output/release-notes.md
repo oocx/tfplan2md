@@ -26,6 +26,14 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
 - **Secrets in JSON text (new since 2.0.0-beta.1, both formats):** when a plan makes an attribute with JSON text (`jsonencode`)
   sensitive, the old text no longer shows the secrets in it that did not change. The rest of the old text stays visible.
 
+- **Three new views (new since 2.0.0-beta.1, HTML only):** all are on by default during the beta.
+  - A **change map** ends the summary of plans with 50 resources or more: one square per resource, by module and risk.
+    `--no-html-change-map` switches it off.
+  - **Resource previews:** a name or ID of another resource in the plan opens a card with its change, findings, role
+    assignments and members. `--no-html-resource-previews` switches them off.
+  - **Value explanations** for IPv4 ranges, durations, Container Apps job schedules, storage replication types and App
+    Service plan sizes, with a comparison when the value changes. `--no-html-value-explanations` switches them off.
+
 The report targets current Chromium-based browsers (Chrome, Edge). Other browsers show the content, but some interactive
 parts may not work.
 

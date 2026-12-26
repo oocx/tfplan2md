@@ -739,10 +739,36 @@ The default stays markdown. The file extension never changes the format: `--outp
   side-by-side layout for the diffs of large values, with the changed words highlighted
 - **Popovers** on hover, focus or click: the full ID behind a name, the findings of an attribute, a preview of a large
   value, and what a well-known port is used for
+- **Change map** at the end of the summary, from 50 resources: one square per resource, grouped by module and sorted by
+  risk, with a mark for findings. A square opens the resource's card. Resources hidden by a filter are dimmed
+- **Resource previews:** a name or ID that belongs to another resource of the plan opens a small card with that
+  resource's change, its findings and a link. For an identity or group it also lists its role assignments and members in
+  this plan
+- **Value explanations** for IPv4 ranges, durations such as `P14D`, the schedules of Container Apps jobs, storage
+  replication types and App Service plan sizes. If the value changes, the explanation compares both sides
 - **Search**, copy buttons and keyboard navigation (`/`, `j`, `k`, `e`)
 - **Light and dark theme** and a print layout that expands every section
 
 Everything except search, copying and keyboard navigation works without JavaScript, because some viewers block scripts.
+
+### Switching views on and off
+
+During the beta, all of these views are on. Each has two options:
+
+| View | On | Off |
+|------|----|-----|
+| Change map | `--html-change-map` | `--no-html-change-map` |
+| Resource previews | `--html-resource-previews` | `--no-html-resource-previews` |
+| Value explanations | `--html-value-explanations` | `--no-html-value-explanations` |
+
+- If both forms are given, the last one wins. The defaults can change before the 2.0 release, so a pipeline that depends
+  on a view should name its choice.
+- The options need HTML output (`--format html` or `--html-output`). Without it, tfplan2md stops with an error before it
+  reads the plan.
+- Well-known ports, full IDs and resolved names keep their popovers when these views are off.
+- The views use only this plan. A preview's list of role assignments does not include those made elsewhere, and it says so
+  when an assignment in the plan cannot be matched. Sensitive values are neither explained nor compared.
+- Explanations come from tables inside tfplan2md, with no network request. A value that is not in them gets none.
 
 **Browsers:** the report targets the latest stable Chromium-based browsers (Chrome, Edge, and the preview of GitHub PR
 Artifacts). Other browsers show the content, but some interactive parts may not work.

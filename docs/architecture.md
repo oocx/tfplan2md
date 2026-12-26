@@ -1090,6 +1090,9 @@ flowchart LR
 - `HtmlReportContext` - Element ids, filters, popovers and large values of one report
 - `IHtmlResourceView` - A provider's HTML view for a resource type (`Providers/*/Html`); rows that a view does not show
   stay in the generic attribute table
+- `HtmlViewOptions`, `HtmlInsights` - Which switchable views are on, and what the providers add to them
+  (`IHtmlInsightProvider`): value explanations (`IValueExplainer`) and preview lists (`PreviewRelation`)
+- `PlanResourceIndex` - Finds the resource of the plan that an ID, a reference or an attribute belongs to
 - `DisplayValue`, `IValueDisplayFormatter` - Formatted values as parts (text, code, identity), which each renderer turns
   into its own markup
 

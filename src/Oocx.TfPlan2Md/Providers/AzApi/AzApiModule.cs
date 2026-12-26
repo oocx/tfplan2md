@@ -99,7 +99,7 @@ internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconReg
     public void RegisterIconProviders(IconProviderRegistry registry)
     {
         var resourceName = "Oocx.TfPlan2Md.Providers.Shared.Icons.azure-common-icons.json";
-        registry.Register(new MatchPattern("(^azapi$|.*/azapi$)", null, null, null), new FileBasedIconProvider(resourceName));
+        registry.Register(new MatchPattern("(^azapi$|.*/azapi$)", null, null, null), FileBasedIconProvider.ForResource(resourceName));
     }
 
     /// <summary>

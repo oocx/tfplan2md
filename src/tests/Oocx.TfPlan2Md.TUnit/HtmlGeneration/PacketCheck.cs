@@ -17,6 +17,11 @@ internal static class PacketCheck
 {
     private const string Probe = "168.63.129.16";
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> Known = new(StringComparer.Ordinal);
+
+    // The same few addresses and ranges are compared millions of times, so each result is kept.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Address, string Range), bool> Inside = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> Public = new(StringComparer.Ordinal);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (int First, int Last)> PortRanges = new(StringComparer.Ordinal);
     private static readonly string[] Protocols = ["TCP", "UDP", "ICMP", "ESP", "AH"];
 
     /// <summary>Addresses that stand for all others: public and private ones, inside and outside the ranges of the tests.</summary>
@@ -172,7 +177,10 @@ internal static class PacketCheck
     }
 
     private static bool IsInPorts(string range, int port)
-        => Number(range.Split('-')[0]) <= port && Number(range.Split('-')[^1]) >= port;
+    {
+        var (first, last) = PortRanges.GetOrAdd(range, text => (Number(text.Split('-')[0]), Number(text.Split('-')[^1])));
+        return first <= port && last >= port;
+    }
 
     private static int Number(string text) => int.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
 
@@ -191,10 +199,12 @@ internal static class PacketCheck
         _ => IsIn(host.Address, value),
     });
 
-    internal static bool IsPublic(Host host) => !host.InNetwork && !NotPublic.Any(range => IsIn(host.Address, range.Address + "/" + range.Length));
+    internal static bool IsPublic(Host host) => !host.InNetwork && Public.GetOrAdd(host.Address, address => !NotPublic.Any(range => IsIn(address, range.Address + "/" + range.Length)));
 
     /// <summary>Tells whether an address is in a range, bit by bit.</summary>
-    internal static bool IsIn(string address, string range)
+    internal static bool IsIn(string address, string range) => Inside.GetOrAdd((address, range), pair => Compare(pair.Address, pair.Range));
+
+    private static bool Compare(string address, string range)
     {
         var parts = range.Split('/');
         var (left, right) = (Bytes(address), Bytes(parts[0]));

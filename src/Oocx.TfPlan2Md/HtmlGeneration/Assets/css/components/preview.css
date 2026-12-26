@@ -1,10 +1,22 @@
 /* The preview of another resource: its changed attributes in a small table, its assignments in a list. */
 @layer components {
   @scope (.value-popover.preview) {
-    /* The link in the preview leaves the button it belongs to: hide the preview with it. */
+    /* The link in the preview leaves the button it belongs to: hide the preview with it. The minimum width makes it
+       flip to the other side near the right edge, where it would shrink to a narrow column otherwise. */
     :scope {
+      min-inline-size: min(20rem, 90vw);
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
       position-visibility: anchors-visible;
       overflow-wrap: anywhere;
+    }
+
+    /* On a phone neither side has room: use the whole width, below or above the button. */
+    @media (width < 40rem) {
+      :scope {
+        position-area: block-end span-all;
+        position-try-fallbacks: flip-block;
+        justify-self: center;
+      }
     }
 
     table {

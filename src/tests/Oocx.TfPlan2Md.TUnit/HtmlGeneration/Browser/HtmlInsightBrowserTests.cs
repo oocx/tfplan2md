@@ -104,6 +104,26 @@ public class HtmlInsightBrowserTests
     }
 
     [Test]
+    [Arguments(1300, "r-module-network-azurerm_private_endpoint-jobs", "ins button[interestfor^=rp-]")]
+    [Arguments(1300, "r-module-app-azurerm_service_plan-main", "ins button[interestfor^=ex-]")]
+    [Arguments(390, "r-module-network-azurerm_private_endpoint-jobs", "ins button[interestfor^=rp-]")]
+    [Arguments(390, "r-module-app-azurerm_service_plan-main", "ins button[interestfor^=ex-]")]
+    public async Task Popover_AtTheRightEdge_StaysWideEnoughToRead(int width, string card, string invoker, CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Insights, scripts: false, width: width, fragment: card, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.Locator($"#{card} > details").EvaluateAsync("details => { details.open = true; }");
+        var element = page.Locator($"#{card} {invoker}").First;
+
+        await element.ClickAsync();
+
+        var box = await page.Locator("#" + await element.GetAttributeAsync("interestfor")).BoundingBoxAsync();
+        box!.Width.Should().BeGreaterThanOrEqualTo(220);
+        box.X.Should().BeGreaterThanOrEqualTo(0);
+        (box.X + box.Width).Should().BeLessThanOrEqualTo(width);
+    }
+
+    [Test]
     public async Task Preview_LinksToTheCard(CancellationToken cancellationToken)
     {
         const string Card = "r-azurerm_role_assignment-kv";

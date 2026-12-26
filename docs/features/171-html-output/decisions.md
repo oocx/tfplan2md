@@ -1105,6 +1105,9 @@ was checked, what remains uncertain, and one suggested next step.
   - **Checked:** markdown of 232 plans is byte-identical to the build of `f39f7294`; with the two views off, the body of the HTML report is
     identical too, and with them on, removing exactly their parts gives the same body. One test plan of the causes was made by Terraform 1.14.9
     from a configuration with every kind of reference (`replacement-causes-plan.json`).
+  - **Image size:** 2,201,240 bytes for the native ARM64 image (limit 2,350,000). This step added 80,076 bytes and 148,760 are left for the
+    five views of steps 3 and 4.
+  - **CI:** run 51976131469 on `47b7f14d`, every job ran and passed. 4,611 tests in 88 seconds (71 before this step).
   - **Review #18** (Codex): REWORK, six findings, all fixed ([reviews.md](reviews.md)).
   - **Next:** the Maintainer's answers (preview of step 2, artifact 32), then delivery step 3.
 

@@ -1113,13 +1113,20 @@ was checked, what remains uncertain, and one suggested next step.
     (Antigravity) starts at "fix(html): handle the findings of review #18".
 - **2026-12-26** — Delivery step 3 of the new views is built: the network map (`--html-network-map`), the Conditional Access flow
   (`--html-conditional-access-flow`) and the lifecycle timeline (`--html-lifecycle-timeline`), with the first real review notes.
-  **Approved by the Maintainer in the preview**, with two follow-ups that are done:
+  **Approved by the Maintainer in the preview**, with these follow-ups, which are done:
   - **Space between storage rules:** a rule had no space above its title when the table before it was closed.
   - **Merging of child resources, both formats:** `ReportModelBuilder` matched a child to its parent by name only, so of two networks with the same name in
     different resource groups the first got the subnets of both. Routes, security rules and DNS records had the same error.
     `ReportModelBuilder.ParentMatching.cs` now compares the resource group and the resource ID, and then lets the reference and the module
     decide. A child that fits several parents equally well keeps its own card. `SharedScopeAttribute` moved from the drift
-    matching to `ParentChildRelationship`, so both use the same one. The output of 245 test and example plans did not change. Release 1.x has the same error.
+    matching to `ParentChildRelationship`, so both use the same one. No plan in the repository changes in markdown or HTML: only a plan with such equal names does. Release 1.x has the same error.
+  - **Deletion with another start date:** a rule that deleted data 365 days after the last change and now does so 10 days after creation had no note.
+    It now names both limits, without a range of days. There is no note if the old limit was always reached first. That follows from the order of the
+    events: a change counts as an access, and nothing happens before the creation (`LifecycleNotes.CanBeFirst`).
+  - **Deletion of more data:** a rule with a removed, changed or extended filter gets a note if it deletes data (`LifecycleFilters`). If its days change
+    too, the note about them has one more sentence instead. The line above the drawing says "all prefixes", "any tags" or "all blob types" for a
+    filter that is gone.
+  - **Signs in the policy flow:** in a narrow step, ➕ and ❌ stay on the first line of the name.
   - **Where the code is:** `Providers/AzureRM/Networks` and `Lifecycle` (what the plan says and the notes), `Providers/AzureRM/Html/NetworkMap*` and
     `Lifecycle*` (the views), `Providers/Shared/ConditionalAccess` with `Providers/Shared/Html/PolicyFlowView` (one flow for `azuread` and
     `msgraph`). Shared by the views: `HtmlGeneration/Views/ScaleDrawing`, `DataTableView` and `RemarksView`, `HtmlGeneration/NoteText`,
@@ -1154,7 +1161,8 @@ was checked, what remains uncertain, and one suggested next step.
     too; with them on, nothing of it is missing. 2,700 randomly damaged plans end without an error. In the last 1,500 of them, each note that "Review
     before applying" counts is in a card. Hiding each of 380 values of the
     preview plan in turn and changing it changes nothing, except that a hidden value that did not change also hides its old value, as in the tables. The
-    overlaps match a simple separate calculation for random ranges.
+    overlaps match a simple separate calculation for random ranges. After the follow-ups, a second separate calculation expected about 4,650 notes for 160 random
+    plans, and another one 1,215 rules with more data among 2,081; the report has exactly these.
   - **Found on the way, fixed:** on a phone, a removed value in a stacked table had no line through it, and long addresses in "Review before
     applying" made the page wider than the screen.
   - **Image size:** 2,277,420 bytes for the native ARM64 image (limit 2,350,000). This step added 76,180 bytes, 1,180 more than its target of
@@ -1212,7 +1220,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-26 | — | Ten new views for the HTML report, specified in [specification-html-insights.md](specification-html-insights.md). Each has its own option, `--html-<name>` and `--no-html-<name>`, and all are on during the beta; before the first release candidate each one stays on, becomes opt-in or is removed. The options are rejected in a run without HTML output, review notes count in "Review before applying", and grouped resources keep their cards. Delivery in four steps, each with a preview for approval. |
 | 2026-12-26 | — | Delivery step 1 of the new views (options, change map, resource previews, value explanations) is approved in the HTML preview. The size limits rise: the native ARM64 image to 2,350,000 bytes (supersedes 2,200,000 of 2026-12-22), and a report with 1,000 resources to 5,000,000 bytes once a report of that size displays as a PR Artifact (supersedes 4,194,304). Before more features are built, the test suite gets faster. |
 | 2026-12-26 | — | Delivery step 2 of the new views (same change, replacement causes, mechanism for review notes) is approved in the HTML preview, with the choices in the Handoff section. A report of 5 MB displays completely as a PR Artifact, so the limit of 5,000,000 bytes for a report with 1,000 resources is in force. |
-| 2026-12-26 | — | Delivery step 3 of the new views (network map, Conditional Access flow, lifecycle timeline) is approved in the HTML preview, with the choices in the Handoff section and the 1,180 bytes above the target for the native image. Two follow-ups belong to it: more space between storage rules, and child resources under the right one of several parents with the same name. |
+| 2026-12-26 | — | Delivery step 3 of the new views (network map, Conditional Access flow, lifecycle timeline) is approved in the HTML preview, with the choices in the Handoff section and the 1,180 bytes above the target for the native image. Requested changes, all in this step: more space between storage rules, child resources under the right one of several parents with the same name, notes for a deletion with another start date and for a rule that deletes more data, and signs that stay with the names in the policy flow. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

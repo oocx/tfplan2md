@@ -1029,8 +1029,12 @@ was checked, what remains uncertain, and one suggested next step.
 
     The test plan of R8 has no links between resources, so it does not show what previews cost. The seven views to come have to fit into what is
     left. Possible saving, not done because it changes existing markup: `type="button"` on every popover button.
-  - **Image size:** 2,117,324 bytes for the native ARM64 image (CI run 51936097402; limit 2,200,000). This step added 68,508 bytes and 82,676
+  - **Image size:** 2,116,452 bytes for the native ARM64 image (CI run 51941197893; limit 2,200,000). This step added 67,636 bytes and 83,548
     are left. Both limits need a decision before step 2.
+  - **Test time:** two full CI runs reached the 360 seconds of the test step. Code coverage makes the suite about three times as expensive, so
+    a new test that renders every test plan or a very large plan costs far more there than locally. The tests of this step were reduced: the
+    comparison of all plans with the views on and off was done once by hand (see "Checked"), and the suite repeats it for the HTML plans only.
+    `MovedValueInvariantTests` alone takes about a third of the CPU time of the suite.
   - **Before each push:** run html-validate as the CI step "Validate HTML reports" does. The local suite does not cover it, and the first full CI
     run of this step failed there (`<tbody>` missing in the previews).
   - **Review #17** (Antigravity): APPROVED, five small findings fixed ([reviews.md](reviews.md)).

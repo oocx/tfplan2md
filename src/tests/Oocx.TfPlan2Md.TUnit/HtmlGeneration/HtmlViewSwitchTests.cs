@@ -2,7 +2,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
-using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
@@ -43,15 +42,20 @@ public partial class HtmlViewSwitchTests
         LinkProblems(html).Should().BeEmpty();
     }
 
+    /// <summary>
+    /// Checks the plans made for the HTML views. The invariant tests check that every plan shows all its values with the
+    /// views on; rendering every plan twice more would take over a minute with code coverage.
+    /// </summary>
     [Test]
-    public void AllTestDataPlans_NoViewLosesACopyableValue()
+    public void HtmlTestPlans_NoViewLosesACopyableValue()
     {
         var failures = new List<string>();
-        foreach (var (_, planName, plan, _) in AttributeCompletenessTestSupport.LoadValidTestPlans())
+        foreach (var path in Directory.GetFiles(Path.Combine("TestData", "Html"), "*-plan.json"))
         {
+            var plan = new TerraformPlanParser().Parse(File.ReadAllText(path));
             var on = HtmlTestSupport.Render(plan, mappingPath: null).Html;
             var off = HtmlTestSupport.Render(plan, mappingPath: null, InsightPlans.AllOff).Html;
-            failures.AddRange(Copyable(off).Except(Copyable(on)).Select(value => $"{planName}: '{value}' is lost"));
+            failures.AddRange(Copyable(off).Except(Copyable(on)).Select(value => $"{Path.GetFileName(path)}: '{value}' is lost"));
         }
 
         string.Join('\n', failures).Should().BeEmpty();
@@ -71,7 +75,7 @@ public partial class HtmlViewSwitchTests
     [Test]
     public void LargePlan_EachViewStaysSmall()
     {
-        const int Resources = 200;
+        const int Resources = 100;
         var plan = new TerraformPlanParser().Parse(HtmlOutputSizeTests.LargePlan(Resources));
         int BytesPerResource(string view, int none) => (Size([.. InsightPlans.AllOff, "--html-" + view]) - none) / Resources;
         int Size(params string[] args) => Encoding.UTF8.GetByteCount(HtmlTestSupport.Render(plan, mappingPath: null, args).Html);
@@ -79,9 +83,9 @@ public partial class HtmlViewSwitchTests
         var none = Size(InsightPlans.AllOff);
 
         // Seven more views follow within 4 MB for 1,000 resources, so these guards sit about a tenth above the sizes measured
-        // on 2026-12-26: 86 and 98 bytes. With 1,000 resources a square takes 73, because larger groups share more.
-        BytesPerResource("change-map", none).Should().BeInRange(1, 95);
-        BytesPerResource("value-explanations", none).Should().BeInRange(1, 110);
+        // on 2026-12-26: 104 and 102 bytes. With 1,000 resources they take 73 and 98, because larger groups share more.
+        BytesPerResource("change-map", none).Should().BeInRange(1, 114);
+        BytesPerResource("value-explanations", none).Should().BeInRange(1, 112);
         BytesPerResource("resource-previews", none).Should().Be(0, because: "no resource of this plan links to another");
     }
 

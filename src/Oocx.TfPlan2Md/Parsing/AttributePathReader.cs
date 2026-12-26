@@ -91,7 +91,7 @@ internal static class AttributePathReader
 
     /// <summary>Converts a segment to a text, a number or a truth value.</summary>
     /// <param name="segment">The segment.</param>
-    /// <returns>The value. A JSON <c>null</c> becomes an empty text.</returns>
+    /// <returns>The value. A JSON <c>null</c> becomes an empty text, and an object or a list stays as it is, because it is no name.</returns>
     private static object ConvertSegment(JsonElement segment) => segment.ValueKind switch
     {
         JsonValueKind.String => segment.GetString()!,
@@ -101,6 +101,6 @@ internal static class AttributePathReader
         JsonValueKind.True => true,
         JsonValueKind.False => false,
         JsonValueKind.Null => string.Empty,
-        _ => segment.ToString(),
+        _ => segment,
     };
 }

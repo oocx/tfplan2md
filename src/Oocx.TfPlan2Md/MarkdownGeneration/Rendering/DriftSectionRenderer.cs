@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -148,7 +150,7 @@ internal static class DriftSectionRenderer
     /// </summary>
     /// <param name="html">The encoded text.</param>
     /// <returns>The text on one line.</returns>
-    private static string KeepOnOneLine(string html) => html
+    internal static string KeepOnOneLine(string html) => html
         .Replace("\r\n", "<br/>", StringComparison.Ordinal)
         .Replace("\n", "<br/>", StringComparison.Ordinal)
         .Replace("\r", "<br/>", StringComparison.Ordinal);

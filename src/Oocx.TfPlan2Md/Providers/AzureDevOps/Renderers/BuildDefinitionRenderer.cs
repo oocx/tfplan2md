@@ -5,6 +5,7 @@ using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
 
@@ -95,9 +96,9 @@ internal sealed class BuildDefinitionRenderer : AzureDevOpsDelegatingRenderer
     /// <summary>
     /// Collects variable names flagged <c>is_secret = true</c> on either side so secret values never reach <c>Large values</c>.
     /// </summary>
-    /// <param name="beforeState">State before the change.</param>
-    /// <param name="afterState">State after the change.</param>
-    /// <returns>The names of the secret variables.</returns>
+    /// <param name="beforeState">Before JSON payload.</param>
+    /// <param name="afterState">After JSON payload.</param>
+    /// <returns>Case-insensitive set of secret variable names.</returns>
     internal static HashSet<string> CollectSecretVariableNames(object? beforeState, object? afterState)
     {
         var secretNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

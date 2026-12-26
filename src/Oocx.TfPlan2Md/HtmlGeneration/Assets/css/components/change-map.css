@@ -1,0 +1,170 @@
+/* The change map: one square per resource, a link to its card. The text of a square is its tooltip, shown on hover and
+   keyboard focus and always part of the link's name. A filter or the highlight dims a square instead of hiding it, so
+   the map keeps its shape; state.css and the generated facet rules mark what they leave out with --filtered. */
+@layer components {
+  @scope (.change-map) {
+    fieldset {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      margin: 0 0 0.75rem;
+      padding: 0.3rem 0.6rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    legend {
+      font-weight: 600;
+      padding-inline: 0.25rem;
+    }
+
+    p {
+      margin: 0 0 0.25rem;
+      overflow-wrap: anywhere;
+    }
+
+    [data-fm] {
+      --module: attr(data-module);
+      container-name: map-module;
+      margin-block-end: 0.75rem;
+    }
+
+    [data-action] {
+      --word: attr(data-word);
+      container-name: map-action;
+      display: inline;
+    }
+
+    [data-type] {
+      --type: attr(data-type);
+      container-name: map-type;
+      display: inline;
+    }
+
+    a {
+      container-name: map-square;
+      position: relative;
+      display: inline-block;
+      anchor-name: --square;
+      anchor-scope: --square;
+      margin: 0 3px 3px 0;
+      vertical-align: top;
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    a::before {
+      content: var(--glyph);
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      border: 1px solid var(--tone);
+      border-radius: 0.3rem;
+      font: 700 0.85rem/1 var(--font-code);
+      color: var(--tone);
+      background: color-mix(in oklab, var(--tone) 3%, transparent);
+      print-color-adjust: exact;
+    }
+
+    :is([data-action="delete"], [data-action="replace"], [data-action="replace-keep"]) a::before {
+      color: var(--bg);
+      background: var(--tone);
+    }
+
+    /* Findings: a mark in the corner. */
+    a[data-findings]:not([data-findings="0"])::after {
+      content: "" / "";
+      position: absolute;
+      inset-block-start: -3px;
+      inset-inline-end: -3px;
+      inline-size: 0.6rem;
+      block-size: 0.6rem;
+      border: 2px solid var(--bg);
+      border-radius: 50%;
+      background: var(--fg);
+      print-color-adjust: exact;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* The tooltip. While hidden it stays in the accessibility tree, because it names the link. */
+    i {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      font-style: normal;
+      white-space: nowrap;
+    }
+
+    i::before {
+      content: var(--word) var(--module) var(--type) / var(--module) var(--type);
+    }
+
+    a:is(:hover, :focus-visible) > i {
+      position: fixed;
+      z-index: 3;
+      position-anchor: --square;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      inline-size: max-content;
+      block-size: auto;
+      max-inline-size: min(30rem, 90vw);
+      margin-block: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      clip-path: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      box-shadow: 0 0.25rem 0.75rem oklch(0 0 0 / 0.2);
+      font-size: 0.8125rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+
+    /* Highlight: the rest is dimmed. */
+    @media screen {
+      :scope:has(#xm-risk:checked) [data-action]:not([data-action="delete"], [data-action="replace"], [data-action="replace-keep"]),
+      :scope:has(#xm-findings:checked) a:is(:not([data-findings]), [data-findings="0"]) {
+        --filtered: 1;
+      }
+    }
+
+    @container map-module style(--filtered: 1) {
+      a::before, a::after {
+        opacity: 0.2;
+      }
+    }
+
+    @container map-action style(--filtered: 1) {
+      a::before, a::after {
+        opacity: 0.2;
+      }
+    }
+
+    @container map-type style(--filtered: 1) {
+      a::before, a::after {
+        opacity: 0.2;
+      }
+    }
+
+    @container map-square style(--filtered: 1) {
+      a::before, a::after {
+        opacity: 0.2;
+      }
+    }
+
+    @media (forced-colors: active) {
+      a::before, a[data-findings]::after {
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

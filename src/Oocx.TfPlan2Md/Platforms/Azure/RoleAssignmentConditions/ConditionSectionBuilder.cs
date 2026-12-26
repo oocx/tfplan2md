@@ -1,7 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using Oocx.TfPlan2Md.MarkdownGeneration;
-using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
 
@@ -37,6 +38,25 @@ internal static class ConditionSectionBuilder
         IRenderContext context,
         IRoleDefinitionResolver roleResolver,
         IPrincipalMapper principalMapper)
+        => Build(
+            input,
+            new ConditionSectionOptions(context.ShowSensitive, context.ShowUnchangedValues, context.ValueFormatterRegistry?.Identity),
+            roleResolver,
+            principalMapper);
+
+    /// <summary>
+    /// Builds the section model for any output format.
+    /// </summary>
+    /// <param name="input">The condition of the resource change.</param>
+    /// <param name="context">The sensitivity and unchanged-value options and the identity services.</param>
+    /// <param name="roleResolver">Role resolver for R1.</param>
+    /// <param name="principalMapper">Principal mapper for R2.</param>
+    /// <returns>The model, or <c>null</c> when no section is shown (P6, P8).</returns>
+    internal static ConditionSectionModel? Build(
+        ConditionInput input,
+        ConditionSectionOptions context,
+        IRoleDefinitionResolver roleResolver,
+        IPrincipalMapper principalMapper)
     {
         var isCreate = input.Action == TerraformActions.Create;
         var isDelete = input.Action is TerraformActions.Delete or TerraformActions.Forget;
@@ -60,7 +80,7 @@ internal static class ConditionSectionBuilder
             roleResolver,
             principalMapper,
             input.ResourceAddress,
-            context.ValueFormatterRegistry?.Identity);
+            context.Identity);
         var beforeCondition = Recognize(before);
         var afterCondition = Recognize(after);
 
@@ -94,7 +114,7 @@ internal static class ConditionSectionBuilder
     /// <param name="afterCondition">The recognised after condition, or <c>null</c>.</param>
     /// <param name="versionText">The heading version text.</param>
     /// <param name="references">The resolved references.</param>
-    /// <param name="context">The render context.</param>
+    /// <param name="context">The options.</param>
     /// <returns>The model, or <c>null</c> for an unchanged condition without <c>--show-unchanged-values</c>.</returns>
     private static ConditionSectionModel? BuildUpdate(
         ConditionSide before,
@@ -103,7 +123,7 @@ internal static class ConditionSectionBuilder
         DelegationCondition? afterCondition,
         string? versionText,
         ConditionReferences references,
-        IRenderContext context)
+        ConditionSectionOptions context)
     {
         var unchangedTable = afterCondition is null ? null : ConditionSummaryTableBuilder.Build(afterCondition, null, references);
         if (before.HasText && after.HasText && string.Equals(before.Text, after.Text, StringComparison.Ordinal))
@@ -165,9 +185,9 @@ internal static class ConditionSectionBuilder
     /// </summary>
     /// <param name="before">The before side.</param>
     /// <param name="after">The after side.</param>
-    /// <param name="context">The render context.</param>
+    /// <param name="context">The options.</param>
     /// <returns>The verdict, or <c>null</c> when the condition can be shown.</returns>
-    private static string? MaskedVerdict(ConditionSide before, ConditionSide after, IRenderContext context)
+    private static string? MaskedVerdict(ConditionSide before, ConditionSide after, ConditionSectionOptions context)
     {
         var hidden = SensitivityHelper.HiddenSides(before.IsSensitive, after.IsSensitive, before.HasText, after.HasText);
         if (hidden is { Before: true, After: true } && !context.ShowSensitive)
@@ -220,9 +240,9 @@ internal static class ConditionSectionBuilder
     /// </summary>
     /// <param name="before">The before side.</param>
     /// <param name="after">The after side.</param>
-    /// <param name="context">The render context.</param>
+    /// <param name="context">The options.</param>
     /// <returns>The version text, or <c>null</c>.</returns>
-    private static string? FormatVersion(ConditionSide before, ConditionSide after, IRenderContext context)
+    private static string? FormatVersion(ConditionSide before, ConditionSide after, ConditionSectionOptions context)
     {
         var sides = new[] { before, after }
             .Where(side => (side.HasText || side.IsUnknown) && !string.IsNullOrWhiteSpace(side.Version))
@@ -253,13 +273,13 @@ internal static class ConditionSectionBuilder
     /// Returns the text of a condition that the report may show. The IDs in a sensitive condition must not be resolved,
     /// because they would be listed as referenced IDs and in the debug output.
     /// </summary>
-    private static string? VisibleText(ConditionSide side, IRenderContext context)
+    private static string? VisibleText(ConditionSide side, ConditionSectionOptions context)
         => side.HasText && (context.ShowSensitive || !side.IsSensitive) ? side.Text : null;
 
     /// <summary>
     /// Returns whether a changed condition is sensitive on one side only, so that the other side stays visible.
     /// </summary>
-    private static bool ShowsOneSide(ConditionSide before, ConditionSide after, IRenderContext context)
+    private static bool ShowsOneSide(ConditionSide before, ConditionSide after, ConditionSectionOptions context)
         => !context.ShowSensitive
             && before.IsSensitive != after.IsSensitive
             && before.HasText

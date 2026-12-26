@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 1 resource is destroyed</li>
+<li>♻️ 1 resource is replaced</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-module-security">module.<wbr>security</a><span class="counts"><span data-action="delete" title="Destroy">1</span><span data-action="replace" title="Replace">1</span><span data-action="update" title="Change">1</span><span data-action="create" title="Add">5</span></span><span class="mix" aria-hidden="true"><i data-action="delete" data-n="1"></i><i data-action="replace" data-n="1"></i><i data-action="update" data-n="1"></i><i data-action="create" data-n="5"></i></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-create_no_description" title="azurerm_role_assignment.create_no_description"><span><em>create_no_description</em> <small>role_assignment</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-create_with_description" title="azurerm_role_assignment.create_with_description"><span><em>create_with_description</em> <small>role_assignment</small></span></a></li>
+<li data-action="update" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-update_assignment" title="azurerm_role_assignment.update_assignment"><span><em>update_assignment</em> <small>role_assignment</small></span></a></li>
+<li data-action="replace" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-replace_assignment" title="azurerm_role_assignment.replace_assignment"><span><em>replace_assignment</em> <small>role_assignment</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-delete_assignment" title="azurerm_role_assignment.delete_assignment"><span><em>delete_assignment</em> <small>role_assignment</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-unmapped_principal" title="azurerm_role_assignment.unmapped_principal"><span><em>unmapped_principal</em> <small>role_assignment</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-subscription_scope_mapped" title="azurerm_role_assignment.subscription_scope_mapped"><span><em>subscription_scope_mapped</em> <small>role_assignment</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-subscription_scope_unmapped" title="azurerm_role_assignment.subscription_scope_unmapped"><span><em>subscription_scope_unmapped</em> <small>role_assignment</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="update" data-fp="0" data-ft="0"></li>
+<li data-action="replace" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 1</span> <span data-action="replace" title="Replace">♻️ 1</span> <span data-action="update" title="Change">🔄 1</span> <span data-action="create" title="Add">➕ 5</span></p>
+<p><strong data-slot="shown"></strong> of 8 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (5)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (1)</label>
+<label><input type="checkbox" id="fa-replace" checked> ♻️ Replace (1)</label>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>5</td><td>
+<ul>
+<li>5 <code>azurerm_role_assignment</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_role_assignment</code></li></ul></td></tr>
+<tr><th scope="row">♻️ Replace</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_role_assignment</code></li></ul></td></tr>
+<tr><th scope="row">❌ Destroy</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_role_assignment</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>8</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-module-security" aria-labelledby="mh-module-security" data-fm="0">
+<h3 id="mh-module-security">📦 Module <code>module.security</code></h3>
+<article class="resource" id="r-azurerm_role_assignment-create_no_description" data-action="create" data-address="azurerm_role_assignment.create_no_description" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_role_assignment</span> <code>create_no_description</code></h4><span> — <code>👤 11111111-1111-1111-1111-111111111111</code> → <code>🛡️ Reader</code> on <code>📁 rg-tfplan2md-demo</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">scope</th><td><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-one</code> <button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-0" popovertarget="idp-0" popovertargetaction="show" aria-label="🛡️ Reader, show ID"><code>🛡️ Reader</code></button> <button type="button" interestfor="rid-1" popovertarget="rid-1" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">principal_id</th><td><code>👤 11111111-1111-1111-1111-111111111111</code> (User)</td></tr>
+<tr><th scope="row">principal_type</th><td><code>👤 User</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 ra-create</code></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Reader</td><td><code>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-0" role="group" aria-label="ID of Reader">
+<p><strong>Reader</strong></p>
+<p>ID <code data-copy>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="rid-0" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-one/resourceGroups/rg-tfplan2md-demo</code></p></div>
+<div class="value-popover" popover id="rid-1" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-one/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_role_assignment-create_with_description" data-action="create" data-address="azurerm_role_assignment.create_with_description" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_role_assignment</span> <code>create_with_description</code></h4><span> — <code>👥 22222222-2222-2222-2222-222222222222</code> → <code data-wrap="words">🛡️ Storage Blob Data Reader</code> on Storage Account <code>sttfplan2mdlogs-with-extended-name-1234567890</code></span></summary>
+<div>
+<p class="description">Allow DevOps team to read logs from the storage account</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">scope</th><td>Storage Account <code>🆔 sttfplan2mdlogs-with-extended-name-1234567890</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-one</code> <button type="button" interestfor="rid-2" popovertarget="rid-2" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-1" popovertarget="idp-1" popovertargetaction="show" aria-label="🛡️ Storage Blob Data Reader, show ID"><code data-wrap="words">🛡️ Storage Blob Data Reader</code></button> <button type="button" interestfor="rid-3" popovertarget="rid-3" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">principal_id</th><td><code>👥 22222222-2222-2222-2222-222222222222</code> (Group)</td></tr>
+<tr><th scope="row">principal_type</th><td><code>👥 Group</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 ra-storage-reader</code></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Storage Blob Data Reader</td><td><code>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-1" role="group" aria-label="ID of Storage Blob Data Reader">
+<p><strong>Storage Blob Data Reader</strong></p>
+<p>ID <code data-copy>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="rid-2" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-one/resourceGroups/rg-tfplan2md-demo/providers/Microsoft.Storage/storageAccounts/sttfplan2mdlogs-with-extended-name-1234567890</code></p></div>
+<div class="value-popover" popover id="rid-3" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-one/providers/Microsoft.Authorization/roleDefinitions/2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_role_assignment-update_assignment" data-action="update" data-address="azurerm_role_assignment.update_assignment" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azurerm_role_assignment</span> <code>update_assignment</code></h4><span> — <code>👥 33333333-3333-3333-3333-333333333333</code> → <code data-wrap="words">🛡️ Storage Blob Data Contributor</code> on Storage Account <code>sttfplan2mddata</code></span> <small>6 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">scope</th><td><del>Storage Account <code>🆔 sttfplan2mdlogs</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-one</code></del> <button type="button" interestfor="rid-4" popovertarget="rid-4" popovertargetaction="show" aria-label="Show full ID">🔗</button></td><td><ins>Storage Account <code>🆔 sttfplan2mddata</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-one</code></ins> <button type="button" interestfor="rid-5" popovertarget="rid-5" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">role_definition_id</th><td><del><button type="button" interestfor="idp-2" popovertarget="idp-2" popovertargetaction="show" aria-label="🛡️ Storage Blob Data Reader, show ID"><code data-wrap="words">🛡️ Storage Blob Data Reader</code></button></del> <button type="button" interestfor="rid-6" popovertarget="rid-6" popovertargetaction="show" aria-label="Show full ID">🔗</button></td><td><ins><button type="button" interestfor="idp-3" popovertarget="idp-3" popovertargetaction="show" aria-label="🛡️ Storage Blob Data Contributor, show ID"><code data-wrap="words">🛡️ Storage Blob Data Contributor</code></button></ins> <button type="button" interestfor="rid-7" popovertarget="rid-7" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">principal_id</th><td><del><code>👥 22222222-2222-2222-2222-222222222222</code> (Group)</del></td><td><ins><code>👥 33333333-3333-3333-3333-333333333333</code> (Group)</ins></td></tr>
+<tr><th scope="row">description</th><td><del><code data-wrap="words">Allow team to read storage data</code></del></td><td><ins><code data-wrap="words">Upgraded permissions for security auditing</code></ins></td></tr>
+<tr><th scope="row">skip_service_principal_aad_check</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr></tbody></table>
+<section class="condition" aria-label="Condition of azurerm_role_assignment.update_assignment">
+<p><strong>Condition:</strong> added</p>
+<details class="raw-condition">
+<summary>Raw condition</summary>
+<pre><code><span>request.clientip != '10.0.0.0/24'
+</span></code></pre></details></section>
+<details class="identifiers">
+<summary>🆔 Identifiers (2)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Storage Blob Data Contributor</td><td><code>ba92f5b4-2d11-453d-a403-e96b0029c9fe</code></td><td>built-in</td></tr>
+<tr><td>Storage Blob Data Reader</td><td><code>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-2" role="group" aria-label="ID of Storage Blob Data Reader">
+<p><strong>Storage Blob Data Reader</strong></p>
+<p>ID <code data-copy>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="idp-3" role="group" aria-label="ID of Storage Blob Data Contributor">
+<p><strong>Storage Blob Data Contributor</strong></p>
+<p>ID <code data-copy>ba92f5b4-2d11-453d-a403-e96b0029c9fe</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="rid-4" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-one/resourceGroups/rg-tfplan2md-demo/providers/Microsoft.Storage/storageAccounts/sttfplan2mdlogs</code></p></div>
+<div class="value-popover" popover id="rid-5" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-one/resourceGroups/rg-tfplan2md-demo/providers/Microsoft.Storage/storageAccounts/sttfplan2mddata</code></p></div>
+<div class="value-popover" popover id="rid-6" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-one/providers/Microsoft.Authorization/roleDefinitions/2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></p></div>
+<div class="value-popover" popover id="rid-7" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-one/providers/Microsoft.Authorization/roleDefinitions/ba92f5b4-2d11-453d-a403-e96b0029c9fe</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_role_assignment-replace_assignment" data-action="replace" data-address="azurerm_role_assignment.replace_assignment" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>azurerm_role_assignment</span> <code>replace_assignment</code></h4><span> — recreate as <code>👥 33333333-3333-3333-3333-333333333333</code> → <code data-wrap="words">🛡️ Custom Contributor Long Name 1234567890</code> on <code>📁 rg-production</code></span> <small>4 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">role_definition_id</th><td><del><button type="button" interestfor="idp-4" popovertarget="idp-4" popovertargetaction="show" aria-label="🛡️ Reader, show ID"><code>🛡️ Reader</code></button></del> <button type="button" interestfor="rid-8" popovertarget="rid-8" popovertargetaction="show" aria-label="Show full ID">🔗</button></td><td>-</td></tr>
+<tr><th scope="row">principal_id</th><td><del><code>👥 22222222-2222-2222-2222-222222222222</code> (Group)</del></td><td><ins><code>👥 33333333-3333-3333-3333-333333333333</code> (Group)</ins></td></tr>
+<tr><th scope="row">description</th><td><del><code data-wrap="words">Read-only access for DevOps</code></del></td><td><ins><code data-wrap="words">Updated role assignment with new permissions</code></ins></td></tr>
+<tr><th scope="row">role_definition_name</th><td>-</td><td><ins><code data-wrap="words">🛡️ Custom Contributor Long Name 1234567890</code></ins></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Reader</td><td><code>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-4" role="group" aria-label="ID of Reader">
+<p><strong>Reader</strong></p>
+<p>ID <code data-copy>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="rid-8" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-two/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_role_assignment-delete_assignment" data-action="delete" data-address="azurerm_role_assignment.delete_assignment" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>azurerm_role_assignment</span> <code>delete_assignment</code></h4><span> — remove <code>🛡️ Contributor</code> on <code>📁 rg-legacy</code> from <code>👤 33333333-3333-3333-3333-333333333333</code></span></summary>
+<div>
+<p class="description">Legacy access</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">scope</th><td><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-legacy</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-three</code> <button type="button" interestfor="rid-9" popovertarget="rid-9" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-5" popovertarget="idp-5" popovertargetaction="show" aria-label="🛡️ Contributor, show ID"><code>🛡️ Contributor</code></button> <button type="button" interestfor="rid-10" popovertarget="rid-10" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">principal_id</th><td><code>👤 33333333-3333-3333-3333-333333333333</code> (User)</td></tr>
+<tr><th scope="row">principal_type</th><td><code>👤 User</code></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Contributor</td><td><code>b24988ac-6180-42a0-ab88-20f7382dd24c</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-5" role="group" aria-label="ID of Contributor">
+<p><strong>Contributor</strong></p>
+<p>ID <code data-copy>b24988ac-6180-42a0-ab88-20f7382dd24c</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="rid-9" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-three/resourceGroups/rg-legacy</code></p></div>
+<div class="value-popover" popover id="rid-10" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-three/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_role_assignment-unmapped_principal" data-action="create" data-address="azurerm_role_assignment.unmapped_principal" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_role_assignment</span> <code>unmapped_principal</code></h4><span> — <code>💻 99999999-9999-9999-9999-999999999999</code> → <code data-wrap="words">🛡️ Extremely Verbose Custom Role Name For Long Output Validation 1234567890</code> on <code>📁 rg-long-names-example</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">scope</th><td><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-long-names-example</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-four</code> <button type="button" interestfor="rid-11" popovertarget="rid-11" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">principal_id</th><td><code>💻 99999999-9999-9999-9999-999999999999</code> (Service Principal)</td></tr>
+<tr><th scope="row">principal_type</th><td><code>💻 ServicePrincipal</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 unmapped</code></td></tr>
+<tr><th scope="row">role_definition_name</th><td><code data-wrap="words">🛡️ Extremely Verbose Custom Role Name For Long Output Validation 1234567890</code></td></tr></tbody></table>
+<div class="value-popover" popover id="rid-11" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-four/resourceGroups/rg-long-names-example</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_role_assignment-subscription_scope_mapped" data-action="create" data-address="azurerm_role_assignment.subscription_scope_mapped" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_role_assignment</span> <code>subscription_scope_mapped</code></h4><span> — <code>👤 11111111-1111-1111-1111-111111111111</code> → <code>🛡️ Contributor</code> on <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-123</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">scope</th><td><code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-123</code> <button type="button" interestfor="rid-12" popovertarget="rid-12" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-6" popovertarget="idp-6" popovertargetaction="show" aria-label="🛡️ Contributor, show ID"><code>🛡️ Contributor</code></button> <button type="button" interestfor="rid-13" popovertarget="rid-13" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">principal_id</th><td><code>👤 11111111-1111-1111-1111-111111111111</code> (User)</td></tr>
+<tr><th scope="row">principal_type</th><td><code>👤 User</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 ra-sub-mapped</code></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Contributor</td><td><code>b24988ac-6180-42a0-ab88-20f7382dd24c</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-6" role="group" aria-label="ID of Contributor">
+<p><strong>Contributor</strong></p>
+<p>ID <code data-copy>b24988ac-6180-42a0-ab88-20f7382dd24c</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="rid-12" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-copy>/subscriptions/sub-123</code></p></div>
+<div class="value-popover" popover id="rid-13" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-123/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c</code></p></div></div></details></article>
+<article class="resource" id="r-azurerm_role_assignment-subscription_scope_unmapped" data-action="create" data-address="azurerm_role_assignment.subscription_scope_unmapped" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_role_assignment</span> <code>subscription_scope_unmapped</code></h4><span> — <code>👥 22222222-2222-2222-2222-222222222222</code> → <code>🛡️ Reader</code> on <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-unmapped-id</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">scope</th><td><code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> sub-unmapped-id</code> <button type="button" interestfor="rid-14" popovertarget="rid-14" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">role_definition_id</th><td><button type="button" interestfor="idp-7" popovertarget="idp-7" popovertargetaction="show" aria-label="🛡️ Reader, show ID"><code>🛡️ Reader</code></button> <button type="button" interestfor="rid-15" popovertarget="rid-15" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">principal_id</th><td><code>👥 22222222-2222-2222-2222-222222222222</code> (Group)</td></tr>
+<tr><th scope="row">principal_type</th><td><code>👥 Group</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 ra-sub-unmapped</code></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Reader</td><td><code>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-7" role="group" aria-label="ID of Reader">
+<p><strong>Reader</strong></p>
+<p>ID <code data-copy>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="rid-14" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-copy>/subscriptions/sub-unmapped-id</code></p></div>
+<div class="value-popover" popover id="rid-15" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/sub-unmapped-id/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7</code></p></div></div></details></article></section></section></main>
+<script>/* script */</script></body></html>

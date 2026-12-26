@@ -1,7 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Text.Json;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Services;
@@ -15,6 +15,12 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Services;
 [SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Pattern-based icon rule loading naturally couples parsing and registry models.")]
 internal sealed class FileBasedIconProvider : IIconProvider
 {
+    /// <summary>
+    /// The providers of the embedded rule files. The rules never change, and two Terraform providers share one file, so
+    /// each file is read once.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, FileBasedIconProvider> Shared = new(StringComparer.Ordinal);
+
     /// <summary>
     /// Holds the icon rules in matching order for resolution.
     /// </summary>
@@ -45,6 +51,14 @@ internal sealed class FileBasedIconProvider : IIconProvider
     }
 
     /// <summary>
+    /// Returns the shared provider of an embedded rule file.
+    /// </summary>
+    /// <param name="resourceName">The embedded resource name containing icon rules.</param>
+    /// <returns>The provider.</returns>
+    internal static FileBasedIconProvider ForResource(string resourceName)
+        => Shared.GetOrAdd(resourceName, static name => new FileBasedIconProvider(name));
+
+    /// <summary>
     /// Attempts to resolve an icon for the given resolution context.
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
@@ -53,9 +67,7 @@ internal sealed class FileBasedIconProvider : IIconProvider
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return _registry.ResolveAll(context)
-            .Select(rule => rule.Icon)
-            .FirstOrDefault(icon => !string.IsNullOrWhiteSpace(icon));
+        return _registry.TryResolveFirst(context, static (rule, _) => rule.Icon);
     }
 
     /// <summary>

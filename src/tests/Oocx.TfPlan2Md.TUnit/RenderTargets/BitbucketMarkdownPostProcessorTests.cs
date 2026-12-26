@@ -95,4 +95,16 @@ public class BitbucketMarkdownPostProcessorTests
 
         result.Should().Be("| \u2003\u2003protocol | - | `Http` |");
     }
+
+    /// <summary>
+    /// Verifies that a pipe in a code span is escaped once in a table row, and stays as it is in other lines (review #16).
+    /// </summary>
+    /// <param name="markdown">The markdown.</param>
+    /// <param name="expected">The converted markdown.</param>
+    [Test]
+    [Arguments("| <code>a&#124;b</code> | <code>c|d</code> |", @"| `a\|b` | `c\|d` |")]
+    [Arguments(@"| <code>a\|b</code> |", @"| `a\|b` |")]
+    [Arguments("text\n\n<code>a&#124;b</code>", "text\n\n`a|b`")]
+    public void Process_PipeInCode_StaysInItsCell(string markdown, string expected)
+        => BitbucketMarkdownPostProcessor.Process(markdown).Should().Be(expected);
 }

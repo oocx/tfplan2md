@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 using static Oocx.TfPlan2Md.Providers.AzureDevOps.Models.AzureDevOpsFormatterHelpers;
 
@@ -226,7 +227,7 @@ internal static class VariableGroupFormatters
 
         if (valueFormatterRegistry is not null)
         {
-            var resolved = valueFormatterRegistry.TryFormat(
+            var resolved = valueFormatterRegistry.TryFormatTable(
                 new ServiceResolutionContext(providerName, "azuredevops_variable_group", "value", variable.Value));
             if (!string.IsNullOrWhiteSpace(resolved))
             {
@@ -257,7 +258,7 @@ internal static class VariableGroupFormatters
             && !string.IsNullOrEmpty(after.Value)
             && valueFormatterRegistry is not null)
         {
-            var resolved = valueFormatterRegistry.TryFormat(
+            var resolved = valueFormatterRegistry.TryFormatTable(
                 new ServiceResolutionContext(providerName, "azuredevops_variable_group", "value", after.Value));
             if (!string.IsNullOrWhiteSpace(resolved))
             {

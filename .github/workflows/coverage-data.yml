@@ -15,7 +15,8 @@ permissions:
 jobs:
   update:
     name: Update coverage badge/history branch
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is Ubuntu 26.04 now, for which Playwright 1.57 has no Chromium.
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
 
@@ -53,11 +54,15 @@ jobs:
       - name: Build
         run: dotnet build src/tfplan2md.slnx --no-restore --configuration Release
 
+      # The Browser test category needs Playwright's Chromium (171 alpha.2).
+      - name: Install Playwright Chromium
+        run: pwsh src/tests/Oocx.TfPlan2Md.TUnit/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+
       - name: Test (with coverage)
         run: |
           chmod +x scripts/test-with-timeout.sh
           # Keep the post-merge coverage job fast and stable: exclude Docker-based tests.
-          scripts/test-with-timeout.sh --timeout-seconds 240 -- dotnet test \
+          scripts/test-with-timeout.sh --timeout-seconds 360 -- dotnet test \
             --project src/tests/Oocx.TfPlan2Md.TUnit/ \
             --configuration Release \
             --results-directory ${{ github.workspace }}/TestResults \

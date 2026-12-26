@@ -1,4 +1,5 @@
 using System;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
@@ -38,33 +39,41 @@ internal sealed class ValueFormatterRegistry
     /// Attempts to format a value by returning the first non-null result from registered formatters.
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
-    /// <returns>A formatted string when handled; otherwise null.</returns>
-    public string? TryFormat(ServiceResolutionContext context)
+    /// <returns>A display value when handled; otherwise null.</returns>
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         return _registry.TryResolveFirst(WithIdentity(context), static (formatter, ctx) => formatter.TryFormat(ctx));
     }
 
     /// <summary>
-    /// Formats a value in the formats from before feature 147: no name-only cells and no markers. Used for text
+    /// Formats a value in the formats from before feature 147: no name-only cells and no legend entries. Used for text
     /// that is out of the feature's scope, such as plain-text resource summaries.
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
-    /// <returns>A formatted string when handled; otherwise null.</returns>
-    public string? TryFormatWithoutIdentity(ServiceResolutionContext context)
+    /// <returns>A display value when handled; otherwise null.</returns>
+    public DisplayValue? TryFormatWithoutIdentity(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         return _registry.TryResolveFirst(context with { Identity = null }, static (formatter, ctx) => formatter.TryFormat(ctx));
     }
 
     /// <summary>
-    /// Returns the legend marker of a value that stays raw because it is ambiguous, so the central formatting helpers
-    /// can append it to the default text; <c>null</c> for every other value.
+    /// Attempts to format a value as a markdown table cell.
+    /// </summary>
+    /// <param name="context">The resolution context to evaluate.</param>
+    /// <returns>The cell text when handled; otherwise <c>null</c>.</returns>
+    internal string? TryFormatTable(ServiceResolutionContext context)
+        => TryFormat(context) is { } display ? Helpers.DisplayValueMarkdown.TableCell(display, Identity?.Markers) : null;
+
+    /// <summary>
+    /// Returns the legend candidates of a value that stays raw because it is ambiguous, so the central formatting
+    /// helpers can add them to the default text; <c>null</c> for every other value.
     /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Decision 2).
     /// </summary>
     /// <param name="context">The resolution context.</param>
-    /// <returns>The marker, or <c>null</c>.</returns>
-    internal string? TryGetIdentityMarker(ServiceResolutionContext context)
+    /// <returns>The reference, or <c>null</c>.</returns>
+    internal DisplayIdentityReference? AmbiguousIdentity(ServiceResolutionContext context)
     {
         if (Identity is not { IsActive: true } identity || string.IsNullOrWhiteSpace(context.Value))
         {
@@ -72,7 +81,7 @@ internal sealed class ValueFormatterRegistry
         }
 
         var resolution = identity.Resolver.Resolve(new Identity.IdentityQuery(context.Value, context.AttributeName, context.IdentityResourceType));
-        return identity.AmbiguityMarker(resolution);
+        return identity.AmbiguityReference(resolution);
     }
 
     /// <summary>
@@ -81,19 +90,13 @@ internal sealed class ValueFormatterRegistry
     /// Related feature: docs/features/147-guid-display-name-resolution/design.md (Presentation rules).
     /// </summary>
     /// <param name="context">The resolution context of the cell.</param>
-    /// <returns>The name, or <c>null</c> when the cell does not consist of one resolved name or resolution is off.</returns>
-    internal Identity.IdentityName? TryResolveName(ServiceResolutionContext context)
-    {
-        if (Identity is not { IsActive: true } identity || string.IsNullOrWhiteSpace(context.Value))
-        {
-            return null;
-        }
-
-        var cell = TryFormat(context);
-        return cell is not null && identity.LastTableName is { } name && string.Equals(cell, name.ToTableCell(), StringComparison.Ordinal)
+    /// <returns>The name with its identity, or <c>null</c> when the cell does not consist of one resolved name or
+    /// resolution is off.</returns>
+    internal DisplayPart? TryResolveName(ServiceResolutionContext context)
+        => Identity is { IsActive: true } && !string.IsNullOrWhiteSpace(context.Value)
+            && TryFormat(context) is { Parts: [{ IsName: true, IsVerbatimInMarkdown: false, Identity.Name: not null } name] }
             ? name
             : null;
-    }
 
     /// <summary>
     /// Adds the identity services to a context.
@@ -113,7 +116,7 @@ internal sealed class ValueFormatterRegistry
     {
         ArgumentNullException.ThrowIfNull(context);
         var resolution = _registry.TryResolveFirst(WithIdentity(context), static (formatter, ctx) =>
-            string.IsNullOrWhiteSpace(formatter.TryFormat(ctx))
+            formatter.TryFormat(ctx) is not { IsBlank: false }
                 ? null
                 : new DisplayResolution((formatter as IDisplayValueFormatter)?.TryFormatDisplayValue(ctx)));
         return string.IsNullOrWhiteSpace(resolution?.DisplayValue) ? null : resolution.DisplayValue;

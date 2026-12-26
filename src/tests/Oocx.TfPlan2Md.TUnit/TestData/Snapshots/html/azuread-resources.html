@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 3 resources are destroyed</li>
+<li>♻️ 1 resource is replaced</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="delete" title="Destroy">3</span><span data-action="replace" title="Replace">1</span><span data-action="update" title="Change">5</span><span data-action="create" title="Add">8</span></span><span class="mix" aria-hidden="true"><i data-action="delete" data-n="3"></i><i data-action="replace" data-n="1"></i><i data-action="update" data-n="5"></i><i data-action="create" data-n="8"></i></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="8"><a href="#r-azuread_user-new_hire" title="azuread_user.new_hire"><span><em>new_hire</em> <small>user</small></span></a></li>
+<li data-action="update" data-fp="0" data-ft="8"><a href="#r-azuread_user-jane" title="azuread_user.jane"><span><em>jane</em> <small>user</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="8"><a href="#r-azuread_user-leaver" title="azuread_user.leaver"><span><em>leaver</em> <small>user</small></span></a></li>
+<li data-action="update" data-fp="0" data-ft="2"><a href="#r-azuread_group-platform" title="azuread_group.platform"><span><em>platform</em> <small>group</small></span></a>
+<ol>
+<li data-action="create" data-fp="0" data-ft="3"><a href="#r-azuread_group_member-platform_pipeline" title="azuread_group_member.platform_pipeline"><span><em>platform_pipeline</em> <small>group_member</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="3"><a href="#r-azuread_group_member-platform_desk" title="azuread_group_member.platform_desk"><span><em>platform_desk</em> <small>group_member</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="3"><a href="#r-azuread_group_member-platform_new_identity" title="azuread_group_member.platform_new_identity"><span><em>platform_new_identity</em> <small>group_member</small></span></a></li></ol></li>
+<li data-action="create" data-fp="0" data-ft="2"><a href="#r-azuread_group-new_team" title="azuread_group.new_team"><span><em>new_team</em> <small>group</small></span></a></li>
+<li data-action="update" data-fp="0" data-ft="2"><a href="#r-azuread_group-hidden_members" title="azuread_group.hidden_members"><span><em>hidden_members</em> <small>group</small></span></a></li>
+<li data-action="replace" data-fp="0" data-ft="4"><a href="#r-azuread_group_without_members-readers" title="azuread_group_without_members.readers"><span><em>readers</em> <small>group_without_members</small></span></a></li>
+<li data-action="update" data-fp="0" data-ft="6"><a href="#r-azuread_service_principal-pipeline" title="azuread_service_principal.pipeline"><span><em>pipeline</em> <small>service_principal</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="5"><a href="#r-azuread_invitation-contractor" title="azuread_invitation.contractor"><span><em>contractor</em> <small>invitation</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuread_app_role_assignment-graph_read" title="azuread_app_role_assignment.graph_read"><span><em>graph_read</em> <small>app_role_assignment</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-azuread_app_role_assignment-graph_custom" title="azuread_app_role_assignment.graph_custom"><span><em>graph_custom</em> <small>app_role_assignment</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuread_app_role_assignment-graph_new" title="azuread_app_role_assignment.graph_new"><span><em>graph_new</em> <small>app_role_assignment</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="1"><a href="#r-azuread_directory_role_assignment-reader" title="azuread_directory_role_assignment.reader"><span><em>reader</em> <small>directory_role_assignment</small></span></a></li>
+<li data-action="update" data-fp="0" data-ft="7"><a href="#r-azuread_service_principal_delegated_permission_grant-grant" title="azuread_service_principal_delegated_permission_grant.grant"><span><em>grant</em> <small>service_principal_delegated_permission_grant</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="8"></li>
+<li data-action="update" data-fp="0" data-ft="8"></li>
+<li data-action="delete" data-fp="0" data-ft="8"></li>
+<li data-action="update" data-fp="0" data-ft="2"></li>
+<li data-action="create" data-fp="0" data-ft="3"></li>
+<li data-action="delete" data-fp="0" data-ft="3"></li>
+<li data-action="create" data-fp="0" data-ft="3"></li>
+<li data-action="create" data-fp="0" data-ft="2"></li>
+<li data-action="update" data-fp="0" data-ft="2"></li>
+<li data-action="replace" data-fp="0" data-ft="4"></li>
+<li data-action="update" data-fp="0" data-ft="6"></li>
+<li data-action="create" data-fp="0" data-ft="5"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="1"></li>
+<li data-action="update" data-fp="0" data-ft="7"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 3</span> <span data-action="replace" title="Replace">♻️ 1</span> <span data-action="update" title="Change">🔄 5</span> <span data-action="create" title="Add">➕ 8</span></p>
+<p><strong data-slot="shown"></strong> of 17 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (8)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (5)</label>
+<label><input type="checkbox" id="fa-replace" checked> ♻️ Replace (1)</label>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (3)</label></fieldset>
+<fieldset><legend>Resource type</legend>
+<label><input type="checkbox" id="ft-0" checked> <code>azuread_app_role_assignment</code> (3)</label>
+<label><input type="checkbox" id="ft-1" checked> <code>azuread_directory_role_assignment</code> (1)</label>
+<label><input type="checkbox" id="ft-2" checked> <code>azuread_group</code> (3)</label>
+<label><input type="checkbox" id="ft-3" checked> <code>azuread_group_member</code> (3)</label>
+<label><input type="checkbox" id="ft-4" checked> <code>azuread_group_without_members</code> (1)</label>
+<label><input type="checkbox" id="ft-5" checked> <code>azuread_invitation</code> (1)</label>
+<label><input type="checkbox" id="ft-6" checked> <code>azuread_service_principal</code> (1)</label>
+<label><input type="checkbox" id="ft-7" checked> <code data-wrap="long">azuread_service_principal_delegated_permission_grant</code> (1)</label>
+<label><input type="checkbox" id="ft-8" checked> <code>azuread_user</code> (3)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>8</td><td>
+<ul>
+<li>2 <code>azuread_app_role_assignment</code></li>
+<li>1 <code>azuread_directory_role_assignment</code></li>
+<li>1 <code>azuread_group</code></li>
+<li>2 <code>azuread_group_member</code></li>
+<li>1 <code>azuread_invitation</code></li>
+<li>1 <code>azuread_user</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>5</td><td>
+<ul>
+<li>2 <code>azuread_group</code></li>
+<li>1 <code>azuread_service_principal</code></li>
+<li>1 <code data-wrap="long">azuread_service_principal_delegated_permission_grant</code></li>
+<li>1 <code>azuread_user</code></li></ul></td></tr>
+<tr><th scope="row">♻️ Replace</th><td>1</td><td>
+<ul>
+<li>1 <code>azuread_group_without_members</code></li></ul></td></tr>
+<tr><th scope="row">❌ Destroy</th><td>3</td><td>
+<ul>
+<li>1 <code>azuread_app_role_assignment</code></li>
+<li>1 <code>azuread_group_member</code></li>
+<li>1 <code>azuread_user</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>17</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azuread_user-new_hire" data-action="create" data-address="azuread_user.new_hire" data-fp="0" data-ft="8">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuread_user</span> <code>new_hire</code></h4><span> — <code>👤 Kim Lee</code> (<code>🆔 kim.lee@example.com</code>) <code>📧 kim.lee@example.com</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">department</th><td><code>Platform</code></td></tr>
+<tr><th scope="row">display_name</th><td><code>Kim Lee</code></td></tr>
+<tr><th scope="row">force_password_change</th><td><code>✅ true</code></td></tr>
+<tr><th scope="row">mail</th><td><code>📧 kim.lee@example.com</code></td></tr>
+<tr><th scope="row">password</th><td><code data-kind="sensitive">(sensitive)</code></td></tr>
+<tr><th scope="row">user_principal_name</th><td><code>🆔 kim.lee@example.com</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-azuread_user-jane" data-action="update" data-address="azuread_user.jane" data-fp="0" data-ft="8">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azuread_user</span> <code>jane</code></h4><span> — <code>👤 Jane Doe</code> (<code>🆔 jane.doe@example.com</code>)</span> <small>3 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">job_title</th><td><del><code>Engineer</code></del></td><td><ins><code>Principal Engineer</code></ins></td></tr>
+<tr><th scope="row">other_mails</th><td>
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li></ul></td><td>
+<ul class="collection">
+<li><ins><code>jane@example.org</code></ins></li></ul></td></tr>
+<tr><th scope="row">password</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code>OPEN-171-AAD-PASSWORD-ROTATED</code></ins></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-azuread_user-leaver" data-action="delete" data-address="azuread_user.leaver" data-fp="0" data-ft="8">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>azuread_user</span> <code>leaver</code></h4><span> — <code>👤 Sam Patel</code> (<code>🆔 sam.patel@example.com</code>)</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">display_name</th><td><code>Sam Patel</code></td></tr>
+<tr><th scope="row">employee_id</th><td><code data-kind="sensitive">(sensitive)</code></td></tr>
+<tr><th scope="row">object_id</th><td><button type="button" interestfor="idp-0" popovertarget="idp-0" popovertargetaction="show" aria-label="👤 Sam Patel, show ID"><code>👤 Sam Patel</code></button></td></tr>
+<tr><th scope="row">user_principal_name</th><td><code>🆔 sam.patel@example.com</code></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Sam Patel</td><td><code>40404040-4040-4040-8040-404040404040</code></td><td>mapping: users</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-0" role="group" aria-label="ID of Sam Patel">
+<p><strong>Sam Patel</strong></p>
+<p>ID <code data-copy>40404040-4040-4040-8040-404040404040</code></p>
+<p>Source: mapping: users</p></div></div></details></article>
+<article class="resource" id="r-azuread_group-platform" data-action="update" data-address="azuread_group.platform" data-fp="0" data-ft="2">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azuread_group</span> <code>platform</code></h4><span> — <code>👥 Platform Engineers</code> - Platform engineering team | <code>0 👤 0 👥 0 💻 5 ❓</code> | ➕ 3 members | ❌ 2 members</span> <small>2 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">description</th><td><del><code>Platform team</code></del></td><td><ins><code data-wrap="words">Platform engineering team</code></ins></td></tr></tbody></table>
+<section class="member-table" aria-label="Members of azuread_group.platform">
+<table>
+<caption>Members</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Member</th><th scope="col">Managed by</th></tr></thead>
+<tbody>
+<tr data-change="removed"><td><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><del><button type="button" interestfor="rp-0" popovertarget="rp-0" popovertargetaction="show" aria-label="👤 Sam Patel, show ID"><code>👤 Sam Patel</code></button></del></th><td><code data-wrap>members</code></td></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><ins><button type="button" interestfor="idp-1" popovertarget="idp-1" popovertargetaction="show" aria-label="👤 Break Glass Account, show ID"><code>👤 Break Glass Account</code></button></ins></th><td><code data-wrap>members</code></td></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><ins><button type="button" interestfor="rp-1" popovertarget="rp-1" popovertargetaction="show" aria-label="💻 deploy-pipeline, show ID"><code>💻 deploy-pipeline</code></button></ins></th><td><code data-wrap>azuread_group_member.platform_pipeline</code></td></tr>
+<tr data-change="removed"><td><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><del><button type="button" interestfor="rp-2" popovertarget="rp-2" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></del></th><td><code data-wrap>azuread_group_member.platform_desk</code></td></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><ins><code data-kind="unknown">⏳ known after apply</code></ins></th><td><code data-wrap>azuread_group_member.platform_new_identity</code></td></tr></tbody></table>
+<p>1 unchanged member not shown.</p></section>
+<details class="identifiers">
+<summary>🆔 Identifiers (4)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Sam Patel</td><td><code>40404040-4040-4040-8040-404040404040</code></td><td>mapping: users</td></tr>
+<tr><td>Break Glass Account</td><td><code>11111111-1111-4111-8111-111111111111</code></td><td>mapping: users</td></tr>
+<tr><td>deploy-pipeline</td><td><code>55555555-5555-4555-8555-555555555555</code></td><td>mapping: servicePrincipals</td></tr>
+<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-1" role="group" aria-label="ID of Break Glass Account">
+<p><strong>Break Glass Account</strong></p>
+<p>ID <code data-copy>11111111-1111-4111-8111-111111111111</code></p>
+<p>Source: mapping: users</p></div>
+<p class="note" role="note" data-tone="warning">⚠️ Members: this resource has children managed both inline and as separate resources. This configuration will cause conflicts.</p>
+<section class="children" aria-label="Child resources of azuread_group.platform">
+<h5>Child resources (3)</h5>
+<article class="resource" id="r-azuread_group_member-platform_pipeline" data-action="create" data-address="azuread_group_member.platform_pipeline" data-fp="0" data-ft="3">
+<details>
+<summary>
+<h6><strong>➕ Add</strong> <span>azuread_group_member</span> <code>platform_pipeline</code></h6><span> — <code>👥 Platform Engineers</code> → <code>💻 deploy-pipeline</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">group_object_id</th><td><button type="button" interestfor="rp-3" popovertarget="rp-3" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></td></tr>
+<tr><th scope="row">member_object_id</th><td><button type="button" interestfor="rp-1" popovertarget="rp-1" popovertargetaction="show" aria-label="💻 deploy-pipeline, show ID"><code>💻 deploy-pipeline</code></button></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (2)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Platform Engineers</td><td><code>22222222-2222-4222-8222-222222222222</code></td><td>mapping: groups</td></tr>
+<tr><td>deploy-pipeline</td><td><code>55555555-5555-4555-8555-555555555555</code></td><td>mapping: servicePrincipals</td></tr></tbody></table></details></div></details></article>
+<article class="resource" id="r-azuread_group_member-platform_desk" data-action="delete" data-address="azuread_group_member.platform_desk" data-fp="0" data-ft="3">
+<details>
+<summary>
+<h6><strong>❌ Destroy</strong> <span>azuread_group_member</span> <code>platform_desk</code></h6><span> — <code>👥 Platform Engineers</code> → <code>👥 Service Desk</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">group_object_id</th><td><button type="button" interestfor="rp-3" popovertarget="rp-3" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></td></tr>
+<tr><th scope="row">member_object_id</th><td><button type="button" interestfor="rp-2" popovertarget="rp-2" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (2)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Platform Engineers</td><td><code>22222222-2222-4222-8222-222222222222</code></td><td>mapping: groups</td></tr>
+<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr></tbody></table></details></div></details></article>
+<article class="resource" id="r-azuread_group_member-platform_new_identity" data-action="create" data-address="azuread_group_member.platform_new_identity" data-fp="0" data-ft="3">
+<details>
+<summary>
+<h6><strong>➕ Add</strong> <span>azuread_group_member</span> <code>platform_new_identity</code></h6><span> — <code>👥 Platform Engineers</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">group_object_id</th><td><button type="button" interestfor="rp-3" popovertarget="rp-3" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Platform Engineers</td><td><code>22222222-2222-4222-8222-222222222222</code></td><td>mapping: groups</td></tr></tbody></table></details></div></details></article></section></div></details></article>
+<article class="resource" id="r-azuread_group-new_team" data-action="create" data-address="azuread_group.new_team" data-fp="0" data-ft="2">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuread_group</span> <code>new_team</code></h4><span> — <code>👥 Data Platform</code> (<code>🆔 data-platform</code>) | <code>0 👤 0 👥 0 💻 1 ❓</code> | ➕ 1 members</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">display_name</th><td><code>Data Platform</code></td></tr>
+<tr><th scope="row">mail_nickname</th><td><code>data-platform</code></td></tr>
+<tr><th scope="row">security_enabled</th><td><code>✅ true</code></td></tr></tbody></table>
+<section class="member-table" aria-label="Members of azuread_group.new_team">
+<table>
+<caption>Members</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Member</th><th scope="col">Managed by</th></tr></thead>
+<tbody>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-2" popovertarget="idp-2" popovertargetaction="show" aria-label="👤 Break Glass Account, show ID"><code>👤 Break Glass Account</code></button></th><td><code data-wrap>members</code></td></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code data-kind="unknown">⏳ known after apply</code></th><td><code data-wrap>members</code></td></tr></tbody></table></section>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Break Glass Account</td><td><code>11111111-1111-4111-8111-111111111111</code></td><td>mapping: users</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-2" role="group" aria-label="ID of Break Glass Account">
+<p><strong>Break Glass Account</strong></p>
+<p>ID <code data-copy>11111111-1111-4111-8111-111111111111</code></p>
+<p>Source: mapping: users</p></div></div></details></article>
+<article class="resource" id="r-azuread_group-hidden_members" data-action="update" data-address="azuread_group.hidden_members" data-fp="0" data-ft="2">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azuread_group</span> <code>hidden_members</code></h4><span> — <code>👥 Privileged Operators</code> | <code>0 👤 0 👥 0 💻 2 ❓</code> | ➕ 1 members | ❌ 1 members</span> <small>1 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">members</th><td><code data-kind="sensitive">(sensitive)</code></td><td><code data-kind="sensitive">(sensitive)</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-azuread_group_without_members-readers" data-action="replace" data-address="azuread_group_without_members.readers" data-fp="0" data-ft="4">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>azuread_group_without_members</span> <code>readers</code></h4><span> — <code>👥 Readers</code> (<code>🆔 readers</code>)</span> <small>2 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">assignable_to_role</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr>
+<tr><th scope="row">object_id</th><td><del><button type="button" interestfor="idp-3" popovertarget="idp-3" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-3" role="group" aria-label="ID of Service Desk">
+<p><strong>Service Desk</strong></p>
+<p>ID <code data-copy>23232323-2323-4323-8323-232323232323</code></p>
+<p>Source: mapping: groups</p></div></div></details></article>
+<article class="resource" id="r-azuread_service_principal-pipeline" data-action="update" data-address="azuread_service_principal.pipeline" data-fp="0" data-ft="6">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azuread_service_principal</span> <code>pipeline</code></h4><span> — <code>💻 deploy-pipeline</code></span> <small>1 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">app_role_assignment_required</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-azuread_invitation-contractor" data-action="create" data-address="azuread_invitation.contractor" data-fp="0" data-ft="5">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuread_invitation</span> <code>contractor</code></h4><span> — <code>📧 contractor@partner.example</code> (<code>Guest</code>)</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">redeem_url</th><td><code data-kind="sensitive">(sensitive)</code></td></tr>
+<tr><th scope="row">redirect_url</th><td><code>https://myapps.microsoft.com</code></td></tr>
+<tr><th scope="row">user_email_address</th><td><code>📧 contractor@partner.example</code></td></tr>
+<tr><th scope="row">user_type</th><td><code>Guest</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-azuread_app_role_assignment-graph_read" data-action="create" data-address="azuread_app_role_assignment.graph_read" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuread_app_role_assignment</span> <code>graph_read</code></h4><span> — <code>💻 deploy-pipeline</code> → <code>🛡️ User.Read.All</code> → <code>🎯 Microsoft Graph</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">app_role_id</th><td><button type="button" interestfor="idp-4" popovertarget="idp-4" popovertargetaction="show" aria-label="🛡️ User.Read.All, show ID"><code>🛡️ User.Read.All</code></button></td></tr>
+<tr><th scope="row">principal_object_id</th><td><button type="button" interestfor="rp-1" popovertarget="rp-1" popovertargetaction="show" aria-label="💻 deploy-pipeline, show ID"><code>💻 deploy-pipeline</code></button></td></tr>
+<tr><th scope="row">resource_object_id</th><td><button type="button" interestfor="idp-5" popovertarget="idp-5" popovertargetaction="show" aria-label="💻 Microsoft Graph, show ID"><code>💻 Microsoft Graph</code></button></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (3)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>deploy-pipeline</td><td><code>55555555-5555-4555-8555-555555555555</code></td><td>mapping: servicePrincipals</td></tr>
+<tr><td>User.Read.All</td><td><code>df021288-bdef-4463-88db-98f22de89214</code></td><td>built-in</td></tr>
+<tr><td>Microsoft Graph</td><td><code>66666666-6666-4666-8666-666666666666</code></td><td>mapping: servicePrincipals</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-4" role="group" aria-label="ID of User.Read.All">
+<p><strong>User.Read.All</strong></p>
+<p>ID <code data-copy>df021288-bdef-4463-88db-98f22de89214</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="idp-5" role="group" aria-label="ID of Microsoft Graph">
+<p><strong>Microsoft Graph</strong></p>
+<p>ID <code data-copy>66666666-6666-4666-8666-666666666666</code></p>
+<p>Source: mapping: servicePrincipals</p></div></div></details></article>
+<article class="resource" id="r-azuread_app_role_assignment-graph_custom" data-action="delete" data-address="azuread_app_role_assignment.graph_custom" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>azuread_app_role_assignment</span> <code>graph_custom</code></h4><span> — <code>👥 Service Desk</code> → <code>🛡️ 99999999-9999-4999-8999-999999999999</code> → <code>🎯 Microsoft Graph</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">app_role_id</th><td><code>🛡️ 99999999-9999-4999-8999-999999999999</code></td></tr>
+<tr><th scope="row">principal_display_name</th><td><code>Service Desk</code></td></tr>
+<tr><th scope="row">principal_object_id</th><td><button type="button" interestfor="rp-2" popovertarget="rp-2" popovertargetaction="show" aria-label="👥 Service Desk, show ID"><code>👥 Service Desk</code></button></td></tr>
+<tr><th scope="row">resource_display_name</th><td><code>Microsoft Graph</code></td></tr>
+<tr><th scope="row">resource_object_id</th><td><button type="button" interestfor="idp-6" popovertarget="idp-6" popovertargetaction="show" aria-label="💻 Microsoft Graph, show ID"><code>💻 Microsoft Graph</code></button></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (2)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Service Desk</td><td><code>23232323-2323-4323-8323-232323232323</code></td><td>mapping: groups</td></tr>
+<tr><td>Microsoft Graph</td><td><code>66666666-6666-4666-8666-666666666666</code></td><td>mapping: servicePrincipals</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-6" role="group" aria-label="ID of Microsoft Graph">
+<p><strong>Microsoft Graph</strong></p>
+<p>ID <code data-copy>66666666-6666-4666-8666-666666666666</code></p>
+<p>Source: mapping: servicePrincipals</p></div></div></details></article>
+<article class="resource" id="r-azuread_app_role_assignment-graph_new" data-action="create" data-address="azuread_app_role_assignment.graph_new" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuread_app_role_assignment</span> <code>graph_new</code></h4><span> — <code>👤 (unknown)</code> → <code>🛡️ User.Read.All</code> → <code>🎯 Microsoft Graph</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">app_role_id</th><td><button type="button" interestfor="idp-7" popovertarget="idp-7" popovertargetaction="show" aria-label="🛡️ User.Read.All, show ID"><code>🛡️ User.Read.All</code></button></td></tr>
+<tr><th scope="row">resource_object_id</th><td><button type="button" interestfor="idp-8" popovertarget="idp-8" popovertargetaction="show" aria-label="💻 Microsoft Graph, show ID"><code>💻 Microsoft Graph</code></button></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (2)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>User.Read.All</td><td><code>df021288-bdef-4463-88db-98f22de89214</code></td><td>built-in</td></tr>
+<tr><td>Microsoft Graph</td><td><code>66666666-6666-4666-8666-666666666666</code></td><td>mapping: servicePrincipals</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-7" role="group" aria-label="ID of User.Read.All">
+<p><strong>User.Read.All</strong></p>
+<p>ID <code data-copy>df021288-bdef-4463-88db-98f22de89214</code></p>
+<p>Source: built-in</p></div>
+<div class="value-popover" popover id="idp-8" role="group" aria-label="ID of Microsoft Graph">
+<p><strong>Microsoft Graph</strong></p>
+<p>ID <code data-copy>66666666-6666-4666-8666-666666666666</code></p>
+<p>Source: mapping: servicePrincipals</p></div></div></details></article>
+<article class="resource" id="r-azuread_directory_role_assignment-reader" data-action="create" data-address="azuread_directory_role_assignment.reader" data-fp="0" data-ft="1">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuread_directory_role_assignment</span> <code>reader</code></h4><span> — <code>👥 Platform Engineers</code> →</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">principal_object_id</th><td><button type="button" interestfor="rp-3" popovertarget="rp-3" popovertargetaction="show" aria-label="👥 Platform Engineers, show ID"><code>👥 Platform Engineers</code></button></td></tr>
+<tr><th scope="row">role_id</th><td><button type="button" interestfor="idp-9" popovertarget="idp-9" popovertargetaction="show" aria-label="🛡️ Directory Readers, show ID"><code>🛡️ Directory Readers</code></button></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (2)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Platform Engineers</td><td><code>22222222-2222-4222-8222-222222222222</code></td><td>mapping: groups</td></tr>
+<tr><td>Directory Readers</td><td><code>88d8e3e3-8f55-4a1e-953a-9b9898b8876b</code></td><td>built-in</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-9" role="group" aria-label="ID of Directory Readers">
+<p><strong>Directory Readers</strong></p>
+<p>ID <code data-copy>88d8e3e3-8f55-4a1e-953a-9b9898b8876b</code></p>
+<p>Source: built-in</p></div></div></details></article>
+<article class="resource" id="r-azuread_service_principal_delegated_permission_grant-grant" data-action="update" data-address="azuread_service_principal_delegated_permission_grant.grant" data-fp="0" data-ft="7">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azuread_service_principal_delegated_permission_grant</span> <code>grant</code></h4><span> — <code>💻 deploy-pipeline</code> → <code data-wrap="words">📋 User.Read, openid, Mail.Read</code> → <code>🎯 (unknown)</code></span> <small>1 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">claim_values</th><td>
+<ul class="collection">
+<li><code>User.Read</code></li>
+<li><code>openid</code></li></ul></td><td>
+<ul class="collection">
+<li><code>User.Read</code></li>
+<li><code>openid</code></li>
+<li><ins><code>Mail.Read</code></ins></li></ul></td></tr></tbody></table>
+<details class="identifiers">
+<summary>🆔 Identifiers (1)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>deploy-pipeline</td><td><code>55555555-5555-4555-8555-555555555555</code></td><td>mapping: servicePrincipals</td></tr></tbody></table></details></div></details></article></section></section></main>
+<div class="value-popover preview" popover id="rp-0" data-print role="group" aria-label="Preview of azuread_user.leaver">
+<p><strong>❌ Destroy</strong> azuread_user <code>leaver</code></p>
+<p><code>👤 Sam Patel</code> (<code>🆔 sam.patel@example.com</code>)</p>
+<p><strong>Sam Patel</strong></p>
+<p>ID <code data-copy>40404040-4040-4040-8040-404040404040</code></p>
+<p>Source: mapping: users</p>
+<p><a href="#r-azuread_user-leaver">Open resource</a></p></div>
+<div class="value-popover preview" popover id="rp-1" data-print role="group" aria-label="Preview of azuread_service_principal.pipeline">
+<p><strong>🔄 Change</strong> azuread_service_principal <code>pipeline</code></p>
+<table>
+<tbody>
+<tr><th scope="row">app_role_assignment_required</th><td><del><code>❌ false</code></del> → <ins><code>✅ true</code></ins></td></tr></tbody></table>
+<p><strong>deploy-pipeline</strong></p>
+<p>ID <code data-copy>55555555-5555-4555-8555-555555555555</code></p>
+<p>Source: mapping: servicePrincipals</p>
+<p><a href="#r-azuread_service_principal-pipeline">Open resource</a></p></div>
+<div class="value-popover preview" popover id="rp-2" data-print role="group" aria-label="Preview of azuread_group_without_members.readers">
+<p><strong>♻️ Replace</strong> azuread_group_without_members <code>readers</code></p>
+<table>
+<tbody>
+<tr><th scope="row">assignable_to_role</th><td><del><code>❌ false</code></del> → <ins><code>✅ true</code></ins></td></tr>
+<tr><th scope="row">object_id</th><td><del><code>👥 Service Desk</code></del> → <ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr></tbody></table>
+<p><strong>Service Desk</strong></p>
+<p>ID <code data-copy>23232323-2323-4323-8323-232323232323</code></p>
+<p>Source: mapping: groups</p>
+<p><a href="#r-azuread_group_without_members-readers">Open resource</a></p></div>
+<div class="value-popover preview" popover id="rp-3" data-print role="group" aria-label="Preview of azuread_group.platform">
+<p><strong>🔄 Change</strong> azuread_group <code>platform</code></p>
+<table>
+<tbody>
+<tr><th scope="row">description</th><td><del><code>Platform team</code></del> → <ins><code data-wrap="words">Platform engineering team</code></ins></td></tr>
+<tr><th scope="row">members</th><td><del><code>40404040-4040-4040-8040-404040404040</code></del> <ins><code>11111111-1111-4111-8111-111111111111</code></ins> </td></tr></tbody></table>
+<p><strong>Members in this plan</strong></p>
+<ul>
+<li><code>👤 Jane Doe</code></li>
+<li><ins><code>👤 Break Glass Account</code></ins></li>
+<li><del><code>👤 Sam Patel</code></del></li>
+<li><ins><code>💻 deploy-pipeline</code></ins></li>
+<li><del><code>👥 Service Desk</code></del></li></ul>
+<p>and 1 more</p>
+<p><strong>Directory role assignments in this plan</strong></p>
+<ul>
+<li><ins><code>🛡️ Directory Readers</code></ins></li></ul>
+<p><strong>Platform Engineers</strong></p>
+<p>ID <code data-copy>22222222-2222-4222-8222-222222222222</code></p>
+<p>Source: mapping: groups</p>
+<p><a href="#r-azuread_group-platform">Open resource</a></p></div>
+<script>/* script */</script></body></html>

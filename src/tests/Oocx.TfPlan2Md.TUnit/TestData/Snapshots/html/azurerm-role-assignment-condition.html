@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="clear">
+<p>✅ No plan errors, destroys, replacements or critical and high findings.</p></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="create" title="Add">1</span></span><span class="mix" aria-hidden="true"><i data-action="create" data-n="1"></i></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_role_assignment-constrained_rbac_admin" title="azurerm_role_assignment.constrained_rbac_admin"><span><em>constrained_rbac_admin</em> <small>role_assignment</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 1 resource shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_role_assignment</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>1</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azurerm_role_assignment-constrained_rbac_admin" data-action="create" data-address="azurerm_role_assignment.constrained_rbac_admin" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_role_assignment</span> <code>constrained_rbac_admin</code></h4><span> — <code>💻 11111111-1111-1111-1111-111111111111</code> → <code data-wrap="words">🛡️ Role Based Access Control Administrator</code> on Storage Account <code>stexample</code></span></summary>
+<div>
+<p class="description">RBAC admin constrained to storage blob data roles for service principals</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">scope</th><td>Storage Account <code>🆔 stexample</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-example</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 00000000-0000-0000-0000-000000000000</code> <button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="Show full ID">🔗</button></td></tr>
+<tr><th scope="row">principal_id</th><td><code>💻 11111111-1111-1111-1111-111111111111</code> (Service Principal)</td></tr>
+<tr><th scope="row">principal_type</th><td><code>💻 ServicePrincipal</code></td></tr>
+<tr><th scope="row">skip_service_principal_aad_check</th><td><code>✅ true</code></td></tr>
+<tr><th scope="row">role_definition_name</th><td><code data-wrap="words">🛡️ Role Based Access Control Administrator</code></td></tr></tbody></table>
+<section class="condition" aria-label="Condition of azurerm_role_assignment.constrained_rbac_admin">
+<p><strong>Condition (ABAC v2.0):</strong> role assignment delegation</p>
+<section class="rule-table" aria-label="Condition summary of azurerm_role_assignment.constrained_rbac_admin" tabindex="0">
+<table>
+<caption>Condition summary</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Allowed roles</th><th scope="col">Allowed principal types</th><th scope="col">Allowed principals</th></tr></thead>
+<tbody>
+<tr><th scope="row">Assign roles (<code>roleAssignments/write</code>)</th><td>🛡️ Storage Blob Data Reader, 🛡️ Storage Blob Data Contributor</td><td>💻 ServicePrincipal</td><td>any</td></tr>
+<tr><th scope="row">Remove roles (<code>roleAssignments/delete</code>)</th><td>🛡️ Storage Blob Data Reader, 🛡️ Storage Blob Data Contributor</td><td>💻 ServicePrincipal</td><td>any</td></tr>
+<tr><th scope="row">Any other action</th><td>not restricted by this condition</td><td></td><td></td></tr></tbody></table></section>
+<details class="raw-condition">
+<summary>Raw condition</summary>
+<pre><code><span>(
+</span><span> (
+</span><span>  !(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})
+</span><span> )
+</span><span> OR
+</span><span> (
+</span><span>  @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {2a2b9908-6ea1-4ae2-8e65-a410df84e7d1, ba92f5b4-2d11-453d-a403-e96b0029c9fe}
+</span><span>  AND
+</span><span>  @Request[Microsoft.Authorization/roleAssignments:PrincipalType] ForAnyOfAnyValues:StringEqualsIgnoreCase {'ServicePrincipal'}
+</span><span> )
+</span><span>)
+</span><span>AND
+</span><span>(
+</span><span> (
+</span><span>  !(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})
+</span><span> )
+</span><span> OR
+</span><span> (
+</span><span>  @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {2a2b9908-6ea1-4ae2-8e65-a410df84e7d1, ba92f5b4-2d11-453d-a403-e96b0029c9fe}
+</span><span>  AND
+</span><span>  @Resource[Microsoft.Authorization/roleAssignments:PrincipalType] ForAnyOfAnyValues:StringEqualsIgnoreCase {'ServicePrincipal'}
+</span><span> )
+</span><span>)
+</span></code></pre>
+<section class="rule-table" aria-label="Referenced IDs of azurerm_role_assignment.constrained_rbac_admin" tabindex="0">
+<table>
+<caption>Referenced IDs</caption>
+<thead>
+<tr><th scope="col">Referenced ID</th><th scope="col">Resolved as</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></th><td>🛡️ Storage Blob Data Reader</td></tr>
+<tr><th scope="row"><code>ba92f5b4-2d11-453d-a403-e96b0029c9fe</code></th><td>🛡️ Storage Blob Data Contributor</td></tr></tbody></table></section></details></section>
+<div class="value-popover" popover id="rid-0" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Storage/storageAccounts/stexample</code></p></div></div></details></article></section></section></main>
+<script>/* script */</script></body></html>

@@ -23,15 +23,15 @@ internal sealed class SensitiveState
     /// <summary>The number of marks in the plan.</summary>
     private readonly int _originalCount;
 
-    /// <summary>The attributes whose JSON text is compared value by value.</summary>
-    private readonly IReadOnlyList<string> _jsonTexts;
+    /// <summary>The attributes whose JSON text is shown value by value.</summary>
+    private readonly IReadOnlyList<string> _keptTexts;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SensitiveState"/> class.
     /// </summary>
     private SensitiveState(object? value, object? marks, string? resourceType)
     {
-        _jsonTexts = SensitiveJsonText.AttributesOf(resourceType);
+        _keptTexts = SensitiveJsonText.AttributesOf(resourceType);
         _value = value;
         _original = marks;
         _marks = SensitiveMarkJson.Read(marks);
@@ -65,13 +65,26 @@ internal sealed class SensitiveState
     {
         if (_value is JsonElement value && older._value is JsonElement olderValue)
         {
-            SensitiveSameValue.Hide(value, _marks, olderValue, older._marks, _jsonTexts);
+            SensitiveSameValue.Hide(value, _marks, olderValue, older._marks);
         }
     }
 
-    /// <summary>Returns the marks to use, which are the original ones when none was added.</summary>
-    /// <returns>The marks.</returns>
-    internal object? ResultingMarks() => _marks.CountMarks() == _originalCount ? _original : SensitiveMarkJson.ToJson(_marks);
+    /// <summary>
+    /// Returns the state and the marks to use, which are the original ones when nothing was added. Values that are hidden
+    /// inside a text are replaced in it.
+    /// </summary>
+    /// <returns>The state and its marks.</returns>
+    internal (object? Value, object? Marks) Result()
+    {
+        var value = _value;
+        if (value is JsonElement state && _marks.HasMarksInText(state))
+        {
+            using var document = JsonDocument.Parse(SensitiveTextMask.MaskState(state.GetRawText(), _marks, _keptTexts));
+            value = document.RootElement.Clone();
+        }
+
+        return (value, _marks.CountMarks() == _originalCount ? _original : SensitiveMarkJson.ToJson(_marks));
+    }
 
     /// <summary>
     /// Hides in every state the values that a newer state marks as sensitive.

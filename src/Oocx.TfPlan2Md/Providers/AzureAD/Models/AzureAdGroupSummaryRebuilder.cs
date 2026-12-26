@@ -5,6 +5,9 @@ using System.Text.RegularExpressions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
 
@@ -63,6 +66,7 @@ internal static partial class AzureAdGroupSummaryRebuilder
 
             // Replace the old icon counts in the summary
             change.SummaryHtml = UpdateSummaryHtmlIconCounts(change.SummaryHtml, newIconCounts);
+            change.SummaryDetails = UpdateIconCounts(change.SummaryDetails, newIconCounts);
         }
     }
 
@@ -205,6 +209,30 @@ internal static partial class AzureAdGroupSummaryRebuilder
         // We need to replace the content between <code> and </code> that contains member icons
 
         return MemberCountsRegex().Replace(summaryHtml, _ => $"<code>{newIconCounts}</code>", 1);
+    }
+
+    /// <summary>
+    /// Updates the member counts in the summary details: the first code after a separator.
+    /// </summary>
+    /// <param name="details">The details, or <c>null</c>.</param>
+    /// <param name="newIconCounts">The new counts.</param>
+    /// <returns>The updated details.</returns>
+    private static DisplayValue? UpdateIconCounts(DisplayValue? details, string newIconCounts)
+    {
+        if (details is null)
+        {
+            return null;
+        }
+
+        var parts = details.Parts.ToList();
+        var counts = parts.FindIndex(part => part.Kind == DisplayPartKind.Separator) + 1;
+        if (counts == 0 || counts == parts.Count || parts[counts].Kind != DisplayPartKind.Code)
+        {
+            return details;
+        }
+
+        parts[counts] = parts[counts] with { Text = newIconCounts };
+        return new DisplayValue(parts);
     }
 
     /// <summary>Matches the member counts in a group summary, recognised by the user icon.</summary>

@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <LangVersion>15</LangVersion>
     <RootNamespace>Oocx.TfPlan2Md</RootNamespace>
-    <Version>1.54.4</Version>
+    <Version>2.0.0-beta.1</Version>
     <AssemblyName>tfplan2md</AssemblyName>
     <RuntimeIdentifiers>linux-x64;linux-musl-x64;linux-arm64;win-x64;win-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
     <PublishAot>true</PublishAot>
@@ -50,6 +50,8 @@
     <InternalsVisibleTo Include="Oocx.TfPlan2Md.TUnit" />
     <ProjectReference Include="../tools/JsonEmbedGenerator/JsonEmbedGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot" />
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="EmbedAsJson" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="EmbedAsCss" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="EmbedAsJs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -61,6 +63,13 @@
     <AdditionalFiles Include="Providers/Shared/Icons/azure-common-icons.json" EmbedAsJson="true" />
     <AdditionalFiles Include="Providers/AzureAD/Icons/azuread-icons.json" EmbedAsJson="true" />
     <AdditionalFiles Include="Providers/AzureDevOps/Icons/azuredevops-icons.json" EmbedAsJson="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The HTML report stylesheet, combined in layer order with its CSP hash at build time (feature 171, architecture §3.5.2). -->
+    <AdditionalFiles Include="HtmlGeneration/Assets/css/**/*.css" EmbedAsCss="true" />
+    <!-- The HTML report script (search, clipboard, keyboard), embedded with its CSP hash at build time (feature 171, architecture §3.4). -->
+    <AdditionalFiles Include="HtmlGeneration/Assets/js/report.js" EmbedAsJs="true" />
   </ItemGroup>
 
   <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile" DependsOnTargets="SetSourceRevisionId">

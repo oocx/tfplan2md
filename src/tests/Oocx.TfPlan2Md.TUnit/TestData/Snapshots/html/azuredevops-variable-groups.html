@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 1 resource is destroyed</li>
+<li>♻️ 2 resources are replaced</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="delete" title="Destroy">1</span><span data-action="replace" title="Replace">2</span><span data-action="create" title="Add">4</span></span><span class="mix" aria-hidden="true"><i data-action="delete" data-n="1"></i><i data-action="replace" data-n="2"></i><i data-action="create" data-n="4"></i></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_variable_group-create_basic" title="azuredevops_variable_group.create_basic"><span><em>create_basic</em> <small>variable_group</small></span></a></li>
+<li data-action="replace" data-fp="0" data-ft="0"><a href="#r-azuredevops_variable_group-update_mixed" title="azuredevops_variable_group.update_mixed"><span><em>update_mixed</em> <small>variable_group</small></span></a></li>
+<li data-action="replace" data-fp="0" data-ft="0"><a href="#r-azuredevops_variable_group-update_secret_metadata" title="azuredevops_variable_group.update_secret_metadata"><span><em>update_secret_metadata</em> <small>variable_group</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-azuredevops_variable_group-delete_basic" title="azuredevops_variable_group.delete_basic"><span><em>delete_basic</em> <small>variable_group</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_variable_group-with_keyvault" title="azuredevops_variable_group.with_keyvault"><span><em>with_keyvault</em> <small>variable_group</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_variable_group-empty_variables" title="azuredevops_variable_group.empty_variables"><span><em>empty_variables</em> <small>variable_group</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_variable_group-no_description" title="azuredevops_variable_group.no_description"><span><em>no_description</em> <small>variable_group</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="replace" data-fp="0" data-ft="0"></li>
+<li data-action="replace" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 1</span> <span data-action="replace" title="Replace">♻️ 2</span> <span data-action="create" title="Add">➕ 4</span></p>
+<p><strong data-slot="shown"></strong> of 7 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (4)</label>
+<label><input type="checkbox" id="fa-replace" checked> ♻️ Replace (2)</label>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>4</td><td>
+<ul>
+<li>4 <code>azuredevops_variable_group</code></li></ul></td></tr>
+<tr><th scope="row">♻️ Replace</th><td>2</td><td>
+<ul>
+<li>2 <code>azuredevops_variable_group</code></li></ul></td></tr>
+<tr><th scope="row">❌ Destroy</th><td>1</td><td>
+<ul>
+<li>1 <code>azuredevops_variable_group</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>7</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azuredevops_variable_group-create_basic" data-action="create" data-address="azuredevops_variable_group.create_basic" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_variable_group</span> <code>create_basic</code></h4><span> — <code>🆔 basic-vars</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">allow_access</th><td><code>✅ true</code></td></tr>
+<tr><th scope="row">description</th><td><code data-wrap="words">Basic variable group for testing</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 basic-vars</code></td></tr>
+<tr><th scope="row">project_id</th><td><code>project-id-123</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Variables of azuredevops_variable_group.create_basic" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Enabled</th><th scope="col">Content type</th><th scope="col">Expires</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>API_KEY</code></th><td data-label="Value">
+<div><code data-kind="sensitive">(sensitive)</code></div></td><td data-label="Enabled">-</td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr>
+<tr data-change="added"><th scope="row"><code>ENV</code></th><td data-label="Value">
+<div><code>Development</code></div></td><td data-label="Enabled">-</td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azuredevops_variable_group-update_mixed" data-action="replace" data-address="azuredevops_variable_group.update_mixed" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>azuredevops_variable_group</span> <code>update_mixed</code></h4><span> — <code>🆔 mixed-vars</code></span> <small>10 🔧 changed</small></summary>
+<div>
+<section class="rule-table" aria-label="Variables of azuredevops_variable_group.update_mixed" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Enabled</th><th scope="col">Content type</th><th scope="col">Expires</th></tr></thead>
+<tbody>
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>NEW_VAR</code></th><td data-label="Value">
+<div><code>newly-added</code></div></td><td data-label="Enabled">-</td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>APP_VERSION</code></th><td data-label="Value">
+<div><code>1.0.0</code></div></td><td data-label="Enabled">
+<ul class="collection">
+<li><del><code>❌ false</code></del></li>
+<li><ins><code data-kind="unknown">⏳ known after apply</code></ins></li></ul></td><td data-label="Content type">
+<div><ins><code data-kind="unknown">⏳ known after apply</code></ins></div></td><td data-label="Expires">
+<div><ins><code data-kind="unknown">⏳ known after apply</code></ins></div></td></tr>
+<tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>OLD_VAR</code></th><td data-label="Value">
+<div><code>to-be-removed</code></div></td><td data-label="Enabled">
+<div><code>✅ true</code></div></td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azuredevops_variable_group-update_secret_metadata" data-action="replace" data-address="azuredevops_variable_group.update_secret_metadata" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>azuredevops_variable_group</span> <code>update_secret_metadata</code></h4><span> — <code>🆔 secret-metadata-vars</code></span> <small>4 🔧 changed</small></summary>
+<div>
+<section class="rule-table" aria-label="Variables of azuredevops_variable_group.update_secret_metadata" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Enabled</th><th scope="col">Content type</th><th scope="col">Expires</th></tr></thead>
+<tbody>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>SECRET_KEY</code></th><td data-label="Value">
+<ul class="collection">
+<li><del><code data-kind="sensitive">(sensitive)</code></del></li>
+<li><ins><code data-kind="sensitive">(sensitive)</code></ins></li></ul></td><td data-label="Enabled">
+<ul class="collection">
+<li><del><code>❌ false</code></del></li>
+<li><ins><code data-kind="unknown">⏳ known after apply</code></ins></li></ul></td><td data-label="Content type">
+<div><ins><code data-kind="unknown">⏳ known after apply</code></ins></div></td><td data-label="Expires">
+<div><ins><code data-kind="unknown">⏳ known after apply</code></ins></div></td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azuredevops_variable_group-delete_basic" data-action="delete" data-address="azuredevops_variable_group.delete_basic" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>azuredevops_variable_group</span> <code>delete_basic</code></h4><span> — <code>🆔 delete-vars</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">allow_access</th><td><code>✅ true</code></td></tr>
+<tr><th scope="row">description</th><td><code data-wrap="words">Variable group to be deleted</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 delete-vars</code></td></tr>
+<tr><th scope="row">project_id</th><td><code>project-id-123</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Variables of azuredevops_variable_group.delete_basic" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Enabled</th><th scope="col">Content type</th><th scope="col">Expires</th></tr></thead>
+<tbody>
+<tr data-change="removed"><th scope="row"><code>ENV</code></th><td data-label="Value">
+<div><code>Staging</code></div></td><td data-label="Enabled">
+<div><code>✅ true</code></div></td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr>
+<tr data-change="removed"><th scope="row"><code>SECRET_TOKEN</code></th><td data-label="Value">
+<div><code data-kind="sensitive">(sensitive)</code></div></td><td data-label="Enabled">
+<div><code>✅ true</code></div></td><td data-label="Content type">
+<div><code>password</code></div></td><td data-label="Expires">-</td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azuredevops_variable_group-with_keyvault" data-action="create" data-address="azuredevops_variable_group.with_keyvault" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_variable_group</span> <code>with_keyvault</code></h4><span> — <code>🆔 keyvault-vars</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">allow_access</th><td><code>✅ true</code></td></tr>
+<tr><th scope="row">description</th><td><code data-wrap="words">Variable group with Key Vault integration</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 keyvault-vars</code></td></tr>
+<tr><th scope="row">project_id</th><td><code>project-id-123</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Key Vault of azuredevops_variable_group.with_keyvault" tabindex="0">
+<table>
+<caption>Key Vault</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Service endpoint</th><th scope="col">Search depth</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>🆔 prod-keyvault</code></th><td data-label="Service endpoint">
+<div><code>aaaaaaaa-1111-1111-1111-111111111111</code></div></td><td data-label="Search depth">
+<div><code>1</code></div></td></tr></tbody></table></section>
+<section class="rule-table" aria-label="Variables of azuredevops_variable_group.with_keyvault" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Enabled</th><th scope="col">Content type</th><th scope="col">Expires</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>REGION</code></th><td data-label="Value">
+<div><code>eastus</code></div></td><td data-label="Enabled">-</td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azuredevops_variable_group-empty_variables" data-action="create" data-address="azuredevops_variable_group.empty_variables" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_variable_group</span> <code>empty_variables</code></h4><span> — <code>🆔 empty-vars</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">allow_access</th><td><code>✅ true</code></td></tr>
+<tr><th scope="row">description</th><td><code data-wrap="words">Variable group with no variables</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 empty-vars</code></td></tr>
+<tr><th scope="row">project_id</th><td><code>project-id-123</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-azuredevops_variable_group-no_description" data-action="create" data-address="azuredevops_variable_group.no_description" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_variable_group</span> <code>no_description</code></h4><span> — <code>🆔 no-desc-vars</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">allow_access</th><td><code>✅ true</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 no-desc-vars</code></td></tr>
+<tr><th scope="row">project_id</th><td><code>project-id-123</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Variables of azuredevops_variable_group.no_description" tabindex="0">
+<table>
+<caption>Variables</caption>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Enabled</th><th scope="col">Content type</th><th scope="col">Expires</th></tr></thead>
+<tbody>
+<tr data-change="added"><th scope="row"><code>TEST_VAR</code></th><td data-label="Value">
+<div><code>test-value</code></div></td><td data-label="Enabled">-</td><td data-label="Content type">-</td><td data-label="Expires">-</td></tr></tbody></table></section></div></details></article></section></section></main>
+<script>/* script */</script></body></html>

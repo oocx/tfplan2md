@@ -1,0 +1,12 @@
+/* A module section; its rules stop at nested modules (171 architecture §3.5.2). */
+@layer components {
+  @scope (.module) to (.module) {
+    :scope {
+      margin-block-end: 1.5rem;
+    }
+
+    :scope > h3 {
+      padding-block: 0.25rem;
+    }
+  }
+}

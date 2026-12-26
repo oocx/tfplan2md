@@ -1,0 +1,50 @@
+/* Count tables: the change summary and the findings by severity, with their resource type breakdown. */
+@layer components {
+  @scope (.counts) {
+    td:nth-child(2), tfoot td {
+      text-align: end;
+    }
+
+    tfoot th, tfoot td {
+      font-weight: 600;
+      border-block-end: none;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Narrow: the resource types move below their action and count, where the longest type name fits on one line. */
+    @container (width < 36rem) {
+      :scope {
+        inline-size: 100%;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        border-block-end: 1px solid var(--border);
+      }
+
+      :is(th, td) {
+        border: none;
+      }
+
+      td:nth-child(3) {
+        grid-column: 1 / -1;
+        padding-block-start: 0;
+        overflow-wrap: anywhere;
+
+        &:empty {
+          display: none;
+        }
+      }
+    }
+  }
+}

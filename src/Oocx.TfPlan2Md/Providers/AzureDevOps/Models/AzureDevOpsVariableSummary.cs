@@ -4,6 +4,7 @@ using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 

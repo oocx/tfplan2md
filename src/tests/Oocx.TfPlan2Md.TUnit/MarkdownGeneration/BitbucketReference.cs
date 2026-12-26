@@ -54,6 +54,18 @@ internal static class BitbucketReference
         RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
         TimeSpan.FromSeconds(10));
 
+    /// <summary>The text from the start of a table row to the end.</summary>
+    private static readonly Regex TableRowRegex = new(
+        @"(^|\n)\|[^\n]*\z",
+        RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
+        TimeSpan.FromSeconds(10));
+
+    /// <summary>A pipe that is not escaped yet (since 2.0, review #16 of feature 171).</summary>
+    private static readonly Regex UnescapedPipeRegex = new(
+        @"(?<!\\)\|",
+        RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
+        TimeSpan.FromSeconds(10));
+
     /// <summary>
     /// Rewrites HTML-enhanced markdown into Bitbucket-compatible markdown.
     /// </summary>
@@ -76,7 +88,7 @@ internal static class BitbucketReference
         normalized = DetailsBlockRegex.Replace(normalized, match => $"\n\n{match.Groups["summary"].Value}\n\n");
         normalized = ClosingDetailsRegex.Replace(normalized, "\n");
         normalized = PreCodeRegex.Replace(normalized, match => RenderFencedCode(NormalizeBlockCode(match.Groups["content"].Value)));
-        normalized = CodeRegex.Replace(normalized, match => RenderInlineCode(NormalizeInlineCode(match.Groups["content"].Value)));
+        normalized = CodeRegex.Replace(normalized, match => RenderInlineCode(InTableRow(normalized, match) ? UnescapedPipeRegex.Replace(NormalizeInlineCode(match.Groups["content"].Value), @"\|") : NormalizeInlineCode(match.Groups["content"].Value)));
         normalized = BoldRegex.Replace(normalized, match => $"**{match.Groups["content"].Value}**");
         normalized = BreakRegex.Replace(normalized, " / ");
         normalized = ResidualTagRegex.Replace(normalized, string.Empty);
@@ -84,6 +96,12 @@ internal static class BitbucketReference
 
         return normalized.TrimEnd();
     }
+
+    /// <summary>Returns whether a match is in a table row.</summary>
+    /// <param name="markdown">The markdown.</param>
+    /// <param name="match">The match.</param>
+    /// <returns>Whether the line starts with a pipe.</returns>
+    private static bool InTableRow(string markdown, Match match) => TableRowRegex.IsMatch(markdown[..match.Index]);
 
     /// <summary>
     /// Normalizes HTML-encoded inline code content into a single markdown-safe line.

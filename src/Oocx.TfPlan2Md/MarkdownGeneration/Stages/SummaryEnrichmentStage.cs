@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -53,6 +54,7 @@ internal sealed class SummaryEnrichmentStage : ISummaryEnrichmentStage
         var toDestroy = BuildActionSummary(resourceChanges.Where(change => change.Action == DeleteAction));
         var toForget = BuildActionSummary(resourceChanges.Where(change => change.Action == ForgetAction));
         var toReplace = BuildActionSummary(resourceChanges.Where(change => change.Action == ReplaceAction));
+        var toReplaceKeep = BuildActionSummary(resourceChanges.Where(change => change.Action == TerraformActions.ReplaceKeep));
         var noOp = BuildActionSummary(resourceChanges.Where(change => change.Action == NoOpAction));
 
         // Imports and moves are orthogonal to the action buckets above: a single resource
@@ -67,11 +69,12 @@ internal sealed class SummaryEnrichmentStage : ISummaryEnrichmentStage
             ToChange = toChange,
             ToDestroy = toDestroy,
             ToReplace = toReplace,
+            ToReplaceKeep = toReplaceKeep,
             ToForget = toForget,
             NoOp = noOp,
             Imports = imports,
             Moves = moves,
-            Total = toAdd.Count + toChange.Count + toDestroy.Count + toReplace.Count + toForget.Count
+            Total = toAdd.Count + toChange.Count + toDestroy.Count + toReplace.Count + toReplaceKeep.Count + toForget.Count
         };
     }
 

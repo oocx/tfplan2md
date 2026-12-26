@@ -2,6 +2,7 @@ using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -56,6 +57,9 @@ internal partial class ReportModelBuilder
         var summary = (_summaryEnrichmentStage ?? CreateSummaryEnrichmentStage()).Build(allChanges);
         var hasActionableChanges = ReportAssemblyStage.HasAnyActionableChanges(allChanges);
 
+        // Links between resources need every resource of the plan, also those that merging and filtering remove.
+        var planResources = allChanges.ToList();
+
         // Now merge parent-child relationships (this removes children from allChanges for display)
         MergeParentChildRelationships(allChanges);
 
@@ -76,7 +80,7 @@ internal partial class ReportModelBuilder
         var driftModels = BuildResourceDrift(plan, _configurationReferenceIndex, displayChanges);
         var relevantAttributes = BuildRelevantAttributes(plan);
         var uncorrelatedRelevantAttributes = BuildInlineRelevantAttributeAnnotations(allChanges, relevantAttributes);
-        var otherActions = BuildActionInvocations(plan, allChanges);
+        var otherActions = BuildActionInvocations(plan, allChanges, _showSensitive);
 
         var metadata = _metadataProvider.GetMetadata();
         return (_reportAssemblyStage ?? CreateReportAssemblyStage()).Build(
@@ -106,7 +110,9 @@ internal partial class ReportModelBuilder
                 MatchedDrift = driftModels.Matched,
                 RelevantAttributes = uncorrelatedRelevantAttributes,
                 OtherActions = otherActions,
-                HasActionableChanges = hasActionableChanges
+                Checks = CheckReportBuilder.Build(plan.Checks),
+                HasActionableChanges = hasActionableChanges,
+                PlanResources = planResources
             });
     }
 

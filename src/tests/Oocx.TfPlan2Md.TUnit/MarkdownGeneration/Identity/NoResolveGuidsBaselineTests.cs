@@ -55,6 +55,7 @@ public class NoResolveGuidsBaselineTests
     /// <param name="mappingPath">Mapping file path, if any.</param>
     /// <param name="extraArgs">Extra command-line arguments.</param>
     [Test]
+    [NotInParallel("CLI")]
     [MethodDataSource(nameof(Cases))]
     public void Render_ChangedSnapshotCases_MatchFrozenMainBaselines(string name, string planPath, string? mappingPath, string[] extraArgs)
     {

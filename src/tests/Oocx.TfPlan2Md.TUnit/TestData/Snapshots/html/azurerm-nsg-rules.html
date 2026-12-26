@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 1 resource is destroyed</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="delete" title="Destroy">1</span><span data-action="update" title="Change">1</span><span data-action="create" title="Add">1</span></span><span class="mix" aria-hidden="true"><i data-action="delete" data-n="1"></i><i data-action="update" data-n="1"></i><i data-action="create" data-n="1"></i></span></summary>
+<ol>
+<li data-action="update" data-fp="0" data-ft="0"><a href="#r-azurerm_network_security_group-app" title="azurerm_network_security_group.app"><span><em>app</em> <small>network_security_group</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_network_security_group-new" title="azurerm_network_security_group.new"><span><em>new</em> <small>network_security_group</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-azurerm_network_security_group-legacy" title="azurerm_network_security_group.legacy"><span><em>legacy</em> <small>network_security_group</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="update" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 1</span> <span data-action="update" title="Change">🔄 1</span> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 3 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (1)</label>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_network_security_group</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_network_security_group</code></li></ul></td></tr>
+<tr><th scope="row">❌ Destroy</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_network_security_group</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>3</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azurerm_network_security_group-app" data-action="update" data-address="azurerm_network_security_group.app" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azurerm_network_security_group</span> <code>app</code></h4><span> — <code>🆔 nsg-app</code> in <code>📁 rg-demo</code> <code>🌍 eastus</code> | ➕ 2 security rules | ❌ 2 security rules</span> <small>25 🔧 changed</small></summary>
+<div>
+<section class="rule-table" aria-label="Security Rules of azurerm_network_security_group.app" tabindex="0">
+<table>
+<caption>Security Rules</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col" colspan="2">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-https</code></th><td data-label="Priority" data-style="narrow">
+<div><code>100</code></div></td><td data-label="Access" data-style="icons">
+<div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
+<div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
+<div><code>🔗 Tcp</code></div></td><td data-label="Source">
+<div><code>✳️</code></div></td><td data-label="Source ports">
+<div><code>✳️</code></div></td><td data-label="Destination">
+<div><code>✳️</code></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></div></td><td data-label="Description" data-style="wide">
+<div><code>Allow HTTPS traffic</code></div></td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 allow-http</code></th><td data-label="Priority" data-style="narrow">
+<div><code>110</code></div></td><td data-label="Access" data-style="icons">
+<div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
+<div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
+<div><code>🔗 Tcp</code></div></td><td data-label="Source">
+<ul class="collection">
+<li><ins><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.0.1.0/24</code></button></ins></li>
+<li><ins><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.2.0/24</code></button></ins></li>
+<li><code>✳️</code></li></ul></td><td data-label="Source ports">
+<div><code>✳️</code></div></td><td data-label="Destination">
+<div><code>✳️</code></div></td><td data-label="Destination ports">
+<ul class="collection">
+<li><del><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></del></li>
+<li><ins><button type="button" interestfor="pt-8080" popovertarget="pt-8080" popovertargetaction="show" aria-label="8080, explain port"><code>🔌 8080</code></button></ins></li></ul></td><td data-label="Description" data-style="wide">
+<ul class="collection">
+<li><del><code>Allow HTTP</code></del></li>
+<li><ins><code>Allow alternate HTTP</code></ins></li></ul></td></tr>
+<tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 allow-ssh</code></th><td data-label="Priority" data-style="narrow">
+<div><code>120</code></div></td><td data-label="Access" data-style="icons">
+<div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
+<div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
+<div><code>🔗 Tcp</code></div></td><td data-label="Source">
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/8</code></button></div></td><td data-label="Source ports">
+<div><code>✳️</code></div></td><td data-label="Destination">
+<div><code>✳️</code></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></div></td><td data-label="Description" data-style="wide">
+<div><code>Legacy SSH access</code></div></td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azurerm_network_security_group-new" data-action="create" data-address="azurerm_network_security_group.new" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_network_security_group</span> <code>new</code></h4><span> — <code>🆔 nsg-new</code> in <code>📁 rg-demo</code> <code>🌍 eastus</code> | ➕ 2 security rules</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">location</th><td><code>🌍 eastus</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 nsg-new</code></td></tr>
+<tr><th scope="row">resource_group_name</th><td><code>📁 rg-demo</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Security Rules of azurerm_network_security_group.new" tabindex="0">
+<table>
+<caption>Security Rules</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col" colspan="2">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-web-out</code></th><td data-label="Priority" data-style="narrow">
+<div><code>200</code></div></td><td data-label="Access" data-style="icons">
+<div><span role="img" aria-label="Outbound" title="Outbound">⬆️</span></div>
+<div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
+<div><code>🔗 Tcp</code></div></td><td data-label="Source">
+<div><code>✳️</code></div></td><td data-label="Source ports">
+<div><code>✳️</code></div></td><td data-label="Destination">
+<div><code>✳️</code></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></div></td><td data-label="Description" data-style="wide">
+<div><code>Allow outbound HTTPS</code></div></td></tr>
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-health</code></th><td data-label="Priority" data-style="narrow">
+<div><code>210</code></div></td><td data-label="Access" data-style="icons">
+<div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
+<div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
+<div><code>🔗 Tcp</code></div></td><td data-label="Source">
+<div><button type="button" interestfor="ex-3" popovertarget="ex-3" popovertargetaction="show"><code>🌐 10.0.20.0/24</code></button></div></td><td data-label="Source ports">
+<div><code>✳️</code></div></td><td data-label="Destination">
+<div><code>✳️</code></div></td><td data-label="Destination ports">
+<div><code>🔌 15000</code></div></td><td data-label="Description" data-style="wide">
+<div><code>Health probes</code></div></td></tr></tbody></table></section></div></details></article>
+<article class="resource" id="r-azurerm_network_security_group-legacy" data-action="delete" data-address="azurerm_network_security_group.legacy" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>azurerm_network_security_group</span> <code>legacy</code></h4><span> — <code>🆔 nsg-legacy</code> in <code>📁 rg-legacy</code> <code>🌍 eastus</code> | ❌ 1 security rules</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">location</th><td><code>🌍 eastus</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 nsg-legacy</code></td></tr>
+<tr><th scope="row">resource_group_name</th><td><code>📁 rg-legacy</code></td></tr></tbody></table>
+<section class="rule-table" aria-label="Security Rules of azurerm_network_security_group.legacy" tabindex="0">
+<table>
+<caption>Security Rules</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col" colspan="2">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 allow-ftp</code></th><td data-label="Priority" data-style="narrow">
+<div><code>300</code></div></td><td data-label="Access" data-style="icons">
+<div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
+<div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
+<div><code>🔗 Tcp</code></div></td><td data-label="Source">
+<div><code>✳️</code></div></td><td data-label="Source ports">
+<div><code>✳️</code></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-4" popovertarget="ex-4" popovertargetaction="show"><code>🌐 10.10.5.0/24</code></button></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="pt-21" popovertarget="pt-21" popovertargetaction="show" aria-label="21, explain port"><code>🔌 21</code></button></div></td><td data-label="Description" data-style="wide">
+<div><code>Deprecated FTP</code></div></td></tr></tbody></table></section></div></details></article></section></section></main>
+<div class="value-popover" popover="hint" id="pt-443" role="tooltip" aria-label="Port 443">
+<p><strong>443</strong> HTTPS: web traffic over TLS</p></div>
+<div class="value-popover" popover="hint" id="ex-0" role="tooltip">
+<p><strong>10.0.1.0/24</strong> 10.0.1.0 – 10.0.1.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-1" role="tooltip">
+<p><strong>10.0.2.0/24</strong> 10.0.2.0 – 10.0.2.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="pt-80" role="tooltip" aria-label="Port 80">
+<p><strong>80</strong> HTTP: unencrypted web traffic</p></div>
+<div class="value-popover" popover="hint" id="pt-8080" role="tooltip" aria-label="Port 8080">
+<p><strong>8080</strong> HTTP, common alternative port</p></div>
+<div class="value-popover" popover="hint" id="ex-2" role="tooltip">
+<p><strong>10.0.0.0/8</strong> 10.0.0.0 – 10.255.255.255, 16,777,216 addresses</p></div>
+<div class="value-popover" popover="hint" id="pt-22" role="tooltip" aria-label="Port 22">
+<p><strong>22</strong> SSH: encrypted remote shell, also SFTP and SCP</p></div>
+<div class="value-popover" popover="hint" id="ex-3" role="tooltip">
+<p><strong>10.0.20.0/24</strong> 10.0.20.0 – 10.0.20.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-4" role="tooltip">
+<p><strong>10.10.5.0/24</strong> 10.10.5.0 – 10.10.5.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="pt-21" role="tooltip" aria-label="Port 21">
+<p><strong>21</strong> FTP control (unencrypted file transfer)</p></div>
+<script>/* script */</script></body></html>

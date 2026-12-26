@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="clear">
+<p>✅ No plan errors, destroys, replacements or critical and high findings.</p></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="create" title="Add">1</span></span><span class="mix" aria-hidden="true"><i data-action="create" data-n="1"></i></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-example_app-web" title="example_app.web"><span><em>web</em> <small>app</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 1 resource shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>example_app</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>1</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-example_app-web" data-action="create" data-address="example_app.web" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>example_app</span> <code>web</code></h4><span> — <code>🆔 web</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">name</th><td><code>🆔 web</code></td></tr></tbody></table>
+<section class="resource-actions">
+<p>🎬 Actions (7)</p>
+<ul class="actions">
+<li data-deferred="false">
+<p><strong><code>action.example_notify.tainting</code></strong> — example_notify (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_app.web</code></td></tr>
+<tr><th scope="row">If it fails</th><td>Stop and mark the resource as tainted</td></tr>
+<tr><th scope="row">Action block index</th><td>0</td></tr>
+<tr><th scope="row">Actions list index</th><td>0</td></tr></tbody></table>
+<p>Config</p>
+<table>
+<thead>
+<tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>channel</code></th><td><code>ops</code></td></tr></tbody></table></li>
+<li data-deferred="false">
+<p><strong><code>action.example_notify.continuing</code></strong> — example_notify (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_app.web</code></td></tr>
+<tr><th scope="row">If it fails</th><td>Show a warning and continue</td></tr>
+<tr><th scope="row">Action block index</th><td>0</td></tr>
+<tr><th scope="row">Actions list index</th><td>1</td></tr></tbody></table>
+<p>Config</p>
+<table>
+<thead>
+<tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>channel</code></th><td><code>ops</code></td></tr></tbody></table></li>
+<li data-deferred="false">
+<p><strong><code>action.example_notify.halting</code></strong> — example_notify (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_app.web</code></td></tr>
+<tr><th scope="row">Action block index</th><td>0</td></tr>
+<tr><th scope="row">Actions list index</th><td>2</td></tr></tbody></table>
+<p>Config</p>
+<table>
+<thead>
+<tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>channel</code></th><td><code>ops</code></td></tr></tbody></table></li>
+<li data-deferred="false">
+<p><strong><code>action.example_notify.short_taint</code></strong> — example_notify (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_app.web</code></td></tr>
+<tr><th scope="row">If it fails</th><td>Stop and mark the resource as tainted</td></tr>
+<tr><th scope="row">Action block index</th><td>0</td></tr>
+<tr><th scope="row">Actions list index</th><td>3</td></tr></tbody></table>
+<p>Config</p>
+<table>
+<thead>
+<tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>channel</code></th><td><code>ops</code></td></tr></tbody></table></li>
+<li data-deferred="false">
+<p><strong><code>action.example_notify.short_halt</code></strong> — example_notify (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_app.web</code></td></tr>
+<tr><th scope="row">Action block index</th><td>0</td></tr>
+<tr><th scope="row">Actions list index</th><td>4</td></tr></tbody></table>
+<p>Config</p>
+<table>
+<thead>
+<tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>channel</code></th><td><code>ops</code></td></tr></tbody></table></li>
+<li data-deferred="false">
+<p><strong><code>action.example_notify.future</code></strong> — example_notify (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_app.web</code></td></tr>
+<tr><th scope="row">If it fails</th><td>ActionOnFailureRetry</td></tr>
+<tr><th scope="row">Action block index</th><td>0</td></tr>
+<tr><th scope="row">Actions list index</th><td>5</td></tr></tbody></table>
+<p>Config</p>
+<table>
+<thead>
+<tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>channel</code></th><td><code>ops</code></td></tr></tbody></table></li>
+<li data-deferred="false">
+<p><strong><code>action.example_notify.unset</code></strong> — example_notify (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_create</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_app.web</code></td></tr>
+<tr><th scope="row">Action block index</th><td>0</td></tr>
+<tr><th scope="row">Actions list index</th><td>6</td></tr></tbody></table>
+<p>Config</p>
+<table>
+<thead>
+<tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>channel</code></th><td><code>ops</code></td></tr></tbody></table></li></ul></section></div></details></article></section></section>
+<section class="plan-context" aria-labelledby="other-actions-heading">
+<h2 id="other-actions-heading">🎬 Other actions</h2>
+<h3>Lifecycle actions without a matching resource change</h3>
+<ul class="actions">
+<li data-deferred="false">
+<p><strong><code>action.example_notify.orphan</code></strong> — example_notify (registry.terraform.io/example/example)</p>
+<table>
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trigger</th><td>after_update</td></tr>
+<tr><th scope="row">Triggered by</th><td><code>example_app.elsewhere</code></td></tr>
+<tr><th scope="row">If it fails</th><td>Stop and mark the resource as tainted</td></tr>
+<tr><th scope="row">Action block index</th><td>0</td></tr>
+<tr><th scope="row">Actions list index</th><td>0</td></tr></tbody></table>
+<p>Config</p>
+<table>
+<thead>
+<tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>channel</code></th><td><code>ops</code></td></tr></tbody></table></li></ul></section></main>
+<script>/* script */</script></body></html>

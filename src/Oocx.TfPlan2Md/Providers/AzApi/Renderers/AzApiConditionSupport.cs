@@ -5,6 +5,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
 

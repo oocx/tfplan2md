@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -99,8 +101,20 @@ internal sealed record ReportAssemblyInput(
     public OtherActionsModel? OtherActions { get; init; }
 
     /// <summary>
+    /// Gets the check results, or <c>null</c> when no check failed.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md (Part 2).
+    /// </summary>
+    public CheckReportModel? Checks { get; init; }
+
+    /// <summary>
     /// Gets an explicit pre-grouping actionability flag when computed before parent-child merging; otherwise
     /// <c>null</c> to compute actionability from <see cref="AllChanges"/>.
     /// </summary>
     public bool? HasActionableChanges { get; init; }
+
+    /// <summary>
+    /// Gets every resource of the plan, unchanged and later merged ones included.
+    /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 4).
+    /// </summary>
+    public IReadOnlyList<ResourceChangeModel> PlanResources { get; init; } = [];
 }

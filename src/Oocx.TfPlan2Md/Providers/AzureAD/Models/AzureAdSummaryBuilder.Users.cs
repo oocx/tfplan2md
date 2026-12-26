@@ -3,6 +3,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -14,13 +16,13 @@ namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
 internal static partial class AzureAdSummaryBuilder
 {
     /// <summary>
-    /// Builds summary HTML for Azure AD user resources.
+    /// Builds the summary details for Azure AD user resources.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildUserSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildUserSummary(
         ResourceChangeModel model,
         object? state,
         IconProviderRegistry? iconProviderRegistry)
@@ -28,43 +30,21 @@ internal static partial class AzureAdSummaryBuilder
         var displayName = JsonStateReader.GetStringProperty(state, "display_name");
         var upn = JsonStateReader.GetStringProperty(state, "user_principal_name");
         var mail = JsonStateReader.GetStringProperty(state, "mail");
-
-        var summaryText = string.Empty;
-
-        if (!string.IsNullOrWhiteSpace(displayName))
-        {
-            summaryText = FormatSummaryValue(model, "display_name", displayName, iconProviderRegistry);
-        }
-
-        if (!string.IsNullOrWhiteSpace(upn))
-        {
-            var upnText = FormatSummaryValue(model, "user_principal_name", upn, iconProviderRegistry);
-            upnText = $"({upnText})";
-            summaryText = string.IsNullOrEmpty(summaryText) ? upnText : $"{summaryText} {upnText}";
-        }
-
-        if (!string.IsNullOrWhiteSpace(mail))
-        {
-            var mailText = FormatSummaryValue(model, "mail", mail, iconProviderRegistry);
-            summaryText = string.IsNullOrEmpty(summaryText) ? mailText : $"{summaryText} {mailText}";
-        }
-
-        if (string.IsNullOrEmpty(summaryText))
-        {
-            summaryText = FormatCodeSummary(model.Name);
-        }
-
-        return BuildSummaryHtml(model, summaryText);
+        return DisplayValue.Join(
+            " ",
+            FormatOptionalValue(model, "display_name", displayName, iconProviderRegistry),
+            FormatOptionalValue(model, "user_principal_name", upn, iconProviderRegistry)?.Surround("(", ")"),
+            FormatOptionalValue(model, "mail", mail, iconProviderRegistry)) ?? DisplayValue.Code(model.Name);
     }
 
     /// <summary>
-    /// Builds summary HTML for Azure AD service principal resources.
+    /// Builds the summary details for Azure AD service principal resources.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildServicePrincipalSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildServicePrincipalSummary(
         ResourceChangeModel model,
         object? state,
         IconProviderRegistry? iconProviderRegistry)
@@ -73,70 +53,44 @@ internal static partial class AzureAdSummaryBuilder
         var appId = JsonStateReader.GetStringProperty(state, "application_id");
         var description = JsonStateReader.GetStringProperty(state, "description");
 
-        var summaryText = string.Empty;
-        if (!string.IsNullOrWhiteSpace(displayName))
-        {
-            summaryText = FormatSummaryValue(model, "display_name", displayName, iconProviderRegistry);
-        }
+        // The application's name, unless it repeats the name that the line already shows.
+        var applicationName = SummaryLineIdentity.Resolve(model, "application_id", appId);
+        var application = applicationName is null || string.Equals(applicationName.Identity!.Name, displayName, StringComparison.Ordinal)
+            ? FormatOptionalValue(model, "application_id", appId, iconProviderRegistry)?.WithIdentity(SummaryLineIdentity.Ambiguity(model, "application_id", appId))
+            : new DisplayValue([applicationName]);
 
-        if (!string.IsNullOrWhiteSpace(appId))
-        {
-            // The application's name, unless it repeats the name that the line already shows.
-            var application = SummaryLineIdentity.Resolve(model, "application_id", appId);
-            var appText = application is null || string.Equals(application.Name, displayName, StringComparison.Ordinal)
-                ? FormatSummaryValue(model, "application_id", appId + SummaryLineIdentity.AmbiguityMarker(model, "application_id", appId), iconProviderRegistry)
-                : application.ToSummaryHtml();
-            appText = $"({appText})";
-            summaryText = string.IsNullOrEmpty(summaryText) ? appText : $"{summaryText} {appText}";
-        }
-
-        if (!string.IsNullOrWhiteSpace(description))
-        {
-            summaryText = string.IsNullOrEmpty(summaryText)
-                ? EscapeMarkdown(description)
-                : $"{summaryText} {EscapeMarkdown(description)}";
-        }
-
-        if (string.IsNullOrEmpty(summaryText))
-        {
-            summaryText = FormatCodeSummary(model.Name);
-        }
-
-        return BuildSummaryHtml(model, summaryText);
+        return DisplayValue.Join(
+            " ",
+            FormatOptionalValue(model, "display_name", displayName, iconProviderRegistry),
+            application?.Surround("(", ")"),
+            FormatDescription(description)) ?? DisplayValue.Code(model.Name);
     }
 
     /// <summary>
-    /// Builds summary HTML for Azure AD invitation resources.
+    /// Builds the summary details for Azure AD invitation resources.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildInvitationSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildInvitationSummary(
         ResourceChangeModel model,
         object? state,
         IconProviderRegistry? iconProviderRegistry)
     {
         var email = JsonStateReader.GetStringProperty(state, "user_email_address");
         var userType = JsonStateReader.GetStringProperty(state, "user_type");
-
-        var summaryText = string.Empty;
-        if (!string.IsNullOrWhiteSpace(email))
-        {
-            summaryText = FormatSummaryValue(model, "user_email_address", email, iconProviderRegistry);
-        }
-
-        if (!string.IsNullOrWhiteSpace(userType))
-        {
-            var typeText = $"({FormatCodeSummary(userType)})";
-            summaryText = string.IsNullOrEmpty(summaryText) ? typeText : $"{summaryText} {typeText}";
-        }
-
-        if (string.IsNullOrEmpty(summaryText))
-        {
-            summaryText = FormatCodeSummary(model.Name);
-        }
-
-        return BuildSummaryHtml(model, summaryText);
+        return DisplayValue.Join(
+            " ",
+            FormatOptionalValue(model, "user_email_address", email, iconProviderRegistry),
+            string.IsNullOrWhiteSpace(userType) ? null : DisplayValue.Code(userType).Surround("(", ")")) ?? DisplayValue.Code(model.Name);
     }
+
+    /// <summary>
+    /// Formats a description, which stands on the line as text.
+    /// </summary>
+    /// <param name="description">The description, or <c>null</c>.</param>
+    /// <returns>The value, or <c>null</c> for no description.</returns>
+    private static DisplayValue? FormatDescription(string? description)
+        => string.IsNullOrWhiteSpace(description) ? null : new DisplayValue([DisplayPart.Plain(description)]);
 }

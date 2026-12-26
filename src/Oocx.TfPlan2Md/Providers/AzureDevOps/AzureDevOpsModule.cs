@@ -1,11 +1,15 @@
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Oocx.TfPlan2Md.HtmlGeneration.Views;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Providers.AzureDevOps.Html;
 using Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 using Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps;
 
@@ -14,7 +18,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureDevOps;
 /// Related feature: docs/features/047-provider-code-separation/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider registration module aggregates provider-specific factories, formatters, and renderers.")]
-internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IParentChildRelationshipProvider, IResourceRendererProvider
+internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IParentChildRelationshipProvider, IResourceRendererProvider, IHtmlResourceViewProvider
 {
     /// <summary>
     /// Optional mapper for tenant display name resolution.
@@ -246,4 +250,16 @@ internal sealed class AzureDevOpsModule : IProvider, IValueFormatterProvider, II
         registry.Register(new VariableGroupRenderer());
         registry.Register(new BuildDefinitionRenderer(_azdoRepositoryMapper));
     }
+
+    /// <summary>
+    /// Creates the HTML views of the Azure DevOps resource types.
+    /// Related feature: docs/features/171-html-output/architecture.md (§3.7 step 4).
+    /// </summary>
+    /// <returns>The views.</returns>
+    public IEnumerable<IHtmlResourceView> CreateHtmlResourceViews() =>
+    [
+        new VariableGroupHtmlView(),
+        new BuildDefinitionHtmlView(_azdoRepositoryMapper),
+        .. AzureDevOpsMembersHtmlView.CreateAll(),
+    ];
 }

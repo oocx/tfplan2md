@@ -1,3 +1,4 @@
+using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
@@ -65,11 +66,11 @@ internal static class ConditionCellFormatter
     /// <param name="dimension">The dimension.</param>
     /// <param name="references">The resolved references.</param>
     /// <returns>Escaped markdown.</returns>
-    internal static string FormatCell(ConstraintSet? set, ConstraintDimension dimension, ConditionReferences references)
+    internal static ConditionText FormatCell(ConstraintSet? set, ConstraintDimension dimension, ConditionReferences references)
     {
         if (set is null)
         {
-            return Any;
+            return ConditionText.Literal(Any);
         }
 
         var values = FormatValues(set.Values, dimension, references);
@@ -83,8 +84,8 @@ internal static class ConditionCellFormatter
     /// <param name="dimension">The dimension.</param>
     /// <param name="references">The resolved references.</param>
     /// <returns>Escaped markdown.</returns>
-    internal static string FormatValues(IEnumerable<string> values, ConstraintDimension dimension, ConditionReferences references)
-        => string.Join(", ", values.Select(value => FormatValue(value, dimension, references)));
+    internal static ConditionText FormatValues(IEnumerable<string> values, ConstraintDimension dimension, ConditionReferences references)
+        => ConditionText.Join(", ", values.Select(value => FormatValue(value, dimension, references)));
 
     /// <summary>
     /// Formats one value: a resolved name with its icon, a known principal type with its icon,
@@ -94,18 +95,18 @@ internal static class ConditionCellFormatter
     /// <param name="dimension">The dimension.</param>
     /// <param name="references">The resolved references.</param>
     /// <returns>Escaped markdown.</returns>
-    internal static string FormatValue(string value, ConstraintDimension dimension, ConditionReferences references)
+    internal static ConditionText FormatValue(string value, ConstraintDimension dimension, ConditionReferences references)
     {
         if (dimension == ConstraintDimension.PrincipalTypes)
         {
             var known = Array.Find(KnownPrincipalTypes, type => string.Equals(type, value, StringComparison.OrdinalIgnoreCase));
             return known is null
-                ? EscapeText(value)
-                : $"{MarkdownHelpers.GetPrincipalIcon(known)}{MarkdownHelpers.NonBreakingSpace}{known}";
+                ? ConditionText.Text(value)
+                : ConditionText.Literal($"{MarkdownHelpers.GetPrincipalIcon(known)}{MarkdownHelpers.NonBreakingSpace}{known}");
         }
 
         var name = references.Find(value)?.DisplayName;
-        return name is null ? MarkdownHelpers.FormatCodeTable(value) : EscapeText(name);
+        return name is null ? ConditionText.Code(value) : ConditionText.Text(name);
     }
 
     /// <summary>
@@ -121,4 +122,18 @@ internal static class ConditionCellFormatter
             .Replace("]", "\\]", StringComparison.Ordinal)
             .Replace("<", "&lt;", StringComparison.Ordinal)
             .Replace(">", "&gt;", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Writes a condition text as markdown: fixed wording as it is, plan text escaped for a table cell, code as a code
+    /// span.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The markdown.</returns>
+    internal static string Markdown(ConditionText text)
+        => string.Concat(text.Parts.Select(part => part.Kind switch
+        {
+            ConditionPartKind.Text => EscapeText(part.Value),
+            ConditionPartKind.Code => MarkdownHelpers.FormatCodeTable(part.Value),
+            _ => part.Value,
+        }));
 }

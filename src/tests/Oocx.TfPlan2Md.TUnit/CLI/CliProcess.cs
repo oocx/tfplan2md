@@ -37,13 +37,22 @@ internal static class CliProcess
 
         using var process = Process.Start(startInfo)!;
         using var killOnTimeout = cancellationToken.Register(() => Kill(process));
-        var output = process.StandardOutput.ReadToEndAsync(cancellationToken);
-        var error = process.StandardError.ReadToEndAsync(cancellationToken);
+        // Own threads: long synchronous tests can occupy the thread pool for longer than the timeout of the test.
+        var output = OnOwnThread(process.StandardOutput.ReadToEnd);
+        var error = OnOwnThread(process.StandardError.ReadToEnd);
         await process.StandardInput.WriteAsync(standardInput.AsMemory(), cancellationToken);
         process.StandardInput.Close();
         await process.WaitForExitAsync(cancellationToken);
         return new CliResult(process.ExitCode, await output, await error);
     }
+
+    /// <summary>
+    /// Runs a blocking read on a thread of its own.
+    /// </summary>
+    /// <param name="read">The read.</param>
+    /// <returns>The text that was read.</returns>
+    private static Task<string> OnOwnThread(Func<string> read)
+        => Task.Factory.StartNew(read, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
     /// <summary>
     /// Ends a process after a timeout. An exception here would hide the timeout, so a process that is already ending

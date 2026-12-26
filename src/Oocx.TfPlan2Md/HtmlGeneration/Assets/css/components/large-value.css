@@ -1,0 +1,151 @@
+/* A large value with its line diff: removed lines in <del>, added lines in <ins>, each marked - or + so colour is
+   never the only signal, and the changed words of paired lines in <mark>. Each run of changed lines is a hunk, which
+   the side-by-side layout turns into two columns. The value sits in a <dialog> that is shown in place while closed and
+   fills the window when "Full view" opens it as a modal dialog (171 architecture §3.5.1). */
+@layer components {
+  @scope (.large-value) {
+    :scope {
+      margin-block: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    summary {
+      padding: 0.4rem 0.75rem;
+      font-weight: 600;
+    }
+
+    :scope > div {
+      position: relative;
+    }
+
+    :scope > div > button {
+      position: absolute;
+      inset-block-start: 0.4rem;
+      inset-inline-end: 0.6rem;
+      z-index: 1;
+      font-size: 0.8125rem;
+    }
+
+    dialog:not([open]) {
+      display: block;
+      position: static;
+      inset: auto;
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      opacity: 1;
+    }
+
+    dialog:not(:modal) > :is(label, button) {
+      display: none;
+    }
+
+    dialog:modal {
+      inline-size: min(110rem, 96vw);
+      block-size: 94dvh;
+      max-block-size: none;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--fg);
+      display: grid;
+      grid-template: auto minmax(0, 1fr) / 1fr auto;
+      align-items: center;
+      gap: 0.5rem;
+
+      & pre {
+        grid-column: 1 / -1;
+        max-block-size: none;
+        block-size: 100%;
+        border-radius: var(--radius);
+      }
+
+      &::backdrop {
+        background: oklch(0 0 0 / 0.45);
+      }
+    }
+
+    pre {
+      margin: 0;
+      border-radius: 0 0 var(--radius) var(--radius);
+      max-block-size: 40rem;
+    }
+
+    /* "Wrap lines" in the full view: a wrapped line continues below its text, not below its marker. */
+    dialog:modal:has(> label :checked) code > :is(del, ins, span),
+    dialog:modal:has(> label :checked) span[data-hunk] > * {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    dialog:modal:has(> label :checked) :is(del, ins, span:not([data-hunk])) {
+      padding-inline-start: 2ch;
+      text-indent: -2ch;
+    }
+
+    :is(del, ins, span) {
+      display: block;
+      text-decoration: none;
+    }
+
+    code > span:not([data-hunk])::before {
+      content: "  ";
+    }
+
+    /* The markers sit on the line tint, so the light theme uses darker shades than the action colours to keep
+       4.5:1 (architecture §3.5.2). */
+    del::before {
+      content: "- ";
+      color: light-dark(oklch(0.44 0.17 25), var(--delete));
+    }
+
+    ins::before {
+      content: "+ ";
+      color: light-dark(oklch(0.4 0.11 150), var(--create));
+    }
+
+    mark {
+      text-decoration-color: currentColor;
+    }
+
+    del mark {
+      background: var(--del-bg);
+    }
+
+    ins mark {
+      background: var(--ins-bg);
+    }
+
+    /* Side by side: each hunk is a two-column grid, removed lines left and added lines right; dense packing pairs the
+       n-th removed line with the n-th added line. Unchanged lines span both columns. Narrow columns stay inline. */
+    @container style(--diff: split) {
+      span[data-hunk] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-auto-flow: dense;
+        column-gap: 0.5rem;
+      }
+
+      del {
+        grid-column: 1;
+      }
+
+      ins {
+        grid-column: 2;
+      }
+
+      :is(del, ins) {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+}

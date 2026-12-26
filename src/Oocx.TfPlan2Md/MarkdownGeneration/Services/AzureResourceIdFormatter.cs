@@ -1,5 +1,6 @@
 using System;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Services;
 
@@ -30,7 +31,7 @@ internal sealed class AzureResourceIdFormatter : IValueFormatter
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
     /// <returns>Formatted summary when the value is an Azure resource ID; otherwise null.</returns>
-    public string? TryFormat(ServiceResolutionContext context)
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -46,6 +47,6 @@ internal sealed class AzureResourceIdFormatter : IValueFormatter
 
         return _scopeFormatter != null
             ? _scopeFormatter.FormatScope(context.Value)
-            : AzureScopeParser.ParseScope(context.Value);
+            : AzureScopeParser.ParseScopeDisplay(context.Value);
     }
 }

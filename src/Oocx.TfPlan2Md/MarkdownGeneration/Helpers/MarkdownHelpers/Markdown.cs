@@ -56,6 +56,25 @@ internal static partial class MarkdownHelpers
     }
 
     /// <summary>
+    /// Escapes free text for a table cell so that it reads as written: markdown and HTML in it have no effect, and line
+    /// breaks stay line breaks.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md (Part 2).
+    /// </summary>
+    /// <param name="input">The text.</param>
+    /// <returns>The markdown-safe text.</returns>
+    internal static string EscapeMarkdownText(string input)
+    {
+        // HTML first, so the line breaks of the cell escape stay markup.
+        var value = EscapeMarkdownTableCell(input.Replace("<", "\u0001", StringComparison.Ordinal).Replace(">", "\u0002", StringComparison.Ordinal));
+        foreach (var character in "*_[]~")
+        {
+            value = value.Replace(character.ToString(), "\\" + character, StringComparison.Ordinal);
+        }
+
+        return value.Replace("\u0001", "&lt;", StringComparison.Ordinal).Replace("\u0002", "&gt;", StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Escapes markdown characters specifically for headings so literal text renders correctly.
     /// Related feature: docs/features/020-custom-report-title/specification.md.
     /// </summary>

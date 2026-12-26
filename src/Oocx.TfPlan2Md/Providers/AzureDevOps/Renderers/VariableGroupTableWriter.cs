@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Renderers;
 
@@ -111,7 +112,7 @@ internal static class VariableGroupTableWriter
             return;
         }
 
-        if (action is TerraformActions.Update or TerraformActions.Replace)
+        if (action is TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep)
         {
             return;
         }

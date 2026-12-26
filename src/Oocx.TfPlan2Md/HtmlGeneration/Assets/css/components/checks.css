@@ -1,0 +1,26 @@
+/* The checks that failed. A long address may break, so the messages keep their space. */
+@layer components {
+  @scope (.checks) {
+    :scope {
+      container-type: inline-size;
+    }
+
+    tbody th {
+      font-weight: 400;
+    }
+
+    tbody th code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* Beside a long message, a table would break the address early. */
+    thead th:first-child {
+      inline-size: 45%;
+    }
+
+    td:nth-child(2) {
+      white-space: nowrap;
+    }
+  }
+}

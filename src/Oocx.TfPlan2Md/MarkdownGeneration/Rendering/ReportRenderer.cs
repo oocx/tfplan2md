@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -72,6 +74,7 @@ internal sealed class ReportRenderer
         {
             _headerRenderer.Render(writer, model);
             SummaryRenderer.Render(writer, model.Summary, boldTotal: true);
+            ChecksSectionRenderer.Render(writer, model.Checks);
             CodeAnalysisSectionRenderer.RenderSummary(writer, model.CodeAnalysis);
         }
 

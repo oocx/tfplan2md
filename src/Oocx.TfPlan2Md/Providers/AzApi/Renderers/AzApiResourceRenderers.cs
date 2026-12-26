@@ -5,6 +5,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Renderers;
 
@@ -206,7 +208,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
         var afterSensitiveBody = AzApiMetadataExtractor.AttributeSensitivity(change.AfterSensitive, "body");
         var beforeSensitiveBody = AzApiMetadataExtractor.AttributeSensitivity(change.BeforeSensitive, "body");
 
-        if (change.Action == ReplaceAction && beforeBody is not null && afterBody is not null)
+        if (change.Action is ReplaceAction or TerraformActions.ReplaceKeep && beforeBody is not null && afterBody is not null)
         {
             AzApiBodyRenderer.RenderUpdateBody(
                 writer,
@@ -220,7 +222,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             return;
         }
 
-        if (change.Action is "create" or ReplaceAction)
+        if (change.Action is "create" or ReplaceAction or TerraformActions.ReplaceKeep)
         {
             if (afterBody is null)
             {
@@ -228,7 +230,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
                 return;
             }
 
-            var heading = change.Action == ReplaceAction ? "Body (replacing existing resource)" : "Body";
+            var heading = change.Action is ReplaceAction or TerraformActions.ReplaceKeep ? "Body (replacing existing resource)" : "Body";
             AzApiBodyRenderer.RenderCreateDeleteBody(writer, heading, afterBody, afterSensitiveBody, context, excludedPaths);
             return;
         }
@@ -286,11 +288,11 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
             return;
         }
 
-        if (change.Action is "create" or ReplaceAction)
+        if (change.Action is "create" or ReplaceAction or TerraformActions.ReplaceKeep)
         {
             if (IsUnknown(outputUnknown))
             {
-                if (hasBeforeOutput && change.Action == ReplaceAction)
+                if (hasBeforeOutput && change.Action is ReplaceAction or TerraformActions.ReplaceKeep)
                 {
                     AzApiBodyRenderer.RenderCreateDeleteBody(writer, OutputValuesHeading, beforeOutput!, beforeSensitiveOutput, context);
                     writer.Paragraph("_Output values are not known until after apply._");
@@ -357,6 +359,7 @@ internal abstract class AzApiRendererBase(string resourceType) : IResourceRender
 /// Renders <c>azapi_update_resource</c> resources by composing metadata, body, and output sections onto
 /// <see cref="DefaultResourceRenderer"/>.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Composes metadata, body and output sections from the shared AzAPI helpers.")]
 internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
 {
     /// <summary>Metadata attributes managed in the pre-table header when small and unchanged.</summary>
@@ -374,12 +377,12 @@ internal sealed class AzApiUpdateResourceRenderer : AzApiRendererBase
     public override void Render(MarkdownWriter writer, ResourceChangeModel change, IRenderContext context)
     {
         var metadata = AzApiMetadataExtractor.Extract(change);
-        var delegated = AzApiCompositionSupport.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
+        var delegated = AzApiAttributeOwnership.GetDelegatedTopLevelAttributes(change, MetadataAttributes);
         var filteredMetadata = delegated.Contains("resource_id") ? metadata with { ResourceId = null } : metadata;
 
         bool BaseExcludePath(string path)
-            => AzApiCompositionSupport.MatchesPathPrefix(path, "body")
-               || AzApiCompositionSupport.MatchesPathPrefix(path, "output")
+            => PayloadPaths.MatchesPathPrefix(path, "body")
+               || PayloadPaths.MatchesPathPrefix(path, "output")
                || (MetadataAttributes.Contains(path) && !delegated.Contains(path));
 
         var mergePlan = AzApiCompositionSupport.PlanAttributeTableMerge(change, BaseExcludePath);
@@ -431,7 +434,7 @@ internal sealed class AzApiOutputValuesRenderer : AzApiRendererBase
         var composedRenderer = new DefaultResourceRenderer(new DefaultResourceRendererOptions
         {
             RenderAdditionalSection = (w, model, ctx) => RenderOutputValues(w, model, ctx),
-            ExcludePath = (_, _, path) => AzApiCompositionSupport.MatchesPathPrefix(path, "output"),
+            ExcludePath = (_, _, path) => PayloadPaths.MatchesPathPrefix(path, "output"),
             SuppressNoChangesMessage = (_, _) => true
         });
 

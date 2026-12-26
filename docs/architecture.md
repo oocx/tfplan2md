@@ -10,13 +10,14 @@
 
 ### 1.1 Requirements Overview
 
-tfplan2md is a CLI tool that converts Terraform plan JSON files into human-readable Markdown reports. The tool addresses a critical pain point in DevOps workflows: reviewing infrastructure changes in pull requests.
+tfplan2md is a CLI tool that converts Terraform plan JSON files into human-readable Markdown reports and, from 2.0 (pre-release), self-contained HTML reports. The tool addresses a critical pain point in DevOps workflows: reviewing infrastructure changes in pull requests.
 
 **Primary Target Environment:** GitHub Pull Request comments and Azure DevOps Pull Request comments. All markdown output must render correctly in both platforms.
 
 **Key Requirements:**
 - Parse Terraform plan JSON (`terraform show -json` output)
 - Generate clean, readable Markdown reports compatible with GitHub and Azure DevOps
+- Generate a self-contained, interactive HTML report for pull request and pipeline artifacts (feature 171, 2.0 pre-release)
 - Handle sensitive values securely (masking by default)
 - Group resources by module with proper hierarchy
 - Provide semantic diffs for complex resources (firewall rules, NSG rules)
@@ -91,15 +92,17 @@ flowchart TD
     classDef destNode fill:#10b981,stroke:#34d399,stroke-width:3px,color:#ffffff
     
     User[👤 DevOps Engineer<br/>User]
-    CLI[tfplan2md CLI<br/><br/>• Parse Terraform JSON<br/>• Build Report Model<br/>• Render Markdown<br/>• Apply Templates]
+    CLI[tfplan2md CLI<br/><br/>• Parse Terraform JSON<br/>• Build Report Model<br/>• Render Markdown<br/>• Render HTML]
     Dest[📝 GitHub / Azure DevOps PR<br/>Destination]
+    Artifact[🌐 PR Artifact / Pipeline Artifact<br/>Destination]
     
     User -->|terraform show -json plan.tfplan| CLI
     CLI -->|markdown report| Dest
+    CLI -->|HTML report| Artifact
     
     class User userNode
     class CLI systemNode
-    class Dest destNode
+    class Dest,Artifact destNode
 ```
 
 **External Interfaces:**
@@ -108,6 +111,7 @@ flowchart TD
 |-----------|-------------|
 | **Input: Terraform Plan JSON** | Standard Terraform plan format from `terraform show -json` |
 | **Output: Markdown Report** | Markdown optimized for GitHub and Azure DevOps PR comments; includes tables, collapsible sections, emoji |
+| **Output: HTML Report** | One self-contained file (`--format html`, `--html-output`) for GitHub PR Artifacts, pipeline artifacts or opening from disk; targets current Chromium browsers. tfplan2md writes the file, and the pipeline uploads it |
 | **Principal Mapping: JSON** | Optional Azure principal ID to name mapping file |
 
 ### 3.2 Technical Context
@@ -203,7 +207,18 @@ tfplan2md/
 │   ├── CliParser.cs             # Argument parsing
 │   ├── CliOptions.cs            # Parsed CLI options (record)
 │   ├── CliParseException.cs     # Invalid argument errors
+│   ├── OutputJobs.cs            # OutputFormat, output jobs, rejected output combinations (feature 171)
 │   └── HelpTextProvider.cs      # Usage documentation
+│
+├── Reporting/                   # Format-neutral review model shared by both renderers (feature 171, growing)
+│   ├── Drift/                   # Drift ignore rules, path tokenizer, value comparer, prior state index
+│   └── Masking/                 # Sensitive-value masking and tokens (SensitiveStateMasker, SensitiveValueTokens)
+│
+├── HtmlGeneration/              # Self-contained HTML report (feature 171, 2.0 pre-release)
+│   ├── HtmlWriter.cs            # Encode-by-default writer; TrustedRaw only for Assets
+│   ├── HtmlEncoder.cs           # Text/attribute encoding, token resolution, U+FFFD for disallowed characters
+│   ├── HtmlReportRenderer.cs    # Document frame with CSP meta tag
+│   └── Assets/                  # css/ layer files, combined with their CSP hash at build time (StylesheetBundler)
 │
 ├── Parsing/                     # Terraform plan JSON parsing
 │   ├── TerraformPlan.cs         # Domain models (records)
@@ -251,7 +266,8 @@ tfplan2md/
 │   │   ├── DefaultResourceRenderPolicy.cs  # Scenario heuristics for default rendering
 │   │   ├── DefaultResourceRenderer.cs # Composable default renderer and fallback for unmapped attributes/types
 │   │   ├── DefaultResourceRendererOptions.cs # Provider-neutral customization hooks for custom renderers (ADR-013)
-│   │   ├── ForgetActionNoteRenderer.cs # Shared callout note for forget actions
+│   │   ├── ChangeNotesRenderer.cs    # Notes on kept objects and reasons
+│   │   ├── ChecksSectionRenderer.cs  # Failed checks
 │   │   └── CodeAnalysisSectionRenderer.cs  # Code analysis section
 │   ├── Models/                  # Core model interfaces and data types
 │   │   ├── IResourceViewModelFactory.cs
@@ -358,7 +374,7 @@ tfplan2md/
 - **C# Renderer Dispatch:** `ResourceRendererRegistry` maps resource type strings to `IResourceRenderer` implementations; the provider-supplied renderers override `DefaultResourceRenderer`.
 - **Explicit Registration:** No reflection-based discovery; all providers register explicitly through `ProviderRegistry`, which aggregates optional capabilities into `ProviderContributionSet` (AOT-compatible).
 - **Staged Report Pipeline:** `ReportModelBuilder` orchestrates five dedicated stages: resource-change extraction (`ResourceChangeStage`), attribute filtering (`AttributeFilteringStage`), summary enrichment (`SummaryEnrichmentStage`), display filtering (`DisplayFilteringStage`), and report assembly (`ReportAssemblyStage`). Parent-child merging and code-analysis enrichment remain in `ReportModelBuilder`. Primitive collections are compacted inside `ResourceChangeStage` into one `CollectionChangeModel` per attribute, and collection drift is grouped per resource in `ReportModelBuilder` (PlanContext) and rendered by `CollectionDriftRenderer`. Lists of objects with unique `name` attributes are aligned by `NamedListAlignment` before the diff, so rows pair by name: each `AttributeChangeModel` has a name-keyed `Name` (display, identity, summary, drift) and an indexed `SourcePath` (formatters, filters, sensitivity, `after_unknown`), and `ResourceChangeModel.NamedElements` holds the element skeleton. `NamedElementTree` is built on demand from rows and elements after filtering and parent-child pruning; the generic table, the changed-attribute summary and the firewall policy rule collection group template consume it (Feature 158, ADR-012).
-- **Sensitivity marks per state:** A value is hidden exactly in the state (before, after, drift, prior state) that marks it, so views read the marks of the state from which they read the value, at the position in that state. A value that is no longer sensitive is visible. One pass runs before every stage: `SensitivePlanMarks.Share` hides an older value that a newer state marks at the same attribute (`SensitiveSameValue`, list positions ignored), because it is a sensitive value now. Marks never go from an older to a newer state. `SensitivePriorState` and `SensitivePriorMarks` align the marks of `prior_state` and the changes, which describe the same moment, and `SensitiveChildMarks` does the same for a block or member in a parent and the child resource. `SecretVariableValues` applies the rule to Azure DevOps variables. `SensitiveJsonText` names the AzApi attributes whose JSON text is compared value by value; their marks are kept as a tree below the text, and views that show the text as one value treat it as marked when the tree has a mark (issue 174). Nothing of this runs with `--show-sensitive` (issue 173).
+- **Sensitivity marks per state:** A value is hidden exactly in the state (before, after, drift, prior state) that marks it, so views read the marks of the state from which they read the value, at the position in that state. A value that is no longer sensitive is visible. One pass runs before every stage: `SensitivePlanMarks.Share` hides an older value that a newer state marks at the same attribute (`SensitiveSameValue`, list positions ignored), because it is a sensitive value now. Marks never go from an older to a newer state. `SensitivePriorState` and `SensitivePriorMarks` align the marks of `prior_state` and the changes, which describe the same moment, and `SensitiveChildMarks` does the same for a block or member in a parent and the child resource. `SecretVariableValues` applies the rule to Azure DevOps variables. JSON text in any attribute is compared value by value, also JSON text inside JSON text. `SensitiveTextMask` replaces the values that this hides with `(sensitive)` in the text itself, so every view shows the rest of it (feature 171). `SensitiveJsonText` names the exception, the AzApi payloads that are shown value by value: their marks are kept as a tree below the text, and views that show the text as one value treat it as marked when the tree has a mark (issue 174). Nothing of this runs with `--show-sensitive` (issue 173).
 - **Sensitivity-safe raw state:** The generic attribute table masks values from the sensitivity maps. Code that reads state for display reads masked states instead: `ResourceChangeModel.MaskedBeforeJson` / `MaskedAfterJson`, `ResourceChangeModel.MaskedResourceChange(...)` for provider view model factories, and `ApplyViewModelContext.MaskedResourceChange` for summary factories. `SensitiveStateMasker` keeps the shape of the state and replaces every value that the state itself marks with an opaque token from `SensitiveValueTokens`; equal raw values of one resource share a token, so provider views still match rules by name and detect changes. `MarkdownWriter.Build`, the diff helpers and the debug section render tokens as `(sensitive)`, including the JSON-escaped form (`\uE000…\uE001`) a compact JSON value of a masked collection contains. A view that reads a typed value (boolean, number) gets a token string instead and shows `(sensitive)` for it (Azure DevOps block tables: `BuildDefinitionExtractors.MaskedTypedFields`). Views that move changed attributes from a single-sided section to the attribute table (AzApi tags and metadata, Azure DevOps headers, firewall rule collection headers) compare sensitive attributes on raw values (`AttributeChangeDetection`); the firewall policy collection heading compares the raw priority and action, and modified Azure DevOps variables give a changed masked extra attribute distinct tokens (`VariableExtrasMasking`), so a changed sensitive value never looks unchanged. Provider views, summaries, tag badges, AzApi metadata and parent-child rows therefore keep their customized layout and mask in place, never falling back to the default table because of sensitivity. A view may keep an attribute raw (`MaskedResourceChange("variable")`) only when it masks that attribute itself, as the Azure DevOps variable tables do through `VariableSensitivity` (issue 167, scope D, Maintainer decision 4).
 - **Pure DI:** `CompositionRoot` wires all services without a DI container (ADR-006).
 - **Code Analysis Integration:** SARIF-based static analysis results integrated into markdown reports.
@@ -382,7 +398,9 @@ flowchart LR
     subgraph tfplan2md
         CLI[CLI]
         Parsing[Parsing]
+        Reporting[Reporting<br/>review model]
         Markdown[Markdown<br/>Generation]
+        Html[HTML<br/>Generation]
         Providers[Providers<br/>AzApi, AzureAD, AzureRM,<br/>AzureDevOps, MsGraph]
         RenderTargets[RenderTargets<br/>GitHub, Azure DevOps]
         CodeAnalysis[Code Analysis<br/>SARIF Integration]
@@ -393,7 +411,12 @@ flowchart LR
         CLI --> CodeAnalysis
         Parsing --> Markdown
         CodeAnalysis --> Markdown
+        Markdown --> Reporting
+        Html --> Reporting
+        CLI --> Html
+        Providers --> Reporting
         Markdown --> Providers
+        Providers -.->|HTML views| Html
         Markdown --> RenderTargets
         CLI -.-> Platforms
         Markdown -.-> Platforms
@@ -401,7 +424,7 @@ flowchart LR
         CLI -.-> Diagnostics
     end
     
-    class CLI,Parsing,Markdown componentNode
+    class CLI,Parsing,Reporting,Markdown,Html componentNode
     class Providers,RenderTargets providerNode
     class Platforms,Diagnostics utilNode
     class CodeAnalysis analysisNode
@@ -604,6 +627,7 @@ classDiagram
         +ActionSummary ToChange
         +ActionSummary ToDestroy
         +ActionSummary ToReplace
+        +ActionSummary ToReplaceKeep
         +ActionSummary ToForget
         +ActionSummary NoOp
         +int Total
@@ -1048,7 +1072,44 @@ flowchart LR
 
 ---
 
-#### 5.2.9 Composition and Entry Point
+#### 5.2.9 Reporting and HtmlGeneration Components (2.0 pre-release)
+
+**Purpose:** Share one review model between two independent renderers, and write the HTML report from it.
+
+**Responsibilities:**
+
+- `Reporting` holds what both formats need and contains no markup: the review model, sensitive-value masking, identity
+  resolution, drift, line and word diffs, neutral table and payload models, and structured display values
+- `HtmlGeneration` writes one self-contained document: sections, resource cards, diffs, popovers, stylesheet and script
+
+**Key Classes:**
+
+- `HtmlReportRenderer` - Writes the document frame, the CSP meta tag and the sections
+- `HtmlWriter` - The only way to write HTML. Text and attributes are always encoded; raw content is allowed only for the
+  embedded assets
+- `HtmlReportContext` - Element ids, filters, popovers and large values of one report
+- `IHtmlResourceView` - A provider's HTML view for a resource type (`Providers/*/Html`); rows that a view does not show
+  stay in the generic attribute table
+- `HtmlViewOptions`, `HtmlInsights` - Which switchable views are on, and what the providers add to them
+  (`IHtmlInsightProvider`): value explanations (`IValueExplainer`) and preview lists (`PreviewRelation`)
+- `PlanResourceIndex` - Finds the resource of the plan that an ID, a reference or an attribute belongs to
+- `DisplayValue`, `IValueDisplayFormatter` - Formatted values as parts (text, code, identity), which each renderer turns
+  into its own markup
+
+**Rules:**
+
+- `Reporting` depends on neither renderer, and the two renderers do not depend on each other. `ReportingBoundaryTests`
+  enforces this.
+- Values are masked before rendering, and `--show-sensitive` is rejected with HTML output, so a secret cannot reach
+  the file.
+- The report makes no requests. Its CSP denies everything except the hashes of the embedded stylesheet and script. The
+  only external link is the Microsoft Learn documentation of an azapi type.
+- Every fact is in the HTML; interactivity uses CSS and declarative HTML, and JavaScript only adds search, copying,
+  keyboard navigation and the state of Expand all.
+
+The design is described in [features/171-html-output/architecture.md](features/171-html-output/architecture.md).
+
+#### 5.2.10 Composition and Entry Point
 
 **Purpose:** Wire all services together and orchestrate the main execution flow.
 
@@ -1782,5 +1843,6 @@ All significant architecture decisions are documented as ADRs:
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| 2.1 | 2026-12-22 | Claude Code (Opus 5.6) | HTML output: Reporting and HtmlGeneration components, HTML report as second output (feature 171, 2.0 pre-release) |
 | 2.0 | 2026-02-16 | GitHub Copilot (Claude Sonnet 4) | Comprehensive update: NativeAOT/scratch Docker, TUnit, CodeAnalysis/Diagnostics components, AzureAD provider, Pure DI, updated model diagrams, all ADRs |
 | 1.0 | 2025-12-29 | GitHub Copilot (Claude Sonnet 4.5) | Initial arc42 architecture documentation |

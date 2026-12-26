@@ -4,6 +4,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -192,6 +193,7 @@ internal sealed class MarkdownRenderer
         headerRenderer.Render(writer, model);
         // The summary template does not use bold for the Total row to preserve baseline output.
         SummaryRenderer.Render(writer, model.Summary, boldTotal: false);
+        ChecksSectionRenderer.Render(writer, model.Checks);
         ReportRenderer.RenderRefactoring(writer, model.RefactoringOperations);
         ReportRenderer.RenderFilteredResourceInfo(writer, model);
         CodeAnalysisSectionRenderer.RenderSummary(writer, model.CodeAnalysis);

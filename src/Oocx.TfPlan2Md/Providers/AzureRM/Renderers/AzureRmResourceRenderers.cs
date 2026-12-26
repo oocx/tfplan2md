@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 
@@ -67,7 +68,7 @@ internal abstract class AzureRmDelegatingRenderer(string resourceType) : IResour
     /// <returns>The rows to show.</returns>
     protected static IReadOnlyList<T> VisibleChanges<T>(ResourceChangeModel change, IReadOnlyList<T> rows, IRenderContext context, Func<T, string?> icon)
     {
-        if (context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace))
+        if (context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep))
         {
             return rows;
         }

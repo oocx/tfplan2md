@@ -1,0 +1,3589 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.14.9",
+ "resource_changes": [
+  {
+   "address": "azurerm_bastion_host.ops",
+   "mode": "managed",
+   "type": "azurerm_bastion_host",
+   "name": "ops",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/bastionHosts/bas-ops",
+     "name": "bas-ops",
+     "resource_group_name": "rg-network-prod",
+     "location": "westeurope",
+     "sku": "Standard",
+     "ip_configuration": [
+      {
+       "name": "main",
+       "subnet_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod/subnets/AzureBastionSubnet",
+       "public_ip_address_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/publicIPAddresses/pip-bas"
+      }
+     ]
+    },
+    "after": {
+     "name": "bas-ops",
+     "resource_group_name": "rg-network-prod",
+     "location": "westeurope",
+     "sku": "Standard",
+     "ip_configuration": [
+      {
+       "name": "main",
+       "public_ip_address_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/publicIPAddresses/pip-bas"
+      }
+     ]
+    },
+    "after_unknown": {
+     "id": true,
+     "ip_configuration": [
+      {
+       "subnet_id": true
+      }
+     ]
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "ip_configuration",
+      0,
+      "subnet_id"
+     ]
+    ]
+   },
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "azurerm_container_registry.images",
+   "mode": "managed",
+   "type": "azurerm_container_registry",
+   "name": "images",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ContainerRegistry/registries/crshop",
+     "login_server": "crshop.azurecr.io",
+     "name": "crshop",
+     "sku": "Premium",
+     "admin_enabled": false,
+     "resource_group_name": "rg-shop-prod",
+     "location": "northeurope"
+    },
+    "after": {
+     "name": "crshop",
+     "sku": "Premium",
+     "admin_enabled": false,
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope"
+    },
+    "after_unknown": {
+     "id": true,
+     "login_server": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "location"
+     ]
+    ]
+   },
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "azurerm_linux_virtual_machine.build",
+   "mode": "managed",
+   "type": "azurerm_linux_virtual_machine",
+   "name": "build",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Compute/virtualMachines/vm-build",
+     "name": "vm-build",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope",
+     "size": "Standard_D4s_v5",
+     "admin_username": "builder"
+    },
+    "after": {
+     "name": "vm-build",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope",
+     "size": "Standard_D4s_v5",
+     "admin_username": "builder"
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "action_reason": "replace_by_triggers"
+  },
+  {
+   "address": "azurerm_role_assignment.pull",
+   "mode": "managed",
+   "type": "azurerm_role_assignment",
+   "name": "pull",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Authorization/roleAssignments/1b7a9a10-2222-4444-8888-aaaaaaaaaaaa",
+     "scope": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ContainerRegistry/registries/crshop",
+     "principal_id": "6f1c2a52-0d1b-4c53-9a35-0c7f2f0b1a11",
+     "role_definition_name": "AcrPull",
+     "principal_type": "ServicePrincipal"
+    },
+    "after": {
+     "role_definition_name": "AcrPull",
+     "principal_type": "ServicePrincipal"
+    },
+    "after_unknown": {
+     "id": true,
+     "scope": true,
+     "principal_id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "scope"
+     ],
+     [
+      "principal_id"
+     ]
+    ]
+   },
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "azurerm_user_assigned_identity.jobs",
+   "mode": "managed",
+   "type": "azurerm_user_assigned_identity",
+   "name": "jobs",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-jobs",
+     "principal_id": "6f1c2a52-0d1b-4c53-9a35-0c7f2f0b1a11",
+     "client_id": "0a3f0c55-51a2-4a44-8ad5-9d6f7a1f3b22",
+     "name": "id-jobs",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope"
+    },
+    "after": {
+     "name": "id-shop-jobs",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope"
+    },
+    "after_unknown": {
+     "id": true,
+     "principal_id": true,
+     "client_id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "name"
+     ]
+    ]
+   },
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "module.app.azurerm_network_interface.worker",
+   "mode": "managed",
+   "type": "azurerm_network_interface",
+   "name": "worker",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Network/networkInterfaces/nic-worker",
+     "name": "nic-worker",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     },
+     "ip_configuration": [
+      {
+       "name": "internal",
+       "private_ip_address_allocation": "Dynamic",
+       "subnet_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod/subnets/snet-app"
+      }
+     ]
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Network/networkInterfaces/nic-worker",
+     "name": "nic-worker",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     },
+     "ip_configuration": [
+      {
+       "name": "internal",
+       "private_ip_address_allocation": "Dynamic"
+      }
+     ]
+    },
+    "after_unknown": {
+     "ip_configuration": [
+      {
+       "subnet_id": true
+      }
+     ]
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "module_address": "module.app"
+  },
+  {
+   "address": "module.app.azurerm_private_dns_a_record.sql",
+   "mode": "managed",
+   "type": "azurerm_private_dns_a_record",
+   "name": "sql",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/privateDnsZones/privatelink.database.windows.net/A/sql",
+     "records": [
+      "10.20.1.10"
+     ],
+     "name": "sql",
+     "zone_name": "privatelink.database.windows.net",
+     "resource_group_name": "rg-network-prod",
+     "ttl": 300
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/privateDnsZones/privatelink.database.windows.net/A/sql",
+     "name": "sql",
+     "zone_name": "privatelink.database.windows.net",
+     "resource_group_name": "rg-network-prod",
+     "ttl": 300
+    },
+    "after_unknown": {
+     "records": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "module_address": "module.app"
+  },
+  {
+   "address": "module.app.azurerm_private_endpoint.reports",
+   "mode": "managed",
+   "type": "azurerm_private_endpoint",
+   "name": "reports",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Network/privateEndpoints/pe-reports",
+     "subnet_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod/subnets/snet-app",
+     "name": "pe-reports",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     },
+     "private_service_connection": [
+      {
+       "name": "reports",
+       "is_manual_connection": false,
+       "private_connection_resource_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Sql/servers/sql-shop",
+       "private_ip_address": "10.20.1.14"
+      }
+     ]
+    },
+    "after": {
+     "name": "pe-reports",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     },
+     "private_service_connection": [
+      {
+       "name": "reports",
+       "is_manual_connection": false,
+       "private_connection_resource_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Sql/servers/sql-shop"
+      }
+     ]
+    },
+    "after_unknown": {
+     "id": true,
+     "subnet_id": true,
+     "private_service_connection": [
+      {
+       "private_ip_address": true
+      }
+     ]
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "subnet_id"
+     ]
+    ]
+   },
+   "module_address": "module.app",
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "module.app.azurerm_private_endpoint.sql",
+   "mode": "managed",
+   "type": "azurerm_private_endpoint",
+   "name": "sql",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Network/privateEndpoints/pe-sql",
+     "subnet_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod/subnets/snet-app",
+     "name": "pe-sql",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     },
+     "private_service_connection": [
+      {
+       "name": "sql",
+       "is_manual_connection": false,
+       "private_connection_resource_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Sql/servers/sql-shop",
+       "private_ip_address": "10.20.1.10"
+      }
+     ]
+    },
+    "after": {
+     "name": "pe-sql",
+     "resource_group_name": "rg-shop-prod",
+     "location": "westeurope",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     },
+     "private_service_connection": [
+      {
+       "name": "sql",
+       "is_manual_connection": false,
+       "private_connection_resource_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.Sql/servers/sql-shop"
+      }
+     ]
+    },
+    "after_unknown": {
+     "id": true,
+     "subnet_id": true,
+     "private_service_connection": [
+      {
+       "private_ip_address": true
+      }
+     ]
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "subnet_id"
+     ]
+    ]
+   },
+   "module_address": "module.app",
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "module.app.azurerm_servicebus_queue.audit",
+   "mode": "managed",
+   "type": "azurerm_servicebus_queue",
+   "name": "audit",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/audit",
+     "name": "audit",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P90D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/audit",
+     "name": "audit",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P14D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "module_address": "module.app"
+  },
+  {
+   "address": "module.app.azurerm_servicebus_queue.images",
+   "mode": "managed",
+   "type": "azurerm_servicebus_queue",
+   "name": "images",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/images",
+     "name": "images",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P90D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/images",
+     "name": "images",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P14D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "module_address": "module.app"
+  },
+  {
+   "address": "module.app.azurerm_servicebus_queue.invoices",
+   "mode": "managed",
+   "type": "azurerm_servicebus_queue",
+   "name": "invoices",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/invoices",
+     "name": "invoices",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P90D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/invoices",
+     "name": "invoices",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P14D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "module_address": "module.app"
+  },
+  {
+   "address": "module.app.azurerm_servicebus_queue.mail",
+   "mode": "managed",
+   "type": "azurerm_servicebus_queue",
+   "name": "mail",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/mail",
+     "name": "mail",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P90D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/mail",
+     "name": "mail",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P14D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "module_address": "module.app"
+  },
+  {
+   "address": "module.app.azurerm_servicebus_queue.orders",
+   "mode": "managed",
+   "type": "azurerm_servicebus_queue",
+   "name": "orders",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/orders",
+     "name": "orders",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P90D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/orders",
+     "name": "orders",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P14D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "module_address": "module.app"
+  },
+  {
+   "address": "module.app.azurerm_servicebus_queue.returns",
+   "mode": "managed",
+   "type": "azurerm_servicebus_queue",
+   "name": "returns",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/returns",
+     "name": "returns",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P90D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop/queues/returns",
+     "name": "returns",
+     "namespace_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-prod/providers/Microsoft.ServiceBus/namespaces/sb-shop",
+     "default_message_ttl": "P14D",
+     "lock_duration": "PT1M",
+     "max_delivery_count": 10
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   },
+   "module_address": "module.app"
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[0]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu01",
+     "name": "stbillweu01",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu01",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu01",
+     "name": "stbillweu01",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu01",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 0
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[1]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu02",
+     "name": "stbillweu02",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu02",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu02",
+     "name": "stbillweu02",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu02",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 1
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[2]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu03",
+     "name": "stbillweu03",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu03",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu03",
+     "name": "stbillweu03",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu03",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 2
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[3]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu04",
+     "name": "stbillweu04",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu04",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu04",
+     "name": "stbillweu04",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": true,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu04",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 3
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[4]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu05",
+     "name": "stbillweu05",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu05",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu05",
+     "name": "stbillweu05",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu05",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 4
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[5]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu06",
+     "name": "stbillweu06",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu06",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu06",
+     "name": "stbillweu06",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu06",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 5
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[6]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu07",
+     "name": "stbillweu07",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu07",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu07",
+     "name": "stbillweu07",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu07",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 6
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[7]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu08",
+     "name": "stbillweu08",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu08",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu08",
+     "name": "stbillweu08",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu08",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 7
+  },
+  {
+   "address": "module.billing.azurerm_storage_account.main[8]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu09",
+     "name": "stbillweu09",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstbillweu09",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-billing/providers/Microsoft.Storage/storageAccounts/stbillweu09",
+     "name": "stbillweu09",
+     "resource_group_name": "rg-billing",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstbillweu09",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.billing",
+   "index": 8
+  },
+  {
+   "address": "module.logs.azurerm_storage_account.main[0]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu01",
+     "name": "stlogsweu01",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstlogsweu01",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu01",
+     "name": "stlogsweu01",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstlogsweu01",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.logs",
+   "index": 0
+  },
+  {
+   "address": "module.logs.azurerm_storage_account.main[1]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu02",
+     "name": "stlogsweu02",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstlogsweu02",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu02",
+     "name": "stlogsweu02",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstlogsweu02",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.logs",
+   "index": 1
+  },
+  {
+   "address": "module.logs.azurerm_storage_account.main[2]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu03",
+     "name": "stlogsweu03",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstlogsweu03",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu03",
+     "name": "stlogsweu03",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstlogsweu03",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.logs",
+   "index": 2
+  },
+  {
+   "address": "module.logs.azurerm_storage_account.main[3]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu04",
+     "name": "stlogsweu04",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstlogsweu04",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu04",
+     "name": "stlogsweu04",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstlogsweu04",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.logs",
+   "index": 3
+  },
+  {
+   "address": "module.logs.azurerm_storage_account.main[4]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu05",
+     "name": "stlogsweu05",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstlogsweu05",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu05",
+     "name": "stlogsweu05",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "cm90YXRlZA==stlogsweu05",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.logs",
+   "index": 4
+  },
+  {
+   "address": "module.logs.azurerm_storage_account.main[5]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu06",
+     "name": "stlogsweu06",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstlogsweu06",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-logs/providers/Microsoft.Storage/storageAccounts/stlogsweu06",
+     "name": "stlogsweu06",
+     "resource_group_name": "rg-logs",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstlogsweu06",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.logs",
+   "index": 5
+  },
+  {
+   "address": "module.network.azurerm_nat_gateway_public_ip_association.nat[0]",
+   "mode": "managed",
+   "type": "azurerm_nat_gateway_public_ip_association",
+   "name": "nat",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-0|pip",
+     "nat_gateway_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-0",
+     "public_ip_address_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/publicIPAddresses/pip-nat-0"
+    },
+    "after": {
+     "nat_gateway_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-0"
+    },
+    "after_unknown": {
+     "id": true,
+     "public_ip_address_id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "public_ip_address_id"
+     ]
+    ]
+   },
+   "module_address": "module.network",
+   "action_reason": "replace_because_cannot_update",
+   "index": 0
+  },
+  {
+   "address": "module.network.azurerm_nat_gateway_public_ip_association.nat[1]",
+   "mode": "managed",
+   "type": "azurerm_nat_gateway_public_ip_association",
+   "name": "nat",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-1|pip",
+     "nat_gateway_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-1",
+     "public_ip_address_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/publicIPAddresses/pip-nat-1"
+    },
+    "after": {
+     "nat_gateway_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-1"
+    },
+    "after_unknown": {
+     "id": true,
+     "public_ip_address_id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "public_ip_address_id"
+     ]
+    ]
+   },
+   "module_address": "module.network",
+   "action_reason": "replace_because_cannot_update",
+   "index": 1
+  },
+  {
+   "address": "module.network.azurerm_nat_gateway_public_ip_association.nat[2]",
+   "mode": "managed",
+   "type": "azurerm_nat_gateway_public_ip_association",
+   "name": "nat",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-2|pip",
+     "nat_gateway_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-2",
+     "public_ip_address_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/publicIPAddresses/pip-nat-2"
+    },
+    "after": {
+     "nat_gateway_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/natGateways/ng-2"
+    },
+    "after_unknown": {
+     "id": true,
+     "public_ip_address_id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "public_ip_address_id"
+     ]
+    ]
+   },
+   "module_address": "module.network",
+   "action_reason": "replace_because_cannot_update",
+   "index": 2
+  },
+  {
+   "address": "module.network.azurerm_public_ip.nat[0]",
+   "mode": "managed",
+   "type": "azurerm_public_ip",
+   "name": "nat",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/publicIPAddresses/pip-nat-0",
+     "ip_address": "203.0.113.10",
+     "zones": [
+      "1"
+     ],
+     "name": "pip-nat-0",
+     "resource_group_name": "rg-network-prod",
+     "location": "westeurope",
+     "allocation_method": "Static",
+     "sku": "Standard"
+    },
+    "after": {
+     "zones": [
+      "1",
+      "2",
+      "3"
+     ],
+     "name": "pip-nat-0",
+     "resource_group_name": "rg-network-prod",
+     "location": "westeurope",
+     "allocation_method": "Static",
+     "sku": "Standard"
+    },
+    "after_unknown": {
+     "id": true,
+     "ip_address": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "zones"
+     ]
+    ]
+   },
+   "module_address": "module.network",
+   "action_reason": "replace_because_cannot_update",
+   "index": 0
+  },
+  {
+   "address": "module.network.azurerm_public_ip.nat[1]",
+   "mode": "managed",
+   "type": "azurerm_public_ip",
+   "name": "nat",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/publicIPAddresses/pip-nat-1",
+     "ip_address": "203.0.113.11",
+     "zones": [
+      "1"
+     ],
+     "name": "pip-nat-1",
+     "resource_group_name": "rg-network-prod",
+     "location": "westeurope",
+     "allocation_method": "Static",
+     "sku": "Standard"
+    },
+    "after": {
+     "zones": [
+      "1",
+      "2",
+      "3"
+     ],
+     "name": "pip-nat-1",
+     "resource_group_name": "rg-network-prod",
+     "location": "westeurope",
+     "allocation_method": "Static",
+     "sku": "Standard"
+    },
+    "after_unknown": {
+     "id": true,
+     "ip_address": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "zones"
+     ]
+    ]
+   },
+   "module_address": "module.network",
+   "action_reason": "replace_because_cannot_update",
+   "index": 1
+  },
+  {
+   "address": "module.network.azurerm_public_ip.nat[2]",
+   "mode": "managed",
+   "type": "azurerm_public_ip",
+   "name": "nat",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/publicIPAddresses/pip-nat-2",
+     "ip_address": "203.0.113.12",
+     "zones": [
+      "1"
+     ],
+     "name": "pip-nat-2",
+     "resource_group_name": "rg-network-prod",
+     "location": "westeurope",
+     "allocation_method": "Static",
+     "sku": "Standard"
+    },
+    "after": {
+     "zones": [
+      "1",
+      "2",
+      "3"
+     ],
+     "name": "pip-nat-2",
+     "resource_group_name": "rg-network-prod",
+     "location": "westeurope",
+     "allocation_method": "Static",
+     "sku": "Standard"
+    },
+    "after_unknown": {
+     "id": true,
+     "ip_address": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "zones"
+     ]
+    ]
+   },
+   "module_address": "module.network",
+   "action_reason": "replace_because_cannot_update",
+   "index": 2
+  },
+  {
+   "address": "module.network.azurerm_subnet.app",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "app",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod/subnets/snet-app",
+     "name": "snet-app",
+     "resource_group_name": "rg-network-prod",
+     "virtual_network_name": "vnet-prod",
+     "address_prefixes": [
+      "10.20.1.0/24"
+     ],
+     "service_endpoints": [
+      "Microsoft.Sql"
+     ]
+    },
+    "after": {
+     "name": "snet-apps",
+     "resource_group_name": "rg-network-prod",
+     "virtual_network_name": "vnet-prod",
+     "address_prefixes": [
+      "10.20.1.0/24"
+     ],
+     "service_endpoints": [
+      "Microsoft.Sql"
+     ]
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "name"
+     ]
+    ]
+   },
+   "module_address": "module.network",
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "module.network.azurerm_subnet_network_security_group_association.app",
+   "mode": "managed",
+   "type": "azurerm_subnet_network_security_group_association",
+   "name": "app",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod/subnets/snet-app",
+     "subnet_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod/subnets/snet-app",
+     "network_security_group_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/networkSecurityGroups/nsg-app"
+    },
+    "after": {
+     "network_security_group_id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-network-prod/providers/Microsoft.Network/networkSecurityGroups/nsg-app"
+    },
+    "after_unknown": {
+     "id": true,
+     "subnet_id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {},
+    "replace_paths": [
+     [
+      "subnet_id"
+     ]
+    ]
+   },
+   "module_address": "module.network",
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[0]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu01",
+     "name": "stshopneu01",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu01",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu01",
+     "name": "stshopneu01",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu01",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 0
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[10]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu11",
+     "name": "stshopneu11",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu11",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu11",
+     "name": "stshopneu11",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu11",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 10
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[11]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu12",
+     "name": "stshopneu12",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu12",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu12",
+     "name": "stshopneu12",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu12",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 11
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[1]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu02",
+     "name": "stshopneu02",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu02",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu02",
+     "name": "stshopneu02",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu02",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 1
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[2]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu03",
+     "name": "stshopneu03",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu03",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu03",
+     "name": "stshopneu03",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu03",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 2
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[3]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu04",
+     "name": "stshopneu04",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu04",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu04",
+     "name": "stshopneu04",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu04",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 3
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[4]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu05",
+     "name": "stshopneu05",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu05",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu05",
+     "name": "stshopneu05",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu05",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 4
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[5]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu06",
+     "name": "stshopneu06",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu06",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu06",
+     "name": "stshopneu06",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu06",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 5
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[6]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu07",
+     "name": "stshopneu07",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu07",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu07",
+     "name": "stshopneu07",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu07",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 6
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[7]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu08",
+     "name": "stshopneu08",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu08",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu08",
+     "name": "stshopneu08",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu08",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 7
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[8]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu09",
+     "name": "stshopneu09",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu09",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu09",
+     "name": "stshopneu09",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu09",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 8
+  },
+  {
+   "address": "module.shop_neu.azurerm_storage_account.main[9]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu10",
+     "name": "stshopneu10",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopneu10",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-neu/providers/Microsoft.Storage/storageAccounts/stshopneu10",
+     "name": "stshopneu10",
+     "resource_group_name": "rg-shop-neu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "LRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopneu10",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_neu",
+   "index": 9
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[0]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu01",
+     "name": "stshopweu01",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu01",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu01",
+     "name": "stshopweu01",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu01",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 0
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[10]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu11",
+     "name": "stshopweu11",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu11",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu11",
+     "name": "stshopweu11",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu11",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 10
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[11]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu12",
+     "name": "stshopweu12",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu12",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu12",
+     "name": "stshopweu12",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu12",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 11
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[12]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu13",
+     "name": "stshopweu13",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu13",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu13",
+     "name": "stshopweu13",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu13",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 12
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[13]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu14",
+     "name": "stshopweu14",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu14",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu14",
+     "name": "stshopweu14",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu14",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 13
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[1]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu02",
+     "name": "stshopweu02",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu02",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu02",
+     "name": "stshopweu02",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu02",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 1
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[2]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu03",
+     "name": "stshopweu03",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu03",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu03",
+     "name": "stshopweu03",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu03",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 2
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[3]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu04",
+     "name": "stshopweu04",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu04",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu04",
+     "name": "stshopweu04",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu04",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 3
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[4]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu05",
+     "name": "stshopweu05",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu05",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu05",
+     "name": "stshopweu05",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu05",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 4
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[5]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu06",
+     "name": "stshopweu06",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu06",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu06",
+     "name": "stshopweu06",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu06",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 5
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[6]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu07",
+     "name": "stshopweu07",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu07",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu07",
+     "name": "stshopweu07",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu07",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 6
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[7]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu08",
+     "name": "stshopweu08",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu08",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu08",
+     "name": "stshopweu08",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": true,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu08",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 7
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[8]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu09",
+     "name": "stshopweu09",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu09",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu09",
+     "name": "stshopweu09",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu09",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 8
+  },
+  {
+   "address": "module.shop_weu.azurerm_storage_account.main[9]",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu10",
+     "name": "stshopweu10",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": true,
+     "min_tls_version": "TLS1_0",
+     "primary_access_key": "Zm9vstshopweu10",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after": {
+     "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-shop-weu/providers/Microsoft.Storage/storageAccounts/stshopweu10",
+     "name": "stshopweu10",
+     "resource_group_name": "rg-shop-weu",
+     "location": "westeurope",
+     "account_tier": "Standard",
+     "account_replication_type": "GRS",
+     "shared_access_key_enabled": false,
+     "public_network_access_enabled": false,
+     "allow_nested_items_to_be_public": false,
+     "min_tls_version": "TLS1_2",
+     "primary_access_key": "Zm9vstshopweu10",
+     "tags": {
+      "environment": "production",
+      "owner": "platform-team"
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "primary_access_key": true
+    },
+    "after_sensitive": {
+     "primary_access_key": true
+    }
+   },
+   "module_address": "module.shop_weu",
+   "index": 9
+  }
+ ],
+ "configuration": {
+  "provider_config": {
+   "azurerm": {
+    "name": "azurerm",
+    "full_name": "registry.terraform.io/hashicorp/azurerm"
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_user_assigned_identity.jobs",
+     "mode": "managed",
+     "type": "azurerm_user_assigned_identity",
+     "name": "jobs",
+     "provider_config_key": "azurerm",
+     "expressions": {},
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_container_registry.images",
+     "mode": "managed",
+     "type": "azurerm_container_registry",
+     "name": "images",
+     "provider_config_key": "azurerm",
+     "expressions": {},
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_role_assignment.pull",
+     "mode": "managed",
+     "type": "azurerm_role_assignment",
+     "name": "pull",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "scope": {
+       "references": [
+        "azurerm_container_registry.images.id",
+        "azurerm_container_registry.images"
+       ]
+      },
+      "principal_id": {
+       "references": [
+        "azurerm_user_assigned_identity.jobs.principal_id",
+        "azurerm_user_assigned_identity.jobs"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_bastion_host.ops",
+     "mode": "managed",
+     "type": "azurerm_bastion_host",
+     "name": "ops",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "ip_configuration": [
+       {
+        "subnet_id": {
+         "references": [
+          "local.bastion_subnet_id"
+         ]
+        }
+       }
+      ]
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_linux_virtual_machine.build",
+     "mode": "managed",
+     "type": "azurerm_linux_virtual_machine",
+     "name": "build",
+     "provider_config_key": "azurerm",
+     "expressions": {},
+     "schema_version": 0
+    }
+   ],
+   "module_calls": {
+    "network": {
+     "source": "./modules/network",
+     "expressions": {},
+     "module": {
+      "resources": [
+       {
+        "address": "azurerm_subnet.app",
+        "mode": "managed",
+        "type": "azurerm_subnet",
+        "name": "app",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_subnet_network_security_group_association.app",
+        "mode": "managed",
+        "type": "azurerm_subnet_network_security_group_association",
+        "name": "app",
+        "provider_config_key": "azurerm",
+        "expressions": {
+         "subnet_id": {
+          "references": [
+           "azurerm_subnet.app.id",
+           "azurerm_subnet.app"
+          ]
+         }
+        },
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_public_ip.nat",
+        "mode": "managed",
+        "type": "azurerm_public_ip",
+        "name": "nat",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_nat_gateway_public_ip_association.nat",
+        "mode": "managed",
+        "type": "azurerm_nat_gateway_public_ip_association",
+        "name": "nat",
+        "provider_config_key": "azurerm",
+        "expressions": {
+         "public_ip_address_id": {
+          "references": [
+           "azurerm_public_ip.nat",
+           "count.index"
+          ]
+         }
+        },
+        "schema_version": 0
+       }
+      ],
+      "outputs": {
+       "app_subnet_id": {
+        "expression": {
+         "references": [
+          "azurerm_subnet.app.id",
+          "azurerm_subnet.app"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "app": {
+     "source": "./modules/app",
+     "expressions": {
+      "subnet_id": {
+       "references": [
+        "module.network.app_subnet_id",
+        "module.network"
+       ]
+      }
+     },
+     "module": {
+      "resources": [
+       {
+        "address": "azurerm_private_endpoint.sql",
+        "mode": "managed",
+        "type": "azurerm_private_endpoint",
+        "name": "sql",
+        "provider_config_key": "azurerm",
+        "expressions": {
+         "subnet_id": {
+          "references": [
+           "var.subnet_id"
+          ]
+         }
+        },
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_private_endpoint.reports",
+        "mode": "managed",
+        "type": "azurerm_private_endpoint",
+        "name": "reports",
+        "provider_config_key": "azurerm",
+        "expressions": {
+         "subnet_id": {
+          "references": [
+           "var.subnet_id"
+          ]
+         }
+        },
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_private_dns_a_record.sql",
+        "mode": "managed",
+        "type": "azurerm_private_dns_a_record",
+        "name": "sql",
+        "provider_config_key": "azurerm",
+        "expressions": {
+         "records": {
+          "references": [
+           "azurerm_private_endpoint.sql.private_service_connection[0].private_ip_address",
+           "azurerm_private_endpoint.sql.private_service_connection[0]",
+           "azurerm_private_endpoint.sql.private_service_connection",
+           "azurerm_private_endpoint.sql"
+          ]
+         }
+        },
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_network_interface.worker",
+        "mode": "managed",
+        "type": "azurerm_network_interface",
+        "name": "worker",
+        "provider_config_key": "azurerm",
+        "expressions": {
+         "ip_configuration": [
+          {
+           "name": {
+            "references": [
+             "local.name"
+            ]
+           },
+           "subnet_id": {
+            "references": [
+             "var.subnet_id"
+            ]
+           }
+          }
+         ]
+        },
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_servicebus_queue.orders",
+        "mode": "managed",
+        "type": "azurerm_servicebus_queue",
+        "name": "orders",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_servicebus_queue.invoices",
+        "mode": "managed",
+        "type": "azurerm_servicebus_queue",
+        "name": "invoices",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_servicebus_queue.mail",
+        "mode": "managed",
+        "type": "azurerm_servicebus_queue",
+        "name": "mail",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_servicebus_queue.images",
+        "mode": "managed",
+        "type": "azurerm_servicebus_queue",
+        "name": "images",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_servicebus_queue.audit",
+        "mode": "managed",
+        "type": "azurerm_servicebus_queue",
+        "name": "audit",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       },
+       {
+        "address": "azurerm_servicebus_queue.returns",
+        "mode": "managed",
+        "type": "azurerm_servicebus_queue",
+        "name": "returns",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       }
+      ]
+     }
+    },
+    "shop_weu": {
+     "source": "./modules/shop_weu",
+     "expressions": {},
+     "module": {
+      "resources": [
+       {
+        "address": "azurerm_storage_account.main",
+        "mode": "managed",
+        "type": "azurerm_storage_account",
+        "name": "main",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       }
+      ]
+     }
+    },
+    "shop_neu": {
+     "source": "./modules/shop_neu",
+     "expressions": {},
+     "module": {
+      "resources": [
+       {
+        "address": "azurerm_storage_account.main",
+        "mode": "managed",
+        "type": "azurerm_storage_account",
+        "name": "main",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       }
+      ]
+     }
+    },
+    "billing": {
+     "source": "./modules/billing",
+     "expressions": {},
+     "module": {
+      "resources": [
+       {
+        "address": "azurerm_storage_account.main",
+        "mode": "managed",
+        "type": "azurerm_storage_account",
+        "name": "main",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       }
+      ]
+     }
+    },
+    "logs": {
+     "source": "./modules/logs",
+     "expressions": {},
+     "module": {
+      "resources": [
+       {
+        "address": "azurerm_storage_account.main",
+        "mode": "managed",
+        "type": "azurerm_storage_account",
+        "name": "main",
+        "provider_config_key": "azurerm",
+        "expressions": {},
+        "schema_version": 0
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "timestamp": "2026-12-26T09:00:00Z",
+ "applyable": true,
+ "complete": true,
+ "errored": false
+}

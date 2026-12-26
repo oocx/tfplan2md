@@ -3,9 +3,12 @@ name: PR Validation
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
+# Draft runs, which skip every job, have their own group: a push followed at once by "ready for
+# review" starts one run of each kind, and the empty draft run must not cancel the real one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.draft && 'draft' || 'ready' }}
   cancel-in-progress: true
 
 permissions:
@@ -17,6 +20,9 @@ permissions:
 jobs:
   changes:
     name: Detect changes
+    # Draft PRs skip CI: the 2.x branch (feature 171) iterates as a draft PR and runs the
+    # full suite locally. Mark the PR ready for review to run everything (workflow.md §1.2).
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.filter.outputs.code }}
@@ -137,6 +143,9 @@ jobs:
 
       - name: Shell test (validate release notes)
         run: src/tests/shell/validate_release_notes_test.sh
+
+      - name: Shell test (2.x pre-release script)
+        run: src/tests/shell/prerelease_2x_test.sh
 
       - name: Validate agent role definitions
         if: needs.changes.outputs.workflow == 'true'
@@ -283,7 +292,8 @@ jobs:
     name: Build and test
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is Ubuntu 26.04 now, for which Playwright 1.57 has no Chromium.
+    runs-on: ubuntu-24.04
     permissions:
       pull-requests: write
       checks: write
@@ -297,6 +307,12 @@ jobs:
       - name: Build
         run: dotnet build src/tfplan2md.slnx --no-restore --configuration Release
 
+      # 171 alpha.2: the Browser category drives the HTML report in Playwright's
+      # Chromium (scripts off and on). Installing it here keeps the download out
+      # of the test timeout; the test fixture installs it on demand elsewhere.
+      - name: Install Playwright Chromium
+        run: pwsh src/tests/Oocx.TfPlan2Md.TUnit/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+
       # The Docker category (the container tests and the markdownlint-in-Docker
       # tests) runs in the docker-tests job, so this job never waits for the
       # image build. Coverage is therefore measured without that category, the
@@ -304,7 +320,7 @@ jobs:
       - name: Test
         id: test
         run: |
-          scripts/test-with-timeout.sh --timeout-seconds 240 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category!=Docker]" --report-trx --coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura
+          scripts/test-with-timeout.sh --timeout-seconds 360 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category!=Docker]" --report-trx --coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura
 
       - name: Generate coverage report
         if: success() || failure()
@@ -443,7 +459,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
-          node-version: 20
+          # html-validate 11.29.0 needs Node 22.22 or newer.
+          node-version: 24
 
       - name: Generate comprehensive demo report
         run: |
@@ -452,6 +469,26 @@ jobs:
 
       - name: Lint comprehensive demo markdown
         run: npx markdownlint-cli2 artifacts/comprehensive-demo.md
+
+      # 171 architecture §3.6: the HTML report must be valid HTML. Validates the demo and the report of every TestData plan
+      # with html-validate's recommended rules (.htmlvalidate.json); the version is pinned. wcag/h32 (a form needs a
+      # submit button) is off: the report's filter form exists only for its reset button and never submits (the CSP
+      # has form-action 'none'). no-trailing-whitespace is off: a large value's lines are <pre> content, each ending
+      # in its own line break, and a value line may end in spaces that must be shown as they are.
+      - name: Validate HTML reports
+        run: |
+          set -euo pipefail
+          tfplan2md="dotnet src/Oocx.TfPlan2Md/bin/Release/net11.0/tfplan2md.dll"
+          mkdir -p artifacts/html-validate
+          $tfplan2md --principal-mapping examples/comprehensive-demo/demo-principals.json \
+            --code-analysis-results "examples/static-analysis/*.sarif" \
+            --format html --output artifacts/html-validate/comprehensive-demo.html examples/comprehensive-demo/plan.json > /dev/null
+          for plan in src/tests/Oocx.TfPlan2Md.TUnit/TestData/*.json src/tests/Oocx.TfPlan2Md.TUnit/TestData/tf114/*.json src/tests/Oocx.TfPlan2Md.TUnit/TestData/Html/*.json; do
+            # Invalid plans are test inputs for parse errors; they produce no report.
+            $tfplan2md --format html --output "artifacts/html-validate/$(basename "$plan" .json).html" "$plan" > /dev/null 2>&1 || true
+          done
+          echo "Validating $(ls artifacts/html-validate/*.html | wc -l) HTML reports"
+          npx --yes html-validate@11.29.0 artifacts/html-validate/*.html
 
       - name: Check for vulnerable packages
         run: |
@@ -487,11 +524,11 @@ jobs:
 
       - name: Smoke test native ARM64 scratch image
         env:
-          # Maintainer decision 2026-12-23 (fix 174): the same limit as on the 2.0 branch. Measured 1,769,592 at 293ab5f0;
-          # the limit of 170 was 1,760,000. With this reserve the check no longer finds a single returned component (run-time
-          # regular expressions 69,828, JsonSerializer 176,768, Brotli 291,872) by itself, so compare the printed size with
-          # the last run. See docs/features/170-reduce-binary-size/measurements.md.
-          MAX_IMAGE_BYTES: "2200000"
+          # The limit for 2.0 (maintainer decision 2026-12-26, feature 171); 1.x had 1,760,000. Measured 2,116,452
+          # after the first three of ten new report views. The growth is HTML code, its stylesheet and code moved into Reporting; the linker maps have no
+          # run-time regular expression, JsonSerializer or Brotli (ADR-015). See
+          # docs/features/170-reduce-binary-size/measurements.md for 1.x.
+          MAX_IMAGE_BYTES: "2350000"
         run: |
           set -euo pipefail
           image_size=$(docker image inspect tfplan2md-arm64-native:latest --format '{{.Size}}')

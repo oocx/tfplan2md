@@ -1,0 +1,62 @@
+/* Print: open every <details>, hide the navigator and the controls, print one column, and show every resource and
+   attribute row, whatever the filters (171 architecture §3.5.2, R11). The filter rules apply on screen only. */
+@layer print {
+  @media print {
+    body {
+      display: block;
+    }
+
+    body > nav, .toolbar, .large-value button, td button:not(:has(code)), [data-copy-button], [popover]:not([data-print]) {
+      display: none;
+    }
+
+    /* A full resource ID exists only in its popover: print it in place, after the resource's values. */
+    [popover][data-print] {
+      display: block;
+      position: static;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      background: none;
+      color: inherit;
+      max-inline-size: none;
+      overflow-wrap: anywhere;
+    }
+
+    details::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+
+    pre {
+      max-block-size: none;
+      overflow: visible;
+      white-space: pre-wrap;
+    }
+
+    article, tr {
+      break-inside: avoid;
+    }
+
+    /* A rule table has no scroll on paper: it takes the page width, and its cells wrap. */
+    .rule-table {
+      overflow: visible;
+    }
+
+    .rule-table table {
+      table-layout: fixed;
+    }
+
+    /* Paper has no tooltips: an icon-only value prints its name. */
+    :is(.rule-table, .member-table) span[role="img"]::after {
+      content: "\00A0" attr(title);
+    }
+
+    .rule-table :is(th, td, code) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}

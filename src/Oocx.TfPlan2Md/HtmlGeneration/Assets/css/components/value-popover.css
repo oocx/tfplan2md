@@ -1,0 +1,39 @@
+/* A value popover, next to the button or link that opens it on hover, focus or click: the ID and source of a resolved
+   name, the full form of an Azure resource ID (selected with one click, user-select: all), the findings on an
+   attribute, a port explanation, or the first lines of a large value. */
+@layer components {
+  @scope (.value-popover) {
+    :scope {
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-inline, flip-block;
+      max-inline-size: min(40rem, 94vw);
+      margin: 0.25rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: 0 0.5rem 1.5rem oklch(0 0 0 / 0.2);
+      font-size: 0.875rem;
+    }
+
+    p {
+      margin: 0.15rem 0;
+    }
+
+    pre {
+      margin: 0.25rem 0;
+      padding: 0.35rem 0.5rem;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--bg-inset);
+      font-size: 0.8rem;
+    }
+
+    pre :is(del, ins, span) {
+      display: block;
+      text-decoration: none;
+      white-space: pre;
+    }
+  }
+}

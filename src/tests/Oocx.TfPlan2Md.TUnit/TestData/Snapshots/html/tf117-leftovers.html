@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 3 resources are destroyed</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="delete" title="Destroy">2</span><span data-action="forget" title="Forget">2</span></span><span class="mix" aria-hidden="true"><i data-action="delete" data-n="2"></i><i data-action="forget" data-n="2"></i></span></summary>
+<ol>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-terraform_data-kept_gone" title="terraform_data.kept_gone"><span><em>kept_gone</em> <small>data</small></span></a></li>
+<li data-action="forget" data-fp="0" data-ft="0"><a href="#r-terraform_data-kept_worker-0--deposed-5e6f7a8b" title="terraform_data.kept_worker[0] (deposed 5e6f7a8b)"><span><em>kept_worker[0] (deposed 5e6f7a8b)</em> <small>data</small></span></a></li>
+<li data-action="forget" data-fp="0" data-ft="0"><a href="#r-terraform_data-kept_worker-1-" title="terraform_data.kept_worker[1]"><span><em>kept_worker[1]</em> <small>data</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-terraform_data-leftover-deposed-4f1a2b3c" title="terraform_data.leftover (deposed 4f1a2b3c)"><span><em>leftover (deposed 4f1a2b3c)</em> <small>data</small></span></a></li></ol></details></li>
+<li data-fm="1">
+<details open>
+<summary><a href="#m-module-network--spoke--">module.<wbr>network["spoke"]</a><span class="counts"><span data-action="delete" title="Destroy">1</span></span><span class="mix" aria-hidden="true"><i data-action="delete" data-n="1"></i></span></summary>
+<ol>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-module-network--spoke---terraform_data-inside" title="module.network[&quot;spoke&quot;].terraform_data.inside"><span><em>inside</em> <small>data</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="forget" data-fp="0" data-ft="0"></li>
+<li data-action="forget" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li></ol></li>
+<li data-fm="1">
+<ol>
+<li data-action="delete" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 3</span> <span data-action="forget" title="Forget">⏏️ 2</span></p>
+<p><strong data-slot="shown"></strong> of 5 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (3)</label>
+<label><input type="checkbox" id="fa-forget" checked> ⏏️ Forget (2)</label></fieldset>
+<fieldset><legend>Module</legend>
+<label><input type="checkbox" id="fm-0" checked> <code>root</code> (4)</label>
+<label><input type="checkbox" id="fm-1" checked> <code>module.network["spoke"]</code> (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">❌ Destroy</th><td>3</td><td>
+<ul>
+<li>3 <code>terraform_data</code></li></ul></td></tr>
+<tr><th scope="row">⏏️ Forget</th><td>2</td><td>
+<ul>
+<li>2 <code>terraform_data</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>5</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-terraform_data-kept_gone" data-action="delete" data-address="terraform_data.kept_gone" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>kept_gone</code></h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because the resource is no longer in the configuration</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>edebd5a8-0d42-c411-3171-4d67dc821b9d</code></td></tr>
+<tr><th scope="row">input</th><td><code>x</code></td></tr>
+<tr><th scope="row">output</th><td><code>x</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-kept_worker-0--deposed-5e6f7a8b" data-action="forget" data-address="terraform_data.kept_worker[0]" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>⏏️ Forget</strong> <span>terraform_data</span> <code>kept_worker[0]</code> (deposed <code>5e6f7a8b</code>)</h4></summary>
+<div>
+<p class="note" role="note">⏏️ This resource will no longer be managed by Terraform, but will not be destroyed.</p>
+<p class="note" role="note">⏏️ No longer managed because it is left over from a replacement that failed partway</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>90bd4683-922e-3656-b40e-1f39a7de36fb</code></td></tr>
+<tr><th scope="row">input</th><td><code>worker</code></td></tr>
+<tr><th scope="row">output</th><td><code>worker</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-kept_worker-1-" data-action="forget" data-address="terraform_data.kept_worker[1]" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>⏏️ Forget</strong> <span>terraform_data</span> <code>kept_worker[1]</code></h4></summary>
+<div>
+<p class="note" role="note">⏏️ This resource will no longer be managed by Terraform, but will not be destroyed.</p>
+<p class="note" role="note">⏏️ No longer managed because index <code>[1]</code> is outside the range of <code>count</code></p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>bae9d649-2867-e446-11d6-3133910ace98</code></td></tr>
+<tr><th scope="row">input</th><td><code>worker</code></td></tr>
+<tr><th scope="row">output</th><td><code>worker</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-leftover-deposed-4f1a2b3c" data-action="delete" data-address="terraform_data.leftover" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>leftover</code> (deposed <code>4f1a2b3c</code>)</h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because it is left over from a replacement that failed partway</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>1ff9e66b-5b96-2aba-15f1-fe787406fbfa</code></td></tr>
+<tr><th scope="row">input</th><td><code>certificate</code></td></tr>
+<tr><th scope="row">output</th><td><code>certificate</code></td></tr></tbody></table></div></details></article></section>
+<section class="module" id="m-module-network--spoke--" aria-labelledby="mh-module-network--spoke--" data-fm="1">
+<h3 id="mh-module-network--spoke--">📦 Module <code>module.network["spoke"]</code></h3>
+<article class="resource" id="r-module-network--spoke---terraform_data-inside" data-action="delete" data-address="module.network[&quot;spoke&quot;].terraform_data.inside" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>inside</code></h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because <code>module.network["spoke"]</code> is no longer in the configuration</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>376cc1d9-7a63-643e-9aa0-cf794a4bdf03</code></td></tr>
+<tr><th scope="row">input</th><td><code>spoke</code></td></tr>
+<tr><th scope="row">output</th><td><code>spoke</code></td></tr></tbody></table></div></details></article></section></section></main>
+<script>/* script */</script></body></html>

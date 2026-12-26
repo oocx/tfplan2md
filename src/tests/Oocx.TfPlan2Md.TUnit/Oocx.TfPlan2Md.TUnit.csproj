@@ -13,6 +13,8 @@
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" Version="9.3.0" />
     <PackageReference Include="Markdig" Version="0.44.0" />
+    <!-- Test only: behaviour tests of the HTML report in Chromium (feature 171, architecture §3.6). Same version as the ScreenshotGenerator tool. -->
+    <PackageReference Include="Microsoft.Playwright" Version="1.57.0" />
     <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
     <PackageReference Include="TUnit" Version="1.9.26" />
     <PackageReference Include="TUnit.Assertions" Version="1.9.26" />
@@ -22,6 +24,13 @@
     <ProjectReference Include="..\..\Oocx.TfPlan2Md\Oocx.TfPlan2Md.csproj" />
     <ProjectReference Include="..\..\tools\Oocx.TfPlan2Md.CoverageEnforcer\Oocx.TfPlan2Md.CoverageEnforcer.csproj" />
     <ProjectReference Include="..\..\tools\Oocx.TfPlan2Md.TerraformShowRenderer\Oocx.TfPlan2Md.TerraformShowRenderer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The stylesheet bundling of the source generator, compiled in so tests call it without Roslyn (feature 171). -->
+    <Compile Include="..\..\tools\JsonEmbedGenerator\StylesheetBundler.cs" Link="HtmlGeneration\Linked\StylesheetBundler.cs" />
+    <Compile Include="..\..\tools\JsonEmbedGenerator\CssMinifier.cs" Link="HtmlGeneration\Linked\CssMinifier.cs" />
+    <Compile Include="..\..\tools\JsonEmbedGenerator\ScriptBundler.cs" Link="HtmlGeneration\Linked\ScriptBundler.cs" />
   </ItemGroup>
 
   <ItemGroup>

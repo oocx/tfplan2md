@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
 using Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM;
 
@@ -14,7 +15,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM;
 /// Related feature: docs/features/047-provider-code-separation/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider registration module naturally references all provider-specific types (mappers, factories, formatters, icon providers). Coupling is marginally over threshold (22 vs 21) after mapper registry refactoring.")]
-internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IParentChildRelationshipProvider
+internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IParentChildRelationshipProvider, IHtmlResourceViewProvider, IHtmlInsightProvider
 {
     private readonly LargeValueFormat _largeValueFormat;
     private readonly IPrincipalMapper _principalMapper;
@@ -84,6 +85,32 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
     {
         AzureRmIconProviderRegistration.Register(registry);
     }
+
+    /// <summary>
+    /// Creates the AzureRM HTML views (docs/features/171-html-output/architecture.md §3.7 step 4).
+    /// </summary>
+    /// <returns>The views.</returns>
+    public IEnumerable<HtmlGeneration.Views.IHtmlResourceView> CreateHtmlResourceViews()
+        => [Html.FirewallRuleCollectionHtmlView.Network, Html.FirewallRuleCollectionHtmlView.Application, Html.NetworkSecurityGroupHtmlView.Instance, Html.FirewallPolicyRuleCollectionGroupHtmlView.Instance, new Html.RoleAssignmentHtmlView(_roleDefinitionResolver, _principalMapper, _scopeFormatter)];
+
+    /// <summary>
+    /// Creates the explainers of AzureRM values (docs/features/171-html-output/specification-html-insights.md, view 10).
+    /// </summary>
+    /// <returns>The explainers.</returns>
+    public IEnumerable<HtmlGeneration.Explanations.IValueExplainer> CreateValueExplainers()
+        => [new Html.Explanations.SubnetExplainer(), new Html.Explanations.ContainerAppJobScheduleExplainer(), Html.Explanations.KnownValueExplainer.StorageReplication, Html.Explanations.KnownValueExplainer.AppServicePlanSize];
+
+    /// <summary>
+    /// Creates the role assignments that previews of identities and groups list
+    /// (docs/features/171-html-output/specification-html-insights.md, view 4).
+    /// </summary>
+    /// <returns>The relations.</returns>
+    public IEnumerable<HtmlGeneration.Previews.PreviewRelation> CreatePreviewRelations()
+        =>
+        [
+            new("Role assignments", "azurerm_role_assignment", "principal_id", "role_definition_name", "role_definition_id") { ScopeAttribute = "scope" },
+            new("Eligible role assignments", "azurerm_pim_eligible_role_assignment", "principal_id", "role_definition_id") { ScopeAttribute = "scope" },
+        ];
 
     /// <summary>
     /// Registers AzureRM-specific C# resource renderers.

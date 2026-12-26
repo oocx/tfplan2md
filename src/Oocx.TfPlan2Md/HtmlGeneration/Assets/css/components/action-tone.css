@@ -1,0 +1,50 @@
+/* One color and one symbol per action, for the views that draw them: the navigator, the change map and the drawing of
+   replacement causes. The symbols are
+   generated content with an alternative text, so a screen reader reads the word. */
+@layer components {
+  @scope (.navigator, .change-map, .chain) {
+    [data-action] {
+      --tone: var(--fg-muted);
+      --glyph: "·" / "No change: ";
+    }
+
+    [data-action="create"] {
+      --tone: var(--create);
+      --glyph: "+" / "Add: ";
+    }
+
+    [data-action="update"] {
+      --tone: var(--update);
+      --glyph: "~" / "Change: ";
+    }
+
+    [data-action="replace"] {
+      --tone: var(--replace);
+      --glyph: "±" / "Replace: ";
+    }
+
+    [data-action="replace-keep"] {
+      --tone: var(--replace);
+      --glyph: "⊘" / "Replace, keep old: ";
+    }
+
+    [data-action="delete"] {
+      --tone: var(--delete);
+      --glyph: "−" / "Destroy: ";
+    }
+
+    [data-action="read"] {
+      --tone: var(--read);
+      --glyph: "↓" / "Read: ";
+    }
+
+    [data-action="open"] {
+      --tone: var(--read);
+      --glyph: "○" / "Open: ";
+    }
+
+    [data-action="forget"] {
+      --glyph: "⊘" / "Forget: ";
+    }
+  }
+}

@@ -1,0 +1,535 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "variables": {
+    "days": {
+      "value": 5
+    },
+    "one": {
+      "value": 1
+    },
+    "zone": {
+      "value": "9"
+    }
+  },
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "terraform_data.post[\"blue\"]",
+          "mode": "managed",
+          "type": "terraform_data",
+          "name": "post",
+          "index": "blue",
+          "provider_name": "terraform.io/builtin/terraform",
+          "schema_version": 0,
+          "values": {
+            "input": "blue",
+            "store": null,
+            "triggers_replace": null
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "terraform_data.post[\"green\"]",
+          "mode": "managed",
+          "type": "terraform_data",
+          "name": "post",
+          "index": "green",
+          "provider_name": "terraform.io/builtin/terraform",
+          "schema_version": 0,
+          "values": {
+            "input": "green",
+            "store": null,
+            "triggers_replace": null
+          },
+          "sensitive_values": {}
+        }
+      ],
+      "child_modules": [
+        {
+          "resources": [
+            {
+              "address": "module.web.terraform_data.post",
+              "mode": "managed",
+              "type": "terraform_data",
+              "name": "post",
+              "provider_name": "terraform.io/builtin/terraform",
+              "schema_version": 0,
+              "values": {
+                "input": "x",
+                "store": null,
+                "triggers_replace": null
+              },
+              "sensitive_values": {}
+            }
+          ],
+          "address": "module.web"
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "terraform_data.post[\"blue\"]",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "post",
+      "index": "blue",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "input": "blue",
+          "store": null,
+          "triggers_replace": null
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "terraform_data.post[\"green\"]",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "post",
+      "index": "green",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "input": "green",
+          "store": null,
+          "triggers_replace": null
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.web.terraform_data.post",
+      "module_address": "module.web",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "post",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "input": "x",
+          "store": null,
+          "triggers_replace": null
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "configuration": {
+    "provider_config": {
+      "terraform": {
+        "name": "terraform",
+        "full_name": "terraform.io/builtin/terraform"
+      }
+    },
+    "root_module": {
+      "outputs": {
+        "days": {
+          "expression": {
+            "constant_value": "x"
+          }
+        }
+      },
+      "resources": [
+        {
+          "address": "terraform_data.none",
+          "mode": "managed",
+          "type": "terraform_data",
+          "name": "none",
+          "provider_config_key": "terraform",
+          "expressions": {
+            "input": {
+              "constant_value": "x"
+            }
+          },
+          "schema_version": 0,
+          "count_expression": {
+            "constant_value": 0
+          }
+        },
+        {
+          "address": "terraform_data.post",
+          "mode": "managed",
+          "type": "terraform_data",
+          "name": "post",
+          "provider_config_key": "terraform",
+          "expressions": {
+            "input": {
+              "references": [
+                "each.key"
+              ]
+            }
+          },
+          "schema_version": 0
+        },
+        {
+          "address": "terraform_data.pre",
+          "mode": "managed",
+          "type": "terraform_data",
+          "name": "pre",
+          "provider_config_key": "terraform",
+          "expressions": {
+            "input": {
+              "constant_value": "x"
+            }
+          },
+          "schema_version": 0
+        }
+      ],
+      "module_calls": {
+        "web": {
+          "source": "./web",
+          "expressions": {
+            "one": {
+              "references": [
+                "var.one"
+              ]
+            },
+            "zone": {
+              "references": [
+                "var.zone"
+              ]
+            }
+          },
+          "module": {
+            "outputs": {
+              "zone": {
+                "expression": {
+                  "constant_value": "x"
+                }
+              }
+            },
+            "resources": [
+              {
+                "address": "terraform_data.post",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "post",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "constant_value": "x"
+                  }
+                },
+                "schema_version": 0
+              },
+              {
+                "address": "terraform_data.pre",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "pre",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "constant_value": "x"
+                  }
+                },
+                "schema_version": 0
+              }
+            ],
+            "variables": {
+              "one": {
+                "default": 1
+              },
+              "zone": {}
+            }
+          }
+        }
+      },
+      "variables": {
+        "days": {
+          "default": 5
+        },
+        "one": {
+          "default": 1
+        },
+        "zone": {
+          "default": "9"
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "address": {
+        "kind": "check",
+        "name": "certificate",
+        "to_display": "check.certificate"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "to_display": "check.certificate"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Root check failed.\nSecond **line** with <b>HTML</b>, a | pipe and a `tick`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "check",
+        "module": "module.web",
+        "name": "health",
+        "to_display": "module.web.check.health"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "module": "module.web",
+            "to_display": "module.web.check.health"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Child check failed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "output_value",
+        "module": "module.web",
+        "name": "zone",
+        "to_display": "module.web.output.zone"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "module": "module.web",
+            "to_display": "module.web.output.zone"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Child output condition failed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "module": "module.web",
+        "name": "post",
+        "to_display": "module.web.terraform_data.post",
+        "type": "terraform_data"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "module": "module.web",
+            "to_display": "module.web.terraform_data.post"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Child postcondition failed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "module": "module.web",
+        "name": "pre",
+        "to_display": "module.web.terraform_data.pre",
+        "type": "terraform_data"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "module": "module.web",
+            "to_display": "module.web.terraform_data.pre"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Child precondition failed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "var",
+        "module": "module.web",
+        "name": "zone",
+        "to_display": "module.web.var.zone"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "module": "module.web",
+            "to_display": "module.web.var.zone"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Zone 9 does not exist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "output_value",
+        "name": "days",
+        "to_display": "output.days"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "to_display": "output.days"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Root output condition failed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "name": "none",
+        "to_display": "terraform_data.none",
+        "type": "terraform_data"
+      },
+      "status": "pass"
+    },
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "name": "post",
+        "to_display": "terraform_data.post",
+        "type": "terraform_data"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "instance_key": "blue",
+            "to_display": "terraform_data.post[\"blue\"]"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Root postcondition failed for blue."
+            }
+          ]
+        },
+        {
+          "address": {
+            "instance_key": "green",
+            "to_display": "terraform_data.post[\"green\"]"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "name": "pre",
+        "to_display": "terraform_data.pre",
+        "type": "terraform_data"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "to_display": "terraform_data.pre"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Root precondition failed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "var",
+        "name": "days",
+        "to_display": "var.days"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "to_display": "var.days"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Days must be more than 30."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "timestamp": "2026-12-25T19:47:59Z",
+  "applyable": false,
+  "complete": false,
+  "errored": true
+}

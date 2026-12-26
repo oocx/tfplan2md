@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="attention">
+<p>⚠️ Review before applying:</p>
+<ul>
+<li>❌ 7 resources are destroyed</li>
+<li>♻️ 4 resources are replaced</li>
+<li>⏏️ 2 replaced objects stay in place without Terraform</li></ul></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="delete" title="Destroy">6</span><span data-action="replace" title="Replace">4</span><span data-action="replace-keep" title="Replace, keep old">2</span><span data-action="update" title="Change">1</span><span data-action="create" title="Add">1</span></span><span class="mix" aria-hidden="true"><i data-action="delete" data-n="6"></i><i data-action="replace" data-n="4"></i><i data-action="replace-keep" data-n="2"></i><i data-action="update" data-n="1"></i><i data-action="create" data-n="1"></i></span></summary>
+<ol>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-terraform_data-after_move" title="terraform_data.after_move"><span><em>after_move</em> <small>data</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-terraform_data-app--blue--" title="terraform_data.app[&quot;blue&quot;]"><span><em>app["blue"]</em> <small>data</small></span></a></li>
+<li data-action="replace" data-fp="0" data-ft="0"><a href="#r-terraform_data-cannot_update" title="terraform_data.cannot_update"><span><em>cannot_update</em> <small>data</small></span></a></li>
+<li data-action="replace-keep" data-fp="0" data-ft="0"><a href="#r-terraform_data-keep_old" title="terraform_data.keep_old"><span><em>keep_old</em> <small>data</small></span></a></li>
+<li data-action="replace-keep" data-fp="0" data-ft="0"><a href="#r-terraform_data-keep_old_create_first" title="terraform_data.keep_old_create_first"><span><em>keep_old_create_first</em> <small>data</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-terraform_data-no_config" title="terraform_data.no_config"><span><em>no_config</em> <small>data</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-terraform_data-repetition-0-" title="terraform_data.repetition[0]"><span><em>repetition[0]</em> <small>data</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-terraform_data-repetition-1-" title="terraform_data.repetition[1]"><span><em>repetition[1]</em> <small>data</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-terraform_data-repetition--a--" title="terraform_data.repetition[&quot;a&quot;]"><span><em>repetition["a"]</em> <small>data</small></span></a></li>
+<li data-action="replace" data-fp="0" data-ft="0"><a href="#r-terraform_data-requested" title="terraform_data.requested"><span><em>requested</em> <small>data</small></span></a></li>
+<li data-action="replace" data-fp="0" data-ft="0"><a href="#r-terraform_data-tainted" title="terraform_data.tainted"><span><em>tainted</em> <small>data</small></span></a></li>
+<li data-action="replace" data-fp="0" data-ft="0"><a href="#r-terraform_data-triggered" title="terraform_data.triggered"><span><em>triggered</em> <small>data</small></span></a></li>
+<li data-action="update" data-fp="0" data-ft="0"><a href="#r-terraform_data-version" title="terraform_data.version"><span><em>version</em> <small>data</small></span></a></li>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-terraform_data-worker-2-" title="terraform_data.worker[2]"><span><em>worker[2]</em> <small>data</small></span></a></li></ol></details></li>
+<li data-fm="1">
+<details open>
+<summary><a href="#m-module-network">module.<wbr>network</a><span class="counts"><span data-action="delete" title="Destroy">1</span></span><span class="mix" aria-hidden="true"><i data-action="delete" data-n="1"></i></span></summary>
+<ol>
+<li data-action="delete" data-fp="0" data-ft="0"><a href="#r-module-network-terraform_data-inside" title="module.network.terraform_data.inside"><span><em>inside</em> <small>data</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="replace" data-fp="0" data-ft="0"></li>
+<li data-action="replace-keep" data-fp="0" data-ft="0"></li>
+<li data-action="replace-keep" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="replace" data-fp="0" data-ft="0"></li>
+<li data-action="replace" data-fp="0" data-ft="0"></li>
+<li data-action="replace" data-fp="0" data-ft="0"></li>
+<li data-action="update" data-fp="0" data-ft="0"></li>
+<li data-action="delete" data-fp="0" data-ft="0"></li></ol></li>
+<li data-fm="1">
+<ol>
+<li data-action="delete" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 7</span> <span data-action="replace" title="Replace">♻️ 4</span> <span data-action="replace-keep" title="Replace, keep old">⏏️ 2</span> <span data-action="update" title="Change">🔄 1</span> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 15 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (1)</label>
+<label><input type="checkbox" id="fa-replace" checked> ♻️ Replace (4)</label>
+<label><input type="checkbox" id="fa-replace-keep" checked> ⏏️ Replace, keep old (2)</label>
+<label><input type="checkbox" id="fa-delete" checked> ❌ Destroy (7)</label></fieldset>
+<fieldset><legend>Module</legend>
+<label><input type="checkbox" id="fm-0" checked> <code>root</code> (14)</label>
+<label><input type="checkbox" id="fm-1" checked> <code>module.network</code> (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>terraform_data</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>1</td><td>
+<ul>
+<li>1 <code>terraform_data</code></li></ul></td></tr>
+<tr><th scope="row">♻️ Replace</th><td>4</td><td>
+<ul>
+<li>4 <code>terraform_data</code></li></ul></td></tr>
+<tr><th scope="row">⏏️ Replace, keep old</th><td>2</td><td>
+<ul>
+<li>2 <code>terraform_data</code></li></ul></td></tr>
+<tr><th scope="row">❌ Destroy</th><td>7</td><td>
+<ul>
+<li>7 <code>terraform_data</code></li></ul></td></tr>
+<tr><th scope="row">🔀 Move</th><td>1</td><td>
+<ul>
+<li>1 <code>terraform_data</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>15</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-terraform_data-after_move" data-action="delete" data-address="terraform_data.after_move" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>after_move</code></h4> <small>🔀 Moved from <code>terraform_data.before_move</code></small></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because it was moved to an address that is not in the configuration</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>c5328e10-faf3-ff68-e999-54e128157277</code></td></tr>
+<tr><th scope="row">input</th><td><code>moved</code></td></tr>
+<tr><th scope="row">output</th><td><code>moved</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-app--blue--" data-action="delete" data-address="terraform_data.app[&quot;blue&quot;]" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>app["blue"]</code></h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because key <code>["blue"]</code> is not in <code>for_each</code></p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>c9cbabca-b49a-c585-49dc-f26871aff7b6</code></td></tr>
+<tr><th scope="row">input</th><td><code>blue</code></td></tr>
+<tr><th scope="row">output</th><td><code>blue</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-cannot_update" data-action="replace" data-address="terraform_data.cannot_update" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>terraform_data</span> <code>cannot_update</code></h4> <small>3 🔧 changed</small></summary>
+<div>
+<p class="note" role="note">♻️ Replacement forced by <code>triggers_replace</code></p>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><del><code>5c7a4b2f-a7e9-e3e8-12eb-f47788c0bf23</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">output</th><td><del><code>subnet</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">triggers_replace.name</th><td><del><code>app</code></del></td><td><ins><code>application</code></ins></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-keep_old" data-action="replace-keep" data-address="terraform_data.keep_old" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>⏏️ Replace, keep old</strong> <span>terraform_data</span> <code>keep_old</code></h4> <small>3 🔧 changed</small></summary>
+<div>
+<p class="note" role="note" data-tone="warning">⏏️ Terraform creates a replacement but does not destroy the old object. The old object stays in place and is no longer managed by Terraform (<code>destroy = false</code>).</p>
+<p class="note" role="note">♻️ Replacement forced by <code>triggers_replace</code></p>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><del><code>2328b29e-ffa2-2a32-d0b1-23d609adb368</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">output</th><td><del><code>logs</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">triggers_replace <small>♻️ forces replacement</small></th><td>
+<ul class="collection">
+<li><del><code>westeurope</code></del></li></ul></td><td>
+<ul class="collection">
+<li><ins><code>northeurope</code></ins></li></ul></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-keep_old_create_first" data-action="replace-keep" data-address="terraform_data.keep_old_create_first" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>⏏️ Replace, keep old</strong> <span>terraform_data</span> <code>keep_old_create_first</code></h4> <small>3 🔧 changed</small></summary>
+<div>
+<p class="note" role="note" data-tone="warning">⏏️ Terraform creates a replacement but does not destroy the old object. The old object stays in place and is no longer managed by Terraform (<code>destroy = false</code>).</p>
+<p class="note" role="note">♻️ Replacement forced by <code>triggers_replace</code></p>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><del><code>a7487da4-2e35-eb0f-8c67-5e775e081af7</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">output</th><td><del><code>archive</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">triggers_replace <small>♻️ forces replacement</small></th><td>
+<ul class="collection">
+<li><del><code>westeurope</code></del></li></ul></td><td>
+<ul class="collection">
+<li><ins><code>northeurope</code></ins></li></ul></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-no_config" data-action="delete" data-address="terraform_data.no_config" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>no_config</code></h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because the resource is no longer in the configuration</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>564a0867-e046-e724-7ff2-c97227fa9621</code></td></tr>
+<tr><th scope="row">input</th><td><code>old</code></td></tr>
+<tr><th scope="row">output</th><td><code>old</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-repetition-0-" data-action="delete" data-address="terraform_data.repetition[0]" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>repetition[0]</code></h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because the resource now uses, or no longer uses, <code>count</code> or <code>for_each</code></p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>47fa20f1-f14d-40c9-635a-bfdc8d0a32ac</code></td></tr>
+<tr><th scope="row">input</th><td><code>single</code></td></tr>
+<tr><th scope="row">output</th><td><code>single</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-repetition-1-" data-action="delete" data-address="terraform_data.repetition[1]" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>repetition[1]</code></h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because the resource now uses, or no longer uses, <code>count</code> or <code>for_each</code></p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>6503bbd6-5359-c657-8244-c4b5800ab53e</code></td></tr>
+<tr><th scope="row">input</th><td><code>single</code></td></tr>
+<tr><th scope="row">output</th><td><code>single</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-repetition--a--" data-action="create" data-address="terraform_data.repetition[&quot;a&quot;]" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>terraform_data</span> <code>repetition["a"]</code></h4></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">input</th><td><code>single</code></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-requested" data-action="replace" data-address="terraform_data.requested" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>terraform_data</span> <code>requested</code></h4> <small>2 🔧 changed</small></summary>
+<div>
+<p class="note" role="note">♻️ Replaced on request (<code>-replace</code>)</p>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><del><code>a8881b72-af86-63c4-0b62-202bc54efe18</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">output</th><td><del><code>requested</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-tainted" data-action="replace" data-address="terraform_data.tainted" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>terraform_data</span> <code>tainted</code></h4> <small>2 🔧 changed</small></summary>
+<div>
+<p class="note" role="note">♻️ Replaced because the resource is tainted</p>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><del><code>52eec087-f7a2-21ef-b8fe-dfd56cdd31c2</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">output</th><td><del><code>gateway</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-triggered" data-action="replace" data-address="terraform_data.triggered" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>♻️ Replace</strong> <span>terraform_data</span> <code>triggered</code></h4> <small>2 🔧 changed</small></summary>
+<div>
+<p class="note" role="note">♻️ Replaced because of <code>replace_triggered_by</code></p>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><del><code>7d914eeb-dc7d-26b4-83bc-87924ab63488</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr>
+<tr><th scope="row">output</th><td><del><code>triggered</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-version" data-action="update" data-address="terraform_data.version" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>terraform_data</span> <code>version</code></h4> <small>2 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">input</th><td><del><code>v1</code></del></td><td><ins><code>v2</code></ins></td></tr>
+<tr><th scope="row">output</th><td><del><code>v1</code></del></td><td><ins><code data-kind="unknown">⏳ known after apply</code></ins></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-terraform_data-worker-2-" data-action="delete" data-address="terraform_data.worker[2]" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>worker[2]</code></h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because index <code>[2]</code> is outside the range of <code>count</code></p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>439adffb-1524-b7fa-dc36-cee3ced84b84</code></td></tr>
+<tr><th scope="row">input</th><td><code>worker-2</code></td></tr>
+<tr><th scope="row">output</th><td><code>worker-2</code></td></tr></tbody></table></div></details></article></section>
+<section class="module" id="m-module-network" aria-labelledby="mh-module-network" data-fm="1">
+<h3 id="mh-module-network">📦 Module <code>module.network</code></h3>
+<article class="resource" id="r-module-network-terraform_data-inside" data-action="delete" data-address="module.network.terraform_data.inside" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>❌ Destroy</strong> <span>terraform_data</span> <code>inside</code></h4></summary>
+<div>
+<p class="note" role="note">❌ Destroyed because the resource is no longer in the configuration</p>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">id</th><td><code>665cf0e5-7f07-1499-5e22-601d8de466a3</code></td></tr>
+<tr><th scope="row">input</th><td><code>inside</code></td></tr>
+<tr><th scope="row">output</th><td><code>inside</code></td></tr></tbody></table></div></details></article></section></section>
+<section class="plan-context" aria-labelledby="refactoring-heading">
+<h2 id="refactoring-heading">Refactoring summary</h2>
+<table class="stacked">
+<thead>
+<tr><th scope="col">Operation</th><th scope="col">Resource</th><th scope="col">Details</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>🔀 Move</td><th scope="row"><code>terraform_data.after_move</code></th><td><code>terraform_data.before_move</code></td><td>✅ Ready</td></tr></tbody></table></section></main>
+<script>/* script */</script></body></html>

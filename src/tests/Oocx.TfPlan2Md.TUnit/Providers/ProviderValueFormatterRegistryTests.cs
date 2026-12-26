@@ -42,7 +42,7 @@ public class ProviderValueFormatterRegistryTests
             null,
             "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/acc");
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Contain("Storage Account");
     }
@@ -64,7 +64,7 @@ public class ProviderValueFormatterRegistryTests
             null,
             "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/acc");
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Contain("Storage Account");
     }
@@ -83,7 +83,7 @@ public class ProviderValueFormatterRegistryTests
 
         var context = new ServiceResolutionContext("azapi", null, "tenant_id", TenantId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🏢\u00A0Contoso (12345678-1234-1234-1234-123456789012)`");
     }
@@ -102,7 +102,7 @@ public class ProviderValueFormatterRegistryTests
 
         var context = new ServiceResolutionContext("azapi", null, "management_group_id", ManagementGroupId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🗂️\u00A0Core Platform`");
     }
@@ -124,7 +124,7 @@ public class ProviderValueFormatterRegistryTests
             "some_custom_prop",
             "/providers/Microsoft.Management/managementGroups/mg-contoso");
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Contain("Management Group");
     }
@@ -146,7 +146,7 @@ public class ProviderValueFormatterRegistryTests
             "role_definition_id",
             "/subscriptions/sub-one/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7");
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🛡️\u00A0Reader (acdd72a7-3385-48ef-bd42-f606fba81ae7)`");
     }
@@ -165,7 +165,7 @@ public class ProviderValueFormatterRegistryTests
 
         var context = new ServiceResolutionContext("azuread", null, "tenant_id", TenantId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🏢\u00A0Contoso (12345678-1234-1234-1234-123456789012)`");
     }
@@ -184,7 +184,7 @@ public class ProviderValueFormatterRegistryTests
 
         var context = new ServiceResolutionContext("azuredevops", null, "tenant_id", TenantId);
 
-        var formatted = registry.TryFormat(context);
+        var formatted = registry.TryFormatTable(context);
 
         formatted.Should().Be("`🏢\u00A0Contoso (12345678-1234-1234-1234-123456789012)`");
     }

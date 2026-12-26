@@ -1,7 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -23,8 +26,9 @@ internal partial class ReportModelBuilder
     /// </summary>
     /// <param name="plan">Parsed Terraform plan.</param>
     /// <param name="allChanges">All resource change models (post-merge).</param>
+    /// <param name="showSensitive">Whether sensitive config values are shown in the details.</param>
     /// <returns>An <see cref="OtherActionsModel"/> when any orphan/invoke action exists; otherwise <c>null</c>.</returns>
-    private static OtherActionsModel? BuildActionInvocations(TerraformPlan plan, IReadOnlyList<ResourceChangeModel> allChanges)
+    private static OtherActionsModel? BuildActionInvocations(TerraformPlan plan, IReadOnlyList<ResourceChangeModel> allChanges, bool showSensitive)
     {
         var hasImmediate = plan.ActionInvocations is { Count: > 0 };
         var hasDeferred = plan.DeferredActionInvocations is { Count: > 0 };
@@ -41,12 +45,12 @@ internal partial class ReportModelBuilder
 
         if (plan.ActionInvocations is { } immediate)
         {
-            DistributeActions(immediate, isDeferred: false, byAddress, perResource, invokeActions, orphanActions);
+            DistributeActions(immediate, isDeferred: false, showSensitive, byAddress, perResource, invokeActions, orphanActions);
         }
 
         if (plan.DeferredActionInvocations is { } deferred)
         {
-            DistributeActions(deferred, isDeferred: true, byAddress, perResource, invokeActions, orphanActions);
+            DistributeActions(deferred, isDeferred: true, showSensitive, byAddress, perResource, invokeActions, orphanActions);
         }
 
         foreach (var (address, list) in perResource)
@@ -72,6 +76,7 @@ internal partial class ReportModelBuilder
     /// </summary>
     /// <param name="source">The source action list (immediate or deferred).</param>
     /// <param name="isDeferred">Whether this source list represents deferred actions.</param>
+    /// <param name="showSensitive">Whether sensitive config values are shown in the details.</param>
     /// <param name="byAddress">Lookup of post-merge resource changes by address.</param>
     /// <param name="perResource">Accumulator of per-resource attached actions.</param>
     /// <param name="invokeActions">Accumulator of invoke-mode actions.</param>
@@ -79,6 +84,7 @@ internal partial class ReportModelBuilder
     private static void DistributeActions(
         IReadOnlyList<ActionInvocation> source,
         bool isDeferred,
+        bool showSensitive,
         Dictionary<string, ResourceChangeModel> byAddress,
         Dictionary<string, List<ActionInvocationModel>> perResource,
         List<ActionInvocationModel> invokeActions,
@@ -86,7 +92,12 @@ internal partial class ReportModelBuilder
     {
         foreach (var invocation in source)
         {
-            var model = new ActionInvocationModel { Invocation = invocation, IsDeferred = isDeferred };
+            var model = new ActionInvocationModel
+            {
+                Invocation = invocation,
+                IsDeferred = isDeferred,
+                Details = ActionInvocationDetailsFactory.Build(invocation, isDeferred, showSensitive),
+            };
 
             if (invocation.LifecycleActionTrigger is { TriggeringResourceAddress: { Length: > 0 } addr })
             {

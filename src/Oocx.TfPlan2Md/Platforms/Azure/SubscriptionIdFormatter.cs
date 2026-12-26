@@ -1,6 +1,7 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -25,14 +26,14 @@ internal sealed class SubscriptionIdFormatter : IValueFormatter
     }
 
     /// <inheritdoc/>
-    public string? TryFormat(ServiceResolutionContext context)
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         var id = context.Value?.Trim();
         return context.Identity is { IsActive: true } identity
             && !string.IsNullOrEmpty(id)
             && _entityMapper.TryGetSubscriptionName(id, out var name)
-            ? identity.FormatTable(IdentityIcons.Subscription, name, id, IdentitySourceLabels.Mapping("subscriptions"))
+            ? identity.NameDisplay(IdentityIcons.Subscription, name, id, IdentitySourceLabels.Mapping("subscriptions"))
             : null;
     }
 }

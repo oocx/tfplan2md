@@ -5,6 +5,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -23,14 +25,14 @@ internal static partial class AzureAdSummaryBuilder
     private const string KnownAfterApplyPrefix = "(known after apply";
 
     /// <summary>
-    /// Builds summary HTML for Azure AD group resources.
+    /// Builds the summary details for Azure AD group resources.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal type resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildGroupSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildGroupSummary(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
@@ -86,37 +88,20 @@ internal static partial class AzureAdSummaryBuilder
                 new MemberCountSummarySegment(unknownCount, unknownIcon),
             ]);
 
-        var nameSummary = string.Empty;
-        if (!string.IsNullOrWhiteSpace(displayName))
-        {
-            nameSummary = FormatSummaryValue(model, DisplayNameAttribute, displayName, iconProviderRegistry);
-        }
-
-        if (!string.IsNullOrWhiteSpace(mailNickname))
-        {
-            var nicknameValue = FormatSummaryValue(model, MailNicknameAttribute, mailNickname, iconProviderRegistry);
-            nameSummary = $"{nameSummary} ({nicknameValue})";
-        }
-
-        if (!string.IsNullOrWhiteSpace(description))
-        {
-            nameSummary = string.IsNullOrWhiteSpace(nameSummary)
-                ? EscapeMarkdown(description)
-                : $"{nameSummary} - {EscapeMarkdown(description)}";
-        }
-
-        var summaryText = $"{nameSummary} | {FormatCodeSummary(summaryCounts)}";
-        return BuildSummaryHtml(model, summaryText);
+        var name = FormatOptionalValue(model, DisplayNameAttribute, displayName, iconProviderRegistry);
+        var nickname = FormatOptionalValue(model, MailNicknameAttribute, mailNickname, iconProviderRegistry)?.Surround(" (", ")");
+        var nameSummary = DisplayValue.Join(" - ", DisplayValue.Join(string.Empty, name, nickname), FormatDescription(description));
+        return new DisplayValue([.. nameSummary?.Parts ?? [], DisplayPart.Separator, DisplayPart.Code(summaryCounts)]);
     }
 
     /// <summary>
-    /// Builds summary HTML for Azure AD groups without member counts.
+    /// Builds the summary details for Azure AD groups without member counts.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildGroupWithoutMembersSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildGroupWithoutMembersSummary(
         ResourceChangeModel model,
         object? state,
         IconProviderRegistry? iconProviderRegistry)
@@ -124,44 +109,22 @@ internal static partial class AzureAdSummaryBuilder
         var displayName = JsonStateReader.GetStringProperty(state, DisplayNameAttribute);
         var mailNickname = JsonStateReader.GetStringProperty(state, MailNicknameAttribute);
         var description = JsonStateReader.GetStringProperty(state, DescriptionAttribute);
-
-        var summaryText = string.Empty;
-        if (!string.IsNullOrWhiteSpace(displayName))
-        {
-            summaryText = FormatSummaryValue(model, DisplayNameAttribute, displayName, iconProviderRegistry);
-        }
-
-        if (!string.IsNullOrWhiteSpace(mailNickname))
-        {
-            var nicknameText = FormatSummaryValue(model, MailNicknameAttribute, mailNickname, iconProviderRegistry);
-            nicknameText = $"({nicknameText})";
-            summaryText = string.IsNullOrEmpty(summaryText) ? nicknameText : $"{summaryText} {nicknameText}";
-        }
-
-        if (!string.IsNullOrWhiteSpace(description))
-        {
-            summaryText = string.IsNullOrEmpty(summaryText)
-                ? EscapeMarkdown(description)
-                : $"{summaryText} - {EscapeMarkdown(description)}";
-        }
-
-        if (string.IsNullOrEmpty(summaryText))
-        {
-            summaryText = FormatCodeSummary(model.Name);
-        }
-
-        return BuildSummaryHtml(model, summaryText);
+        var name = DisplayValue.Join(
+            " ",
+            FormatOptionalValue(model, DisplayNameAttribute, displayName, iconProviderRegistry),
+            FormatOptionalValue(model, MailNicknameAttribute, mailNickname, iconProviderRegistry)?.Surround("(", ")"));
+        return DisplayValue.Join(" - ", name, FormatDescription(description)) ?? DisplayValue.Code(model.Name);
     }
 
     /// <summary>
-    /// Builds summary HTML for Azure AD group membership resources.
+    /// Builds the summary details for Azure AD group membership resources.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildGroupMemberSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildGroupMemberSummary(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
@@ -195,7 +158,7 @@ internal static partial class AzureAdSummaryBuilder
         var groupSummary = TryFormatMemberCell(model, GroupObjectIdAttribute, groupId, "group_name", iconProviderRegistry, principalMapper);
         groupSummary ??= groupIsMapped
             ? BuildPrincipalSummary(model, "group_name", groupName, groupId, iconProviderRegistry, principalMapper)
-            : FormatCodeSummary(groupName);
+            : DisplayValue.Code(groupName);
 
         var summaryText = groupSummary;
         if (!string.IsNullOrEmpty(memberId) || hasComputedMemberId)
@@ -207,10 +170,10 @@ internal static partial class AzureAdSummaryBuilder
                 memberId,
                 memberFallback);
 
-            summaryText = $"{summaryText} {MemberArrow} {memberSummary}";
+            summaryText = new DisplayValue([.. groupSummary.Parts, DisplayPart.Plain($" {MemberArrow} "), .. memberSummary.Parts]);
         }
 
-        return BuildSummaryHtml(model, summaryText);
+        return summaryText;
     }
 
     /// <summary>
@@ -221,8 +184,8 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <param name="memberId">Resolved member ID from state.</param>
     /// <param name="memberFallback">Fallback display label for computed IDs.</param>
-    /// <returns>Formatted member summary text.</returns>
-    private static string BuildMemberSummary(
+    /// <returns>The member.</returns>
+    private static DisplayValue BuildMemberSummary(
         ResourceChangeModel model,
         IPrincipalMapper principalMapper,
         IconProviderRegistry? iconProviderRegistry,
@@ -231,7 +194,7 @@ internal static partial class AzureAdSummaryBuilder
     {
         if (string.IsNullOrWhiteSpace(memberId))
         {
-            return FormatCodeSummary(memberFallback);
+            return DisplayValue.Code(memberFallback);
         }
 
         if (TryFormatMemberCell(model, MemberObjectIdAttribute, memberId, "member_type", iconProviderRegistry, principalMapper) is { } cell)
@@ -247,7 +210,7 @@ internal static partial class AzureAdSummaryBuilder
 
         return memberIsMapped
             ? BuildPrincipalSummary(model, "member_type", memberName, memberId, iconProviderRegistry, principalMapper, memberType)
-            : FormatCodeSummary(memberId);
+            : DisplayValue.Code(memberId);
     }
 
     /// <summary>
@@ -260,8 +223,8 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="iconAttributeName">The attribute whose icon the line shows when the kind is unknown.</param>
     /// <param name="iconProviderRegistry">The optional icon provider registry.</param>
     /// <param name="principalMapper">The mapper that knows the kind of a principal.</param>
-    /// <returns>The HTML code element, or <c>null</c> when the cell shows an ID that no source knows.</returns>
-    private static string? TryFormatMemberCell(
+    /// <returns>The value, or <c>null</c> when the cell shows an ID that no source knows.</returns>
+    private static DisplayValue? TryFormatMemberCell(
         ResourceChangeModel model,
         string attributeName,
         string id,
@@ -270,8 +233,8 @@ internal static partial class AzureAdSummaryBuilder
         IPrincipalMapper principalMapper)
     {
         var name = TryFormatCellName(model, attributeName, id, iconAttributeName, iconProviderRegistry, principalMapper);
-        return name is null && SummaryLineIdentity.AmbiguityMarker(model, attributeName, id) is { } candidates
-            ? FormatCodeSummary(id + candidates)
+        return name is null && SummaryLineIdentity.Ambiguity(model, attributeName, id) is { } candidates
+            ? DisplayValue.Code(id).WithIdentity(candidates)
             : name;
     }
 

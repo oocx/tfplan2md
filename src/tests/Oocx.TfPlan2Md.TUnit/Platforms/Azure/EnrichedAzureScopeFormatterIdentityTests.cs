@@ -3,6 +3,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Platforms.Azure;
@@ -68,7 +69,7 @@ public class EnrichedAzureScopeFormatterIdentityTests
         IdentityMarkers.Strip(MarkdownHelpers.FormatAzureScopeForTable(
             managementGroup,
             null,
-            formatter.GetManagementGroupLabel(managementGroup.Name) + formatter.GetManagementGroupMarker(managementGroup.Name)))
+            formatter.GetManagementGroupScopeLabel(managementGroup.Name)))
             .Should().Be($"<code>🗂️\u00A0{EncodedName} (Management Group)</code>");
     }
 
@@ -76,7 +77,7 @@ public class EnrichedAzureScopeFormatterIdentityTests
     /// Formats a scope in which every mapped entity has the given name, without the legend markers.
     /// </summary>
     private static string Format(string name, string scope, bool enabled = true)
-        => IdentityMarkers.Strip(Create(name, enabled).FormatScope(scope))!;
+        => IdentityMarkers.Strip(Create(name, enabled).FormatScope(scope).ToCell())!;
 
     private static EnrichedAzureScopeFormatter Create(string name, bool enabled)
     {

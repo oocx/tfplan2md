@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
@@ -50,7 +51,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
         {
             // Summary lines keep their formats (feature 147: name-only presentation is for tables).
             var context = new ServiceResolutionContext(providerName, null, null, value);
-            var formatted = _valueFormatterRegistry.TryFormatWithoutIdentity(context);
+            var formatted = Helpers.DisplayValueMarkdown.TableCell(_valueFormatterRegistry.TryFormatWithoutIdentity(context), null);
             if (!string.IsNullOrEmpty(formatted))
             {
                 return formatted;
@@ -72,7 +73,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
         {
             "create" => BuildCreateSummary(change),
             "update" => BuildUpdateSummary(change),
-            "replace" => BuildReplaceSummary(change),
+            "replace" or TerraformActions.ReplaceKeep => BuildReplaceSummary(change),
             "delete" => BuildDeleteSummary(change),
             TerraformActions.Forget => BuildDeleteSummary(change),
             _ => null
@@ -242,7 +243,7 @@ public class ResourceSummaryBuilder : IResourceSummaryBuilder
         if (change.ReplacePaths is { Count: > 0 })
         {
             var formatted = change.ReplacePaths
-                .Select(ResourceSummaryPathFormatter.FormatReplacePath)
+                .Select(path => ResourceSummaryPathFormatter.FormatReplacePath(ReplacePathText.Visible(change, path)))
                 .Where(p => !string.IsNullOrEmpty(p))
                 .Take(3)
                 .ToList();

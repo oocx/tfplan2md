@@ -5,8 +5,8 @@
 using Oocx.TfPlan2Md.CLI;
 using Oocx.TfPlan2Md.CodeAnalysis;
 using Oocx.TfPlan2Md.Diagnostics;
+using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration;
-using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
@@ -19,6 +19,7 @@ using Oocx.TfPlan2Md.Providers.AzureAD;
 using Oocx.TfPlan2Md.Providers.AzureDevOps;
 using Oocx.TfPlan2Md.Providers.AzureRM;
 using Oocx.TfPlan2Md.Providers.MsGraph;
+using Oocx.TfPlan2Md.Reporting.Drift;
 
 namespace Oocx.TfPlan2Md;
 
@@ -326,6 +327,41 @@ internal sealed class CompositionRoot(CliOptions options)
     }
 
     /// <summary>
+    /// Creates the HTML report renderer, only when an HTML output is requested, so markdown-only runs compose nothing
+    /// of the HTML side.
+    /// Related feature: docs/features/171-html-output/architecture.md (§3.4, Composition).
+    /// </summary>
+    /// <param name="providerContributionSet">The provider contributions: the HTML views, and the renderers that format summary lines.</param>
+    /// <param name="valueFormatterRegistry">The value formatters, which the HTML report shares with the markdown report.</param>
+    /// <param name="iconProviderRegistry">The icon providers.</param>
+    /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
+    internal HtmlReportRenderer? CreateHtmlReportRenderer(
+        ProviderContributionSet providerContributionSet,
+        ValueFormatterRegistry valueFormatterRegistry,
+        IconProviderRegistry iconProviderRegistry)
+    {
+        if (!options.OutputJobs.Any(job => job.Format == OutputFormat.Html))
+        {
+            return null;
+        }
+
+        var renderers = providerContributionSet.CreateResourceRendererRegistry();
+        var views = providerContributionSet.Providers
+            .OfType<IHtmlResourceViewProvider>()
+            .SelectMany(provider => provider.CreateHtmlResourceViews())
+            .ToList();
+        var insightProviders = providerContributionSet.Providers.OfType<IHtmlInsightProvider>().ToList();
+        return new HtmlReportRenderer(
+            new ValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers),
+            views,
+            HtmlInsights.Create(
+                options.HtmlViews,
+                insightProviders.SelectMany(provider => provider.CreateValueExplainers()),
+                insightProviders.SelectMany(provider => provider.CreatePreviewRelations()),
+                insightProviders.SelectMany(provider => provider.CreateReviewNoteSources())));
+    }
+
+    /// <summary>
     /// Creates code analysis input from CLI options.
     /// Loads SARIF results and parses severity thresholds.
     /// </summary>
@@ -424,7 +460,8 @@ internal sealed class CompositionRoot(CliOptions options)
             Renderer: renderer,
             DiagnosticContext: diagnosticContext,
             CodeAnalysisInput: codeAnalysisInput,
-            Identity: providerRegistry.Identity);
+            Identity: providerRegistry.Identity,
+            HtmlRenderer: CreateHtmlReportRenderer(providerContributionSet, valueFormatterRegistry, iconProviderRegistry));
     }
 }
 
@@ -438,6 +475,7 @@ internal sealed record ApplicationServices(
     MarkdownRenderer Renderer,
     DiagnosticContext? DiagnosticContext,
     CodeAnalysisInput? CodeAnalysisInput,
-    MarkdownGeneration.Identity.IdentityServices? Identity = null);
+    MarkdownGeneration.Identity.IdentityServices? Identity = null,
+    HtmlReportRenderer? HtmlRenderer = null);
 
 #pragma warning restore CA1506

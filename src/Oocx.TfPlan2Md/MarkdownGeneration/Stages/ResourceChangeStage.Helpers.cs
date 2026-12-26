@@ -6,6 +6,7 @@ using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -99,7 +100,7 @@ internal sealed partial class ResourceChangeStage
 
         if (actions.Contains(CreateAction) && actions.Contains(ForgetAction))
         {
-            return ReplaceAction;
+            return TerraformActions.ReplaceKeep;
         }
 
         if (actions.Contains(CreateAction))

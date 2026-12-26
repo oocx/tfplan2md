@@ -7,6 +7,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Drift;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -58,7 +60,7 @@ internal partial class ReportModelBuilder
         _hideMetadata = opts.HideMetadata;
         _detailsDisplayMode = opts.DetailsDisplayMode;
         _driftDisplayMode = opts.DriftDisplayMode;
-        _driftIgnoreRules = opts.DriftIgnoreRules ?? Drift.DriftIgnoreRuleSet.Empty;
+        _driftIgnoreRules = opts.DriftIgnoreRules ?? DriftIgnoreRuleSet.Empty;
         _renderTarget = opts.RenderTarget;
         _largeValueFormat = ConvertRenderTargetToLargeValueFormat(opts.RenderTarget);
 
@@ -121,7 +123,7 @@ internal partial class ReportModelBuilder
     /// User-defined drift ignore rules; they apply only to drift, never to planned changes.
     /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 4).
     /// </summary>
-    private readonly Drift.DriftIgnoreRuleSet _driftIgnoreRules;
+    private readonly DriftIgnoreRuleSet _driftIgnoreRules;
 
     /// <summary>
     /// Registry of attribute change filters consulted when <see cref="_ignoreAzureIdCaseChanges"/> is active.

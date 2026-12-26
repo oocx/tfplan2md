@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="clear">
+<p>✅ No plan errors, destroys, replacements or critical and high findings.</p></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="update" title="Change">2</span><span data-action="create" title="Add">1</span></span><span class="mix" aria-hidden="true"><i data-action="update" data-n="2"></i><i data-action="create" data-n="1"></i></span></summary>
+<ol>
+<li data-action="create" data-fp="1" data-ft="1"><a href="#r-azurerm_key_vault_secret-created" title="azurerm_key_vault_secret.created"><span><em>created</em> <small>key_vault_secret</small></span></a></li>
+<li data-action="update" data-fp="1" data-ft="1"><a href="#r-azurerm_key_vault_secret-updated" title="azurerm_key_vault_secret.updated"><span><em>updated</em> <small>key_vault_secret</small></span></a></li>
+<li data-action="update" data-fp="0" data-ft="0"><a href="#r-azapi_resource-app" title="azapi_resource.app"><span><em>app</em> <small>azapi_resource</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="1" data-ft="1"></li>
+<li data-action="update" data-fp="1" data-ft="1"></li>
+<li data-action="update" data-fp="0" data-ft="0"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="update" title="Change">🔄 2</span> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 3 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (2)</label></fieldset>
+<fieldset><legend>Provider</legend>
+<label><input type="checkbox" id="fp-0" checked> <code>azapi</code> (1)</label>
+<label><input type="checkbox" id="fp-1" checked> <code>azurerm</code> (2)</label></fieldset>
+<fieldset><legend>Resource type</legend>
+<label><input type="checkbox" id="ft-0" checked> <code>azapi_resource</code> (1)</label>
+<label><input type="checkbox" id="ft-1" checked> <code>azurerm_key_vault_secret</code> (2)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_key_vault_secret</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>2</td><td>
+<ul>
+<li>1 <code>azapi_resource</code></li>
+<li>1 <code>azurerm_key_vault_secret</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>3</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azurerm_key_vault_secret-created" data-action="create" data-address="azurerm_key_vault_secret.created" data-fp="1" data-ft="1">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_key_vault_secret</span> <code>created</code></h4><span> — <code>🆔 created</code></span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">allowed</th><td>
+<ul class="collection">
+<li><code>visible-one</code></li>
+<li><code data-kind="sensitive">(sensitive)</code></li></ul></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 created</code></td></tr>
+<tr><th scope="row">settings[0].kind</th><td><code>visible-kind</code></td></tr>
+<tr><th scope="row">settings[0].password</th><td><code data-kind="sensitive">(sensitive)</code></td></tr>
+<tr><th scope="row">value</th><td><code data-kind="sensitive">(sensitive)</code></td></tr></tbody></table>
+<ul class="tags" aria-label="Tags">
+<li><code>owner: team</code></li>
+<li><code data-kind="sensitive">token: (sensitive)</code></li></ul></div></details></article>
+<article class="resource" id="r-azurerm_key_vault_secret-updated" data-action="update" data-address="azurerm_key_vault_secret.updated" data-fp="1" data-ft="1">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azurerm_key_vault_secret</span> <code>updated</code></h4><span> — <code>🆔 updated</code></span> <small>2 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">content_type</th><td><del><code>text/plain</code></del></td><td><ins><code>application/json</code></ins></td></tr>
+<tr><th scope="row">value</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table></div></details></article>
+<article class="resource" id="r-azapi_resource-app" data-action="update" data-address="azapi_resource.app" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>🔄 Change</strong> <span>azapi_resource</span> <code>app</code></h4><span> — <code>🆔 app</code></span> <small>2 🔧 changed</small></summary>
+<div><dl class="rule-header">
+<div><dt>Type</dt><dd><code>Microsoft.App/containerApps@2024-03-01</code></dd></div>
+<div><dt>Name</dt><dd><code>🆔 app</code></dd></div></dl>
+<section class="payload" aria-label="Body of azapi_resource.app">
+<p><strong>Body</strong></p>
+<table class="attr-table" data-sides="2" aria-label="Body">
+<thead>
+<tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span>configuration.<wbr>ingress.<wbr></span>external</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr>
+<tr><th scope="row"><span>configuration.<wbr>secrets</span>["registry"].<wbr>value</th><td><del><code data-kind="sensitive">(sensitive)</code></del></td><td><ins><code data-kind="sensitive">(sensitive)</code></ins></td></tr></tbody></table></section></div></details></article></section></section>
+<section class="drift" aria-labelledby="drift-heading">
+<h2 id="drift-heading">🌀 Drift detected</h2>
+<details data-drift="scalar">
+<summary>🌀 1 <code>azurerm_key_vault_secret</code> resource — <code>value</code>: <code>(sensitive)</code> → <code>(sensitive)</code></summary>
+<ul>
+<li><code>azurerm_key_vault_secret.drifted</code></li></ul></details>
+<details data-drift="collection">
+<summary>🌀 <code>azurerm_storage_account</code> <code>azurerm_storage_account.drifted_list</code> — <code>stdrifted</code> — 1 changed collection</summary><dl><dt><code>ip_rules</code></dt><dd><code data-kind="sensitive">(sensitive)</code></dd></dl></details></section>
+<section class="outputs" aria-label="Outputs">
+<h2 id="outputs-root">📤 Outputs</h2>
+<table class="stacked">
+<thead>
+<tr><th scope="col">Change</th><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Sensitive</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr data-action="update"><td>🔄 Change</td><th scope="row"><code>connection_string</code></th><td></td><td>🔒 Yes</td><td><code data-kind="sensitive">(sensitive value)</code></td></tr>
+<tr data-action="create"><td>➕ Add</td><th scope="row"><code>credentials</code></th><td></td><td>🔒 Yes</td><td><code data-kind="sensitive">(sensitive value)</code></td></tr></tbody></table></section></main>
+<script>/* script */</script></body></html>

@@ -5,6 +5,9 @@ using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 
@@ -77,7 +80,7 @@ internal sealed class FirewallPolicyRuleRowBuilder
         }
 
         cells.Add(MarkdownHelpers.FormatAttributeValueTable(NameAttribute, rule.Element.Name, _change.ProviderName));
-        var columns = FirewallPolicyRuleCells.Columns(type);
+        var columns = FirewallPolicyRuleColumns.Columns(type);
         cells.AddRange(columns.Select(column =>
         {
             var cell = BuildCell(rule, type, column.Attributes, before, after);
@@ -198,7 +201,7 @@ internal sealed class FirewallPolicyRuleRowBuilder
 
             if (values[index] is { Length: > 0 } value)
             {
-                items.Add(FirewallPolicyRuleCells.ItemText(attribute, value, type, _change.ProviderName));
+                items.Add(FirewallPolicyRuleCells.ItemText(attribute, value, type));
             }
         }
     }

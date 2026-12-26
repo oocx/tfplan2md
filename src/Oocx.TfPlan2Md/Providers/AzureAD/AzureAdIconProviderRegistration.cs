@@ -20,6 +20,6 @@ internal static class AzureAdIconProviderRegistration
         ArgumentNullException.ThrowIfNull(registry);
 
         var resourceName = "Oocx.TfPlan2Md.Providers.AzureAD.Icons.azuread-icons.json";
-        registry.Register(new MatchPattern("(^azuread$|.*/azuread$)", null, null, null), new FileBasedIconProvider(resourceName));
+        registry.Register(new MatchPattern("(^azuread$|.*/azuread$)", null, null, null), FileBasedIconProvider.ForResource(resourceName));
     }
 }

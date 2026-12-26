@@ -3,6 +3,7 @@ using Oocx.TfPlan2Md.CodeAnalysis;
 using Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting.Drift;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -37,7 +38,7 @@ internal sealed record ReportModelBuilderOptions(
     RenderTargets.DriftDisplayMode DriftDisplayMode = RenderTargets.DriftDisplayMode.All,
     ImmutableArray<string> SummaryNameAttributes = default,
     bool HideUnchangedOutputs = false,
-    Drift.DriftIgnoreRuleSet? DriftIgnoreRules = null);
+    DriftIgnoreRuleSet? DriftIgnoreRules = null);
 
 /// <summary>
 /// Groups the injected service dependencies for <see cref="ReportModelBuilder"/>.

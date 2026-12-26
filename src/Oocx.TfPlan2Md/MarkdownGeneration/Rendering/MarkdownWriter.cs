@@ -1,5 +1,6 @@
 using System.Text;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 

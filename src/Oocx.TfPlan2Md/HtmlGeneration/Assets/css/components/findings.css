@@ -1,0 +1,17 @@
+/* A findings table. Remediation links are text: the report never links outside itself (R4). */
+@layer components {
+  @scope (.findings) {
+    tbody th {
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    tr[data-severity="critical"] th, tr[data-severity="high"] th {
+      font-weight: 600;
+    }
+
+    td code {
+      user-select: all;
+    }
+  }
+}

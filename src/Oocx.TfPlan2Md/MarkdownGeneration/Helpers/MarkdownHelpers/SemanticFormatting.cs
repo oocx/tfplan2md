@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
 /// <summary>
@@ -40,7 +38,7 @@ internal static partial class MarkdownHelpers
     /// <returns>Formatted value suitable for use inside &lt;summary&gt; tags.</returns>
     public static string FormatAttributeValueSummary(string? attributeName, string? value, string? providerName)
     {
-        return FormatAttributeValue(attributeName, value, providerName, ValueFormatContext.Summary, null);
+        return Helpers.DisplayValueMarkdown.Summary(SummaryDisplay(attributeName, value, providerName), null);
     }
 
     /// <summary>
@@ -53,7 +51,7 @@ internal static partial class MarkdownHelpers
     /// <returns>Formatted value suitable for markdown tables.</returns>
     public static string FormatAttributeValueTable(string? attributeName, string? value, string? providerName)
     {
-        return FormatAttributeValue(attributeName, value, providerName, ValueFormatContext.Table, null);
+        return Helpers.DisplayValueMarkdown.TableCell(SemanticDisplay(attributeName, value, providerName, null, null, ValueFormatContext.Table), null);
     }
 
     /// <summary>
@@ -62,9 +60,8 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name driving semantic formatting.</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="providerName">The Terraform provider name for provider-aware fallbacks.</param>
     /// <returns>Plain text value with semantic icons, no markdown or HTML wrapping.</returns>
-    public static string FormatAttributeValuePlain(string? attributeName, string? value, string? providerName)
+    public static string FormatAttributeValuePlain(string? attributeName, string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -74,126 +71,17 @@ internal static partial class MarkdownHelpers
         var normalizedValue = value.Trim();
         var normalizedName = attributeName ?? string.Empty;
 
-        var registryIcon = TryGetRegistryIcon(providerName, attributeName, value, null);
-        if (!string.IsNullOrWhiteSpace(registryIcon))
+        // Callers put the label into their own code wrapper, so it is escaped like the content of a code span.
+        if (TryGetSemanticLabel(normalizedName, normalizedValue, out var label, out _))
         {
-            return $"{registryIcon}{NonBreakingSpace}{normalizedValue}";
-        }
-
-        // Delegate to TryFormatSemanticValue and strip any backtick wrapping from the result,
-        // so callers receive plain text suitable for custom wrapping.
-        if (TryFormatSemanticValue(normalizedName, normalizedValue, ValueFormatContext.Table, out var semanticFormatted))
-        {
-            return semanticFormatted.Trim('`');
+            return FormatCodeTable(label).Trim('`');
         }
 
         if (value.Equals("*", StringComparison.OrdinalIgnoreCase))
         {
-            return "✳️";
+            return WildcardIcon;
         }
 
-        if (IsIpAddressOrCidr(normalizedValue))
-        {
-            return $"🌐{NonBreakingSpace}{normalizedValue}";
-        }
-
-        if (IsLocationAttribute(normalizedName))
-        {
-            return $"🌍{NonBreakingSpace}{normalizedValue}";
-        }
-
-        return normalizedValue;
+        return LocatedLabel(normalizedName, normalizedValue);
     }
-
-    /// <summary>
-    /// Attempts to apply semantic formatting rules for known attribute patterns.
-    /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
-    /// </summary>
-    /// <param name="attributeName">The attribute name driving semantic formatting.</param>
-    /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context (table or summary).</param>
-    /// <param name="formattedValue">The formatted value when a semantic match is found.</param>
-    /// <returns><c>true</c> when a semantic formatter applied; otherwise <c>false</c>.</returns>
-    private static bool TryFormatSemanticValue(
-        string attributeName,
-        string value,
-        ValueFormatContext context,
-        [NotNullWhen(true)] out string? formattedValue)
-    {
-        if (TryFormatBoolean(value, context, out var booleanFormatted))
-        {
-            formattedValue = booleanFormatted;
-            return true;
-        }
-
-        if (TryFormatAccess(attributeName, value, context, out var accessFormatted))
-        {
-            formattedValue = accessFormatted;
-            return true;
-        }
-
-        if (TryFormatDirection(attributeName, value, context, out var directionFormatted))
-        {
-            formattedValue = directionFormatted;
-            return true;
-        }
-
-        if (TryFormatProtocol(attributeName, value, context, out var protocolFormatted))
-        {
-            formattedValue = protocolFormatted;
-            return true;
-        }
-
-        if (TryFormatPort(attributeName, value, context, out var portFormatted))
-        {
-            formattedValue = portFormatted;
-            return true;
-        }
-
-        if (TryFormatPrincipalType(attributeName, value, context, out var principalTypeFormatted))
-        {
-            formattedValue = principalTypeFormatted;
-            return true;
-        }
-
-        if (TryFormatRoleDefinition(attributeName, value, context, out var roleFormatted))
-        {
-            formattedValue = roleFormatted;
-            return true;
-        }
-
-        if (TryFormatIdentityAttribute(attributeName, value, context, out var identityFormatted))
-        {
-            formattedValue = identityFormatted;
-            return true;
-        }
-
-        if (TryFormatSubscriptionAttribute(attributeName, value, context, out var subscriptionFormatted))
-        {
-            formattedValue = subscriptionFormatted;
-            return true;
-        }
-
-        if (TryFormatRepositoryAttribute(attributeName, value, context, out var repositoryFormatted))
-        {
-            formattedValue = repositoryFormatted;
-            return true;
-        }
-
-        if (TryFormatBranchAttribute(attributeName, value, context, out var branchFormatted))
-        {
-            formattedValue = branchFormatted;
-            return true;
-        }
-
-        if (TryFormatNameAttribute(attributeName, value, context, out var nameFormatted))
-        {
-            formattedValue = nameFormatted;
-            return true;
-        }
-
-        formattedValue = null;
-        return false;
-    }
-
 }

@@ -7,6 +7,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Providers;
 using Oocx.TfPlan2Md.Providers.AzureDevOps;
+using Oocx.TfPlan2Md.Reporting.Values;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
@@ -27,7 +29,7 @@ public class ValueFormatterRegistryTests
         registry.Register(new MatchPattern(null, null, null, null), new NullFormatter());
         registry.Register(new MatchPattern(null, null, null, null), new FixedFormatter("formatted"));
 
-        var result = registry.TryFormat(new ServiceResolutionContext("provider", "resource", "attribute", "value"));
+        var result = registry.TryFormatTable(new ServiceResolutionContext("provider", "resource", "attribute", "value"));
 
         result.Should().Be("formatted");
     }
@@ -93,7 +95,7 @@ public class ValueFormatterRegistryTests
         var user = model.Changes.Single().AttributeChanges.Single(a => a.Name == "user");
         user.IsLarge.Should().BeTrue();
         user.HasCompactDisplay.Should().BeTrue();
-        valueFormatterRegistry.TryFormat(new ServiceResolutionContext("azuredevops", "azuredevops_group_membership", "user", mappedSvcDescriptor))
+        valueFormatterRegistry.TryFormatTable(new ServiceResolutionContext("azuredevops", "azuredevops_group_membership", "user", mappedSvcDescriptor))
             .Should().Be($"`👤\u00A0Project Collection Build Service ({mappedSvcDescriptor})`");
         markdown.Should().Contain("| user | `👤\u00A0Project Collection Build Service` |");
         markdown.Should().Contain("Large values: user");
@@ -142,7 +144,7 @@ public class ValueFormatterRegistryTests
         /// </summary>
         /// <param name="context">The resolution context to evaluate.</param>
         /// <returns>Always null.</returns>
-        public string? TryFormat(ServiceResolutionContext context)
+        public DisplayValue? TryFormat(ServiceResolutionContext context)
         {
             return null;
         }
@@ -172,9 +174,9 @@ public class ValueFormatterRegistryTests
         /// </summary>
         /// <param name="context">The resolution context to evaluate.</param>
         /// <returns>The formatted value.</returns>
-        public string? TryFormat(ServiceResolutionContext context)
+        public DisplayValue? TryFormat(ServiceResolutionContext context)
         {
-            return _formatted;
+            return DisplayValues.Of(_formatted);
         }
     }
 

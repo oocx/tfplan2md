@@ -3,10 +3,13 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
+using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.RoleAssignmentConditions;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 
@@ -18,7 +21,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 /// docs/features/163-complete-attribute-rendering/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Composes RoleAssignment view model and ABAC condition section onto DefaultResourceRenderer.")]
-internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
+internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer, ISummaryDetailsSource
 {
     /// <summary>Mapper used for principal display name resolution.</summary>
     private readonly IPrincipalMapper _principalMapper;
@@ -127,6 +130,24 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
         composedRenderer.Render(writer, change, context);
     }
 
+    /// <inheritdoc/>
+    public DisplayValue? BuildSummaryDetails(ResourceChangeModel change, ValueFormatterRegistry values, IconProviderRegistry? icons)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        if (change.MaskedResourceChange() is not { } masked)
+        {
+            return null;
+        }
+
+        return RoleAssignmentViewModelFactory.BuildSummaryDetails(
+            masked,
+            change.Action,
+            _principalMapper,
+            _scopeFormatter,
+            _roleDefinitionResolver,
+            values?.Identity);
+    }
+
     /// <summary>
     /// Builds the enriched summary line combining base action/type/name with principal → role on scope context.
     /// </summary>
@@ -136,9 +157,7 @@ internal sealed class RoleAssignmentRenderer : AzureRmDelegatingRenderer
     private static string BuildEnrichedSummary(ResourceChangeModel change, string? summaryText)
     {
         var baseSummary = MarkdownGeneration.Helpers.ResourceSummaryHtmlBuilder.BuildSummaryPrefix(change);
-        return !string.IsNullOrWhiteSpace(summaryText)
-            ? $"{baseSummary} — {summaryText}"
-            : baseSummary;
+        return MarkdownGeneration.Helpers.ResourceSummaryHtmlBuilder.AppendDetails(change, baseSummary, string.IsNullOrWhiteSpace(summaryText) ? null : summaryText);
     }
 
     /// <summary>

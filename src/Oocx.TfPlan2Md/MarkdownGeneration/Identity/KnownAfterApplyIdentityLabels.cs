@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 
@@ -31,8 +32,8 @@ internal static class KnownAfterApplyIdentityLabels
     /// <param name="value">The cell value.</param>
     /// <param name="attributePath">The path of the attribute the cell shows.</param>
     /// <param name="identity">The identity services.</param>
-    /// <returns>The table cell, or <c>null</c> to keep the label.</returns>
-    internal static string? TryFormat(string? value, string? attributePath, IdentityServices identity)
+    /// <returns>The display value, or <c>null</c> to keep the label.</returns>
+    internal static DisplayValue? TryFormat(string? value, string? attributePath, IdentityServices identity)
     {
         ArgumentNullException.ThrowIfNull(identity);
         if (!identity.IsActive
@@ -57,11 +58,13 @@ internal static class KnownAfterApplyIdentityLabels
             if (identity.Resolver.PlanIndex.TryGetDisplayIdentity(qualified, out var resolved))
             {
                 var shown = modulePrefix.Length > 0 && qualified.StartsWith(modulePrefix, StringComparison.Ordinal) ? qualified[modulePrefix.Length..] : qualified;
-                var label = MarkdownHelpers.FormatNameCodeTable(IdentityServices.Label(resolved.Icon, resolved.Name));
-                var target = MarkdownHelpers.FormatCodeTable(shown);
-                return count < segments.Count
-                    ? $"{label} (known after apply: {MarkdownHelpers.EscapeMarkdownTableCell(string.Join('.', segments.Skip(count)))} of {target})"
-                    : $"{label} (known after apply: {target})";
+                var property = count < segments.Count ? $"{string.Join('.', segments.Skip(count))} of " : string.Empty;
+                return new DisplayValue([
+                    DisplayPart.ForName(IdentityServices.Label(resolved.Icon, resolved.Name), null),
+                    DisplayPart.Plain($" {Prefix}{property}"),
+                    DisplayPart.Code(shown),
+                    DisplayPart.Plain(")"),
+                ]);
             }
         }
 

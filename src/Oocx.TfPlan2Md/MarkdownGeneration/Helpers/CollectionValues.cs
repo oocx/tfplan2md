@@ -5,6 +5,8 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting.Helpers;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
@@ -17,7 +19,7 @@ internal static class CollectionValues
     /// <summary>
     /// Text shown in place of a masked element.
     /// </summary>
-    internal const string SensitivePlaceholder = "(sensitive)";
+    internal const string SensitivePlaceholder = CollectionElementText.SensitivePlaceholder;
 
     /// <summary>
     /// Builds the ordered element list of a collection side.
@@ -107,32 +109,5 @@ internal static class CollectionValues
     /// <param name="quoteAmbiguous">Whether strings that look like another JSON type are quoted.</param>
     /// <returns>The display text before any markdown formatting.</returns>
     internal static string ElementDisplayText(CollectionElementModel element, bool quoteAmbiguous)
-    {
-        ArgumentNullException.ThrowIfNull(element);
-        if (element.IsMasked)
-        {
-            return SensitivePlaceholder;
-        }
-
-        var value = element.Value;
-        if (value is null)
-        {
-            return "null";
-        }
-
-        if (element.Kind != JsonValueKind.String)
-        {
-            return value;
-        }
-
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return $"\"{value}\"";
-        }
-
-        var looksLikeOtherType = quoteAmbiguous
-            && (value is "true" or "false" or "null"
-                || double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _));
-        return looksLikeOtherType ? $"\"{value}\"" : value;
-    }
+        => CollectionElementText.Of(element, quoteAmbiguous);
 }

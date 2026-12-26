@@ -1,0 +1,73 @@
+# HTML report (2.0.0-beta.1)
+
+First pre-release of tfplan2md 2.0. It adds a self-contained, interactive HTML report next to the markdown report, for
+attaching to pull requests and pipeline runs. Markdown output is the same as in 1.x, except for the additions for Terraform
+1.16 and 1.17 below.
+
+This is a beta: it is not tagged `latest` on Docker Hub and not published to Homebrew. Please report problems in
+[GitHub issues](https://github.com/oocx/tfplan2md/issues).
+
+## ✨ Features
+
+- **HTML report:** `--format html` writes one HTML file, and `--html-output <file>` writes it in addition to markdown
+  from the same run. The file has no external references and makes no network requests.
+- **Everything the markdown report shows:** summary, module grouping, attribute diffs, large values, outputs, drift,
+  static analysis findings, resolved names, and the special views for Azure Firewall, NSG rules, role assignments,
+  AzApi, Azure AD, Microsoft Graph and Azure DevOps resources.
+- **Made for large plans:** a verdict at the top, a module and resource navigator, filters by action, module, provider,
+  type and findings with a live count, search, and keyboard navigation.
+- **Details on demand:** popovers for full resource IDs, findings, large values and well-known ports; an inline or
+  side-by-side layout for the diffs of large values.
+- **Works without JavaScript:** scripts only add search, copy buttons and keyboard navigation. Light and dark theme, and
+  a print layout.
+- **Sensitive values stay out:** they never appear anywhere in the HTML file. Each side of a change is hidden only when
+  Terraform marks that side, so a public value next to a secret one stays visible, as in markdown since 1.54.3.
+  `--show-sensitive` is rejected when it is combined with HTML output.
+- **Secrets in JSON text (new since 2.0.0-beta.1, both formats):** when a plan makes an attribute with JSON text (`jsonencode`)
+  sensitive, the old text no longer shows the secrets in it that did not change. The rest of the old text stays visible.
+
+- **Five new views (new since 2.0.0-beta.1, HTML only):** all are on by default during the beta.
+  - A **change map** ends the summary of plans with 50 resources or more: one square per resource, by module and risk.
+    `--no-html-change-map` switches it off.
+  - **Same change, many resources** shows a change that five or more resources of one type have in common only once, and
+    lists the resources that also change something else. A new filter hides the equal cards. `--no-html-same-changes`
+    switches it off.
+  - **Replacement causes** draws which edit leads to which replacements and changes, also across modules. Where the plan
+    does not prove a cause, it says so. `--no-html-replacement-causes` switches it off.
+  - **Resource previews:** a name or ID of another resource in the plan opens a card with its change, findings, role
+    assignments and members. `--no-html-resource-previews` switches them off.
+  - **Value explanations** for IPv4 ranges, durations, Container Apps job schedules, storage replication types and App
+    Service plan sizes, with a comparison when the value changes. `--no-html-value-explanations` switches them off.
+
+The report targets current Chromium-based browsers (Chrome, Edge). Other browsers show the content, but some interactive
+parts may not work.
+
+- **Terraform 1.16 and 1.17 (new since 2.0.0-beta.1):** both formats show more of what a plan contains.
+  - A replacement that keeps the old object (`destroy = false`) is its own kind of change, "⏏️ Replace, keep old". Before, it
+    looked like an ordinary replacement, although the old object stays in place without Terraform.
+  - Failed checks have their own section after the summary, with their messages: `check` blocks, preconditions,
+    postconditions, and conditions of variables and outputs.
+  - Replaced and destroyed resources say why, for example "Replacement forced by `location`" or "Destroyed because the
+    resource is no longer in the configuration".
+  - Actions say what happens when they fail, and which resource an invoked action was called for.
+
+## 🚨 Breaking changes
+
+- `--large-value-format` is no longer supported. 1.x versions already stop with an error when it is used. Use `--render-target`
+  (`github`, `azuredevops` or `bitbucket`) instead.
+
+## ▶️ Getting started
+
+```bash
+# Markdown for the comment and HTML for the details, from one run
+docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd):/data" oocx/tfplan2md:2.0.0-beta.1 \
+  /data/plan.json --output /data/plan.md --html-output /data/plan.html
+
+# Attach the HTML report to a GitHub pull request (PR Artifacts, public preview)
+gh extension install github/gh-pr-artifact
+gh pr-artifact publish 123 plan.html
+```
+
+For Azure DevOps, publish `plan.html` as a pipeline artifact. The
+[documentation](https://github.com/oocx/tfplan2md/blob/v2.0.0-beta.1/docs/features.md#html-report-20-pre-release)
+has an example and describes all options.

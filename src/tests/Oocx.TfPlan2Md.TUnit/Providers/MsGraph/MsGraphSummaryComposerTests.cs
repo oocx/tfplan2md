@@ -7,6 +7,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
 using Oocx.TfPlan2Md.Providers.MsGraph;
+using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Values;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
@@ -122,12 +124,17 @@ public class MsGraphSummaryComposerTests
         markdown.Should().Contain("— <code>🔐 CA policy</code> <code>Block legacy</code> <code>🟢 On</code></summary>");
     }
 
-    private static MsGraphSummaryParts Compose(
+    private static (string? Lead, string? Trail, string? TenantId) Compose(
         string action,
         Dictionary<string, string?> before,
         Dictionary<string, string?> after,
         IdentityServices? identity = null)
-        => MsGraphSummaryComposer.Compose("msgraph_resource", action, before, after, identity);
+    {
+        var parts = MsGraphSummaryComposer.Compose("msgraph_resource", action, before, after, identity);
+        return (Write(parts.Lead), Write(parts.Trail), parts.TenantId);
+
+        string? Write(DisplayValue? value) => value is null ? null : DisplayValueMarkdown.Summary(value, identity?.Markers);
+    }
 
     private static Dictionary<string, string?> State(string url, params (string Key, string Value)[] values)
     {

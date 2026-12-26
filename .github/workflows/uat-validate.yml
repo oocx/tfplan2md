@@ -3,6 +3,7 @@ name: UAT artifact validation
 on:
   pull_request:
     branches: [ main ]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -10,6 +11,9 @@ permissions:
 jobs:
   uat-validate:
     name: UAT artifact validation
+    # Draft PRs skip CI: the 2.x branch (feature 171) iterates as a draft PR and runs the
+    # full suite locally. Mark the PR ready for review to run everything (workflow.md §1.2).
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
 

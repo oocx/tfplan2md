@@ -1,0 +1,16 @@
+/* An outputs table. */
+@layer components {
+  @scope (.outputs) {
+    tbody th {
+      font-weight: 400;
+    }
+
+    /* Stacked, the header row is gone, so the one cell that says only Yes or No names its column. */
+    @container (width < 36rem) {
+      td:nth-child(4)::before {
+        content: "Sensitive: ";
+        color: var(--fg-muted);
+      }
+    }
+  }
+}

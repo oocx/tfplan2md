@@ -2,6 +2,7 @@ using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM;
 
@@ -33,7 +34,7 @@ internal sealed class PrincipalIdFormatter : IValueFormatter
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
     /// <returns>Formatted principal name when resolved; otherwise null.</returns>
-    public string? TryFormat(ServiceResolutionContext context)
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -57,13 +58,13 @@ internal sealed class PrincipalIdFormatter : IValueFormatter
         };
 
         // Name only with a legend row when identity resolution is on (feature 147, decision R3).
-        var resolved = context.Identity?.FormatTable(icon, displayName, context.Value.Trim(), PrincipalMappingSources.ForType(principalType));
+        var resolved = context.Identity?.NameDisplay(icon, displayName, context.Value.Trim(), PrincipalMappingSources.ForType(principalType));
         if (resolved is not null)
         {
             return resolved;
         }
 
         var enriched = $"{icon}{MarkdownHelpers.NonBreakingSpace}{displayName} ({context.Value})";
-        return MarkdownHelpers.FormatCodeTable(enriched);
+        return DisplayValue.Code(enriched);
     }
 }

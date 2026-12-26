@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="clear">
+<p>✅ No plan errors, destroys, replacements or critical and high findings.</p></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="create" title="Add">1</span></span><span class="mix" aria-hidden="true"><i data-action="create" data-n="1"></i></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azurerm_network_security_group-spoke" title="azurerm_network_security_group.spoke"><span><em>spoke</em> <small>network_security_group</small></span></a></li></ol></details></li>
+<li data-fm="1">
+<details open>
+<summary><a href="#m-module-hub">module.<wbr>hub</a><span class="counts"><span data-action="update" title="Change">1</span><span data-action="no-op" title="No change">1</span></span><span class="mix" aria-hidden="true"><i data-action="update" data-n="1"></i><i data-action="no-op" data-n="1"></i></span></summary>
+<ol>
+<li data-action="no-op" data-fp="0" data-ft="0"><a href="#r-module-hub-azurerm_network_security_group-hub" title="module.hub.azurerm_network_security_group.hub"><span><em>hub</em> <small>network_security_group</small></span></a>
+<ol>
+<li data-action="update" data-fp="0" data-ft="1"><a href="#r-module-hub-azurerm_network_security_rule-hub_allow_api" title="module.hub.azurerm_network_security_rule.hub_allow_api"><span><em>hub_allow_api</em> <small>network_security_rule</small></span></a></li></ol></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="0"></li></ol></li>
+<li data-fm="1">
+<ol>
+<li data-action="no-op" data-fp="0" data-ft="0"></li>
+<li data-action="update" data-fp="0" data-ft="1"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="update" title="Change">🔄 1</span> <span data-action="create" title="Add">➕ 1</span></p>
+<p><strong data-slot="shown"></strong> of 3 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (1)</label>
+<label><input type="checkbox" id="fa-update" checked> 🔄 Change (1)</label>
+<label><input type="checkbox" id="fa-other" checked> ⏺️ No change or other (1)</label></fieldset>
+<fieldset><legend>Module</legend>
+<label><input type="checkbox" id="fm-0" checked> <code>root</code> (1)</label>
+<label><input type="checkbox" id="fm-1" checked> <code>module.hub</code> (2)</label></fieldset>
+<fieldset><legend>Resource type</legend>
+<label><input type="checkbox" id="ft-0" checked> <code>azurerm_network_security_group</code> (2)</label>
+<label><input type="checkbox" id="ft-1" checked> <code>azurerm_network_security_rule</code> (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_network_security_group</code></li></ul></td></tr>
+<tr><th scope="row">🔄 Change</th><td>1</td><td>
+<ul>
+<li>1 <code>azurerm_network_security_rule</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>2</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azurerm_network_security_group-spoke" data-action="create" data-address="azurerm_network_security_group.spoke" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azurerm_network_security_group</span> <code>spoke</code></h4><span> — <code>🆔 nsg-spoke-web</code> in <code>📁 rg-network</code> <code>🌍 westeurope</code> | ➕ 1 security rules</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">location</th><td><code>🌍 westeurope</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 nsg-spoke-web</code></td></tr>
+<tr><th scope="row">resource_group_name</th><td><code>📁 rg-network</code></td></tr></tbody></table>
+<ul class="tags" aria-label="Tags">
+<li><code>env: prod</code></li></ul>
+<section class="rule-table" aria-label="Security Rules of azurerm_network_security_group.spoke" tabindex="0">
+<table>
+<caption>Security Rules</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Name</th><th scope="col"><abbr title="Priority">Prio</abbr></th><th scope="col">Access</th><th scope="col">Protocol</th><th scope="col" colspan="2">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-spoke-cidrs</code></th><td data-label="Priority" data-style="narrow">
+<div><code>100</code></div></td><td data-label="Access" data-style="icons">
+<div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
+<div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
+<div><code>🔗 Tcp</code></div></td><td data-label="Source">
+<ul class="collection">
+<li><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.1.0.0/24</code></button></li>
+<li><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.2.0.0/24</code></button></li>
+<li><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.3.0.0/24</code></button></li>
+<li><button type="button" interestfor="ex-3" popovertarget="ex-3" popovertargetaction="show"><code>🌐 10.4.0.0/24</code></button></li>
+<li><button type="button" interestfor="ex-4" popovertarget="ex-4" popovertargetaction="show"><code>🌐 10.5.0.0/24</code></button></li>
+<li><code>CorpNetPublic</code></li>
+<li><code>✳️</code></li></ul></td><td data-label="Source ports">
+<div><code>✳️</code></div></td><td data-label="Destination">
+<ul class="collection">
+<li><button type="button" interestfor="ex-5" popovertarget="ex-5" popovertargetaction="show"><code>🌐 10.10.0.0/24</code></button></li>
+<li><button type="button" interestfor="ex-6" popovertarget="ex-6" popovertargetaction="show"><code>🌐 10.11.0.0/24</code></button></li>
+<li><code>Storage.WestEurope</code></li></ul></td><td data-label="Destination ports">
+<ul class="collection">
+<li><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></li>
+<li><button type="button" interestfor="pt-443" popovertarget="pt-443" popovertargetaction="show" aria-label="443, explain port"><code>🔌 443</code></button></li>
+<li><button type="button" interestfor="pt-8443" popovertarget="pt-8443" popovertargetaction="show" aria-label="8443, explain port"><code>🔌 8443</code></button></li></ul></td><td data-label="Description" data-style="wide">
+<div><code data-wrap="words">Allow multi-CIDR spoke web ingress</code></div>
+<div>source_application_security_group_ids: <button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="🆔 asg-spoke, show details"><code>🆔 asg-spoke</code></button></div></td></tr></tbody></table></section>
+<div class="value-popover" popover id="rid-0" data-print role="group" aria-label="Details of 🆔 asg-spoke">
+<p>ApplicationSecurityGroups <code>🆔 asg-spoke</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-network</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 00000000-0000-0000-0000-000000000000</code></p>
+<p>Full ID <code data-wrap="long" data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/applicationSecurityGroups/asg-spoke</code></p></div></div></details></article></section>
+<section class="module" id="m-module-hub" aria-labelledby="mh-module-hub" data-fm="1">
+<h3 id="mh-module-hub">📦 Module <code>module.hub</code></h3>
+<article class="resource" id="r-module-hub-azurerm_network_security_group-hub" data-action="no-op" data-address="module.hub.azurerm_network_security_group.hub" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>No change</strong> <span>azurerm_network_security_group</span> <code>hub</code></h4><span> — <code>🆔 nsg-hub-api</code> in <code>📁 rg-network</code> <code>🌍 westeurope</code> | 🔄 1 security rules</span></summary>
+<div>
+<section class="children" aria-label="Child resources of module.hub.azurerm_network_security_group.hub">
+<h5>Child resources (1)</h5>
+<article class="resource" id="r-module-hub-azurerm_network_security_rule-hub_allow_api" data-action="update" data-address="module.hub.azurerm_network_security_rule.hub_allow_api" data-fp="0" data-ft="1">
+<details>
+<summary>
+<h6><strong>🔄 Change</strong> <span>azurerm_network_security_rule</span> <code>hub_allow_api</code></h6><span> — <code>🆔 allow-api</code> in <code>📁 rg-network</code></span> <small>2 🔧 changed</small></summary>
+<div>
+<table class="attr-table" data-sides="2" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">destination_address_prefixes</th><td>
+<ul class="collection">
+<li><button type="button" interestfor="ex-7" popovertarget="ex-7" popovertargetaction="show"><code>🌐 10.30.1.0/24</code></button></li>
+<li><button type="button" interestfor="ex-8" popovertarget="ex-8" popovertargetaction="show"><code>🌐 10.30.2.0/24</code></button></li>
+<li><button type="button" interestfor="ex-9" popovertarget="ex-9" popovertargetaction="show"><code>🌐 10.30.3.0/24</code></button></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="ex-7" popovertarget="ex-7" popovertargetaction="show"><code>🌐 10.30.1.0/24</code></button></li>
+<li><button type="button" interestfor="ex-8" popovertarget="ex-8" popovertargetaction="show"><code>🌐 10.30.2.0/24</code></button></li>
+<li><button type="button" interestfor="ex-9" popovertarget="ex-9" popovertargetaction="show"><code>🌐 10.30.3.0/24</code></button></li>
+<li><ins><button type="button" interestfor="ex-10" popovertarget="ex-10" popovertargetaction="show"><code>🌐 10.30.4.0/24</code></button></ins></li></ul></td></tr>
+<tr><th scope="row">source_address_prefixes</th><td>
+<ul class="collection">
+<li><button type="button" interestfor="ex-11" popovertarget="ex-11" popovertargetaction="show"><code>🌐 10.20.1.0/24</code></button></li>
+<li><button type="button" interestfor="ex-12" popovertarget="ex-12" popovertargetaction="show"><code>🌐 10.20.2.0/24</code></button></li>
+<li><button type="button" interestfor="ex-13" popovertarget="ex-13" popovertargetaction="show"><code>🌐 10.20.3.0/24</code></button></li></ul></td><td>
+<ul class="collection">
+<li><button type="button" interestfor="ex-11" popovertarget="ex-11" popovertargetaction="show"><code>🌐 10.20.1.0/24</code></button></li>
+<li><button type="button" interestfor="ex-12" popovertarget="ex-12" popovertargetaction="show"><code>🌐 10.20.2.0/24</code></button></li>
+<li><button type="button" interestfor="ex-13" popovertarget="ex-13" popovertargetaction="show"><code>🌐 10.20.3.0/24</code></button></li>
+<li><ins><button type="button" interestfor="ex-14" popovertarget="ex-14" popovertargetaction="show"><code>🌐 10.20.4.0/24</code></button></ins></li></ul></td></tr></tbody></table></div></details></article></section></div></details></article></section></section></main>
+<div class="value-popover" popover="hint" id="ex-0" role="tooltip">
+<p><strong>10.1.0.0/24</strong> 10.1.0.0 – 10.1.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-1" role="tooltip">
+<p><strong>10.2.0.0/24</strong> 10.2.0.0 – 10.2.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-2" role="tooltip">
+<p><strong>10.3.0.0/24</strong> 10.3.0.0 – 10.3.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-3" role="tooltip">
+<p><strong>10.4.0.0/24</strong> 10.4.0.0 – 10.4.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-4" role="tooltip">
+<p><strong>10.5.0.0/24</strong> 10.5.0.0 – 10.5.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-5" role="tooltip">
+<p><strong>10.10.0.0/24</strong> 10.10.0.0 – 10.10.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-6" role="tooltip">
+<p><strong>10.11.0.0/24</strong> 10.11.0.0 – 10.11.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="pt-80" role="tooltip" aria-label="Port 80">
+<p><strong>80</strong> HTTP: unencrypted web traffic</p></div>
+<div class="value-popover" popover="hint" id="pt-443" role="tooltip" aria-label="Port 443">
+<p><strong>443</strong> HTTPS: web traffic over TLS</p></div>
+<div class="value-popover" popover="hint" id="pt-8443" role="tooltip" aria-label="Port 8443">
+<p><strong>8443</strong> HTTPS, common alternative port</p></div>
+<div class="value-popover" popover="hint" id="ex-7" role="tooltip">
+<p><strong>10.30.1.0/24</strong> 10.30.1.0 – 10.30.1.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-8" role="tooltip">
+<p><strong>10.30.2.0/24</strong> 10.30.2.0 – 10.30.2.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-9" role="tooltip">
+<p><strong>10.30.3.0/24</strong> 10.30.3.0 – 10.30.3.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-10" role="tooltip">
+<p><strong>10.30.4.0/24</strong> 10.30.4.0 – 10.30.4.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-11" role="tooltip">
+<p><strong>10.20.1.0/24</strong> 10.20.1.0 – 10.20.1.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-12" role="tooltip">
+<p><strong>10.20.2.0/24</strong> 10.20.2.0 – 10.20.2.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-13" role="tooltip">
+<p><strong>10.20.3.0/24</strong> 10.20.3.0 – 10.20.3.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-14" role="tooltip">
+<p><strong>10.20.4.0/24</strong> 10.20.4.0 – 10.20.4.255, 256 addresses</p></div>
+<script>/* script */</script></body></html>

@@ -3,6 +3,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
@@ -34,15 +36,15 @@ internal static partial class AzureAdSummaryBuilder
     private const string ResourceObjectIdAttribute = "resource_object_id";
 
     /// <summary>
-    /// Builds summary HTML for Azure AD app role assignment resources.
+    /// Builds the summary details for Azure AD app role assignment resources.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="appRoleResolver">Resolver for app role GUIDs.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildAppRoleAssignmentSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildAppRoleAssignmentSummary(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
@@ -71,21 +73,19 @@ internal static partial class AzureAdSummaryBuilder
         var resourceSummary = BuildResolvedPrincipalSummary(
             model, ResourceObjectIdAttribute, resourceObjectId ?? string.Empty, resourceName, iconProviderRegistry, principalMapper);
 
-        var summaryText = $"{principalSummary} {MemberArrow} {roleSummary} {MemberArrow} {resourceSummary}";
-
-        return BuildSummaryHtml(model, summaryText);
+        return JoinWithArrows(principalSummary, roleSummary, resourceSummary);
     }
 
     /// <summary>
-    /// Builds summary HTML for Azure AD directory role assignment resources.
+    /// Builds the summary details for Azure AD directory role assignment resources.
     /// Shows the principal and the directory role.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildDirectoryRoleAssignmentSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildDirectoryRoleAssignmentSummary(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
@@ -100,20 +100,19 @@ internal static partial class AzureAdSummaryBuilder
 
         var roleSummary = FormatSummaryId(model, "role_definition_id", roleTemplateId, roleTemplateId, iconProviderRegistry);
 
-        var summaryText = $"{principalSummary} {MemberArrow} {roleSummary}";
-        return BuildSummaryHtml(model, summaryText);
+        return JoinWithArrows(principalSummary, roleSummary);
     }
 
     /// <summary>
-    /// Builds summary HTML for Azure AD delegated permission grant resources.
+    /// Builds the summary details for Azure AD delegated permission grant resources.
     /// Shows the service principal and the granted claim values.
     /// </summary>
     /// <param name="model">The resource change model.</param>
     /// <param name="state">The active JSON state.</param>
     /// <param name="principalMapper">Mapper used for principal name resolution.</param>
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
-    /// <returns>Summary HTML string.</returns>
-    private static string BuildDelegatedPermissionGrantSummaryHtml(
+    /// <returns>The summary details.</returns>
+    private static DisplayValue BuildDelegatedPermissionGrantSummary(
         ResourceChangeModel model,
         object? state,
         IPrincipalMapper principalMapper,
@@ -135,8 +134,7 @@ internal static partial class AzureAdSummaryBuilder
         var resourceSummary = BuildResolvedPrincipalSummary(
             model, ResourceObjectIdAttribute, resourceId, resourceName, iconProviderRegistry, principalMapper);
 
-        var summaryText = $"{spSummary} {MemberArrow} {claimText} {MemberArrow} {resourceSummary}";
-        return BuildSummaryHtml(model, summaryText);
+        return JoinWithArrows(spSummary, claimText, resourceSummary);
     }
 
     /// <summary>
@@ -149,7 +147,7 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="iconProviderRegistry">Optional icon provider registry.</param>
     /// <param name="principalMapper">Mapper that names principals and knows their kind.</param>
     /// <returns>Formatted summary string.</returns>
-    private static string BuildResolvedPrincipalSummary(
+    private static DisplayValue BuildResolvedPrincipalSummary(
         ResourceChangeModel model,
         string attributeName,
         string objectId,
@@ -168,13 +166,13 @@ internal static partial class AzureAdSummaryBuilder
         }
 
         // An ambiguous ID stays raw like its cell; only the resource's own display name can still name it.
-        var ambiguity = SummaryLineIdentity.AmbiguityMarker(model, attributeName, objectId);
+        var ambiguity = SummaryLineIdentity.Ambiguity(model, attributeName, objectId);
         var isNamed = !string.Equals(resolvedName, objectId, System.StringComparison.OrdinalIgnoreCase)
             && (ambiguity is null || principalMapper.GetName(objectId) is null);
 
         return isNamed
             ? BuildPrincipalSummary(model, attributeName, resolvedName, objectId, iconProviderRegistry, principalMapper)
-            : FormatSummaryValue(model, attributeName, objectId + ambiguity, iconProviderRegistry);
+            : FormatSummaryValue(model, attributeName, objectId, iconProviderRegistry).WithIdentity(ambiguity);
     }
 
     /// <summary>
@@ -185,15 +183,32 @@ internal static partial class AzureAdSummaryBuilder
     /// <param name="id">The ID.</param>
     /// <param name="text">The text for an ID that the cell does not name.</param>
     /// <param name="iconProviderRegistry">The optional icon provider registry.</param>
-    /// <returns>The HTML for the summary line.</returns>
-    private static string FormatSummaryId(
+    /// <returns>The value for the summary line.</returns>
+    private static DisplayValue FormatSummaryId(
         ResourceChangeModel model,
         string attributeName,
         string? id,
         string text,
         IconProviderRegistry? iconProviderRegistry)
         => SummaryLineIdentity.TryFormat(model, attributeName, id)
-            ?? FormatSummaryValue(model, attributeName, text + SummaryLineIdentity.AmbiguityMarker(model, attributeName, id), iconProviderRegistry);
+            ?? FormatSummaryValue(model, attributeName, text, iconProviderRegistry).WithIdentity(SummaryLineIdentity.Ambiguity(model, attributeName, id));
+
+    /// <summary>
+    /// Joins the principal, the role or claims, and the target with arrows.
+    /// </summary>
+    /// <param name="values">The values. An empty one keeps its place, so the line shows that something is missing.</param>
+    /// <returns>The line.</returns>
+    private static DisplayValue JoinWithArrows(params ReadOnlySpan<DisplayValue> values)
+    {
+        var parts = new List<DisplayPart>(values[0].Parts);
+        foreach (var value in values[1..])
+        {
+            parts.Add(DisplayPart.Plain($" {MemberArrow} "));
+            parts.AddRange(value.Parts);
+        }
+
+        return new DisplayValue(parts);
+    }
 
     /// <summary>
     /// Resolves an app role ID to a display name using the resolver.

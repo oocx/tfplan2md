@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -83,7 +85,10 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
             AttentionDrift = input.AttentionDrift ?? [],
             MatchedDrift = input.MatchedDrift ?? [],
             RelevantAttributes = relevantAttributes,
-            OtherActions = input.OtherActions
+            OtherActions = input.OtherActions,
+            Checks = input.Checks,
+            PlanResources = input.PlanResources,
+            Configuration = input.Plan.Configuration
         };
     }
 

@@ -151,9 +151,9 @@ public class ConditionSectionBuilderTests
         var model = Build("update", Side(Example7WriteOnly), Side(Example1ConstrainRoles))!;
 
         model.Verdict.Should().Be("changed");
-        model.Changes.Should().Equal("Remove roles: now restricted");
+        model.Changes.Select(ConditionCellFormatter.Markdown).Should().Equal("Remove roles: now restricted");
         model.Table!.Label.Should().BeNull();
-        model.Table.Rows[1].Roles.Should().Contain("Backup Contributor");
+        ConditionCellFormatter.Markdown(model.Table.Rows[1].Roles).Should().Contain("Backup Contributor");
         model.RawView!.Before.Should().Be(Example7WriteOnly);
         model.RawView.After.Should().Be(Example1ConstrainRoles);
     }

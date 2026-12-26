@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.Reporting;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Drift;

@@ -3,6 +3,7 @@ using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzureRM;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Providers.AzureRM;
@@ -24,7 +25,7 @@ public class PrincipalIdFormatterTests
         var formatter = new PrincipalIdFormatter(principalMapper);
         var context = new ServiceResolutionContext("azurerm", null, "principal_id", "user-123");
 
-        var formatted = formatter.TryFormat(context);
+        var formatted = formatter.TryFormat(context).ToCell();
 
         formatted.Should().Be("`👤\u00a0Jane Doe (user-123)`");
     }
@@ -41,7 +42,7 @@ public class PrincipalIdFormatterTests
         var formatter = new PrincipalIdFormatter(principalMapper);
         var context = new ServiceResolutionContext("azurerm", null, "principal_id", "sp-456");
 
-        var formatted = formatter.TryFormat(context);
+        var formatted = formatter.TryFormat(context).ToCell();
 
         formatted.Should().Be("`💻\u00a0Terraform Deploy SP (sp-456)`");
     }
@@ -58,7 +59,7 @@ public class PrincipalIdFormatterTests
         var formatter = new PrincipalIdFormatter(principalMapper);
         var context = new ServiceResolutionContext("azurerm", null, "principal_id", "grp-789");
 
-        var formatted = formatter.TryFormat(context);
+        var formatted = formatter.TryFormat(context).ToCell();
 
         formatted.Should().Be("`👥\u00a0Platform Team (grp-789)`");
     }
@@ -75,7 +76,7 @@ public class PrincipalIdFormatterTests
         var formatter = new PrincipalIdFormatter(principalMapper);
         var context = new ServiceResolutionContext("azurerm", null, "principal_id", "user-999");
 
-        var formatted = formatter.TryFormat(context);
+        var formatted = formatter.TryFormat(context).ToCell();
 
         formatted.Should().BeNull();
     }

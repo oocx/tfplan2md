@@ -1,0 +1,233 @@
+/* The module and resource navigator. Plain links, so it works without scripts. The link of the section in view is
+   highlighted (scroll-spy: scroll-target-group and :target-current, 171 architecture §3.5.1). The symbols of actions
+   and severities are generated content with an alternative text, so a screen reader reads the word. */
+@layer components {
+  @scope (.navigator) {
+    :scope {
+      font-size: 0.875rem;
+      padding-block-end: var(--gap);
+      scrollbar-width: thin;
+    }
+
+    h2 {
+      margin: 0;
+      padding: 0.8rem 1rem 0.5rem;
+      font-size: 1rem;
+    }
+
+    :scope > ol {
+      scroll-target-group: auto;
+    }
+
+    ol {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Module header: name, findings, counts, and the mix of changes as a bar. It stays in view while its entries scroll. */
+    summary {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 0.7rem minmax(0, 1fr) auto auto;
+      gap: 0.3rem 0.5rem;
+      align-items: baseline;
+      padding: 0.6rem 1rem 0.5rem;
+      background: var(--bg);
+      border-block-end: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    summary::before {
+      content: "▸" / "";
+      color: var(--fg-muted);
+      transition: rotate 0.12s;
+    }
+
+    details[open] > summary::before {
+      rotate: 90deg;
+    }
+
+    summary > a {
+      color: var(--fg);
+      font-weight: 650;
+      text-decoration: none;
+      overflow-wrap: break-word;
+    }
+
+    summary > a:hover {
+      text-decoration: underline;
+    }
+
+    .counts {
+      grid-column: 3;
+      display: flex;
+      gap: 0.45rem;
+      font: 600 0.78rem var(--font-code);
+      white-space: nowrap;
+    }
+
+    .counts > span {
+      color: var(--tone);
+    }
+
+    .counts > span::before {
+      content: var(--glyph);
+    }
+
+    summary > b {
+      grid-column: 4;
+    }
+
+    .mix {
+      grid-column: 1/-1;
+      display: flex;
+      gap: 2px;
+      block-size: 0.3rem;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .mix > i {
+      flex: attr(data-n type(<number>), 1) 0 3px;
+      background: var(--tone);
+    }
+
+    details {
+      margin-block-end: 0.6rem;
+    }
+
+    /* An entry: action, name, type, findings. A long type moves to its own line, so nothing is cut off. */
+    li li > a {
+      display: grid;
+      grid-template-columns: 1.25rem minmax(0, 1fr) 2.4rem;
+      gap: 0.55rem;
+      align-items: start;
+      padding: 0.2rem 0.6rem 0.2rem 0.85rem;
+      border-inline-start: 3px solid transparent;
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    li li > a::before {
+      content: var(--glyph);
+      display: grid;
+      place-items: center;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      border-radius: 0.3rem;
+      font: 700 0.85rem/1 var(--font-code);
+      color: var(--tone);
+      background: color-mix(in oklab, var(--tone) 5%, transparent);
+    }
+
+    li:is([data-action="delete"], [data-action="replace"], [data-action="replace-keep"]) > a::before {
+      color: var(--bg);
+      background: var(--tone);
+    }
+
+    li li > a > span {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 0.6rem;
+      align-items: baseline;
+      line-height: 1.25rem;
+    }
+
+    li li > a em {
+      font-style: normal;
+      font-weight: 550;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    li li > a small {
+      flex: 1 0 auto;
+      max-inline-size: 100%;
+      text-align: end;
+      font-size: 0.76rem;
+      line-height: 1.1rem;
+      color: var(--fg-muted);
+      overflow-wrap: anywhere;
+    }
+
+    li li > a:hover {
+      background: var(--bg-subtle);
+    }
+
+    a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    li li > a:target-current {
+      border-inline-start-color: var(--accent);
+      background: var(--note-bg);
+    }
+
+    summary > a:target-current {
+      color: var(--accent);
+    }
+
+    /* Merged children hang below their parent. */
+    li li > ol {
+      margin-inline-start: 1.45rem;
+      border-inline-start: 1px solid var(--border);
+    }
+
+    /* Findings: always in the same column at the right edge. Shape and fill tell the severity, not only the color. */
+    b[data-severity] {
+      --tone: var(--fg-muted);
+      --mark: "i" / "findings, informational: ";
+      justify-self: end;
+      display: inline-flex;
+      gap: 0.25rem;
+      align-items: center;
+      padding: 0.05rem 0.4rem;
+      border: 1px solid var(--tone);
+      border-radius: 1rem;
+      font: 700 0.72rem/1.35 var(--font-code);
+      color: var(--tone);
+    }
+
+    b[data-severity]::before {
+      content: var(--mark);
+    }
+
+    b[data-severity="low"] {
+      --tone: var(--read);
+      --mark: "i" / "findings, low: ";
+    }
+
+    b[data-severity="medium"] {
+      --tone: var(--update);
+      --mark: "△" / "findings, up to medium: ";
+    }
+
+    b[data-severity="high"] {
+      --tone: var(--update);
+      --mark: "▲" / "findings, up to high: ";
+    }
+
+    b[data-severity="critical"] {
+      --tone: var(--delete);
+      --mark: "▲" / "findings, up to critical: ";
+    }
+
+    b:is([data-severity="high"], [data-severity="critical"]) {
+      color: var(--bg);
+      background: var(--tone);
+    }
+
+    @media (forced-colors: active) {
+      .mix {
+        forced-color-adjust: none;
+      }
+      li li > a:target-current {
+        border-inline-start-color: Highlight;
+      }
+    }
+  }
+}

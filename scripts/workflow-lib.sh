@@ -16,6 +16,37 @@ ROLES_DIR="$REPO_ROOT/.agents/roles"
 
 die() { echo "error: $*" >&2; exit 1; }
 
+# Review launchers (code-review.sh, codex-review.sh, review-report.sh) reserve
+# exit 1 for a REWORK verdict. A bad argument or an unwritable report path exits
+# 4 instead: nothing was reviewed, and the caller must not read it as REWORK.
+usage_die() { echo "error: $*" >&2; exit 4; }
+
+# require_option_value <flag> <number of remaining args> <value>: refuse a
+# missing or empty value, and a value that is another flag (`--model --report-only`).
+require_option_value() {
+    [ "$2" -ge 2 ] && [ -n "$3" ] && [ "${3#-}" = "$3" ] || usage_die "$1 needs a value"
+}
+
+# check_review_base <ref>: an explicit review base must be a commit on HEAD's
+# history. After a rebase the last reviewed SHA can still resolve while no longer
+# being an ancestor; `git diff <ref>...HEAD` would then start at an older merge
+# base and re-review old commits under the new label.
+check_review_base() {
+    git -C "$REPO_ROOT" rev-parse --verify --quiet "$1^{commit}" >/dev/null \
+        || usage_die "--base is not a commit: $1"
+    git -C "$REPO_ROOT" merge-base --is-ancestor "$1" HEAD \
+        || usage_die "--base $1 is not an ancestor of HEAD (rebased since the last review?).
+Pass the rebased commit with the same subject; list them with: git log --format='%h %s' origin/main..HEAD"
+}
+
+# check_report_writable <path>: fail before the reviewer runs, not after it answered.
+check_report_writable() {
+    local dir
+    dir="$(dirname "$1")"
+    { mkdir -p "$dir" 2>/dev/null && [ -w "$dir" ] && { [ ! -e "$1" ] || [ -w "$1" ]; }; } \
+        || usage_die "cannot write the report to $1"
+}
+
 require_jq() {
     command -v jq >/dev/null 2>&1 || die "jq is required (scripts/agent-doctor.sh)"
 }

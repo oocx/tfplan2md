@@ -1,0 +1,202 @@
+/* The drawing of replacement causes: nested lists with lines between a resource and what follows from it. From left to
+   right when there is room and the chain is short, otherwise from top to bottom. */
+@layer components {
+  @scope (.replacement-causes) {
+    h3 {
+      margin-block: 1rem 0.5rem;
+    }
+
+    > details {
+      margin-block-start: 0.6rem;
+    }
+
+    /* The table with the same data as a drawing. */
+    td > small {
+      display: block;
+      font-size: inherit;
+    }
+
+    th > code, td code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    tbody th {
+      font-weight: 400;
+    }
+
+    @container (width < 36rem) {
+      tbody th {
+        font-weight: 600;
+      }
+
+      td:nth-of-type(1)::before {
+        content: "Because of: ";
+        color: var(--fg-muted);
+      }
+    }
+
+    li > code, li > a > code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @scope (.chain) {
+    :scope, ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul {
+      --line: 2px solid var(--fg-muted);
+      position: relative;
+      display: grid;
+      gap: 0.7rem;
+      margin: 0.7rem 0 0 1.4rem;
+    }
+
+    /* From the eighth level on, the indentation stays the same, so a long chain still fits on a phone. */
+    ul ul ul ul ul ul ul ul {
+      margin-inline-start: 0;
+    }
+
+    ul > li {
+      position: relative;
+      min-inline-size: 0;
+    }
+
+    ul > li::before, ul > li::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: -0.9rem;
+    }
+
+    ul > li::before {
+      inset-block: -0.7rem 0;
+      border-inline-start: var(--line);
+    }
+
+    ul > li:last-child::before {
+      inset-block-end: auto;
+      block-size: 2.2rem;
+    }
+
+    ul > li::after {
+      inset-block-start: 1.5rem;
+      inline-size: 0.9rem;
+      border-block-start: var(--line);
+    }
+
+    summary {
+      padding-block: 1rem 0.3rem;
+    }
+
+    @container (width >= 54rem) {
+      :scope:not([data-rows], [data-single]) {
+        li {
+          display: flex;
+          align-items: center;
+        }
+
+        ul {
+          margin-block: 0;
+          margin-inline-start: 2.4rem;
+        }
+
+        ul::before {
+          content: "";
+          position: absolute;
+          inset-block-start: 50%;
+          inset-inline-start: -2.4rem;
+          inline-size: 1.2rem;
+          border-block-start: var(--line);
+        }
+
+        ul > li::before {
+          inset-block: -0.35rem;
+          inset-inline-start: -1.2rem;
+        }
+
+        ul > li:first-child::before {
+          inset-block-start: 50%;
+        }
+
+        ul > li:last-child::before {
+          inset-block-end: 50%;
+          block-size: auto;
+        }
+
+        ul > li:only-child::before {
+          display: none;
+        }
+
+        ul > li::after {
+          inset-block-start: 50%;
+          inset-inline-start: -1.2rem;
+          inline-size: 1.2rem;
+        }
+
+        details ul {
+          margin-inline-start: 1.2rem;
+        }
+
+        details > ul::before {
+          display: none;
+        }
+
+        .node {
+          flex: none;
+          inline-size: 15.75rem;
+        }
+      }
+    }
+
+    :scope[data-single] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+  }
+
+  @scope (.node) {
+    :scope {
+      max-inline-size: 22rem;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-inline-start: 0.3rem solid var(--tone);
+      border-radius: var(--radius);
+      background: var(--bg);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    :scope[data-start] {
+      border: 2px solid var(--tone);
+      border-inline-start-width: 0.3rem;
+      background: var(--bg-subtle);
+    }
+
+    :scope:target {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    small {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--fg-muted);
+    }
+
+    code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}

@@ -7,6 +7,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.Providers.MsGraph.Models;
 
@@ -93,8 +95,8 @@ internal sealed class MsGraphResourceViewModelFactory : IResourceViewModelFactor
             JsonFlattener.ConvertToFlatDictionary(context.Model.MaskedBeforeJson),
             JsonFlattener.ConvertToFlatDictionary(context.Model.MaskedAfterJson),
             context.ValueFormatterRegistry?.Identity);
-        context.Model.SummaryLeadHtml = summary.Lead;
-        context.Model.SummaryTrailHtml = summary.Trail;
+        context.Model.SummaryLead = summary.Lead;
+        context.Model.SummaryTrail = summary.Trail;
         context.Model.SummaryIdentityPath = summary.TenantId is null ? null : MsGraphSummaryComposer.TenantPath;
         context.Model.SummaryIdentityValue = summary.TenantId;
     }

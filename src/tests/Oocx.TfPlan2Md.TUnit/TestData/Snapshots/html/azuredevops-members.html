@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-…'; script-src 'sha256-…'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terraform Plan Report</title>
+<style>/* stylesheet */</style></head>
+<body>
+<header class="report-header">
+<h1>Terraform Plan Report</h1>
+<section class="verdict" aria-label="Verdict" data-verdict="clear">
+<p>✅ No plan errors, destroys, replacements or critical and high findings.</p></section></header>
+<nav class="navigator" aria-labelledby="navigator-heading">
+<h2 id="navigator-heading">Resources</h2>
+<ol>
+<li data-fm="0">
+<details open>
+<summary><a href="#m-root">root</a><span class="counts"><span data-action="create" title="Add">4</span></span><span class="mix" aria-hidden="true"><i data-action="create" data-n="4"></i></span></summary>
+<ol>
+<li data-action="create" data-fp="0" data-ft="1"><a href="#r-azuredevops_group_membership-readers" title="azuredevops_group_membership.readers"><span><em>readers</em> <small>group_membership</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="1"><a href="#r-azuredevops_group_membership-mixed_readers" title="azuredevops_group_membership.mixed_readers"><span><em>mixed_readers</em> <small>group_membership</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="0"><a href="#r-azuredevops_group-engineering" title="azuredevops_group.engineering"><span><em>engineering</em> <small>group</small></span></a></li>
+<li data-action="create" data-fp="0" data-ft="2"><a href="#r-azuredevops_team-platform_team" title="azuredevops_team.platform_team"><span><em>platform_team</em> <small>team</small></span></a></li></ol></details></li></ol></nav>
+<main>
+<ol class="tally" aria-hidden="true">
+<li data-fm="0">
+<ol>
+<li data-action="create" data-fp="0" data-ft="1"></li>
+<li data-action="create" data-fp="0" data-ft="1"></li>
+<li data-action="create" data-fp="0" data-ft="0"></li>
+<li data-action="create" data-fp="0" data-ft="2"></li></ol></li></ol>
+<search class="toolbar" aria-label="Filters and view">
+<div>
+<p><a href="#summary-heading">Summary</a> <span data-action="create" title="Add">➕ 4</span></p>
+<p><strong data-slot="shown"></strong> of 4 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<div popover id="filters">
+<form>
+<h2>Filters</h2>
+<fieldset><legend>Action</legend>
+<label><input type="checkbox" id="fa-create" checked> ➕ Add (4)</label></fieldset>
+<fieldset><legend>Resource type</legend>
+<label><input type="checkbox" id="ft-0" checked> <code>azuredevops_group</code> (1)</label>
+<label><input type="checkbox" id="ft-1" checked> <code>azuredevops_group_membership</code> (2)</label>
+<label><input type="checkbox" id="ft-2" checked> <code>azuredevops_team</code> (1)</label></fieldset><button type="reset">Show all</button></form></div>
+<div popover id="view">
+<h2>View</h2>
+<fieldset><legend>Resource sections</legend>
+<label><input type="radio" name="sections" id="xs-default" checked> As rendered</label>
+<label><input type="radio" name="sections" id="xs-open"> Expand all</label>
+<label><input type="radio" name="sections" id="xs-closed"> Collapse all</label></fieldset>
+<fieldset><legend>Large value changes</legend>
+<label><input type="radio" name="diff" id="xd-inline" checked> Inline</label>
+<label><input type="radio" name="diff" id="xd-split"> Side by side</label></fieldset>
+<fieldset><legend>Theme</legend>
+<label><input type="radio" name="theme" id="xt-auto" checked> Auto</label>
+<label><input type="radio" name="theme" id="xt-light"> Light</label>
+<label><input type="radio" name="theme" id="xt-dark"> Dark</label></fieldset>
+<p>Print (Ctrl+P) opens every section and prints all resources, whatever the filters.</p>
+<p id="keys" hidden>Keys: <kbd>j</kbd> / <kbd>k</kbd> next or previous resource, <kbd>e</kbd> open or close it, <kbd>/</kbd> search.</p></div></div></search>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Summary</h2>
+<table class="counts">
+<caption>Changes by action</caption>
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Count</th><th scope="col">Resource types</th></tr></thead>
+<tbody>
+<tr><th scope="row">➕ Add</th><td>4</td><td>
+<ul>
+<li>1 <code>azuredevops_group</code></li>
+<li>2 <code>azuredevops_group_membership</code></li>
+<li>1 <code>azuredevops_team</code></li></ul></td></tr></tbody><tfoot>
+<tr><th scope="row">Total</th><td>4</td><td></td></tr></tfoot></table></section>
+<section class="changes" aria-labelledby="changes-heading">
+<h2 id="changes-heading">Resource changes</h2>
+<section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
+<h3 id="mh-root">📦 Module root</h3>
+<article class="resource" id="r-azuredevops_group_membership-readers" data-action="create" data-address="azuredevops_group_membership.readers" data-fp="0" data-ft="1">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_group_membership</span> <code>readers</code></h4></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">group</th><td><button type="button" interestfor="idp-0" popovertarget="idp-0" popovertargetaction="show" aria-label="👥 Readers, show ID"><code>👥 Readers</code></button></td></tr></tbody></table>
+<section class="member-table" aria-label="Members of azuredevops_group_membership.readers">
+<table>
+<caption>Members</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Member</th></tr></thead>
+<tbody>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-1" popovertarget="idp-1" popovertargetaction="show" aria-label="👤 Build Service, show ID"><code>👤 Build Service</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-2" popovertarget="idp-2" popovertargetaction="show" aria-label="👤 Deploy Service Principal, show ID"><code data-wrap="words">👤 Deploy Service Principal</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-3" popovertarget="idp-3" popovertargetaction="show" aria-label="👥 Security Auditors, show ID"><code>👥 Security Auditors</code></button></th></tr></tbody></table></section>
+<details class="identifiers">
+<summary>🆔 Identifiers (4)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Readers</td><td><code data-wrap="long">vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></td><td>mapping: azdoGroups</td></tr>
+<tr><td>Build Service</td><td><code data-wrap="long">aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></td><td>mapping: azdoUsers</td></tr>
+<tr><td>Deploy Service Principal</td><td><code data-wrap="long">svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw</code></td><td>mapping: azdoUsers</td></tr>
+<tr><td>Security Auditors</td><td><code data-wrap="long">vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3</code></td><td>mapping: azdoGroups</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-0" role="group" aria-label="ID of Readers">
+<p><strong>Readers</strong></p>
+<p>ID <code data-wrap="long" data-copy>vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoGroups</p></div>
+<div class="value-popover" popover id="idp-1" role="group" aria-label="ID of Build Service">
+<p><strong>Build Service</strong></p>
+<p>ID <code data-wrap="long" data-copy>aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoUsers</p></div>
+<div class="value-popover" popover id="idp-2" role="group" aria-label="ID of Deploy Service Principal">
+<p><strong>Deploy Service Principal</strong></p>
+<p>ID <code data-wrap="long" data-copy>svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoUsers</p></div>
+<div class="value-popover" popover id="idp-3" role="group" aria-label="ID of Security Auditors">
+<p><strong>Security Auditors</strong></p>
+<p>ID <code data-wrap="long" data-copy>vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3</code></p>
+<p>Source: mapping: azdoGroups</p></div></div></details></article>
+<article class="resource" id="r-azuredevops_group_membership-mixed_readers" data-action="create" data-address="azuredevops_group_membership.mixed_readers" data-fp="0" data-ft="1">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_group_membership</span> <code>mixed_readers</code></h4></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">group</th><td><button type="button" interestfor="idp-4" popovertarget="idp-4" popovertargetaction="show" aria-label="👥 Readers, show ID"><code>👥 Readers</code></button></td></tr></tbody></table>
+<section class="member-table" aria-label="Members of azuredevops_group_membership.mixed_readers">
+<table>
+<caption>Members</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Member</th></tr></thead>
+<tbody>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-5" popovertarget="idp-5" popovertargetaction="show" aria-label="👤 Build Service, show ID"><code>👤 Build Service</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-6" popovertarget="idp-6" popovertargetaction="show" aria-label="👤 Deploy Service Principal, show ID"><code data-wrap="words">👤 Deploy Service Principal</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-7" popovertarget="idp-7" popovertargetaction="show" aria-label="👥 Security Auditors, show ID"><code>👥 Security Auditors</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="aad.Uy0xLTktMTU1…ODg4ODg4, show full ID"><code>aad.Uy0xLTktMTU1…ODg4ODg4</code></button></th></tr></tbody></table></section>
+<details class="identifiers">
+<summary>🆔 Identifiers (4)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Readers</td><td><code data-wrap="long">vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></td><td>mapping: azdoGroups</td></tr>
+<tr><td>Build Service</td><td><code data-wrap="long">aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></td><td>mapping: azdoUsers</td></tr>
+<tr><td>Deploy Service Principal</td><td><code data-wrap="long">svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw</code></td><td>mapping: azdoUsers</td></tr>
+<tr><td>Security Auditors</td><td><code data-wrap="long">vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3</code></td><td>mapping: azdoGroups</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-4" role="group" aria-label="ID of Readers">
+<p><strong>Readers</strong></p>
+<p>ID <code data-wrap="long" data-copy>vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoGroups</p></div>
+<div class="value-popover" popover id="idp-5" role="group" aria-label="ID of Build Service">
+<p><strong>Build Service</strong></p>
+<p>ID <code data-wrap="long" data-copy>aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoUsers</p></div>
+<div class="value-popover" popover id="idp-6" role="group" aria-label="ID of Deploy Service Principal">
+<p><strong>Deploy Service Principal</strong></p>
+<p>ID <code data-wrap="long" data-copy>svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoUsers</p></div>
+<div class="value-popover" popover id="idp-7" role="group" aria-label="ID of Security Auditors">
+<p><strong>Security Auditors</strong></p>
+<p>ID <code data-wrap="long" data-copy>vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3</code></p>
+<p>Source: mapping: azdoGroups</p></div>
+<div class="value-popover" popover id="rid-0" data-print role="group" aria-label="Full ID">
+<p>Full ID <code data-wrap="long" data-copy>aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC04ODg4ODg4ODg4</code></p></div></div></details></article>
+<article class="resource" id="r-azuredevops_group-engineering" data-action="create" data-address="azuredevops_group.engineering" data-fp="0" data-ft="0">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_group</span> <code>engineering</code></h4><span> — <code>Engineering Leads</code> | ➕ 3 members</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">description</th><td><code data-wrap="words">Engineering leads with nested group and service principal memberships</code></td></tr>
+<tr><th scope="row">descriptor</th><td><button type="button" interestfor="idp-8" popovertarget="idp-8" popovertargetaction="show" aria-label="👥 Engineering Leads, show ID"><code>👥 Engineering Leads</code></button></td></tr>
+<tr><th scope="row">display_name</th><td><code>Engineering Leads</code></td></tr></tbody></table>
+<section class="member-table" aria-label="Members of azuredevops_group.engineering">
+<table>
+<caption>Members</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Member</th></tr></thead>
+<tbody>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-9" popovertarget="idp-9" popovertargetaction="show" aria-label="👥 Security Auditors, show ID"><code>👥 Security Auditors</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-10" popovertarget="idp-10" popovertargetaction="show" aria-label="👤 Deploy Service Principal, show ID"><code data-wrap="words">👤 Deploy Service Principal</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-11" popovertarget="idp-11" popovertargetaction="show" aria-label="👤 Build Service, show ID"><code>👤 Build Service</code></button></th></tr></tbody></table></section>
+<details class="identifiers">
+<summary>🆔 Identifiers (4)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Engineering Leads</td><td><code data-wrap="long">vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC05OTk5OTk5OTk5</code></td><td>mapping: azdoGroups</td></tr>
+<tr><td>Security Auditors</td><td><code data-wrap="long">vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3</code></td><td>mapping: azdoGroups</td></tr>
+<tr><td>Deploy Service Principal</td><td><code data-wrap="long">svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw</code></td><td>mapping: azdoUsers</td></tr>
+<tr><td>Build Service</td><td><code data-wrap="long">aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></td><td>mapping: azdoUsers</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-8" role="group" aria-label="ID of Engineering Leads">
+<p><strong>Engineering Leads</strong></p>
+<p>ID <code data-wrap="long" data-copy>vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC05OTk5OTk5OTk5</code></p>
+<p>Source: mapping: azdoGroups</p></div>
+<div class="value-popover" popover id="idp-9" role="group" aria-label="ID of Security Auditors">
+<p><strong>Security Auditors</strong></p>
+<p>ID <code data-wrap="long" data-copy>vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC03Nzc3Nzc3Nzc3</code></p>
+<p>Source: mapping: azdoGroups</p></div>
+<div class="value-popover" popover id="idp-10" role="group" aria-label="ID of Deploy Service Principal">
+<p><strong>Deploy Service Principal</strong></p>
+<p>ID <code data-wrap="long" data-copy>svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoUsers</p></div>
+<div class="value-popover" popover id="idp-11" role="group" aria-label="ID of Build Service">
+<p><strong>Build Service</strong></p>
+<p>ID <code data-wrap="long" data-copy>aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoUsers</p></div></div></details></article>
+<article class="resource" id="r-azuredevops_team-platform_team" data-action="create" data-address="azuredevops_team.platform_team" data-fp="0" data-ft="2">
+<details>
+<summary>
+<h4><strong>➕ Add</strong> <span>azuredevops_team</span> <code>platform_team</code></h4><span> — <code>🆔 Platform Team</code> | ➕ 2 members | ➕ 2 administrators</span></summary>
+<div>
+<table class="attr-table" data-sides="1" aria-label="Attributes">
+<thead>
+<tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">description</th><td><code data-wrap="words">Team with long mapped descriptors</code></td></tr>
+<tr><th scope="row">id</th><td><code>team-long-descriptors</code></td></tr>
+<tr><th scope="row">name</th><td><code>🆔 Platform Team</code></td></tr>
+<tr><th scope="row">project_id</th><td><button type="button" interestfor="idp-12" popovertarget="idp-12" popovertargetaction="show" aria-label="📋 Platform Engineering, show ID"><code>📋 Platform Engineering</code></button></td></tr></tbody></table>
+<section class="member-table" aria-label="Members of azuredevops_team.platform_team">
+<table>
+<caption>Members</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Member</th></tr></thead>
+<tbody>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-13" popovertarget="idp-13" popovertargetaction="show" aria-label="👤 Deploy Service Principal, show ID"><code data-wrap="words">👤 Deploy Service Principal</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-14" popovertarget="idp-14" popovertargetaction="show" aria-label="👥 Readers, show ID"><code>👥 Readers</code></button></th></tr></tbody></table></section>
+<section class="member-table" aria-label="Administrators of azuredevops_team.platform_team">
+<table>
+<caption>Administrators</caption>
+<thead>
+<tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Administrator</th></tr></thead>
+<tbody>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-15" popovertarget="idp-15" popovertargetaction="show" aria-label="👥 Engineering Leads, show ID"><code>👥 Engineering Leads</code></button></th></tr>
+<tr data-change="added"><td><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><button type="button" interestfor="idp-16" popovertarget="idp-16" popovertargetaction="show" aria-label="👤 Build Service, show ID"><code>👤 Build Service</code></button></th></tr></tbody></table></section>
+<details class="identifiers">
+<summary>🆔 Identifiers (5)</summary>
+<table>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td>Platform Engineering</td><td><code>00000000-0000-0000-0000-000000000001</code></td><td>mapping: azdoProjects</td></tr>
+<tr><td>Deploy Service Principal</td><td><code data-wrap="long">svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw</code></td><td>mapping: azdoUsers</td></tr>
+<tr><td>Readers</td><td><code data-wrap="long">vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></td><td>mapping: azdoGroups</td></tr>
+<tr><td>Engineering Leads</td><td><code data-wrap="long">vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC05OTk5OTk5OTk5</code></td><td>mapping: azdoGroups</td></tr>
+<tr><td>Build Service</td><td><code data-wrap="long">aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></td><td>mapping: azdoUsers</td></tr></tbody></table></details>
+<div class="value-popover" popover id="idp-12" role="group" aria-label="ID of Platform Engineering">
+<p><strong>Platform Engineering</strong></p>
+<p>ID <code data-copy>00000000-0000-0000-0000-000000000001</code></p>
+<p>Source: mapping: azdoProjects</p></div>
+<div class="value-popover" popover id="idp-13" role="group" aria-label="ID of Deploy Service Principal">
+<p><strong>Deploy Service Principal</strong></p>
+<p>ID <code data-wrap="long" data-copy>svc.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0yMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoUsers</p></div>
+<div class="value-popover" popover id="idp-14" role="group" aria-label="ID of Readers">
+<p><strong>Readers</strong></p>
+<p>ID <code data-wrap="long" data-copy>vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoGroups</p></div>
+<div class="value-popover" popover id="idp-15" role="group" aria-label="ID of Engineering Leads">
+<p><strong>Engineering Leads</strong></p>
+<p>ID <code data-wrap="long" data-copy>vssgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC05OTk5OTk5OTk5</code></p>
+<p>Source: mapping: azdoGroups</p></div>
+<div class="value-popover" popover id="idp-16" role="group" aria-label="ID of Build Service">
+<p><strong>Build Service</strong></p>
+<p>ID <code data-wrap="long" data-copy>aad.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw</code></p>
+<p>Source: mapping: azdoUsers</p></div></div></details></article></section></section></main>
+<script>/* script */</script></body></html>

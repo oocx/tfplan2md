@@ -96,7 +96,7 @@ public class CliParserTests
         // Assert (grouped by BeNull and BeFalse)
 
         options.InputFile.Should().BeNull();
-        options.OutputFile.Should().BeNull();
+        options.OutputJobs.Should().Equal(new OutputJob(OutputFormat.Markdown, null));
         options.TemplatePath.Should().BeNull();
         options.ReportTitle.Should().BeNull();
         options.PrincipalMappingFile.Should().BeNull();
@@ -242,7 +242,7 @@ public class CliParserTests
         var options = CliParser.Parse(args);
 
         // Assert
-        options.OutputFile.Should().Be("output.md");
+        options.OutputJobs.Should().Equal(new OutputJob(OutputFormat.Markdown, "output.md"));
     }
 
     [Test]
@@ -255,7 +255,7 @@ public class CliParserTests
         var options = CliParser.Parse(args);
 
         // Assert
-        options.OutputFile.Should().Be("output.md");
+        options.OutputJobs.Should().Equal(new OutputJob(OutputFormat.Markdown, "output.md"));
     }
 
     [Test]
@@ -445,7 +445,7 @@ public class CliParserTests
 
         // Assert
         options.InputFile.Should().Be("plan.json");
-        options.OutputFile.Should().Be("output.md");
+        options.OutputJobs.Should().Equal(new OutputJob(OutputFormat.Markdown, "output.md"));
         options.TemplatePath.Should().Be("custom.sbn");
         options.ShowSensitive.Should().BeTrue();
         options.ShowUnchangedValues.Should().BeTrue();
@@ -664,7 +664,7 @@ public class CliParserTests
         // Assert
         options.Debug.Should().BeTrue();
         options.InputFile.Should().Be("plan.json");
-        options.OutputFile.Should().Be("output.md");
+        options.OutputJobs.Should().Equal(new OutputJob(OutputFormat.Markdown, "output.md"));
         options.ShowSensitive.Should().BeTrue();
     }
 

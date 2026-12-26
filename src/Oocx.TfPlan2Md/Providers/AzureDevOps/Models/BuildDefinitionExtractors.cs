@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 
@@ -61,8 +62,9 @@ internal static class BuildDefinitionExtractors
     /// </summary>
     /// <param name="state">Terraform state object containing variable array.</param>
     /// <param name="sensitivity">The same side's sensitivity structure, or <c>null</c> when sensitive values are shown.</param>
+    /// <param name="unknown">The <c>after_unknown</c> structure when the state is the one after the change.</param>
     /// <returns>Collection of extracted variable values.</returns>
-    public static IReadOnlyList<BuildDefinitionVariableValues> ExtractVariables(object? state, object? sensitivity = null)
+    public static IReadOnlyList<BuildDefinitionVariableValues> ExtractVariables(object? state, object? sensitivity = null, object? unknown = null)
     {
         if (state is not JsonElement element || element.ValueKind != JsonValueKind.Object)
         {
@@ -91,7 +93,8 @@ internal static class BuildDefinitionExtractors
                     extras)
                 {
                     SecretValue = GetString(varElement, "secret_value"),
-                    MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys.Concat(extras.Keys))
+                    MaskedFields = VariableSensitivity.MaskedFields(marks, VariableColumnKeys.Concat(extras.Keys)),
+                    UnknownFields = VariableSensitivity.MarkedFields(VariableSensitivity.ElementMarks(unknown, "variable", index), VariableColumnKeys)
                 });
             }
         }
@@ -246,7 +249,8 @@ internal record BuildDefinitionVariableValues(
     IReadOnlyDictionary<string, string>? ExtraAttributes = null)
 {
     /// <summary>
-    /// Gets the value of the separate <c>secret_value</c> attribute. It is only compared and never shown.
+    /// Gets the raw <c>secret_value</c>. It is only compared, so the HTML report shows a rotated secret as a changed,
+    /// hidden value.
     /// </summary>
     public string? SecretValue { get; init; }
 
@@ -255,6 +259,12 @@ internal record BuildDefinitionVariableValues(
     /// (docs/issues/167-rendering-fixes/analysis.md, D2/D3).
     /// </summary>
     public IReadOnlySet<string> MaskedFields { get; init; } = new HashSet<string>();
+
+    /// <summary>
+    /// Gets the fields of this instance that are known only after apply. The HTML report shows them when a name occurs more
+    /// than once.
+    /// </summary>
+    public IReadOnlySet<string> UnknownFields { get; init; } = new HashSet<string>();
 
     /// <summary>
     /// Gets a value indicating whether a per-element sensitivity mark covers the name.

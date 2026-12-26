@@ -12,7 +12,7 @@ namespace Oocx.TfPlan2Md.Providers.AzApi;
 /// Related feature: docs/features/047-provider-code-separation/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider module implements multiple narrow capability interfaces (IProvider, IValueFormatterProvider, IIconRegistrationProvider) for contribution model. This design reduces overall coupling by removing need for a single monolithic interface.")]
-internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider
+internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IHtmlResourceViewProvider
 {
     /// <summary>
     /// Optional formatter for enriched Azure scope display.
@@ -99,7 +99,7 @@ internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconReg
     public void RegisterIconProviders(IconProviderRegistry registry)
     {
         var resourceName = "Oocx.TfPlan2Md.Providers.Shared.Icons.azure-common-icons.json";
-        registry.Register(new MatchPattern("(^azapi$|.*/azapi$)", null, null, null), new FileBasedIconProvider(resourceName));
+        registry.Register(new MatchPattern("(^azapi$|.*/azapi$)", null, null, null), FileBasedIconProvider.ForResource(resourceName));
     }
 
     /// <summary>
@@ -112,6 +112,16 @@ internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconReg
         registry.Register(new AzApiUpdateResourceRenderer());
         registry.Register(new AzApiOutputValuesRenderer());
     }
+
+    /// <summary>
+    /// Creates the AzApi HTML views (docs/features/171-html-output/architecture.md §3.7 step 4).
+    /// </summary>
+    /// <returns>The views.</returns>
+    public IEnumerable<HtmlGeneration.Views.IHtmlResourceView> CreateHtmlResourceViews()
+        => Html.AzApiHtmlView.CreateAll(
+            _roleDefinitionResolver ?? AzureRoleDefinitionResolver.CreateBuiltIn(),
+            _principalMapper ?? new NullPrincipalMapper(),
+            _scopeFormatter);
 
     /// <summary>
     /// Registers AzApi-specific attribute change filters.

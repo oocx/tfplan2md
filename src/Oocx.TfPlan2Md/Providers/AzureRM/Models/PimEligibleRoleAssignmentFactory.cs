@@ -7,6 +7,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Platforms.Azure.Identity;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -15,6 +17,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 /// Applies summary overrides for AzureRM PIM eligible role assignments.
 /// Related feature: docs/features/063-azure-display-enhancements/specification.md.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Builds one line from the role, scope and principal of a resource as display parts (docs/features/171-html-output/).")]
 internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFactory
 {
     /// <summary>
@@ -90,12 +93,12 @@ internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFacto
             ? AzureRoleAssignmentAttributes.RoleDefinitionName
             : AzureRoleAssignmentAttributes.RoleDefinitionId;
         var roleSummary = FormatAttributeValueTable(roleAttributeName, roleName, null);
-        var roleSummaryHtml = FormatAttributeValueSummary(roleAttributeName, roleName + AzureSummaryMarkers.ForRole(context, roleInfo), null);
-        var principalSummary = FormatPrincipalSummary(GetPrincipalIcon(principalType), principalName, isSummaryHtml: false);
-        var principalSummaryHtml = BuildPrincipalSummaryHtml(context, principalId, principalType, principalName);
+        var roleDetails = SummaryDisplay(roleAttributeName, roleName).WithIdentity(AzureSummaryIdentities.ForRole(context, roleInfo));
+        var principalSummary = FormatCodeTable(IdentityServices.Label(GetPrincipalIcon(principalType), principalName));
+        var principalDetails = BuildPrincipalDetails(context, principalId, principalType, principalName);
 
         context.Model.Summary = $"Assign {roleSummary} to {principalSummary}";
-        context.Model.SummaryHtml = BuildSummaryHtml(context.Model, roleSummaryHtml, principalSummaryHtml);
+        ResourceSummaryHtmlBuilder.Apply(context.Model, DisplayValue.Join(" to ", roleDetails, principalDetails)!.Surround("Assign "));
     }
 
     /// <summary>
@@ -105,52 +108,18 @@ internal sealed class PimEligibleRoleAssignmentFactory : IResourceViewModelFacto
     /// <param name="principalId">The principal ID, or <c>null</c>.</param>
     /// <param name="principalType">The principal type of the resource or the mapping file, or <c>null</c>.</param>
     /// <param name="principalName">The mapped name, or the raw ID.</param>
-    /// <returns>The HTML for the summary line.</returns>
-    private string BuildPrincipalSummaryHtml(ApplyViewModelContext context, string? principalId, string? principalType, string principalName)
+    /// <returns>The principal for the summary line.</returns>
+    private DisplayValue BuildPrincipalDetails(ApplyViewModelContext context, string? principalId, string? principalType, string principalName)
     {
         var typeIcon = GetPrincipalIcon(principalType);
-        if (AzureSummaryMarkers.ForPrincipal(context.ValueFormatterRegistry?.Identity, _principalMapper, principalId) is { } marker)
+        if (AzureSummaryIdentities.ForPrincipal(context.ValueFormatterRegistry?.Identity, _principalMapper, principalId) is { } reference)
         {
-            return FormatPrincipalSummary(AzureSummaryMarkers.KindIcon(_principalMapper, principalId!, typeIcon), principalName + marker, isSummaryHtml: true);
+            return DisplayValue.Code(IdentityServices.Label(AzureSummaryIdentities.KindIcon(_principalMapper, principalId!, typeIcon), principalName)).WithIdentity(reference);
         }
 
         // An ID that the mapping file does not name shows the name of its table cell, for example from the plan.
         return SummaryLineIdentity.TryFormat(context.Model, AzureRoleAssignmentAttributes.PrincipalId, principalId)
-            ?? FormatPrincipalSummary(
-                typeIcon,
-                principalName + SummaryLineIdentity.AmbiguityMarker(context.Model, AzureRoleAssignmentAttributes.PrincipalId, principalId),
-                isSummaryHtml: true);
+            ?? DisplayValue.Code(IdentityServices.Label(typeIcon, principalName))
+                .WithIdentity(SummaryLineIdentity.Ambiguity(context.Model, AzureRoleAssignmentAttributes.PrincipalId, principalId));
     }
-
-    /// <summary>
-    /// Builds the summary HTML string using the role and principal summaries.
-    /// </summary>
-    /// <param name="model">The resource change model.</param>
-    /// <param name="roleSummaryHtml">The formatted role summary HTML.</param>
-    /// <param name="principalSummaryHtml">The formatted principal summary HTML.</param>
-    /// <returns>Summary HTML string for the resource.</returns>
-    private static string BuildSummaryHtml(ResourceChangeModel model, string roleSummaryHtml, string principalSummaryHtml)
-    {
-        var prefix = ResourceSummaryHtmlBuilder.BuildSummaryPrefix(model);
-        return $"{prefix} — Assign {roleSummaryHtml} to {principalSummaryHtml}";
-    }
-
-    /// <summary>
-    /// Formats the principal summary with a type-aware icon when available.
-    /// </summary>
-    /// <param name="icon">The icon of the principal's type, or an empty string.</param>
-    /// <param name="principalName">The resolved principal name.</param>
-    /// <param name="isSummaryHtml">Whether to format for summary HTML output.</param>
-    /// <returns>Formatted principal summary value.</returns>
-    private static string FormatPrincipalSummary(string icon, string principalName, bool isSummaryHtml)
-    {
-        if (string.IsNullOrWhiteSpace(icon))
-        {
-            return isSummaryHtml ? FormatCodeSummary(principalName) : FormatCodeTable(principalName);
-        }
-
-        var iconValue = $"{icon} {principalName}";
-        return isSummaryHtml ? FormatIconValueSummary(iconValue) : FormatIconValueTable(iconValue);
-    }
-
 }

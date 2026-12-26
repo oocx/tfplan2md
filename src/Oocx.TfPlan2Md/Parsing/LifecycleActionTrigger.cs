@@ -8,5 +8,6 @@ public record LifecycleActionTrigger(
     string TriggeringResourceAddress,
     string ActionTriggerEvent,
     int? ActionTriggerBlockIndex = null,
-    int? ActionsListIndex = null
+    int? ActionsListIndex = null,
+    string? OnFailure = null
 );

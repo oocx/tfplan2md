@@ -188,7 +188,7 @@ internal sealed class LifecycleTimelineHtmlView : IHtmlResourceView
     /// <param name="side">The rule on one side, or <c>null</c>.</param>
     /// <returns>The reasons.</returns>
     private static StateGap Gaps(LifecycleSide? side)
-        => side is null or { IsOff: true } ? StateGap.None : side.Enabled.Gap | side.Gaps(LifecycleData.Current) | side.Gaps(LifecycleData.Snapshots) | side.Gaps(LifecycleData.Versions);
+        => side is null or { IsOff: true } ? StateGap.None : side.Enabled.Gap | side.TierGaps(LifecycleData.Current) | side.TierGaps(LifecycleData.Snapshots) | side.TierGaps(LifecycleData.Versions);
 
     /// <summary>
     /// Tells whether a rule has limits on both sides, but counts the days from different events.

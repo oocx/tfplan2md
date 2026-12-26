@@ -22,9 +22,6 @@ internal sealed class PolicyFlowView
     /// <summary>The policy.</summary>
     private readonly PolicyFlow _flow;
 
-    /// <summary>Names the resources behind values known only after apply.</summary>
-    private readonly UnknownSources _sources;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="PolicyFlowView"/> class.
     /// </summary>
@@ -34,7 +31,6 @@ internal sealed class PolicyFlowView
     {
         _context = context;
         _flow = flow;
-        _sources = new UnknownSources(context.Model.PlanResources, context.Model.Configuration);
     }
 
     /// <summary>
@@ -67,7 +63,7 @@ internal sealed class PolicyFlowView
         remarks.Next().Text("This is what happens under this policy. Other policies can apply too.");
         if (_flow.More() is { Count: > 0 } more)
         {
-            remarks.WriteNames("The policy has more settings, which are only in the table: ", more, ".");
+            remarks.WriteNames("The policy has more settings, which are not shown here: ", more, ".");
         }
 
         remarks.End();
@@ -102,7 +98,7 @@ internal sealed class PolicyFlowView
         var items = new List<PolicyItem>();
         foreach (var condition in _flow.Conditions(step, isExclusion))
         {
-            foreach (var item in _flow.WithSources(condition, _sources).Marked())
+            foreach (var item in _flow.WithSources(condition, _context.UnknownSources).Marked())
             {
                 var known = items.FindIndex(other => other.Mark == item.Mark && IsSamePart(other, item));
                 if (known < 0)

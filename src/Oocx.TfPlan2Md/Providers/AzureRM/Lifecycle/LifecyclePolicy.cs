@@ -122,12 +122,13 @@ internal sealed class LifecyclePolicy(ResourceChangeModel resource, IReadOnlyLis
         => StateNode.Of(change, before)?["rule"].Filled() ?? [];
 
     /// <summary>
-    /// Compares the filters of two rules.
+    /// Compares the filters of two rules. Filters that cannot be read completely do not show that two rules are the same.
     /// </summary>
     /// <param name="left">One rule.</param>
     /// <param name="right">The other rule.</param>
-    /// <returns><c>true</c> if they look the same.</returns>
-    private static bool SameFilters(StateNode left, StateNode right) => StateNode.LookTheSame(left["filters"], right["filters"]);
+    /// <returns><c>true</c> if they are certainly the same.</returns>
+    private static bool SameFilters(StateNode left, StateNode right)
+        => left["filters"].IsReadable() && right["filters"].IsReadable() && StateNode.LookTheSame(left["filters"], right["filters"]);
 
     /// <summary>
     /// Takes the only matching rule out of a list.

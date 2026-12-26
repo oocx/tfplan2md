@@ -301,6 +301,73 @@ public class HtmlLifecycleTimelineTests
         InsightPlans.Notes(html).Should().BeEmpty();
     }
 
+    /// <summary>
+    /// A sensitive filter could be any filter, so a new rule is not the renamed form of a removed one (review #19).
+    /// </summary>
+    [Test]
+    [Arguments("{\"rule\": [{\"filters\": true}]}", "{}")]
+    [Arguments("{\"rule\": [{\"filters\": [{\"prefix_match\": [true]}]}]}", "{}")]
+    [Arguments("{}", "{\"rule\": [{\"filters\": [{\"prefix_match\": [true]}]}]}")]
+    public void RuleWithSensitiveFilters_IsNotARenamedOne(string beforeMarks, string afterMarks)
+    {
+        var html = InsightPlans.Render(
+            [InsightPlans.Change(Address, "update", Policy(Rule(Days(Changed, delete: 30), name: "old")), Policy(Rule(Days(Changed, delete: 30), name: "new")), beforeSensitive: beforeMarks, afterSensitive: afterMarks)]);
+
+        View(html).Should().Contain("New rule new").And.Contain("Removed rule old");
+        InsightPlans.Notes(html).Should().ContainSingle().Which.Should().Contain("Rule new is new and deletes current data 30 days after the last change.");
+    }
+
+    [Test]
+    [Arguments("{}")]
+    [Arguments("[{}]")]
+    [Arguments("[]")]
+    [Arguments("null")]
+    [Arguments("[{\"blob_types\": [[]]}, {}]")]
+    public void RenamedRuleWithEmptyFilters_IsOneRule(string filters)
+    {
+        string Rules(string name) => Policy($$"""{"name": "{{name}}", "enabled": true, "filters": {{filters}}, "actions": [{"base_blob": [{"delete_after_days_since_modification_greater_than": 30}]}]}""");
+
+        var html = InsightPlans.Render([InsightPlans.Change(Address, "update", Rules("old"), Rules("new"))]);
+
+        View(html).Should().Contain("Rule old → new applies to");
+        InsightPlans.Notes(html).Should().BeEmpty();
+    }
+
+    [Test]
+    public void RulesWithFiltersKnownAfterApply_AreNotRenamedOnes()
+    {
+        var html = InsightPlans.Render(
+            [InsightPlans.Change(Address, "update", Policy(Rule(Days(Changed, delete: 30), name: "old")), Policy(Rule(Days(Changed, delete: 30), name: "new")), unknown: "{\"rule\": [{\"filters\": true}]}")]);
+
+        View(html).Should().Contain("New rule new").And.Contain("Removed rule old");
+    }
+
+    /// <summary>
+    /// The days since the last move decide when data goes to the archive tier, so a stay cannot be compared without them.
+    /// Deletion does not depend on them (review #19).
+    /// </summary>
+    [Test]
+    public void SensitiveDaysSinceTheLastMove_AreNamed_AndHideNoDeletion()
+    {
+        const string wait = "\"tier_to_archive_after_days_since_last_tier_change_greater_than\": 60,";
+        const string marks = "{\"rule\": [{\"actions\": [{\"base_blob\": [{\"tier_to_archive_after_days_since_last_tier_change_greater_than\": true}]}]}]}";
+        var html = InsightPlans.Render(
+            [InsightPlans.Change(Address, "update", Policy(Rule(Days(Changed, cool: 10, archive: 20, delete: 365) + wait)), Policy(Rule(Days(Changed, cool: 10, archive: 20, delete: 300))), beforeSensitive: marks)]);
+
+        View(html).Should().Contain("Parts that are sensitive are not drawn and were not compared.");
+        InsightPlans.Notes(html).Should().ContainSingle().Which.Should().Contain("deletes current data earlier: 300 days");
+    }
+
+    [Test]
+    public void SensitiveTierLimit_HidesNoEarlierDeletion()
+    {
+        const string marks = "{\"rule\": [{\"actions\": [{\"base_blob\": [{\"tier_to_cool_after_days_since_modification_greater_than\": true}]}]}]}";
+        var html = InsightPlans.Render(
+            [InsightPlans.Change(Address, "update", Policy(Rule(Days(Changed, cool: 10, delete: 365))), Policy(Rule(Days(Changed, cool: 10, delete: 300))), beforeSensitive: marks, afterSensitive: marks)]);
+
+        InsightPlans.Notes(html).Should().ContainSingle().Which.Should().Contain("deletes current data earlier: 300 days");
+    }
+
     [Test]
     public void ChangeOutsideTheRules_HasNoTimeline()
         => InsightPlans.Render([InsightPlans.Change(Address, "update", Policy(Rule(Days(Changed, delete: 100))), Policy(Rule(Days(Changed, delete: 100))).Replace("\"x\"", "\"y\"", StringComparison.Ordinal))])

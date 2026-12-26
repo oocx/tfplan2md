@@ -117,7 +117,7 @@ internal sealed class NetworkMapHtmlView(string resourceType, NetworkMaps maps) 
     /// <returns>The end of the sentence, or <c>null</c> if it was compared.</returns>
     private static string? Remark(PeeredNetwork peer) => peer switch
     {
-        { OnlySubnets: true } => " is peered only with single subnets, so the address spaces were not compared.",
+        { NotCompared: { } reason } => reason,
         { Network: null } => " is not in this plan, so its range could not be compared.",
         { Network.SpaceAfter: null } => " is destroyed.",
         { Network.SpaceAfter.Gaps: not StateGap.None and var gaps } => $" has ranges that are {RemarksView.Reasons(gaps)}. They were not compared.",

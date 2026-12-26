@@ -71,7 +71,7 @@ internal sealed class PolicySession(PolicySide side)
     {
         var enabled = Find(block + ".isEnabled", azureAd);
         var node = Find($"{block}.{mode}", azureAd);
-        if (enabled.Text == "false" || node.IsEmpty)
+        if (enabled.Text == "false" || (node.IsEmpty && enabled.IsEmpty))
         {
             return null;
         }
@@ -92,7 +92,9 @@ internal sealed class PolicySession(PolicySide side)
         var unit = Find("signInFrequency.type", "sign_in_frequency_period");
         var interval = Find("signInFrequency.frequencyInterval", "sign_in_frequency_interval");
         var kind = Find("signInFrequency.authenticationType", "sign_in_frequency_authentication_type");
-        if (enabled.Text == "false" || (value.IsEmpty && interval.Gap == StateGap.None && interval.Text != "everyTime") || (value.Text == "0" && interval.Text != "everyTime"))
+        var hasNoValue = value.IsEmpty || value.Text == "0";
+        var isEveryTime = interval.Text == "everyTime";
+        if (enabled.Text == "false" || (hasNoValue && !isEveryTime && interval.Gap == StateGap.None && (enabled.IsEmpty || enabled.Text == "0")))
         {
             return null;
         }
@@ -102,7 +104,12 @@ internal sealed class PolicySession(PolicySide side)
             return PolicySide.Unreadable(unreadable, label, isElement: false);
         }
 
-        var often = interval.Text == "everyTime" ? "every time" : $"{value.Text} {unit.Text}";
+        if (hasNoValue && !isEveryTime)
+        {
+            return PolicySide.Unreadable(value, label, isElement: false);
+        }
+
+        var often = isEveryTime ? "every time" : $"{value.Text} {unit.Text}";
         var words = kind.Text is null or "primaryAndSecondaryAuthentication" ? often : $"{often} ({kind.Text})";
         return new PolicyItem(label, words, words, value.Path);
     }

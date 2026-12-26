@@ -246,6 +246,63 @@ public class HtmlNetworkMapTests
         InsightPlans.SectionText(html, "verdict").Should().Contain("🔎 1 review note: azurerm_virtual_network_peering.shop_data");
     }
 
+    /// <summary>
+    /// A note needs a card: the reader could not find it otherwise, although the summary counts it (review #19).
+    /// </summary>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public void OverlapOfUnchangedNetworks_IsNotedOnlyWithACard(bool hasChangedSubnet)
+    {
+        var html = InsightPlans.Render(
+        [
+            Network("shop", "no-op", ["10.20.0.0/22"], ["10.20.0.0/22"]),
+            Network("data", "no-op", ["10.20.3.0/24"], ["10.20.3.0/24"]),
+            Peering("shop", "data", "no-op"),
+            hasChangedSubnet ? Subnet("a", "update", ["10.20.0.0/25"], ["10.20.0.0/24"]) : InsightPlans.Change("test_thing.a", "create", null, "{}"),
+        ]);
+
+        InsightPlans.Notes(html).Should().HaveCount(hasChangedSubnet ? 1 : 0);
+        if (hasChangedSubnet)
+        {
+            InsightPlans.SectionText(html, "verdict").Should().Contain("🔎 1 review note: azurerm_virtual_network.shop", because: "the changed subnet gives its network a card");
+        }
+        else
+        {
+            html.Should().NotContain("review note");
+        }
+    }
+
+    [Test]
+    public void PeeringWithSensitiveScope_IsNotCompared()
+    {
+        var peering = Peering("shop", "data", "no-op");
+        peering["change"]!["after"]!["peer_complete_virtual_networks_enabled"] = false;
+        peering["change"]!["after_sensitive"] = JsonNode.Parse("{\"peer_complete_virtual_networks_enabled\": true}");
+        var html = InsightPlans.Render(
+        [
+            Network("shop", "update", ["10.20.0.0/23"], ["10.20.0.0/22"]),
+            Network("data", "no-op", ["10.20.3.0/24"], ["10.20.3.0/24"]),
+            peering,
+        ]);
+
+        InsightPlans.Notes(html).Should().BeEmpty();
+        InsightPlans.Text(html).Should().Contain("The peered network vnet-data may be peered only with single subnets, so the address spaces were not compared.");
+    }
+
+    [Test]
+    public void SubnetThatMovesWithANewName_HidesNoOtherSubnet()
+    {
+        var html = InsightPlans.Render(
+        [
+            Network("shop", "update", ["10.20.0.0/23"], ["10.20.0.0/22"], inlineBefore: [("new", "10.20.1.0/24")], inlineAfter: [("new", "10.20.1.0/24")]),
+            Network("data", "no-op", ["10.30.0.0/24"], ["10.30.0.0/24"]),
+            InsightPlans.Change("azurerm_subnet.a", "update", SubnetState("old", "[\"10.20.0.0/24\"]"), SubnetState("new", "[\"10.30.0.0/25\"]", "vnet-data")),
+        ]);
+
+        InsightPlans.Text(InsightPlans.ViewMarkup(html, "azurerm_virtual_network.shop")).Should().Contain("new | 10.20.1.0/24 | 251 | No change");
+    }
+
     [Test]
     public void PeeredNetworks_ThatAreNotCompared_AreNamed()
     {

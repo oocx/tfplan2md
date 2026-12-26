@@ -10,18 +10,12 @@ namespace Oocx.TfPlan2Md.Reporting.Causes;
 /// <remarks>
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 5 and 8).
 /// </remarks>
-internal sealed class UnknownSources
+/// <param name="resources">All resources of the plan.</param>
+/// <param name="configuration">The configuration in the plan, or <c>null</c>.</param>
+internal sealed class UnknownSources(IEnumerable<ResourceChangeModel> resources, JsonElement? configuration)
 {
-    /// <summary>Follows the references of the configuration.</summary>
-    private readonly ReferenceTracer _tracer;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="UnknownSources"/> class.
-    /// </summary>
-    /// <param name="resources">All resources of the plan.</param>
-    /// <param name="configuration">The configuration in the plan, or <c>null</c>.</param>
-    internal UnknownSources(IEnumerable<ResourceChangeModel> resources, JsonElement? configuration)
-        => _tracer = new ReferenceTracer(ConfigurationModule.Read(configuration), resources);
+    /// <summary>Gets the reader that follows the references. It reads the whole configuration, so it waits for the first question.</summary>
+    private ReferenceTracer Tracer => field ??= new ReferenceTracer(ConfigurationModule.Read(configuration), resources);
 
     /// <summary>
     /// Tells whether the configuration of a resource has an attribute or a block.
@@ -30,7 +24,7 @@ internal sealed class UnknownSources
     /// <param name="attribute">The name.</param>
     /// <returns><c>true</c> if it does, or if the plan has no configuration.</returns>
     internal bool IsConfigured(ResourceChangeModel resource, string attribute)
-        => _tracer.Configuration(resource) is not { } block || ConfigurationExpression.Property(block.Expressions, attribute) is not null;
+        => Tracer.Configuration(resource) is not { } block || ConfigurationExpression.Property(block.Expressions, attribute) is not null;
 
     /// <summary>
     /// Finds the resources whose attributes an attribute takes over.
@@ -40,12 +34,12 @@ internal sealed class UnknownSources
     /// <returns>The resources; empty when the plan does not prove all of them.</returns>
     internal IReadOnlyList<ResourceChangeModel> Of(ResourceChangeModel change, string path)
     {
-        if (_tracer.Configuration(change) is not { } block || ConfigurationExpression.Find(block.Expressions, Segments(path), change.AfterJson as JsonElement?) is not { } expression)
+        if (Tracer.Configuration(change) is not { } block || ConfigurationExpression.Find(block.Expressions, Segments(path), change.AfterJson as JsonElement?) is not { } expression)
         {
             return [];
         }
 
-        var trace = _tracer.Trace(change, block, expression);
+        var trace = Tracer.Trace(change, block, expression);
         return trace.Unresolved.Count > 0 ? [] : trace.Sources.Values.SelectMany(found => found).ToList();
     }
 

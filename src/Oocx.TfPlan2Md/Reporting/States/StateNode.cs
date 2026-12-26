@@ -175,6 +175,21 @@ internal sealed class StateNode
     }
 
     /// <summary>
+    /// Tells whether every part of the value can be read.
+    /// </summary>
+    /// <returns><c>true</c> if nothing in it is sensitive or known only after apply.</returns>
+    internal bool IsReadable()
+    {
+        if (Gap != StateGap.None || IsEmpty)
+        {
+            return Gap == StateGap.None;
+        }
+
+        var names = Names();
+        return names.Count > 0 ? names.All(name => this[name].IsReadable()) : !IsContainer || Items().All(item => item.IsReadable());
+    }
+
+    /// <summary>
     /// Tells whether two sides look the same. Sensitive parts are left out of the comparison, because the result would
     /// reveal whether they changed.
     /// </summary>
@@ -188,14 +203,10 @@ internal sealed class StateNode
             return before is null && after is null;
         }
 
-        if (before.Gap == StateGap.Sensitive || after.Gap == StateGap.Sensitive)
+        var gaps = before.Gap | after.Gap;
+        if (gaps != StateGap.None)
         {
-            return true;
-        }
-
-        if (before.Gap != after.Gap)
-        {
-            return false;
+            return (gaps & StateGap.Sensitive) != StateGap.None;
         }
 
         if (before.IsEmpty || after.IsEmpty)

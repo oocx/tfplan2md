@@ -26,7 +26,7 @@ internal static class PolicyNotes
     /// <returns>The notes.</returns>
     internal static IEnumerable<ReviewNote> Find(ReportModel model, Func<ResourceChangeModel, PolicyFlow?> read)
     {
-        UnknownSources? sources = null;
+        var sources = new UnknownSources(model.PlanResources, model.Configuration);
         foreach (var card in model.ModuleChanges.SelectMany(module => module.Changes).SelectMany(ResourceFacetKeys.WithMergedChildren))
         {
             if (card.Deposed is not null || read(card) is not { Before: not null, After: not null } flow)
@@ -34,7 +34,6 @@ internal static class PolicyNotes
                 continue;
             }
 
-            sources ??= new UnknownSources(model.PlanResources, model.Configuration);
             if (Excluded(flow, sources) is { } excluded)
             {
                 yield return new ReviewNote(card, excluded);

@@ -88,6 +88,13 @@ internal sealed class LifecycleSide
     }
 
     /// <summary>
+    /// Returns why the tiers of a kind of data cannot be read. The days since the last move only matter for tiers.
+    /// </summary>
+    /// <param name="data">The kind.</param>
+    /// <returns>The reasons, with those of <see cref="Gaps"/>.</returns>
+    internal StateGap TierGaps(LifecycleData data) => Gaps(data) | (LastTierChange(data)?.Gap ?? StateGap.None);
+
+    /// <summary>
     /// Tells whether the rule deletes a kind of data, whatever event the days count from.
     /// </summary>
     /// <param name="data">The kind.</param>

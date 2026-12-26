@@ -204,7 +204,47 @@ public class HtmlConditionalAccessFlowTests
         var before = Small.Graph.Replace("\"grantControls\"", "\"sessionControls\": {\"continuousAccessEvaluation\": {\"mode\": \"disabled\"}}, \"grantControls\"", StringComparison.Ordinal);
         var html = InsightPlans.Render([GraphChange(before, Small.Graph[..^1] + more + "}")]);
 
-        InsightPlans.Text(html).Should().Contain("The policy has more settings, which are only in the table: sessionControls.continuousAccessEvaluation.mode, secureSignInSession.isEnabled.");
+        InsightPlans.Text(html).Should().Contain("The policy has more settings, which are not shown here: sessionControls.continuousAccessEvaluation.mode, secureSignInSession.isEnabled.");
+    }
+
+    /// <summary>
+    /// The flow already says that a block it knows cannot be read; a block it does not know is still named (review #19).
+    /// </summary>
+    [Test]
+    public void BlockKnownAfterApply_IsNotCalledAnotherSetting()
+    {
+        var html = InsightPlans.Render([InsightPlans.Change(Graph, "create", null, GraphState(Small.Graph), unknown: "{\"body\": {\"conditions\": {\"locations\": true}, \"newBlock\": true}}")]);
+
+        Flow(html).Should().Contain("known after apply");
+        InsightPlans.Text(html).Should().Contain("which are not shown here: newBlock.");
+    }
+
+    /// <summary>
+    /// A session control that may be on is never left out (review #19).
+    /// </summary>
+    [Test]
+    [Arguments("{\"signInFrequency\": {\"isEnabled\": true}}", "{\"signInFrequency\": {\"isEnabled\": true}}", "Sign-in frequency: (sensitive)")]
+    [Arguments("{\"signInFrequency\": {\"isEnabled\": true, \"value\": 0, \"frequencyInterval\": \"everyTime\"}}", "{\"signInFrequency\": {\"frequencyInterval\": true}}", "Sign-in frequency: (sensitive)")]
+    [Arguments("{\"persistentBrowser\": {\"isEnabled\": true}}", "{\"persistentBrowser\": {\"isEnabled\": true}}", "Persistent browser session: (sensitive)")]
+    [Arguments("{\"cloudAppSecurity\": {\"isEnabled\": true}}", "{}", "App control: Not understood")]
+    [Arguments("{\"signInFrequency\": {\"isEnabled\": true}}", "{}", "Sign-in frequency: Not understood")]
+    public void SessionControlThatMayBeOn_IsNamed(string controls, string marks, string expected)
+    {
+        var body = Small.Graph[..^1] + ", \"sessionControls\": " + controls + "}";
+
+        var html = InsightPlans.Render([InsightPlans.Change(Graph, "create", null, GraphState(body), afterSensitive: "{\"body\": {\"sessionControls\": " + marks + "}}")]);
+
+        Flow(html).Should().Contain(expected);
+    }
+
+    [Test]
+    public void SignInFrequencyOfZero_WithASensitiveInterval_IsNamed()
+    {
+        var after = Policy().Replace("\"session_controls\": []", "\"session_controls\": [{\"sign_in_frequency\": 0, \"sign_in_frequency_interval\": \"everyTime\"}]", StringComparison.Ordinal);
+
+        var html = InsightPlans.Render([InsightPlans.Change(AzureAd, "create", null, after, afterSensitive: "{\"session_controls\": [{\"sign_in_frequency_interval\": true}]}")]);
+
+        Flow(html).Should().Contain("Sign-in frequency: (sensitive)");
     }
 
     /// <summary>

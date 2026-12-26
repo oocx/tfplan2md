@@ -104,8 +104,8 @@ internal sealed class Subnet(StateNode name, ResourceChangeModel? resource, Addr
 /// <param name="name">The name, or the best that the plan has.</param>
 /// <param name="network">The network, or <c>null</c> if it is not in the plan.</param>
 /// <param name="peering">The peering.</param>
-/// <param name="onlySubnets">Whether only single subnets are peered.</param>
-internal sealed class PeeredNetwork(string name, VirtualNetwork? network, ResourceChangeModel peering, bool onlySubnets)
+/// <param name="notCompared">Why the address spaces may overlap, as the end of a sentence; <c>null</c> if whole networks are peered.</param>
+internal sealed class PeeredNetwork(string name, VirtualNetwork? network, ResourceChangeModel peering, string? notCompared)
 {
     /// <summary>Gets the name, or the best that the plan has.</summary>
     internal string Name { get; } = name;
@@ -116,8 +116,8 @@ internal sealed class PeeredNetwork(string name, VirtualNetwork? network, Resour
     /// <summary>Gets the peering.</summary>
     internal ResourceChangeModel Peering { get; } = peering;
 
-    /// <summary>Gets a value indicating whether only single subnets are peered.</summary>
-    internal bool OnlySubnets { get; } = onlySubnets;
+    /// <summary>Gets why the address spaces may overlap, as the end of a sentence; <c>null</c> if whole networks are peered.</summary>
+    internal string? NotCompared { get; } = notCompared;
 
     /// <summary>
     /// Returns the ranges that both networks have after the change.
@@ -125,7 +125,7 @@ internal sealed class PeeredNetwork(string name, VirtualNetwork? network, Resour
     /// <param name="network">The network at this end.</param>
     /// <returns>The shared ranges; empty when they cannot be compared.</returns>
     internal List<AddressRange> Clash(VirtualNetwork network)
-        => OnlySubnets || Network?.SpaceAfter is not { } other || network.SpaceAfter is not { } space ? [] : space.Shared(other);
+        => NotCompared is not null || Network?.SpaceAfter is not { } other || network.SpaceAfter is not { } space ? [] : space.Shared(other);
 }
 
 /// <summary>

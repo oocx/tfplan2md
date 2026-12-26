@@ -1,4 +1,5 @@
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Causes;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration;
 
@@ -123,6 +124,9 @@ internal sealed class HtmlReportContext
 
     /// <summary>Gets what the views that compare or connect resources found.</summary>
     internal PlanInsights PlanInsights { get; }
+
+    /// <summary>Gets the resources behind values known only after apply, shared by all cards.</summary>
+    internal UnknownSources UnknownSources => field ??= new UnknownSources(Model.PlanResources, Model.Configuration);
 
     /// <summary>Gets the filter values of the report and the slot of each module, provider and type.</summary>
     internal ReportFacets Facets { get; }

@@ -202,9 +202,10 @@ internal sealed class PolicySide
     /// <param name="node">The part of the policy.</param>
     /// <param name="path">Its path without positions.</param>
     /// <returns>The paths.</returns>
-    private static IEnumerable<string> Leaves(StateNode node, string path = "")
+    private IEnumerable<string> Leaves(StateNode node, string path = "")
     {
-        if (node.IsEmpty)
+        // Of a block that cannot be read, the flow already says so for the settings that it knows there.
+        if (node.IsEmpty || (node.Gap != StateGap.None && _read.Any(read => read.StartsWith(path + ".", StringComparison.Ordinal))))
         {
             return [];
         }

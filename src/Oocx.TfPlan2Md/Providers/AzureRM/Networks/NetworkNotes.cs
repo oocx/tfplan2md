@@ -49,10 +49,11 @@ internal static class NetworkNotes
 
             foreach (var peer in network.Peers)
             {
-                // Both networks know the peering, but one note is enough.
-                if (peer.Clash(network) is { Count: > 0 } clash && pairs.Add(peer.Network!.Resource.Address + "\n" + network.Resource.Address) && pairs.Add(network.Resource.Address + "\n" + peer.Network.Resource.Address))
+                // Both networks know the peering, but one note is enough. Without a card for it, nothing about them changes.
+                var target = CardOf(network, peer, cards);
+                if (target is not null && peer.Clash(network) is { Count: > 0 } clash && pairs.Add(peer.Network!.Resource.Address + "\n" + network.Resource.Address) && pairs.Add(network.Resource.Address + "\n" + peer.Network.Resource.Address))
                 {
-                    yield return Peering(network, peer, clash, cards);
+                    yield return Peering(network, peer, clash, target);
                 }
             }
         }
@@ -64,13 +65,12 @@ internal static class NetworkNotes
     /// <param name="network">The network at one end.</param>
     /// <param name="peer">The network at the other end.</param>
     /// <param name="clash">The addresses that both have.</param>
-    /// <param name="cards">The addresses of the resources with a card.</param>
+    /// <param name="card">The resource whose card gets the note.</param>
     /// <returns>The note.</returns>
-    private static ReviewNote Peering(VirtualNetwork network, PeeredNetwork peer, List<AddressRange> clash, IReadOnlySet<string> cards)
+    private static ReviewNote Peering(VirtualNetwork network, PeeredNetwork peer, List<AddressRange> clash, ResourceChangeModel card)
     {
         var remote = peer.Network!;
-        var useOther = !Holds(network, cards) && Holds(remote, cards);
-        var isRemote = useOther || (!network.ChangesSpace && remote.ChangesSpace);
+        var isRemote = IsAbout(card, remote);
         var owner = isRemote ? remote : network;
         var note = new NoteText().Text("The address space of ").Code(owner.Name).Text(" overlaps the peered network ").Code((isRemote ? network : remote).Name).Text(" at ");
         foreach (var range in clash)
@@ -78,8 +78,42 @@ internal static class NetworkNotes
             note.Item().Code(range.Text);
         }
 
-        return new ReviewNote(cards.Contains(owner.Resource.Address) ? owner.Resource : peer.Peering, note.End(". Azure does not allow a peering between networks that overlap.")!);
+        return new ReviewNote(card, note.End(". Azure does not allow a peering between networks that overlap.")!);
     }
+
+    /// <summary>
+    /// Finds the card for a note about two peered networks: that of the network whose address space changes, else of the
+    /// one that has a card, else of the peering, else of a subnet that shows the map of one of them.
+    /// </summary>
+    /// <param name="network">The network at one end.</param>
+    /// <param name="peer">The network at the other end.</param>
+    /// <param name="cards">The addresses of the resources that have a card.</param>
+    /// <returns>The resource, or <c>null</c> if none of them has a card.</returns>
+    private static ResourceChangeModel? CardOf(VirtualNetwork network, PeeredNetwork peer, IReadOnlySet<string> cards)
+    {
+        if (peer.Network is not { } remote)
+        {
+            return null;
+        }
+
+        var isRemote = Holds(remote, cards) && (!Holds(network, cards) || (!network.ChangesSpace && remote.ChangesSpace));
+        var owner = isRemote ? remote : network;
+        if (Holds(owner, cards))
+        {
+            return owner.Resource;
+        }
+
+        return cards.Contains(peer.Peering.Address) ? peer.Peering : CardOf(network, cards) ?? CardOf(remote, cards);
+    }
+
+    /// <summary>
+    /// Tells whether a resource is a network or one of its subnets.
+    /// </summary>
+    /// <param name="card">The resource.</param>
+    /// <param name="network">The network.</param>
+    /// <returns><c>true</c> if it is.</returns>
+    private static bool IsAbout(ResourceChangeModel card, VirtualNetwork network)
+        => ReferenceEquals(card, network.Resource) || network.Subnets.Exists(subnet => ReferenceEquals(subnet.Resource, card));
 
     /// <summary>
     /// Finds the resource whose card shows the map of a network.

@@ -75,17 +75,18 @@ internal static class LifecycleNotes
             return First(" is switched on and deletes ");
         }
 
-        if (!rule.Before.IsOn || rule.Before.Gaps(track.Data) != StateGap.None)
+        if (!rule.Before.IsOn)
         {
             return null;
         }
 
-        if (!rule.Before.Deletes(track.Data))
+        if (rule.Before.Limits(track).Find(LifecycleAction.Delete)?.Days is not { } before)
         {
-            return First(" now deletes ");
+            // Any limit that cannot be read could be one that deletes data.
+            return rule.Before.Deletes(track.Data) || rule.Before.Gaps(track.Data) != StateGap.None ? null : First(" now deletes ");
         }
 
-        return rule.Before.Limits(track).Find(LifecycleAction.Delete)?.Days is { } before && days < before
+        return days < before
             ? $" deletes {data} earlier: {LifecycleTerms.Days(days)}{since} instead of {LifecycleTerms.Days(before)}. This affects data that is more than {HtmlWriterExtensions.Number(days)} and up to {LifecycleTerms.Days(before)} old."
             : null;
 
@@ -100,7 +101,7 @@ internal static class LifecycleNotes
     /// <returns>The notes.</returns>
     private static IEnumerable<string> ShortStays(LifecycleRule rule, LifecycleTrack track)
     {
-        if (rule.Before is { IsOff: false } before && (!before.IsOn || before.Gaps(track.Data) != StateGap.None))
+        if (rule.Before is { IsOff: false } before && (!before.IsOn || before.TierGaps(track.Data) != StateGap.None))
         {
             yield break;
         }

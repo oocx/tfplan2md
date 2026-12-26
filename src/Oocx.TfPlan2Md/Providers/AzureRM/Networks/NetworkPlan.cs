@@ -105,8 +105,8 @@ internal sealed class NetworkPlan
             if (network is not null)
             {
                 network.Subnets.Add(SubnetReader.Separate(resource, old, added));
-                network.SeparateSubnets.Add(NameOf(before));
-                network.SeparateSubnets.Add(NameOf(after));
+                network.SeparateSubnets.Add(NameOf(old));
+                network.SeparateSubnets.Add(NameOf(added));
             }
         }
     }
@@ -163,7 +163,13 @@ internal sealed class NetworkPlan
 
         // Only then, whole networks are not peered, and their address spaces may overlap.
         // Source, checked on 2026-12-26: https://learn.microsoft.com/azure/virtual-network/how-to-configure-subnet-peering
-        var onlySubnets = state["peer_complete_virtual_networks_enabled"].Text == "false";
+        var scope = state["peer_complete_virtual_networks_enabled"];
+        var notCompared = scope switch
+        {
+            { Text: "false" } => " is peered only with single subnets, so the address spaces were not compared.",
+            { Gap: not StateGap.None } => " may be peered only with single subnets, so the address spaces were not compared.",
+            _ => null,
+        };
         Connect(local, remote, state[RemoteId]);
         Connect(remote, local, state[NetworkName]);
 
@@ -174,13 +180,13 @@ internal sealed class NetworkPlan
                 return;
             }
 
-            var peer = new PeeredNetwork(other?.Name ?? otherName.Text?.Split('/')[^1] ?? string.Empty, other, peering, onlySubnets);
+            var peer = new PeeredNetwork(other?.Name ?? otherName.Text?.Split('/')[^1] ?? string.Empty, other, peering, notCompared);
             var known = network.Peers.FindIndex(candidate => other is null ? candidate.Network is null && peer.Name.Length > 0 && candidate.Name == peer.Name : ReferenceEquals(candidate.Network, other));
             if (known < 0)
             {
                 network.Peers.Add(peer);
             }
-            else if (onlySubnets)
+            else if (notCompared is not null)
             {
                 network.Peers[known] = peer;
             }

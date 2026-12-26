@@ -26,7 +26,7 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
 - **Secrets in JSON text (new since 2.0.0-beta.1, both formats):** when a plan makes an attribute with JSON text (`jsonencode`)
   sensitive, the old text no longer shows the secrets in it that did not change. The rest of the old text stays visible.
 
-- **Five new views (new since 2.0.0-beta.1, HTML only):** all are on by default during the beta.
+- **Eight new views (new since 2.0.0-beta.1, HTML only):** all are on by default during the beta.
   - A **change map** ends the summary of plans with 50 resources or more: one square per resource, by module and risk.
     `--no-html-change-map` switches it off.
   - **Same change, many resources** shows a change that five or more resources of one type have in common only once, and
@@ -36,6 +36,13 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
     does not prove a cause, it says so. `--no-html-replacement-causes` switches it off.
   - **Resource previews:** a name or ID of another resource in the plan opens a card with its change, findings, role
     assignments and members. `--no-html-resource-previews` switches them off.
+  - **Network map** draws the address space and the subnets of a virtual network to scale, before and after, and warns
+    about overlaps, also with peered networks in the plan. `--no-html-network-map` switches it off.
+  - **Conditional Access flow** shows a policy as who, to what, when and then, for `azuread` and `msgraph`. It warns about
+    new exclusions, removed grant controls and policies that are switched off or to report-only.
+    `--no-html-conditional-access-flow` switches it off.
+  - **Lifecycle timeline** shows how long a storage management policy keeps data in each tier, and warns if data is
+    deleted earlier. `--no-html-lifecycle-timeline` switches it off.
   - **Value explanations** for IPv4 ranges, durations, Container Apps job schedules, storage replication types and App
     Service plan sizes, with a comparison when the value changes. `--no-html-value-explanations` switches them off.
 

@@ -749,6 +749,16 @@ The default stays markdown. The file extension never changes the format: `--outp
 - **Resource previews:** a name or ID that belongs to another resource of the plan opens a small card with that
   resource's change, its findings and a link. For an identity or group it also lists its role assignments and members in
   this plan
+- **Network map:** the card of a virtual network shows its address space and subnets to scale, before and after the change,
+  from inline and separate `azurerm_subnet` resources. It warns about subnets that overlap or are outside the address
+  space, and about a peered network with the same addresses
+- **Conditional Access flow:** the card of a policy (`azuread_conditional_access_policy`, or the same policy as
+  `msgraph_resource`) shows who, to what, when and then, with what is excluded. It warns if a user, group or role is newly
+  excluded, a grant control is removed, or a policy no longer works because it is off or report-only
+- **Lifecycle timeline:** the card of an `azurerm_storage_management_policy` shows how long each rule keeps data in each
+  tier and when it deletes it, before and after. It warns if data is deleted earlier, or leaves a tier before its minimum
+  time, which costs a fee
+- **Review notes:** the warnings of these three views stand in the card, and "Review before applying" links to them
 - **Value explanations** for IPv4 ranges, durations such as `P14D`, the schedules of Container Apps jobs, storage
   replication types and App Service plan sizes. If the value changes, the explanation compares both sides
 - **Search**, copy buttons and keyboard navigation (`/`, `j`, `k`, `e`)
@@ -766,6 +776,9 @@ During the beta, all of these views are on. Each has two options:
 | Same change, many resources | `--html-same-changes` | `--no-html-same-changes` |
 | Replacement causes | `--html-replacement-causes` | `--no-html-replacement-causes` |
 | Resource previews | `--html-resource-previews` | `--no-html-resource-previews` |
+| Network map | `--html-network-map` | `--no-html-network-map` |
+| Conditional Access flow | `--html-conditional-access-flow` | `--no-html-conditional-access-flow` |
+| Lifecycle timeline | `--html-lifecycle-timeline` | `--no-html-lifecycle-timeline` |
 | Value explanations | `--html-value-explanations` | `--no-html-value-explanations` |
 
 - If both forms are given, the last one wins. The defaults can change before the 2.0 release, so a pipeline that depends
@@ -781,6 +794,12 @@ During the beta, all of these views are on. Each has two options:
 - The plan file does not contain everything about causes: not what a local value refers to, not the resource behind
   `replace_triggered_by`, and nothing about `dynamic` blocks. The drawing names a cause only if the plan proves it, and
   says so otherwise.
+- A map shows only subnets in this plan: others can use space that looks empty. A range that is sensitive or known only
+  after apply is named, but neither drawn nor compared. IPv6 ranges are compared, but shown only in the table.
+- A flow shows what happens under this policy; other policies can apply too. A policy that is only partly in the plan
+  (`msgraph_update_resource`) has no flow. Settings that the flow does not know are named and stay in the attribute table.
+- A timeline never compares days that count from different events (creation, last change, last access). Other rules can
+  also move or delete the data.
 - Explanations come from tables inside tfplan2md, with no network request. A value that is not in them gets none.
 
 **Browsers:** the report targets the latest stable Chromium-based browsers (Chrome, Edge, and the preview of GitHub PR
@@ -3835,7 +3854,7 @@ Provider-shipped Actions (e.g., `aws_lambda_invoke`, `aws_cloudfront_create_inva
 #### Features
 
 - **Inline rendering** — lifecycle-triggered actions are rendered as a `🎬 Actions` H4 block inside the `<details>` section of the resource that triggers them, using the same parent-child registry pattern as existing inline children (NSG rules, Azure AD group members, etc.).
-- **`🎬 Other Actions` section** — invoke-mode actions and orphan lifecycle actions (whose triggering resource has no section in the plan) are collected in a dedicated H2 section placed between Resource Changes and the plan-context cluster. Sub-groups separate _Invoke actions_ from _Other lifecycle actions_.
+- **`🎬 Other Actions` section** — invoke-mode actions and orphan lifecycle actions (whose triggering resource has no section in the plan) are collected in a dedicated H2 section placed between Resource Changes and the plan-context cluster. Sub-groups separate *Invoke actions* from *Other lifecycle actions*.
 - **Deferred actions** — entries from `deferred_action_invocations[]` render in the same inline location under their triggering resource, with a `⏳` prefix and a deferred callout block.
 - **Generic renderer** — a single `ActionInvocationSectionRenderer` handles every action type from any provider; no provider-specific renderer is required.
 - **Sensitivity masking** — `config_values` are masked via the existing `SensitivityHelper` using `config_sensitive` / `config_unknown` metadata.
@@ -4027,7 +4046,7 @@ Variables and outputs marked `deprecated` in `configuration.root_module` now pro
 #### Features
 
 - **Only referenced deprecations** — a warning is emitted only if the deprecated variable or output is actually referenced by the plan. Unreferenced declarations do not produce noise.
-- **Warning format** — each entry shows the subject kind (_variable_ or _output_), its name, and the deprecation message from Terraform.
+- **Warning format** — each entry shows the subject kind (*variable* or *output*), its name, and the deprecation message from Terraform.
 - **Unified warnings section** — the H3 heading is renamed from "Code Analysis Warnings" to "Warnings" to accommodate entries from multiple sources (SARIF findings and plan deprecations) in one place.
 
 #### Example

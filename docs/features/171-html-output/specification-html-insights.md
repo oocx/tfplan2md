@@ -260,7 +260,7 @@ The Maintainer raised both limits on 2026-12-26, after step 1. Each delivery ste
 
 | Limit | Allowed | Last measured | Left |
 |---|---|---|---|
-| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,193,186 bytes (step 2, with 400 links between resources) | about 807,000 bytes |
+| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,193,186 bytes (step 2, with 400 links between resources). 4,998,548 bytes (step 3) for an extreme plan: 100 networks with 400 subnets, 200 Conditional Access policies, 200 storage policies with 600 changed rules | about 807,000 bytes; about 1,500 for the extreme plan |
 | Native ARM64 image (R10) | 2,350,000 bytes | 2,201,240 bytes (after step 2) | about 149,000 bytes |
 
 If a step would exceed a limit, work stops there and the Maintainer decides. The report must never drop a view silently
@@ -308,13 +308,13 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
 - [x] **Replacement causes:** a plan created with Terraform covers a direct reference, a module input, a module output, a
       local value and `replace_triggered_by`. No connection appears that the plan does not prove.
 - [x] **Previews:** a resource with several links has one preview. What the popovers contain today is still there.
-- [ ] **Network map:** the three review notes, a network with two address ranges, and a peered network outside the plan.
+- [x] **Network map:** the three review notes, a network with two address ranges, and a peered network outside the plan.
 - [ ] **Traffic matrix:** the results equal those of a simple, separate check of single packets for at least 1,000 random
       rule sets. "Allowed" and "Blocked" are never wrong; "Not certain" is allowed only for the listed reasons.
 - [ ] **Access tree:** a role that moves from a resource group to its subscription is marked, and all scopes below the
       subscription are shown as reached.
-- [ ] **Conditional Access:** the same policy as `azuread` and as `msgraph` resource gives the same flow.
-- [ ] **Lifecycle:** all three kinds of start date, all tiers, snapshots and versions.
+- [x] **Conditional Access:** the same policy as `azuread` and as `msgraph` resource gives the same flow.
+- [x] **Lifecycle:** all three kinds of start date, all tiers, snapshots and versions.
 - [x] **Explanations:** every kind in the table, before and after, and values that only look similar.
 
 ### Documentation

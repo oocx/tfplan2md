@@ -1111,6 +1111,47 @@ was checked, what remains uncertain, and one suggested next step.
   - **Review #18** (Codex): REWORK, six findings, all fixed ([reviews.md](reviews.md)).
   - **Next:** delivery step 3: 5 Network map, 8 Conditional Access flow and 9 Lifecycle timeline, with their review notes. Review #19
     (Antigravity) starts at "fix(html): handle the findings of review #18".
+- **2026-12-26** — Delivery step 3 of the new views is built: the network map (`--html-network-map`), the Conditional Access flow
+  (`--html-conditional-access-flow`) and the lifecycle timeline (`--html-lifecycle-timeline`), with the first real review notes.
+  **Waiting for the Maintainer's approval in the preview.**
+  - **Where the code is:** `Providers/AzureRM/Networks` and `Lifecycle` (what the plan says and the notes), `Providers/AzureRM/Html/NetworkMap*` and
+    `Lifecycle*` (the views), `Providers/Shared/ConditionalAccess` with `Providers/Shared/Html/PolicyFlowView` (one flow for `azuread` and
+    `msgraph`). Shared by the views: `HtmlGeneration/Views/ScaleDrawing`, `DataTableView` and `RemarksView`, `HtmlGeneration/NoteText`,
+    `Reporting/States/StateNode` (reads one side of a change and says why a part cannot be read) and `Reporting/Causes/UnknownSources`.
+  - **Sources of the facts:** the Azure, Entra and `azurerm` rules were checked on Microsoft Learn and in the provider documentation on
+    2026-12-26. Each is named in a comment at the code.
+  - **Choices the specification leaves open, all three:** a view compares nothing if one of the two sides cannot be read, and says so. The table is open
+    if a bar is too narrow for its name. A note names three items and counts the rest. "Review before applying" links to ten resources and
+    folds the others, which have no previews there.
+  - **Choices, network map:** a subnet belongs to a network that its configuration refers to, or else to the one with its network name and resource group. If
+    that is not certain, the map says which subnets could belong to it. A note stands in the card of the network, or if it has no card, in that of a changed
+    subnet or of the peering. The number of usable addresses is shown only for a subnet with a single IPv4 range.
+  - **Choices, Conditional Access:** "newly excluded" is noted for users, groups, roles and guests, not for apps, platforms or locations, which the flow
+    marks. Replacing "require multifactor authentication" by an authentication strength counts as a removed grant control, with the new one in the flow.
+    `msgraph_update_resource` has no flow, because its body can be a part of the policy.
+  - **Choices, lifecycle:** rules are paired by name. A rule with a new name and the same filters counts as renamed if only one fits. A new rule in
+    an existing policy, or one that is switched on, is noted if it deletes data; a new policy for a storage account that is new too is
+    not. A short stay in a tier is noted only if it is worse than before. A rule without visible change is only counted.
+  - **Report size**, 1,000 resources (limit 5,000,000 bytes):
+
+    | Plan | All views off | Network map | Conditional Access | Lifecycle | All views on |
+    |---|---|---|---|---|---|
+    | Test plan of R8 | 3,870,528 | +0 | +0 | +0 | 4,041,975 |
+    | The same with 400 links between resources | 3,836,652 | +0 | +0 | +0 | 4,195,951 |
+    | 100 networks with 400 subnets, 100 policies, 100 storage policies with 300 rules | 1,383,233 | +292,930 | +327,699 | +1,052,429 | 3,479,768 |
+    | The same with 200 policies and 200 storage policies with 600 rules | 1,578,555 | +292,930 | +655,900 | +2,105,031 | 4,998,548 |
+
+    A network with four subnets costs 2,900 bytes, a policy 3,300, a changed storage rule 3,500. The last plan needed 6,464,302 bytes at first; the
+    drawings, their tables and the folded links in "Review before applying" are shorter now. It has no room left, so step 4 has to
+    measure its views in a plan of their own. The demo report has 174,406 bytes (limit 300,000).
+  - **Checked:** markdown of 245 plans is byte-identical to the build of `6c1bebb3`. With the three views off, the body of the HTML report is identical
+    too; with them on, nothing of it is missing. 1,200 randomly damaged plans end without an error. Hiding each of 380 values of the
+    preview plan in turn and changing it changes nothing, except that a hidden value that did not change also hides its old value, as in the tables. The
+    overlaps match a simple separate calculation for random ranges.
+  - **Found on the way, fixed:** on a phone, a removed value in a stacked table had no line through it, and long addresses in "Review before
+    applying" made the page wider than the screen.
+  - **Next:** delivery step 4 after the approval: 7 Access tree and 6 Traffic matrix. Review #20 (Codex) starts at the commit that handles
+    review #19.
 
 ## 4. Maintainer decisions
 

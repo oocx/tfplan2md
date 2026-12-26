@@ -324,8 +324,8 @@ both formats. To check this, I broke the product in two places, once with today'
 | `ReportModelBuilder.Build` does not call `SensitivePlanMarks.Share` | 7 | the same 7 |
 
 **Side finding:** In `SensitivePlanMarks.Share` I left out the sharing for a change without drift
-(`if (driftIndices.Count == 0)`). No test failed, today or with P1 to P3. Either another step does the same work, or a
-test is missing. I did not investigate it. It has nothing to do with speed.
+(`if (driftIndices.Count == 0)`). No test failed, today or with P1 to P3. Another step does the same work:
+`SensitiveChildResource.Result` (checked later, see the Handoff section of `decisions.md`). It has nothing to do with speed.
 
 ## 5. CI step
 

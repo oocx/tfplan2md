@@ -1065,8 +1065,9 @@ was checked, what remains uncertain, and one suggested next step.
     5. A test that compares two reports renders them with `HideMetadata`, because the metadata line contains the time.
     6. A sweep over all plans is fine for sensitive values. For other questions, use the smallest plan that shows the behaviour.
   - **Left:** more browser pages at once (P4 in `test-speed.md`) would save about 6 seconds locally, but these tests were unstable in CI before.
-    `SensitivePlanMarks.Share` has a step for changes without drift that no test needs: leaving it out makes no test fail. Either it is
-    redundant or a test is missing; not investigated.
+    `SensitivePlanMarks.Share` has a step for changes without drift that no test needs: leaving it out makes no test fail. It is
+    redundant: `SensitiveChildResource.Result` then hides old values in the same way for every resource. Checked with 189 random and 21
+    chosen cases without drift: the reports hide the same values with and without the step. It stays as a second barrier.
   - **Next:** delivery step 2 of the new views, as described in the entry above.
 
 ## 4. Maintainer decisions

@@ -741,6 +741,11 @@ The default stays markdown. The file extension never changes the format: `--outp
   value, and what a well-known port is used for
 - **Change map** at the end of the summary, from 50 resources: one square per resource, grouped by module and sorted by
   risk, with a mark for findings. A square opens the resource's card. Resources hidden by a filter are dimmed
+- **Replacement causes:** if one replacement leads to other replacements or changes, a drawing connects them and starts
+  with the edit that comes first, with its old and new value. References through module inputs and outputs are followed
+- **Same change, many resources:** five or more resources of one type that change in the same way form a group. It shows
+  the change once and lists the resources that also change something else. Each resource keeps its own card, and a
+  filter can hide the equal ones
 - **Resource previews:** a name or ID that belongs to another resource of the plan opens a small card with that
   resource's change, its findings and a link. For an identity or group it also lists its role assignments and members in
   this plan
@@ -758,6 +763,8 @@ During the beta, all of these views are on. Each has two options:
 | View | On | Off |
 |------|----|-----|
 | Change map | `--html-change-map` | `--no-html-change-map` |
+| Same change, many resources | `--html-same-changes` | `--no-html-same-changes` |
+| Replacement causes | `--html-replacement-causes` | `--no-html-replacement-causes` |
 | Resource previews | `--html-resource-previews` | `--no-html-resource-previews` |
 | Value explanations | `--html-value-explanations` | `--no-html-value-explanations` |
 
@@ -768,6 +775,12 @@ During the beta, all of these views are on. Each has two options:
 - Well-known ports, full IDs and resolved names keep their popovers when these views are off.
 - The views use only this plan. A preview's list of role assignments does not include those made elsewhere, and it says so
   when an assignment in the plan cannot be matched. Sensitive values are neither explained nor compared.
+- A resource counts as equal only if all its changes are the same. A change with a sensitive value, or with one that is
+  known only after apply, never counts as equal. Azure IDs that differ only in upper and lower case are ignored if
+  `--ignore-azure-id-case-changes` is on, as in the rest of the report.
+- The plan file does not contain everything about causes: not what a local value refers to, not the resource behind
+  `replace_triggered_by`, and nothing about `dynamic` blocks. The drawing names a cause only if the plan proves it, and
+  says so otherwise.
 - Explanations come from tables inside tfplan2md, with no network request. A value that is not in them gets none.
 
 **Browsers:** the report targets the latest stable Chromium-based browsers (Chrome, Edge, and the preview of GitHub PR

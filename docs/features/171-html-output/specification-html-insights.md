@@ -260,7 +260,7 @@ The Maintainer raised both limits on 2026-12-26, after step 1. Each delivery ste
 
 | Limit | Allowed | Last measured | Left |
 |---|---|---|---|
-| Report with 1,000 resources (R8) | 5,000,000 bytes, once a report of that size displays as a PR Artifact; 4,194,304 until then | 4,108,238 bytes (`cbca2102`, with 400 links between resources) | about 892,000 bytes |
+| Report with 1,000 resources (R8) | 5,000,000 bytes, once a report of that size displays as a PR Artifact; 4,194,304 until then | 4,192,933 bytes (step 2, with 400 links between resources) | about 807,000 bytes of the new limit, 1,371 of the old one |
 | Native ARM64 image (R10) | 2,350,000 bytes | 2,116,452 bytes (after step 1) | about 234,000 bytes |
 
 If a step would exceed a limit, work stops there and the Maintainer decides. The report must never drop a view silently
@@ -303,9 +303,9 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
 ### Single views
 
 - [x] **Change map:** absent at 49 resources, present at 50. The squares per action match the summary.
-- [ ] **Same change:** 38 equal resources and 3 different ones give one group with 3 listed differences. Every resource is
+- [x] **Same change:** 38 equal resources and 3 different ones give one group with 3 listed differences. Every resource is
       still found by link, search and filter.
-- [ ] **Replacement causes:** a plan created with Terraform covers a direct reference, a module input, a module output, a
+- [x] **Replacement causes:** a plan created with Terraform covers a direct reference, a module input, a module output, a
       local value and `replace_triggered_by`. No connection appears that the plan does not prove.
 - [x] **Previews:** a resource with several links has one preview. What the popovers contain today is still there.
 - [ ] **Network map:** the three review notes, a network with two address ranges, and a peered network outside the plan.

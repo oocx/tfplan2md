@@ -26,9 +26,14 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
 - **Secrets in JSON text (new since 2.0.0-beta.1, both formats):** when a plan makes an attribute with JSON text (`jsonencode`)
   sensitive, the old text no longer shows the secrets in it that did not change. The rest of the old text stays visible.
 
-- **Three new views (new since 2.0.0-beta.1, HTML only):** all are on by default during the beta.
+- **Five new views (new since 2.0.0-beta.1, HTML only):** all are on by default during the beta.
   - A **change map** ends the summary of plans with 50 resources or more: one square per resource, by module and risk.
     `--no-html-change-map` switches it off.
+  - **Same change, many resources** shows a change that five or more resources of one type have in common only once, and
+    lists the resources that also change something else. A new filter hides the equal cards. `--no-html-same-changes`
+    switches it off.
+  - **Replacement causes** draws which edit leads to which replacements and changes, also across modules. Where the plan
+    does not prove a cause, it says so. `--no-html-replacement-causes` switches it off.
   - **Resource previews:** a name or ID of another resource in the plan opens a card with its change, findings, role
     assignments and members. `--no-html-resource-previews` switches them off.
   - **Value explanations** for IPv4 ranges, durations, Container Apps job schedules, storage replication types and App

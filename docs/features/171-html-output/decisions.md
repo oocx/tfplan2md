@@ -1151,7 +1151,13 @@ was checked, what remains uncertain, and one suggested next step.
     overlaps match a simple separate calculation for random ranges.
   - **Found on the way, fixed:** on a phone, a removed value in a stacked table had no line through it, and long addresses in "Review before
     applying" made the page wider than the screen.
+  - **Image size:** 2,277,420 bytes for the native ARM64 image (limit 2,350,000). This step added 76,180 bytes, 1,180 more than its target of
+    75,000, and 72,580 are left for the two views of step 4.
+  - **CI:** run 51996293829 on `56f2ac1f`, every job ran and passed. 4,790 tests in 69 seconds, and 20 Docker tests. Coverage: 96.26 % of lines, 90.01 % of
+    branches. CodeQL has no open alert for the pull request.
   - **Review #19** (Antigravity): REWORK, eleven findings, all handled ([reviews.md](reviews.md)).
+  - **Preview:** [artifact 34](https://github.com/oocx/tfplan2md/pull/722/artifacts/34) on the pull request, from the invented plan
+    `insight-resources-plan.json`.
   - **Next:** delivery step 4 after the approval: 7 Access tree and 6 Traffic matrix. Review #20 (Codex) starts at the commit that handles
     review #19.
 

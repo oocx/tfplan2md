@@ -261,7 +261,7 @@ The Maintainer raised both limits on 2026-12-26, after step 1. Each delivery ste
 | Limit | Allowed | Last measured | Left |
 |---|---|---|---|
 | Report with 1,000 resources (R8) | 5,000,000 bytes | 4,193,186 bytes (step 2, with 400 links between resources). 4,998,548 bytes (step 3) for an extreme plan: 100 networks with 400 subnets, 200 Conditional Access policies, 200 storage policies with 600 changed rules | about 807,000 bytes; about 1,500 for the extreme plan |
-| Native ARM64 image (R10) | 2,350,000 bytes | 2,201,240 bytes (after step 2) | about 149,000 bytes |
+| Native ARM64 image (R10) | 2,350,000 bytes | 2,277,420 bytes (after step 3) | about 72,500 bytes |
 
 If a step would exceed a limit, work stops there and the Maintainer decides. The report must never drop a view silently
 to save space. The change map and the resource previews add the most to the report, because they grow with the number of

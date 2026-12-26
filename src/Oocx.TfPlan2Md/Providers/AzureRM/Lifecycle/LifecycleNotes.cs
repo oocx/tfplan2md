@@ -6,11 +6,12 @@ using Oocx.TfPlan2Md.Reporting.Values;
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Lifecycle;
 
 /// <summary>
-/// Finds rules that delete data earlier than before or for the first time, and data that leaves a tier before its minimum
+/// Finds rules that delete data earlier than before, for the first time or in more places, and data that leaves a tier before its minimum
 /// time.
 /// </summary>
 /// <remarks>
-/// Only days since the same event are compared, and only when every limit that matters can be read.
+/// Days since different events are not compared as such: a note names both, unless the old limit is certainly reached first.
+/// Nothing is compared when a limit that matters cannot be read.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 9, review notes).
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Joins the rules with the notes of the report (docs/features/171-html-output/).")]
@@ -30,21 +31,46 @@ internal static class LifecycleNotes
                 continue;
             }
 
-            foreach (var rule in policy.Rules)
+            foreach (var rule in policy.Rules.Where(rule => rule is { IsCertain: true, After.IsOn: true }))
             {
-                foreach (var track in rule is { IsCertain: true, After.IsOn: true } ? LifecycleTrack.All : [])
+                foreach (var text in Find(policy, rule))
                 {
-                    if (Deletion(policy, rule, track) is { } deletion)
-                    {
-                        yield return new ReviewNote(card, [DisplayPart.Plain("Rule "), DisplayPart.Code(rule.Name), DisplayPart.Plain(deletion)]);
-                    }
-
-                    foreach (var stay in ShortStays(rule, track))
-                    {
-                        yield return new ReviewNote(card, [DisplayPart.Plain("Rule "), DisplayPart.Code(rule.Name), DisplayPart.Plain(stay)]);
-                    }
+                    yield return new ReviewNote(card, [DisplayPart.Plain("Rule "), DisplayPart.Code(rule.Name), DisplayPart.Plain(text)]);
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Finds the notes of a rule.
+    /// </summary>
+    /// <param name="policy">The policy.</param>
+    /// <param name="rule">The rule, which is on after the change.</param>
+    /// <returns>What follows the name of the rule in each note.</returns>
+    private static IEnumerable<string> Find(LifecyclePolicy policy, LifecycleRule rule)
+    {
+        var isWider = rule.Before is { IsOn: true } before && LifecycleFilters.AddData(before.Filters, rule.After!.Filters);
+        var added = new List<string>();
+        foreach (var track in LifecycleTrack.All)
+        {
+            if (Deletion(policy, rule, track) is { } deletion)
+            {
+                yield return deletion + (isWider ? " The rule also applies to more data than before." : string.Empty);
+            }
+            else if (isWider && DeletionDays(rule.After!, track) is { } days)
+            {
+                added.Add($"{LifecycleTerms.Data(track.Data)} {When(days, track)}");
+            }
+
+            foreach (var stay in ShortStays(rule, track))
+            {
+                yield return stay;
+            }
+        }
+
+        if (added.Count > 0)
+        {
+            yield return $" now applies to more data than before and deletes it too: {string.Join(", ", added)}.";
         }
     }
 
@@ -57,13 +83,12 @@ internal static class LifecycleNotes
     /// <returns>The note, or <c>null</c>.</returns>
     private static string? Deletion(LifecyclePolicy policy, LifecycleRule rule, LifecycleTrack track)
     {
-        if (rule.After!.Limits(track).Find(LifecycleAction.Delete)?.Days is not { } days)
+        if (DeletionDays(rule.After!, track) is not { } days)
         {
             return null;
         }
 
         var data = LifecycleTerms.Data(track.Data);
-        var since = $" after {LifecycleTerms.Event(track.Clock)}";
         if (rule.Before is null)
         {
             // Without existing data nothing is lost: a new storage account is empty.
@@ -80,18 +105,72 @@ internal static class LifecycleNotes
             return null;
         }
 
-        if (rule.Before.Limits(track).Find(LifecycleAction.Delete)?.Days is not { } before)
+        if (DeletionDays(rule.Before, track) is { } before)
         {
-            // Any limit that cannot be read could be one that deletes data.
-            return rule.Before.Deletes(track.Data) || rule.Before.Gaps(track.Data) != StateGap.None ? null : First(" now deletes ");
+            return days < before && CanBeFirst(rule.Before, track, days)
+                ? $" deletes {data} earlier: {When(days, track)} instead of {LifecycleTerms.Days(before)}. This affects data that is more than {HtmlWriterExtensions.Number(days)} and up to {LifecycleTerms.Days(before)} old."
+                : null;
         }
 
-        return days < before
-            ? $" deletes {data} earlier: {LifecycleTerms.Days(days)}{since} instead of {LifecycleTerms.Days(before)}. This affects data that is more than {HtmlWriterExtensions.Number(days)} and up to {LifecycleTerms.Days(before)} old."
-            : null;
+        // Any limit that cannot be read could be one that deletes data.
+        if (rule.Before.Gaps(track.Data) != StateGap.None || !CanBeFirst(rule.Before, track, days))
+        {
+            return null;
+        }
 
-        string First(string how) => $"{how}{data} {LifecycleTerms.Days(days)}{since}. This affects data that is more than {LifecycleTerms.Days(days)} old.";
+        var others = Array.FindAll(LifecycleTrack.All, other => other.Data == track.Data && DeletionDays(rule.Before, other) is not null);
+        if (others.Length > 0)
+        {
+            var known = string.Join(" or ", Array.ConvertAll(others, other => When(DeletionDays(rule.Before, other)!.Value, other)));
+            return $" now deletes {data} {When(days, track)}, before only {known}. These days count from different events, so some data can be deleted earlier than before.";
+        }
+
+        return rule.Before.Deletes(track.Data) ? null : First(" now deletes ");
+
+        string First(string how) => $"{how}{data} {When(days, track)}. This affects data that is more than {LifecycleTerms.Days(days)} old.";
     }
+
+    /// <summary>
+    /// Tells whether a limit can delete data that no limit before the change has deleted yet. Data is never changed or read
+    /// before its creation, and a change counts as an access. So more days have passed since the creation than since the last
+    /// change, and since that than since the last access.
+    /// Source, checked on 2026-12-26: https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-structure
+    /// ("If a blob is modified between reads, the last access time is the more recent of the two values.").
+    /// </summary>
+    /// <param name="before">The rule before the change.</param>
+    /// <param name="track">The kind of data and the event from which the limit counts.</param>
+    /// <param name="days">The days of the limit.</param>
+    /// <returns><c>false</c> if a limit before the change was always reached first.</returns>
+    private static bool CanBeFirst(LifecycleSide before, LifecycleTrack track, int days)
+        => !Array.Exists(LifecycleTrack.All, other => other.Data == track.Data && Order(other.Clock) > Order(track.Clock) && DeletionDays(before, other) <= days);
+
+    /// <summary>
+    /// Returns the place of an event in the life of data.
+    /// </summary>
+    /// <param name="clock">The event.</param>
+    /// <returns>The higher, the longer ago.</returns>
+    private static int Order(LifecycleClock clock) => clock switch
+    {
+        LifecycleClock.LastAccess => 0,
+        LifecycleClock.Modification => 1,
+        _ => 2,
+    };
+
+    /// <summary>
+    /// Returns after how many days a rule deletes data.
+    /// </summary>
+    /// <param name="side">The rule on one side.</param>
+    /// <param name="track">The kind of data and the event from which the days count.</param>
+    /// <returns>The days, or <c>null</c> if there is no such limit or it cannot be read.</returns>
+    private static int? DeletionDays(LifecycleSide side, LifecycleTrack track) => side.Limits(track).Find(LifecycleAction.Delete)?.Days;
+
+    /// <summary>
+    /// Describes when a limit is reached.
+    /// </summary>
+    /// <param name="days">The days.</param>
+    /// <param name="track">The event from which they count.</param>
+    /// <returns>The words.</returns>
+    private static string When(int days, LifecycleTrack track) => $"{LifecycleTerms.Days(days)} after {LifecycleTerms.Event(track.Clock)}";
 
     /// <summary>
     /// Notes data that leaves a tier before its minimum time, unless it did so before the change as well.

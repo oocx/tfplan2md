@@ -86,8 +86,8 @@ internal sealed class LifecycleTimelineHtmlView : IHtmlResourceView
     /// <param name="rule">The rule.</param>
     private static void WriteFilters(HtmlWriter html, LifecycleRule rule)
     {
-        var before = rule.Before is null ? [] : Filters(rule.Before);
-        var after = rule.After is null ? [] : Filters(rule.After);
+        var before = rule.Before is null ? [] : Filters(rule.Before, rule.After);
+        var after = rule.After is null ? [] : Filters(rule.After, rule.Before);
 
         // A mark could reveal something about a sensitive filter.
         var isMarked = before.Count > 0 && after.Count > 0 && !before.Concat(after).Any(filter => filter.Contains(SensitiveValueTokens.Placeholder, StringComparison.Ordinal));
@@ -122,8 +122,9 @@ internal sealed class LifecycleTimelineHtmlView : IHtmlResourceView
     /// Describes the filters on one side.
     /// </summary>
     /// <param name="side">The side.</param>
+    /// <param name="other">The other side, or <c>null</c>. A filter that only the other side has is named as open to all.</param>
     /// <returns>The words.</returns>
-    private static List<string> Filters(LifecycleSide side)
+    private static List<string> Filters(LifecycleSide side, LifecycleSide? other)
     {
         var filters = side.Filters;
         if (filters.IsEmpty || filters.Gap != StateGap.None)
@@ -134,11 +135,21 @@ internal sealed class LifecycleTimelineHtmlView : IHtmlResourceView
         const string unclear = "(not understood)";
         return
         [
-            .. filters["blob_types"].Filled().ConvertAll(item => item.Shown(unclear)),
-            .. filters["prefix_match"].Filled().ConvertAll(item => "prefix " + item.Shown(unclear)),
-            .. filters["match_blob_index_tag"].Filled()
-                .ConvertAll(tag => tag.Gap == StateGap.None ? $"tag {tag["name"].Shown(unclear)} {tag["operation"].Text ?? "=="} {tag["value"].Shown(unclear)}" : "tag " + tag.Shown(unclear)),
+            .. Values("blob_types", "all blob types", item => item.Shown(unclear)),
+            .. Values("prefix_match", "all prefixes", item => "prefix " + item.Shown(unclear)),
+            .. Values("match_blob_index_tag", "any tags", tag => tag.Gap == StateGap.None ? $"tag {tag["name"].Shown(unclear)} {tag["operation"].Text ?? "=="} {tag["value"].Shown(unclear)}" : "tag " + tag.Shown(unclear)),
         ];
+
+        List<string> Values(string name, string all, Converter<StateNode, string> describe)
+        {
+            var values = filters[name].Filled().ConvertAll(describe);
+            if (values.Count == 0 && other?.Filters[name].Filled().Count > 0)
+            {
+                values.Add(all);
+            }
+
+            return values;
+        }
     }
 
     /// <summary>

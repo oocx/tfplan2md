@@ -91,7 +91,7 @@ public class HtmlLifecycleTimelineTests
     {
         var html = Render(Rule(Days(Changed, delete: 365)), Rule(Days(Accessed, delete: 30)));
 
-        InsightPlans.Notes(html).Should().BeEmpty();
+        InsightPlans.Notes(html).Should().ContainSingle().Which.Should().NotContain("earlier: ").And.NotContain("This affects data");
         View(html).Should().Contain("Current data, days since the last change").And.Contain("Current data, days since the last access")
             .And.Contain("The days for current data count from another event than before, so they cannot be compared.");
     }
@@ -197,7 +197,7 @@ public class HtmlLifecycleTimelineTests
         View(html).Should().Contain("Rule a applies to blockBlob, prefix a/, prefix b/").And.Contain("New rule added applies to blockBlob, prefix n/").And.Contain("Removed rule gone")
             .And.Contain("1 other rule has no visible change.").And.NotContain("Rule same");
         html.Should().Contain("<del>prefix a/</del>").And.Contain("<ins>prefix b/</ins>");
-        InsightPlans.Notes(html).Should().BeEmpty();
+        InsightPlans.Notes(html).Should().ContainSingle().Which.Should().StartWith("⚠️ Rule a now applies to more data than before");
     }
 
     [Test]
@@ -368,6 +368,121 @@ public class HtmlLifecycleTimelineTests
         InsightPlans.Notes(html).Should().ContainSingle().Which.Should().Contain("deletes current data earlier: 300 days");
     }
 
+    /// <summary>
+    /// Days since different events are not compared, but a new limit can delete data earlier than the old one. It cannot if
+    /// the old limit counts from an earlier event and has no more days: it was always reached first.
+    /// </summary>
+    [Test]
+    [Arguments(Changed, 365, Created, 10, true)]
+    [Arguments(Changed, 10, Created, 365, true)]
+    [Arguments(Accessed, 10, Changed, 365, true)]
+    [Arguments(Accessed, 10, Created, 365, true)]
+    [Arguments(Created, 30, Changed, 29, true)]
+    [Arguments(Created, 30, Changed, 30, false)]
+    [Arguments(Created, 30, Accessed, 365, false)]
+    [Arguments(Changed, 30, Accessed, 30, false)]
+    [Arguments(Changed, 30, Accessed, 29, true)]
+    public void DeletionWithAnotherStartDate_IsNoted_UnlessTheOldOneAlwaysCameFirst(string oldEvent, int oldDays, string newEvent, int newDays, bool isNoted)
+    {
+        var switched = Render(Rule(Days(oldEvent, delete: oldDays)), Rule(Days(newEvent, delete: newDays)));
+        var added = Render(Rule(Days(oldEvent, delete: oldDays)), Rule(Days(oldEvent, delete: oldDays) + Days(newEvent, delete: newDays)));
+
+        string[] expected = isNoted
+            ? [$"⚠️ Rule r now deletes current data {newDays} days after {Event(newEvent)}, before only {oldDays} days after {Event(oldEvent)}. These days count from different events, so some data can be deleted earlier than before."]
+            : [];
+        InsightPlans.Notes(switched).Should().Equal(expected);
+        InsightPlans.Notes(added).Should().Equal(expected);
+
+        static string Event(string name) => name switch { Changed => "the last change", Accessed => "the last access", _ => "creation" };
+    }
+
+    [Test]
+    public void EarlierDeletion_ThatAnotherLimitAlwaysPrecedes_IsNotNoted()
+        => InsightPlans.Notes(Render(Rule(Days(Changed, delete: 365) + Days(Created, delete: 50)), Rule(Days(Changed, delete: 100) + Days(Created, delete: 50)))).Should().BeEmpty();
+
+    [Test]
+    [Arguments("delete_after_days_since_modification_greater_than")]
+    [Arguments("tier_to_cool_after_days_since_modification_greater_than")]
+    public void DeletionWithAnotherStartDate_AfterASensitiveLimit_IsNotNoted(string hidden)
+    {
+        var marks = $"{{\"rule\": [{{\"actions\": [{{\"base_blob\": [{{\"{hidden}\": true}}]}}]}}]}}";
+        var html = InsightPlans.Render([InsightPlans.Change(Address, "update", Policy(Rule(Days(Changed, cool: 5, delete: 365))), Policy(Rule(Days(Created, delete: 10))), beforeSensitive: marks)]);
+
+        InsightPlans.Notes(html).Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// A rule with the same days deletes data for the first time when it applies to more data.
+    /// </summary>
+    [Test]
+    [Arguments("[\"blockBlob\"]|[\"logs/tmp/\"]|[]", "[\"blockBlob\"]|[]|[]", true)]
+    [Arguments("[\"blockBlob\"]|[\"logs/tmp/\"]|[]", "[\"blockBlob\"]|[\"\"]|[]", true)]
+    [Arguments("[\"blockBlob\"]|[\"logs/tmp/\"]|[]", "[\"blockBlob\"]|[\"logs/\"]|[]", true)]
+    [Arguments("[\"blockBlob\"]|[\"logs/\"]|[]", "[\"blockBlob\"]|[\"data/\"]|[]", true)]
+    [Arguments("[\"blockBlob\"]|[\"logs/\"]|[]", "[\"blockBlob\"]|[\"Logs/\"]|[]", true)]
+    [Arguments("[\"blockBlob\"]|[\"a/\"]|[]", "[\"blockBlob\"]|[\"a/\", \"b/\"]|[]", true)]
+    [Arguments("[\"blockBlob\"]|[]|[]", "[\"appendBlob\", \"blockBlob\"]|[]|[]", true)]
+    [Arguments("[\"blockBlob\"]|[]|[{\"name\": \"a\", \"value\": \"1\"}]", "[\"blockBlob\"]|[]|[]", true)]
+    [Arguments("[\"blockBlob\"]|[]|[{\"name\": \"a\", \"value\": \"1\"}]", "[\"blockBlob\"]|[]|[{\"name\": \"a\", \"value\": \"2\"}]", true)]
+    [Arguments("[\"blockBlob\"]|[\"a/\"]|[]", "[\"blockBlob\"]|[\"b/\"]|[{\"name\": \"a\", \"value\": \"1\"}]", true)]
+    [Arguments("[\"blockBlob\"]|[]|[]", "[\"blockBlob\"]|[\"a/\"]|[]", false)]
+    [Arguments("[\"blockBlob\"]|[\"logs/\"]|[]", "[\"blockBlob\"]|[\"logs/a/\", \"logs/b/\"]|[]", false)]
+    [Arguments("[\"blockBlob\", \"appendBlob\"]|[\"a/\", \"b/\"]|[]", "[\"appendBlob\", \"blockBlob\"]|[\"b/\", \"a/\"]|[]", false)]
+    [Arguments("[\"blockBlob\"]|[]|[]", "[\"blockBlob\"]|[]|[{\"name\": \"a\", \"value\": \"1\"}]", false)]
+    [Arguments("[\"blockBlob\"]|[]|[{\"name\": \"a\", \"value\": \"1\"}]", "[\"blockBlob\"]|[]|[{\"name\": \"b\", \"value\": \"1\"}, {\"name\": \"a\", \"operation\": \"==\", \"value\": \"1\"}]", false)]
+    [Arguments("[\"blockBlob\"]|[\"a/\"]|[]", "[\"blockBlob\"]|[[1]]|[]", false)]
+    [Arguments("[\"blockBlob\"]|[\"a/\"]|[{\"name\": [1]}]", "[\"blockBlob\"]|[]|[]", false)]
+    public void WiderFilter_IsNoted(string before, string after, bool isNoted)
+    {
+        var limits = Days(Changed, delete: 10);
+        string[] expected = isNoted ? ["⚠️ Rule r now applies to more data than before and deletes it too: current data 10 days after the last change."] : [];
+
+        InsightPlans.Notes(Render(Filtered(before, limits), Filtered(after, limits))).Should().Equal(expected);
+        InsightPlans.Notes(Render(Filtered(before, Days(Changed, cool: 40)), Filtered(after, Days(Changed, cool: 40)))).Should().BeEmpty(because: "the rule deletes nothing");
+    }
+
+    [Test]
+    public void WiderFilterWithOtherDays_HasOneNote()
+    {
+        const string narrow = "[\"blockBlob\"]|[\"a/\"]|[]";
+        const string wide = "[\"blockBlob\"]|[\"a/\", \"b/\"]|[]";
+
+        InsightPlans.Notes(Render(Filtered(narrow, Days(Changed, delete: 10)), Filtered(wide, Days(Changed, delete: 5)))).Should().ContainSingle()
+            .Which.Should().Contain("deletes current data earlier: 5 days after the last change instead of 10 days.").And.EndWith("The rule also applies to more data than before.");
+        InsightPlans.Notes(Render(Filtered(narrow, Days(Changed, delete: 5)), Filtered(wide, Days(Changed, delete: 10)))).Should()
+            .Equal("⚠️ Rule r now applies to more data than before and deletes it too: current data 10 days after the last change.");
+    }
+
+    /// <summary>
+    /// A note, or its absence, must not say anything about a filter that cannot be read.
+    /// </summary>
+    [Test]
+    [Arguments("{\"rule\": [{\"filters\": true}]}", "{}", "{}")]
+    [Arguments("{}", "{\"rule\": [{\"filters\": [{\"prefix_match\": [true]}]}]}", "{}")]
+    [Arguments("{\"rule\": [{\"filters\": [{\"blob_types\": true}]}]}", "{}", "{}")]
+    [Arguments("{}", "{}", "{\"rule\": [{\"filters\": [{\"prefix_match\": true}]}]}")]
+    public void WiderFilterThatCannotBeRead_IsNotNoted(string beforeMarks, string afterMarks, string unknown)
+    {
+        var limits = Days(Changed, delete: 10);
+        var html = InsightPlans.Render(
+            [InsightPlans.Change(Address, "update", Policy(Filtered("[\"blockBlob\"]|[\"logs/tmp/\"]|[]", limits)), Policy(Filtered("[\"blockBlob\"]|[\"logs/\"]|[]", limits)), unknown, beforeMarks, afterMarks)]);
+
+        InsightPlans.Notes(html).Should().BeEmpty();
+    }
+
+    [Test]
+    public void RemovedFilter_IsNamedAsOpenToAll()
+    {
+        var limits = Days(Changed, delete: 10);
+        const string all = "[\"blockBlob\"]|[]|[]";
+        const string some = "[\"blockBlob\"]|[\"a/\"]|[{\"name\": \"t\", \"value\": \"1\"}]";
+
+        InsightPlans.ViewMarkup(Render(Filtered(some, limits), Filtered(all, limits)), Address).Should()
+            .Contain("applies to blockBlob, <del>prefix a/</del>, <del>tag t == 1</del>, <ins>all prefixes</ins>, <ins>any tags</ins>");
+        InsightPlans.ViewMarkup(Render(Filtered(all, limits), Filtered(some, limits)), Address).Should()
+            .Contain("applies to blockBlob, <del>all prefixes</del>, <del>any tags</del>, <ins>prefix a/</ins>, <ins>tag t == 1</ins>");
+    }
+
     [Test]
     public void ChangeOutsideTheRules_HasNoTimeline()
         => InsightPlans.Render([InsightPlans.Change(Address, "update", Policy(Rule(Days(Changed, delete: 100))), Policy(Rule(Days(Changed, delete: 100))).Replace("\"x\"", "\"y\"", StringComparison.Ordinal))])
@@ -392,6 +507,12 @@ public class HtmlLifecycleTimelineTests
 
     private static string Rule(string baseBlob, string snapshot = "", string version = "", string name = "r", string enabled = "true", string prefix = "p/")
         => $$"""{"name": "{{name}}", "enabled": {{enabled}}, "filters": [{"blob_types": ["blockBlob"], "prefix_match": ["{{prefix}}"], "match_blob_index_tag": []}], "actions": [{"base_blob": [{{{baseBlob}} "auto_tier_to_hot_from_cool_enabled": false}], "snapshot": [{{snapshot}}], "version": [{{version}}]}]}""";
+
+    /// <summary>A rule with its own filters: the blob types, the prefixes and the tags, separated by a line.</summary>
+    private static string Filtered(string filters, string baseBlob)
+        => filters.Split('|') is [var types, var prefixes, var tags]
+            ? $$"""{"name": "r", "enabled": true, "filters": [{"blob_types": {{types}}, "prefix_match": {{prefixes}}, "match_blob_index_tag": {{tags}}}], "actions": [{"base_blob": [{{{baseBlob}} "auto_tier_to_hot_from_cool_enabled": false}]}]}"""
+            : throw new ArgumentException("Three parts are needed.", nameof(filters));
 
     private static string Policy(string rules) => $$"""{"id": "i", "storage_account_id": "x", "rule": [{{rules}}]}""";
 

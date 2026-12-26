@@ -196,6 +196,11 @@ popovers.
   last access, because these days cannot be compared.
 - **Review notes:** data is deleted earlier than before, or for the first time, with the range of days that is affected;
   data leaves a tier before its minimum time, which costs a fee (cool 30 days, cold 90, archive 180).
+- **Review note for another start date:** data was already deleted, and a new limit counts from another event. The note names both
+  limits and no range of days. There is no note if the old limit was always reached first: a limit from the last change
+  comes first only with fewer days than one from creation, and one from the last access only with fewer than both.
+- **Review note for more data:** a rule that deletes data applies to data that it did not apply to before, because a filter was
+  removed, changed or extended. There is no note for a narrower filter, or if a filter cannot be read.
 - **Shown** when the plan adds, changes or destroys a rule.
 
 ### 10. Value explanations

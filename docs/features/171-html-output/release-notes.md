@@ -42,7 +42,7 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
     new exclusions, removed grant controls and policies that are switched off or to report-only.
     `--no-html-conditional-access-flow` switches it off.
   - **Lifecycle timeline** shows how long a storage management policy keeps data in each tier, and warns if data is
-    deleted earlier. `--no-html-lifecycle-timeline` switches it off.
+    deleted earlier or if a rule deletes more data than before. `--no-html-lifecycle-timeline` switches it off.
   - **Value explanations** for IPv4 ranges, durations, Container Apps job schedules, storage replication types and App
     Service plan sizes, with a comparison when the value changes. `--no-html-value-explanations` switches them off.
 

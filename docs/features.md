@@ -756,8 +756,9 @@ The default stays markdown. The file extension never changes the format: `--outp
   `msgraph_resource`) shows who, to what, when and then, with what is excluded. It warns if a user, group or role is newly
   excluded, a grant control is removed, or a policy no longer works because it is off or report-only
 - **Lifecycle timeline:** the card of an `azurerm_storage_management_policy` shows how long each rule keeps data in each
-  tier and when it deletes it, before and after. It warns if data is deleted earlier, or leaves a tier before its minimum
-  time, which costs a fee
+  tier and when it deletes it, before and after. It warns if data is deleted earlier, if a rule that deletes data applies
+  to more data, for example because a prefix is removed, or if data leaves a tier before its minimum time, which costs a
+  fee. A new limit that counts from another event, such as creation instead of the last change, is noted with both limits
 - **Review notes:** the warnings of these three views stand in the card, and "Review before applying" links to them
 - **Value explanations** for IPv4 ranges, durations such as `P14D`, the schedules of Container Apps jobs, storage
   replication types and App Service plan sizes. If the value changes, the explanation compares both sides

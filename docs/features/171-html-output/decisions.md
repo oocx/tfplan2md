@@ -1024,11 +1024,15 @@ was checked, what remains uncertain, and one suggested next step.
 
     | Plan | All off | Change map | Explanations | Previews | All on | Left |
     |---|---|---|---|---|---|---|
-    | Test plan of R8 | 3,863,381 | +73,043 | +98,404 | +0 | 4,034,828 | 159,476 |
-    | The same with 400 links between resources | 3,829,505 | +72,905 | +58,952 | +140,656 | 4,102,018 | 92,286 |
+    | Test plan of R8 | 3,863,601 | +73,043 | +98,404 | +0 | 4,035,048 | 159,256 |
+    | The same with 400 links between resources | 3,829,725 | +72,905 | +58,952 | +146,656 | 4,108,238 | 86,066 |
 
     The test plan of R8 has no links between resources, so it does not show what previews cost. The seven views to come have to fit into what is
     left. Possible saving, not done because it changes existing markup: `type="button"` on every popover button.
+  - **Image size:** 2,117,324 bytes for the native ARM64 image (CI run 51936097402; limit 2,200,000). This step added 68,508 bytes and 82,676
+    are left. Both limits need a decision before step 2.
+  - **Before each push:** run html-validate as the CI step "Validate HTML reports" does. The local suite does not cover it, and the first full CI
+    run of this step failed there (`<tbody>` missing in the previews).
   - **Review #17** (Antigravity): APPROVED, five small findings fixed ([reviews.md](reviews.md)).
   - **Checked:** markdown of 230 test and example plans is byte-identical to the build before this step, with the views on and off; with the
     views off, the body of the HTML report is identical too. With them on, no copyable value is lost and every link has its target. Chromium

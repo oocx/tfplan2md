@@ -29,6 +29,7 @@ public partial class HtmlResourcePreviewTests
         Regex.Count(html, $"interestfor=\"{preview.Groups[1].Value}\"").Should().BeGreaterThanOrEqualTo(3);
         preview.Value.Should().Contain("Change</strong> azurerm_key_vault <code>a</code>")
             .And.Contain("sku_name").And.Contain("premium", because: "the preview lists the changed attributes")
+            .And.Contain("<table><tbody><tr>", because: "CI validates the reports with html-validate, which asks for the body")
             .And.Contain(VaultId, because: "the full ID of the former popover stays")
             .And.Contain("href=\"#r-azurerm_key_vault-a\">Open resource</a>");
     }

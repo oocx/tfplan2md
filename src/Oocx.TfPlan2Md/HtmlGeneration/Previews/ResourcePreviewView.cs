@@ -117,7 +117,7 @@ internal static class ResourcePreviewView
             return;
         }
 
-        html.Start("table");
+        html.Start("table").Start("tbody");
         foreach (var row in changed.Take(MaxListed))
         {
             html.Start("tr").Start("th").Attribute("scope", "row").Text(row.Name).End().Start("td");
@@ -125,7 +125,7 @@ internal static class ResourcePreviewView
             html.End().End();
         }
 
-        html.End();
+        html.End().End();
         WriteRest(html, changed.Count - MaxListed);
     }
 

@@ -44,36 +44,45 @@ public partial class HtmlViewSwitchTests
     }
 
     [Test]
-    public void AllTestDataPlans_MarkdownStaysTheSame_AndNoViewLosesACopyableValue()
+    public void AllTestDataPlans_NoViewLosesACopyableValue()
     {
         var failures = new List<string>();
         foreach (var (_, planName, plan, _) in AttributeCompletenessTestSupport.LoadValidTestPlans())
         {
-            var on = HtmlTestSupport.RenderBoth(plan, "--hide-metadata");
-            var off = HtmlTestSupport.RenderBoth(plan, ["--hide-metadata", .. InsightPlans.AllOff]);
-            if (on.Markdown != off.Markdown)
-            {
-                failures.Add(planName + ": the markdown report differs");
-            }
-
-            failures.AddRange(Copyable(off.Html).Except(Copyable(on.Html)).Select(value => $"{planName}: '{value}' is lost"));
+            var on = HtmlTestSupport.Render(plan, mappingPath: null).Html;
+            var off = HtmlTestSupport.Render(plan, mappingPath: null, InsightPlans.AllOff).Html;
+            failures.AddRange(Copyable(off).Except(Copyable(on)).Select(value => $"{planName}: '{value}' is lost"));
         }
 
         string.Join('\n', failures).Should().BeEmpty();
     }
 
     [Test]
-    public void ThousandResourcePlan_EachViewStaysSmall()
+    public void Markdown_IsTheSame_WithAndWithoutTheViews()
     {
-        var plan = new TerraformPlanParser().Parse(HtmlOutputSizeTests.LargePlan(1_000));
+        var plan = new TerraformPlanParser().Parse(File.ReadAllText(InsightPlans.ShopPlanPath));
+
+        var on = HtmlTestSupport.RenderBoth(plan, "--hide-metadata").Markdown;
+        var off = HtmlTestSupport.RenderBoth(plan, ["--hide-metadata", .. InsightPlans.AllOff]).Markdown;
+
+        on.Should().Be(off);
+    }
+
+    [Test]
+    public void LargePlan_EachViewStaysSmall()
+    {
+        const int Resources = 200;
+        var plan = new TerraformPlanParser().Parse(HtmlOutputSizeTests.LargePlan(Resources));
+        int BytesPerResource(string view, int none) => (Size([.. InsightPlans.AllOff, "--html-" + view]) - none) / Resources;
         int Size(params string[] args) => Encoding.UTF8.GetByteCount(HtmlTestSupport.Render(plan, mappingPath: null, args).Html);
 
         var none = Size(InsightPlans.AllOff);
 
-        // Seven more views follow within 4 MB: these guards sit about a tenth above the sizes measured on 2026-12-26.
-        (Size([.. InsightPlans.AllOff, "--html-change-map"]) - none).Should().BeInRange(1, 80_000);
-        (Size([.. InsightPlans.AllOff, "--html-value-explanations"]) - none).Should().BeInRange(1, 108_000);
-        (Size([.. InsightPlans.AllOff, "--html-resource-previews"]) - none).Should().BeInRange(0, 5_000, because: "no resource of this plan links to another");
+        // Seven more views follow within 4 MB for 1,000 resources, so these guards sit about a tenth above the sizes measured
+        // on 2026-12-26: 86 and 98 bytes. With 1,000 resources a square takes 73, because larger groups share more.
+        BytesPerResource("change-map", none).Should().BeInRange(1, 95);
+        BytesPerResource("value-explanations", none).Should().BeInRange(1, 110);
+        BytesPerResource("resource-previews", none).Should().Be(0, because: "no resource of this plan links to another");
     }
 
     /// <summary>

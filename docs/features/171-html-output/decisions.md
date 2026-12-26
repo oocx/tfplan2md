@@ -1155,7 +1155,7 @@ was checked, what remains uncertain, and one suggested next step.
     | The same with 200 policies and 200 storage policies with 600 rules | 1,578,555 | +292,930 | +655,900 | +2,105,031 | 4,998,548 |
 
     A network with four subnets costs 2,900 bytes, a policy 3,300, a changed storage rule 3,500. The last plan needed 6,464,302 bytes at first; the
-    drawings, their tables and the folded links in "Review before applying" are shorter now. It has no room left, so step 4 has to
+    drawings, their tables and the folded links in "Review before applying" are shorter now. The changes requested with the approval added 183 bytes to it. It has no room left, so step 4 has to
     measure its views in a plan of their own. The demo report has 174,406 bytes (limit 300,000).
   - **Checked:** markdown of 245 plans is byte-identical to the build of `6c1bebb3`. With the three views off, the body of the HTML report is identical
     too; with them on, nothing of it is missing. 2,700 randomly damaged plans end without an error. In the last 1,500 of them, each note that "Review
@@ -1165,13 +1165,13 @@ was checked, what remains uncertain, and one suggested next step.
     plans, and another one 1,215 rules with more data among 2,081; the report has exactly these.
   - **Found on the way, fixed:** on a phone, a removed value in a stacked table had no line through it, and long addresses in "Review before
     applying" made the page wider than the screen.
-  - **Image size:** 2,277,420 bytes for the native ARM64 image (limit 2,350,000). This step added 76,180 bytes, 1,180 more than its target of
-    75,000, and 72,580 are left for the two views of step 4.
-  - **CI:** run 51996293829 on `56f2ac1f`, every job ran and passed. 4,790 tests in 69 seconds, and 20 Docker tests. Coverage: 96.26 % of lines, 90.01 % of
+  - **Image size:** 2,283,312 bytes for the native ARM64 image (limit 2,350,000). This step added 82,072 bytes, 7,072 more than its target of
+    75,000: 76,180 at the approval and 5,892 for the changes requested with it. 66,688 are left for the two views of step 4.
+  - **CI:** run 52005176025 on `6bc43eef`, every job ran and passed. 4,845 tests in 66 seconds, and 20 Docker tests. Coverage: 96.28 % of lines, 90.15 % of
     branches. CodeQL has no open alert for the pull request.
   - **Review #19** (Antigravity): REWORK, eleven findings, all handled ([reviews.md](reviews.md)).
   - **Preview:** [artifact 34](https://github.com/oocx/tfplan2md/pull/722/artifacts/34) on the pull request, from the invented plan
-    `insight-resources-plan.json`.
+    `insight-resources-plan.json` with a widened storage rule and two networks of the same name added.
   - **Next:** delivery step 4 after the approval: 7 Access tree and 6 Traffic matrix. Review #20 (Codex) starts at the commit that handles
     review #19.
 

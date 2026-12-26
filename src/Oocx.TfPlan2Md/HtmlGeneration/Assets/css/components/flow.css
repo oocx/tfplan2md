@@ -49,6 +49,17 @@
       text-align: start;
     }
 
+    /* One box, so the background covers every line of the name. */
+    :is(ins, del):has(button) {
+      display: block;
+    }
+
+    /* A name that is too long for the line breaks inside its box, so the sign before it stays on its first line. */
+    :is(ins, del) button {
+      max-inline-size: calc(100% - 2rem);
+      vertical-align: top;
+    }
+
     code {
       white-space: normal;
       overflow-wrap: anywhere;

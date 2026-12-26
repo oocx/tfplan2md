@@ -62,6 +62,32 @@ public class HtmlResourceViewBrowserTests
     }
 
     /// <summary>
+    /// The sign of a new or removed entry in the policy flow stands on the line on which its name starts.
+    /// </summary>
+    [Test]
+    [Arguments(390)]
+    [Arguments(1000)]
+    [Arguments(1280)]
+    public async Task Sign_StaysWithTheName(int width, CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.ResourceViews, scripts: false, width: width, cancellationToken: cancellationToken);
+        await report.Page.EvaluateAsync(OpenAll);
+
+        var (count, alone) = (await report.Page.Locator(".flow :is(ins, del) button").CountAsync(), await report.Page.EvaluateAsync<string[]>(
+            """
+            () => [...document.querySelectorAll('.flow :is(ins, del)')].filter(entry => /^[➕❌]\s*$/u.test(entry.firstChild.textContent) && entry.children.length > 0).filter(entry => {
+              const sign = document.createRange();
+              sign.selectNodeContents(entry.firstChild);
+              const [name, own] = [entry.querySelector('code').getClientRects()[0], sign.getBoundingClientRect()];
+              return Math.abs((name.top + name.bottom) - (own.top + own.bottom)) > 12;
+            }).map(entry => entry.textContent)
+            """));
+
+        count.Should().BeGreaterThan(2);
+        alone.Should().BeEmpty();
+    }
+
+    /// <summary>
     /// The title of a storage rule must not look like a part of the closed table of the rule above it.
     /// </summary>
     [Test]

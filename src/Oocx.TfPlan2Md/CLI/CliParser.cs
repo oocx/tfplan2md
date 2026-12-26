@@ -7,6 +7,7 @@ namespace Oocx.TfPlan2Md.CLI;
 /// <summary>
 /// Parses command-line arguments into CliOptions.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Reads every option into its own type; marginally over the threshold with the HTML view switches (docs/features/171-html-output/).")]
 internal static class CliParser
 {
     /// <summary>
@@ -21,6 +22,7 @@ internal static class CliParser
         string? outputFile = null;
         string? htmlOutputFile = null;
         string? outputFormat = null;
+        var htmlViews = new HtmlViewSwitches();
         var renderTargetGiven = false;
         string? templatePath = null;
         string? principalMappingFile = null;
@@ -262,6 +264,10 @@ internal static class CliParser
                     }
                     break;
                 default:
+                    if (htmlViews.TryApply(arg))
+                    {
+                        break;
+                    }
                     if (arg.StartsWith('-'))
                     {
                         throw new CliParseException($"Unknown option: {arg}");
@@ -284,11 +290,13 @@ internal static class CliParser
             renderTargetGiven,
             templateGiven: templatePath is not null,
             showSensitive);
+        htmlViews.RequireHtmlOutput(outputJobs);
 
         return new CliOptions
         {
             InputFile = inputFile,
             OutputJobs = outputJobs,
+            HtmlViews = htmlViews.Views,
             TemplatePath = templatePath,
             ShowSensitive = showSensitive,
             ShowHelp = showHelp,

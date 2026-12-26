@@ -1,0 +1,34 @@
+/* The preview of another resource: its changed attributes in a small table, its assignments in a list. */
+@layer components {
+  @scope (.value-popover.preview) {
+    /* The link in the preview leaves the button it belongs to: hide the preview with it. */
+    :scope {
+      position-visibility: anchors-visible;
+      overflow-wrap: anywhere;
+    }
+
+    table {
+      margin-block: 0.35rem;
+    }
+
+    th, td {
+      padding: 0.15rem 0.5rem 0.15rem 0;
+      font-size: 0.8125rem;
+    }
+
+    th {
+      font-weight: 500;
+      color: var(--fg-muted);
+    }
+
+    ul {
+      margin: 0.15rem 0;
+      padding-inline-start: 1.25rem;
+    }
+
+    code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}

@@ -1,3 +1,5 @@
+using Oocx.TfPlan2Md.Reporting.Links;
+
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
 /// <summary>
@@ -49,7 +51,7 @@ internal static class KnownAfterApplyChip
     /// <returns>The short name; the reference itself when it has a single segment.</returns>
     internal static string ShortName(string reference)
     {
-        var segments = Segments(reference);
+        var segments = TerraformReference.Segments(reference);
         var start = 0;
         while (segments.Count - start > 2 && string.Equals(segments[start], "module", StringComparison.Ordinal))
         {
@@ -67,42 +69,5 @@ internal static class KnownAfterApplyChip
         }
 
         return string.Join('.', segments.Skip(start));
-    }
-
-    /// <summary>
-    /// Splits a reference at the dots outside index brackets and quotes.
-    /// </summary>
-    /// <param name="reference">The reference.</param>
-    /// <returns>The segments.</returns>
-    private static List<string> Segments(string reference)
-    {
-        var segments = new List<string>();
-        var depth = 0;
-        var quoted = false;
-        var start = 0;
-        for (var index = 0; index < reference.Length; index++)
-        {
-            var character = reference[index];
-            if (character == '"')
-            {
-                quoted = !quoted;
-            }
-            else if (!quoted && character == '[')
-            {
-                depth++;
-            }
-            else if (!quoted && character == ']')
-            {
-                depth--;
-            }
-            else if (!quoted && depth == 0 && character == '.')
-            {
-                segments.Add(reference[start..index]);
-                start = index + 1;
-            }
-        }
-
-        segments.Add(reference[start..]);
-        return segments;
     }
 }

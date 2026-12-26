@@ -66,7 +66,7 @@ internal static class BrowserProbes
 
     /// <summary>
     /// Measures the WCAG contrast ratio of an element's text (or a pseudo-element's) against the background it is
-    /// drawn on: the background colours of the element and its ancestors, composited in a canvas.
+    /// drawn on: the background colours of the pseudo-element, the element and its ancestors, composited in a canvas.
     /// </summary>
     /// <param name="page">The report page.</param>
     /// <param name="selector">A CSS selector; the first match is measured.</param>
@@ -86,6 +86,9 @@ internal static class BrowserProbes
               const layers = [];
               for (let node = element; node; node = node.parentElement) {
                 layers.unshift(getComputedStyle(node).backgroundColor);
+              }
+              if (pseudo) {
+                layers.push(getComputedStyle(element, pseudo).backgroundColor);
               }
               paint("white");
               layers.forEach(paint);

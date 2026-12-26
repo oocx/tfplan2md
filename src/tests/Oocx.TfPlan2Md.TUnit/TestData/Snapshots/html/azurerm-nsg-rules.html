@@ -105,8 +105,8 @@
 <div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
 <div><code>🔗 Tcp</code></div></td><td data-label="Source">
 <ul class="collection">
-<li><ins><code>🌐 10.0.1.0/24</code></ins></li>
-<li><ins><code>🌐 10.0.2.0/24</code></ins></li>
+<li><ins><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.0.1.0/24</code></button></ins></li>
+<li><ins><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.2.0/24</code></button></ins></li>
 <li><code>✳️</code></li></ul></td><td data-label="Source ports">
 <div><code>✳️</code></div></td><td data-label="Destination">
 <div><code>✳️</code></div></td><td data-label="Destination ports">
@@ -121,7 +121,7 @@
 <div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
 <div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
 <div><code>🔗 Tcp</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.0.0/8</code></div></td><td data-label="Source ports">
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/8</code></button></div></td><td data-label="Source ports">
 <div><code>✳️</code></div></td><td data-label="Destination">
 <div><code>✳️</code></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></div></td><td data-label="Description" data-style="wide">
@@ -159,7 +159,7 @@
 <div><span role="img" aria-label="Inbound" title="Inbound">⬇️</span></div>
 <div><span role="img" aria-label="Allow" title="Allow">✅</span></div></td><td data-label="Protocol">
 <div><code>🔗 Tcp</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.20.0/24</code></div></td><td data-label="Source ports">
+<div><button type="button" interestfor="ex-3" popovertarget="ex-3" popovertargetaction="show"><code>🌐 10.0.20.0/24</code></button></div></td><td data-label="Source ports">
 <div><code>✳️</code></div></td><td data-label="Destination">
 <div><code>✳️</code></div></td><td data-label="Destination ports">
 <div><code>🔌 15000</code></div></td><td data-label="Description" data-style="wide">
@@ -189,17 +189,27 @@
 <div><code>🔗 Tcp</code></div></td><td data-label="Source">
 <div><code>✳️</code></div></td><td data-label="Source ports">
 <div><code>✳️</code></div></td><td data-label="Destination">
-<div><code>🌐 10.10.5.0/24</code></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="ex-4" popovertarget="ex-4" popovertargetaction="show"><code>🌐 10.10.5.0/24</code></button></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-21" popovertarget="pt-21" popovertargetaction="show" aria-label="21, explain port"><code>🔌 21</code></button></div></td><td data-label="Description" data-style="wide">
 <div><code>Deprecated FTP</code></div></td></tr></tbody></table></section></div></details></article></section></section></main>
 <div class="value-popover" popover="hint" id="pt-443" role="tooltip" aria-label="Port 443">
 <p><strong>443</strong> HTTPS: web traffic over TLS</p></div>
+<div class="value-popover" popover="hint" id="ex-0" role="tooltip">
+<p><strong>10.0.1.0/24</strong> 10.0.1.0 – 10.0.1.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-1" role="tooltip">
+<p><strong>10.0.2.0/24</strong> 10.0.2.0 – 10.0.2.255, 256 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-80" role="tooltip" aria-label="Port 80">
 <p><strong>80</strong> HTTP: unencrypted web traffic</p></div>
 <div class="value-popover" popover="hint" id="pt-8080" role="tooltip" aria-label="Port 8080">
 <p><strong>8080</strong> HTTP, common alternative port</p></div>
+<div class="value-popover" popover="hint" id="ex-2" role="tooltip">
+<p><strong>10.0.0.0/8</strong> 10.0.0.0 – 10.255.255.255, 16,777,216 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-22" role="tooltip" aria-label="Port 22">
 <p><strong>22</strong> SSH: encrypted remote shell, also SFTP and SCP</p></div>
+<div class="value-popover" popover="hint" id="ex-3" role="tooltip">
+<p><strong>10.0.20.0/24</strong> 10.0.20.0 – 10.0.20.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-4" role="tooltip">
+<p><strong>10.10.5.0/24</strong> 10.10.5.0 – 10.10.5.255, 256 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-21" role="tooltip" aria-label="Port 21">
 <p><strong>21</strong> FTP control (unencrypted file transfer)</p></div>
 <script>/* script */</script></body></html>

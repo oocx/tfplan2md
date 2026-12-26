@@ -350,9 +350,14 @@ internal sealed class CompositionRoot(CliOptions options)
             .OfType<IHtmlResourceViewProvider>()
             .SelectMany(provider => provider.CreateHtmlResourceViews())
             .ToList();
+        var insightProviders = providerContributionSet.Providers.OfType<IHtmlInsightProvider>().ToList();
         return new HtmlReportRenderer(
             new ValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers),
-            views);
+            views,
+            HtmlInsights.Create(
+                options.HtmlViews,
+                insightProviders.SelectMany(provider => provider.CreateValueExplainers()),
+                insightProviders.SelectMany(provider => provider.CreatePreviewRelations())));
     }
 
     /// <summary>

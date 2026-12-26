@@ -111,4 +111,10 @@ internal sealed record ReportAssemblyInput(
     /// <c>null</c> to compute actionability from <see cref="AllChanges"/>.
     /// </summary>
     public bool? HasActionableChanges { get; init; }
+
+    /// <summary>
+    /// Gets every resource of the plan, unchanged and later merged ones included.
+    /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 4).
+    /// </summary>
+    public IReadOnlyList<ResourceChangeModel> PlanResources { get; init; } = [];
 }

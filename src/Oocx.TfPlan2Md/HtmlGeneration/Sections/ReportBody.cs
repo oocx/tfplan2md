@@ -34,6 +34,7 @@ internal static class ReportBody
         PlanContextSection.WriteFilteredResources(context);
         DebugSection.Write(context, diagnostics);
         context.Writer.End();
-        context.Ports.WriteAll(context.Writer);
+        Previews.ResourcePreviewView.WriteAll(context);
+        context.Explanations.WriteAll(context.Writer);
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.RenderTargets;
 
 namespace Oocx.TfPlan2Md.CLI;
@@ -36,6 +37,12 @@ internal record CliOptions
     /// Related feature: docs/features/171-html-output/specification.md (§2.3).
     /// </summary>
     public IReadOnlyList<OutputJob> OutputJobs { get; init; } = [new OutputJob(OutputFormat.Markdown, null)];
+
+    /// <summary>
+    /// Gets the switchable views of the HTML report.
+    /// Related feature: docs/features/171-html-output/specification-html-insights.md (Feature flags).
+    /// </summary>
+    public HtmlViewOptions HtmlViews { get; init; } = new();
 
     /// <summary>
     /// Gets the selected built-in template name.

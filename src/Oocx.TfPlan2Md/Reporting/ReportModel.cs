@@ -71,6 +71,13 @@ internal class ReportModel
     public required IReadOnlyList<ModuleChangeGroup> ModuleChanges { get; init; }
 
     /// <summary>
+    /// Gets every resource of the plan, also unchanged ones without a card and children merged into a parent. The HTML
+    /// report finds the target of a link here.
+    /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 4).
+    /// </summary>
+    internal IReadOnlyList<ResourceChangeModel> PlanResources { get; init; } = [];
+
+    /// <summary>
     /// Gets the summary statistics for the plan.
     /// </summary>
     public required SummaryModel Summary { get; init; }

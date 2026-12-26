@@ -16,15 +16,15 @@ internal sealed class HtmlReportContext
     /// <summary>The fixed ids of the report's sections, reserved before any id is derived from an address.</summary>
     private static readonly string[] FixedIds =
     [
-        "navigator-heading", "summary-heading", "checks-heading", "code-analysis-heading", "changes-heading", "other-findings-heading",
+        "navigator-heading", "summary-heading", "change-map-heading", "checks-heading", "code-analysis-heading", "changes-heading", "other-findings-heading",
         "other-actions-heading", "drift-heading", "plan-inputs-heading", "refactoring-heading", "debug-heading",
     ];
 
     /// <summary>The id of each resource, by resource model.</summary>
     private readonly Dictionary<ResourceChangeModel, string> _resourceIds = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The id of the resource with an address. A deposed object does not hide the current one.</summary>
-    private readonly Dictionary<string, string> _idsByAddress = new(StringComparer.Ordinal);
+    /// <summary>The resource with a card by its address. A deposed object does not hide the current one.</summary>
+    private readonly Dictionary<string, ResourceChangeModel> _cardsByAddress = new(StringComparer.Ordinal);
 
     /// <summary>The id of each module section, by module.</summary>
     private readonly Dictionary<ModuleChangeGroup, string> _moduleIds = new(ReferenceEqualityComparer.Instance);
@@ -44,8 +44,8 @@ internal sealed class HtmlReportContext
     /// <summary>The popovers, created on first use.</summary>
     private Views.ValuePopovers? _popovers;
 
-    /// <summary>The port explanations, created on first use.</summary>
-    private Views.PortPopovers? _ports;
+    /// <summary>The value explanations, created on first use.</summary>
+    private Views.ExplanationPopovers? _explanations;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportContext"/> class and assigns the module and resource ids.
@@ -54,6 +54,7 @@ internal sealed class HtmlReportContext
     /// <param name="model">The masked review model.</param>
     /// <param name="values">The value formatting and provider secret rules.</param>
     /// <param name="views">The provider HTML views, by resource type; <c>null</c> for none.</param>
+    /// <param name="insights">The switchable views; <c>null</c> for none.</param>
     /// <remarks>
     /// Every id the document uses is reserved or created here, through one <see cref="ElementIds"/>, so an id derived
     /// from one address can never equal an id derived from another.
@@ -62,14 +63,17 @@ internal sealed class HtmlReportContext
         HtmlWriter writer,
         ReportModel model,
         HtmlValues values,
-        IReadOnlyDictionary<string, Views.IHtmlResourceView>? views = null)
+        IReadOnlyDictionary<string, Views.IHtmlResourceView>? views = null,
+        HtmlInsights? insights = null)
     {
+        Insights = insights ?? HtmlInsights.None;
+        Previews = Insights.Options.ResourcePreviews ? new Previews.ResourcePreviews(Ids, model.PlanResources) : null;
         Writer = writer;
         Views = views ?? new Dictionary<string, Views.IHtmlResourceView>(StringComparer.OrdinalIgnoreCase);
         Values = values;
         Model = model;
         // The toolbar's fixed ids (Sections.ToolbarIds) need no reservation: every derived id starts with a prefix of its
-        // own (r-, m-, mh-, lv-, lvd-, lvp-, idp-, rid-, fnd-, pt-) that no toolbar id uses.
+        // own (r-, m-, mh-, lv-, lvd-, lvp-, idp-, rid-, fnd-, pt-, ex-, rp-) that no toolbar id uses.
         foreach (var fixedId in FixedIds)
         {
             Ids.Reserve(fixedId);
@@ -105,10 +109,16 @@ internal sealed class HtmlReportContext
     internal IReadOnlyDictionary<string, Views.IHtmlResourceView> Views { get; }
 
     /// <summary>Gets the identity, full-ID and findings popovers of the resource being written.</summary>
-    internal Views.ValuePopovers Popovers => _popovers ??= new Views.ValuePopovers(Ids);
+    internal Views.ValuePopovers Popovers => _popovers ??= new Views.ValuePopovers(Ids, Previews);
 
-    /// <summary>Gets the port explanations, written once at the end of the report.</summary>
-    internal Views.PortPopovers Ports => _ports ??= new Views.PortPopovers(Ids);
+    /// <summary>Gets the value explanations, written once at the end of the report.</summary>
+    internal Views.ExplanationPopovers Explanations => _explanations ??= new Views.ExplanationPopovers(Ids, Insights.Explainers);
+
+    /// <summary>Gets the previews of linked resources, written once at the end of the report; <c>null</c> when that view is off.</summary>
+    internal Previews.ResourcePreviews? Previews { get; }
+
+    /// <summary>Gets the switchable views and what they need from the providers.</summary>
+    internal HtmlInsights Insights { get; }
 
     /// <summary>Gets the filter values of the report and the slot of each module, provider and type.</summary>
     internal ReportFacets Facets { get; }
@@ -121,8 +131,16 @@ internal sealed class HtmlReportContext
     internal void BeginResource(ResourceChangeModel change)
     {
         ResourceFacetKeys.WriteAttributes(Writer, Facets, change);
-        Popovers.Begin();
+        Popovers.Begin(change);
     }
+
+    /// <summary>
+    /// Returns the explanations of an attribute's values.
+    /// </summary>
+    /// <param name="change">The resource.</param>
+    /// <param name="path">The attribute path.</param>
+    /// <returns>The explanations.</returns>
+    internal Views.AttributeExplanations Explain(ResourceChangeModel change, string path) => new(Explanations, change.Type, path);
 
     /// <summary>
     /// Returns the id of a resource's article.
@@ -132,15 +150,34 @@ internal sealed class HtmlReportContext
     internal string ResourceId(ResourceChangeModel change) => _resourceIds[change];
 
     /// <summary>
-    /// Writes the address of a resource, as a link to it when the report contains it.
+    /// Finds the resource with an address among the resources that have a card.
+    /// </summary>
+    /// <param name="address">The full address.</param>
+    /// <returns>The resource, or <c>null</c>.</returns>
+    internal ResourceChangeModel? FindCard(string address) => _cardsByAddress.GetValueOrDefault(address);
+
+    /// <summary>
+    /// Writes the address of a resource, as a link to it when the report contains it, with the resource's preview.
     /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md (Parts 2 and 4).
     /// </summary>
     /// <param name="address">The address.</param>
     internal void WriteResourceAddress(string address)
     {
-        if (_idsByAddress.TryGetValue(address, out var id))
+        var preview = Previews?.ByAddress(address);
+        if (FindCard(address) is { } card)
         {
-            Writer.Start("a").Attribute("href", "#" + id).Code(address).End();
+            Writer.Start("a").Attribute("href", "#" + ResourceId(card));
+            if (preview is not null)
+            {
+                Writer.Attribute("interestfor", preview.Id);
+            }
+
+            Writer.Code(address).End();
+        }
+        else if (preview is not null)
+        {
+            HtmlGeneration.Views.ValuePopovers.Invoker(Writer, preview.Id, label: null);
+            Writer.Code(address).End();
         }
         else
         {
@@ -194,7 +231,7 @@ internal sealed class HtmlReportContext
         _resourceIds[change] = Ids.Create("r", key);
         if (string.IsNullOrWhiteSpace(change.Deposed))
         {
-            _idsByAddress.TryAdd(change.Address, _resourceIds[change]);
+            _cardsByAddress.TryAdd(change.Address, change);
         }
 
         AssignLargeValueIds(change, key);

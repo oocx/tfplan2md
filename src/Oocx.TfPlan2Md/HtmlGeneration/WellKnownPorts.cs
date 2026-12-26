@@ -16,6 +16,9 @@ internal static class WellKnownPorts
     /// <summary>The most ports a range lists by name; the rest are counted.</summary>
     internal const int MaxListedInRange = 5;
 
+    /// <summary>The words that name ports.</summary>
+    private static readonly string[] PortWords = ["port", "ports"];
+
     /// <summary>The highest port number.</summary>
     private const int MaxPort = 65535;
 
@@ -95,59 +98,7 @@ internal static class WellKnownPorts
     /// </summary>
     /// <param name="path">The attribute path, such as <c>security_rule[0].destination_port_ranges</c>.</param>
     /// <returns><c>true</c> for a port attribute.</returns>
-    internal static bool IsPortAttribute(string? path)
-    {
-        if (string.IsNullOrEmpty(path))
-        {
-            return false;
-        }
-
-        var segment = path[(path.AsSpan().LastIndexOf('.') + 1)..];
-        var bracket = segment.IndexOf('[', StringComparison.Ordinal);
-        if (bracket >= 0)
-        {
-            segment = segment[..bracket];
-        }
-
-        var start = 0;
-        for (var index = 0; index <= segment.Length; index++)
-        {
-            var end = index == segment.Length || !char.IsAsciiLetterOrDigit(segment[index]);
-            if (!end && !(index > start && StartsCamelCaseWord(segment, index)))
-            {
-                continue;
-            }
-
-            if (IsPortWord(segment.AsSpan(start, index - start)))
-            {
-                return true;
-            }
-
-            start = end ? index + 1 : index;
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Checks whether a letter starts a word inside a camelCase or PascalCase name: an uppercase letter after a
-    /// lowercase letter or digit (<c>target|Port</c>), or the last uppercase letter of an acronym before a lowercase
-    /// letter (<c>HTTPS|Port</c>). Uppercase names such as <c>HTTP_PORT</c> are split at their underscores only.
-    /// </summary>
-    /// <param name="name">The name.</param>
-    /// <param name="index">The index of the letter, after the first letter of the current word.</param>
-    /// <returns><c>true</c> when a new word starts at <paramref name="index"/>.</returns>
-    private static bool StartsCamelCaseWord(string name, int index)
-    {
-        if (!char.IsAsciiLetterUpper(name[index]))
-        {
-            return false;
-        }
-
-        var previous = name[index - 1];
-        return !char.IsAsciiLetterUpper(previous)
-            || (index + 1 < name.Length && char.IsAsciiLetterLower(name[index + 1]));
-    }
+    internal static bool IsPortAttribute(string? path) => Explanations.AttributeNameWords.Contains(path, PortWords);
 
     /// <summary>
     /// Explains the well-known ports in a port value: a port, a range such as <c>1433-1434</c>, or a comma-separated
@@ -187,14 +138,6 @@ internal static class WellKnownPorts
 
         return entries.Count > 0 ? entries : null;
     }
-
-    /// <summary>
-    /// Checks whether a word names ports.
-    /// </summary>
-    /// <param name="word">A word of an attribute name.</param>
-    /// <returns><c>true</c> for <c>port</c> and <c>ports</c>, in any case.</returns>
-    private static bool IsPortWord(ReadOnlySpan<char> word)
-        => word.Equals("port", StringComparison.OrdinalIgnoreCase) || word.Equals("ports", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Parses a port or a port range.

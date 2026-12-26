@@ -1,0 +1,102 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using AwesomeAssertions;
+using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Tests.MarkdownGeneration;
+using TUnit.Core;
+
+namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
+
+/// <summary>
+/// Tests the switches of the views in the rendered report: every view works as the only one, and the markdown report
+/// never changes.
+/// Related feature: docs/features/171-html-output/specification-html-insights.md (Feature flags, All views).
+/// </summary>
+public partial class HtmlViewSwitchTests
+{
+    /// <summary>Gets a part of the report that only the named view writes.</summary>
+    private static readonly Dictionary<string, string> Marks = new()
+    {
+        ["change-map"] = "id=\"change-map-heading\"",
+        ["resource-previews"] = "id=\"rp-0\"",
+        ["value-explanations"] = "id=\"ex-0\"",
+    };
+
+    [Test]
+    public void AllOff_WritesNoneOfTheViews()
+    {
+        var html = InsightPlans.RenderShop(InsightPlans.AllOff);
+
+        Marks.Values.Should().OnlyContain(mark => !html.Contains(mark, StringComparison.Ordinal));
+        LinkProblems(html).Should().BeEmpty();
+    }
+
+    [Test]
+    [Arguments("change-map")]
+    [Arguments("resource-previews")]
+    [Arguments("value-explanations")]
+    public void EachView_WorksAsTheOnlyOne(string name)
+    {
+        var html = InsightPlans.RenderShop([.. InsightPlans.AllOff, "--html-" + name]);
+
+        Marks.Should().OnlyContain(mark => html.Contains(mark.Value, StringComparison.Ordinal) == (mark.Key == name));
+        LinkProblems(html).Should().BeEmpty();
+    }
+
+    [Test]
+    public void AllTestDataPlans_MarkdownStaysTheSame_AndNoViewLosesACopyableValue()
+    {
+        var failures = new List<string>();
+        foreach (var (_, planName, plan, _) in AttributeCompletenessTestSupport.LoadValidTestPlans())
+        {
+            var on = HtmlTestSupport.RenderBoth(plan, "--hide-metadata");
+            var off = HtmlTestSupport.RenderBoth(plan, ["--hide-metadata", .. InsightPlans.AllOff]);
+            if (on.Markdown != off.Markdown)
+            {
+                failures.Add(planName + ": the markdown report differs");
+            }
+
+            failures.AddRange(Copyable(off.Html).Except(Copyable(on.Html)).Select(value => $"{planName}: '{value}' is lost"));
+        }
+
+        string.Join('\n', failures).Should().BeEmpty();
+    }
+
+    [Test]
+    public void ThousandResourcePlan_EachViewStaysSmall()
+    {
+        var plan = new TerraformPlanParser().Parse(HtmlOutputSizeTests.LargePlan(1_000));
+        int Size(params string[] args) => Encoding.UTF8.GetByteCount(HtmlTestSupport.Render(plan, mappingPath: null, args).Html);
+
+        var none = Size(InsightPlans.AllOff);
+
+        // Seven more views follow within 4 MB: these guards sit about a tenth above the sizes measured on 2026-12-26.
+        (Size([.. InsightPlans.AllOff, "--html-change-map"]) - none).Should().BeInRange(1, 80_000);
+        (Size([.. InsightPlans.AllOff, "--html-value-explanations"]) - none).Should().BeInRange(1, 108_000);
+        (Size([.. InsightPlans.AllOff, "--html-resource-previews"]) - none).Should().BeInRange(0, 5_000, because: "no resource of this plan links to another");
+    }
+
+    /// <summary>
+    /// Returns the values with a copy button.
+    /// </summary>
+    private static HashSet<string> Copyable(string html) => CopyRegex().Matches(html).Select(match => match.Groups[1].Value).ToHashSet();
+
+    /// <summary>
+    /// Returns the targets of links and popover invokers that do not exist.
+    /// </summary>
+    private static List<string> LinkProblems(string html)
+    {
+        var ids = IdRegex().Matches(html).Select(match => match.Groups[1].Value).ToList();
+        ids.Should().OnlyHaveUniqueItems();
+        return TargetRegex().Matches(html).Select(match => match.Groups[1].Value).Except(ids).ToList();
+    }
+
+    [GeneratedRegex(" data-copy[^>]*>([^<]*)<", RegexOptions.None, 1000)]
+    private static partial Regex CopyRegex();
+
+    [GeneratedRegex(" id=\"([^\"]+)\"", RegexOptions.None, 1000)]
+    private static partial Regex IdRegex();
+
+    [GeneratedRegex(" (?:interestfor=\"|popovertarget=\"|href=\"#)([^\"]+)\"", RegexOptions.None, 1000)]
+    private static partial Regex TargetRegex();
+}

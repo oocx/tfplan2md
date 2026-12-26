@@ -95,16 +95,16 @@
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 allow-dns</code></th><td data-label="Protocols">
 <div><code>📨 UDP</code></div></td><td data-label="Source">
 <ul class="collection">
-<li><code>🌐 10.0.1.0/24</code></li>
-<li><code>🌐 10.0.2.0/24</code></li></ul></td><td data-label="Destination">
+<li><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.0.1.0/24</code></button></li>
+<li><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.2.0/24</code></button></li></ul></td><td data-label="Destination">
 <div><code>🌐 168.63.129.16</code></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-53" popovertarget="pt-53" popovertargetaction="show" aria-label="53, explain port"><code>🔌 53</code></button></div></td><td data-label="Description" data-style="wide">
 <div><code data-wrap="words">Allow DNS queries to Azure DNS</code></div></td></tr>
 <tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 allow-http</code></th><td data-label="Protocols">
 <div><code>🔗 TCP</code></div></td><td data-label="Source">
 <ul class="collection">
-<li><code>🌐 10.0.1.0/24</code></li>
-<li><ins><code>🌐 10.0.3.0/24</code></ins></li></ul></td><td data-label="Destination">
+<li><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.0.1.0/24</code></button></li>
+<li><ins><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.3.0/24</code></button></ins></li></ul></td><td data-label="Destination">
 <div><code>✳️</code></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-80" popovertarget="pt-80" popovertargetaction="show" aria-label="80, explain port"><code>🔌 80</code></button></div></td><td data-label="Description" data-style="wide">
 <ul class="collection">
@@ -112,8 +112,8 @@
 <li><ins><code data-wrap="words">Allow HTTP traffic from web and API tiers</code></ins></li></ul></td></tr>
 <tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 allow-ssh-old</code></th><td data-label="Protocols">
 <div><code>🔗 TCP</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.0.0/8</code></div></td><td data-label="Destination">
-<div><code>🌐 10.0.2.0/24</code></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="ex-3" popovertarget="ex-3" popovertargetaction="show"><code>🌐 10.0.0.0/8</code></button></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.2.0/24</code></button></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></div></td><td data-label="Description" data-style="wide">
 <div><code data-wrap="words">Legacy SSH access - to be removed</code></div></td></tr></tbody></table></section></div></details></article>
 <article class="resource" id="r-azurerm_firewall_network_rule_collection-database_tier" data-action="create" data-address="azurerm_firewall_network_rule_collection.database_tier" data-fp="0" data-ft="0">
@@ -138,14 +138,14 @@
 <tbody>
 <tr data-change="added"><th scope="row"><code>🆔 allow-sql</code></th><td data-label="Protocols">
 <div><code>🔗 TCP</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.1.0/24</code></div></td><td data-label="Destination">
-<div><code>🌐 10.0.3.0/24</code></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.0.1.0/24</code></button></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.3.0/24</code></button></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-1433" popovertarget="pt-1433" popovertargetaction="show" aria-label="1433, explain port"><code>🔌 1433</code></button></div></td><td data-label="Description" data-style="wide">
 <div><code data-wrap="words">Allow SQL Server connections from web tier</code></div></td></tr>
 <tr data-change="added"><th scope="row"><code>🆔 allow-mysql</code></th><td data-label="Protocols">
 <div><code>🔗 TCP</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.1.0/24</code></div></td><td data-label="Destination">
-<div><code>🌐 10.0.3.0/24</code></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.0.1.0/24</code></button></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.3.0/24</code></button></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-3306" popovertarget="pt-3306" popovertargetaction="show" aria-label="3306, explain port"><code>🔌 3306</code></button></div></td><td data-label="Description" data-style="wide">
 <div><code data-wrap="words">Allow MySQL connections from web tier</code></div></td></tr></tbody></table></section></div></details></article>
 <article class="resource" id="r-azurerm_firewall_network_rule_collection-legacy" data-action="delete" data-address="azurerm_firewall_network_rule_collection.legacy" data-fp="0" data-ft="0">
@@ -171,19 +171,29 @@
 <tr data-change="removed"><th scope="row"><code>🆔 allow-ftp</code></th><td data-label="Protocols">
 <div><code>🔗 TCP</code></div></td><td data-label="Source">
 <div><code>✳️</code></div></td><td data-label="Destination">
-<div><code>🌐 10.0.5.0/24</code></div></td><td data-label="Destination ports">
+<div><button type="button" interestfor="ex-4" popovertarget="ex-4" popovertargetaction="show"><code>🌐 10.0.5.0/24</code></button></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-21" popovertarget="pt-21" popovertargetaction="show" aria-label="21, explain port"><code>🔌 21</code></button></div></td><td data-label="Description" data-style="wide">
 <div><code data-wrap="words">Deprecated FTP access - security risk</code></div></td></tr></tbody></table></section></div></details></article></section></section></main>
+<div class="value-popover" popover="hint" id="ex-0" role="tooltip">
+<p><strong>10.0.1.0/24</strong> 10.0.1.0 – 10.0.1.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-1" role="tooltip">
+<p><strong>10.0.2.0/24</strong> 10.0.2.0 – 10.0.2.255, 256 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-53" role="tooltip" aria-label="Port 53">
 <p><strong>53</strong> DNS: name resolution</p></div>
+<div class="value-popover" popover="hint" id="ex-2" role="tooltip">
+<p><strong>10.0.3.0/24</strong> 10.0.3.0 – 10.0.3.255, 256 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-80" role="tooltip" aria-label="Port 80">
 <p><strong>80</strong> HTTP: unencrypted web traffic</p></div>
+<div class="value-popover" popover="hint" id="ex-3" role="tooltip">
+<p><strong>10.0.0.0/8</strong> 10.0.0.0 – 10.255.255.255, 16,777,216 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-22" role="tooltip" aria-label="Port 22">
 <p><strong>22</strong> SSH: encrypted remote shell, also SFTP and SCP</p></div>
 <div class="value-popover" popover="hint" id="pt-1433" role="tooltip" aria-label="Port 1433">
 <p><strong>1433</strong> Microsoft SQL Server</p></div>
 <div class="value-popover" popover="hint" id="pt-3306" role="tooltip" aria-label="Port 3306">
 <p><strong>3306</strong> MySQL and MariaDB</p></div>
+<div class="value-popover" popover="hint" id="ex-4" role="tooltip">
+<p><strong>10.0.5.0/24</strong> 10.0.5.0 – 10.0.5.255, 256 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-21" role="tooltip" aria-label="Port 21">
 <p><strong>21</strong> FTP control (unencrypted file transfer)</p></div>
 <script>/* script */</script></body></html>

@@ -37,12 +37,19 @@ internal static class AttributeCellView
         }
         else if (row.Collection is not null)
         {
-            ValueView.WriteCollection(html, row, beforeSide, withMarkers: table.TwoSided, table.ElementDisplay(row), table.Report.Popovers, Ports(table, row));
+            ValueView.WriteCollection(html, row, beforeSide, withMarkers: table.TwoSided, table.ElementDisplay(row), table.Report.Popovers, table.Report.Explain(table.Change, row.SourcePath));
         }
         else
         {
             // A hidden side already holds the masked text.
-            ValueView.WriteValue(html, hidden ? null : table.Display(row, value, beforeSide), value, hidden, edit, table.Report.Popovers, Ports(table, row));
+            var otherValue = beforeSide ? row.After : row.Before;
+            var other = row.IsHidden(!beforeSide) ? null : otherValue;
+            var explanation = hidden ? null : table.Report.Explain(table.Change, row.SourcePath).Find(value, other, beforeSide);
+            var display = hidden ? null : table.Display(row, value, beforeSide);
+            if (hidden || explanation is not null || !table.Report.Popovers.TryWriteLink(html, row.SourcePath, value, display, edit))
+            {
+                ValueView.WriteValue(html, display, value, hidden, edit, table.Report.Popovers, explanation);
+            }
         }
 
         html.End();
@@ -57,13 +64,4 @@ internal static class AttributeCellView
     internal static void WriteLargeLink(HtmlReportContext context, AttributeChangeModel row)
         => context.Writer.Start("a").Attribute("href", "#" + context.LargeValueId(row))
             .Attribute("interestfor", context.LargePreviewId(row)).Text("large value, shown below").End();
-
-    /// <summary>
-    /// Returns the port explanations for a port attribute.
-    /// </summary>
-    /// <param name="table">The table context.</param>
-    /// <param name="row">The attribute row.</param>
-    /// <returns>The report's port explanations, or <c>null</c> when the attribute holds no ports.</returns>
-    private static PortPopovers? Ports(AttributeTableContext table, AttributeChangeModel row)
-        => WellKnownPorts.IsPortAttribute(row.SourcePath) ? table.Report.Ports : null;
 }

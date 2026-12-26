@@ -25,51 +25,6 @@
       margin: 0;
     }
 
-    /* One color per action and per severity. */
-    [data-action] {
-      --tone: var(--fg-muted);
-      --glyph: "·" / "No change: ";
-    }
-
-    [data-action="create"] {
-      --tone: var(--create);
-      --glyph: "+" / "Add: ";
-    }
-
-    [data-action="update"] {
-      --tone: var(--update);
-      --glyph: "~" / "Change: ";
-    }
-
-    [data-action="replace"] {
-      --tone: var(--replace);
-      --glyph: "±" / "Replace: ";
-    }
-
-    [data-action="replace-keep"] {
-      --tone: var(--replace);
-      --glyph: "⊘" / "Replace, keep old: ";
-    }
-
-    [data-action="delete"] {
-      --tone: var(--delete);
-      --glyph: "−" / "Destroy: ";
-    }
-
-    [data-action="read"] {
-      --tone: var(--read);
-      --glyph: "↓" / "Read: ";
-    }
-
-    [data-action="open"] {
-      --tone: var(--read);
-      --glyph: "○" / "Open: ";
-    }
-
-    [data-action="forget"] {
-      --glyph: "⊘" / "Forget: ";
-    }
-
     /* Module header: name, findings, counts, and the mix of changes as a bar. It stays in view while its entries scroll. */
     summary {
       position: sticky;

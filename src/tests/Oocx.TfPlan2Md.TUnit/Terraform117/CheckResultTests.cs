@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
@@ -32,8 +33,8 @@ public class CheckResultTests
 
         markdown.Should().Contain($"| `{address}` | ❌ Failed | {message} |");
         var isInReport = htmlId is not null && html.Contains($"id=\"{htmlId}\"", StringComparison.Ordinal);
-        var shown = isInReport ? $"<a href=\"#{htmlId}\"><code>{address}</code></a>" : $"<code>{address}</code>";
-        html.Should().Contain($"<tr><th scope=\"row\">{shown}</th><td>❌ Failed</td><td>{message}</td></tr>");
+        var shown = isInReport ? $"<a href=\"#{htmlId}\" interestfor=\"rp-[01]\"><code>{Regex.Escape(address)}</code></a>" : $"<code>{Regex.Escape(address)}</code>";
+        html.Should().MatchRegex($"<tr><th scope=\"row\">{shown}</th><td>❌ Failed</td><td>{Regex.Escape(message)}</td></tr>");
         html.Should().Contain("<li>🧪 <a href=\"#checks-heading\">10 checks failed</a></li>");
     }
 

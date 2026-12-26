@@ -57,6 +57,9 @@ internal partial class ReportModelBuilder
         var summary = (_summaryEnrichmentStage ?? CreateSummaryEnrichmentStage()).Build(allChanges);
         var hasActionableChanges = ReportAssemblyStage.HasAnyActionableChanges(allChanges);
 
+        // Links between resources need every resource of the plan, also those that merging and filtering remove.
+        var planResources = allChanges.ToList();
+
         // Now merge parent-child relationships (this removes children from allChanges for display)
         MergeParentChildRelationships(allChanges);
 
@@ -108,7 +111,8 @@ internal partial class ReportModelBuilder
                 RelevantAttributes = uncorrelatedRelevantAttributes,
                 OtherActions = otherActions,
                 Checks = CheckReportBuilder.Build(plan.Checks),
-                HasActionableChanges = hasActionableChanges
+                HasActionableChanges = hasActionableChanges,
+                PlanResources = planResources
             });
     }
 

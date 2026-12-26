@@ -40,17 +40,7 @@ internal static class ResourceSummaryLine
         }
 
         html.End();
-        if (details is not null)
-        {
-            html.Start("span").Text(" — ");
-            ValueView.WriteParts(html, details);
-            html.End();
-        }
-        else
-        {
-            WriteFacts(html, change);
-        }
-
+        WriteDetails(html, change, details);
         WriteFlags(html, change);
         WriteChangedCount(html, change);
 
@@ -64,11 +54,33 @@ internal static class ResourceSummaryLine
     }
 
     /// <summary>
+    /// Writes what the summary line says after the resource's name.
+    /// </summary>
+    /// <param name="html">The writer.</param>
+    /// <param name="change">The resource.</param>
+    /// <param name="details">The provider's details, or <c>null</c> for the facts of the attribute rows.</param>
+    /// <param name="separator">The text before the details.</param>
+    internal static void WriteDetails(HtmlWriter html, ResourceChangeModel change, DisplayValue? details, string separator = " — ")
+    {
+        if (details is not null)
+        {
+            html.Start("span").Text(separator);
+            ValueView.WriteParts(html, details);
+            html.End();
+        }
+        else
+        {
+            WriteFacts(html, change, separator);
+        }
+    }
+
+    /// <summary>
     /// Writes the display name, resource group and location when the rows have them.
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="change">The resource.</param>
-    private static void WriteFacts(HtmlWriter html, ResourceChangeModel change)
+    /// <param name="separator">The text before the facts.</param>
+    private static void WriteFacts(HtmlWriter html, ResourceChangeModel change, string separator)
     {
         var displayName = change.SummaryDisplayIdentity ?? NameAttributes.Select(name => Value(change, name)).FirstOrDefault(value => value is not null);
         var resourceGroup = Value(change, "resource_group_name");
@@ -78,7 +90,7 @@ internal static class ResourceSummaryLine
             return;
         }
 
-        html.Start("span").Text(" — ");
+        html.Start("span").Text(separator);
         if (displayName is not null)
         {
             html.Code(displayName);

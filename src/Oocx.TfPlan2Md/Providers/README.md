@@ -28,6 +28,7 @@ Optional capabilities are expressed through separate interfaces instead of one b
 - `IAttributeChangeFilterProvider`
 - `IPostMergeCallbackProvider`
 - `IResourceRendererProvider`
+- `IHtmlInsightProvider`: explanations of values, and the resources whose assignments a preview in the HTML report lists
 
 This keeps provider contracts narrow while still allowing a provider to contribute multiple kinds
 of behavior.

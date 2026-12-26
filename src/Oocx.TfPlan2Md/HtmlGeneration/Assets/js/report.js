@@ -61,10 +61,17 @@
   }
 
   // The navigator and the tally list the resources in the same order as the cards (depth first, merged children
-  // after their parent). Each search result is applied to all three, so the live count and the navigator follow.
+  // after their parent). Each search result is applied to all of them, so the live count and the navigator follow.
   var mirrors = [".navigator li[data-action]", ".tally li[data-action]"]
     .map(function (selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); })
     .filter(function (list) { return list.length === articles.length; });
+
+  // The change map sorts its squares by risk, so each one is found by the card it links to.
+  var squares = {};
+  document.querySelectorAll(".change-map a").forEach(function (square) { squares[square.hash.slice(1)] = square; });
+  if (articles.every(function (article) { return squares[article.id]; })) {
+    mirrors.push(articles.map(function (article) { return squares[article.id]; }));
+  }
 
   // Search over each card's address and summary line.
   var search = document.getElementById("search");

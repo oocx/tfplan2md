@@ -18,7 +18,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureAD;
 /// Related feature: docs/features/053-azuread-resources-enhancements/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider registration module aggregates provider-specific factories, formatters, and renderers.")]
-internal sealed class AzureADModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IParentChildRelationshipProvider, IPostMergeCallbackProvider, IResourceRendererProvider, MarkdownGeneration.Identity.IIdentityKindProvider, IHtmlResourceViewProvider
+internal sealed class AzureADModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IParentChildRelationshipProvider, IPostMergeCallbackProvider, IResourceRendererProvider, MarkdownGeneration.Identity.IIdentityKindProvider, IHtmlResourceViewProvider, IHtmlInsightProvider
 {
     /// <summary>Identity kinds of azuread resources (feature 147).</summary>
     private readonly AzureAdIdentityKindProvider _identityKinds = new();
@@ -171,6 +171,19 @@ internal sealed class AzureADModule : IProvider, IValueFormatterProvider, IIconR
     {
         builder.RegisterPostMergeCallback(AzureAdGroupSummaryRebuilder.UpdateGroupSummaries);
     }
+
+    /// <summary>
+    /// Creates the directory roles and members that previews of identities and groups list
+    /// (docs/features/171-html-output/specification-html-insights.md, view 4).
+    /// </summary>
+    /// <returns>The relations.</returns>
+    public IEnumerable<HtmlGeneration.Previews.PreviewRelation> CreatePreviewRelations()
+        =>
+        [
+            new("Directory role assignments", "azuread_directory_role_assignment", "principal_object_id", "role_id"),
+            new("Members", "azuread_group_member", "group_object_id", "member_object_id"),
+            new("Members", "azuread_group", null, "members"),
+        ];
 
     /// <summary>
     /// Registers Azure AD-specific C# resource renderers.

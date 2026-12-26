@@ -71,7 +71,8 @@
   /* Filters, on screen only. A filter marks what it leaves out with --filtered: 1 (registered, so it is not
      inherited); the rules below turn the mark into display. A filtered resource disappears, but its merged children
      that match stay: the parent becomes display: contents and hides only its own parts, so each child shows (and is
-     counted) as a card of its own. Module filters hide whole module sections (StylesheetBundler.FacetRules). */
+     counted) as a card of its own. Module filters hide whole module sections. The change map dims what the filters
+     leave out (change-map.css). */
   @property --filtered {
     syntax: "<integer>";
     inherits: false;
@@ -79,17 +80,22 @@
   }
 
   @media screen {
-    body:has(#fa-create:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="create"],
-    body:has(#fa-update:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="update"],
-    body:has(#fa-replace:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="replace"],
-    body:has(#fa-replace-keep:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="replace-keep"],
-    body:has(#fa-delete:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="delete"],
-    body:has(#fa-forget:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="forget"],
-    body:has(#fa-read:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action="read"],
-    body:has(#fa-other:not(:checked)) :is(.resource, .navigator li, .tally li)[data-action]:not([data-action="create"], [data-action="update"], [data-action="replace"], [data-action="replace-keep"], [data-action="delete"], [data-action="forget"], [data-action="read"]),
+    body:has(#fa-create:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action="create"],
+    body:has(#fa-update:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action="update"],
+    body:has(#fa-replace:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action="replace"],
+    body:has(#fa-replace-keep:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action="replace-keep"],
+    body:has(#fa-delete:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action="delete"],
+    body:has(#fa-forget:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action="forget"],
+    body:has(#fa-read:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action="read"],
+    body:has(#fa-other:not(:checked)) :is(.resource, .navigator li, .tally li, .change-map div)[data-action]:not([data-action="create"], [data-action="update"], [data-action="replace"], [data-action="replace-keep"], [data-action="delete"], [data-action="forget"], [data-action="read"]),
     body:has(#ff:checked) :is(.resource, .navigator li, .tally li)[data-action]:not([data-findings]),
+    body:has(#ff:checked) .change-map a:not([data-findings]),
     [data-search="miss"] {
       --filtered: 1;
+    }
+
+    [data-fm]:not(.change-map *) {
+      display: if(style(--filtered: 1): none; else: revert-layer);
     }
 
     .resource {

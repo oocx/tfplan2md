@@ -115,7 +115,7 @@
 <tbody>
 <tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 legacy-out</code></th><td data-label="Protocols">
 <div><code>Http:80</code></div></td><td data-label="Source">
-<div><code>🌐 10.9.0.0/24</code></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.9.0.0/24</code></button></div></td><td data-label="Destination">
 <div><code>WindowsUpdate</code></div></td><td data-label="TLS inspection" data-style="icons">
 <div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
 <p class="rule-collection"><strong>🔄 Application rule collection <code>app-web</code></strong> — priority <code>310</code>, <code>✅ Allow</code></p>
@@ -135,7 +135,7 @@
 <ul class="collection">
 <li><code>Https:443</code></li>
 <li><code>Http:80</code></li></ul></td><td data-label="Source">
-<div><code>🌐 10.0.0.0/24</code></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.0.0/24</code></button></div></td><td data-label="Destination">
 <ul class="collection">
 <li><code>example.com</code></li>
 <li><ins><code>www.example.com</code></ins></li></ul></td><td data-label="TLS inspection" data-style="icons">
@@ -153,7 +153,7 @@
 <tbody>
 <tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 updates</code></th><td data-label="Protocols">
 <div><code>Https:443</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.0.0/24</code></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.0.0/24</code></button></div></td><td data-label="Destination">
 <ul class="collection">
 <li><code>WindowsUpdate</code></li>
 <li><code>News</code></li></ul></td><td data-label="TLS inspection" data-style="icons">
@@ -192,13 +192,13 @@
 <tbody>
 <tr data-change="added"><th scope="row"><code>🆔 dns</code></th><td data-label="Protocols">
 <div><code>UDP</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.0.0/16</code></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td data-label="Destination">
 <div><code>🌐 168.63.129.16</code></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-53" popovertarget="pt-53" popovertargetaction="show" aria-label="53, explain port"><code>🔌 53</code></button></div></td><td data-label="Description" data-style="wide">
 <div><code>Azure DNS</code></div></td></tr>
 <tr data-change="added"><th scope="row"><code>🆔 ntp</code></th><td data-label="Protocols">
 <div><code>UDP</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.0.0/16</code></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td data-label="Destination">
 <div><code>time.windows.com</code></div></td><td data-label="Destination ports">
 <div><button type="button" interestfor="pt-123" popovertarget="pt-123" popovertargetaction="show" aria-label="123, explain port"><code>🔌 123</code></button></div></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
 <p class="rule-collection"><strong>Application rule collection <code>app-allow</code></strong> — priority <code>300</code>, <code>✅ Allow</code></p>
@@ -210,7 +210,7 @@
 <tbody>
 <tr data-change="added"><th scope="row"><code>🆔 github</code></th><td data-label="Protocols">
 <div><code>Https:443</code></div></td><td data-label="Source">
-<div><code>🌐 10.0.0.0/16</code></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td data-label="Destination">
 <div><code>github.com</code></div></td><td data-label="TLS inspection" data-style="icons">
 <div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
 <div class="value-popover" popover id="rid-3" data-print role="group" aria-label="Full ID">
@@ -236,7 +236,7 @@
 <tbody>
 <tr data-change="removed"><th scope="row"><code>🆔 ssh</code></th><td data-label="Protocols">
 <div><code>TCP</code></div></td><td data-label="Source">
-<div><code>🌐 203.0.113.0/24</code></div></td><td data-label="Destination">
+<div><button type="button" interestfor="ex-3" popovertarget="ex-3" popovertargetaction="show"><code>🌐 203.0.113.0/24</code></button></div></td><td data-label="Destination">
 <ul class="collection">
 <li><code>🌐 20.1.2.4</code></li>
 <li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul></td><td data-label="Translated">
@@ -249,8 +249,16 @@
 <p><strong>53</strong> DNS: name resolution</p></div>
 <div class="value-popover" popover="hint" id="pt-1433" role="tooltip" aria-label="Port 1433">
 <p><strong>1433</strong> Microsoft SQL Server</p></div>
+<div class="value-popover" popover="hint" id="ex-0" role="tooltip">
+<p><strong>10.9.0.0/24</strong> 10.9.0.0 – 10.9.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-1" role="tooltip">
+<p><strong>10.0.0.0/24</strong> 10.0.0.0 – 10.0.0.255, 256 addresses</p></div>
+<div class="value-popover" popover="hint" id="ex-2" role="tooltip">
+<p><strong>10.0.0.0/16</strong> 10.0.0.0 – 10.0.255.255, 65,536 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-123" role="tooltip" aria-label="Port 123">
 <p><strong>123</strong> NTP: time synchronisation</p></div>
+<div class="value-popover" popover="hint" id="ex-3" role="tooltip">
+<p><strong>203.0.113.0/24</strong> 203.0.113.0 – 203.0.113.255, 256 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-22" role="tooltip" aria-label="Port 22">
 <p><strong>22</strong> SSH: encrypted remote shell, also SFTP and SCP</p></div>
 <script>/* script */</script></body></html>

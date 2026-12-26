@@ -58,9 +58,9 @@ internal static class CollectionDriftView
 
         var attribute = new AttributeChangeModel { Name = path.Path, Collection = path.Collection };
         html.Text("Before: ");
-        ValueView.WriteCollection(html, attribute, beforeSide: true, withMarkers: true, (_, text) => values.Format(path.Path, text), context.Popovers, ports: null);
+        ValueView.WriteCollection(html, attribute, beforeSide: true, withMarkers: true, (_, text) => values.Format(path.Path, text), context.Popovers, explanations: null);
         html.Text(" After: ");
-        ValueView.WriteCollection(html, attribute, beforeSide: false, withMarkers: true, (_, text) => values.Format(path.Path, text), context.Popovers, ports: null);
+        ValueView.WriteCollection(html, attribute, beforeSide: false, withMarkers: true, (_, text) => values.Format(path.Path, text), context.Popovers, explanations: null);
     }
 
     /// <summary>

@@ -105,10 +105,11 @@ internal static class StylesheetBundler
     }
 
     /// <summary>
-    /// Generates the facet filter rules, in the state layer. An unchecked module checkbox <c>#fm-3</c> hides every
-    /// element with <c>data-fm="3"</c> (a module section, its navigator and tally entries). An unchecked provider or
-    /// type checkbox marks the resources with that slot as filtered (<c>--filtered: 1</c>); state.css hides a filtered
-    /// resource but keeps its merged children that match. Screen only, so a printed report is always complete.
+    /// Generates the facet filter rules, in the state layer. An unchecked checkbox such as <c>#fm-3</c> marks every
+    /// element with <c>data-fm="3"</c> as filtered (<c>--filtered: 1</c>): module sections with their navigator and tally
+    /// entries (<c>fm</c>), and the resources of a provider or type (<c>fp</c>, <c>ft</c>). state.css hides what is
+    /// filtered, but keeps the merged children of a resource that match, and the change map dims it. Screen only, so a
+    /// printed report is always complete.
     /// </summary>
     /// <returns>One minified <c>@layer state</c> block.</returns>
     internal static string FacetRules()
@@ -124,7 +125,7 @@ internal static class StylesheetBundler
                     .Append(prefix).Append("=\"").Append(number).Append("\"]");
             }
 
-            css.Append(string.Equals(prefix, "fm", StringComparison.Ordinal) ? "{display:none}" : "{--filtered:1}");
+            css.Append("{--filtered:1}");
         }
 
         return css.Append("}}").ToString();

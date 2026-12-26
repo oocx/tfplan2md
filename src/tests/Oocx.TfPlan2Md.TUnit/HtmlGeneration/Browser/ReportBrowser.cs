@@ -45,6 +45,9 @@ internal static class ReportBrowser
     /// <summary>The Azure AD view plan with <c>--show-unchanged-values</c>, which has unchanged members.</summary>
     internal const string AzureAdViewsUnchanged = "azuread-unchanged";
 
+    /// <summary>The TestData plan with 57 changes and findings that shows the change map, previews and explanations.</summary>
+    internal const string Insights = "insight-views";
+
     /// <summary>The TestData plan with a role assignment whose ABAC condition has a summary table.</summary>
     internal const string ConditionSummary = "issue-695-condition-plan.json";
 
@@ -55,9 +58,10 @@ internal static class ReportBrowser
     /// <param name="scripts">Whether scripts run.</param>
     /// <param name="width">The viewport width; the navigator shows from 1,280 px.</param>
     /// <param name="fragment">The URL fragment to open, without <c>#</c>, or <c>null</c>.</param>
+    /// <param name="colors">Light or dark mode.</param>
     /// <param name="cancellationToken">The test's timeout token: waits for the shared browser end when it fires.</param>
     /// <returns>The open page.</returns>
-    internal static async Task<ReportPage> OpenAsync(string report, bool scripts, int width = 1100, string? fragment = null, CancellationToken cancellationToken = default)
+    internal static async Task<ReportPage> OpenAsync(string report, bool scripts, int width = 1100, string? fragment = null, ColorScheme colors = ColorScheme.Light, CancellationToken cancellationToken = default)
     {
         var browser = await GetBrowserAsync(cancellationToken);
         var path = await ReportPathAsync(report);
@@ -65,6 +69,7 @@ internal static class ReportBrowser
         {
             JavaScriptEnabled = scripts,
             ReducedMotion = ReducedMotion.Reduce,
+            ColorScheme = colors,
             ViewportSize = new ViewportSize { Width = width, Height = 900 },
         });
         var page = await context.NewPageAsync();
@@ -155,6 +160,11 @@ internal static class ReportBrowser
                 else if (report == AzureAdViewsUnchanged)
                 {
                     (planPath, mapping, extraArgs) = (Path.Combine("TestData", "Html", "azuread-views-plan.json"), null, ["--show-unchanged-values"]);
+                }
+
+                else if (report == Insights)
+                {
+                    (planPath, mapping, extraArgs) = (InsightPlans.ShopPlanPath, null, ["--code-analysis-results", InsightPlans.ShopFindingsPath]);
                 }
 
                 var plan = new TerraformPlanParser().Parse(await File.ReadAllTextAsync(planPath));

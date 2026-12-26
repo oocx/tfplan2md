@@ -1,3 +1,5 @@
+using Oocx.TfPlan2Md.HtmlGeneration.Previews;
+using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
@@ -17,8 +19,11 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// Related feature: docs/features/171-html-output/specification.md (§2.5 identity chips and hover popovers),
 /// architecture.md (§3.5.1).
 /// </remarks>
+/// <param name="ids">The element ids.</param>
+/// <param name="previews">The resource previews, which take the place of a popover for a value that belongs to another
+/// resource of the plan and hold what the popover would; <c>null</c> when that view is off.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes every popover kind of the report with the shared value views (docs/features/171-html-output/).")]
-internal sealed class ValuePopovers(ElementIds ids)
+internal sealed partial class ValuePopovers(ElementIds ids, ResourcePreviews? previews = null)
 {
     /// <summary>The popovers of each resource being written, innermost last; nested child resources have their own.</summary>
     private readonly Stack<Frame> _frames = new();
@@ -26,7 +31,8 @@ internal sealed class ValuePopovers(ElementIds ids)
     /// <summary>
     /// Starts collecting for a resource.
     /// </summary>
-    internal void Begin() => _frames.Push(new Frame());
+    /// <param name="change">The resource, or <c>null</c> for values outside a card.</param>
+    internal void Begin(ResourceChangeModel? change = null) => _frames.Push(new Frame(change));
 
     /// <summary>
     /// Writes the popovers collected for the innermost resource since <see cref="Begin"/>.
@@ -73,43 +79,6 @@ internal sealed class ValuePopovers(ElementIds ids)
     }
 
     /// <summary>
-    /// Writes a value that is known only after apply and references a resource as a compact chip: the reference's short
-    /// name (<c>⏳ new_a</c>), whose popover holds the whole reference (171 second round of preview feedback, item 3).
-    /// </summary>
-    /// <param name="html">The writer.</param>
-    /// <param name="reference">The reference, such as <c>azurerm_ip_group.new_a</c>.</param>
-    /// <param name="displayName">The display name of the referenced resource, or <c>null</c> for its Terraform name.</param>
-    /// <returns><c>true</c> when the chip was written; <c>false</c> outside a resource.</returns>
-    internal bool TryWriteUnknown(HtmlWriter html, string reference, string? displayName = null)
-    {
-        if (!_frames.TryPeek(out var frame))
-        {
-            return false;
-        }
-
-        var entry = frame.Unknowns.Find(candidate => string.Equals(candidate.Value, reference, StringComparison.Ordinal));
-        if (entry is null)
-        {
-            entry = new ResourceIdEntry(reference, ids.Next("kaa"))
-            {
-                Name = KnownAfterApplyChip.ShortName(reference),
-            };
-            frame.Unknowns.Add(entry);
-        }
-
-        if (displayName is not null)
-        {
-            entry.Name = displayName;
-        }
-
-        var name = entry.Name!;
-        var text = KnownAfterApplyChip.Icon + "\u00A0" + name;
-        Invoker(html, entry.Id, name + ", known after apply, show reference");
-        html.StartCode(text).Attribute("data-kind", "unknown").Text(text).End().End();
-        return true;
-    }
-
-    /// <summary>
     /// Writes a formatted value: code parts that show a resolved identity become buttons that open its popover.
     /// </summary>
     /// <param name="html">The writer.</param>
@@ -151,7 +120,7 @@ internal sealed class ValuePopovers(ElementIds ids)
             return;
         }
 
-        var id = ResourceIdPopover(frame, raw).Id;
+        var id = ResourceIdPopover(frame, raw);
         html.Text(" ");
         Invoker(html, id, "Show full ID");
         html.Text("🔗").End();
@@ -192,15 +161,13 @@ internal sealed class ValuePopovers(ElementIds ids)
             return false;
         }
 
-        var entry = ResourceIdPopover(frame, raw!);
-        entry.Readable ??= display;
-        entry.Name ??= name;
+        var id = ResourceIdPopover(frame, raw!, display, name);
         if (edit is not null)
         {
             html.Start(edit);
         }
 
-        Invoker(html, entry.Id, name + ", show details");
+        Invoker(html, id, name + ", show details");
         html.Code(name).End();
         if (edit is not null)
         {
@@ -227,13 +194,13 @@ internal sealed class ValuePopovers(ElementIds ids)
         }
 
         var name = raw[..16] + "…" + raw[^8..];
-        var entry = ResourceIdPopover(frame, raw);
+        var id = ResourceIdPopover(frame, raw);
         if (edit is not null)
         {
             html.Start(edit);
         }
 
-        Invoker(html, entry.Id, name + ", show full ID");
+        Invoker(html, id, name + ", show full ID");
         html.Code(name).End();
         if (edit is not null)
         {
@@ -244,13 +211,22 @@ internal sealed class ValuePopovers(ElementIds ids)
     }
 
     /// <summary>
-    /// Gets the popover of a raw resource ID, allocating it on first use.
+    /// Gets the popover id of a raw resource ID, allocating it on first use: the preview of the resource when the plan has
+    /// it, otherwise a popover with the ID.
     /// </summary>
     /// <param name="frame">The resource's popovers.</param>
     /// <param name="raw">The raw resource ID.</param>
-    /// <returns>The popover entry.</returns>
-    private ResourceIdEntry ResourceIdPopover(Frame frame, string raw)
+    /// <param name="readable">The readable form, when a compact chip opens the popover; otherwise <c>null</c>.</param>
+    /// <param name="name">The compact chip's name, or <c>null</c>.</param>
+    /// <returns>The popover id.</returns>
+    private string ResourceIdPopover(Frame frame, string raw, DisplayValue? readable = null, string? name = null)
     {
+        if (previews?.ById(frame.Change, raw) is { } preview)
+        {
+            preview.AddResourceId(raw, readable);
+            return preview.Id;
+        }
+
         var entry = frame.ResourceIds.Find(candidate => string.Equals(candidate.Value, raw, StringComparison.Ordinal));
         if (entry is null)
         {
@@ -258,7 +234,9 @@ internal sealed class ValuePopovers(ElementIds ids)
             frame.ResourceIds.Add(entry);
         }
 
-        return entry;
+        entry.Readable ??= readable;
+        entry.Name ??= name;
+        return entry.Id;
     }
 
     /// <summary>
@@ -267,10 +245,16 @@ internal sealed class ValuePopovers(ElementIds ids)
     /// </summary>
     /// <param name="html">The writer.</param>
     /// <param name="popoverId">The popover's id.</param>
-    /// <param name="label">The button's accessible name.</param>
-    internal static void Invoker(HtmlWriter html, string popoverId, string label)
-        => html.Start("button").Attribute("type", "button").Attribute("interestfor", popoverId)
-            .Attribute("popovertarget", popoverId).Attribute("popovertargetaction", "show").Attribute("aria-label", label);
+    /// <param name="label">The button's accessible name, or <c>null</c> when its content names it.</param>
+    internal static void Invoker(HtmlWriter html, string popoverId, string? label)
+    {
+        html.Start("button").Attribute("type", "button").Attribute("interestfor", popoverId)
+            .Attribute("popovertarget", popoverId).Attribute("popovertargetaction", "show");
+        if (label is not null)
+        {
+            html.Attribute("aria-label", label);
+        }
+    }
 
     /// <summary>
     /// Checks whether a value is an Azure resource ID.
@@ -288,6 +272,12 @@ internal sealed class ValuePopovers(ElementIds ids)
     /// <returns>The popover id.</returns>
     private string IdentityPopover(Frame frame, DisplayIdentity identity)
     {
+        if (previews?.ById(frame.Change, identity.Id) is { } preview)
+        {
+            preview.AddIdentity(identity);
+            return preview.Id;
+        }
+
         var index = frame.Identities.FindIndex(entry => DisplayIdentity.SameRow(entry.Identity, identity));
         if (index >= 0)
         {
@@ -302,7 +292,8 @@ internal sealed class ValuePopovers(ElementIds ids)
     /// <summary>
     /// The popovers of one resource.
     /// </summary>
-    private sealed record Frame
+    /// <param name="Change">The resource, or <c>null</c> outside a card.</param>
+    private sealed record Frame(ResourceChangeModel? Change)
     {
         /// <summary>Gets the popover id of each identity, in the order of first use.</summary>
         internal List<(DisplayIdentity Identity, string Id)> Identities { get; } = [];

@@ -47,7 +47,8 @@ public class ActionDetailTests
 
         Part(markdown, "**action.example_notify.called**", "\n---").Should().Contain("| Called for | `example_app.quiet` |");
         Part(markdown, "**action.example_notify.alone**", "\n---").Should().NotContain("Called for");
-        Part(html, "<code>action.example_notify.called</code>", "</table>").Should().Contain("<th scope=\"row\">Called for</th><td><code>example_app.quiet</code></td>");
+        Part(html, "<code>action.example_notify.called</code>", "</table>").Should()
+            .MatchRegex("<th scope=\"row\">Called for</th><td><button [^>]*interestfor=\"rp-0\"[^>]*><code>example_app\\.quiet</code></button></td>", because: "the resource has a preview but no card");
         Part(html, "<code>action.example_notify.alone</code>", "</table>").Should().NotContain("Called for");
     }
 
@@ -59,7 +60,7 @@ public class ActionDetailTests
             , "action_invocations": [{"address":"action.a.b","type":"a","name":"b","provider_name":"p","invoke_action_trigger":{"calling_resource_address":"terraform_data.app"}}]
             """));
 
-        html.Should().Contain("<th scope=\"row\">Called for</th><td><a href=\"#r-terraform_data-app\"><code>terraform_data.app</code></a></td>");
+        html.Should().Contain("<th scope=\"row\">Called for</th><td><a href=\"#r-terraform_data-app\" interestfor=\"rp-0\"><code>terraform_data.app</code></a></td>");
     }
 
     /// <summary>Returns the part of a report from a text to the next end mark.</summary>

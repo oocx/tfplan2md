@@ -27,17 +27,23 @@ internal sealed class HtmlReportRenderer
     /// <summary>The formatter of icons, Azure resource IDs and resolved names, or <c>null</c>.</summary>
     private readonly IValueDisplayFormatter? _valueFormatter;
 
+    /// <summary>The switchable views of the report.</summary>
+    private readonly HtmlInsights _insights;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportRenderer"/> class.
     /// </summary>
     /// <param name="valueFormatter">The formatter of icons, Azure resource IDs and resolved names, or <c>null</c> to show values as they are.</param>
     /// <param name="views">The provider HTML views; <c>null</c> for none.</param>
+    /// <param name="insights">The switchable views; <c>null</c> for the default, all on without provider knowledge.</param>
     internal HtmlReportRenderer(
         IValueDisplayFormatter? valueFormatter = null,
-        IEnumerable<Views.IHtmlResourceView>? views = null)
+        IEnumerable<Views.IHtmlResourceView>? views = null,
+        HtmlInsights? insights = null)
     {
         _views = (views ?? []).ToDictionary(view => view.ResourceType, StringComparer.OrdinalIgnoreCase);
         _valueFormatter = valueFormatter;
+        _insights = insights ?? HtmlInsights.Default;
     }
 
     /// <summary>
@@ -56,7 +62,7 @@ internal sealed class HtmlReportRenderer
         WriteHead(html, title);
         html.Start("body");
 
-        ReportBody.Write(new HtmlReportContext(html, model, new HtmlValues(_valueFormatter), _views), title, diagnostics);
+        ReportBody.Write(new HtmlReportContext(html, model, new HtmlValues(_valueFormatter), _views, _insights), title, diagnostics);
         ReportAssets.WriteScript(html);
 
         html.End();

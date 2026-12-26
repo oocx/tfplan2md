@@ -16,6 +16,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// Related feature: docs/features/010 (unchanged values), 106 (known after apply), 148 (compact collection diffs),
 /// docs/features/171-html-output/architecture.md (§3.4 structured values, §3.5.2 markup).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes every form of a value with the shared popover and explanation views (docs/features/171-html-output/).")]
 internal static class ValueView
 {
     /// <summary>The text of a value that is known only after apply.</summary>
@@ -93,11 +94,17 @@ internal static class ValueView
     /// <param name="isSensitive">Whether the value is masked; a masked value never shows display parts.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c> for none.</param>
     /// <param name="popovers">The resource's popovers, which turn resolved names into buttons; <c>null</c> for plain parts.</param>
-    /// <param name="ports">The port explanations when the value belongs to a port attribute; otherwise <c>null</c>.</param>
-    internal static void WriteValue(HtmlWriter html, DisplayValue? display, string? value, bool isSensitive, string? edit = null, ValuePopovers? popovers = null, PortPopovers? ports = null)
+    /// <param name="explanation">The explanation of the value, or <c>null</c>.</param>
+    internal static void WriteValue(HtmlWriter html, DisplayValue? display, string? value, bool isSensitive, string? edit = null, ValuePopovers? popovers = null, ValueExplanation? explanation = null)
     {
         // A masked value is never explained: it is never looked at (R7).
-        if (!isSensitive && ports?.TryWrite(html, value, display, edit) == true)
+        if (!isSensitive && explanation is not null)
+        {
+            ExplanationView.WriteInvoker(html, explanation, value!, display, edit);
+            return;
+        }
+
+        if (!isSensitive && popovers?.TryWriteLink(html, path: null, value, display, edit) == true)
         {
             return;
         }
@@ -163,7 +170,7 @@ internal static class ValueView
     /// <param name="beforeSide">Whether to write the value before the change.</param>
     /// <param name="withMarkers">Whether to mark removed and added elements.</param>
     internal static void WriteCollection(HtmlWriter html, AttributeChangeModel attribute, bool beforeSide, bool withMarkers)
-        => WriteCollection(html, attribute, beforeSide, withMarkers, display: null, popovers: null, ports: null);
+        => WriteCollection(html, attribute, beforeSide, withMarkers, display: null, popovers: null, explanations: null);
 
     /// <summary>
     /// Writes one side of a primitive collection.
@@ -174,7 +181,7 @@ internal static class ValueView
     /// <param name="withMarkers">Whether to mark removed and added elements (two-sided tables).</param>
     /// <param name="display">Formats a visible element from the element and its text, or <c>null</c> to show elements as they are.</param>
     /// <param name="popovers">The resource's popovers, or <c>null</c>.</param>
-    /// <param name="ports">The port explanations when the collection belongs to a port attribute; otherwise <c>null</c>.</param>
+    /// <param name="explanations">Explains the elements, or <c>null</c>.</param>
     internal static void WriteCollection(
         HtmlWriter html,
         AttributeChangeModel attribute,
@@ -182,7 +189,7 @@ internal static class ValueView
         bool withMarkers,
         Func<CollectionElementModel, string, DisplayValue?>? display,
         ValuePopovers? popovers,
-        PortPopovers? ports)
+        AttributeExplanations? explanations)
     {
         var collection = attribute.Collection!;
         if (TryWriteWholeState(html, attribute, beforeSide, popovers))
@@ -191,6 +198,8 @@ internal static class ValueView
         }
 
         var quoteAmbiguous = collection.HasMixedKinds;
+
+        var elementExplanations = explanations?.ForElements(collection, beforeSide, withMarkers);
         html.Start("ul", "collection");
         foreach (var element in beforeSide ? collection.Before : collection.After)
         {
@@ -202,7 +211,7 @@ internal static class ValueView
                 _ => null,
             };
             var text = CollectionElementText.Of(element, quoteAmbiguous);
-            WriteValue(html, element.IsMasked || display is null ? null : display(element, text), text, element.IsMasked, edit, popovers, ports);
+            WriteValue(html, element.IsMasked || display is null ? null : display(element, text), text, element.IsMasked, edit, popovers, element.IsMasked ? null : elementExplanations?.Invoke(element));
             html.End();
         }
 

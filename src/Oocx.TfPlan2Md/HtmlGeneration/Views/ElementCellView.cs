@@ -69,7 +69,7 @@ internal static class ElementCellView
 
         for (var index = 0; index < items.Count; index++)
         {
-            WriteListItem(context.Writer, asList, () => WriteCellItem(context, cell.Column, items[index], displays[index], ambiguous, style));
+            WriteListItem(context.Writer, asList, () => WriteCellItem(context, change, cell.Column, items[index], displays[index], ambiguous, style, OtherSide(items, items[index])));
         }
 
         foreach (var largeRow in large)
@@ -105,12 +105,14 @@ internal static class ElementCellView
     /// Writes one value of a cell.
     /// </summary>
     /// <param name="context">The report context.</param>
+    /// <param name="change">The resource.</param>
     /// <param name="column">The column.</param>
     /// <param name="item">The value with its attribute and how it changed.</param>
     /// <param name="display">Its formatted form, or <c>null</c>.</param>
     /// <param name="ambiguous">The resource names that stand for more than one ID in the cell.</param>
     /// <param name="style">How the values are shown.</param>
-    private static void WriteCellItem(HtmlReportContext context, ElementColumn column, CellItem item, DisplayValue? display, HashSet<string> ambiguous, RuleCellStyle style)
+    /// <param name="other">The value on the other side of the change, or <c>null</c>.</param>
+    private static void WriteCellItem(HtmlReportContext context, ResourceChangeModel change, ElementColumn column, CellItem item, DisplayValue? display, HashSet<string> ambiguous, RuleCellStyle style, string? other)
     {
         var (attribute, value, edit, unknown) = item;
         if (unknown)
@@ -125,8 +127,21 @@ internal static class ElementCellView
         }
 
         var compact = !ambiguous.Contains(ValuePopovers.CompactName(value, display) ?? string.Empty);
-        WriteItem(context, column.FormatAs ?? attribute, value, display, edit, style == RuleCellStyle.Icons, compact);
+        WriteItem(context, change, column.FormatAs ?? attribute, value, display, edit, style == RuleCellStyle.Icons, compact, other);
     }
+
+    /// <summary>
+    /// Returns the value a removed or added value is compared with: the only one on the other side, when both sides have
+    /// one changed value that the report shows.
+    /// </summary>
+    /// <param name="items">The values of the cell.</param>
+    /// <param name="item">The value.</param>
+    /// <returns>The other value, or <c>null</c>.</returns>
+    private static string? OtherSide(List<CellItem> items, CellItem item)
+        => item.Edit is not null && items.Count(candidate => candidate.Edit is not null) == 2
+            && items.Find(candidate => candidate.Edit is not null && candidate.Edit != item.Edit) is { Unknown: false } other && !ElementState.IsMasked(other.Value)
+                ? other.Value
+                : null;
 
     /// <summary>
     /// Returns the resource names that stand for more than one ID in a cell. Two different resource IDs with the same name
@@ -193,19 +208,21 @@ internal static class ElementCellView
     /// <param name="value">The value from the masked state.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
     internal static void WriteItem(HtmlReportContext context, ResourceChangeModel change, string attributePath, string value, string? edit)
-        => WriteItem(context, attributePath, value, ElementState.IsMasked(value) ? null : context.Values.Format(change, attributePath, value), edit, iconOnly: false, compact: false);
+        => WriteItem(context, change, attributePath, value, ElementState.IsMasked(value) ? null : context.Values.Format(change, attributePath, value), edit, iconOnly: false, compact: false);
 
     /// <summary>
     /// Writes one formatted value; a masked value only as its placeholder.
     /// </summary>
     /// <param name="context">The report context.</param>
-    /// <param name="attributePath">The attribute path, which decides whether the value is a port.</param>
+    /// <param name="change">The resource.</param>
+    /// <param name="attributePath">The attribute path, which decides how the value is explained.</param>
     /// <param name="value">The value from the masked state.</param>
     /// <param name="display">The formatted value, or <c>null</c>.</param>
     /// <param name="edit">The wrapping element: <c>del</c>, <c>ins</c> or <c>null</c>.</param>
     /// <param name="iconOnly">Whether a value with an icon shows only the icon, with the value as its accessible name.</param>
     /// <param name="compact">Whether an Azure resource ID shows as one chip with its details in a popover.</param>
-    private static void WriteItem(HtmlReportContext context, string attributePath, string value, DisplayValue? display, string? edit, bool iconOnly, bool compact)
+    /// <param name="other">The value on the other side of the change, or <c>null</c>.</param>
+    private static void WriteItem(HtmlReportContext context, ResourceChangeModel change, string attributePath, string value, DisplayValue? display, string? edit, bool iconOnly, bool compact, string? other = null)
     {
         if (ElementState.IsMasked(value))
         {
@@ -224,8 +241,8 @@ internal static class ElementCellView
             return;
         }
 
-        var ports = WellKnownPorts.IsPortAttribute(attributePath) ? context.Ports : null;
-        ValueView.WriteValue(context.Writer, display, value, isSensitive: false, edit, context.Popovers, ports);
+        var explanation = context.Explain(change, attributePath).Find(value, other, beforeSide: edit == "del");
+        ValueView.WriteValue(context.Writer, display, value, isSensitive: false, edit, context.Popovers, explanation);
     }
 
     /// <summary>

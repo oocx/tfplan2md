@@ -4,7 +4,7 @@ using Oocx.TfPlan2Md.Reporting.Models;
 namespace Oocx.TfPlan2Md.HtmlGeneration.Sections;
 
 /// <summary>
-/// Writes the change summary with its resource type breakdown and the code analysis summary.
+/// Writes the change summary with its resource type breakdown, the code analysis summary and the change map.
 /// </summary>
 /// <remarks>
 /// Related feature: docs/features/004 (summary with type breakdown), 056/037/039 (static analysis summary and tools),
@@ -46,6 +46,7 @@ internal static class SummarySection
         }
 
         CodeAnalysisSummaryView.Write(context);
+        ChangeMapView.Write(context);
         html.End();
     }
 

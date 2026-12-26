@@ -47,6 +47,13 @@ public static class HelpTextProvider
             ("-v, --version", "Display version information."),
         };
 
+        var htmlViews = new (string Option, string Description)[]
+        {
+            ("--html-change-map", "Map of all resources at the end of the summary, from 50 resources."),
+            ("--html-resource-previews", "Preview of the resource behind a name or ID."),
+            ("--html-value-explanations", "Explanation of address ranges, durations, schedules, storage replication and App Service plan sizes."),
+        };
+
         var examples = new[]
         {
             "# From stdin",
@@ -76,6 +83,9 @@ public static class HelpTextProvider
             "# Markdown comment plus HTML report",
             "tfplan2md plan.json --output plan.md --html-output plan.html",
             string.Empty,
+            "# HTML report without the change map",
+            "tfplan2md plan.json --format html --output plan.html --no-html-change-map",
+            string.Empty,
             "# With output file and built-in summary template",
             "tfplan2md plan.json --output plan.md --template summary"
         };
@@ -92,12 +102,11 @@ public static class HelpTextProvider
         sb.AppendLine("                       If omitted, reads from stdin.");
         sb.AppendLine();
         sb.AppendLine("Options:");
-        foreach (var (option, description) in options)
-        {
-            sb.Append("  ");
-            sb.Append(option.PadRight(OptionPadding));
-            sb.AppendLine(description);
-        }
+        AppendOptions(sb, options);
+
+        sb.AppendLine();
+        sb.AppendLine("Views of the HTML report (all on by default; --no-html-<name> switches one off):");
+        AppendOptions(sb, htmlViews);
 
         sb.AppendLine();
         sb.AppendLine("Built-in templates:");
@@ -111,5 +120,20 @@ public static class HelpTextProvider
         }
 
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// Appends one line per option, with the descriptions aligned.
+    /// </summary>
+    /// <param name="text">The help text.</param>
+    /// <param name="options">The options.</param>
+    private static void AppendOptions(StringBuilder text, (string Option, string Description)[] options)
+    {
+        foreach (var (option, description) in options)
+        {
+            text.Append("  ");
+            text.Append(option.PadRight(OptionPadding));
+            text.AppendLine(description);
+        }
     }
 }

@@ -19,8 +19,6 @@ internal enum DriftCollectionKind
 /// </summary>
 /// <param name="Kind">Whether the collection holds named objects or members.</param>
 /// <param name="ChildMemberAttribute">Members only: the child attribute holding the managed member(s), a string or an array of strings.</param>
-/// <param name="SharedScopeAttribute">An attribute parent and child must share, for example <c>resource_group_name</c>.</param>
 internal sealed record DriftCollectionMatching(
     DriftCollectionKind Kind,
-    string? ChildMemberAttribute = null,
-    string? SharedScopeAttribute = null);
+    string? ChildMemberAttribute = null);

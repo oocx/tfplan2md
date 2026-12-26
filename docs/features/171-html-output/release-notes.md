@@ -58,6 +58,13 @@ parts may not work.
     resource is no longer in the configuration".
   - Actions say what happens when they fail, and which resource an invoked action was called for.
 
+## 🐛 Bug fixes
+
+- **Child resources under the right parent (new since 2.0.0-beta.1, both formats):** if a plan had two virtual networks with the same name in
+  different resource groups, the subnets of both were shown under the first one. The same happened to routes, network security
+  rules and DNS records. The resource group, the resource ID, the reference in the configuration and the module now decide. If they
+  don't, the child keeps a section of its own.
+
 ## 🚨 Breaking changes
 
 - `--large-value-format` is no longer supported. 1.x versions already stop with an error when it is used. Use `--render-target`

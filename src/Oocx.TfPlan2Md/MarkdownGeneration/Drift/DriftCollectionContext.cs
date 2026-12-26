@@ -53,9 +53,9 @@ internal sealed record DriftCollectionContext(
             ? []
             : index.ResourcesOfType(relationship.ChildResourceType)
                 .Where(child => string.Equals(DriftJson.StringProperty(child.Values, relationship.ChildReferenceAttribute), parentId, StringComparison.OrdinalIgnoreCase))
-                .Where(child => matching.SharedScopeAttribute is null || string.Equals(
-                    DriftJson.StringProperty(child.Values, matching.SharedScopeAttribute),
-                    DriftJson.StringProperty(parent, matching.SharedScopeAttribute),
+                .Where(child => relationship.SharedScopeAttribute is null || string.Equals(
+                    DriftJson.StringProperty(child.Values, relationship.SharedScopeAttribute),
+                    DriftJson.StringProperty(parent, relationship.SharedScopeAttribute),
                     StringComparison.OrdinalIgnoreCase))
                 .ToList();
         return new DriftCollectionContext(resource, relationship, matching, children, showSensitive);

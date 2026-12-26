@@ -161,6 +161,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             InlineAttributeName = "subnet",
             ChildReferenceAttribute = "virtual_network_name",
             ParentIdAttribute = "name",
+            SharedScopeAttribute = "resource_group_name",
             ChildGroupLabel = "Subnets",
             SingularItemLabel = "subnet",
             PluralItemLabel = "subnets",
@@ -173,7 +174,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Other", "other") { HideWhenEmpty = true }
             ],
             RowExtractor = new AzureRmSubnetRowExtractor(),
-            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects)
         });
 
         // Route Table → Routes
@@ -184,6 +185,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             InlineAttributeName = "route",
             ChildReferenceAttribute = "route_table_name",
             ParentIdAttribute = "name",
+            SharedScopeAttribute = "resource_group_name",
             ChildGroupLabel = "Routes",
             SingularItemLabel = "route",
             PluralItemLabel = "routes",
@@ -195,7 +197,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Next Hop Address", "next_hop_in_ip_address")
             ],
             RowExtractor = new AzureRmRouteRowExtractor(),
-            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects)
         });
 
         // Network Security Group → Security Rules
@@ -206,6 +208,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             InlineAttributeName = "security_rule",
             ChildReferenceAttribute = "network_security_group_name",
             ParentIdAttribute = "name",
+            SharedScopeAttribute = "resource_group_name",
             ChildGroupLabel = "Security Rules",
             SingularItemLabel = "security rule",
             PluralItemLabel = "security rules",
@@ -223,7 +226,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Description", "description")
             ],
             RowExtractor = new AzureRmNetworkSecurityRuleRowExtractor(),
-            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects)
         });
 
         // DNS Zone → DNS Records (public zone types)
@@ -258,6 +261,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 InlineAttributeName = null, // DNS records are always separate resources
                 ChildReferenceAttribute = "zone_name",
                 ParentIdAttribute = "name",
+                SharedScopeAttribute = "resource_group_name",
                 ChildGroupLabel = "DNS Records",
                 SingularItemLabel = "DNS record",
                 PluralItemLabel = "DNS records",
@@ -287,6 +291,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 InlineAttributeName = null, // DNS records are always separate resources
                 ChildReferenceAttribute = "zone_name",
                 ParentIdAttribute = "name",
+                SharedScopeAttribute = "resource_group_name",
                 ChildGroupLabel = "DNS Records",
                 SingularItemLabel = "DNS record",
                 PluralItemLabel = "DNS records",

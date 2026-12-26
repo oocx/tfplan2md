@@ -2523,6 +2523,8 @@ tfplan2md detects these configured parent-child relationships and renders the ch
 - `azurerm_route_table` → inline `route` / separate `azurerm_route`
 - `azurerm_network_security_group` → inline `security_rule` / separate `azurerm_network_security_rule`
 
+A name in Azure is unique only within its resource group. So a separate child resource is grouped only under a parent of the same resource group, and never under one whose resource ID does not fit. If several parents still fit, for example because the plan does not say the resource group yet, the resource ID, the reference in the configuration and the module decide. If they don't either, the child keeps a section of its own, so it is never shown under the wrong parent.
+
 ### Table behavior
 
 - **Create/Delete**: Child tables omit the “Change” column (the parent action already implies the change).

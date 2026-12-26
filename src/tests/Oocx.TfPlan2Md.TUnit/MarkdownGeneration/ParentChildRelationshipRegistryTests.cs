@@ -34,7 +34,7 @@ public class ParentChildRelationshipRegistryTests
         var descriptors = parents
             .SelectMany(registry.GetRelationshipsForParent)
             .Where(relationship => relationship.DriftMatching is not null)
-            .Select(relationship => (relationship.ParentResourceType, relationship.ChildResourceType, relationship.DriftMatching!.Kind, relationship.DriftMatching.ChildMemberAttribute, relationship.DriftMatching.SharedScopeAttribute))
+            .Select(relationship => (relationship.ParentResourceType, relationship.ChildResourceType, relationship.DriftMatching!.Kind, relationship.DriftMatching.ChildMemberAttribute, relationship.SharedScopeAttribute))
             .ToList();
 
         descriptors.Should().BeEquivalentTo(new[]

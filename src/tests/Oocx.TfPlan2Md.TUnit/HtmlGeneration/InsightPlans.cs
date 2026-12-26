@@ -182,7 +182,7 @@ internal static class InsightPlans
     /// <param name="changes">The changes.</param>
     /// <param name="references">The references of root module attributes.</param>
     /// <returns>The plan.</returns>
-    private static TerraformPlan Parse(IEnumerable<JsonObject> changes, (string Address, string Attribute, string Reference)[] references)
+    internal static TerraformPlan Parse(IEnumerable<JsonObject> changes, (string Address, string Attribute, string Reference)[] references)
     {
         var resources = references.GroupBy(reference => reference.Address).Select(resource => (JsonNode)new JsonObject
         {

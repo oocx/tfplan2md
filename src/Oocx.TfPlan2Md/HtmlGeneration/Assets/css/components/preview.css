@@ -1,20 +1,38 @@
 /* The preview of another resource: its changed attributes in a small table, its assignments in a list. */
 @layer components {
+  /* When a preview fits on neither side of its button, it fills the free space of one side and scrolls inside.
+     The minimum height rules out a side that is too small. Chromium ignores a maximum height here. */
+  @position-try --preview-short-below {
+    position-area: block-end span-all;
+    justify-self: center;
+    min-block-size: 35dvh;
+    block-size: stretch;
+  }
+
+  @position-try --preview-short-above {
+    position-area: block-start span-all;
+    justify-self: center;
+    min-block-size: 35dvh;
+    block-size: stretch;
+  }
+
   @scope (.value-popover.preview) {
     /* The link in the preview leaves the button it belongs to: hide the preview with it. The minimum width makes it
-       flip to the other side near the right edge, where it would shrink to a narrow column otherwise. */
-    :scope {
+       flip to the other side near the right edge, where it would shrink to a narrow column otherwise. The class in the
+       selector makes these rules win over the ones of every value popover, which come later. */
+    :scope.preview {
       min-inline-size: min(20rem, 90vw);
-      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      overflow: auto;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --preview-short-below, --preview-short-above;
       position-visibility: anchors-visible;
       overflow-wrap: anywhere;
     }
 
     /* On a phone neither side has room: use the whole width, below or above the button. */
     @media (width < 40rem) {
-      :scope {
+      :scope.preview {
         position-area: block-end span-all;
-        position-try-fallbacks: flip-block;
+        position-try-fallbacks: flip-block, --preview-short-below, --preview-short-above;
         justify-self: center;
       }
     }

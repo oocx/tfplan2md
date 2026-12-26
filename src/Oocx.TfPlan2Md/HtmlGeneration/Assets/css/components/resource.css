@@ -27,6 +27,7 @@
     :scope > details > summary {
       padding: 0.5rem 0.75rem;
       line-height: 1.7;
+      overflow-wrap: anywhere;
     }
 
     :scope > details[open] > summary {

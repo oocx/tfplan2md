@@ -288,3 +288,28 @@ before each fix, except for the example report.
   names only the value that comes from there, and says when another resource gives a further one.
 
 **Next review:** #19, Antigravity (`gemini-4-neon`), from the commit "fix(html): handle the findings of review #18".
+
+**Review #19** (Antigravity `gemini-4-neon`, `fca5efd3..afe406fe`: step 3 of the new views; [report](reviews/19-gemini.md)): REWORK,
+2 Blocker, 5 Major, 3 Minor, 1 Suggestion. Each finding was checked against the code; all are valid. A test failed before each fix of
+the code, except for the comparison of two unknown values, which had no visible effect.
+
+**Review #19 fixes:**
+
+- Blocker, fixed: the commit of the new views changed two HTML snapshots without `SNAPSHOT_UPDATE_OK`. It is in the commit "fix(html): handle
+  the findings of review #19", with the reason. The wrong sentence in one of them is gone (first Major).
+- Blocker, fixed: a new storage rule with a sensitive filter counted as the renamed form of a removed rule, so the note that it deletes data could
+  be missing. Only filters that can be read completely show that a rule was renamed.
+- Major, fixed: the policy flow called a block that is known only after apply "more settings", although it showed the block as such.
+- Major, fixed: the note about two peered networks could belong to a resource without a card. It was counted, but nowhere to be read.
+- Major, fixed: a session control was missing if its switch or its interval was sensitive or known only after apply. A control that is on without a
+  value is now shown as "Not understood".
+- Major, fixed differently: unreadable days since the last move are named, and stays in a tier are not compared then. The proposed change would also have
+  hidden the note about earlier deletion, which does not depend on them.
+- Major, done: the demo reports are generated after the last change of the code.
+- Minor, fixed: two values known only after apply no longer count as equal. A subnet that moves with a new name hides no other subnet of
+  its old network. A peering whose scope cannot be read is not compared, and the map says so.
+- Suggestion, done: the configuration of the plan is read once for all policies, and only if a value is known after apply.
+- Found while checking, fixed: a sensitive tier limit hid the note about earlier deletion. The remark about more settings pointed to the table, which does not
+  show unchanged ones.
+
+**Next review:** #20, Codex (`gpt-6.2-sol`), from the commit "fix(html): handle the findings of review #19".

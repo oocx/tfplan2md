@@ -1145,11 +1145,13 @@ was checked, what remains uncertain, and one suggested next step.
     drawings, their tables and the folded links in "Review before applying" are shorter now. It has no room left, so step 4 has to
     measure its views in a plan of their own. The demo report has 174,406 bytes (limit 300,000).
   - **Checked:** markdown of 245 plans is byte-identical to the build of `6c1bebb3`. With the three views off, the body of the HTML report is identical
-    too; with them on, nothing of it is missing. 1,200 randomly damaged plans end without an error. Hiding each of 380 values of the
+    too; with them on, nothing of it is missing. 2,700 randomly damaged plans end without an error. In the last 1,500 of them, each note that "Review
+    before applying" counts is in a card. Hiding each of 380 values of the
     preview plan in turn and changing it changes nothing, except that a hidden value that did not change also hides its old value, as in the tables. The
     overlaps match a simple separate calculation for random ranges.
   - **Found on the way, fixed:** on a phone, a removed value in a stacked table had no line through it, and long addresses in "Review before
     applying" made the page wider than the screen.
+  - **Review #19** (Antigravity): REWORK, eleven findings, all handled ([reviews.md](reviews.md)).
   - **Next:** delivery step 4 after the approval: 7 Access tree and 6 Traffic matrix. Review #20 (Codex) starts at the commit that handles
     review #19.
 

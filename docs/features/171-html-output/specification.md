@@ -23,7 +23,7 @@ before relying on it):
 | Fact | Consequence for tfplan2md |
 |---|---|
 | Upload via `PUT /repos/{o}/{r}/pulls/{n}/artifacts/{name}` (type `embedded_html`) or `gh pr-artifact publish` | tfplan2md writes a file; the pipeline uploads it. tfplan2md itself never calls the API (no-network rule). |
-| Body limit is undocumented; ~4 MB worked, 4.75 MB failed | **Report size is a product requirement**, not a nicety. |
+| Body limit is undocumented; ~4 MB worked, 4.75 MB failed; on 2026-12-26 a report of 5 MB displayed completely | **Report size is a product requirement**, not a nicety. |
 | HTML opens as source; preview is opt-in, in a sandboxed iframe. In one test **inline scripts did not run** | **The report must be complete and usable with JavaScript disabled.** JS may only enhance. |
 | Artifacts can be pinned to a commit; stale ones get an "Outdated" badge | Embed plan/commit metadata; docs show how to pin to the PR head. |
 | The preview is enabled per account | The maintainer's `oocx` account has it enabled, so the draft PR can carry test artifacts. Other viewers may not see the tab until they opt in too. |
@@ -57,7 +57,7 @@ self-contained file that works offline.
 | R5 | **Complete without JavaScript, interactive with CSS.** Every fact is in the server-rendered HTML. Interactivity uses declarative HTML and modern CSS wherever possible (§3.5). JavaScript is reserved for what CSS cannot do: text search, clipboard, keyboard shortcuts, and keeping Expand all / Collapse all in step with each section's own toggle (§4, 2026-12-20). |
 | R6 | No network calls from the CLI; all enrichment comes from files already supported (mappings, SARIF, drift-ignore). |
 | R7 | Sensitive values follow the same masking as markdown and never appear anywhere in the file (hidden rows, attributes, scripts, data). Each side of a change is hidden exactly when its own state marks it; a value that is not sensitive stays visible (§4, 2026-12-23). `--show-sensitive` combined with any HTML output is rejected with an actionable error (Q1); markdown-only runs keep it. |
-| R8 | Output size: comprehensive demo ≤ 300 KB; a 1,000-resource plan ≤ 5,000,000 bytes (Maintainer decision of 2026-12-26). Until a 5 MB report is shown to display as a PR Artifact, the limit stays 4,194,304 bytes, the largest size tested there. |
+| R8 | Output size: comprehensive demo ≤ 300 KB; a 1,000-resource plan ≤ 5,000,000 bytes (Maintainer decision of 2026-12-26; 4,194,304 before). The Maintainer confirmed on 2026-12-26 that a report of 5 MB displays completely as a PR Artifact. |
 | R9 | Breaking changes for markdown users are allowed in 2.0 (Q2), but only those listed in §2.7. Everything else in markdown output and CLI stays compatible; snapshot changes reference their §2.7 entry. |
 | R10 | Binary stays dependency-free (no new runtime NuGet packages). The native ARM64 image stays within 2,350,000 bytes (1.x: 1,760,000), enforced in CI. Decided 2026-12-26 for the ten new views (2,200,000 before); it replaces the target of +250 KB. |
 | R11 | Accessible: semantic headings/tables/`<details>`, keyboard operable, never colour alone (icons + text, as in markdown), light/dark via `color-scheme` and `light-dark()`, print stylesheet expands all. |

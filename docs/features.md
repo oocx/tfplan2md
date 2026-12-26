@@ -804,7 +804,7 @@ gh pr-artifact publish 123 plan.html
 ```
 
 Publishing a file with the same name again adds a new version. Each version belongs to the head commit of the pull
-request, and GitHub marks it as outdated after a new push. PR Artifacts accepts files of about 4 MB: the report of a
+request, and GitHub marks it as outdated after a new push. PR Artifacts displays reports of 5 MB: the report of a
 plan with 1,000 changed resources stays below that, but a plan with many very large values can exceed it.
 
 #### One plan

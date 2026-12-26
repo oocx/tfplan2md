@@ -1071,11 +1071,11 @@ was checked, what remains uncertain, and one suggested next step.
   - **Next:** delivery step 2 of the new views, as described in the entry above.
 
 - **2026-12-26** — Delivery step 2 of the new views is built: the groups of equal changes (`--html-same-changes`), the replacement causes
-  (`--html-replacement-causes`) and the shared mechanism for review notes. **It waits for the Maintainer's approval of the preview.**
+  (`--html-replacement-causes`) and the shared mechanism for review notes. Approved on 2026-12-26 (§4).
   - **Leftovers of step 1:** a preview now stays on a phone screen. Its position rules had never applied, because `value-popover.css` comes
     later in the bundle with the same specificity. The report of 5 MB is on the pull request as
-    [artifact 32](https://github.com/oocx/tfplan2md/pull/722/artifacts/32). **Open:** nobody has confirmed that it displays completely (1,245
-    resources, last card `module.m9.azurerm_key_vault.r1239`), so `LargePlanBudget` and R8 stay at 4,194,304 bytes.
+    [artifact 32](https://github.com/oocx/tfplan2md/pull/722/artifacts/32). The Maintainer confirmed that it displays completely (1,245
+    resources, last card `module.m9.azurerm_key_vault.r1239`), so `LargePlanBudget` and R8 are 5,000,000 bytes now.
   - **Where the code is:** `Reporting/SameChanges`, `Reporting/Causes`, `Parsing/ConfigurationModule` and `ConfigurationExpression`,
     `HtmlGeneration/PlanInsights` (what the views found, with ids, before anything is written), `ReviewNoteSource`. A view with review notes
     adds a source through `IHtmlInsightProvider.CreateReviewNoteSources`. Step 2 has no notes of its own, so a test source tests it.
@@ -1109,7 +1109,8 @@ was checked, what remains uncertain, and one suggested next step.
     five views of steps 3 and 4.
   - **CI:** run 51976131469 on `47b7f14d`, every job ran and passed. 4,611 tests in 88 seconds (71 before this step).
   - **Review #18** (Codex): REWORK, six findings, all fixed ([reviews.md](reviews.md)).
-  - **Next:** the Maintainer's answers (preview of step 2, artifact 32), then delivery step 3.
+  - **Next:** delivery step 3: 5 Network map, 8 Conditional Access flow and 9 Lifecycle timeline, with their review notes. Review #19
+    (Antigravity) starts at "fix(html): handle the findings of review #18".
 
 ## 4. Maintainer decisions
 
@@ -1155,6 +1156,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-25 | — | 2.0 gets more features besides HTML: Terraform 1.16 and 1.17 plan support, specified in [specification-terraform-1-17.md](specification-terraform-1-17.md). Four parts: replacements that keep the old object, check results, reasons for replacements and deletions, action details. Deferred changes are out, and 1.x does not get the fix for replacements. Design approved from an HTML preview: "⏏️ Replace, keep old" uses the colour of a replacement with a dashed edge, and every destroyed resource shows its reason. |
 | 2026-12-26 | — | Ten new views for the HTML report, specified in [specification-html-insights.md](specification-html-insights.md). Each has its own option, `--html-<name>` and `--no-html-<name>`, and all are on during the beta; before the first release candidate each one stays on, becomes opt-in or is removed. The options are rejected in a run without HTML output, review notes count in "Review before applying", and grouped resources keep their cards. Delivery in four steps, each with a preview for approval. |
 | 2026-12-26 | — | Delivery step 1 of the new views (options, change map, resource previews, value explanations) is approved in the HTML preview. The size limits rise: the native ARM64 image to 2,350,000 bytes (supersedes 2,200,000 of 2026-12-22), and a report with 1,000 resources to 5,000,000 bytes once a report of that size displays as a PR Artifact (supersedes 4,194,304). Before more features are built, the test suite gets faster. |
+| 2026-12-26 | — | Delivery step 2 of the new views (same change, replacement causes, mechanism for review notes) is approved in the HTML preview, with the choices in the Handoff section. A report of 5 MB displays completely as a PR Artifact, so the limit of 5,000,000 bytes for a report with 1,000 resources is in force. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

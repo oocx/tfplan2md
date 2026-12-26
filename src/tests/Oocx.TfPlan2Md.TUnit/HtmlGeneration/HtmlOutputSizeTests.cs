@@ -9,8 +9,8 @@ using TUnit.Core;
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 
 /// <summary>
-/// Tests the output size budget (R8): the comprehensive demo stays within 300 KB and a 1,000-resource plan within the
-/// 4 MB limit of PR Artifacts.
+/// Tests the output size budget (R8): the comprehensive demo stays within 300 KB and a 1,000-resource plan within
+/// 5,000,000 bytes, a size that PR Artifacts displays.
 /// Related feature: docs/features/171-html-output/specification.md (R8).
 /// </summary>
 public class HtmlOutputSizeTests
@@ -18,8 +18,8 @@ public class HtmlOutputSizeTests
     /// <summary>The demo budget in bytes.</summary>
     private const int DemoBudget = 300_000;
 
-    /// <summary>The PR Artifacts limit in bytes (4 MB).</summary>
-    private const int LargePlanBudget = 4 * 1024 * 1024;
+    /// <summary>The largest size in bytes that was seen to display as a PR Artifact.</summary>
+    private const int LargePlanBudget = 5_000_000;
 
     [Test]
     public void ComprehensiveDemo_StaysWithin300KB()
@@ -33,7 +33,7 @@ public class HtmlOutputSizeTests
     }
 
     [Test]
-    public void ThousandResourcePlan_StaysWithin4MB()
+    public void ThousandResourcePlan_StaysWithin5MB()
     {
         var plan = new TerraformPlanParser().Parse(LargePlan(1_000));
 

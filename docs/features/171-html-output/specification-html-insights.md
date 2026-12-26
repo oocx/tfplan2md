@@ -265,8 +265,8 @@ The Maintainer raised both limits on 2026-12-26, after step 1. Each delivery ste
 
 | Limit | Allowed | Last measured | Left |
 |---|---|---|---|
-| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,193,186 bytes (step 2, with 400 links between resources). 4,998,731 bytes (step 3) for an extreme plan: 100 networks with 400 subnets, 200 Conditional Access policies, 200 storage policies with 600 changed rules | about 807,000 bytes; about 1,300 for the extreme plan |
-| Native ARM64 image (R10) | 2,350,000 bytes | 2,283,312 bytes (after step 3) | about 66,700 bytes |
+| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,763,184 bytes (step 4, with 400 links between resources). Plans made to find the end: 4,999,794 bytes for 100 networks, 200 Conditional Access policies and 200 storage policies; **5,240,649 bytes for 300 changed security groups and 300 role assignments** | about 236,000 bytes; the last plan is over the limit |
+| Native ARM64 image (R10) | 2,350,000 bytes | 2,324,796 bytes (after step 4) | about 25,200 bytes |
 
 If a step would exceed a limit, work stops there and the Maintainer decides. The report must never drop a view silently
 to save space. The change map and the resource previews add the most to the report, because they grow with the number of
@@ -287,23 +287,24 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
 
 ### Options
 
-- [ ] Each of the ten views can be switched on and off on its own, with both forms of its option, for `--format html` and
+- [x] Each of the ten views can be switched on and off on its own, with both forms of its option, for `--format html` and
       for `--html-output`. The last form given wins.
-- [ ] Without options, all ten are on.
-- [ ] A run without HTML output rejects each of the options with the message above, before it reads the plan.
-- [ ] With all ten off, the content of the report is the same as before this feature for all test and example plans.
-- [ ] Each view is also tested as the only one that is on.
-- [ ] Markdown output is byte-identical for all test and example plans.
+- [x] Without options, all ten are on.
+- [x] A run without HTML output rejects each of the options with the message above, before it reads the plan.
+- [x] With all ten off, the content of the report is the same as before this feature for all test and example plans.
+- [x] Each view is also tested as the only one that is on.
+- [x] Markdown output is byte-identical for all test and example plans.
 
 ### All views
 
-- [ ] The sentinel tests for sensitive values pass with all views on. They include plans in which only a comparison or a
+- [x] The sentinel tests for sensitive values pass with all views on. They include plans in which only a comparison or a
       calculation could reveal a value.
-- [ ] Each view has tests for values known only after apply, missing data and unexpected data.
-- [ ] Each view works with scripts off, with the keyboard and at a width of 390 pixels, and has readable contrast in light
+- [x] Each view has tests for values known only after apply, missing data and unexpected data.
+- [x] Each view works with scripts off, with the keyboard and at a width of 390 pixels, and has readable contrast in light
       and dark mode. Each drawing has its table.
-- [ ] Each review note has a test in which it appears and one in which it must not.
-- [ ] Both size limits are met with all views on.
+- [x] Each review note has a test in which it appears and one in which it must not.
+- [x] Both size limits are met with all views on. This is true for the test plan of R8. A plan with more than about 280 changed
+      security groups is larger, see "Size".
 
 ### Single views
 
@@ -314,9 +315,9 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
       local value and `replace_triggered_by`. No connection appears that the plan does not prove.
 - [x] **Previews:** a resource with several links has one preview. What the popovers contain today is still there.
 - [x] **Network map:** the three review notes, a network with two address ranges, and a peered network outside the plan.
-- [ ] **Traffic matrix:** the results equal those of a simple, separate check of single packets for at least 1,000 random
+- [x] **Traffic matrix:** the results equal those of a simple, separate check of single packets for at least 1,000 random
       rule sets. "Allowed" and "Blocked" are never wrong; "Not certain" is allowed only for the listed reasons.
-- [ ] **Access tree:** a role that moves from a resource group to its subscription is marked, and all scopes below the
+- [x] **Access tree:** a role that moves from a resource group to its subscription is marked, and all scopes below the
       subscription are shown as reached.
 - [x] **Conditional Access:** the same policy as `azuread` and as `msgraph` resource gives the same flow.
 - [x] **Lifecycle:** all three kinds of start date, all tiers, snapshots and versions.
@@ -324,7 +325,7 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
 
 ### Documentation
 
-- [ ] `docs/features.md`, `--help`, the 2.0 release notes and the example report describe the views and their options.
+- [x] `docs/features.md`, `--help`, the 2.0 release notes and the example report describe the views and their options.
 
 ## Maintainer Decisions
 

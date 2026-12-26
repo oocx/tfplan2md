@@ -1174,6 +1174,51 @@ was checked, what remains uncertain, and one suggested next step.
     `insight-resources-plan.json` with a widened storage rule and two networks of the same name added.
   - **Next:** delivery step 4 after the approval: 7 Access tree and 6 Traffic matrix. Review #20 (Codex) starts at the commit that handles
     review #19.
+- **2026-12-26** — Delivery step 4, the last one of the new views, is built: the access tree (`--html-access-tree`) and the traffic matrix
+  (`--html-traffic-matrix`), with their review notes. All ten views are done. **Waiting for the Maintainer's approval.**
+  - **Where the code is:** `Providers/AzureRM/Traffic` (`Slices` cuts the addresses into parts that do not overlap, `Verdict` finds the deciding rule,
+    `TrafficNotes` the notes) and `Access` (`AccessScopes` builds the tree, `AccessPlans` the notes). The views are `Html/TrafficMatrixView`,
+    `TrafficHeaders`, `TrafficPopovers`, `AccessTreeSection` and `AccessIdentities`. `OwnerFinder` is shared with the network map. `CompactList`
+    replaces `List<T>` for classes of the views, which saves 3 to 9 KB of native code for each class.
+  - **Sources of the facts:** service tags, default rules, application security groups and scopes were checked on Microsoft Learn on 2026-12-26. Each is named
+    in a comment at the code.
+  - **Choices, traffic matrix:** equal rows and columns are joined, and equal neighbours in a row are one cell. The results are for IPv4 unless a rule
+    names IPv6 addresses. ICMPv6 is always "Not certain", because the documentation says nothing about it. A private range is "Not certain" against
+    `VirtualNetwork`, even if the plan has a network with that range. A service tag does not count as the Internet. A note says "to public addresses" if a rule
+    names public ranges, and says so if the port may have been open before. A rule whose description changes counts as a changed rule.
+  - **Choices, access tree:** it is a section of its own, "Who has access to what", with "Everyone" selected first. Scopes that an identity reaches are
+    highlighted; the others are not dimmed as in the design preview, because that made the text too pale. "Inherited" is certain; "May inherit, the plan does
+    not show it" is not. A scope names up to four inherited roles. It shows up to four scopes inside it that have no role assignment and
+    counts the others. A new resource is placed only by a reference to an `.id`. A move to a scope known only after apply has no note about a wider scope.
+  - **Very large groups:** a security group whose notes would need more than 20 million steps gets a remark instead of notes. 200 rules with 20 addresses
+    on each side take 1.5 seconds, 5,000 role assignments 2 seconds.
+  - **Report size**, 1,000 resources (limit 5,000,000 bytes):
+
+    | Plan | All views off | Traffic matrix | Access tree | All views on |
+    |---|---|---|---|---|
+    | Test plan of R8 | 3,871,774 | +485,842 | +65,998 | 4,595,061 |
+    | The same with 400 links between resources | 3,837,898 | +485,842 | +80,145 | 4,763,184 |
+    | The largest plan of step 3 | 1,579,801 | +0 | +0 | 4,999,794 |
+    | 150 changed security groups, 250 role assignments | 1,604,527 | +1,133,779 | +335,598 | 3,488,230 |
+    | 300 changed security groups, 300 role assignments | 1,959,231 | +2,502,961 | +380,823 | **5,240,649** |
+
+    A changed security group with six rules costs 4,200 bytes and more, a role assignment 500. **The last plan is over the limit by 240,649 bytes.** It was
+    built to find the end: about 280 changed groups with different rules fit into one report. The demo report has 187,902 bytes (limit 300,000).
+  - **Checked:** markdown of 243 plans is byte-identical to the build of `a97994b3`, and the body of the HTML report too with the two views off. With all
+    ten off, both are identical to the build before the new views (`dccc8a63`). The matrix equals a separate check of single packets for 1,200 random groups
+    in the test suite and for 5,000 more. The tree equals a separate calculation for 240 random plans in the suite and 3,600 more. More than 2,500 randomly damaged plans end without an error. Hiding each of 445 values and changing it does not
+    change the two views. 33 of 35 deliberate mistakes in the code make a test fail; the other two have no visible effect.
+  - **Review #20** (Codex): REWORK, seven findings, all handled ([reviews.md](reviews.md)). One was in the merging of child resources of step 3: it
+    revealed whether a sensitive name of a parent was equal to another name.
+  - **Image size:** 2,324,796 bytes for the native ARM64 image (limit 2,350,000). This step added 41,484 bytes; its target was 60,000. 25,204 are left.
+  - **CI:** run 52022807713 on `e525c80a`, every job ran and passed. 5,016 tests in 89 seconds (66 after step 3), and 20 Docker tests. Coverage:
+    96.44 % of lines, 90.65 % of branches. CodeQL has no open alert for the pull request.
+  - **Preview:** [artifact 35](https://github.com/oocx/tfplan2md/pull/722/artifacts/35) on the pull request, from an invented plan with four security groups
+    and thirteen role assignments.
+  - **Known limits:** if a subnet of the plan is associated with the security group, that proves that the ranges of its network belong to
+    `VirtualNetwork`. The matrix does not use this and says "Not certain". The network map does not name a destroyed subnet that may
+    belong to a network.
+  - **Next:** the approval. Then `2.0.0-beta.2`, if the Maintainer wants it. Review #21 (Antigravity) starts at the commit that handles review #20.
 
 ## 4. Maintainer decisions
 

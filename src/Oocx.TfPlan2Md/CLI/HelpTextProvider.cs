@@ -53,6 +53,8 @@ public static class HelpTextProvider
             ("--html-same-changes", "Groups of 5 or more resources with the same change, and the ones that differ."),
             ("--html-replacement-causes", "The edit that starts a chain of replacements, and what it replaces or changes."),
             ("--html-network-map", "Address space and subnets of a virtual network, drawn to scale."),
+            ("--html-traffic-matrix", "What a network security group allows and blocks, before and after the change."),
+            ("--html-access-tree", "Who gets access to what through Azure role assignments, including inherited access."),
             ("--html-conditional-access-flow", "Conditional Access policy in four steps: who, to what, when, then."),
             ("--html-lifecycle-timeline", "Days that blobs stay in each storage tier until they are deleted."),
             ("--html-resource-previews", "Preview of the resource behind a name or ID."),

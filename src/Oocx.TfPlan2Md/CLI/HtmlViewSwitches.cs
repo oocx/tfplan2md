@@ -38,6 +38,8 @@ internal sealed class HtmlViewSwitches
             "same-changes" => Views with { SameChanges = on },
             "replacement-causes" => Views with { ReplacementCauses = on },
             "network-map" => Views with { NetworkMap = on },
+            "traffic-matrix" => Views with { TrafficMatrix = on },
+            "access-tree" => Views with { AccessTree = on },
             "conditional-access-flow" => Views with { ConditionalAccessFlow = on },
             "lifecycle-timeline" => Views with { LifecycleTimeline = on },
             "resource-previews" => Views with { ResourcePreviews = on },

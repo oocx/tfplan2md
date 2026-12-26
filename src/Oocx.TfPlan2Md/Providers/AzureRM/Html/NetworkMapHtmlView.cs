@@ -67,9 +67,9 @@ internal sealed class NetworkMapHtmlView(string resourceType, NetworkMaps maps) 
             remarks.Next().Text("IPv6 ranges are only in the table.");
         }
 
-        if (network.PossibleSubnets.Count > 0)
+        if (network.PossibleChildren.Count > 0)
         {
-            remarks.WriteNames(string.Empty, network.PossibleSubnets.ConvertAll(subnet => subnet.Address), " may belong to this network. The plan does not say it, so they are not shown.");
+            remarks.WriteNames(string.Empty, network.PossibleChildren.ConvertAll(subnet => subnet.Address), " may belong to this network. The plan does not say it, so they are not shown.");
         }
 
         foreach (var peer in network.Peers)

@@ -1,3 +1,4 @@
+using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.States;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Networks;
@@ -21,6 +22,15 @@ internal sealed class AddressRanges(IReadOnlyList<StateNode> nodes, IReadOnlyLis
 
     /// <summary>Gets why the others cannot be read; <see cref="StateGap.None"/> when all can.</summary>
     internal StateGap Gaps { get; } = gaps;
+
+    /// <summary>
+    /// Reads the address space of a virtual network on one side of the change.
+    /// </summary>
+    /// <param name="network">The network.</param>
+    /// <param name="before">Whether to read the side before the change.</param>
+    /// <returns>The ranges, or <c>null</c> if the network does not exist on that side.</returns>
+    internal static AddressRanges? Read(ResourceChangeModel network, bool before)
+        => StateNode.Of(network, before) is { } state ? Read(state[VirtualNetwork.AddressSpace]) : null;
 
     /// <summary>
     /// Reads the ranges.

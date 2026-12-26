@@ -1,4 +1,5 @@
 using System.Globalization;
+using Oocx.TfPlan2Md.Reporting.Collections;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Explanations;
 
@@ -111,13 +112,21 @@ internal sealed record IsoDuration(string Text, long Months, long Seconds, bool 
             return null;
         }
 
-        List<DurationPart> parts = [.. date, .. clock];
-        var shown = parts.Where(part => part.Number > 0 || part.Fraction.Length > 0).Select(part => part.Text).ToList();
+        CompactList<DurationPart> parts = [.. date, .. clock];
+        var shown = new List<string>();
+        parts.FindAll(part => part.Number > 0 || part.Fraction.Length > 0).ForEach(part => shown.Add(part.Text));
         return new IsoDuration(
-            shown.Count > 0 ? string.Join(' ', shown) : parts[^1].Text,
-            date.Where(part => part.Length < 86400).Sum(part => part.Number * part.Length),
-            parts.Where(part => part.Length == 86400).Concat(clock).Sum(part => part.Number * part.Length),
+            shown.Count > 0 ? string.Join(' ', shown) : parts[parts.Count - 1].Text,
+            Sum(date, part => part.Length < 86400),
+            Sum(date, part => part.Length == 86400) + Sum(clock, _ => true),
             clock.Exists(part => part.Fraction.Length > 0));
+
+        static long Sum(CompactList<DurationPart> all, Func<DurationPart, bool> condition)
+        {
+            var sum = 0L;
+            all.FindAll(condition).ForEach(part => sum += part.Number * part.Length);
+            return sum;
+        }
     }
 
     /// <summary>
@@ -128,9 +137,9 @@ internal sealed record IsoDuration(string Text, long Months, long Seconds, bool 
     /// <param name="names">The name of each unit.</param>
     /// <param name="lengths">The length of each unit.</param>
     /// <returns>The parts, or <c>null</c> when the text is no such half.</returns>
-    private static List<DurationPart>? Parts(string text, string units, string[] names, long[] lengths)
+    private static CompactList<DurationPart>? Parts(string text, string units, string[] names, long[] lengths)
     {
-        var parts = new List<DurationPart>();
+        var parts = new CompactList<DurationPart>();
         var (start, last) = (0, -1);
         for (var index = 0; index < text.Length; index++)
         {

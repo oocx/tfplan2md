@@ -17,7 +17,7 @@ internal sealed class HtmlReportContext
     /// <summary>The fixed ids of the report's sections, reserved before any id is derived from an address.</summary>
     private static readonly string[] FixedIds =
     [
-        "navigator-heading", "summary-heading", "change-map-heading", "checks-heading", "replacement-causes-heading", "same-changes-heading", "code-analysis-heading", "changes-heading", "other-findings-heading",
+        "navigator-heading", "summary-heading", "change-map-heading", "checks-heading", "replacement-causes-heading", "same-changes-heading", "access-heading", "code-analysis-heading", "changes-heading", "other-findings-heading",
         "other-actions-heading", "drift-heading", "plan-inputs-heading", "refactoring-heading", "debug-heading",
     ];
 
@@ -48,6 +48,9 @@ internal sealed class HtmlReportContext
     /// <summary>The value explanations, created on first use.</summary>
     private Views.ExplanationPopovers? _explanations;
 
+    /// <summary>The popovers with lines of text, once a view needs one.</summary>
+    private Views.TextPopovers? _textPopovers;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="HtmlReportContext"/> class and assigns the module and resource ids.
     /// </summary>
@@ -74,7 +77,7 @@ internal sealed class HtmlReportContext
         Values = values;
         Model = model;
         // The toolbar's fixed ids (Sections.ToolbarIds) need no reservation: every derived id starts with a prefix of its
-        // own (r-, m-, mh-, lv-, lvd-, lvp-, idp-, rid-, fnd-, pt-, ex-, rp-, sc-, rc-) that no toolbar id uses.
+        // own (r-, m-, mh-, lv-, lvd-, lvp-, idp-, rid-, fnd-, pt-, ex-, rp-, sc-, rc-, tm-, ax-) that no toolbar id uses.
         foreach (var fixedId in FixedIds)
         {
             Ids.Reserve(fixedId);
@@ -115,6 +118,12 @@ internal sealed class HtmlReportContext
 
     /// <summary>Gets the value explanations, written once at the end of the report.</summary>
     internal Views.ExplanationPopovers Explanations => _explanations ??= new Views.ExplanationPopovers(Ids, Insights.Explainers);
+
+    /// <summary>
+    /// Gets the popovers with lines of text, which all cards share.
+    /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 6).
+    /// </summary>
+    internal Views.TextPopovers TextPopovers => _textPopovers ??= new Views.TextPopovers(Ids);
 
     /// <summary>Gets the previews of linked resources, written once at the end of the report; <c>null</c> when that view is off.</summary>
     internal Previews.ResourcePreviews? Previews { get; }

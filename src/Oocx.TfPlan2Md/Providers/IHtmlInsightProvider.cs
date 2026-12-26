@@ -27,4 +27,10 @@ internal interface IHtmlInsightProvider
     /// </summary>
     /// <returns>The sources.</returns>
     IEnumerable<HtmlGeneration.ReviewNoteSource> CreateReviewNoteSources() => [];
+
+    /// <summary>
+    /// Creates the writers of the provider's own sections, which stand before the resource changes.
+    /// </summary>
+    /// <returns>The writers; each writes nothing if its view is off or has nothing to show.</returns>
+    IEnumerable<Action<HtmlGeneration.HtmlReportContext>> CreateSections() => [];
 }

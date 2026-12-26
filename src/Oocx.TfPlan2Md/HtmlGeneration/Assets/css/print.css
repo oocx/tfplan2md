@@ -6,7 +6,7 @@
       display: block;
     }
 
-    body > nav, .toolbar, .large-value button, td button:not(:has(code)), [data-copy-button], [popover]:not([data-print]) {
+    body > nav, .toolbar, .large-value button, td button:not(:has(code, small)), [data-copy-button], [popover]:not([data-print]) {
       display: none;
     }
 
@@ -49,6 +49,14 @@
       overflow: visible;
 
       svg {
+        min-inline-size: 0;
+      }
+    }
+
+    .traffic-matrix {
+      overflow: visible;
+
+      tr > :first-child, td {
         min-inline-size: 0;
       }
     }

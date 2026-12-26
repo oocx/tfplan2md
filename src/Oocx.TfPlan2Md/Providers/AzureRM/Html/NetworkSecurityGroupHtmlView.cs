@@ -18,12 +18,10 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Html;
 /// the rule rows its columns show; rule attributes without a column stay in the generic attribute table (ADR-013).
 /// Related feature: docs/features/012 (NSG rules), docs/features/171-html-output/architecture.md (§3.3, §3.7 step 4).
 /// </remarks>
+/// <param name="plans">The security groups of the plan, for the traffic matrix.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Joins the neutral NSG model, the element table and the shared HTML views (docs/features/171-html-output/).")]
-internal sealed class NetworkSecurityGroupHtmlView : IHtmlResourceView
+internal sealed class NetworkSecurityGroupHtmlView(Traffic.TrafficPlans plans) : IHtmlResourceView
 {
-    /// <summary>Gets the view.</summary>
-    internal static NetworkSecurityGroupHtmlView Instance { get; } = new();
-
     /// <inheritdoc />
     public string ResourceType => "azurerm_network_security_group";
 
@@ -37,18 +35,20 @@ internal sealed class NetworkSecurityGroupHtmlView : IHtmlResourceView
             return null;
         }
 
+        var writeMatrix = TrafficMatrixView.Prepare(context, plans, change);
         if (NetworkSecurityGroupStructure.MergedSecurityRulesGroup(change) is not null)
         {
-            return new HtmlResourceViewParts();
+            return new HtmlResourceViewParts { WriteBeforeTable = writeMatrix };
         }
 
         if (ElementTableBuilder.BuildByName(change, NetworkSecurityGroupStructure.RuleList, NetworkSecurityGroupStructure.Columns, RuleTableLayout.OtherAttributes) is not { } table)
         {
-            return null;
+            return writeMatrix is null ? null : new HtmlResourceViewParts { WriteBeforeTable = writeMatrix };
         }
 
         return new HtmlResourceViewParts
         {
+            WriteBeforeTable = writeMatrix,
             Claimed = table.Claimed,
             WriteAfterTable = report => WriteRules(report, change, table),
         };

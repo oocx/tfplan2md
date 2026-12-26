@@ -3,6 +3,7 @@ using Oocx.TfPlan2Md.HtmlGeneration.Explanations;
 using Oocx.TfPlan2Md.HtmlGeneration.Views;
 using Oocx.TfPlan2Md.Providers.AzureRM.Networks;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Collections;
 using Oocx.TfPlan2Md.Reporting.Masking;
 using Oocx.TfPlan2Md.Reporting.States;
 
@@ -42,7 +43,9 @@ internal static class NetworkMapTable
         table.Cell().Text("-");
         table.Cell().Text(SpaceChange(network));
         var clashes = NetworkNotes.Clashes(network);
-        foreach (var subnet in network.Subnets.OrderBy(SortKey, StringComparer.Ordinal))
+        var subnets = new CompactList<Subnet>();
+        network.Subnets.ForEach(subnet => subnets.Insert(subnet, (left, right) => string.CompareOrdinal(SortKey(left), SortKey(right))));
+        foreach (var subnet in subnets)
         {
             table.Row();
             WriteName(context, subnet);

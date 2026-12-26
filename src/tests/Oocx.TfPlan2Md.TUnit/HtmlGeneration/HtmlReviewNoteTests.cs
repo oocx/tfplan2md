@@ -70,6 +70,6 @@ public class HtmlReviewNoteTests
             views => views.ChangeMap,
             report => report.PlanResources.SelectMany(resource => Enumerable.Range(1, notes(resource.Address))
                 .Select(number => new ReviewNote(resource, [DisplayPart.Plain($"Note {number} about "), DisplayPart.Code("<b>")]))));
-        return new HtmlReportRenderer(insights: HtmlInsights.Create(options, [], [], [source])).Render(model);
+        return new HtmlReportRenderer(insights: HtmlInsights.Create(options, [], [], [source], [])).Render(model);
     }
 }

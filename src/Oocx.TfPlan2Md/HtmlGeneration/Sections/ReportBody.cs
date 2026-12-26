@@ -28,6 +28,11 @@ internal static class ReportBody
         ChecksSection.Write(context);
         ReplacementCausesSection.Write(context);
         SameChangesSection.Write(context);
+        foreach (var write in context.Insights.Sections)
+        {
+            write(context);
+        }
+
         ResourceChangesSection.Write(context);
         FindingsSection.WriteOtherFindings(context);
         PlanContextSection.WriteOtherActions(context);
@@ -40,5 +45,6 @@ internal static class ReportBody
         context.Writer.End();
         Previews.ResourcePreviewView.WriteAll(context);
         context.Explanations.WriteAll(context.Writer);
+        context.TextPopovers.WriteAll(context.Writer);
     }
 }

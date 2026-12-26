@@ -56,6 +56,14 @@ internal static class ResourceFacetKeys
         => WithMergedChildren(change).Any(item => item.CodeAnalysisFindings.Count > 0);
 
     /// <summary>
+    /// Returns the addresses of the resources that have a card, without those of deposed objects.
+    /// </summary>
+    /// <param name="model">The review model.</param>
+    /// <returns>The addresses.</returns>
+    internal static HashSet<string> CardAddresses(ReportModel model)
+        => model.ModuleChanges.SelectMany(module => module.Changes).SelectMany(WithMergedChildren).Where(card => card.Deposed is null).Select(card => card.Address).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
     /// Lists a resource and its merged children, depth first.
     /// </summary>
     /// <param name="change">The resource change.</param>

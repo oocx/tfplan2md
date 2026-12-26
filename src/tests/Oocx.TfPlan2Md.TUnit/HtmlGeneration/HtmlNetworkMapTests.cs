@@ -53,6 +53,14 @@ public class HtmlNetworkMapTests
     }
 
     [Test]
+    public void NetworkWithOneNewSubnet_HasBothRows()
+    {
+        var html = InsightPlans.Render([Network("shop", "update", ["10.0.0.0/16"], ["10.0.0.0/16"]), Subnet("web", "no-op", ["10.0.0.0/24"], ["10.0.0.0/24"]), Subnet("aks", "create", null, ["10.0.1.0/24"])]);
+
+        Drawings(html).Should().ContainSingle().Which.Should().Contain(">Before<").And.Contain(">After<");
+    }
+
+    [Test]
     public void SeveralRanges_HaveADrawingEach_AndIpv6IsListed()
     {
         var view = InsightPlans.ViewMarkup(
@@ -230,6 +238,7 @@ public class HtmlNetworkMapTests
 
         InsightPlans.Notes(html).Should().Equal("⚠️ The address space of vnet-shop overlaps the peered network vnet-data at 10.20.3.0/24. " + PeeringNote);
         InsightPlans.Text(html).Should().Contain("vnet-data (peered) | 10.20.3.0/24 | - | Overlaps at 10.20.3.0/24").And.NotContain("could not be compared");
+        Drawings(html).Should().Contain(drawing => drawing.Contains(">vnet-data", StringComparison.Ordinal), because: "the peered network has a row");
     }
 
     [Test]

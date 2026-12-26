@@ -1,5 +1,6 @@
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Causes;
+using Oocx.TfPlan2Md.Reporting.Collections;
 using Oocx.TfPlan2Md.Reporting.States;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Networks;
@@ -25,7 +26,7 @@ internal sealed class NetworkPlan
     private const string InlineSubnets = "subnet";
 
     /// <summary>Finds the resources behind the references of the configuration.</summary>
-    private readonly NetworkFinder _finder;
+    private readonly OwnerFinder _finder;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="NetworkPlan"/> class.
@@ -33,12 +34,13 @@ internal sealed class NetworkPlan
     /// <param name="model">The masked review model.</param>
     private NetworkPlan(ReportModel model)
     {
-        var resources = model.PlanResources.Where(resource => string.IsNullOrWhiteSpace(resource.Deposed) && !resource.ModuleRelativeAddress.StartsWith("data.", StringComparison.Ordinal)).ToList();
-        Networks = OfType(resources, "azurerm_virtual_network").Select(resource => new VirtualNetwork(resource, StateNode.Of(resource, before: true), StateNode.Of(resource, before: false))).ToList();
-        _finder = new NetworkFinder(Networks, resources, model.Configuration);
-        foreach (var subnet in OfType(resources, "azurerm_subnet"))
+        var resources = PlanOwner.Managed(model);
+        var owners = PlanOwner.OfType(resources, "azurerm_virtual_network").Select(PlanOwner (resource) => new VirtualNetwork(resource)).ToList();
+        owners.ForEach(owner => Networks.Add((VirtualNetwork)owner));
+        _finder = new OwnerFinder(owners, resources, model.Configuration);
+        foreach (var subnet in PlanOwner.OfType(resources, "azurerm_subnet"))
         {
-            AddSubnet(subnet);
+            _finder.Assign(subnet, NetworkName, (network, before, after) => ((VirtualNetwork)network).Subnets.Add(SubnetReader.Separate(subnet, before, after)));
         }
 
         foreach (var network in Networks)
@@ -46,77 +48,22 @@ internal sealed class NetworkPlan
             AddInlineSubnets(network);
         }
 
-        foreach (var peering in OfType(resources, "azurerm_virtual_network_peering"))
+        foreach (var peering in PlanOwner.OfType(resources, "azurerm_virtual_network_peering"))
         {
             AddPeering(peering);
         }
     }
 
     /// <summary>Gets the networks.</summary>
-    internal IReadOnlyList<VirtualNetwork> Networks { get; }
+    internal CompactList<VirtualNetwork> Networks { get; } = [];
 
     /// <summary>
     /// Reads the networks of a plan.
     /// </summary>
     /// <param name="model">The masked review model.</param>
     /// <returns>The networks; empty for a plan without one.</returns>
-    internal static IReadOnlyList<VirtualNetwork> Read(ReportModel model)
-        => model.PlanResources.Any(resource => IsType(resource, "azurerm_virtual_network")) ? new NetworkPlan(model).Networks : [];
-
-    /// <summary>
-    /// Returns the resources of a type.
-    /// </summary>
-    /// <param name="resources">The resources.</param>
-    /// <param name="type">The type.</param>
-    /// <returns>The matching resources.</returns>
-    private static IEnumerable<ResourceChangeModel> OfType(IEnumerable<ResourceChangeModel> resources, string type)
-        => resources.Where(resource => IsType(resource, type));
-
-    /// <summary>
-    /// Checks the type of a resource.
-    /// </summary>
-    /// <param name="resource">The resource.</param>
-    /// <param name="type">The type.</param>
-    /// <returns><c>true</c> if it matches.</returns>
-    private static bool IsType(ResourceChangeModel resource, string type) => string.Equals(resource.Type, type, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// Adds a subnet resource to its network. A subnet that moves to another network is in both.
-    /// </summary>
-    /// <param name="resource">The subnet.</param>
-    private void AddSubnet(ResourceChangeModel resource)
-    {
-        var before = StateNode.Of(resource, before: true);
-        var after = StateNode.Of(resource, before: false);
-        var old = before is null ? null : _finder.Owner(resource, before, NetworkName, isBefore: true);
-        var current = after is null ? null : _finder.Owner(resource, after, NetworkName, isBefore: false);
-        Add(old, before, ReferenceEquals(old, current) ? after : null);
-        Add(ReferenceEquals(old, current) ? null : current, null, after);
-        if (after is not null && current is null)
-        {
-            foreach (var network in _finder.PossibleOwners(after, NetworkName))
-            {
-                network.PossibleSubnets.Add(resource);
-            }
-        }
-
-        void Add(VirtualNetwork? network, StateNode? old, StateNode? added)
-        {
-            if (network is not null)
-            {
-                network.Subnets.Add(SubnetReader.Separate(resource, old, added));
-                network.SeparateSubnets.Add(NameOf(old));
-                network.SeparateSubnets.Add(NameOf(added));
-            }
-        }
-    }
-
-    /// <summary>
-    /// Returns the name of a subnet in a form that can be compared: Azure ignores upper and lower case.
-    /// </summary>
-    /// <param name="subnet">The subnet, or <c>null</c>.</param>
-    /// <returns>The name; empty if it cannot be read.</returns>
-    private static string NameOf(StateNode? subnet) => subnet?["name"].Text?.ToUpperInvariant() ?? string.Empty;
+    internal static CompactList<VirtualNetwork> Read(ReportModel model)
+        => PlanOwner.OfType(model.PlanResources, "azurerm_virtual_network").Any() ? new NetworkPlan(model).Networks : [];
 
     /// <summary>
     /// Adds the subnets inside a network. The provider also lists subnets there that have a resource of their own; that
@@ -127,24 +74,9 @@ internal sealed class NetworkPlan
     {
         // Terraform also says "known after apply" when the configuration of a new network has no subnet inside it.
         var isNew = network.After?[InlineSubnets].Gap == StateGap.Unknown && network.Before is null;
-        var before = Inline(network.Before);
-        var after = isNew && !_finder.IsConfigured(network.Resource, InlineSubnets) ? [] : Inline(network.After);
-        foreach (var old in before)
-        {
-            var name = NameOf(old);
-            var index = name.Length == 0 ? -1 : after.FindIndex(candidate => NameOf(candidate) == name);
-            network.Subnets.Add(SubnetReader.Inline(network, old, index < 0 ? null : after[index]));
-            if (index >= 0)
-            {
-                after.RemoveAt(index);
-            }
-        }
-
-        after.ForEach(added => network.Subnets.Add(SubnetReader.Inline(network, null, added)));
-
-        List<StateNode> Inline(StateNode? state) => state is null
-            ? []
-            : state[InlineSubnets].Filled().FindAll(subnet => NameOf(subnet) is not { Length: > 0 } name || !network.SeparateSubnets.Contains(name));
+        var before = network.Inline(network.Before, InlineSubnets);
+        var after = isNew && !_finder.IsConfigured(network.Resource, InlineSubnets) ? [] : network.Inline(network.After, InlineSubnets);
+        PlanOwner.Pair(before, after, (old, added) => network.Subnets.Add(SubnetReader.Inline(network, old, added)));
     }
 
     /// <summary>
@@ -158,8 +90,8 @@ internal sealed class NetworkPlan
             return;
         }
 
-        var local = _finder.Owner(peering, state, NetworkName, isBefore: false);
-        var remote = _finder.ById(peering, state, RemoteId);
+        var local = _finder.Owner(peering, state, NetworkName, isBefore: false) as VirtualNetwork;
+        var remote = _finder.ById(peering, state, RemoteId) as VirtualNetwork;
 
         // Only then, whole networks are not peered, and their address spaces may overlap.
         // Source, checked on 2026-12-26: https://learn.microsoft.com/azure/virtual-network/how-to-configure-subnet-peering

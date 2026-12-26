@@ -1,5 +1,6 @@
 using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Collections;
 using Oocx.TfPlan2Md.Reporting.States;
 using Oocx.TfPlan2Md.Reporting.Values;
 
@@ -24,7 +25,7 @@ internal static class NetworkNotes
     /// <param name="networks">The networks.</param>
     /// <param name="cards">The addresses of the resources that have a card.</param>
     /// <returns>The notes.</returns>
-    internal static IEnumerable<ReviewNote> Find(IReadOnlyList<VirtualNetwork> networks, IReadOnlySet<string> cards)
+    internal static IEnumerable<ReviewNote> Find(CompactList<VirtualNetwork> networks, IReadOnlySet<string> cards)
     {
         var pairs = new HashSet<string>(StringComparer.Ordinal);
         foreach (var network in networks)

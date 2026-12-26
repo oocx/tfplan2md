@@ -16,7 +16,8 @@
 <li>♻️ 2 resources are replaced</li>
 <li>⏏️ 1 replaced object stays in place without Terraform</li>
 <li>🧪 <a href="#checks-heading">1 check failed</a></li>
-<li>⚠️ 2 high findings</li></ul></section></header>
+<li>⚠️ 2 high findings</li>
+<li>🔎 1 review note: <a href="#r-module-security-azurerm_pim_eligible_role_assignment-ops" interestfor="rp-0"><code data-wrap="long">module.security.azurerm_pim_eligible_role_assignment.ops</code></a></li></ul></section></header>
 <nav class="navigator" aria-labelledby="navigator-heading">
 <h2 id="navigator-heading">Resources</h2>
 <ol>
@@ -290,6 +291,46 @@
 <tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Message</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>check.app_certificate</code></th><td>❌ Failed</td><td>The certificate of app.example.com expires in 5 days.</td></tr></tbody></table></section>
+<section class="access-tree" aria-labelledby="access-heading">
+<h2 id="access-heading">Who has access to what</h2>
+<fieldset><legend>Show the access of</legend>
+<label><input type="radio" name="access" id="ax-0" checked> Everyone</label>
+<label><input type="radio" name="access" id="ax-1"> 👤 Jane Doe</label>
+<label><input type="radio" name="access" id="ax-2"> 👥 DevOps Team</label>
+<label><input type="radio" name="access" id="ax-3"> 💻 Legacy App</label></fieldset>
+<ul class="tree">
+<li>
+<div class="scope">
+<p>Subscription <code>🔑 Production</code></p></div>
+<ul>
+<li>
+<div class="scope">
+<p>Resource group <code>📁 rg-old</code></p>
+<p data-action="delete"><a href="#r-module-security-azurerm_role_assignment-obsolete"><code>❌ Destroy</code></a> <code>💻 Legacy App</code> <del><code>🛡️ Reader</code></del></p></div></li>
+<li data-r="1">
+<div class="scope">
+<p>Resource group <code>📁 rg-tfplan2md-demo</code></p>
+<p data-action="create"><a href="#r-module-security-azurerm_role_assignment-rg_reader"><code>➕ Add</code></a> <code>👤 Jane Doe</code> <code>🛡️ Reader</code></p>
+<p data-action="create"><a href="#r-module-security-azurerm_pim_eligible_role_assignment-ops"><code>➕ Add</code></a> <code>👤 Jane Doe</code> <code>🛡️ Owner</code> <small>eligible, has to be activated</small></p></div>
+<ul>
+<li data-r="2">
+<div class="scope">
+<p>Storage Account <code>🆔 sttfplan2mdlogs</code></p>
+<p data-action="create"><a href="#r-module-security-azurerm_role_assignment-storage_reader"><code>➕ Add</code></a> <code>👥 DevOps Team</code> <code data-wrap="words">🛡️ Storage Blob Data Reader</code></p>
+<p data-w="1">Inherited: <code>🛡️ Reader</code> from Resource group <code>📁 rg-tfplan2md-demo</code>, <code>🛡️ Owner</code> from Resource group <code>📁 rg-tfplan2md-demo</code></p></div></li></ul></li></ul></li></ul>
+<details>
+<summary>Show as table</summary>
+<table class="stacked" aria-label="Role assignments" data-c2="Role" data-c3="Scope" data-c4="Change">
+<thead>
+<tr><th scope="col">Identity</th><th scope="col">Role</th><th scope="col">Scope</th><th scope="col">Change</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>👤 Jane Doe</code></th><td><code>🛡️ Reader</code></td><td><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> Production</code></td><td>➕ Add</td></tr>
+<tr><th scope="row"><code>👥 DevOps Team</code></th><td><code data-wrap="words">🛡️ Storage Blob Data Reader</code></td><td>Storage Account <code>🆔 sttfplan2mdlogs</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> Production</code></td><td>➕ Add</td></tr>
+<tr><th scope="row"><code>👤 Jane Doe</code></th><td><code>🛡️ Owner</code> <small>eligible, has to be activated</small></td><td><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-tfplan2md-demo</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> Production</code></td><td>➕ Add</td></tr>
+<tr><th scope="row"><code>💻 Legacy App</code></th><td><del><code>🛡️ Reader</code></del></td><td><code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-old</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> Production</code></td><td>❌ Destroy</td></tr></tbody></table></details>
+<ul class="remarks">
+<li>This shows only the role assignments in this plan. Access that was granted elsewhere is missing, and the members of a group are not listed one by one.</li>
+<li>New resources have no ID yet, so the tree does not show those without a role assignment. They inherit the access of the scope in which they are created.</li></ul></section>
 <section class="changes" aria-labelledby="changes-heading">
 <h2 id="changes-heading">Resource changes</h2>
 <section class="module" id="m-root" aria-labelledby="mh-root" data-fm="0">
@@ -946,6 +987,26 @@
 <h4><strong>♻️ Replace</strong> <span>azurerm_network_security_group</span> <code>app</code></h4><span> — <code>🆔 nsg-app</code> in <code>📁 rg-tfplan2md-demo</code> <code>🌍 eastus</code> | ➕ 3 security rules | ❌ 1 security rules</span> <small>38 🔧 changed</small></summary>
 <div>
 <p class="note" role="note">♻️ Replacement forced by <code>security_rule</code></p>
+<div class="traffic-matrix">
+<table>
+<caption>Inbound traffic</caption>
+<thead>
+<tr><th scope="col">From</th><th scope="col">80<small>TCP, HTTP</small></th><th scope="col">443<small>TCP, HTTPS</small></th><th scope="col">3389<small>TCP, RDP</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Internet</th><td data-c="close"><button type="button" interestfor="tm-0" popovertarget="tm-0" popovertargetaction="show"><strong>✅ Allowed → 🚫 Blocked</strong><small>now rule 65500</small></button></td><td data-c="open"><button type="button" interestfor="tm-1" popovertarget="tm-1" popovertargetaction="show"><strong>🚫 Blocked → ✅ Allowed</strong><small>now rule 100</small></button></td><td><button type="button" interestfor="tm-2" popovertarget="tm-2" popovertargetaction="show">🚫 Blocked<small>rule 200; before: rule 65500</small></button></td></tr>
+<tr><th scope="row">VirtualNetwork</th><td><button type="button" interestfor="tm-3" popovertarget="tm-3" popovertargetaction="show">✅ Allowed<small>rule 65000; before: rule 100</small></button></td><td><button type="button" interestfor="tm-4" popovertarget="tm-4" popovertargetaction="show">✅ Allowed<small>rule 100; before: rule 65000</small></button></td><td data-c="close"><button type="button" interestfor="tm-5" popovertarget="tm-5" popovertargetaction="show"><strong>✅ Allowed → 🚫 Blocked</strong><small>now rule 200</small></button></td></tr>
+<tr><th scope="row">AzureLoadBalancer<small>health probes</small></th><td><button type="button" interestfor="tm-6" popovertarget="tm-6" popovertargetaction="show">✅ Allowed<small>rule 65001; before: rule 100</small></button></td><td><button type="button" interestfor="tm-7" popovertarget="tm-7" popovertargetaction="show">✅ Allowed<small>rule 100; before: rule 65001</small></button></td><td data-c="close"><button type="button" interestfor="tm-8" popovertarget="tm-8" popovertargetaction="show"><strong>✅ Allowed → 🚫 Blocked</strong><small>now rule 200</small></button></td></tr></tbody></table></div>
+<div class="traffic-matrix">
+<table>
+<caption>Outbound traffic</caption>
+<thead>
+<tr><th scope="col">To</th><th scope="col">443<small>TCP, HTTPS</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Internet</th><td><button type="button" interestfor="tm-9" popovertarget="tm-9" popovertargetaction="show">✅ Allowed<small>rule 300; before: rule 65001</small></button></td></tr>
+<tr><th scope="row">VirtualNetwork</th><td><button type="button" interestfor="tm-10" popovertarget="tm-10" popovertargetaction="show">✅ Allowed<small>rule 300; before: rule 65000</small></button></td></tr></tbody></table></div>
+<ul class="remarks">
+<li>Routes, other security groups and rules outside this plan can change the result.</li>
+<li>No rule of this group names the protocols, ports and own addresses that are not shown. The default rules of Azure decide them.</li></ul>
 <section class="rule-table" aria-label="Security Rules of module.network.azurerm_network_security_group.app" tabindex="0">
 <table>
 <caption>Security Rules</caption>
@@ -1149,6 +1210,7 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azurerm_pim_eligible_role_assignment</span> <code>ops</code></h4><span> — Assign <code>🛡️ Owner</code> to <code>👤 Jane Doe</code></span></summary>
 <div>
+<p class="note" role="note" data-tone="warning">⚠️ <button type="button" interestfor="idp-12" popovertarget="idp-12" popovertargetaction="show" aria-label="👤 Jane Doe, show ID"><code>👤 Jane Doe</code></button> can activate <code>🛡️ Owner</code> at resource group <code>rg-tfplan2md-demo</code>. This role can give access to others.</p>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -1402,6 +1464,10 @@ Artifact: examples/comprehensive-demo/main.tf (Line: 1, Column: 1) (rule <code>t
 <tbody>
 <tr><td>📥 Import</td><th scope="row"><code>azurerm_resource_group.imported</code> — <code>rg-imported-existing</code></th><td><code data-wrap="long">/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-imported-existing</code></td><td>✅ Ready</td></tr>
 <tr><td>🔀 Move</td><th scope="row"><code>azurerm_virtual_network.migrated</code> — <code>vnet-legacy</code></th><td><code>module.legacy.azurerm_virtual_network.main</code></td><td>✅ Ready</td></tr></tbody></table></section></main>
+<div class="value-popover preview" popover id="rp-0" data-print role="group" aria-label="Preview of module.security.azurerm_pim_eligible_role_assignment.ops">
+<p><strong>➕ Add</strong> azurerm_pim_eligible_role_assignment <code>ops</code> in <code>module.security</code></p>
+<p>Assign <code>🛡️ Owner</code> to <code>👤 Jane Doe</code></p>
+<p><a href="#r-module-security-azurerm_pim_eligible_role_assignment-ops">Open resource</a></p></div>
 <div class="value-popover" popover="hint" id="ex-0" role="tooltip">
 <p><strong>LRS</strong> copies in one datacenter; survives the failure of a server or rack, not of the datacenter</p></div>
 <div class="value-popover" popover="hint" id="ex-1" role="tooltip">
@@ -1456,4 +1522,62 @@ Artifact: examples/comprehensive-demo/main.tf (Line: 1, Column: 1) (rule <code>t
 <div class="value-popover" popover="hint" id="ex-17" role="tooltip">
 <p>Before: <strong>LRS</strong> copies in one datacenter; survives the failure of a server or rack, not of the datacenter</p>
 <p>After: <strong>ZRS</strong> copies in three or more availability zones of the region; survives the failure of a zone, not of the region</p></div>
+<div class="value-popover" popover id="tm-0" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 100 <code>allow-http</code> allows TCP from <code>*</code> to <code>*</code> port <code>80</code>.</p>
+<p>After:</p>
+<p>Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-1" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 100 <code>allow-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-2" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 200 <code>deny-rdp</code> denies TCP from <code>*</code> to <code>*</code> port <code>3389</code>.</p></div>
+<div class="value-popover" popover id="tm-3" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 100 <code>allow-http</code> allows TCP from <code>*</code> to <code>*</code> port <code>80</code>.</p>
+<p>After:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-4" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 100 <code>allow-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-5" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 200 <code>deny-rdp</code> denies TCP from <code>*</code> to <code>*</code> port <code>3389</code>.</p></div>
+<div class="value-popover" popover id="tm-6" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 100 <code>allow-http</code> allows TCP from <code>*</code> to <code>*</code> port <code>80</code>.</p>
+<p>After:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply, with the same result: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65001 <code>AllowAzureLoadBalancerInBound</code> allows this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-7" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply, with the same result: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65001 <code>AllowAzureLoadBalancerInBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 100 <code>allow-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-8" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply, with the same result: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65001 <code>AllowAzureLoadBalancerInBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 200 <code>deny-rdp</code> denies TCP from <code>*</code> to <code>*</code> port <code>3389</code>.</p></div>
+<div class="value-popover" popover id="tm-9" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65001 <code>AllowInternetOutBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 300 <code>allow-outbound-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-10" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetOutBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 300 <code>allow-outbound-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
 <script>/* script */</script></body></html>

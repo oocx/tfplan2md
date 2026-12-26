@@ -34,6 +34,9 @@ internal static class StylesheetBundler
     /// <summary>The text that would end the <c>&lt;style&gt;</c> element the stylesheet is embedded in.</summary>
     private const string StyleEndTag = "</style";
 
+    /// <summary>The start of a component file.</summary>
+    private const string ComponentStart = "@layer components{";
+
     /// <summary>
     /// Why a CSS file cannot be embedded.
     /// </summary>
@@ -85,6 +88,7 @@ internal static class StylesheetBundler
         var css = new StringBuilder("@layer " + string.Join(",", Layers) + ";");
         var stateLayer = Array.IndexOf(Layers, "state");
         var facetsWritten = false;
+        var endsWithBlock = false;
         foreach (var file in files.OrderBy(static f => LayerOf(f.Path)).ThenBy(static f => Path.GetFileName(f.Path), StringComparer.Ordinal))
         {
             if (!facetsWritten && LayerOf(file.Path) > stateLayer)
@@ -93,7 +97,17 @@ internal static class StylesheetBundler
                 facetsWritten = true;
             }
 
-            css.Append(CssMinifier.Minify(file.Text));
+            // Each of the many component files names its layer. One block for all of them is shorter.
+            var text = CssMinifier.Minify(file.Text);
+            var isBlock = IsComponentBlock(text);
+            if (isBlock && endsWithBlock)
+            {
+                css.Length--;
+                text = text.Substring(ComponentStart.Length);
+            }
+
+            css.Append(text);
+            endsWithBlock = isBlock;
         }
 
         if (!facetsWritten)
@@ -102,6 +116,28 @@ internal static class StylesheetBundler
         }
 
         return css.ToString();
+    }
+
+    /// <summary>
+    /// Checks whether minified CSS is one block of the components layer and nothing else. A brace in a string can only
+    /// make the answer <c>false</c>, because the braces of the block itself then do not add up at its end.
+    /// </summary>
+    /// <param name="css">The minified CSS.</param>
+    /// <returns><c>true</c> when the block of the layer ends with the text.</returns>
+    private static bool IsComponentBlock(string css)
+    {
+        var depth = 0;
+        for (var i = 0; i < css.Length; i++)
+        {
+            depth += css[i] == '{' ? 1 : 0;
+            depth -= css[i] == '}' ? 1 : 0;
+            if (depth == 0 && css[i] == '}')
+            {
+                return i == css.Length - 1 && css.StartsWith(ComponentStart, StringComparison.Ordinal);
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -114,21 +150,21 @@ internal static class StylesheetBundler
     /// <returns>One minified <c>@layer state</c> block.</returns>
     internal static string FacetRules()
     {
-        var css = new StringBuilder("@layer state{@media screen{");
+        var css = new StringBuilder("@layer state{@media screen{body{");
         foreach (var (prefix, slots) in FacetSlots)
         {
             for (var slot = 0; slot < slots; slot++)
             {
                 var number = slot.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 css.Append(slot == 0 ? string.Empty : ",")
-                    .Append("body:has(#").Append(prefix).Append('-').Append(number).Append(":not(:checked)) [data-")
+                    .Append("&:has(#").Append(prefix).Append('-').Append(number).Append(":not(:checked)) [data-")
                     .Append(prefix).Append("=\"").Append(number).Append("\"]");
             }
 
             css.Append("{--filtered:1}");
         }
 
-        return css.Append("}}").ToString();
+        return css.Append("}}}").ToString();
     }
 
     /// <summary>

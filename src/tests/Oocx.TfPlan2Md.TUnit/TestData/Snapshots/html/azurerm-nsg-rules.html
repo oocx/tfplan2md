@@ -83,6 +83,39 @@
 <summary>
 <h4><strong>🔄 Change</strong> <span>azurerm_network_security_group</span> <code>app</code></h4><span> — <code>🆔 nsg-app</code> in <code>📁 rg-demo</code> <code>🌍 eastus</code> | ➕ 2 security rules | ❌ 2 security rules</span> <small>25 🔧 changed</small></summary>
 <div>
+<div class="traffic-matrix">
+<table>
+<caption>Inbound traffic to <code>10.0.10.0/24</code></caption>
+<thead>
+<tr><th scope="col">From</th><th scope="col">22<small>TCP, SSH</small></th><th scope="col">80<small>TCP, HTTP</small></th><th scope="col">443<small>TCP, HTTPS</small></th><th scope="col">8080<small>TCP, HTTP</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Internet</th><td><button type="button" interestfor="tm-0" popovertarget="tm-0" popovertargetaction="show">🚫 Blocked<small>rule 65500</small></button></td><td data-c="close"><button type="button" interestfor="tm-1" popovertarget="tm-1" popovertargetaction="show"><strong>✅ Allowed → 🚫 Blocked</strong><small>now rule 65500</small></button></td><td><button type="button" interestfor="tm-2" popovertarget="tm-2" popovertargetaction="show">✅ Allowed<small>rule 100; before: rule 140</small></button></td><td data-c="open"><button type="button" interestfor="tm-3" popovertarget="tm-3" popovertargetaction="show"><strong>🚫 Blocked → ✅ Allowed</strong><small>now rule 110</small></button></td></tr>
+<tr><th scope="row">VirtualNetwork<small>all other addresses</small></th><td><button type="button" interestfor="tm-4" popovertarget="tm-4" popovertargetaction="show">✅ Allowed<small>rule 65000</small></button></td><td><button type="button" interestfor="tm-5" popovertarget="tm-5" popovertargetaction="show">✅ Allowed<small>rule 65000; before: rule 110</small></button></td><td><button type="button" interestfor="tm-2" popovertarget="tm-2" popovertargetaction="show">✅ Allowed<small>rule 100; before: rule 140</small></button></td><td><button type="button" interestfor="tm-6" popovertarget="tm-6" popovertargetaction="show">✅ Allowed<small>rule 110; before: rule 65000</small></button></td></tr>
+<tr><th scope="row"><code>10.0.0.0/8</code> (all other addresses), <code>10.0.1.0/24</code>, <code>10.0.2.0/24</code>, <code>10.0.3.0/24</code>, <code>10.0.4.0/24</code></th><td data-c="unsure"><button type="button" interestfor="tm-7" popovertarget="tm-7" popovertargetaction="show"><strong>✅ Allowed → ❔ Not certain</strong><small>depends on rule 65000</small></button></td><td data-c="unsure"><button type="button" interestfor="tm-8" popovertarget="tm-8" popovertargetaction="show"><strong>✅ Allowed → ❔ Not certain</strong><small>depends on rule 65000</small></button></td><td><button type="button" interestfor="tm-2" popovertarget="tm-2" popovertargetaction="show">✅ Allowed<small>rule 100; before: rule 140</small></button></td><td data-c="open"><button type="button" interestfor="tm-9" popovertarget="tm-9" popovertargetaction="show"><strong>❔ Not certain → ✅ Allowed</strong><small>now rule 110</small></button></td></tr>
+<tr><th scope="row">AzureLoadBalancer<small>health probes</small></th><td><button type="button" interestfor="tm-10" popovertarget="tm-10" popovertargetaction="show">✅ Allowed<small>rule 65001</small></button></td><td><button type="button" interestfor="tm-11" popovertarget="tm-11" popovertargetaction="show">✅ Allowed<small>rule 65001; before: rule 110</small></button></td><td><button type="button" interestfor="tm-2" popovertarget="tm-2" popovertargetaction="show">✅ Allowed<small>rule 100; before: rule 140</small></button></td><td><button type="button" interestfor="tm-12" popovertarget="tm-12" popovertargetaction="show">✅ Allowed<small>rule 110; before: rule 65001</small></button></td></tr></tbody></table></div>
+<div class="traffic-matrix">
+<table>
+<caption>Inbound traffic to all other addresses</caption>
+<thead>
+<tr><th scope="col">From</th><th scope="col">22<small>TCP, SSH</small></th><th scope="col">80<small>TCP, HTTP</small></th><th scope="col">443<small>TCP, HTTPS</small></th><th scope="col">8080<small>TCP, HTTP</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Internet</th><td><button type="button" interestfor="tm-0" popovertarget="tm-0" popovertargetaction="show">🚫 Blocked<small>rule 65500</small></button></td><td data-c="close"><button type="button" interestfor="tm-1" popovertarget="tm-1" popovertargetaction="show"><strong>✅ Allowed → 🚫 Blocked</strong><small>now rule 65500</small></button></td><td data-c="open"><button type="button" interestfor="tm-13" popovertarget="tm-13" popovertargetaction="show"><strong>🚫 Blocked → ✅ Allowed</strong><small>now rule 100</small></button></td><td data-c="open"><button type="button" interestfor="tm-3" popovertarget="tm-3" popovertargetaction="show"><strong>🚫 Blocked → ✅ Allowed</strong><small>now rule 110</small></button></td></tr>
+<tr><th scope="row">VirtualNetwork<small>all other addresses</small></th><td><button type="button" interestfor="tm-4" popovertarget="tm-4" popovertargetaction="show">✅ Allowed<small>rule 65000</small></button></td><td><button type="button" interestfor="tm-5" popovertarget="tm-5" popovertargetaction="show">✅ Allowed<small>rule 65000; before: rule 110</small></button></td><td><button type="button" interestfor="tm-14" popovertarget="tm-14" popovertargetaction="show">✅ Allowed<small>rule 100; before: rule 65000</small></button></td><td><button type="button" interestfor="tm-6" popovertarget="tm-6" popovertargetaction="show">✅ Allowed<small>rule 110; before: rule 65000</small></button></td></tr>
+<tr><th scope="row"><code>10.0.0.0/8</code> (all other addresses), <code>10.0.1.0/24</code>, <code>10.0.2.0/24</code>, <code>10.0.3.0/24</code>, <code>10.0.4.0/24</code></th><td data-c="unsure"><button type="button" interestfor="tm-7" popovertarget="tm-7" popovertargetaction="show"><strong>✅ Allowed → ❔ Not certain</strong><small>depends on rule 65000</small></button></td><td data-c="unsure"><button type="button" interestfor="tm-8" popovertarget="tm-8" popovertargetaction="show"><strong>✅ Allowed → ❔ Not certain</strong><small>depends on rule 65000</small></button></td><td data-c="open"><button type="button" interestfor="tm-15" popovertarget="tm-15" popovertargetaction="show"><strong>❔ Not certain → ✅ Allowed</strong><small>now rule 100</small></button></td><td data-c="open"><button type="button" interestfor="tm-9" popovertarget="tm-9" popovertargetaction="show"><strong>❔ Not certain → ✅ Allowed</strong><small>now rule 110</small></button></td></tr>
+<tr><th scope="row">AzureLoadBalancer<small>health probes</small></th><td><button type="button" interestfor="tm-10" popovertarget="tm-10" popovertargetaction="show">✅ Allowed<small>rule 65001</small></button></td><td><button type="button" interestfor="tm-11" popovertarget="tm-11" popovertargetaction="show">✅ Allowed<small>rule 65001; before: rule 110</small></button></td><td><button type="button" interestfor="tm-16" popovertarget="tm-16" popovertargetaction="show">✅ Allowed<small>rule 100; before: rule 65001</small></button></td><td><button type="button" interestfor="tm-12" popovertarget="tm-12" popovertargetaction="show">✅ Allowed<small>rule 110; before: rule 65001</small></button></td></tr></tbody></table></div>
+<div class="traffic-matrix">
+<table>
+<caption>Outbound traffic</caption>
+<thead>
+<tr><th scope="col">To</th><th scope="col">53<small>UDP, DNS</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Internet</th><td><button type="button" interestfor="tm-17" popovertarget="tm-17" popovertargetaction="show">✅ Allowed<small>rule 65001</small></button></td></tr>
+<tr><th scope="row">VirtualNetwork</th><td><button type="button" interestfor="tm-18" popovertarget="tm-18" popovertargetaction="show">✅ Allowed<small>rule 65000</small></button></td></tr>
+<tr><th scope="row">AzureLoadBalancer<small>health probes</small></th><td><button type="button" interestfor="tm-19" popovertarget="tm-19" popovertargetaction="show">✅ Allowed<small>rule 130</small></button></td></tr></tbody></table></div>
+<ul class="remarks">
+<li>Routes, other security groups and rules outside this plan can change the result.</li>
+<li>No rule of this group names the protocols, ports and own addresses that are not shown. The default rules of Azure decide them.</li>
+<li>“Not certain” means that the plan does not show whether a rule applies. Select the result to see the rule and the reason.</li></ul>
 <section class="rule-table" aria-label="Security Rules of azurerm_network_security_group.app" tabindex="0">
 <table>
 <caption>Security Rules</caption>
@@ -131,6 +164,27 @@
 <summary>
 <h4><strong>➕ Add</strong> <span>azurerm_network_security_group</span> <code>new</code></h4><span> — <code>🆔 nsg-new</code> in <code>📁 rg-demo</code> <code>🌍 eastus</code> | ➕ 2 security rules</span></summary>
 <div>
+<div class="traffic-matrix">
+<table>
+<caption>Inbound traffic</caption>
+<thead>
+<tr><th scope="col">From</th><th scope="col">15000<small>TCP</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Internet</th><td><button type="button" interestfor="tm-0" popovertarget="tm-0" popovertargetaction="show">🚫 Blocked<small>rule 65500</small></button></td></tr>
+<tr><th scope="row">VirtualNetwork<small>all other addresses</small></th><td><button type="button" interestfor="tm-4" popovertarget="tm-4" popovertargetaction="show">✅ Allowed<small>rule 65000</small></button></td></tr>
+<tr><th scope="row"><code>10.0.20.0/24</code></th><td><button type="button" interestfor="tm-20" popovertarget="tm-20" popovertargetaction="show">✅ Allowed<small>rule 210</small></button></td></tr>
+<tr><th scope="row">AzureLoadBalancer<small>health probes</small></th><td><button type="button" interestfor="tm-10" popovertarget="tm-10" popovertargetaction="show">✅ Allowed<small>rule 65001</small></button></td></tr></tbody></table></div>
+<div class="traffic-matrix">
+<table>
+<caption>Outbound traffic</caption>
+<thead>
+<tr><th scope="col">To</th><th scope="col">443<small>TCP, HTTPS</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Internet</th><td><button type="button" interestfor="tm-21" popovertarget="tm-21" popovertargetaction="show">✅ Allowed<small>rule 200</small></button></td></tr>
+<tr><th scope="row">VirtualNetwork</th><td><button type="button" interestfor="tm-21" popovertarget="tm-21" popovertargetaction="show">✅ Allowed<small>rule 200</small></button></td></tr></tbody></table></div>
+<ul class="remarks">
+<li>Routes, other security groups and rules outside this plan can change the result.</li>
+<li>No rule of this group names the protocols, ports and own addresses that are not shown. The default rules of Azure decide them.</li></ul>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -169,6 +223,18 @@
 <summary>
 <h4><strong>❌ Destroy</strong> <span>azurerm_network_security_group</span> <code>legacy</code></h4><span> — <code>🆔 nsg-legacy</code> in <code>📁 rg-legacy</code> <code>🌍 eastus</code> | ❌ 1 security rules</span></summary>
 <div>
+<div class="traffic-matrix">
+<table>
+<caption>Inbound traffic to <code>10.10.5.0/24</code>, before the security group is destroyed</caption>
+<thead>
+<tr><th scope="col">From</th><th scope="col">21<small>TCP, FTP control</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Internet</th><td><button type="button" interestfor="tm-22" popovertarget="tm-22" popovertargetaction="show">✅ Allowed<small>rule 300</small></button></td></tr>
+<tr><th scope="row">VirtualNetwork</th><td><button type="button" interestfor="tm-22" popovertarget="tm-22" popovertargetaction="show">✅ Allowed<small>rule 300</small></button></td></tr>
+<tr><th scope="row">AzureLoadBalancer<small>health probes</small></th><td><button type="button" interestfor="tm-22" popovertarget="tm-22" popovertargetaction="show">✅ Allowed<small>rule 300</small></button></td></tr></tbody></table></div>
+<ul class="remarks">
+<li>Routes, other security groups and rules outside this plan can change the result.</li>
+<li>No rule of this group names the protocols, ports and own addresses that are not shown. The default rules of Azure decide them.</li></ul>
 <table class="attr-table" data-sides="1" aria-label="Attributes">
 <thead>
 <tr><th scope="col">Attribute</th><th scope="col">Value</th></tr></thead>
@@ -212,4 +278,101 @@
 <p><strong>10.10.5.0/24</strong> 10.10.5.0 – 10.10.5.255, 256 addresses</p></div>
 <div class="value-popover" popover="hint" id="pt-21" role="tooltip" aria-label="Port 21">
 <p><strong>21</strong> FTP control (unencrypted file transfer)</p></div>
+<div class="value-popover" popover id="tm-0" role="group" aria-label="Deciding rule">
+<p>Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-1" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 110 <code>allow-http</code> allows TCP from <code>*</code> to <code>*</code> port <code>80</code>.</p>
+<p>After:</p>
+<p>Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-2" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 140 <code>allow-monitoring</code> allows TCP from <code data-wrap="words">*, 10.0.3.0/24, 10.0.4.0/24</code> to <code>10.0.10.0/24</code> port <code>443</code>.</p>
+<p>After:</p>
+<p>Rule 100 <code>allow-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-3" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 110 <code>allow-http</code> allows TCP from <code data-wrap="words">*, 10.0.1.0/24, 10.0.2.0/24</code> to <code>*</code> port <code>8080</code>.</p></div>
+<div class="value-popover" popover id="tm-4" role="group" aria-label="Deciding rule">
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-5" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 110 <code>allow-http</code> allows TCP from <code>*</code> to <code>*</code> port <code>80</code>.</p>
+<p>After:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-6" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 110 <code>allow-http</code> allows TCP from <code data-wrap="words">*, 10.0.1.0/24, 10.0.2.0/24</code> to <code>*</code> port <code>8080</code>.</p></div>
+<div class="value-popover" popover id="tm-7" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 120 <code>allow-ssh</code> allows TCP from <code>10.0.0.0/8</code> to <code>*</code> port <code>22</code>.</p>
+<p>After:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-8" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 110 <code>allow-http</code> allows TCP from <code>*</code> to <code>*</code> port <code>80</code>.</p>
+<p>After:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-9" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 110 <code>allow-http</code> allows TCP from <code data-wrap="words">*, 10.0.1.0/24, 10.0.2.0/24</code> to <code>*</code> port <code>8080</code>.</p></div>
+<div class="value-popover" popover id="tm-10" role="group" aria-label="Deciding rule">
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply, with the same result: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65001 <code>AllowAzureLoadBalancerInBound</code> allows this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-11" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 110 <code>allow-http</code> allows TCP from <code>*</code> to <code>*</code> port <code>80</code>.</p>
+<p>After:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply, with the same result: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65001 <code>AllowAzureLoadBalancerInBound</code> allows this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-12" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply, with the same result: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65001 <code>AllowAzureLoadBalancerInBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 110 <code>allow-http</code> allows TCP from <code data-wrap="words">*, 10.0.1.0/24, 10.0.2.0/24</code> to <code>*</code> port <code>8080</code>.</p></div>
+<div class="value-popover" popover id="tm-13" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 100 <code>allow-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-14" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 100 <code>allow-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-15" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65500 <code>DenyAllInBound</code> denies this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 100 <code>allow-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-16" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 65000 <code>AllowVnetInBound</code> allows this traffic. It is a default rule of Azure. This rule may apply, with the same result: the plan does not say which of these addresses belong to VirtualNetwork.</p>
+<p>Otherwise: Rule 65001 <code>AllowAzureLoadBalancerInBound</code> allows this traffic. It is a default rule of Azure.</p>
+<p>After:</p>
+<p>Rule 100 <code>allow-https</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-17" role="group" aria-label="Deciding rule">
+<p>Rule 65001 <code>AllowInternetOutBound</code> allows this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-18" role="group" aria-label="Deciding rule">
+<p>Rule 65000 <code>AllowVnetOutBound</code> allows this traffic. It is a default rule of Azure.</p></div>
+<div class="value-popover" popover id="tm-19" role="group" aria-label="Deciding rule">
+<p>Rule 130 <code>allow-dns</code> allows UDP from <code>*</code> to <code>168.63.129.16</code> port <code>53</code>.</p></div>
+<div class="value-popover" popover id="tm-20" role="group" aria-label="Deciding rule">
+<p>Rule 210 <code>allow-health</code> allows TCP from <code>10.0.20.0/24</code> to <code>*</code> port <code>15000</code>.</p></div>
+<div class="value-popover" popover id="tm-21" role="group" aria-label="Deciding rule">
+<p>Rule 200 <code>allow-web-out</code> allows TCP from <code>*</code> to <code>*</code> port <code>443</code>.</p></div>
+<div class="value-popover" popover id="tm-22" role="group" aria-label="Deciding rule">
+<p>Before:</p>
+<p>Rule 300 <code>allow-ftp</code> allows TCP from <code>*</code> to <code>10.10.5.0/24</code> port <code>21</code>.</p></div>
 <script>/* script */</script></body></html>

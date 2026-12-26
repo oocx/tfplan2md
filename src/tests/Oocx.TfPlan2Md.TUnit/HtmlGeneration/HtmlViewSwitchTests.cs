@@ -20,6 +20,8 @@ public partial class HtmlViewSwitchTests
         ["same-changes"] = "id=\"sc-0\"",
         ["replacement-causes"] = "id=\"rc-0\"",
         ["network-map"] = "Address map of",
+        ["traffic-matrix"] = "class=\"traffic-matrix\"",
+        ["access-tree"] = "class=\"access-tree\"",
         ["conditional-access-flow"] = "class=\"flow\"",
         ["lifecycle-timeline"] = "Timeline of rule",
         ["resource-previews"] = "id=\"rp-0\"",
@@ -29,7 +31,8 @@ public partial class HtmlViewSwitchTests
     [Test]
     public void AllOff_WritesNoneOfTheViews()
     {
-        var html = InsightPlans.RenderShop(InsightPlans.AllOff) + InsightPlans.RenderFile(InsightPlans.GroupsPlanPath, InsightPlans.AllOff) + InsightPlans.RenderFile(InsightPlans.ResourceViewsPlanPath, InsightPlans.AllOff);
+        var html = InsightPlans.RenderShop(InsightPlans.AllOff) + InsightPlans.RenderFile(InsightPlans.GroupsPlanPath, InsightPlans.AllOff) + InsightPlans.RenderFile(InsightPlans.ResourceViewsPlanPath, InsightPlans.AllOff)
+            + InsightPlans.RenderFile(InsightPlans.SecurityPlanPath, InsightPlans.AllOff);
 
         Marks.Values.Should().OnlyContain(mark => !html.Contains(mark, StringComparison.Ordinal));
         html.Should().NotContain(" data-same").And.NotContain("id=\"fs\"");
@@ -40,6 +43,8 @@ public partial class HtmlViewSwitchTests
     [Arguments("same-changes", "insight-groups-plan.json")]
     [Arguments("replacement-causes", "insight-groups-plan.json")]
     [Arguments("network-map", "insight-resources-plan.json")]
+    [Arguments("traffic-matrix", "insight-security-plan.json")]
+    [Arguments("access-tree", "insight-security-plan.json")]
     [Arguments("conditional-access-flow", "insight-resources-plan.json")]
     [Arguments("lifecycle-timeline", "insight-resources-plan.json")]
     [Arguments("resource-previews", "insight-views-plan.json")]
@@ -50,6 +55,27 @@ public partial class HtmlViewSwitchTests
         var html = InsightPlans.RenderFile(Path.Combine("TestData", "Html", plan), options);
 
         Marks.Should().OnlyContain(mark => html.Contains(mark.Value, StringComparison.Ordinal) == (mark.Key == name));
+        LinkProblems(html).Should().BeEmpty();
+    }
+
+    [Test]
+    [Arguments("change-map", "insight-views-plan.json")]
+    [Arguments("same-changes", "insight-groups-plan.json")]
+    [Arguments("replacement-causes", "insight-groups-plan.json")]
+    [Arguments("network-map", "insight-resources-plan.json")]
+    [Arguments("traffic-matrix", "insight-security-plan.json")]
+    [Arguments("access-tree", "insight-security-plan.json")]
+    [Arguments("conditional-access-flow", "insight-resources-plan.json")]
+    [Arguments("lifecycle-timeline", "insight-resources-plan.json")]
+    [Arguments("resource-previews", "insight-views-plan.json")]
+    [Arguments("value-explanations", "insight-views-plan.json")]
+    public void EachView_IsTheOnlyOneThatItsOptionSwitchesOff(string name, string plan)
+    {
+        var path = Path.Combine("TestData", "Html", plan);
+        var all = InsightPlans.RenderFile(path);
+        var html = InsightPlans.RenderFile(path, "--no-html-" + name);
+
+        Marks.Should().OnlyContain(mark => html.Contains(mark.Value, StringComparison.Ordinal) == (mark.Key != name && all.Contains(mark.Value, StringComparison.Ordinal)));
         LinkProblems(html).Should().BeEmpty();
     }
 
@@ -139,6 +165,24 @@ public partial class HtmlViewSwitchTests
         ((Size([.. InsightPlans.AllOff, "--html-conditional-access-flow"]) - none) / 20).Should().BeInRange(1, 2_490);
         ((Size([.. InsightPlans.AllOff, "--html-lifecycle-timeline"]) - none) / 60).Should().BeInRange(1, 3_850);
         Size().Should().BeLessThanOrEqualTo(585_000);
+    }
+
+    /// <summary>
+    /// Guards the bytes of the views of access and traffic with 20 security groups that share no rule and 100 role
+    /// assignments with 10 identities. Measured on 2026-12-26, with about a tenth of room.
+    /// </summary>
+    [Test]
+    public void ManyRulesAndRoles_EachViewStaysSmall()
+    {
+        var changes = Enumerable.Range(0, 20).Select(HtmlTrafficMatrixTests.Changed)
+            .Concat(Enumerable.Range(0, 100).Select(index => HtmlAccessTreeTests.Grant($"g{index}", null, ($"/subscriptions/s/resourceGroups/rg-{index / 4}", $"principal-{index % 10}", index % 2 == 0 ? "Reader" : "Contributor")))).ToList();
+        int Size(params string[] args) => Encoding.UTF8.GetByteCount(InsightPlans.Render(changes.Select(change => change.DeepClone().AsObject()), args));
+
+        var none = Size(InsightPlans.AllOff);
+
+        using var all = new AwesomeAssertions.Execution.AssertionScope();
+        ((Size([.. InsightPlans.AllOff, "--html-traffic-matrix"]) - none) / 20).Should().BeInRange(1, 4_620);
+        ((Size([.. InsightPlans.AllOff, "--html-access-tree"]) - none) / 100).Should().BeInRange(1, 550);
     }
 
     /// <summary>

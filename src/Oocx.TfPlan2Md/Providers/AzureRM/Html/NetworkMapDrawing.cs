@@ -115,7 +115,7 @@ internal static class NetworkMapDrawing
     /// <returns><c>true</c> if both sides are the same.</returns>
     private static bool IsSame(VirtualNetwork network, AddressRange scale, List<AddressRange> before, List<AddressRange> after)
         => before.Count == after.Count && before.TrueForAll(range => after.Exists(other => other.SortKey == range.SortKey))
-            && network.Subnets.TrueForAll(subnet => subnet.Kind == TerraformActions.NoOp || (Inside(scale, Known(subnet.Before)).Count == 0 && Inside(scale, Known(subnet.After)).Count == 0));
+            && !network.Subnets.Exists(subnet => subnet.Kind != TerraformActions.NoOp && Inside(scale, Known(subnet.Before)).Count + Inside(scale, Known(subnet.After)).Count > 0);
 
     /// <summary>
     /// Returns the parts of ranges that a drawing shows.

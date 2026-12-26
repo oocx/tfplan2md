@@ -20,6 +20,9 @@ internal sealed class NoteText
     /// <summary>The number of items of the list.</summary>
     private int _items;
 
+    /// <summary>Gets the text so far.</summary>
+    internal IReadOnlyList<DisplayPart> Parts => _parts;
+
     /// <summary>
     /// Adds text.
     /// </summary>
@@ -60,7 +63,7 @@ internal sealed class NoteText
         }
 
         var others = _items - Named;
-        _items = 1;
+        _items = 0;
         return Text((others > 0 ? $", and {HtmlWriterExtensions.Number(others)} more" : string.Empty) + text)._parts;
     }
 

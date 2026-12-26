@@ -21,6 +21,12 @@ internal sealed record HtmlViewOptions
     /// <summary>Gets a value indicating whether the card of a virtual network shows its address space to scale.</summary>
     internal bool NetworkMap { get; init; } = true;
 
+    /// <summary>Gets a value indicating whether security groups show which traffic their rules allow (view 6).</summary>
+    internal bool TrafficMatrix { get; init; } = true;
+
+    /// <summary>Gets a value indicating whether the report shows role assignments as a tree of their scopes (view 7).</summary>
+    internal bool AccessTree { get; init; } = true;
+
     /// <summary>Gets a value indicating whether the card of a Conditional Access policy shows the policy step by step.</summary>
     internal bool ConditionalAccessFlow { get; init; } = true;
 

@@ -10,7 +10,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 internal static class InsightPlans
 {
     /// <summary>The options that switch every view off.</summary>
-    internal static readonly string[] AllOff = ["--no-html-change-map", "--no-html-same-changes", "--no-html-replacement-causes", "--no-html-network-map", "--no-html-conditional-access-flow", "--no-html-lifecycle-timeline", "--no-html-resource-previews", "--no-html-value-explanations"];
+    internal static readonly string[] AllOff = ["--no-html-change-map", "--no-html-same-changes", "--no-html-replacement-causes", "--no-html-network-map", "--no-html-traffic-matrix", "--no-html-access-tree", "--no-html-conditional-access-flow", "--no-html-lifecycle-timeline", "--no-html-resource-previews", "--no-html-value-explanations"];
 
     /// <summary>What can follow the notes and the view of a resource in its card.</summary>
     private static readonly string[] ViewEnds = ["<table class=\"attr-table\"", "<p>No attribute changes", "</article>"];
@@ -28,6 +28,9 @@ internal static class InsightPlans
     /// The TestData plan with networks, Conditional Access policies and storage rules. The preview report shows it too.
     /// </summary>
     internal static readonly string ResourceViewsPlanPath = Path.Combine("TestData", "Html", "insight-resources-plan.json");
+
+    /// <summary>The TestData plan with network security groups and role assignments. The preview report shows it too.</summary>
+    internal static readonly string SecurityPlanPath = Path.Combine("TestData", "Html", "insight-security-plan.json");
 
     /// <summary>
     /// The plan that Terraform 1.14.9 made from a configuration with every kind of reference: direct, through a local

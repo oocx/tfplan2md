@@ -20,6 +20,12 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
     /// <summary>The virtual networks of the plan that is being rendered.</summary>
     private readonly Networks.NetworkMaps _networkMaps = new();
 
+    /// <summary>The network security groups of the plan that is being rendered.</summary>
+    private readonly Traffic.TrafficPlans _trafficPlans = new();
+
+    /// <summary>The role assignments of the plan that is being rendered.</summary>
+    private readonly Access.AccessPlans _accessPlans;
+
     private readonly LargeValueFormat _largeValueFormat;
     private readonly IPrincipalMapper _principalMapper;
     private readonly EnrichedAzureScopeFormatter? _scopeFormatter;
@@ -50,6 +56,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
         _scopeFormatter = scopeFormatter;
         _entityMapper = entityMapper;
         _roleDefinitionResolver = roleDefinitionResolver ?? AzureRoleDefinitionResolver.CreateBuiltIn();
+        _accessPlans = new Access.AccessPlans(_roleDefinitionResolver);
     }
 
     /// <summary>
@@ -94,7 +101,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
     /// </summary>
     /// <returns>The views.</returns>
     public IEnumerable<HtmlGeneration.Views.IHtmlResourceView> CreateHtmlResourceViews()
-        => [Html.FirewallRuleCollectionHtmlView.Network, Html.FirewallRuleCollectionHtmlView.Application, Html.NetworkSecurityGroupHtmlView.Instance, Html.FirewallPolicyRuleCollectionGroupHtmlView.Instance, new Html.RoleAssignmentHtmlView(_roleDefinitionResolver, _principalMapper, _scopeFormatter), new Html.NetworkMapHtmlView("azurerm_virtual_network", _networkMaps), new Html.NetworkMapHtmlView("azurerm_subnet", _networkMaps), new Html.LifecycleTimelineHtmlView()];
+        => [Html.FirewallRuleCollectionHtmlView.Network, Html.FirewallRuleCollectionHtmlView.Application, new Html.NetworkSecurityGroupHtmlView(_trafficPlans), new Html.SecurityRuleHtmlView(_trafficPlans), Html.FirewallPolicyRuleCollectionGroupHtmlView.Instance, new Html.RoleAssignmentHtmlView(_roleDefinitionResolver, _principalMapper, _scopeFormatter), new Html.NetworkMapHtmlView("azurerm_virtual_network", _networkMaps), new Html.NetworkMapHtmlView("azurerm_subnet", _networkMaps), new Html.LifecycleTimelineHtmlView()];
 
     /// <summary>
     /// Creates the explainers of AzureRM values (docs/features/171-html-output/specification-html-insights.md, view 10).
@@ -105,7 +112,11 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
 
     /// <inheritdoc/>
     public IEnumerable<HtmlGeneration.ReviewNoteSource> CreateReviewNoteSources()
-        => [new(options => options.NetworkMap, _networkMaps.Notes), new(options => options.LifecycleTimeline, Lifecycle.LifecycleNotes.Find)];
+        => [new(options => options.NetworkMap, _networkMaps.Notes), new(options => options.TrafficMatrix, _trafficPlans.Notes), new(options => options.AccessTree, _accessPlans.Notes), new(options => options.LifecycleTimeline, Lifecycle.LifecycleNotes.Find)];
+
+    /// <inheritdoc/>
+    public IEnumerable<Action<HtmlGeneration.HtmlReportContext>> CreateSections()
+        => [context => Html.AccessTreeSection.Write(context, _accessPlans)];
 
     /// <summary>
     /// Creates the role assignments that previews of identities and groups list

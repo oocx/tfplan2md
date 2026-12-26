@@ -50,8 +50,19 @@ public class StylesheetBundlerTests
         ]);
 
         css.Should().Be("@layer reset,tokens,base,layout,components,state,utilities,print;"
-            + "@layer reset{}@layer components{.attr-diff{}}@layer components{.summary{}}@layer state{}"
+            + "@layer reset{}@layer components{.attr-diff{}.summary{}}@layer state{}"
             + StylesheetBundler.FacetRules() + "@layer print{}");
+    }
+
+    [Test]
+    [Arguments("@layer components{.b{}}@property --c{}")]
+    [Arguments("@media print{@layer components{.b{}}}")]
+    [Arguments("@layer components{.b::after{content:'}'}}")]
+    public void Combine_FileThatIsMoreThanOneBlock_StaysAsItIs(string other)
+    {
+        var css = StylesheetBundler.Combine([("css/components/a.css", "@layer components{.a{}}"), ("css/components/b.css", other), ("css/components/c.css", "@layer components{.c{}}")]);
+
+        css.Should().Contain("@layer components{.a{}}" + other + "@layer components{.c{}}");
     }
 
     [Test]
@@ -62,13 +73,17 @@ public class StylesheetBundlerTests
     }
 
     [Test]
-    [Arguments("/* c */ a  {\n  color : red ;\n}\n", "a{color :red;}")]
+    [Arguments("/* c */ a  {\n  color : red ;\n}\n", "a{color :red}")]
     [Arguments("a :hover, b > c ~ d { x: 1 }", "a :hover,b>c~d{x:1}")]
     [Arguments("a{width:calc(1px + 2px - 3px)}", "a{width:calc(1px + 2px - 3px)}")]
     [Arguments("a::after{content:\"/* kept */  { ; }\"}", "a::after{content:\"/* kept */  { ; }\"}")]
     [Arguments("a::after{content:'it\\'s  \\\\'}", "a::after{content:'it\\'s  \\\\'}")]
     [Arguments("@container (width >= 40rem) { a{} }", "@container (width>= 40rem){a{}}")]
     [Arguments("a/**/b{}", "a b{}")]
+    [Arguments("a{b:c;;}", "a{b:c;}")]
+    [Arguments("a{margin:0.5rem 0 -0.5rem 10.5rem;color:oklch(0.5 0.13 0 / 0.1)}", "a{margin:.5rem 0 -0.5rem 10.5rem;color:oklch(.5 .13 0 / .1)}")]
+    [Arguments("a{content:\"0.5;}\";}", "a{content:\"0.5;}\"}")]
+    [Arguments("a.b0.c{} a:is(.d, #e-0.f){}", "a.b0.c{}a:is(.d,#e-0.f){}")]
     [Arguments("@media print and (color) { a{} }", "@media print and (color){a{}}")]
     public void Minify_Css_RemovesOnlyInsignificantWhitespaceAndComments(string css, string expected)
     {

@@ -21,6 +21,8 @@ public class HtmlViewOptionTests
         ["same-changes"] = views => views.SameChanges,
         ["replacement-causes"] = views => views.ReplacementCauses,
         ["network-map"] = views => views.NetworkMap,
+        ["traffic-matrix"] = views => views.TrafficMatrix,
+        ["access-tree"] = views => views.AccessTree,
         ["conditional-access-flow"] = views => views.ConditionalAccessFlow,
         ["lifecycle-timeline"] = views => views.LifecycleTimeline,
         ["resource-previews"] = views => views.ResourcePreviews,
@@ -38,7 +40,7 @@ public class HtmlViewOptionTests
     [Test]
     [MatrixDataSource]
     public void EachView_SwitchesOnItsOwn_WithBothFormsAndBothOutputs(
-        [Matrix("change-map", "same-changes", "replacement-causes", "network-map", "conditional-access-flow", "lifecycle-timeline", "resource-previews", "value-explanations")] string name,
+        [Matrix("change-map", "same-changes", "replacement-causes", "network-map", "traffic-matrix", "access-tree", "conditional-access-flow", "lifecycle-timeline", "resource-previews", "value-explanations")] string name,
         [Matrix("--format=html", "--html-output=r.html")] string output)
     {
         var outputArgs = output.Split('=');
@@ -56,7 +58,7 @@ public class HtmlViewOptionTests
     [MatrixDataSource]
     public void RunWithoutHtmlOutput_RejectsTheOption_BeforeItReadsThePlan(
         [Matrix("--html-", "--no-html-")] string form,
-        [Matrix("change-map", "same-changes", "replacement-causes", "network-map", "conditional-access-flow", "lifecycle-timeline", "resource-previews", "value-explanations")] string name)
+        [Matrix("change-map", "same-changes", "replacement-causes", "network-map", "traffic-matrix", "access-tree", "conditional-access-flow", "lifecycle-timeline", "resource-previews", "value-explanations")] string name)
     {
         // Parsing opens no file, and the plan does not exist.
         var parse = () => CliParser.Parse(["does-not-exist.json", form + name, "-o", "report.md"]);

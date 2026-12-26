@@ -112,38 +112,67 @@ internal static class JsonPayloadBuilder
     /// <returns>The groups, the rows without a shared path first.</returns>
     private static List<JsonPayloadGroup> Group(List<JsonPayloadRow> rows, bool stripPrefix)
     {
-        var groups = new List<IndexedGroup>();
-        var items = rows.Select((row, index) => new IndexedRow(row, index, ListItemPath(row.Path)))
-            .Where(item => item.Item is not null)
-            .GroupBy(item => item.Item!, StringComparer.Ordinal)
-            .Where(group => group.Count() >= JsonPayloadListTableBuilder.GroupThreshold)
-            .ToList();
-        var grouped = items.SelectMany(group => group.Select(item => item.Index)).ToHashSet();
-        groups.AddRange(items.Select(group => new IndexedGroup(group.First().Index, group.Key, group.Select(item => item.Row).ToList())));
-
-        var others = rows.Select((row, index) => new IndexedRow(row, index, null)).Where(item => !grouped.Contains(item.Index)).ToList();
-        foreach (var group in PathGrouping.IdentifyGroups(others.ConvertAll(item => new PathProperty(WithoutKeys(item.Row.Path), null, IsLarge: false)), stripPrefix))
+        var paths = new List<string>();
+        var groupOf = new int[rows.Count];
+        var groups = new List<List<int>>();
+        var items = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+        for (var index = 0; index < rows.Count; index++)
         {
-            // A property name with a dot makes the prefix differ from the paths; its rows keep their whole path.
-            var members = group.MemberIndexes.Select(index => others[index]).Where(item => BelowStart(item.Row.Path, group.Prefix, stripPrefix) > 0).ToList();
-            if (members.Count >= JsonPayloadListTableBuilder.GroupThreshold)
+            if (ListItemPath(rows[index].Path) is { } item)
             {
-                groups.Add(new IndexedGroup(members[0].Index, group.Prefix, members.ConvertAll(item => item.Row)));
-                grouped.UnionWith(members.Select(item => item.Index));
+                if (!items.TryGetValue(item, out var members))
+                {
+                    members = [];
+                    items.Add(item, members);
+                }
+
+                members.Add(index);
             }
         }
 
-        var result = new List<JsonPayloadGroup>();
-        var ungrouped = rows.Where((_, index) => !grouped.Contains(index)).ToList();
-        if (ungrouped.Count > 0)
+        foreach (var (item, members) in items)
         {
-            result.Add(new JsonPayloadGroup(null, ungrouped));
+            Add(item, members);
         }
 
-        result.AddRange(groups.OrderBy(group => group.First).Select(group => new JsonPayloadGroup(
-            group.Path,
-            group.Rows.ConvertAll(row => row with { Path = Below(row.Path, group.Path, stripPrefix) }))));
+        var others = Ungrouped();
+        foreach (var group in PathGrouping.IdentifyGroups(others.ConvertAll(index => new PathProperty(WithoutKeys(rows[index].Path), null, IsLarge: false)), stripPrefix))
+        {
+            // A property name with a dot makes the prefix differ from the paths; its rows keep their whole path.
+            Add(group.Prefix, group.MemberIndexes.Select(member => others[member]).Where(index => BelowStart(rows[index].Path, group.Prefix, stripPrefix) > 0).ToList());
+        }
+
+        var result = new List<JsonPayloadGroup>();
+        var ungrouped = Ungrouped();
+        if (ungrouped.Count > 0)
+        {
+            result.Add(new JsonPayloadGroup(null, ungrouped.ConvertAll(index => rows[index])));
+        }
+
+        // The groups are in the order of their first rows.
+        for (var index = 0; index < rows.Count; index++)
+        {
+            var group = groupOf[index] - 1;
+            if (group >= 0 && groups[group][0] == index)
+            {
+                var path = paths[group];
+                result.Add(new JsonPayloadGroup(path, groups[group].ConvertAll(member => rows[member] with { Path = Below(rows[member].Path, path, stripPrefix) })));
+            }
+        }
+
         return result;
+
+        List<int> Ungrouped() => Enumerable.Range(0, rows.Count).Where(index => groupOf[index] == 0).ToList();
+
+        void Add(string path, List<int> members)
+        {
+            if (members.Count >= JsonPayloadListTableBuilder.GroupThreshold)
+            {
+                paths.Add(path);
+                groups.Add(members);
+                members.ForEach(member => groupOf[member] = paths.Count);
+            }
+        }
     }
 
     /// <summary>
@@ -277,36 +306,4 @@ internal static class JsonPayloadBuilder
     /// <returns><c>true</c> when the attribute is present and not null.</returns>
     private static bool IsPresent(object? state, string attribute)
         => ElementState.Navigate(state, attribute) is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) };
-
-    /// <summary>A row with its position; an object, because a value tuple in a query adds generic code to the binary.</summary>
-    /// <param name="row">The row.</param>
-    /// <param name="index">Its position in the payload.</param>
-    /// <param name="item">The path of the list object it belongs to, or <c>null</c>.</param>
-    private sealed class IndexedRow(JsonPayloadRow row, int index, string? item)
-    {
-        /// <summary>Gets the row.</summary>
-        internal JsonPayloadRow Row { get; } = row;
-
-        /// <summary>Gets the position in the payload.</summary>
-        internal int Index { get; } = index;
-
-        /// <summary>Gets the path of the list object the row belongs to, or <c>null</c>.</summary>
-        internal string? Item { get; } = item;
-    }
-
-    /// <summary>A group with the position of its first row.</summary>
-    /// <param name="first">The position of the first row.</param>
-    /// <param name="path">The shared path.</param>
-    /// <param name="rows">The rows.</param>
-    private sealed class IndexedGroup(int first, string path, List<JsonPayloadRow> rows)
-    {
-        /// <summary>Gets the position of the first row.</summary>
-        internal int First { get; } = first;
-
-        /// <summary>Gets the shared path.</summary>
-        internal string Path { get; } = path;
-
-        /// <summary>Gets the rows.</summary>
-        internal List<JsonPayloadRow> Rows { get; } = rows;
-    }
 }

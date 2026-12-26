@@ -140,13 +140,21 @@ internal static class WellKnownPorts
     }
 
     /// <summary>
+    /// Returns the short name of the service on a port, such as <c>SSH</c>.
+    /// </summary>
+    /// <param name="number">The port.</param>
+    /// <returns>The name, or <c>null</c> for a port without one.</returns>
+    internal static string? ShortName(int number)
+        => Array.Find(Ports, port => port.PortNumber == number)?.Text is not { } text ? null : text.Split(':', '(', ',')[0].TrimEnd();
+
+    /// <summary>
     /// Parses a port or a port range.
     /// </summary>
     /// <param name="token">The text, such as <c>22</c> or <c>1024-65535</c>.</param>
     /// <param name="low">The first port.</param>
     /// <param name="high">The last port.</param>
     /// <returns><c>true</c> for a valid port or range.</returns>
-    private static bool TryParseRange(string token, out int low, out int high)
+    internal static bool TryParseRange(string token, out int low, out int high)
     {
         var dash = token.IndexOf('-', StringComparison.Ordinal);
         if (dash < 0)

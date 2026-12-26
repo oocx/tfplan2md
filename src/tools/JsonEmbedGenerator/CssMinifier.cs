@@ -3,7 +3,8 @@ using System.Text;
 namespace JsonEmbedGenerator;
 
 /// <summary>
-/// Removes comments and insignificant whitespace from CSS without parsing it.
+/// Removes comments, insignificant whitespace, the last semicolon of a block and the zero before a decimal point from
+/// CSS without parsing it.
 /// </summary>
 /// <remarks>
 /// Deliberately conservative: strings are copied unchanged, a comment counts as whitespace, and whitespace is dropped
@@ -53,11 +54,33 @@ internal static class CssMinifier
                 continue;
             }
 
-            output.Append(c);
+            Append(output, css, i);
             i++;
         }
 
         return output.ToString();
+    }
+
+    /// <summary>
+    /// Copies a character that is not in a string. A <c>}</c> replaces the semicolon before it, and the zero of
+    /// <c>0.5rem</c> is left out, but not that of <c>10.5rem</c>.
+    /// </summary>
+    /// <param name="output">The output to append to.</param>
+    /// <param name="css">The CSS text.</param>
+    /// <param name="index">The index of the character.</param>
+    private static void Append(StringBuilder output, string css, int index)
+    {
+        var last = output.Length == 0 ? '{' : output[output.Length - 1];
+        if (css[index] == '}' && last == ';')
+        {
+            output.Length--;
+        }
+
+        var isDecimal = index + 2 < css.Length && css[index + 1] == '.' && css[index + 2] is >= '0' and <= '9';
+        if (css[index] != '0' || !isDecimal || last is not (' ' or ':' or ',' or '('))
+        {
+            output.Append(css[index]);
+        }
     }
 
     /// <summary>

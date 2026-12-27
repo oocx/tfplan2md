@@ -1288,7 +1288,7 @@ was checked, what remains uncertain, and one suggested next step.
     the release, so it is merged and deployed after publishing.
   - **CI:** the full run 52108874689 on the merged branch passed in all jobs. The ARM64 image has 2,396,628 bytes. After it, only documentation changed.
   - **Found while taking screenshots for the website:** in a preview, the attribute name "name" broke in two next to a long value. Fixed with a test.
-    Full CI has to pass again after this fix.
+    The full CI run 52112311435 passed after this fix. The ARM64 image has 2,397,548 bytes.
   - **Next:** publish with `scripts/prerelease-2x.sh 2.0.0-beta.2 --push`, once the Maintainer says so.
 
 ## 4. Maintainer decisions

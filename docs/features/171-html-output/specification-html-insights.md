@@ -272,8 +272,8 @@ The Maintainer raised both limits on 2026-12-26, after step 1. Each delivery ste
 
 | Limit | Allowed | Last measured | Left |
 |---|---|---|---|
-| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,763,184 bytes (step 4, with 400 links between resources). Plans made to find the end: 4,999,794 bytes for 100 networks, 200 Conditional Access policies and 200 storage policies; **5,240,649 bytes for 300 changed security groups and 300 role assignments** | about 236,000 bytes; the last plan is over the limit, which is accepted |
-| Native ARM64 image (R10) | 2,350,000 bytes | 2,324,796 bytes (after step 4) | about 25,200 bytes |
+| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,640,258 bytes (step 4, with 400 links between resources). Plans made to find the end: 4,939,656 bytes for 100 networks, 200 Conditional Access policies and 200 storage policies; **5,122,202 bytes for 300 changed security groups and 300 role assignments** | about 360,000 bytes; the last plan is over the limit, which is accepted |
+| Native ARM64 image (R10) | 2,350,000 bytes | 2,325,128 bytes (after step 4) | 24,872 bytes |
 
 The limit for the report applies to the test plan of R8 with 1,000 resources. The Maintainer accepted on 2026-12-27 that a
 plan with very many changed security groups (more than about 280) makes a larger report. That report is still complete, and

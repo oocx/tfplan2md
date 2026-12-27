@@ -1175,7 +1175,7 @@ was checked, what remains uncertain, and one suggested next step.
   - **Next:** delivery step 4 after the approval: 7 Access tree and 6 Traffic matrix. Review #20 (Codex) starts at the commit that handles
     review #19.
 - **2026-12-26** — Delivery step 4, the last one of the new views, is built: the access tree (`--html-access-tree`) and the traffic matrix
-  (`--html-traffic-matrix`), with their review notes. All ten views are done. **Waiting for the Maintainer's approval.**
+  (`--html-traffic-matrix`), with their review notes. All ten views are done. Approved on 2026-12-27, after the fixes in the next entry.
   - **Where the code is:** `Providers/AzureRM/Traffic` (`Slices` cuts the addresses into parts that do not overlap, `Verdict` finds the deciding rule,
     `TrafficNotes` the notes) and `Access` (`AccessScopes` builds the tree, `AccessPlans` the notes). The views are `Html/TrafficMatrixView`,
     `TrafficHeaders`, `TrafficPopovers`, `AccessTreeSection` and `AccessIdentities`. `OwnerFinder` is shared with the network map. `CompactList`
@@ -1219,6 +1219,42 @@ was checked, what remains uncertain, and one suggested next step.
     `VirtualNetwork`. The matrix does not use this and says "Not certain". The network map does not name a destroyed subnet that may
     belong to a network.
   - **Next:** the approval. Then `2.0.0-beta.2`, if the Maintainer wants it. Review #21 (Antigravity) starts at the commit that handles review #20.
+- **2026-12-27** — Fixes to delivery step 4 before its approval, and the print layout is removed. **Step 4 is approved.** All ten views are done and
+  approved.
+  - **A missing warning:** if UDP was already allowed at a port, opening the same port for TCP had no note. TCP and UDP are now checked separately. A port that
+    opens for TCP always gets the note. A port that opens only for UDP gets it unless TCP can use the port or could before: SSH and WinRM use only TCP, and
+    RDP begins with TCP, so UDP gives nobody new access. The same holds for "public addresses" and for "Whether that was so before is not certain", which
+    now has a note of its own next to a certain one.
+  - **IPv6 in the notes:** they have the same scope as the matrix, IPv4 unless a rule names an IPv6 address. "Never takes effect for IPv4" says that the plan
+    does not show it for IPv6. This happens if the earlier rule has `0.0.0.0/0` and the later one `*` or a service tag.
+  - **Popovers:** one without a free side ran out of the window, also at 1280 pixels. It now takes the free space of one side and scrolls.
+  - **Wide matrix:** a result for several columns covered the name of its row when the matrix scrolled. The names are now on top, and the caption stays in view.
+  - **Removed:** the print layout, with its layer, the `data-print` markers, the sentence about printing in the View panel and its tests; and ten CSS rules that can
+    never apply at 1052 pixels or wider, with the attributes that only they read. Eight were only for phones. The other two (rule tables as cards, and the
+    policy flow from top to bottom) were for paper. The narrowest place for them is a rule table in a child's card, with 46.6 rem; the limit was 46 rem.
+    The CSS for the member table needed `display: flow-root` instead of its container, because margins collapsed without it.
+  - **Checked:** the notes and the matrix equal the separate check of single packets for 25,000 random groups. It finds the old faults: with the old code, all 12
+    seeds of the test suite fail. 52 of 54 deliberate mistakes make a test fail; the other two have no effect. Markdown of 243 plans is byte-identical. Screenshots of
+    243 reports before and after the removal are the same, in light and dark mode, also with filters.
+  - **Sizes before and after the removal:**
+
+    | | Before | After | With the wide-matrix fix |
+    |---|---|---|---|
+    | Test plan of R8 | 4,595,070 | 4,475,341 | 4,475,450 |
+    | The same with 400 links between resources | 4,763,193 | 4,640,149 | 4,640,258 |
+    | The largest plan of step 3 | 4,999,803 | 4,939,547 | 4,939,656 |
+    | 300 changed security groups, 300 role assignments | 5,240,658 | 5,122,093 | 5,122,202 |
+    | Demo report | 187,902 | 180,078 | 180,187 |
+    | Image, x64, built locally | 2,548,441 | 2,547,417 | |
+
+  - **Image size:** 2,325,128 bytes for the native ARM64 image (limit 2,350,000); 24,872 are left. It was not measured between the fixes and the removal.
+  - **CI:** run 52091433685 on `75741d04`, every job ran and passed. 5,045 tests in 122 seconds, and 20 Docker tests. Coverage: 96.45 % of lines, 90.70 % of
+    branches. CodeQL has no open alert for the pull request.
+  - **Preview:** [artifact 35](https://github.com/oocx/tfplan2md/pull/722/artifacts/35), a new version from `75741d04`.
+  - **Known limits, unchanged:** at a height of 800 pixels the "Filters" panel can end below the window. The table of security rules of an azapi security group scrolls
+    inside its card at 1280 pixels. If two rules name a service tag and its region (`Storage`, `Storage.WestUS`), the matrix can say "Not certain" although the
+    result is certain.
+  - **Next:** `2.0.0-beta.2`, if the Maintainer wants it. Review #21 (Antigravity) starts at the commit that handles review #20.
 
 ## 4. Maintainer decisions
 
@@ -1270,6 +1306,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-27 | — | Phones are not a goal. The narrowest supported window is GitHub's default view of a PR Artifact, 1052 pixels wide. |
 | 2026-12-27 | — | Printing on paper is not a goal either. Both are documented as non-goals ([specification.md](specification.md) §2.8). Both requirements were added by Claude, not by the Maintainer: phones in the specification of the new views (rule 5, and the success criterion with 390 pixels), print in R11, §2.5 and the same rule 5. |
 | 2026-12-27 | — | The print layout of 2.0.0-beta.1 is removed from 2.0, and with it the CSS rules that can never apply at 1052 pixels or wider. |
+| 2026-12-27 | — | Delivery step 4 of the new views (access tree, traffic matrix, their review notes) is approved in the HTML preview, with the choices in the Handoff section. All ten new views are done and approved. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

@@ -1093,6 +1093,9 @@ flowchart LR
 - `HtmlViewOptions`, `HtmlInsights` - Which switchable views are on, and what the providers add to them
   (`IHtmlInsightProvider`): value explanations (`IValueExplainer`) and preview lists (`PreviewRelation`)
 - `PlanResourceIndex` - Finds the resource of the plan that an ID, a reference or an attribute belongs to
+- `NetworkNames`, `NetworkIndex` (`Reporting/Networks`) - Find the name of a network or an address. Names come from the resources that
+  the providers read (`INetworkOwnerProvider`) and from the mapping file (`Platforms/Azure/NetworkMappingFile`). The HTML renderer adds
+  them to its display parts; the markdown renderer adds them to the finished text of a resource (`NetworkNameInserter`)
 - `DisplayValue`, `IValueDisplayFormatter` - Formatted values as parts (text, code, identity), which each renderer turns
   into its own markup
 
@@ -1555,7 +1558,7 @@ Every displayed ID passes through one resolver. `CompositionRoot` creates a run-
 | `KnownAfterApplyIdentityLabels` | Names the plan resource that a known-after-apply value refers to |
 | `UnresolvedGuidCollector`, `UnresolvedGuidReport` | Walk the report model for `--unresolved-guids`; `ProgramEntry` writes the file |
 
-Attribute-specific formatters (principals, roles, tenants, subscriptions, Azure DevOps entities) still choose the name and report it through `IdentityServices`. Code that writes a name without doing so produces a cell without a legend row. With `--no-resolve-guids`, or in components built without `IdentityServices`, no markers exist and values render in the formats used before Feature 147. tfplan2md makes no network calls; an architecture test forbids dependencies on network clients, and the Microsoft Graph lookup lives in `scripts/lookup-unresolved-guids.py`.
+Attribute-specific formatters (principals, roles, tenants, subscriptions, Azure DevOps entities) still choose the name and report it through `IdentityServices`. Code that writes a name without doing so produces a cell without a legend row. With `--no-resolve-guids`, or in components built without `IdentityServices`, no markers exist and values render in the formats used before Feature 147. tfplan2md makes no network calls; an architecture test forbids dependencies on network clients, the Microsoft Graph lookup lives in `scripts/lookup-unresolved-guids.py`, and the Azure Resource Graph query for network names in `scripts/create-network-mapping.cs`.
 
 **Role Assignment Condition Section (Feature 159):**
 

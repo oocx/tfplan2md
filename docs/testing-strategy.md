@@ -618,6 +618,14 @@ Property-based completeness tests that render all valid `TestData/*.json` fixtur
 
 `MarkdownInvariantTests` also maps every random GUID of every plan to a name with `|`, a backtick, `<`, `>` and `&`.
 
+### Network Name Tests (Feature 171)
+
+| Test class | Description |
+|-----------|-------------|
+| `NetworkNamesTests` (`Reporting/Networks/`) | Verifies which name an address gets, compares the search with a plain calculation on random networks, and covers damaged mapping files |
+| `NetworkNameReportTests` (`Reporting/Networks/`) | Verifies the names in both reports: each kind of resource, special characters, random plans with sensitive values, and that names can be taken out of the markdown of all example plans without a trace |
+| `CreateNetworkMappingScriptTests` (`Workflows/`) | Runs `scripts/create-network-mapping.cs` with `dotnet run` against a stub `az` |
+
 ### Complete Command and Reference Tests (Feature 170)
 
 The application has its own JSON binding and pattern matcher ([ADR-015](adr-015-size-sensitive-framework-features.md)). These tests compare them with the framework code they replace:

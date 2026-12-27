@@ -2019,6 +2019,116 @@ scripts/lookup-unresolved-guids.py unresolved.json principals.json
 
 The script needs Python 3 and a signed-in Azure CLI session (`az login`) with permission to read directory objects. It adds users, groups, service principals and applications, never overwrites an existing entry, creates the mapping file when it does not exist, and prints the IDs it could not find. It refuses a mapping file in the legacy flat format, because tfplan2md ignores flat entries once a file has sections. Custom directory roles and named locations are not directory objects; use the [export commands](#azure-cli-export-commands) for them. The script is not part of the Docker image.
 
+## Names for Networks and IP Addresses
+
+**Status:** pre-release, after `2.0.0-beta.1`. 1.x versions do not have it.  
+**Related specification:** [docs/features/171-html-output/specification-network-names.md](features/171-html-output/specification-network-names.md)
+
+Wherever a report marks a network or an IP address with 🌐, it also shows the name, in markdown and HTML:
+
+| Shown | Meaning |
+|-------|---------|
+| `🌐 10.20.4.0/24 (snet-app)` | The network with exactly this range |
+| `🌐 10.10.5.31 (in snet-build)` | The smallest named network around the address |
+| `🌐 10.0.1.0/24 (snet-a or snet-b)` | Several networks have this range. The plan does not show which one is meant. |
+| `🌐 10.20.9.0/24 (snet-batch, removed)` | This plan removes the network |
+| `🌐 10.20.1.0/24 (snet-new, before: snet-old)` | This plan replaces one network by another with the same range |
+| `🌐 10.20.1.0/24 (snet-app, before)` | The network stays, but gives up this range |
+| `🌐 198.51.100.24` | Nobody named this address |
+
+The address itself always stays visible. `0.0.0.0/0`, `::/0`, `*` and service tags never get a name. If networks or subnets share a
+name, the name of the virtual network is put before it: `vnet-hub/default`. The card of a network does not repeat its own name.
+
+### Options for names
+
+| Option | Description |
+|--------|-------------|
+| `--network-mapping <file>` | Name networks and IP addresses with a JSON file, in addition to the names from the plan |
+| `--no-network-names` | Show networks and IP addresses without names; the mapping file is not read |
+
+### Names from the plan
+
+They need no option. Virtual networks, subnets, network interfaces, private endpoints, public IP addresses and prefixes, load balancers,
+firewalls and local network gateways of `azurerm` give names, and virtual networks and subnets of `azapi`. Data sources and resources
+without changes count, too.
+
+### Network mapping file
+
+```json
+{
+  "networks": [
+    {
+      "range": "10.20.1.0/24",
+      "name": "snet-web",
+      "description": "Web servers behind the application gateway",
+      "resourceId": "/subscriptions/.../virtualNetworks/vnet-shop-prod/subnets/snet-web"
+    },
+    { "range": "203.0.113.7", "name": "office-berlin", "description": "VPN exit of the Berlin office" }
+  ]
+}
+```
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| `range` | yes | A network or a single address, IPv4 or IPv6 |
+| `name` | yes, unless `resourceId` is there | Short name. Without it, the name of the resource is used. |
+| `description` | no | Your own text. Only the HTML report shows it. |
+| `resourceId` | no | Azure ID of the network, or of the resource that has the address |
+
+- The same `range` may occur more than once, because separate networks often use the same addresses. All names are then shown. To
+  avoid that, use one file per environment.
+- If the plan has the same network, the name and description of the file count.
+- Without a `description`, the HTML report makes one from the resource ID: "Virtual Machine vm-build-01 in subscription Shared
+  Services". The name of the subscription comes from the [principal mapping](#extended-mapping-file-format).
+- Unknown fields are ignored. An entry with a mistake gives a warning, and all others count. A file that cannot be read gives a
+  warning, and the report is written without its names.
+- `--debug` lists how many entries were read, which names were used and which addresses have none.
+
+### Creating the file from Azure
+
+[`scripts/create-network-mapping.cs`](https://github.com/oocx/tfplan2md/blob/main/scripts/create-network-mapping.cs) reads virtual
+networks, subnets, network interfaces, public IP addresses and prefixes, load balancers, application gateways, firewalls and API
+Management services with Azure Resource Graph. It is a C# file that needs no project, but the .NET 11 SDK and a signed-in Azure CLI
+(`az login`). It is not part of the Docker image, and tfplan2md itself never uses the network.
+
+```bash
+dotnet run scripts/create-network-mapping.cs -- networks.json --subscription "Shared Services" --subscription "Shop Production"
+```
+
+| Option | Effect |
+|--------|--------|
+| *(none)* | Reads the active subscription |
+| `--subscription <name or ID>` | Reads this subscription. Can be repeated. |
+| `--management-group <ID>` | Reads all subscriptions below it |
+| `--networks-only` | Only virtual networks and subnets, no single addresses |
+| `--prune` | Removes entries that Azure no longer has |
+
+Run it again at any time. It adds what is new and never changes a `name` or a `description`, so you can edit both. Entries without a
+`resourceId` are yours, and the script does not touch them. Entries that Azure no longer returns are listed, but stay in the file: a
+missing resource can also mean that the account may not read it. `--prune` removes them, except entries with a description, and entries
+of a subscription for which Azure returned nothing at all.
+
+### In the HTML report
+
+- The popover of an address shows the description, the resource ID, the networks around it, what this plan does with the network, and
+  where the name comes from. For a wide range such as `10.0.0.0/8` it lists the named networks inside.
+- The traffic matrix and the review notes about security rules show the names, too.
+- The search finds all resources that show a name.
+
+### What becomes public
+
+Names, descriptions and resource IDs become part of the report. If you publish reports of a private network, for example in a public pull
+request, readers see more than before. The report contains only entries for addresses that it shows, the networks around them and the
+networks in a wide range. `--no-network-names` leaves out all of them.
+
+A sensitive address is hidden, gets no name and is not used as a name for others.
+
+### Known limits
+
+- Ranges of IPv6 addresses (`fd00:20::/48`) in ordinary attribute tables have never been marked as networks, so they get no name there.
+  Single IPv6 addresses do, and so do IPv6 ranges in the traffic matrix.
+- Names do not appear in large values, scripts, JSON code and free text.
+
 ## Enhanced Azure Role Assignment Display
 
 The `azurerm_role_assignment` resource uses a table-based format with human-readable summaries, semantic icons, and clean resource naming instead of cryptic GUIDs and technical paths.

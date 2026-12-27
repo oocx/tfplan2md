@@ -64,6 +64,13 @@ parts may not work.
     resource is no longer in the configuration".
   - Actions say what happens when they fail, and which resource an invoked action was called for.
 
+- **Names for networks and IP addresses (new since 2.0.0-beta.1):** both formats show the name next to an address, for example
+  `10.20.4.0/24 (snet-app)` or `10.10.5.31 (in snet-build)`. An address that nobody named now stands out.
+  - Virtual networks, subnets and other Azure resources of the plan give names without any setup.
+  - `--network-mapping <file>` adds names and descriptions for everything outside the plan. `scripts/create-network-mapping.cs` creates the
+    file from Azure and keeps the texts that you add.
+  - Names, descriptions and resource IDs become part of the report. Think of that before you publish a report in a public pull request.
+
 ## 🐛 Bug fixes
 
 - **Child resources under the right parent (new since 2.0.0-beta.1, both formats):** if a plan had two virtual networks with the same name in
@@ -75,6 +82,9 @@ parts may not work.
 
 - `--large-value-format` is no longer supported. 1.x versions already stop with an error when it is used. Use `--render-target`
   (`github`, `azuredevops` or `bitbucket`) instead.
+
+- Networks and IP addresses in the markdown report have a name behind them if the plan or the mapping file has one. A tool that reads
+  addresses from the markdown gets a different text. `--no-network-names` gives the old one.
 
 - The print layout of the HTML report in 2.0.0-beta.1 is gone. The report is made for a screen that is at least 1052 pixels wide,
   GitHub's default view of a PR Artifact.

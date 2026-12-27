@@ -293,6 +293,8 @@ HTML output never contains sensitive values: `--show-sensitive` is rejected when
 | `--drift-ignore <rule>` | Ignore accepted drift matching `<resource type>.<attribute path>`, for example `azuredevops_git_repository.size`; `*` matches every type and `[*]` any index or key (can be specified multiple times) |
 | `--drift-ignore-file <file>` | Read drift ignore rules from a JSON file, `{ "rules": [ { "rule": "...", "reason": "..." } ] }` (can be specified multiple times) |
 | `--principal-mapping`, `--principals`, `-p <file>` | Map Azure principal IDs to names using a JSON file |
+| `--network-mapping <file>` | Name networks and IP addresses with a JSON file, in addition to the names from the plan. See [Names for networks and IP addresses](#names-for-networks-and-ip-addresses) (2.0 pre-release) |
+| `--no-network-names` | Show networks and IP addresses without names (2.0 pre-release) |
 | `--no-resolve-guids` | Turn off [identity resolution](#identity-resolution) and its legends; attributes resolved by name, such as `tenant_id`, show name and ID inline |
 | `--unresolved-guids <file>` | Write the GUIDs that could not be named, with their locations, as JSON |
 | `--code-analysis-results <pattern>` | SARIF file pattern for static analysis findings (can be specified multiple times) |
@@ -552,6 +554,41 @@ scripts/lookup-unresolved-guids.py unresolved.json principals.json
 ```
 
 tfplan2md itself never calls a network service. The script asks Microsoft Graph through your signed-in Azure CLI session and needs Python 3. It never overwrites existing entries. See [Identity Resolution](docs/features.md#identity-resolution) for all rules.
+
+#### Names for Networks and IP Addresses
+
+*2.0 pre-release.* Next to a network or an IP address, tfplan2md shows its name:
+
+```text
+🌐 10.20.4.0/24 (snet-app)      🌐 10.10.5.31 (in snet-build)      🌐 203.0.113.7 (office-berlin)
+```
+
+Virtual networks, subnets and other Azure resources of the plan give names without any setup. For everything outside the plan, use a
+mapping file:
+
+```json
+{
+  "networks": [
+    { "range": "10.10.5.0/24", "name": "snet-build", "description": "Build agents" },
+    { "range": "203.0.113.7", "name": "office-berlin", "description": "VPN exit of the Berlin office" }
+  ]
+}
+```
+
+```bash
+tfplan2md plan.json --network-mapping networks.json --output report.md --html-output report.html
+```
+
+`scripts/create-network-mapping.cs` creates this file from your Azure subscriptions. It needs the .NET 11 SDK and a signed-in Azure
+CLI. Names and descriptions that you add stay when it runs again:
+
+```bash
+dotnet run scripts/create-network-mapping.cs -- networks.json --subscription "Shop Production"
+```
+
+**Before you publish a report,** note that names, descriptions and Azure resource IDs from the file become part of it, for example in a
+public pull request. `--no-network-names` leaves them all out. See
+[Names for networks and IP addresses](docs/features.md#names-for-networks-and-ip-addresses) for all rules.
 
 #### Principal Mapping with Docker
 

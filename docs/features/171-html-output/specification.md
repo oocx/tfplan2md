@@ -156,6 +156,7 @@ be confirmed one by one:
 | Change | Migration |
 |---|---|
 | Remove the deprecated `--large-value-format` option (today it only throws a deprecation error) | Use `--render-target` |
+| Markdown shows the names of networks and IP addresses from the plan without a new option: `10.20.4.0/24 (snet-app)` (approved 2026-12-27, [specification](specification-network-names.md)) | `--no-network-names` gives the old text |
 | *(add further cleanups here as they are decided)* | |
 
 ### 2.8 Non-goals

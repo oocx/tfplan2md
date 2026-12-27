@@ -50,6 +50,9 @@ public class IdentityDocumentationTests
                      "identity/conditionalAccess/namedLocations",
                      "scripts/lookup-unresolved-guids.py",
                      "Identifiers",
+                     "| `--network-mapping <file>` |",
+                     "| `--no-network-names` |",
+                     "scripts/create-network-mapping.cs",
                  })
         {
             content.Should().Contain(expected, because: $"{document} describes identity resolution");

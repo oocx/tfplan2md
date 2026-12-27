@@ -45,7 +45,7 @@ public class HtmlTrafficMatrixPacketTests
     public async Task Matrix_RandomRules_EqualsTheCheckOfSinglePackets(int seed)
     {
         var random = new Random(seed);
-        var groups = Enumerable.Range(0, Groups).Select(_ => (Before: Rules(random), After: Rules(random))).ToList();
+        var groups = Enumerable.Range(0, Groups).Select(_ => Rules(random)).Select(before => (Before: before, After: random.Next(3) == 0 ? AddRule(random, before) : Rules(random))).ToList();
         var html = InsightPlans.Render(groups.Select((group, index) => Change(index, group.Before, group.After)));
 
         var errors = new List<string>();
@@ -66,6 +66,15 @@ public class HtmlTrafficMatrixPacketTests
     }
 
     private static string Shown(JsonObject[] rules) => string.Join("\n    ", rules.Select(rule => rule.ToJsonString()));
+
+    /// <summary>Keeps the rules as they are and adds one, as most plans do. It can be equal to one of them.</summary>
+    private static JsonObject[] AddRule(Random random, JsonObject[] rules)
+    {
+        var added = (random.Next(4) == 0 ? rules[random.Next(rules.Length)] : Rules(random)[0]).DeepClone().AsObject();
+        added["name"] = "added";
+        added["priority"] = 90 + random.Next(250);
+        return [.. rules.Select(rule => rule.DeepClone().AsObject()), added];
+    }
 
     private static JsonObject[] Rules(Random random)
     {

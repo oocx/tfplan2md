@@ -53,7 +53,7 @@ internal sealed class TrafficPopovers(HtmlReportContext context)
 
         return context.TextPopovers.IdOf("tm", "Deciding rule", lines);
 
-        CompactList<NoteText> Explain(Verdict verdict) => ExplainSide(verdict, kind.Protocol == "ICMP" && Slice.FamilyOf(own, other) != IpFamily.V4 && traffic.HasIpv6, rule => WriteReasons(rule, verdict, traffic, own, other, kind));
+        CompactList<NoteText> Explain(Verdict verdict) => ExplainSide(verdict, kind.Protocol == "ICMP" && traffic.FamilyOf(own, other) != IpFamily.V4, rule => WriteReasons(rule, verdict, traffic, own, other, kind));
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ internal sealed class TrafficPopovers(HtmlReportContext context)
             reasons.Add(rule.Ports.Gaps == StateGap.None ? $"it names ports, which {kind.Protocol} does not have" : $"some of its ports are {RemarksView.Reasons(rule.Ports.Gaps)}");
         }
 
-        var packets = Slice.FamilyOf(own, other) ?? IpFamily.Any;
+        var packets = traffic.FamilyOf(own, other) ?? IpFamily.Any;
         AddAddresses(own, rule.End(traffic.IsInbound, own: true));
         AddAddresses(other, rule.End(traffic.IsInbound, own: false));
         return string.Join("; ", reasons);

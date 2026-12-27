@@ -372,9 +372,13 @@ internal static class PacketCheck
         }
 
         var hasSame = rules.GroupBy(Priority).Any(group => group.Count() > 1);
-        return worlds.SelectMany(world => hasSame ? new[] { world, world.Reverse().ToArray() } : [world])
+        return worlds.SelectMany(world => hasSame ? Orders(world) : [world])
             .Select(world => world.OrderBy(Priority).Select(Rule.Of).ToArray()).SelectMany(world => new[] { (world, false), (world, true) });
     }
+
+    /// <summary>Orders rules with the same priority in different ways, so that each one is the first once.</summary>
+    private static IEnumerable<JsonObject[]> Orders(JsonObject[] rules)
+        => Enumerable.Range(0, rules.Length).Select(first => rules.Skip(first).Concat(rules.Take(first)).ToArray()).SelectMany(order => new[] { order, order.Reverse().ToArray() });
 
     internal static bool IsDirection(JsonObject rule, bool inbound) => Text(rule, "direction") == (inbound ? "Inbound" : "Outbound");
 

@@ -147,6 +147,35 @@ internal sealed class RuleState
         return Least(Least(protocol, Ports.Of(kind, Protocol)), HasAllSourcePorts ? Fit.Full : Fit.Part);
     }
 
+    /// <summary>
+    /// Tells whether the protocol and the ports of another rule are all in those of this one.
+    /// </summary>
+    /// <param name="other">The other rule.</param>
+    /// <returns><c>true</c> if that is certain.</returns>
+    internal bool IncludesPorts(RuleState other)
+    {
+        var hasPorts = other.Protocol is "TCP" or "UDP";
+        var isSame = Protocol is not null && Protocol == other.Protocol;
+
+        // A rule for all protocols that names some ports is not about the protocols without ports.
+        return (isSame || (Protocol == AnyProtocol && other.Protocol is not null && (hasPorts || Ports.IsAll)))
+            && ((hasPorts && Ports.IsAll) || Ports.Includes(other.Ports)) && (HasAllSourcePorts || SourcePorts.Includes(other.SourcePorts));
+    }
+
+    /// <summary>
+    /// Tells whether the addresses of another rule for the same direction are all in those of this one, at one end. This is
+    /// certain even if the plan does not show them, for example if both name the same application security group.
+    /// </summary>
+    /// <param name="other">The other rule.</param>
+    /// <param name="inbound">The direction.</param>
+    /// <param name="own">Whether to compare the end behind the security group. Everything there is in the virtual network.</param>
+    /// <returns><c>true</c> if that is certain.</returns>
+    internal bool IncludesEnd(RuleState other, bool inbound, bool own)
+    {
+        var peers = End(inbound, own);
+        return (own && peers.Exists(peer => peer.Kind == PeerKind.VirtualNetwork)) || !other.End(inbound, own).Exists(wanted => !peers.Exists(peer => peer.Includes(wanted)));
+    }
+
     /// <summary>Gets a value indicating whether the rule applies to traffic from every port.</summary>
     internal bool HasAllSourcePorts => SourcePorts.IsAll;
 

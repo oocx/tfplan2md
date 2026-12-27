@@ -89,6 +89,21 @@ internal sealed class PortSet
     }
 
     /// <summary>
+    /// Tells whether the ports of another rule are all in these.
+    /// </summary>
+    /// <param name="other">The other ports.</param>
+    /// <returns><c>true</c> if they are, also for protocols without ports, where <c>*</c> has more than all numbers.</returns>
+    internal bool Includes(PortSet other)
+    {
+        if (IsStar || other.Gaps != StateGap.None || other.IsStar)
+        {
+            return IsStar;
+        }
+
+        return IsAll || (!other.IsAll && !other.Ranges.Exists(range => !Ranges.Exists(own => own.Low <= range.Low && own.High >= range.High)));
+    }
+
+    /// <summary>
     /// Tells whether ports that cannot be read may fit.
     /// </summary>
     /// <returns>How they fit.</returns>

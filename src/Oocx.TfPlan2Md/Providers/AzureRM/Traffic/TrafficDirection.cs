@@ -106,6 +106,16 @@ internal sealed class TrafficDirection
     }
 
     /// <summary>
+    /// Returns the kind of addresses that the results are about. The service tags and the application security groups can have
+    /// both kinds, but without a rule that names IPv6 addresses, all results and notes are about IPv4.
+    /// </summary>
+    /// <param name="own">The addresses behind the group.</param>
+    /// <param name="other">The addresses at the other end.</param>
+    /// <returns>The kind, or <c>null</c> if there is no such traffic.</returns>
+    internal IpFamily? FamilyOf(Slice own, Slice other)
+        => Slice.FamilyOf(own, other) is var family && family == IpFamily.Any && !HasIpv6 ? IpFamily.V4 : family;
+
+    /// <summary>
     /// Tells how a rule fits to some traffic.
     /// </summary>
     /// <param name="rule">The rule.</param>
@@ -131,13 +141,11 @@ internal sealed class TrafficDirection
     /// <returns>The result, or <c>null</c> if there is no such traffic.</returns>
     internal Verdict? Decide(CompactList<RuleState> rules, Slice own, Slice other, TrafficKind kind)
     {
-        if (Slice.FamilyOf(own, other) is not { } packets)
+        if (FamilyOf(own, other) is not { } packets)
         {
             return null;
         }
 
-        // The service tags and application security groups can have both kinds of addresses.
-        packets = packets == IpFamily.Any && !HasIpv6 ? IpFamily.V4 : packets;
         var verdict = Verdict.Of(rules, rule => Of(rule, own, other, kind, packets));
 
         // The documentation of security groups does not say what they do with ICMPv6.

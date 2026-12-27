@@ -497,7 +497,7 @@ public class HtmlTrafficMatrixTests
         => Nsg($"g{index}", "update", [Rule("web", 100, "443", $"10.{index}.0.0/16"), Rule("ssh", 110, "22", $"10.{index}.1.0/24")], [Rule("web", 100, "443", $"10.{index}.0.0/16"), Rule("ssh", 110, "22,3389", $"10.{index}.0.0/20")]);
 
     /// <summary>Creates a security group.</summary>
-    private static JsonObject Nsg(string id, string action, JsonObject[]? before, JsonObject[]? after, string resourceGroup = "rg", string? name = null, bool tags = false, string unknown = "{}", string afterSensitive = "{}")
+    internal static JsonObject Nsg(string id, string action, JsonObject[]? before, JsonObject[]? after, string resourceGroup = "rg", string? name = null, bool tags = false, string unknown = "{}", string afterSensitive = "{}")
     {
         return InsightPlans.Change($"azurerm_network_security_group.{id}", action, State(before, "a"), State(after, tags ? "b" : "a"), unknown, afterSensitive: afterSensitive);
 
@@ -530,7 +530,7 @@ public class HtmlTrafficMatrixTests
     }
 
     /// <summary>Creates a rule as the provider writes it: a list for several ports or addresses, otherwise a single value.</summary>
-    private static JsonObject Rule(string name, int priority, string ports, string? source, string access = "Allow", string protocol = "Tcp", string direction = "Inbound", string destination = "*", string description = "")
+    internal static JsonObject Rule(string name, int priority, string ports, string? source, string access = "Allow", string protocol = "Tcp", string direction = "Inbound", string destination = "*", string description = "")
     {
         var rule = new JsonObject
         {

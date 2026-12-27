@@ -35,14 +35,18 @@ internal static class Slices
     /// <param name="peers">The values that the rules name.</param>
     /// <param name="networks">The address ranges of the virtual networks in the plan.</param>
     /// <param name="showProbes">Whether the address of the health probes is of interest even if no rule names it.</param>
-    /// <param name="hasIpv6">Whether a rule names IPv6 addresses.</param>
+    /// <param name="hasIpv6">Whether a rule names IPv6 addresses. Otherwise, the parts have only IPv4 addresses.</param>
     /// <returns>The parts.</returns>
     internal static CompactList<Slice> Other(CompactList<Peer> peers, List<AddressRange> networks, bool showProbes, bool hasIpv6)
     {
         var parts = Cut([.. peers, Peer.LoadBalancer], networks);
         var slices = new CompactList<Slice>();
-        AddRest(IpFamily.V4, hasIpv6 ? " (IPv4)" : string.Empty, false);
-        AddRest(IpFamily.V6, " (IPv6)", !hasIpv6);
+        AddRest(IpFamily.V4, hasIpv6 ? " (IPv4)" : string.Empty);
+        if (hasIpv6)
+        {
+            AddRest(IpFamily.V6, " (IPv6)");
+        }
+
         foreach (var part in parts.FindAll(part => part.Peer.Key != Peer.LoadBalancer.Key))
         {
             slices.Add(new Slice(SliceKind.Range, part.Peer, part.Family, false) { IsRest = part.Holes.Count > 0, HasPublic = part.Public > 0, HasPrivate = part.HasPrivate });
@@ -54,7 +58,7 @@ internal static class Slices
         slices.Add(new Slice(SliceKind.Range, Peer.LoadBalancer, IpFamily.V4, false) { HasPrivate = true, IsHidden = !showProbes && !isNamed });
         return slices;
 
-        void AddRest(IpFamily family, string suffix, bool isHidden)
+        void AddRest(IpFamily family, string suffix)
         {
             var named = parts.FindAll(part => part.Family == family && part.Outer is null);
             var isIpv6 = family == IpFamily.V6;
@@ -68,7 +72,7 @@ internal static class Slices
             slices.Add(new Slice(SliceKind.Private, Peer.Any, family, false) { IsHidden = true });
 
             void Add(SliceKind kind, Peer peer, bool isRest)
-                => slices.Add(new Slice(kind, new Peer(peer.Kind, peer.Text + suffix, peer.Key), family, false) { IsRest = isRest, IsHidden = isHidden });
+                => slices.Add(new Slice(kind, new Peer(peer.Kind, peer.Text + suffix, peer.Key), family, false) { IsRest = isRest });
         }
     }
 

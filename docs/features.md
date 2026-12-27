@@ -756,7 +756,8 @@ The default stays markdown. The file extension never changes the format: `--outp
   change, for both directions. It counts Azure's default rules and separate `azurerm_network_security_rule` resources.
   Each result names the rule that decides it, and opens the rule on hover, focus or click. If the plan does not show
   whether a rule applies, the result is "Not certain". It warns if the plan opens port 22, 3389, 5985 or 5986 to the
-  Internet, and if a changed rule never takes effect because earlier rules cover all of its traffic
+  Internet, and if a changed rule never takes effect because earlier rules cover all of its traffic. The results and
+  warnings are about IPv4 unless a rule names an IPv6 address
 - **Access tree:** if a plan changes at least one of two or more Azure role assignments, a section before the resource
   changes shows management groups, subscriptions, resource groups and resources with their role assignments, also
   eligible ones. Select an identity to see each scope it reaches, and which access is inherited from where. It warns if

@@ -84,6 +84,19 @@ internal sealed class Peer(PeerKind kind, string text, string key)
     internal bool Contains(Peer tag) => (tag.Key + ".").StartsWith(Key + ".", StringComparison.Ordinal);
 
     /// <summary>
+    /// Tells whether another value names only addresses that this one names too, whatever they are.
+    /// </summary>
+    /// <param name="other">The other value.</param>
+    /// <returns><c>true</c> if that is certain.</returns>
+    internal bool Includes(Peer other)
+        => Kind == PeerKind.Any || (Kind == PeerKind.VirtualNetwork && other.Kind == PeerKind.Group) || (Kind == other.Kind && other.Key.Length > 0 && Kind switch
+        {
+            PeerKind.Range => Range!.Contains(other.Range!),
+            PeerKind.Tag => Contains(other),
+            _ => Key == other.Key,
+        });
+
+    /// <summary>
     /// Creates a value that cannot be read.
     /// </summary>
     /// <param name="kind">The kind, which the attribute can tell.</param>

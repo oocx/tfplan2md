@@ -1,7 +1,7 @@
 /* A provider rule table: one row per named element (a firewall or NSG rule), one column per attribute group. The
    change, direction, access and TLS columns show icons with accessible names, ports have their own column beside
-   their addresses under one header, and the description gets the most room. Below 46rem each rule becomes a card; a table that is still too wide scrolls inside
-   its focusable region instead of widening the card (171 architecture §3.3, §3.5.2). */
+   their addresses under one header, and the description gets the most room. A table that is too wide scrolls
+   inside its focusable region instead of widening the card (171 architecture §3.3, §3.5.2). */
 @layer components {
   @scope (.rule-table) {
     :scope {
@@ -66,9 +66,8 @@
       cursor: default;
     }
 
-    /* The ports beside their addresses: a narrow column, close to the addresses, under their shared header. The card
-       label names them, which saves a style attribute on every rule of a large plan. */
-    td[data-label$=" ports"] {
+    /* The ports beside their addresses: a narrow column, close to the addresses, under their shared header. */
+    td[data-ports] {
       padding-inline-start: 0.15rem;
       white-space: nowrap;
     }
@@ -104,94 +103,6 @@
     code[data-kind="sensitive"], code[data-kind="unknown"] {
       font-style: italic;
       color: var(--fg-muted);
-    }
-
-    /* Narrow layout: each rule is a card, its change icon and name on top, then one labelled line per column. Only a
-       table whose cells name their columns (data-label) becomes cards; another table in a rule-table region, such as
-       a role assignment's condition summary, stays a table that scrolls. */
-    @container (inline-size < 46rem) {
-      table:has(td[data-label]) {
-        display: block;
-
-        & :is(thead, tbody, tr, caption) {
-          display: block;
-        }
-
-        & thead {
-          position: absolute;
-          inline-size: 1px;
-          block-size: 1px;
-          overflow: hidden;
-          clip-path: inset(50%);
-        }
-
-        & tbody tr {
-          display: grid;
-          grid-template-columns: auto 1fr;
-          column-gap: 0.5rem;
-          padding-block: 0.5rem;
-          border-block-end: 1px solid var(--border);
-        }
-
-        & tbody :is(th, td) {
-          display: block;
-          padding: 0.1rem 0;
-          border: none;
-        }
-
-        & tbody th {
-          font-weight: 600;
-        }
-
-        & td[data-label] {
-          grid-column: 1 / -1;
-          display: grid;
-          grid-template-columns: 9rem minmax(0, 1fr);
-          column-gap: 0.75rem;
-          inline-size: auto;
-          min-inline-size: 0;
-
-          &::before {
-            content: attr(data-label);
-            grid-row: 1 / span 3;
-            overflow-wrap: anywhere;
-            color: var(--fg-muted);
-          }
-
-          & > * {
-            grid-column: 2;
-          }
-        }
-
-        /* A value that never breaks and does not fit beside its label moves below it. */
-        & td[data-label]:has(> :is(ul, div):only-child) {
-          display: flex;
-          flex-wrap: wrap;
-
-          &::before {
-            flex: 0 0 9rem;
-          }
-
-          & > :is(ul, div) {
-            flex: 1 1 10rem;
-          }
-        }
-
-        /* A card has room for the names of direction, access and TLS icons. */
-        & td[data-style="icons"][data-label] {
-          display: flex;
-          flex-wrap: wrap;
-          column-gap: 0.75rem;
-
-          &::before {
-            flex: 0 0 9rem;
-          }
-
-          & span[role="img"]::after {
-            content: "\00A0" attr(title);
-          }
-        }
-      }
     }
   }
 }

@@ -294,10 +294,9 @@ public class HtmlInteractivityTests
         var change = region.Locator("tbody tr[data-change=changed] td").First.Locator("span[role=img]");
         (await change.GetAttributeAsync("aria-label")).Should().Be("changed", because: "the change icon keeps its word as accessible name");
         (await change.GetAttributeAsync("title")).Should().Be("changed", because: "and as tooltip");
-        (await region.Locator("td[data-label=Access] span[role=img][aria-label=Inbound]").CountAsync()).Should().BeGreaterThan(0);
+        (await region.Locator("td[data-style=icons] span[role=img][aria-label=Inbound]").CountAsync()).Should().BeGreaterThan(0);
         (await region.Locator("thead th[colspan='2']").AllTextContentsAsync()).Should().Equal(["Source", "Destination"], because: "ports share the header of their addresses");
-        (await region.Locator("td[data-label='Source ports']").CountAsync()).Should().BeGreaterThan(0, because: "source ports have a column of their own");
-        (await region.Locator("td[data-label='Destination ports']").CountAsync()).Should().BeGreaterThan(0, because: "destination ports have a column of their own");
+        (await region.Locator("tbody tr").First.Locator("td[data-ports]").CountAsync()).Should().Be(2, because: "source and destination ports have columns of their own");
         var changeHeader = region.Locator("thead th").First;
         (await changeHeader.TextContentAsync()).Should().Be("Change", because: "screen readers still hear the change column's header");
         (await changeHeader.Locator("span").EvaluateAsync<double>("e => e.getBoundingClientRect().width")).Should().BeLessThanOrEqualTo(1, because: "the header text is not shown");

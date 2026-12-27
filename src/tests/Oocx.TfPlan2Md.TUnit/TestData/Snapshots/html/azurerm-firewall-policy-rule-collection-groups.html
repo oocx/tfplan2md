@@ -89,20 +89,20 @@
 <thead>
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 app-to-dns</code></th><td data-label="Protocols">
-<div><code>UDP</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="🆔 ipg-app, show details"><code>🆔 ipg-app</code></button></div></td><td data-label="Destination">
-<div><code>🌐 10.0.0.4</code></div></td><td data-label="Destination ports">
-<div><button type="button" interestfor="pt-53" popovertarget="pt-53" popovertargetaction="show" aria-label="53, explain port"><code>🔌 53</code></button></div></td><td data-label="Description" data-style="wide">-</td></tr>
-<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 app-to-sql</code></th><td data-label="Protocols">
-<div><code>TCP</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="🆔 ipg-app, show details"><code>🆔 ipg-app</code></button></div></td><td data-label="Destination">
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 app-to-dns</code></th><td>
+<div><code>UDP</code></div></td><td>
+<div><button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="🆔 ipg-app, show details"><code>🆔 ipg-app</code></button></div></td><td>
+<div><code>🌐 10.0.0.4</code></div></td><td data-ports>
+<div><button type="button" interestfor="pt-53" popovertarget="pt-53" popovertargetaction="show" aria-label="53, explain port"><code>🔌 53</code></button></div></td><td data-style="wide">-</td></tr>
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 app-to-sql</code></th><td>
+<div><code>TCP</code></div></td><td>
+<div><button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="🆔 ipg-app, show details"><code>🆔 ipg-app</code></button></div></td><td>
 <ul class="collection">
 <li><del><button type="button" interestfor="rid-1" popovertarget="rid-1" popovertargetaction="show" aria-label="🆔 ipg-old-a, show details"><code>🆔 ipg-old-a</code></button></del></li>
 <li><del><button type="button" interestfor="rid-2" popovertarget="rid-2" popovertargetaction="show" aria-label="🆔 ipg-old-b, show details"><code>🆔 ipg-old-b</code></button></del></li>
 <li><ins><button type="button" interestfor="kaa-0" popovertarget="kaa-0" popovertargetaction="show" aria-label="new_a, known after apply, show reference"><code data-kind="unknown">⏳ new_a</code></button></ins></li>
-<li><ins><button type="button" interestfor="kaa-1" popovertarget="kaa-1" popovertargetaction="show" aria-label="new_b, known after apply, show reference"><code data-kind="unknown">⏳ new_b</code></button></ins></li></ul></td><td data-label="Destination ports">
-<div><button type="button" interestfor="pt-1433" popovertarget="pt-1433" popovertargetaction="show" aria-label="1433, explain port"><code>🔌 1433</code></button></div></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
+<li><ins><button type="button" interestfor="kaa-1" popovertarget="kaa-1" popovertargetaction="show" aria-label="new_b, known after apply, show reference"><code data-kind="unknown">⏳ new_b</code></button></ins></li></ul></td><td data-ports>
+<div><button type="button" interestfor="pt-1433" popovertarget="pt-1433" popovertargetaction="show" aria-label="1433, explain port"><code>🔌 1433</code></button></div></td><td data-style="wide">-</td></tr></tbody></table></section>
 <p class="rule-collection"><strong>🔄 Network rule collection <code>E-to-F</code></strong> — priority <del><code>170</code></del> → <ins><code>175</code></ins>, <code>✅ Allow</code></p>
 <p>No rule changes.</p>
 <p class="rule-collection"><strong>❌ Application rule collection <code>app-old</code></strong> — priority <code>300</code>, <code>⛔ Deny</code></p>
@@ -112,11 +112,11 @@
 <thead>
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col"><abbr title="TLS inspection">TLS</abbr></th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 legacy-out</code></th><td data-label="Protocols">
-<div><code>Http:80</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.9.0.0/24</code></button></div></td><td data-label="Destination">
-<div><code>WindowsUpdate</code></div></td><td data-label="TLS inspection" data-style="icons">
-<div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
+<tr data-change="removed"><td data-style="icons"><span role="img" aria-label="removed" title="removed">❌</span></td><th scope="row"><code>🆔 legacy-out</code></th><td>
+<div><code>Http:80</code></div></td><td>
+<div><button type="button" interestfor="ex-0" popovertarget="ex-0" popovertargetaction="show"><code>🌐 10.9.0.0/24</code></button></div></td><td>
+<div><code>WindowsUpdate</code></div></td><td data-style="icons">
+<div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-style="wide">-</td></tr></tbody></table></section>
 <p class="rule-collection"><strong>🔄 Application rule collection <code>app-web</code></strong> — priority <code>310</code>, <code>✅ Allow</code></p>
 <section class="rule-table" aria-label="Rules of application rule collection app-web of azurerm_firewall_policy_rule_collection_group.a_to_b" tabindex="0">
 <table>
@@ -124,21 +124,21 @@
 <thead>
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col"><abbr title="TLS inspection">TLS</abbr></th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 inspect-out</code></th><td data-label="Protocols">
-<div><code>Https:443</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="🆔 ipg-app, show details"><code>🆔 ipg-app</code></button></div></td><td data-label="Destination">
-<div><code>www.example.com/api</code></div></td><td data-label="TLS inspection" data-style="icons">
-<div><span role="img" aria-label="true" title="true">✅</span></div></td><td data-label="Description" data-style="wide">
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 inspect-out</code></th><td>
+<div><code>Https:443</code></div></td><td>
+<div><button type="button" interestfor="rid-0" popovertarget="rid-0" popovertargetaction="show" aria-label="🆔 ipg-app, show details"><code>🆔 ipg-app</code></button></div></td><td>
+<div><code>www.example.com/api</code></div></td><td data-style="icons">
+<div><span role="img" aria-label="true" title="true">✅</span></div></td><td data-style="wide">
 <div><code>Inspected egress</code></div></td></tr>
-<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 web-out</code></th><td data-label="Protocols">
+<tr data-change="changed"><td data-style="icons"><span role="img" aria-label="changed" title="changed">🔄</span></td><th scope="row"><code>🆔 web-out</code></th><td>
 <ul class="collection">
 <li><code>Https:443</code></li>
-<li><code>Http:80</code></li></ul></td><td data-label="Source">
-<div><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.0.0/24</code></button></div></td><td data-label="Destination">
+<li><code>Http:80</code></li></ul></td><td>
+<div><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.0.0/24</code></button></div></td><td>
 <ul class="collection">
 <li><code>example.com</code></li>
-<li><ins><code>www.example.com</code></ins></li></ul></td><td data-label="TLS inspection" data-style="icons">
-<div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-label="Description" data-style="wide">
+<li><ins><code>www.example.com</code></ins></li></ul></td><td data-style="icons">
+<div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-style="wide">
 <div><code>Web egress</code></div>
 <ul class="collection">
 <li>http_headers: <del><code>X-Env = test</code></del></li>
@@ -150,13 +150,13 @@
 <thead>
 <tr><th scope="col"><span data-hidden>Change</span></th><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col"><abbr title="TLS inspection">TLS</abbr></th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 updates</code></th><td data-label="Protocols">
-<div><code>Https:443</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.0.0/24</code></button></div></td><td data-label="Destination">
+<tr data-change="added"><td data-style="icons"><span role="img" aria-label="added" title="added">➕</span></td><th scope="row"><code>🆔 updates</code></th><td>
+<div><code>Https:443</code></div></td><td>
+<div><button type="button" interestfor="ex-1" popovertarget="ex-1" popovertargetaction="show"><code>🌐 10.0.0.0/24</code></button></div></td><td>
 <ul class="collection">
 <li><code>WindowsUpdate</code></li>
-<li><code>News</code></li></ul></td><td data-label="TLS inspection" data-style="icons">
-<div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
+<li><code>News</code></li></ul></td><td data-style="icons">
+<div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-style="wide">-</td></tr></tbody></table></section>
 <div class="value-popover" popover id="rid-0" role="group" aria-label="Details of 🆔 ipg-app">
 <p>IpGroups <code>🆔 ipg-app</code> <code><span role="img" aria-label="Resource group" title="Resource group">📁</span> rg-hub</code> <code><span role="img" aria-label="Subscription" title="Subscription">🔑</span> 00000000-0000-0000-0000-000000000000</code></p>
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/ipGroups/ipg-app</code></p></div>
@@ -189,17 +189,17 @@
 <thead>
 <tr><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col" colspan="2">Destination</th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="added"><th scope="row"><code>🆔 dns</code></th><td data-label="Protocols">
-<div><code>UDP</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td data-label="Destination">
-<div><code>🌐 168.63.129.16</code></div></td><td data-label="Destination ports">
-<div><button type="button" interestfor="pt-53" popovertarget="pt-53" popovertargetaction="show" aria-label="53, explain port"><code>🔌 53</code></button></div></td><td data-label="Description" data-style="wide">
+<tr data-change="added"><th scope="row"><code>🆔 dns</code></th><td>
+<div><code>UDP</code></div></td><td>
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td>
+<div><code>🌐 168.63.129.16</code></div></td><td data-ports>
+<div><button type="button" interestfor="pt-53" popovertarget="pt-53" popovertargetaction="show" aria-label="53, explain port"><code>🔌 53</code></button></div></td><td data-style="wide">
 <div><code>Azure DNS</code></div></td></tr>
-<tr data-change="added"><th scope="row"><code>🆔 ntp</code></th><td data-label="Protocols">
-<div><code>UDP</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td data-label="Destination">
-<div><code>time.windows.com</code></div></td><td data-label="Destination ports">
-<div><button type="button" interestfor="pt-123" popovertarget="pt-123" popovertargetaction="show" aria-label="123, explain port"><code>🔌 123</code></button></div></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
+<tr data-change="added"><th scope="row"><code>🆔 ntp</code></th><td>
+<div><code>UDP</code></div></td><td>
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td>
+<div><code>time.windows.com</code></div></td><td data-ports>
+<div><button type="button" interestfor="pt-123" popovertarget="pt-123" popovertargetaction="show" aria-label="123, explain port"><code>🔌 123</code></button></div></td><td data-style="wide">-</td></tr></tbody></table></section>
 <p class="rule-collection"><strong>Application rule collection <code>app-allow</code></strong> — priority <code>300</code>, <code>✅ Allow</code></p>
 <section class="rule-table" aria-label="Rules of application rule collection app-allow of azurerm_firewall_policy_rule_collection_group.created" tabindex="0">
 <table>
@@ -207,11 +207,11 @@
 <thead>
 <tr><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col"><abbr title="TLS inspection">TLS</abbr></th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="added"><th scope="row"><code>🆔 github</code></th><td data-label="Protocols">
-<div><code>Https:443</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td data-label="Destination">
-<div><code>github.com</code></div></td><td data-label="TLS inspection" data-style="icons">
-<div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
+<tr data-change="added"><th scope="row"><code>🆔 github</code></th><td>
+<div><code>Https:443</code></div></td><td>
+<div><button type="button" interestfor="ex-2" popovertarget="ex-2" popovertargetaction="show"><code>🌐 10.0.0.0/16</code></button></div></td><td>
+<div><code>github.com</code></div></td><td data-style="icons">
+<div><span role="img" aria-label="false" title="false">❌</span></div></td><td data-style="wide">-</td></tr></tbody></table></section>
 <div class="value-popover" popover id="rid-3" role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub</code></p></div></div></details></article>
 <article class="resource" id="r-azurerm_firewall_policy_rule_collection_group-deleted" data-action="delete" data-address="azurerm_firewall_policy_rule_collection_group.deleted" data-fp="0" data-ft="0">
@@ -233,15 +233,15 @@
 <thead>
 <tr><th scope="col">Rule</th><th scope="col">Protocols</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Translated</th><th scope="col">Description</th></tr></thead>
 <tbody>
-<tr data-change="removed"><th scope="row"><code>🆔 ssh</code></th><td data-label="Protocols">
-<div><code>TCP</code></div></td><td data-label="Source">
-<div><button type="button" interestfor="ex-3" popovertarget="ex-3" popovertargetaction="show"><code>🌐 203.0.113.0/24</code></button></div></td><td data-label="Destination">
+<tr data-change="removed"><th scope="row"><code>🆔 ssh</code></th><td>
+<div><code>TCP</code></div></td><td>
+<div><button type="button" interestfor="ex-3" popovertarget="ex-3" popovertargetaction="show"><code>🌐 203.0.113.0/24</code></button></div></td><td>
 <ul class="collection">
 <li><code>🌐 20.1.2.4</code></li>
-<li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul></td><td data-label="Translated">
+<li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul></td><td>
 <ul class="collection">
 <li><code>jump.internal.example.com</code></li>
-<li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul></td><td data-label="Description" data-style="wide">-</td></tr></tbody></table></section>
+<li><button type="button" interestfor="pt-22" popovertarget="pt-22" popovertargetaction="show" aria-label="22, explain port"><code>🔌 22</code></button></li></ul></td><td data-style="wide">-</td></tr></tbody></table></section>
 <div class="value-popover" popover id="rid-4" role="group" aria-label="Full ID">
 <p>Full ID <code data-wrap="long" data-copy>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub</code></p></div></div></details></article></section></section></main>
 <div class="value-popover" popover="hint" id="pt-53" role="tooltip" aria-label="Port 53">

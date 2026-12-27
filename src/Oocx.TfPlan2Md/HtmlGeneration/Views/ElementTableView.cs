@@ -82,7 +82,12 @@ internal static class ElementTableView
             html.End();
             foreach (var column in columns)
             {
-                html.Start("td").Attribute("data-label", column.Label);
+                html.Start("td");
+                if (column.IsPorts)
+                {
+                    html.Attribute("data-ports");
+                }
+
                 if (column.Style != RuleCellStyle.Normal)
                 {
                     html.Attribute("data-style", column.Style.ToString().ToLowerInvariant());

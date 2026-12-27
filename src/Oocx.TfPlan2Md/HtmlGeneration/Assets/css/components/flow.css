@@ -1,5 +1,5 @@
-/* A Conditional Access policy in four steps (Providers/Shared/Html/PolicyFlowView.cs): side by side, or from top to
-   bottom in a narrow card. The last step is green only while the policy is enforced. */
+/* A Conditional Access policy in four steps (Providers/Shared/Html/PolicyFlowView.cs): side by side. The last
+   step is green only while the policy is enforced. */
 @layer components {
   @scope (.flow) {
     :scope {
@@ -63,17 +63,6 @@
     code {
       white-space: normal;
       overflow-wrap: anywhere;
-    }
-
-    @container (width < 48rem) {
-      :scope {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      > li + li::before {
-        content: "↓" / "";
-        inset: -1.65rem auto auto 0.8rem;
-      }
     }
   }
 }

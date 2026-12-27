@@ -34,13 +34,8 @@ internal sealed record RuleTablePart(string Source, string? Label = null);
 /// <param name="Parts">The merged table columns, in order.</param>
 /// <param name="Style">How the values are shown.</param>
 /// <param name="Short">An abbreviated header, with <see cref="Header"/> as its title, or <c>null</c>.</param>
-/// <param name="CardLabel">The label of the column's line in a rule card when it differs from the header (a ports column
-/// shares its addresses' header), or <c>null</c>.</param>
-internal sealed record RuleTableColumn(string Header, IReadOnlyList<RuleTablePart> Parts, RuleCellStyle Style = RuleCellStyle.Normal, string? Short = null, string? CardLabel = null)
-{
-    /// <summary>Gets the label of the column's line in a rule card.</summary>
-    internal string Label => CardLabel ?? Header;
-}
+/// <param name="IsPorts">Whether it has the ports of the addresses beside it, which share their header.</param>
+internal sealed record RuleTableColumn(string Header, IReadOnlyList<RuleTablePart> Parts, RuleCellStyle Style = RuleCellStyle.Normal, string? Short = null, bool IsPorts = false);
 
 /// <summary>
 /// Lays out the columns of every HTML rule table (firewall rule collections, firewall policy rule collections, NSG
@@ -78,8 +73,8 @@ internal static class RuleTableLayout
                 "Direction" => Merge("Access", RuleCellStyle.Icons, header, "Access", null),
                 "Access" => new RuleTableColumn(header, [new(header)], RuleCellStyle.Icons),
                 "TLS inspection" => new RuleTableColumn(header, [new(header)], RuleCellStyle.Icons, "TLS"),
-                "Source Ports" => new RuleTableColumn("Source", [new(header)], CardLabel: "Source ports"),
-                "Destination Ports" or "Ports" => new RuleTableColumn("Destination", [new(header)], CardLabel: "Destination ports"),
+                "Source Ports" => new RuleTableColumn("Source", [new(header)], IsPorts: true),
+                "Destination Ports" or "Ports" => new RuleTableColumn("Destination", [new(header)], IsPorts: true),
                 "Source Addresses" => Merge("Source", RuleCellStyle.Normal, header, "Source IP Groups", null),
                 "Destination Addresses" => Merge("Destination", RuleCellStyle.Normal, header, "Destination IP Groups", null),
                 "Description" => Merge(header, RuleCellStyle.Wide, header, OtherAttributes, null),

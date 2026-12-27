@@ -15,3 +15,11 @@
 - **Artifacts Produced:** README-2.0-beta.md, website/src/pages/2-0.njk, website/src/styles/pages.css, website/src/assets/reports/
 - **Problems Encountered:** The first run of Gemini ended without a change, because it used a command that its permissions did not allow.
 - **Cost:** 461k tokens, 8 min
+
+### Web Designer (screenshots)
+
+- **Date:** 2026-12-27
+- **Summary:** Added 17 screenshots to the beta page, one for each new view and feature, as the Maintainer asked. The driving session took them from the example reports with `screenshots.cjs` (light and dark, double resolution) and gave the access tree report readable names (`access-tree-principals.json`). Gemini Neon (agy) wrote the page layout and extended the lightbox. The driving session checked it in the browser and corrected the names of the image buttons for screen readers and the enlarged view on phones.
+- **Artifacts Produced:** website/src/assets/screenshots/2-0/, website/src/pages/2-0.njk, website/src/site-assets/js/modules/lightbox.js, website/src/styles/, screenshots.cjs, access-tree-principals.json
+- **Problems Encountered:** The screenshots showed a layout bug in the resource previews of the report. It is fixed on the 2.0 branch, and the example reports contain the fix.
+- **Cost:** 223k tokens, 9 min

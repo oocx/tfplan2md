@@ -9,6 +9,28 @@ function getThemeAwareImageSource(element) {
   return { src1x, src2x };
 }
 
+function getPreviewAlt(element) {
+  if (element.tagName === "IMG") {
+    return element.alt || "Expanded website screenshot";
+  }
+
+  const image = element.querySelector("img");
+  return image?.alt || "Expanded website screenshot";
+}
+
+function applyLightboxWidth(modalImage, element) {
+  const rawWidth = element.dataset.lightboxWidth;
+  const parsedWidth = rawWidth ? Number.parseInt(rawWidth, 10) : Number.NaN;
+
+  if (Number.isFinite(parsedWidth) && parsedWidth > 0) {
+    modalImage.style.width = `${parsedWidth}px`;
+    modalImage.classList.add("lightbox-fitted");
+  } else {
+    modalImage.style.width = "";
+    modalImage.classList.remove("lightbox-fitted");
+  }
+}
+
 export function initLightbox() {
   const modal = document.getElementById("lightbox");
   const modalImage = document.getElementById("lightbox-img");
@@ -20,10 +42,21 @@ export function initLightbox() {
   }
 
   function closeModal() {
+    if (modal.hidden) {
+      return;
+    }
+
+    const triggerToFocus = activeTrigger;
     activeTrigger = null;
     modal.hidden = true;
     modal.classList.remove("active");
+    modalImage.style.width = "";
+    modalImage.classList.remove("lightbox-fitted");
     document.body.style.overflow = "";
+
+    if (triggerToFocus && triggerToFocus.tagName === "BUTTON") {
+      triggerToFocus.focus();
+    }
   }
 
   function openModal(sourceElement) {
@@ -35,9 +68,12 @@ export function initLightbox() {
     activeTrigger = sourceElement;
     modalImage.src = src1x;
     modalImage.srcset = src2x ? `${src1x} 1x, ${src2x} 2x` : "";
+    modalImage.alt = getPreviewAlt(sourceElement);
+    applyLightboxWidth(modalImage, sourceElement);
     modal.hidden = false;
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
+    closeButton.focus();
   }
 
   document.querySelectorAll(".screenshot-clickable, img[data-lightbox-light1x], img[data-light1x]").forEach((element) => {

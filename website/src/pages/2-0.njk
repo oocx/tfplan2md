@@ -10,6 +10,40 @@ pageId: "v2-beta"
 <!-- markdownlint-disable MD013 MD022 MD025 MD031 MD032 MD033 MD040 MD041 MD047 -->
 {% from "components/content-blocks.njk" import heroBlock, sectionHeader %}
 
+{% macro betaScreenshot(name, width, height, alt, label, reportHref, reportName) %}
+<figure class="beta-shot">
+  <button
+    type="button"
+    class="beta-shot-trigger screenshot-clickable"
+    data-lightbox-light1x="assets/screenshots/2-0/{{ name }}-light.webp"
+    data-lightbox-dark1x="assets/screenshots/2-0/{{ name }}-dark.webp"
+    data-lightbox-width="{{ width }}"
+  >
+    <span class="sr-only">Enlarge screenshot:</span>
+    <img
+      src="assets/screenshots/2-0/{{ name }}-light.webp"
+      width="{{ width }}"
+      height="{{ height }}"
+      alt="{{ alt }}"
+      class="beta-shot-img screenshot-light"
+      loading="lazy"
+    >
+    <img
+      src="assets/screenshots/2-0/{{ name }}-dark.webp"
+      width="{{ width }}"
+      height="{{ height }}"
+      alt="{{ alt }}"
+      class="beta-shot-img screenshot-dark"
+      loading="lazy"
+    >
+  </button>
+  <figcaption class="beta-shot-caption">
+    <span class="beta-shot-hint">Click to enlarge</span>
+    <a href="assets/reports/{{ reportHref }}" class="beta-shot-link inline-link" target="_blank" rel="noopener">Open in live report<span class="sr-only">: {{ label }} in {{ reportName }} (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+  </figcaption>
+</figure>
+{% endmacro %}
+
 {{ heroBlock("tfplan2md", "Second pre-release of 2.0 (2.0.0-beta.2). 2.0 adds a self-contained, interactive HTML report next to Markdown, ten analysis views, names for networks and IP addresses, and Terraform 1.16 and 1.17 support. 1.x stays the stable release, and Markdown remains the default.", "hero", "padding: 56px 0 40px;", "font-size: 48px;", {
   highlightText: "2.0 Beta",
   badges: [
@@ -27,98 +61,286 @@ pageId: "v2-beta"
     <h3 class="beta-subhead beta-subhead-first">Ten New Views (HTML only)</h3>
     <p class="doc-text">All ten views are enabled by default during the beta. Pass <code>--no-html-&lt;name&gt;</code> to turn a view off, or <code>--html-&lt;name&gt;</code> to pin it on (defaults can change before the final 2.0 release). Warnings from the network map, traffic matrix, access tree, Conditional Access flow, and lifecycle timeline also appear as review notes in the verdict at the top.</p>
 
-    <div class="beta-views-grid">
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Change map</h4>
-        <p class="beta-view-desc">Summarizes plans with 50 or more resources as one square per resource, grouped by module and sorted by risk, with marks for findings.</p>
-        <p class="beta-view-option">Off: <code>--no-html-change-map</code></p>
+    <div class="beta-feature-list">
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Change map</h4>
+          <p class="beta-view-desc">Summarizes plans with 50 or more resources as one square per resource, grouped by module and sorted by risk, with marks for findings.</p>
+          <p class="beta-view-option">Off: <code>--no-html-change-map</code></p>
+        </div>
+        {{ betaScreenshot(
+          "change-map",
+          1084,
+          593,
+          "Change map view showing 64 resources as colored action squares grouped across 7 modules, with highlight options for All or Replaced or destroyed (15)",
+          "Change map",
+          "replacement-causes.html#change-map-heading",
+          "Replacement Causes and Bulk Changes report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Same change, many resources</h4>
-        <p class="beta-view-desc">Shows a change shared by five or more resources of one type once, lists the resources that also change something else, and adds a filter to hide equal cards.</p>
-        <p class="beta-view-option">Off: <code>--no-html-same-changes</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Same change, many resources</h4>
+          <p class="beta-view-desc">Shows a change shared by five or more resources of one type once, lists the resources that also change something else, and adds a filter to hide equal cards.</p>
+          <p class="beta-view-option">Off: <code>--no-html-same-changes</code></p>
+        </div>
+        {{ betaScreenshot(
+          "same-changes",
+          1084,
+          530,
+          "Same change, many resources view grouping 41 azurerm_storage_account updates: 37 share the same two attribute changes while 4 exceptions with extra changes are listed below",
+          "Same change, many resources",
+          "replacement-causes.html#same-changes-heading",
+          "Replacement Causes and Bulk Changes report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Replacement causes</h4>
-        <p class="beta-view-desc">Draws which edit starts downstream replacements and changes across modules, and states when the plan does not prove a cause.</p>
-        <p class="beta-view-option">Off: <code>--no-html-replacement-causes</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Replacement causes</h4>
+          <p class="beta-view-desc">Draws which edit starts downstream replacements and changes across modules, and states when the plan does not prove a cause.</p>
+          <p class="beta-view-option">Off: <code>--no-html-replacement-causes</code></p>
+        </div>
+        {{ betaScreenshot(
+          "replacement-causes",
+          1084,
+          540,
+          "Replacement causes diagram showing how changing zones on three azurerm_public_ip instances in module.network forces replacement of three downstream azurerm_nat_gateway_public_ip_association resources",
+          "Replacement causes",
+          "replacement-causes.html#replacement-causes-heading",
+          "Replacement Causes and Bulk Changes report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Resource previews</h4>
-        <p class="beta-view-desc">Opens a card from a resource name or ID in the plan with its change, findings, role assignments, and group members.</p>
-        <p class="beta-view-option">Off: <code>--no-html-resource-previews</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Resource previews</h4>
+          <p class="beta-view-desc">Opens a card from a resource name or ID in the plan with its change, findings, role assignments, and group members.</p>
+          <p class="beta-view-option">Off: <code>--no-html-resource-previews</code></p>
+        </div>
+        {{ betaScreenshot(
+          "resource-previews",
+          1088,
+          558,
+          "Resource preview popover opened from subnet_id on azurerm_network_interface worker, showing the planned replacement of module.network.azurerm_subnet.app, its name change from snet-app to snet-apps, its full ID, and an Open resource link",
+          "Resource previews",
+          "replacement-causes.html#r-module-app-azurerm_network_interface-worker",
+          "Replacement Causes and Bulk Changes report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Network map</h4>
-        <p class="beta-view-desc">Draws virtual network address spaces and subnets to scale before and after, and warns about overlapping subnets, out-of-range subnets, or overlapping peered networks.</p>
-        <p class="beta-view-option">Off: <code>--no-html-network-map</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Network map</h4>
+          <p class="beta-view-desc">Draws virtual network address spaces and subnets to scale before and after, and warns about overlapping subnets, out-of-range subnets, or overlapping peered networks.</p>
+          <p class="beta-view-option">Off: <code>--no-html-network-map</code></p>
+        </div>
+        {{ betaScreenshot(
+          "network-map",
+          1084,
+          545,
+          "Network map for azurerm_virtual_network shop showing Before and After subnet layouts to scale, with red hatched conflict zones and warnings for overlapping subnets aks and jobs and an overlap with peered network vnet-reporting",
+          "Network map",
+          "policies-and-networks.html#r-azurerm_virtual_network-shop",
+          "Policies and Peered Networks report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Traffic matrix</h4>
-        <p class="beta-view-desc">Shows which sources reach which ports in a network security group before and after, names the deciding rule, and warns about management ports that open to the Internet or rules that never take effect.</p>
-        <p class="beta-view-option">Off: <code>--no-html-traffic-matrix</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Traffic matrix</h4>
+          <p class="beta-view-desc">Shows which sources reach which ports in a network security group before and after, names the deciding rule, and warns about management ports that open to the Internet or rules that never take effect.</p>
+          <p class="beta-view-option">Off: <code>--no-html-traffic-matrix</code></p>
+        </div>
+        {{ betaScreenshot(
+          "traffic-matrix",
+          1084,
+          572,
+          "Inbound traffic matrix for azurerm_network_security_group web mapping sources against ports 22, 443, and 8080, highlighting cells that change from Blocked to Allowed with deciding rules and warning that port 22 opens to 198.51.100.24/32",
+          "Traffic matrix",
+          "network-names.html#r-azurerm_network_security_group-web",
+          "Network Names and Security Review report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Access tree</h4>
-        <p class="beta-view-desc">Shows who gets access to what through Azure role assignments, including eligible roles and inherited access, and warns about wider scopes or roles that can grant access.</p>
-        <p class="beta-view-option">Off: <code>--no-html-access-tree</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Access tree</h4>
+          <p class="beta-view-desc">Shows who gets access to what through Azure role assignments, including eligible roles and inherited access, and warns about wider scopes or roles that can grant access.</p>
+          <p class="beta-view-option">Off: <code>--no-html-access-tree</code></p>
+        </div>
+        {{ betaScreenshot(
+          "access-tree",
+          1084,
+          620,
+          "Access tree titled Who has access to what with principal filter buttons and nested scopes from management groups down to subscription, resource group, and Key Vault, showing added, removed, conditional, and eligible Azure role assignments",
+          "Access tree",
+          "access-tree.html#access-heading",
+          "Access Tree and Traffic Matrix report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Conditional Access flow</h4>
-        <p class="beta-view-desc">Shows an <code>azuread</code> or <code>msgraph</code> policy as Who, To what, When, and Then, and warns about new exclusions, removed grant controls, or off and report-only states.</p>
-        <p class="beta-view-option">Off: <code>--no-html-conditional-access-flow</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Conditional Access flow</h4>
+          <p class="beta-view-desc">Shows an <code>azuread</code> or <code>msgraph</code> policy as Who, To what, When, and Then, and warns about new exclusions, removed grant controls, or off and report-only states.</p>
+          <p class="beta-view-option">Off: <code>--no-html-conditional-access-flow</code></p>
+        </div>
+        {{ betaScreenshot(
+          "conditional-access-flow",
+          1084,
+          620,
+          "Conditional Access flow for azuread_conditional_access_policy admins showing Who, To what, When, and Then columns with added and removed items, plus warnings for newly excluded External Contractors and removed MFA grant control",
+          "Conditional Access flow",
+          "policies-and-networks.html#r-azuread_conditional_access_policy-admins",
+          "Policies and Peered Networks report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Lifecycle timeline</h4>
-        <p class="beta-view-desc">Shows how long storage management policy rules keep data in each tier before deletion, and warns about earlier deletion, wider deletion scope, or early tier-exit fees.</p>
-        <p class="beta-view-option">Off: <code>--no-html-lifecycle-timeline</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Lifecycle timeline</h4>
+          <p class="beta-view-desc">Shows how long storage management policy rules keep data in each tier before deletion, and warns about earlier deletion, wider deletion scope, or early tier-exit fees.</p>
+          <p class="beta-view-option">Off: <code>--no-html-lifecycle-timeline</code></p>
+        </div>
+        {{ betaScreenshot(
+          "lifecycle-timeline",
+          1084,
+          620,
+          "Lifecycle timeline for azurerm_storage_management_policy logs showing Before and After bars across Start, Cool, and Archive tiers where deletion moves earlier from 365 to 180 days, with warnings above about earlier deletion and archive fees",
+          "Lifecycle timeline",
+          "policies-and-networks.html#r-azurerm_storage_management_policy-logs",
+          "Policies and Peered Networks report"
+        ) }}
       </article>
 
-      <article class="beta-view-card">
-        <h4 class="beta-view-title">Value explanations</h4>
-        <p class="beta-view-desc">Explains IPv4 ranges, durations, Container Apps job schedules, storage replication types, and App Service plan sizes, comparing both sides when values change.</p>
-        <p class="beta-view-option">Off: <code>--no-html-value-explanations</code></p>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Value explanations</h4>
+          <p class="beta-view-desc">Explains IPv4 ranges, durations, Container Apps job schedules, storage replication types, and App Service plan sizes, comparing both sides when values change.</p>
+          <p class="beta-view-option">Off: <code>--no-html-value-explanations</code></p>
+        </div>
+        {{ betaScreenshot(
+          "value-explanations",
+          1079,
+          322,
+          "Value explanation popover on azurerm_storage_account main[9] comparing account_replication_type before (GRS, replicated asynchronously to a second region) and after (LRS, copies in one datacenter only)",
+          "Value explanations",
+          "replacement-causes.html#r-module-shop_neu-azurerm_storage_account-main-9-",
+          "Replacement Causes and Bulk Changes report"
+        ) }}
       </article>
     </div>
 
-    <div class="beta-info-grid">
-      <div class="beta-info-card">
-        <h3>Names for Networks and IP Addresses</h3>
+    <h3 class="beta-subhead">Names for Networks and IP Addresses</h3>
+    <article class="beta-feature-row beta-feature-row-standalone">
+      <div class="beta-feature-text">
         <p class="doc-text">In both HTML and Markdown, readable names appear next to addresses, such as <code>10.20.4.0/24 (snet-app)</code> or <code>10.10.5.31 (in snet-build)</code>, so unnamed addresses stand out.</p>
         <p class="doc-text">Resources in the plan provide names automatically, and <code>--network-mapping</code> adds external networks. <a href="#network-names" class="inline-link">See network mapping setup</a>.</p>
       </div>
+      {{ betaScreenshot(
+        "network-names",
+        1055,
+        331,
+        "NSG Security Rules table displaying readable network names such as snet-app, snet-web, office-berlin, and vm-build-01 below addresses, while unnamed address 198.51.100.24/32 stands out without a name",
+        "Names below addresses in security rules",
+        "network-names.html#r-azurerm_network_security_group-web",
+        "Network Names and Security Review report"
+      ) }}
+    </article>
 
-      <div class="beta-info-card">
-        <h3>Terraform 1.16 and 1.17</h3>
-        <ul class="beta-list">
-          <li><strong>Replace, keep old:</strong> <code>destroy = false</code> replacements have their own action so reviewers see that the old object stays in place without Terraform.</li>
-          <li><strong>Failed checks:</strong> A section after the summary lists failed <code>check</code> blocks, preconditions, postconditions, and variable or output conditions with their messages.</li>
-          <li><strong>Reasons and actions:</strong> Replaced and destroyed resources state why, and actions show what happens when they fail and which resource called them.</li>
-        </ul>
-      </div>
+    <h3 class="beta-subhead">Terraform 1.16 and 1.17</h3>
+    <div class="beta-feature-list">
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Replace, keep old</h4>
+          <p class="beta-view-desc"><code>destroy = false</code> replacements have their own action so reviewers see that the old object stays in place without Terraform.</p>
+        </div>
+        {{ betaScreenshot(
+          "replace-keep-old",
+          1084,
+          346,
+          "Replace, keep old resource card for azurerm_storage_account archive with a warning banner explaining that destroy = false leaves the old object unmanaged in place, and attribute diffs for location and name",
+          "Replace, keep old",
+          "comprehensive-demo.html#r-azurerm_storage_account-archive",
+          "Comprehensive Demo report"
+        ) }}
+      </article>
 
-      <div class="beta-info-card">
-        <h3>Reworked Navigator (HTML only)</h3>
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Failed checks</h4>
+          <p class="beta-view-desc">A section after the summary lists failed <code>check</code> blocks, preconditions, postconditions, and variable or output conditions with their messages.</p>
+        </div>
+        {{ betaScreenshot(
+          "failed-checks",
+          1084,
+          205,
+          "Checks section summarizing 1 failed, 1 known after apply, and 1 passed check, with a table row for check.app_certificate showing Failed and the message that the certificate of app.example.com expires in 5 days",
+          "Failed checks",
+          "comprehensive-demo.html#checks-heading",
+          "Comprehensive Demo report"
+        ) }}
+      </article>
+
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Reason for a destroyed or replaced resource</h4>
+          <p class="beta-view-desc">Replaced and destroyed resources state why Terraform plans to replace or destroy them.</p>
+        </div>
+        {{ betaScreenshot(
+          "destroy-reason",
+          1084,
+          390,
+          "Destroy resource card for azurerm_storage_account legacy displaying the reason banner Destroyed because the resource is no longer in the configuration above its attributes",
+          "Destroy reason",
+          "comprehensive-demo.html#r-azurerm_storage_account-legacy",
+          "Comprehensive Demo report"
+        ) }}
+      </article>
+
+      <article class="beta-feature-row">
+        <div class="beta-feature-text">
+          <h4 class="beta-view-title">Actions</h4>
+          <p class="beta-view-desc">Actions show what happens when they fail and which resource called them.</p>
+        </div>
+        {{ betaScreenshot(
+          "actions",
+          1055,
+          294,
+          "Actions section for action.azapi_resource_action.rotate_key showing Trigger after_update, Triggered by azurerm_storage_account.data, and If it fails set to Show a warning and continue",
+          "Actions",
+          "comprehensive-demo.html#r-azurerm_storage_account-data",
+          "Comprehensive Demo report"
+        ) }}
+      </article>
+    </div>
+
+    <h3 class="beta-subhead">Reworked Navigator (HTML only)</h3>
+    <article class="beta-feature-row beta-feature-row-narrow beta-feature-row-standalone">
+      <div class="beta-feature-text">
         <p class="doc-text">Resource names lead each entry. Every module shows its change counts alongside a bar of the mix of actions.</p>
         <p class="doc-text">Resources with static analysis findings carry a badge with the finding count and highest severity. Selecting an entry jumps to and opens its card.</p>
       </div>
+      {{ betaScreenshot(
+        "navigator",
+        424,
+        700,
+        "Reworked Resources navigator sidebar showing root and module.network with resource names leading each row, per-module action counts and color mix bars, and severity badges on resources with static analysis findings",
+        "Reworked navigator",
+        "comprehensive-demo.html",
+        "Comprehensive Demo report"
+      ) }}
+    </article>
 
-      <div class="beta-info-card">
-        <h3>Bug Fixes Since 2.0.0-beta.1</h3>
-        <ul class="beta-list">
-          <li><strong>Secrets in JSON text:</strong> When a <code>jsonencode</code> attribute becomes sensitive, unchanged secrets in the old text stay hidden while the rest stays visible.</li>
-          <li><strong>Parent-child matching:</strong> Subnets, routes, NSG rules, and DNS records match the right parent across resource groups instead of merging under the first matching name.</li>
-          <li><strong>Finding icons (HTML):</strong> Resources with several findings show the icon of the highest severity.</li>
-        </ul>
-      </div>
+    <div class="beta-info-card">
+      <h3>Bug Fixes Since 2.0.0-beta.1</h3>
+      <ul class="beta-list">
+        <li><strong>Secrets in JSON text:</strong> When a <code>jsonencode</code> attribute becomes sensitive, unchanged secrets in the old text stay hidden while the rest stays visible.</li>
+        <li><strong>Parent-child matching:</strong> Subnets, routes, NSG rules, and DNS records match the right parent across resource groups instead of merging under the first matching name.</li>
+        <li><strong>Finding icons (HTML):</strong> Resources with several findings show the icon of the highest severity.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -328,6 +550,22 @@ pageId: "v2-beta"
     {{ sectionHeader("Names for Networks and IP Addresses", "Put readable names next to CIDR ranges and IP addresses in both Markdown and HTML so unknown addresses stand out immediately.") }}
 
     <p class="doc-text">Virtual networks, subnets, network interfaces, private endpoints, public IP addresses and prefixes, load balancers, firewalls, and local network gateways of <code>azurerm</code> (plus virtual networks and subnets of <code>azapi</code>) supply names automatically from the plan, including data sources and unchanged resources. Use <code>--network-mapping &lt;file&gt;</code> to name networks outside the plan, or <code>--no-network-names</code> to disable names altogether.</p>
+
+    <article class="beta-feature-row beta-feature-row-standalone">
+      <div class="beta-feature-text">
+        <h3 class="beta-view-title">Address Details Popover (HTML)</h3>
+        <p class="beta-view-desc">Selecting a named address or CIDR range opens a popover with its name, description, full resource ID, enclosing network, and whether the entry came from the plan or a mapping file.</p>
+      </div>
+      {{ betaScreenshot(
+        "network-name-details",
+        1055,
+        614,
+        "Firewall Rule Changes table with an open address details popover for 10.10.5.31 showing subnet snet-build (10.10.5.0/24), its description, full Azure resource ID, enclosing network vnet-hub, and source file network-names-mapping.json",
+        "Network name details popover",
+        "network-names.html#r-azurerm_firewall_network_rule_collection-shop",
+        "Network Names and Security Review report"
+      ) }}
+    </article>
 
     <div class="install-methods">
       <div class="method-card">

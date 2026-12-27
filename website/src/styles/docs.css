@@ -759,6 +759,20 @@
     /* No max-width/max-height - let the image be its natural size and allow scrolling */
 }
 
+.lightbox-content.lightbox-fitted {
+    max-width: calc(100% - 48px);
+    height: auto;
+    margin-top: 64px;
+}
+
+/* On a phone, an image that fits the window is hardly larger than on the page: show it in full size and scroll */
+@media (max-width: 768px) {
+    .lightbox-content.lightbox-fitted {
+        max-width: none;
+        margin-inline: 16px;
+    }
+}
+
 .lightbox-close {
     position: absolute;
     top: 20px;
@@ -776,6 +790,11 @@
 
 .lightbox-close:hover {
     color: #ccc;
+}
+
+.lightbox-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
 }
 
 .screenshot-clickable {

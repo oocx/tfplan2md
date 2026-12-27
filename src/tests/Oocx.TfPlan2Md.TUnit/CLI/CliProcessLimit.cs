@@ -15,7 +15,7 @@ public sealed class CliProcessLimit : IParallelLimit
     /// enough: the output of a process is read on thread pool threads, which long synchronous tests can occupy for
     /// more than ten seconds.
     /// </summary>
-    internal const int TestTimeout = 60_000;
+    internal const int TestTimeout = 90_000;
 
     /// <summary>Gets the number of tests: one for each core.</summary>
     public int Limit => Environment.ProcessorCount;

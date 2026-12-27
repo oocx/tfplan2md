@@ -66,9 +66,9 @@ internal static class InsightPlans
     /// <returns>The text; each heading, list item, paragraph, row and note starts a new line.</returns>
     internal static string Text(string markup)
     {
-        var lines = System.Text.RegularExpressions.Regex.Replace(markup, "<(?:h[2-6]|li|p|div|tr|small|summary)\\b[^>]*>", "\n", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
-        var text = System.Text.RegularExpressions.Regex.Replace(lines, "</t[dh]><t[dh][^>]*>", " | ", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
-        text = System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", string.Empty, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+        var lines = System.Text.RegularExpressions.Regex.Replace(markup, "<(?:h[2-6]|li|p|div|tr|small|summary)\\b[^>]*>", "\n", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1.5));
+        var text = System.Text.RegularExpressions.Regex.Replace(lines, "</t[dh]><t[dh][^>]*>", " | ", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1.5));
+        text = System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", string.Empty, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1.5));
         return string.Join('\n', System.Net.WebUtility.HtmlDecode(text).Replace('\u00A0', ' ').Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
     }
 

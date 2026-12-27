@@ -16,7 +16,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 public class HtmlInsightBrowserTests
 {
     /// <summary>How long a test waits for a popover: the interest delay is half a second.</summary>
-    private const float PopoverWait = 5000;
+    private const float PopoverWait = 7500;
 
     /// <summary>The squares that are not dimmed.</summary>
     private const string ActiveSquares = "() => [...document.querySelectorAll('.change-map a')].filter(a => getComputedStyle(a, '::before').opacity === '1').length";

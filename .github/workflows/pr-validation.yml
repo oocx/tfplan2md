@@ -269,7 +269,7 @@ jobs:
 
       - name: Test (Docker category)
         run: |
-          scripts/test-with-timeout.sh --timeout-seconds 120 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category=Docker]" --report-trx
+          scripts/test-with-timeout.sh --timeout-seconds 180 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category=Docker]" --report-trx
 
       - name: Verify Docker tests ran
         if: success() || failure()
@@ -320,7 +320,7 @@ jobs:
       - name: Test
         id: test
         run: |
-          scripts/test-with-timeout.sh --timeout-seconds 360 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category!=Docker]" --report-trx --coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura
+          scripts/test-with-timeout.sh --timeout-seconds 540 -- dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --configuration Release --no-build --results-directory ${{ github.workspace }}/TestResults -- --treenode-filter "/**[Category!=Docker]" --report-trx --coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura
 
       - name: Generate coverage report
         if: success() || failure()
@@ -524,11 +524,11 @@ jobs:
 
       - name: Smoke test native ARM64 scratch image
         env:
-          # The limit for 2.0 (maintainer decision 2026-12-26, feature 171); 1.x had 1,760,000. Measured 2,116,452
-          # after the first three of ten new report views. The growth is HTML code, its stylesheet and code moved into Reporting; the linker maps have no
-          # run-time regular expression, JsonSerializer or Brotli (ADR-015). See
+          # The limit for 2.0 (maintainer decision 2026-12-27, feature 171); 1.x had 1,760,000. Measured 2,325,128 with all
+          # ten new report views. This limit no longer finds a returned run-time regular expression, JsonSerializer or
+          # Brotli (ADR-015) by itself, so compare the size with the last run. See
           # docs/features/170-reduce-binary-size/measurements.md for 1.x.
-          MAX_IMAGE_BYTES: "2350000"
+          MAX_IMAGE_BYTES: "3525000"
         run: |
           set -euo pipefail
           image_size=$(docker image inspect tfplan2md-arm64-native:latest --format '{{.Size}}')

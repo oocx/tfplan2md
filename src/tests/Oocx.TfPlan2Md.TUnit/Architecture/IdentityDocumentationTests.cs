@@ -12,7 +12,7 @@ namespace Oocx.TfPlan2Md.TUnit.Architecture;
 [Category("Unit")]
 public class IdentityDocumentationTests
 {
-    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(7.5);
 
     /// <summary>The specification's pattern for a name followed by its identifier in parentheses or brackets.</summary>
     private static readonly Regex OldInlineFormat = new(

@@ -47,7 +47,7 @@ The `scripts/test-with-timeout.sh` wrapper automatically:
 
 1. Changes to the `src/` directory (where `global.json` with `"runner": "Microsoft.Testing.Platform"` exists)
 2. Normalizes any `src/`-prefixed paths in arguments
-3. Enforces a timeout to prevent hung test runs (default 120 seconds)
+3. Enforces a timeout to prevent hung test runs (default 180 seconds)
 
 **Why direct `dotnet test` fails**: Running from repo root activates VSTest mode (no `global.json`), which doesn't support `--solution`, `--project`, or `--treenode-filter` flags. The wrapper ensures tests run from `src/` directory to activate Microsoft.Testing.Platform mode.
 
@@ -78,7 +78,7 @@ scripts/test-with-timeout.sh -- dotnet test --solution src/tfplan2md.slnx --no-b
 ### Override Timeout (for slow tests)
 
 ```bash
-scripts/test-with-timeout.sh --timeout-seconds 300 -- dotnet test --solution src/tfplan2md.slnx
+scripts/test-with-timeout.sh --timeout-seconds 450 -- dotnet test --solution src/tfplan2md.slnx
 ```
 
 ### Run Specific Project Tests
@@ -190,10 +190,10 @@ git commit -m "feat: implement my feature"
 **Cause**: Running `dotnet test` directly from repo root (VSTest mode doesn't support `--solution`/`--project` flags)
 **Solution**: Use `scripts/test-with-timeout.sh` wrapper
 
-### Error: Timeout after 120 seconds
+### Error: Timeout after 180 seconds
 
 **Cause**: Tests taking longer than default timeout
-**Solution**: Increase timeout with `--timeout-seconds 300` (or higher)
+**Solution**: Increase timeout with `--timeout-seconds 450` (or higher)
 
 ### Error: Test not found with `--treenode-filter`
 

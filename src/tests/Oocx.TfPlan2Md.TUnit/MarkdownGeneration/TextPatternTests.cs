@@ -201,7 +201,7 @@ public partial class TextPatternTests
 
     /// <summary>Creates the reference with the options the application used before.</summary>
     private static Regex CreateReference(string pattern)
-        => new(pattern, RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(10));
+        => new(pattern, RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(15));
 
     /// <summary>Creates all texts up to a length from an alphabet.</summary>
     private static IEnumerable<string> CreateAllTexts(string alphabet, int maxLength)

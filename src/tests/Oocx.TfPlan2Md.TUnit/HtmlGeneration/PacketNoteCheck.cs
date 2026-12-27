@@ -15,7 +15,7 @@ internal static class PacketNoteCheck
     private static readonly string[] Protocols = ["TCP", "UDP", "ICMP", "ESP", "AH"];
     private static readonly string[] PortProtocols = ["TCP", "UDP"];
     private static readonly string[] PortAttributes = ["destination_port_range", "destination_port_ranges", "source_port_range", "source_port_ranges"];
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(15);
 
     /// <summary>What is true for a port, a protocol, an address and what is behind the group, whatever the plan does not show.</summary>
     [Flags]

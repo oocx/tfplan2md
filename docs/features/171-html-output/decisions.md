@@ -1307,6 +1307,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-27 | — | Printing on paper is not a goal either. Both are documented as non-goals ([specification.md](specification.md) §2.8). Both requirements were added by Claude, not by the Maintainer: phones in the specification of the new views (rule 5, and the success criterion with 390 pixels), print in R11, §2.5 and the same rule 5. |
 | 2026-12-27 | — | The print layout of 2.0.0-beta.1 is removed from 2.0, and with it the CSS rules that can never apply at 1052 pixels or wider. |
 | 2026-12-27 | — | Delivery step 4 of the new views (access tree, traffic matrix, their review notes) is approved in the HTML preview, with the choices in the Handoff section. All ten new views are done and approved. |
+| 2026-12-27 | — | All file size and time limits rise by half, because work close to a limit often caused rework. Native ARM64 image 3,525,000 bytes (2,350,000 before), report with 1,000 resources 7,500,000 bytes (5,000,000), demo report 450,000 bytes (300,000), and the size guards of the single views. Time limits of tests, test scripts, reviews, UAT watchers and CI jobs too. So the image limit no longer finds a returned run-time regular expression, JsonSerializer or Brotli (ADR-015); compare the printed size with the last run. The limit of 1.x on `main` stays. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

@@ -64,8 +64,8 @@ internal static class PacketCheck
         {
             var caption = Plain(Between(matrix, "<caption>", "</caption>"));
             var inbound = caption.StartsWith("Inbound", StringComparison.Ordinal);
-            var own = caption.Contains(" to ", StringComparison.Ordinal) || caption.Contains(" from ", StringComparison.Ordinal) ? Regex.Replace(caption, "^\\w+ traffic (?:to|from) ", string.Empty, RegexOptions.None, TimeSpan.FromSeconds(1)) : "all addresses";
-            var columns = Regex.Matches(Between(matrix, "<thead>", "</thead>"), "<th scope=\"col\">(.*?)</th>", RegexOptions.None, TimeSpan.FromSeconds(1)).Skip(1).Select(match => Plain(match.Groups[1].Value)).ToList();
+            var own = caption.Contains(" to ", StringComparison.Ordinal) || caption.Contains(" from ", StringComparison.Ordinal) ? Regex.Replace(caption, "^\\w+ traffic (?:to|from) ", string.Empty, RegexOptions.None, TimeSpan.FromSeconds(1.5)) : "all addresses";
+            var columns = Regex.Matches(Between(matrix, "<thead>", "</thead>"), "<th scope=\"col\">(.*?)</th>", RegexOptions.None, TimeSpan.FromSeconds(1.5)).Skip(1).Select(match => Plain(match.Groups[1].Value)).ToList();
             var rules = before.Concat(after).Where(rule => IsDirection(rule, inbound)).ToArray();
             var kinds = columns.Select((_, index) => Kinds(columns, index, rules).ToList()).ToList();
             var worldsBefore = Worlds(before.Where(rule => IsDirection(rule, inbound)).ToArray()).ToList();
@@ -84,7 +84,7 @@ internal static class PacketCheck
                 for (var index = 0; index < columns.Count; index++)
                 {
                     var packets = ends.SelectMany(end => kinds[index].Select(kind => new Packet(kind.Protocol, kind.Port, kind.SourcePort, end.Own, end.Other))).ToList();
-                    var sides = Regex.Matches(cells[index], "Allowed|Blocked|Not certain", RegexOptions.None, TimeSpan.FromSeconds(1)).Select(match => match.Value).ToList();
+                    var sides = Regex.Matches(cells[index], "Allowed|Blocked|Not certain", RegexOptions.None, TimeSpan.FromSeconds(1.5)).Select(match => match.Value).ToList();
                     var where = $"{caption} | {name} | {columns[index]}: {cells[index]}";
                     if (packets.Count == 0 || sides.Count is 0 or > 2)
                     {
@@ -332,7 +332,7 @@ internal static class PacketCheck
     /// <summary>Reads a column header: "22 (TCP, SSH)", "53 (TCP, UDP, DNS)" or "TCP 22, 80; UDP all other ports; ICMP".</summary>
     private static IEnumerable<(string Protocol, string Ports)> Items(string column)
     {
-        var small = Regex.Match(column, "^(.*) \\((.*)\\)$", RegexOptions.None, TimeSpan.FromSeconds(1));
+        var small = Regex.Match(column, "^(.*) \\((.*)\\)$", RegexOptions.None, TimeSpan.FromSeconds(1.5));
         return small.Success && small.Groups[2].Value.Split(", ").Any(word => word is "TCP" or "UDP")
             ? small.Groups[2].Value.Split(", ").Where(word => word is "TCP" or "UDP").Select(protocol => (protocol, small.Groups[1].Value))
             : column.Split("; ").Select(item => (item.Split(' ')[0], item.Contains(' ', StringComparison.Ordinal) ? item[(item.IndexOf(' ', StringComparison.Ordinal) + 1)..] : string.Empty));
@@ -406,7 +406,7 @@ internal static class PacketCheck
 
     private static string Plain(string markup)
     {
-        var text = Regex.Replace(markup, "<small>(.*?)</small>", " ($1)", RegexOptions.None, TimeSpan.FromSeconds(1));
-        return WebUtility.HtmlDecode(Regex.Replace(text, "^[^<>]*>|<[^>]*>", string.Empty, RegexOptions.None, TimeSpan.FromSeconds(1))).Trim();
+        var text = Regex.Replace(markup, "<small>(.*?)</small>", " ($1)", RegexOptions.None, TimeSpan.FromSeconds(1.5));
+        return WebUtility.HtmlDecode(Regex.Replace(text, "^[^<>]*>|<[^>]*>", string.Empty, RegexOptions.None, TimeSpan.FromSeconds(1.5))).Trim();
     }
 }

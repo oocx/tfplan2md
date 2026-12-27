@@ -155,7 +155,7 @@ public class MarkdownInvariantTests
     public void Invariant_NoBlankLinesBetweenTableRows_AllPlans()
     {
         var violations = new List<(string File, int Count)>();
-        var pattern = new Regex(@"(?<=\|[^\n]*)\n[ \t]*\n(?=[ \t]*\|)", RegexOptions.None, TimeSpan.FromSeconds(2));
+        var pattern = new Regex(@"(?<=\|[^\n]*)\n[ \t]*\n(?=[ \t]*\|)", RegexOptions.None, TimeSpan.FromSeconds(3));
 
         foreach (var planPath in GetTestPlanPaths())
         {
@@ -200,7 +200,7 @@ public class MarkdownInvariantTests
                 // Check if this line starts with | but doesn't end with |
                 // That would indicate a broken row (newline inside cell)
                 // Exception: separator row like |---|---|
-                if (line.TrimStart().StartsWith('|') && !line.TrimEnd().EndsWith('|') && !Regex.IsMatch(line, @"^\|[-:\s|]+$", RegexOptions.None, TimeSpan.FromSeconds(1)))
+                if (line.TrimStart().StartsWith('|') && !line.TrimEnd().EndsWith('|') && !Regex.IsMatch(line, @"^\|[-:\s|]+$", RegexOptions.None, TimeSpan.FromSeconds(1.5)))
                 {
                     violations.Add((Path.GetFileName(planPath), i + 1));
                 }
@@ -266,7 +266,7 @@ public class MarkdownInvariantTests
                 var line = lines[i];
 
                 // Check for headings (# at start of line)
-                if (Regex.IsMatch(line, @"^#{1,6}\s", RegexOptions.None, TimeSpan.FromSeconds(1)))
+                if (Regex.IsMatch(line, @"^#{1,6}\s", RegexOptions.None, TimeSpan.FromSeconds(1.5)))
                 {
                     // Check line before (except for first line)
                     if (i > 0 && !string.IsNullOrWhiteSpace(lines[i - 1]))
@@ -304,8 +304,8 @@ public class MarkdownInvariantTests
         {
             var markdown = RenderPlan(planPath);
 
-            var openTags = Regex.Count(markdown, @"<details(?:\s[^>]*)?>", RegexOptions.None, TimeSpan.FromSeconds(1));
-            var closeTags = Regex.Count(markdown, @"</details>", RegexOptions.None, TimeSpan.FromSeconds(1));
+            var openTags = Regex.Count(markdown, @"<details(?:\s[^>]*)?>", RegexOptions.None, TimeSpan.FromSeconds(1.5));
+            var closeTags = Regex.Count(markdown, @"</details>", RegexOptions.None, TimeSpan.FromSeconds(1.5));
 
             if (openTags != closeTags)
             {
@@ -330,8 +330,8 @@ public class MarkdownInvariantTests
         {
             var markdown = RenderPlan(planPath);
 
-            var openTags = Regex.Count(markdown, @"<summary>", RegexOptions.None, TimeSpan.FromSeconds(1));
-            var closeTags = Regex.Count(markdown, @"</summary>", RegexOptions.None, TimeSpan.FromSeconds(1));
+            var openTags = Regex.Count(markdown, @"<summary>", RegexOptions.None, TimeSpan.FromSeconds(1.5));
+            var closeTags = Regex.Count(markdown, @"</summary>", RegexOptions.None, TimeSpan.FromSeconds(1.5));
 
             if (openTags != closeTags)
             {
@@ -359,7 +359,7 @@ public class MarkdownInvariantTests
     {
         var violations = new List<string>();
         var plansWithLegend = 0;
-        var guidPattern = new Regex(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}", RegexOptions.None, TimeSpan.FromSeconds(2));
+        var guidPattern = new Regex(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}", RegexOptions.None, TimeSpan.FromSeconds(3));
         var mappingPath = Path.Combine(Path.GetTempPath(), $"tfplan2md-147-invariant-{Guid.NewGuid():N}.json");
         try
         {
@@ -390,12 +390,12 @@ public class MarkdownInvariantTests
                     violations.Add($"{file}: marker character in output");
                 }
 
-                if (Regex.Count(markdown, @"<details(?:\s[^>]*)?>", RegexOptions.None, TimeSpan.FromSeconds(1)) != Regex.Count(markdown, "</details>", RegexOptions.None, TimeSpan.FromSeconds(1)))
+                if (Regex.Count(markdown, @"<details(?:\s[^>]*)?>", RegexOptions.None, TimeSpan.FromSeconds(1.5)) != Regex.Count(markdown, "</details>", RegexOptions.None, TimeSpan.FromSeconds(1.5)))
                 {
                     violations.Add($"{file}: unbalanced <details>");
                 }
 
-                if (Regex.Count(markdown, "<summary>", RegexOptions.None, TimeSpan.FromSeconds(1)) != Regex.Count(markdown, "</summary>", RegexOptions.None, TimeSpan.FromSeconds(1)))
+                if (Regex.Count(markdown, "<summary>", RegexOptions.None, TimeSpan.FromSeconds(1.5)) != Regex.Count(markdown, "</summary>", RegexOptions.None, TimeSpan.FromSeconds(1.5)))
                 {
                     violations.Add($"{file}: unbalanced <summary>");
                 }
@@ -411,7 +411,7 @@ public class MarkdownInvariantTests
                     violations.Add($"{file}: name written as HTML in a table");
                 }
 
-                if (markdown.Split('\n').Any(line => line.StartsWith("| A&#124;B", StringComparison.Ordinal) && Regex.Count(line, @"(?<!\\)\|", RegexOptions.None, TimeSpan.FromSeconds(1)) != 4))
+                if (markdown.Split('\n').Any(line => line.StartsWith("| A&#124;B", StringComparison.Ordinal) && Regex.Count(line, @"(?<!\\)\|", RegexOptions.None, TimeSpan.FromSeconds(1.5)) != 4))
                 {
                     violations.Add($"{file}: legend row with the wrong number of cells");
                 }

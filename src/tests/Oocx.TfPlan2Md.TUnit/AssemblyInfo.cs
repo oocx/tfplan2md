@@ -1,3 +1,3 @@
 using TUnit.Core;
 
-[assembly: Timeout(10_000)]
+[assembly: Timeout(15_000)]

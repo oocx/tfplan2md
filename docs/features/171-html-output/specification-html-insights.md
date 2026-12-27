@@ -268,16 +268,16 @@ resource.
 
 ## Size
 
-The Maintainer raised both limits on 2026-12-26, after step 1. Each delivery step still measures them with all views on.
+The Maintainer raised both limits by half on 2026-12-27, after the last step, because work close to a limit caused rework.
 
 | Limit | Allowed | Last measured | Left |
 |---|---|---|---|
-| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,640,258 bytes (step 4, with 400 links between resources). Plans made to find the end: 4,939,656 bytes for 100 networks, 200 Conditional Access policies and 200 storage policies; **5,122,202 bytes for 300 changed security groups and 300 role assignments** | about 360,000 bytes; the last plan is over the limit, which is accepted |
-| Native ARM64 image (R10) | 2,350,000 bytes | 2,325,128 bytes (after step 4) | 24,872 bytes |
+| Report with 1,000 resources (R8) | 7,500,000 bytes | 4,640,258 bytes (step 4, with 400 links between resources). Plans made to find the end: 4,939,656 bytes for 100 networks, 200 Conditional Access policies and 200 storage policies; 5,122,202 bytes for 300 changed security groups and 300 role assignments | about 2,860,000 bytes |
+| Native ARM64 image (R10) | 3,525,000 bytes | 2,325,128 bytes (after step 4) | 1,199,872 bytes |
 
-The limit for the report applies to the test plan of R8 with 1,000 resources. The Maintainer accepted on 2026-12-27 that a
-plan with very many changed security groups (more than about 280) makes a larger report. That report is still complete, and
-no view is left out. `--no-html-traffic-matrix` makes it smaller.
+The limit for the report applies to the test plan of R8 with 1,000 resources. A larger plan may make
+a larger report. That report is still complete, and no view is left out. `--no-html-traffic-matrix` makes it smaller for plans
+with very many changed security groups.
 
 If a step would exceed a limit, work stops there and the Maintainer decides. The report must never drop a view silently
 to save space. The change map and the resource previews add the most to the report, because they grow with the number of
@@ -314,8 +314,7 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
 - [x] Each view works with scripts off, with the keyboard and at a width of 1052 pixels, and has readable contrast in light
       and dark mode. Each drawing has its table.
 - [x] Each review note has a test in which it appears and one in which it must not.
-- [x] Both size limits are met with all views on. This is true for the test plan of R8. A plan with more than about 280 changed
-      security groups is larger, see "Size".
+- [x] Both size limits are met with all views on, for the test plan of R8 and for the largest plans in "Size".
 
 ### Single views
 

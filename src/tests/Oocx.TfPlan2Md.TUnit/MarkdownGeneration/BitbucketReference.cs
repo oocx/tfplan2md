@@ -12,59 +12,59 @@ internal static class BitbucketReference
     private static readonly Regex DetailsBlockRegex = new(
         "(?:<br\\s*/?>\\s*)?<details[^>]*>\\s*<summary>(?<summary>.*?)</summary>\\s*(?:<br\\s*/?>)?",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     private static readonly Regex ClosingDetailsRegex = new(
         "</details>",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     private static readonly Regex SpanTagRegex = new(
         "</?span[^>]*>",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     private static readonly Regex PreCodeRegex = new(
         "<pre[^>]*><code[^>]*>(?<content>.*?)</code></pre>",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     private static readonly Regex CodeRegex = new(
         "<code[^>]*>(?<content>.*?)</code>",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     private static readonly Regex BoldRegex = new(
         "<b>(?<content>.*?)</b>",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     private static readonly Regex BreakRegex = new(
         "<br\\s*/?>",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     private static readonly Regex ResidualTagRegex = new(
         "</?(details|summary|pre|code|b)[^>]*>",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     private static readonly Regex ExcessBlankLinesRegex = new(
         "\\n{3,}",
         RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     /// <summary>The text from the start of a table row to the end.</summary>
     private static readonly Regex TableRowRegex = new(
         @"(^|\n)\|[^\n]*\z",
         RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     /// <summary>A pipe that is not escaped yet (since 2.0, review #16 of feature 171).</summary>
     private static readonly Regex UnescapedPipeRegex = new(
         @"(?<!\\)\|",
         RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
-        TimeSpan.FromSeconds(10));
+        TimeSpan.FromSeconds(15));
 
     /// <summary>
     /// Rewrites HTML-enhanced markdown into Bitbucket-compatible markdown.

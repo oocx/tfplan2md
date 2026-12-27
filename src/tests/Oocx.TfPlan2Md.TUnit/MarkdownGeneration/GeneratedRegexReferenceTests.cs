@@ -126,7 +126,7 @@ public class GeneratedRegexReferenceTests
         => CreateReference(pattern, options).Replace(text, replacement);
 
     private static Regex CreateReference(string pattern, RegexOptions options)
-        => new(pattern, options | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(10));
+        => new(pattern, options | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(15));
 
     /// <summary>Lists position and text of every group of every match.</summary>
     private static List<string> Describe(Regex regex, string text)

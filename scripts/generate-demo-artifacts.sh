@@ -74,10 +74,10 @@ if ! head -c 15 artifacts/comprehensive-demo.html | grep -q '^<!DOCTYPE html>'; 
   exit 1
 fi
 
-# R8 (171 specification): the comprehensive demo HTML report stays within 300 KB.
+# R8 (171 specification): the comprehensive demo HTML report stays within 450 KB.
 html_size=$(wc -c < artifacts/comprehensive-demo.html)
-if (( html_size > 300000 )); then
-  log_error "artifacts/comprehensive-demo.html is ${html_size} bytes, over the 300 KB budget (R8)"
+if (( html_size > 450000 )); then
+  log_error "artifacts/comprehensive-demo.html is ${html_size} bytes, over the 450 KB budget (R8)"
   exit 1
 fi
 

@@ -56,7 +56,7 @@ public class DocumentationAlignmentTests
         var pattern = new Regex(
             "implement.*IProviderModule|IProviderModule.*extend",
             RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.NonBacktracking,
-            TimeSpan.FromSeconds(1));
+            TimeSpan.FromSeconds(1.5));
 
         foreach (var path in activeDocs)
         {

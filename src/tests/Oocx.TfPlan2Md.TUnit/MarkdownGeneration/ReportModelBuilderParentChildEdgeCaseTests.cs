@@ -190,7 +190,7 @@ public class ReportModelBuilderParentChildEdgeCaseTests
         builder.Build(plan);
         stopwatch.Stop();
 
-        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(5));
+        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(7.5));
     }
 
     /// <summary>

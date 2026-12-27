@@ -339,7 +339,7 @@ public class VariableGroupViewModelFactoryTests
     /// <summary>
     /// Returns the text of a cell without its HTML tags.
     /// </summary>
-    private static string PlainText(string cell) => System.Text.RegularExpressions.Regex.Replace(cell, "<[^>]+>", string.Empty, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static string PlainText(string cell) => System.Text.RegularExpressions.Regex.Replace(cell, "<[^>]+>", string.Empty, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1.5));
 
     #region TC-12: NonSecret-to-Secret Transition Masks the New Value
 

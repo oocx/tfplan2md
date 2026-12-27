@@ -186,7 +186,7 @@ build_review_cmd() {
                 --mode plan
                 --sandbox
                 --settings '{"permissions":{"allow":["command(git diff)","command(git log)","command(git show)","command(git status)","command(git grep)","command(git ls-files)","command(git rev-parse)","command(git blame)","command(ls)","command(cat)","command(head)","command(tail)","command(wc)","command(grep)"]}}'
-                --print-timeout "${REVIEW_TIMEOUT:-1800s}"
+                --print-timeout "${REVIEW_TIMEOUT:-2700s}"
                 --output-format json
                 --json-schema "$SCHEMA") ;;
     esac

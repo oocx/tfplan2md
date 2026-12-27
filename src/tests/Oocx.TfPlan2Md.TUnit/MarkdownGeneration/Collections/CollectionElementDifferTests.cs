@@ -177,7 +177,7 @@ public class CollectionElementDifferTests
         var result = CollectionElementDiffer.Diff(before, after);
         stopwatch.Stop();
 
-        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(10));
+        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15));
         Count(result.Before, CollectionElementStatus.Removed).Should().Be(2);
         Count(result.After, CollectionElementStatus.Added).Should().Be(1);
         Count(result.Before, CollectionElementStatus.Unchanged).Should().Be(4998);

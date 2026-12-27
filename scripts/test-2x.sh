@@ -22,7 +22,7 @@
 #
 #   --all            run the whole TUnit project, markdown tests included
 #   --print-filter   print the --treenode-filter expression and exit
-#   --timeout-seconds <n>   passed to test-with-timeout.sh (default 900)
+#   --timeout-seconds <n>   passed to test-with-timeout.sh (default 1350)
 #
 # Extra arguments go to `dotnet test`, e.g. --no-build or --configuration Release.
 # Exit codes are those of scripts/test-with-timeout.sh.
@@ -71,7 +71,7 @@ none_of() {
 FILTER="/*/$(none_of "${SKIP_NAMESPACES[@]}")/$(none_of "${SKIP_CLASSES[@]}")/*"
 
 ALL=0
-TIMEOUT=900
+TIMEOUT=1350
 ARGS=()
 while [ $# -gt 0 ]; do
     case "$1" in

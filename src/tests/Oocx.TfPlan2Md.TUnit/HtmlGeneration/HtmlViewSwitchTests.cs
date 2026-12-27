@@ -119,15 +119,15 @@ public partial class HtmlViewSwitchTests
 
         var none = Size(InsightPlans.AllOff);
 
-        // More views follow within 5 MB for 1,000 resources, so these guards sit about a tenth above the sizes measured
-        // on 2026-12-26: 104 and 102 bytes. With 1,000 resources they take 73 and 98, because larger groups share more.
-        BytesPerResource("change-map", none).Should().BeInRange(1, 114);
-        BytesPerResource("value-explanations", none).Should().BeInRange(1, 112);
+        // These guards sit well above the sizes measured on 2026-12-26: 104 and 102 bytes. The Maintainer raised all limits
+        // by half on 2026-12-27. With 1,000 resources they take 73 and 98, because larger groups share more.
+        BytesPerResource("change-map", none).Should().BeInRange(1, 171);
+        BytesPerResource("value-explanations", none).Should().BeInRange(1, 168);
         BytesPerResource("resource-previews", none).Should().Be(0, because: "no resource of this plan links to another");
     }
 
     /// <summary>
-    /// Guards the bytes that the two views of groups add, measured on 2026-12-26 with 100 resources and about a tenth of room.
+    /// Guards the bytes that the two views of groups add, measured on 2026-12-26 with 100 resources, with more than half as room.
     /// </summary>
     [Test]
     public void ManyEqualChangesAndReplacements_EachViewStaysSmall()
@@ -143,14 +143,14 @@ public partial class HtmlViewSwitchTests
 
         var none = Size(InsightPlans.AllOff);
 
-        ((Size([.. InsightPlans.AllOff, "--html-same-changes"]) - none) / Resources).Should().BeInRange(1, 190);
-        ((Size([.. InsightPlans.AllOff, "--html-replacement-causes"]) - none) / Resources).Should().BeInRange(1, 510);
+        ((Size([.. InsightPlans.AllOff, "--html-same-changes"]) - none) / Resources).Should().BeInRange(1, 285);
+        ((Size([.. InsightPlans.AllOff, "--html-replacement-causes"]) - none) / Resources).Should().BeInRange(1, 765);
     }
 
     /// <summary>
     /// Guards the bytes of the views of networks, policies and storage rules with a tenth of a plan that has nothing else:
     /// 10 networks with 40 subnets and 10 peerings, 20 policies, and 60 rules that all delete earlier. Measured on
-    /// 2026-12-26; with 1,000 resources the report has 4,998,548 bytes, so it is at the limit of 5 MB.
+    /// 2026-12-26; with 1,000 resources the report has 4,998,548 bytes; the limit is 7.5 MB.
     /// </summary>
     [Test]
     public void ManyNetworksAndPolicies_EachViewStaysSmall()
@@ -161,10 +161,10 @@ public partial class HtmlViewSwitchTests
         var none = Size(InsightPlans.AllOff);
 
         using var all = new AwesomeAssertions.Execution.AssertionScope();
-        ((Size([.. InsightPlans.AllOff, "--html-network-map"]) - none) / 10).Should().BeInRange(1, 3_560);
-        ((Size([.. InsightPlans.AllOff, "--html-conditional-access-flow"]) - none) / 20).Should().BeInRange(1, 2_490);
-        ((Size([.. InsightPlans.AllOff, "--html-lifecycle-timeline"]) - none) / 60).Should().BeInRange(1, 3_850);
-        Size().Should().BeLessThanOrEqualTo(585_000);
+        ((Size([.. InsightPlans.AllOff, "--html-network-map"]) - none) / 10).Should().BeInRange(1, 5_340);
+        ((Size([.. InsightPlans.AllOff, "--html-conditional-access-flow"]) - none) / 20).Should().BeInRange(1, 3_735);
+        ((Size([.. InsightPlans.AllOff, "--html-lifecycle-timeline"]) - none) / 60).Should().BeInRange(1, 5_775);
+        Size().Should().BeLessThanOrEqualTo(877_500);
     }
 
     /// <summary>
@@ -181,8 +181,8 @@ public partial class HtmlViewSwitchTests
         var none = Size(InsightPlans.AllOff);
 
         using var all = new AwesomeAssertions.Execution.AssertionScope();
-        ((Size([.. InsightPlans.AllOff, "--html-traffic-matrix"]) - none) / 20).Should().BeInRange(1, 4_620);
-        ((Size([.. InsightPlans.AllOff, "--html-access-tree"]) - none) / 100).Should().BeInRange(1, 550);
+        ((Size([.. InsightPlans.AllOff, "--html-traffic-matrix"]) - none) / 20).Should().BeInRange(1, 6_930);
+        ((Size([.. InsightPlans.AllOff, "--html-access-tree"]) - none) / 100).Should().BeInRange(1, 825);
     }
 
     /// <summary>

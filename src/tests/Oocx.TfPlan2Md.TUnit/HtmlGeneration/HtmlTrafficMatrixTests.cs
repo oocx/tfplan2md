@@ -477,7 +477,7 @@ public class HtmlTrafficMatrixTests
     }
 
     [Test]
-    [Timeout(20_000)]
+    [Timeout(30_000)]
     public void TooManyRulesForTheNotes_TheCardSaysSo(CancellationToken cancellationToken)
     {
         JsonObject[] Rules(int count) => [.. Enumerable.Range(0, count).Select(rule => Rule($"r{rule}", 100 + rule, "22", $"150.{rule / 200}.{rule % 200}.0/24", destination: $"10.{rule / 200}.{rule % 200}.0/24"))];

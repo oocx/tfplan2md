@@ -17,7 +17,7 @@ public sealed class BrowserLimit : IParallelLimit
     internal const string Group = "Browser";
 
     /// <summary>Timeout in milliseconds of a browser test.</summary>
-    internal const int TestTimeout = 60_000;
+    internal const int TestTimeout = 90_000;
 
     /// <summary>Gets the number of pages open at once: half the cores, at least two.</summary>
     public int Limit => Math.Max(2, Environment.ProcessorCount / 2);

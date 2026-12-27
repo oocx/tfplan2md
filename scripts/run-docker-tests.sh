@@ -30,7 +30,7 @@ LINT_FIXTURE="$REPO_ROOT/src/tests/Oocx.TfPlan2Md.TUnit/MarkdownGeneration/Markd
 TEST_IMAGE="tfplan2md-test:latest"
 
 BUILD_ARGS=()
-TIMEOUT=600
+TIMEOUT=900
 
 while [ $# -gt 0 ]; do
     case "$1" in

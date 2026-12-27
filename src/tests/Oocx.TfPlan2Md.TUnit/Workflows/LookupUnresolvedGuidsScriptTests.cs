@@ -194,7 +194,7 @@ public class LookupUnresolvedGuidsScriptTests
             {
                 output = process!.StandardOutput.ReadToEnd();
                 var error = process.StandardError.ReadToEnd();
-                process.WaitForExit(30_000).Should().BeTrue();
+                process.WaitForExit(45_000).Should().BeTrue();
                 process.ExitCode.Should().Be(expectedExitCode, error);
                 output += expectedExitCode == 0 ? string.Empty : error;
             }

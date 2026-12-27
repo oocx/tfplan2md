@@ -17,7 +17,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 public class HtmlHoverPopoverTests
 {
     /// <summary>How long a test waits for a popover: the interest delay is half a second.</summary>
-    private const float PopoverWait = 5000;
+    private const float PopoverWait = 7500;
 
     /// <summary>
     /// Opens the popovers with the most text of each kind, with their buttons at the top, in the middle and at the end of the

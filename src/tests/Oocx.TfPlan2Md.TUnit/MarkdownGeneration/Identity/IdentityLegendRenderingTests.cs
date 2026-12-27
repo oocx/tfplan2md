@@ -18,7 +18,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity;
 /// </summary>
 public class IdentityLegendRenderingTests
 {
-    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(7.5);
 
     private static string Marker(IdentityMarkerTable table, string name, string id)
         => table.Intern(new DisplayIdentityReference([new DisplayIdentity(name, id, "mapping: users")], id, name));

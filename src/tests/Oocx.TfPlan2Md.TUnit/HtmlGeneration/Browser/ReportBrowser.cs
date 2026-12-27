@@ -62,6 +62,9 @@ internal static class ReportBrowser
     /// <summary>The TestData plan with network security groups and role assignments.</summary>
     internal const string SecurityViews = "Html/insight-security-plan.json";
 
+    /// <summary>The TestData plan with a traffic matrix of twelve columns, wider than its card.</summary>
+    internal const string WideMatrix = "Html/insight-wide-matrix-plan.json";
+
     /// <summary>The TestData plan with a role assignment whose ABAC condition has a summary table.</summary>
     internal const string ConditionSummary = "issue-695-condition-plan.json";
 

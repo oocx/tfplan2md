@@ -88,4 +88,46 @@ public class HtmlSecurityViewBrowserTests
         (await page.Locator("[popover]:popover-open").First.InnerTextAsync()).Should().Contain("rule");
         (await result.EvaluateAsync<bool>("button => button.getBoundingClientRect().left >= button.closest('tr').firstElementChild.getBoundingClientRect().right - 1")).Should().BeTrue(because: "the names that stay in view do not cover the selected result");
     }
+
+    /// <summary>
+    /// Scrolls a matrix that is wider than its card from one end to the other. A result for several columns moves along, but
+    /// it goes below the name of its row, which stays readable at every position like the caption. The page runs scripts,
+    /// because the check waits for a new frame after each step.
+    /// </summary>
+    /// <param name="width">The width of the window.</param>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    [Arguments(ReportBrowser.PreviewWidth)]
+    [Arguments(1280)]
+    public async Task WideMatrix_KeepsRowNamesAndCaptionReadable_WhileItScrolls(int width, CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.WideMatrix, scripts: true, width: width, cancellationToken: cancellationToken);
+        var page = report.Page;
+        await page.EvaluateAsync(OpenAll);
+        (await page.Locator(".traffic-matrix thead th").CountAsync()).Should().Be(13, because: "the names of the rows and twelve columns");
+        (await page.Locator(".traffic-matrix [colspan] button").CountAsync()).Should().BeGreaterThan(3);
+        (await page.EvaluateAsync<int>("() => { const matrix = document.querySelector('.traffic-matrix'); return matrix.scrollWidth - matrix.clientWidth; }")).Should().BeGreaterThan(300);
+
+        var problems = await page.EvaluateAsync<string[]>(
+            """
+            async () => {
+              const frame = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+              const matrix = document.querySelector('.traffic-matrix'), problems = [];
+              const names = [matrix.querySelector('caption'), ...matrix.querySelectorAll('tr > :first-child')];
+              for (const name of names) {
+                name.scrollIntoView({ block: 'center', behavior: 'instant' });
+                for (let step = 0; step <= 20; step++) {
+                  matrix.scrollLeft = (matrix.scrollWidth - matrix.clientWidth) * step / 20;
+                  await frame();
+                  const box = name.getBoundingClientRect();
+                  const covered = [0.05, 0.3, 0.6, 0.95].some(x => [0.1, 0.5, 0.9].some(y => !name.contains(document.elementFromPoint(box.left + box.width * x, box.top + box.height * y))));
+                  if (covered || box.left < matrix.getBoundingClientRect().left - 1) problems.push(`${name.textContent} at ${matrix.scrollLeft}`);
+                }
+              }
+              return problems;
+            }
+            """);
+        problems.Should().BeEmpty();
+    }
 }

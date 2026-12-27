@@ -65,7 +65,6 @@
       font: 700 0.85rem/1 var(--font-code);
       color: var(--tone);
       background: color-mix(in oklab, var(--tone) 3%, transparent);
-      print-color-adjust: exact;
     }
 
     :is([data-action="delete"], [data-action="replace"], [data-action="replace-keep"]) a::before {
@@ -84,7 +83,6 @@
       border: 2px solid var(--bg);
       border-radius: 50%;
       background: var(--fg);
-      print-color-adjust: exact;
     }
 
     a:focus-visible {
@@ -130,11 +128,9 @@
     }
 
     /* Highlight: the rest is dimmed. */
-    @media screen {
-      :scope:has(#xm-risk:checked) [data-action]:not([data-action="delete"], [data-action="replace"], [data-action="replace-keep"]),
-      :scope:has(#xm-findings:checked) a:is(:not([data-findings]), [data-findings="0"]) {
-        --filtered: 1;
-      }
+    :scope:has(#xm-risk:checked) [data-action]:not([data-action="delete"], [data-action="replace"], [data-action="replace-keep"]),
+    :scope:has(#xm-findings:checked) a:is(:not([data-findings]), [data-findings="0"]) {
+      --filtered: 1;
     }
 
     @container map-module style(--filtered: 1) {

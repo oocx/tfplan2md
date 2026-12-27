@@ -22,7 +22,7 @@ internal static class StylesheetBundler
     /// The cascade layers in order. Each has a file of its name, except <c>components</c>, which is a folder of one
     /// file per component.
     /// </summary>
-    internal static readonly string[] Layers = ["reset", "tokens", "base", "layout", "components", "state", "utilities", "print"];
+    internal static readonly string[] Layers = ["reset", "tokens", "base", "layout", "components", "state", "utilities"];
 
     /// <summary>
     /// The facet filters whose values come from the plan (modules, providers, resource types), as an id prefix and a
@@ -144,13 +144,12 @@ internal static class StylesheetBundler
     /// Generates the facet filter rules, in the state layer. An unchecked checkbox such as <c>#fm-3</c> marks every
     /// element with <c>data-fm="3"</c> as filtered (<c>--filtered: 1</c>): module sections with their navigator and tally
     /// entries (<c>fm</c>), and the resources of a provider or type (<c>fp</c>, <c>ft</c>). state.css hides what is
-    /// filtered, but keeps the merged children of a resource that match, and the change map dims it. Screen only, so a
-    /// printed report is always complete.
+    /// filtered, but keeps the merged children of a resource that match, and the change map dims it.
     /// </summary>
     /// <returns>One minified <c>@layer state</c> block.</returns>
     internal static string FacetRules()
     {
-        var css = new StringBuilder("@layer state{@media screen{body{");
+        var css = new StringBuilder("@layer state{body{");
         foreach (var (prefix, slots) in FacetSlots)
         {
             for (var slot = 0; slot < slots; slot++)
@@ -164,7 +163,7 @@ internal static class StylesheetBundler
             css.Append("{--filtered:1}");
         }
 
-        return css.Append("}}}").ToString();
+        return css.Append("}}").ToString();
     }
 
     /// <summary>

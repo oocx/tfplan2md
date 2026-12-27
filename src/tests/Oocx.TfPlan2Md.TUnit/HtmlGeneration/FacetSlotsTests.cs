@@ -38,7 +38,7 @@ public class FacetSlotsTests
     {
         var rules = StylesheetBundler.FacetRules();
 
-        rules.Should().StartWith("@layer state{@media screen{");
+        rules.Should().StartWith("@layer state{body{");
         rules.Should().Contain($"&:has(#fm-{EmbeddedStylesheet.ModuleSlots - 1}:not(:checked)) [data-fm=\"{EmbeddedStylesheet.ModuleSlots - 1}\"]");
         rules.Should().Contain($"&:has(#fp-{EmbeddedStylesheet.ProviderSlots - 1}:not(:checked)) [data-fp=\"{EmbeddedStylesheet.ProviderSlots - 1}\"]");
         rules.Should().Contain($"&:has(#ft-{EmbeddedStylesheet.TypeSlots - 1}:not(:checked)) [data-ft=\"{EmbeddedStylesheet.TypeSlots - 1}\"]");

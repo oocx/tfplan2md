@@ -53,9 +53,9 @@ internal sealed partial class ValuePopovers(ElementIds ids, ResourcePreviews? pr
 
         foreach (var entry in frame.ResourceIds)
         {
-            // The only copy of the full ID in the report, so print shows it (data-print). A compact chip's popover also
-            // holds the readable form the chip leaves out: type, resource group and subscription.
-            html.Start("div", "value-popover").Attribute("popover").Attribute("id", entry.Id).Attribute("data-print")
+            // The only copy of the full ID in the report. A compact chip's popover also holds
+            // the readable form the chip leaves out: type, resource group and subscription.
+            html.Start("div", "value-popover").Attribute("popover").Attribute("id", entry.Id)
                 .Attribute("role", "group").Attribute("aria-label", entry.Readable is null ? "Full ID" : "Details of " + entry.Name);
             if (entry.Readable is not null)
             {
@@ -70,8 +70,8 @@ internal sealed partial class ValuePopovers(ElementIds ids, ResourcePreviews? pr
 
         foreach (var unknown in frame.Unknowns)
         {
-            // The only copy of the whole reference in the report, so print shows it (data-print).
-            html.Start("div", "value-popover").Attribute("popover").Attribute("id", unknown.Id).Attribute("data-print")
+            // The only copy of the whole reference in the report.
+            html.Start("div", "value-popover").Attribute("popover").Attribute("id", unknown.Id)
                 .Attribute("role", "group").Attribute("aria-label", "Known after apply: " + unknown.Name);
             html.Start("p").Text("Known after apply: ").StartCode(unknown.Value).Attribute("data-copy").Text(unknown.Value).End().End();
             html.End();

@@ -14,7 +14,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;
 public class EmbeddedStylesheetTests
 {
     /// <summary>The layer order statement of architecture §3.5.2, minified.</summary>
-    private const string LayerOrder = "@layer reset,tokens,base,layout,components,state,utilities,print;";
+    private const string LayerOrder = "@layer reset,tokens,base,layout,components,state,utilities;";
 
     [Test]
     public void Css_StartsWithTheLayerOrderStatement()

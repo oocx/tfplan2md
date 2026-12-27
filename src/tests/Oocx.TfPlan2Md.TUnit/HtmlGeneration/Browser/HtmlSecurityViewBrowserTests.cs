@@ -5,8 +5,8 @@ using TUnit.Core;
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
 /// <summary>
-/// Behaviour tests of the traffic matrix and the access tree in Chromium: without scripts, by keyboard, at the width of
-/// the PR Artifact in both colour modes, and in print.
+/// Behaviour tests of the traffic matrix and the access tree in Chromium: without scripts, by keyboard, and at the width
+/// of the PR Artifact in both colour modes.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 6 and 7, All views).
 /// </summary>
 [Category("Browser")]
@@ -87,20 +87,5 @@ public class HtmlSecurityViewBrowserTests
 
         (await page.Locator("[popover]:popover-open").First.InnerTextAsync()).Should().Contain("rule");
         (await result.EvaluateAsync<bool>("button => button.getBoundingClientRect().left >= button.closest('tr').firstElementChild.getBoundingClientRect().right - 1")).Should().BeTrue(because: "the names that stay in view do not cover the selected result");
-    }
-
-    [Test]
-    public async Task Print_ShowsTheWholeMatricesAndTheTree(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.SecurityViews, scripts: false, cancellationToken: cancellationToken);
-        var page = report.Page;
-        await page.EvaluateAsync(OpenAll);
-
-        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
-        await page.SetViewportSizeAsync(700, 1000);
-
-        (await BrowserProbes.VisibleCountAsync(page, ".traffic-matrix td button")).Should().BeGreaterThan(40, because: "the results are buttons, but not controls");
-        (await BrowserProbes.VisibleCountAsync(page, ".access-tree .scope")).Should().BeGreaterThan(5);
-        (await page.EvaluateAsync<int>("() => [...document.querySelectorAll(':is(.traffic-matrix, .access-tree) *')].filter(part => part.checkVisibility() && part.getBoundingClientRect().right > innerWidth + 1).length")).Should().Be(0);
     }
 }

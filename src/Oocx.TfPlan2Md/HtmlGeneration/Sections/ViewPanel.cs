@@ -31,7 +31,6 @@ internal static class ViewPanel
 
         FormControls.Radios(html, "Large value changes", "diff", ToolbarIds.DiffLayouts, ["Inline", "Side by side"]);
         FormControls.Radios(html, "Theme", "theme", ToolbarIds.Themes, ["Auto", "Light", "Dark"]);
-        html.Element("p", "Print (Ctrl+P) opens every section and prints all resources, whatever the filters.");
         html.Start("p").Attribute("id", ToolbarIds.KeyboardHelp).Attribute("hidden")
             .Text("Keys: ").Start("kbd").Text("j").End().Text(" / ").Start("kbd").Text("k").End().Text(" next or previous resource, ")
             .Start("kbd").Text("e").End().Text(" open or close it, ").Start("kbd").Text("/").End().Text(" search.").End();

@@ -81,7 +81,6 @@
       block-size: 0.9rem;
       border-radius: 0.2rem;
       background: color-mix(in oklab, var(--update) 35%, var(--bg));
-      print-color-adjust: exact;
     }
 
     /* A frame, so the colour is not the only sign. */

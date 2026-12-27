@@ -6,7 +6,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
 /// <summary>
 /// Behaviour tests of the groups of equal changes and the drawing of replacement causes in Chromium: the filter, links to
-/// filtered cards, both layouts of the drawing, the width of the PR Artifact in both colour modes, and print.
+/// filtered cards, both layouts of the drawing, and the width of the PR Artifact in both colour modes.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 2 and 3, All views).
 /// </summary>
 [Category("Browser")]
@@ -102,21 +102,6 @@ public class HtmlGroupBrowserTests
         {
             (await BrowserProbes.ContrastAsync(page, selector)).Should().BeGreaterThanOrEqualTo(4.5, because: selector + " must be readable");
         }
-    }
-
-    [Test]
-    public async Task Print_ShowsEveryCardAndName_WhateverTheFilter(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Groups, scripts: false, cancellationToken: cancellationToken);
-        var page = report.Page;
-        await page.EvaluateAsync("() => { document.getElementById('fs').checked = true; }");
-
-        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
-
-        (await BrowserProbes.VisibleCountAsync(page, Cards)).Should().Be(Total);
-        (await BrowserProbes.VisibleCountAsync(page, ".same-changes li a")).Should().Be(Equal);
-        (await BrowserProbes.VisibleCountAsync(page, ".node")).Should().BeGreaterThan(10);
-        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth > innerWidth + 1 ? 1 : 0")).Should().Be(0);
     }
 
     /// <summary>

@@ -24,7 +24,7 @@ public class HtmlLifecycleTimelineTests
         var html = Render(null, Rule(Days(Created, cool: 1, delete: 3650)));
 
         InsightPlans.ViewMarkup(html, Address).Should().Contain("<title>Start: day 0 to 1</title>").And.NotContain(">Start</text>").And.Contain(">Cool</text>")
-            .And.Contain("<details open><summary>Show as table", because: "a drawing does not show its tooltips by keyboard or on paper, so the table must show what the drawing cannot name");
+            .And.Contain("<details open><summary>Show as table", because: "a drawing does not show its tooltips by keyboard, so the table must show what the drawing cannot name");
         View(html).Should().Contain("Current data: cool tier | creation | - | 1 day");
     }
 

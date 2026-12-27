@@ -6,7 +6,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
 /// <summary>
 /// Behaviour tests of the change map, resource previews and value explanations in Chromium: without scripts, by
-/// keyboard, at the width of the PR Artifact, in both colour modes, with filters and in print.
+/// keyboard, at the width of the PR Artifact, in both colour modes, and with filters.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 1, 4 and 10, All views).
 /// </summary>
 [Category("Browser")]
@@ -168,18 +168,5 @@ public class HtmlInsightBrowserTests
         problems.Should().BeEmpty();
         (await BrowserProbes.ContrastAsync(page, "[popover][id^=ex-] p")).Should().BeGreaterThanOrEqualTo(4.5);
         (await BrowserProbes.ContrastAsync(page, ".preview th")).Should().BeGreaterThanOrEqualTo(4.5);
-    }
-
-    [Test]
-    public async Task Print_ShowsTheMap_AndThePreviewContentTheOldPopoversPrinted(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Insights, scripts: false, cancellationToken: cancellationToken);
-        var page = report.Page;
-
-        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
-
-        (await BrowserProbes.VisibleCountAsync(page, ".change-map a")).Should().Be(57);
-        (await BrowserProbes.VisibleCountAsync(page, "[popover][id^=ex-]")).Should().Be(0, because: "an explanation is not part of the plan");
-        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth > innerWidth + 1 ? 1 : 0")).Should().Be(0);
     }
 }

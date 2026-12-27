@@ -12,8 +12,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Previews;
 /// its role assignments and members, the IDs behind its links, and a link to its card.
 /// </summary>
 /// <remarks>
-/// It shows the same masked rows and states as the cards (R7). The IDs and references exist only here, so print shows the
-/// previews at the end of the report.
+/// It shows the same masked rows and states as the cards (R7). The IDs and references exist only here.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 4).
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Shows every aspect of a resource with the shared value views (docs/features/171-html-output/).")]
@@ -55,7 +54,7 @@ internal static class ResourcePreviewView
         var card = context.FindCard(preview.Target.Address);
         var change = card ?? preview.Target;
         var html = context.Writer;
-        html.Start("div", "value-popover preview").Attribute("popover").Attribute("id", preview.Id).Attribute("data-print")
+        html.Start("div", "value-popover preview").Attribute("popover").Attribute("id", preview.Id)
             .Attribute("role", "group").Attribute("aria-label", "Preview of " + change.Address);
         html.Start("p");
         if (change.Action != TerraformActions.NoOp)

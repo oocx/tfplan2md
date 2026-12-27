@@ -6,7 +6,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
 /// <summary>
 /// Behaviour tests of the network map, the Conditional Access flow and the lifecycle timeline in Chromium: without
-/// scripts, by keyboard, at the width of the PR Artifact in both colour modes, and in print.
+/// scripts, by keyboard, and at the width of the PR Artifact in both colour modes.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 5, 8 and 9, All views).
 /// </summary>
 [Category("Browser")]
@@ -119,21 +119,5 @@ public class HtmlResourceViewBrowserTests
 
         (await table.IsVisibleAsync()).Should().BeTrue();
         (await table.InnerTextAsync()).Should().Contain("bastion", because: "the drawing cannot show a subnet outside the address space");
-    }
-
-    [Test]
-    public async Task Print_ShowsTheWholeDrawings(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.ResourceViews, scripts: false, cancellationToken: cancellationToken);
-        var page = report.Page;
-        await page.EvaluateAsync(OpenAll);
-
-        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
-        await page.SetViewportSizeAsync(700, 1000);
-
-        (await BrowserProbes.VisibleCountAsync(page, ".flow")).Should().Be(4);
-        (await BrowserProbes.VisibleCountAsync(page, ".scale-drawing")).Should().BeGreaterThanOrEqualTo(10);
-        (await page.EvaluateAsync<int>("() => [...document.querySelectorAll('.scale-drawing')].filter(drawing => drawing.scrollWidth > drawing.clientWidth + 1).length")).Should().Be(0);
-        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth > innerWidth + 1 ? 1 : 0")).Should().Be(0);
     }
 }

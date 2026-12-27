@@ -569,65 +569,6 @@ public class HtmlInteractivityTests
     }
 
     [Test]
-    public async Task Print_OpensEverySectionAndShowsFilteredResources(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, cancellationToken: cancellationToken);
-        var page = report.Page;
-        await page.Locator("button[popovertarget=filters]").ClickAsync();
-        await page.Locator("#fa-update").UncheckAsync();
-        await page.Keyboard.PressAsync("Escape");
-
-        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
-
-        (await page.Locator("#r-azurerm_storage_account-data > details > div > table").First.IsVisibleAsync()).Should().BeTrue();
-        (await page.Locator(".toolbar").IsVisibleAsync()).Should().BeFalse();
-    }
-
-    [Test]
-    public async Task Print_KeepsUnchangedRowsAndFullResourceIds(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.DemoWithUnchanged, scripts: false, cancellationToken: cancellationToken);
-        var page = report.Page;
-        await page.Locator("button[popovertarget=view]").ClickAsync();
-        await page.Locator("#xc").CheckAsync();
-        await page.Keyboard.PressAsync("Escape");
-        (await BrowserProbes.VisibleCountAsync(page, "tr[data-change=unchanged]")).Should().Be(0);
-
-        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
-
-        (await BrowserProbes.VisibleCountAsync(page, "tr[data-change=unchanged]")).Should().Be(await page.Locator("tr[data-change=unchanged]").CountAsync());
-        var fullIds = page.Locator("[popover][data-print]");
-        (await fullIds.CountAsync()).Should().BeGreaterThan(0);
-        (await BrowserProbes.VisibleCountAsync(page, "[popover][data-print]")).Should().Be(await fullIds.CountAsync());
-        (await fullIds.First.InnerTextAsync()).Should().Contain("/subscriptions/");
-        (await BrowserProbes.VisibleCountAsync(page, "[popover]:not([data-print])")).Should().Be(0);
-    }
-
-    /// <summary>
-    /// A printed rule table fits the page, as cards (480 px) and as a table (900 px, with the print layout's fixed columns).
-    /// </summary>
-    /// <param name="width">The viewport width.</param>
-    /// <param name="layout">The expected display of a rule row: <c>grid</c> for a card, <c>table-row</c> for a table.</param>
-    /// <param name="cancellationToken">The test's cancellation token.</param>
-    /// <returns>A task that completes when the test is done.</returns>
-    [Test]
-    [Arguments(480, "grid")]
-    [Arguments(900, "table-row")]
-    public async Task Print_FitsAWideRuleTableToThePage(int width, string layout, CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: width, cancellationToken: cancellationToken);
-        var page = report.Page;
-        var region = page.Locator(".rule-table").First;
-
-        await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
-
-        (await region.EvaluateAsync<string>("e => getComputedStyle(e.querySelector('tbody tr')).display")).Should().Be(layout);
-        (await region.EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth + 1")).Should().BeTrue(because: "a printed rule table has no hidden columns");
-        (await region.EvaluateAsync<string>("e => getComputedStyle(e).overflowX")).Should().Be("visible");
-        (await region.EvaluateAsync<string>("e => getComputedStyle(e.querySelector('span[role=img]'), '::after').content")).Should().Contain("added", because: "paper shows the name of an icon");
-    }
-
-    [Test]
     [Arguments("xt-light")]
     [Arguments("xt-dark")]
     public async Task DiffMarkers_HaveEnoughContrast(string theme, CancellationToken cancellationToken)

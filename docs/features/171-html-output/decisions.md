@@ -1292,7 +1292,9 @@ was checked, what remains uncertain, and one suggested next step.
   - **Published** on 2026-12-27, after the Maintainer said so: tag `v2.0.0-beta.2` on `95bf4616`, release run 52126865388 passed in all jobs.
     GitHub marks it as a pre-release and still shows v1.54.4 as the latest release. Docker Hub has `2.0.0-beta.2` for amd64 and arm64; `latest`
     and `1` still point to 1.54.4. The published image reports its version and writes the HTML report of the comprehensive demo.
-  - **Next:** merge the website pull request 728 and deploy the website, once the Maintainer says so. Review #22 (Codex) starts from `d8bafd15`.
+  - **Website:** pull request 728 is merged and deployed on 2026-12-27, after the Maintainer said so. Checked on the live page: the reports and
+    screenshots equal the repository, all links work, and the layout and the enlarged screenshots work from 360 to 1280 px.
+  - **Next:** merge `main` into this branch before the next pre-release (the release script requires it). Review #22 (Codex) starts from `d8bafd15`.
 
 ## 4. Maintainer decisions
 

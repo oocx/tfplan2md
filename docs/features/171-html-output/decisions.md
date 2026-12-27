@@ -1286,6 +1286,7 @@ was checked, what remains uncertain, and one suggested next step.
   - **Open, postponed by the Maintainer:** the run of `scripts/create-network-mapping.cs` against a real subscription. The release notes say so.
   - **Website:** the beta page and `README-2.0-beta.md` are updated on the branch `website/176-2-0-beta-2`, by Gemini as the Maintainer decided. It links to
     the release, so it is merged and deployed after publishing.
+  - **CI:** the full run 52108874689 on the merged branch passed in all jobs. The ARM64 image has 2,396,628 bytes. After it, only documentation changed.
   - **Next:** publish with `scripts/prerelease-2x.sh 2.0.0-beta.2 --push`, once the Maintainer says so.
 
 ## 4. Maintainer decisions

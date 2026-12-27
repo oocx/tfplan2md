@@ -1038,7 +1038,8 @@ Post `plan.md` as the pull request comment as before, and download the HTML repo
 ### Options
 
 The options for content apply to both formats: `--show-unchanged-values`, `--hide-unchanged-outputs`,
-`--report-title`, `--hide-metadata`, `--principal-mapping`, `--no-resolve-guids`, `--code-analysis-*`, `--drift*`,
+`--report-title`, `--hide-metadata`, `--principal-mapping`, `--network-mapping`, `--no-network-names`,
+`--no-resolve-guids`, `--code-analysis-*`, `--drift*`,
 `--ignore-azure-id-case-changes`, `--summary-name-attributes`, `--unresolved-guids` and `--debug`. In addition:
 
 - `--details` sets which resource cards are open when the report is opened.
@@ -1052,8 +1053,8 @@ The options for content apply to both formats: `--show-unchanged-values`, `--hid
 | Change | Migration |
 |--------|-----------|
 | `--large-value-format` is no longer supported. 1.x versions already stop with an error when it is used. | Use `--render-target` (`github`, `azuredevops` or `bitbucket`) |
-
-Markdown output does not change: the same plan and options give the same report as in 1.x.
+| Markdown shows a name after a network or IP address when the plan or the mapping file has one. | If a tool reads the addresses from the markdown, pass `--no-network-names` |
+| Markdown shows the additions for Terraform 1.16 and 1.17 when the plan contains them, for example failed checks. | None |
 
 ## Report Content
 

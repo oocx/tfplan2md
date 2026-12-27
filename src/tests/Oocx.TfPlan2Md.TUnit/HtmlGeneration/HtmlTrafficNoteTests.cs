@@ -115,6 +115,42 @@ public class HtmlTrafficNoteTests
     public void RuleAfterANarrowerOne_IsNotNoted(string first, string second)
         => Notes([], [Rule("first", 800, "80", first), Rule("second", 900, "80", second)]).Should().BeEmpty();
 
+    /// <summary>
+    /// A rule is not covered if the plan leaves open which traffic it is about, also if both rules have the same odd value.
+    /// </summary>
+    /// <param name="first">The protocol, the ports and the sources of the earlier rule.</param>
+    /// <param name="second">The same of the later rule.</param>
+    [Test]
+    [Arguments("* 80,web *", "Icmp 80 *")]
+    [Arguments("Tcp 1-1000 *", "Tcp 80,web *")]
+    [Arguments("Tcp 80 no/address", "Tcp 80 no/address")]
+    public void RuleWithUnclearTraffic_IsNotNoted(string first, string second)
+        => Notes([], [Traffic("first", 800, first), Traffic("second", 900, second)])
+            .Should().NotContain(note => note.Contains("never takes effect", StringComparison.Ordinal));
+
+    [Test]
+    public void RuleThatIsCoveredForIpv4_NamesOnlyTheRulesForIpv4()
+        => Notes([], [Rule("first", 800, "80", "0.0.0.0/0"), Rule("tag", 850, "80", "VirtualNetwork,Storage"), Rule("second", 900, "80", "*")])
+            .Should().ContainSingle(note => note.Contains("Rule 900", StringComparison.Ordinal))
+            .Which.Should().Be($"⚠️ Rule 900 second (inbound) never takes effect for IPv4, because an earlier rule covers all its traffic: rule 800 first.{OnlyIpv4}");
+
+    /// <summary>
+    /// If a port was certainly closed for one target, the note says that the plan opens it. The target for which this is not
+    /// certain adds no second note for the same addresses.
+    /// </summary>
+    [Test]
+    public void SourceWithACertainChange_HasOneNote()
+    {
+        var odd = Rule("odd", 90, "not a port", "*", access: "Deny", destination: "10.0.0.4");
+        var narrow = Rule("ssh", 100, "22", "203.0.113.0/24", destination: "10.0.0.4");
+        var wide = Rule("ssh", 100, "22", "203.0.113.0/24");
+
+        Notes([odd, narrow], [wide]).Should().Equal($"{Opens} port 22 (SSH) to public addresses: 203.0.113.0/24. Allowed by rule 100 ssh.");
+    }
+
+    private static JsonObject Traffic(string name, int priority, string traffic)
+        => traffic.Split(' ') is [var protocol, var ports, var source] ? Rule(name, priority, ports, source, protocol: protocol) : throw new ArgumentException(traffic, nameof(traffic));
+
     private static JsonObject Allow(string name, int priority, string traffic)
         => Rule(name, priority, traffic.Split(' ')[1], "Internet", protocol: traffic.Split(' ')[0]);
 

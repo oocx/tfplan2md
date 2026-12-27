@@ -141,4 +141,34 @@ public class HtmlGroupBrowserTests
 
         problems.Should().BeEmpty();
     }
+
+    /// <summary>
+    /// A long value does not squeeze the column of the attribute names until a short name such as "name" breaks.
+    /// </summary>
+    /// <param name="cancellationToken">The test's timeout token.</param>
+    [Test]
+    public async Task Preview_KeepsShortAttributeNamesOnOneLine(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Groups, scripts: true, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
+
+        var lines = await report.Page.EvaluateAsync<int[]>(
+            """
+            () => {
+              const lines = [];
+              for (const popover of document.querySelectorAll('.preview[popover]')) {
+                popover.showPopover();
+                for (const name of popover.querySelectorAll('th')) {
+                  if (name.textContent.length > 8) { continue; }
+                  const range = document.createRange();
+                  range.selectNodeContents(name);
+                  lines.push(new Set([...range.getClientRects()].map(box => Math.round(box.top))).size);
+                }
+                popover.hidePopover();
+              }
+              return lines;
+            }
+            """);
+
+        lines.Should().NotBeEmpty().And.OnlyContain(count => count == 1);
+    }
 }

@@ -34,7 +34,9 @@
       font-size: 0.8125rem;
     }
 
+    /* The minimum width keeps short attribute names in one line: a long value in the next column would take the space. */
     th {
+      min-inline-size: 6rem;
       font-weight: 500;
       color: var(--fg-muted);
     }

@@ -459,7 +459,7 @@ internal sealed class Azure
 
             var answer = Post(body);
             rows.AddRange((answer["data"] as JsonArray ?? throw new ScriptException("The answer of Azure Resource Graph has no data.")).OfType<JsonNode>());
-            next = answer["$skipToken"] is JsonValue token ? (string?)token : null;
+            next = answer["$skipToken"]?.ToString();
             if (next is null && string.Equals(answer["resultTruncated"]?.ToString(), "true", StringComparison.OrdinalIgnoreCase))
             {
                 throw new ScriptException("Azure Resource Graph returned only a part of the result. The file was not changed.");

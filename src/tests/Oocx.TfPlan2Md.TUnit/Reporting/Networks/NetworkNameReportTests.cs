@@ -91,6 +91,73 @@ public class NetworkNameReportTests
     }
 
     /// <summary>
+    /// The HTML report without names has no trace of the feature. With names, only names and popovers are added to its text.
+    /// </summary>
+    [Test]
+    public void Render_AllExamplePlansAsHtml_OnlyAddNames()
+    {
+        var named = 0;
+        Parallel.ForEach(AttributeCompletenessTestSupport.LoadValidTestPlans(), item =>
+        {
+            var without = Body(HtmlOf(item.Plan, "--hide-metadata", "--no-network-names"));
+            without.Should().NotContain("net-name", item.PlanName).And.NotContain("net-popover", item.PlanName);
+            var with = Body(HtmlOf(item.Plan, "--hide-metadata"));
+            if (with.Contains("net-name", StringComparison.Ordinal))
+            {
+                System.Threading.Interlocked.Increment(ref named);
+            }
+
+            TextOf(with).Should().Be(TextOf(without), item.PlanName);
+        });
+        named.Should().BePositive();
+
+        static string Body(string html) => html[html.IndexOf("<body", StringComparison.Ordinal)..html.LastIndexOf("<script", StringComparison.Ordinal)];
+
+        static string TextOf(string html)
+        {
+            var limit = TimeSpan.FromSeconds(20);
+            var text = Regex.Replace(html, "<small class=\"net-name\">.*?</small>| \\(<span class=\"net-name\">.*?</span>\\)", string.Empty, RegexOptions.Singleline, limit);
+            text = Regex.Replace(text, "<div class=\"value-popover[^>]*id=\"ex-.*?</div>", string.Empty, RegexOptions.Singleline, limit);
+            text = Regex.Replace(Regex.Replace(text, "<[^>]*>", string.Empty, RegexOptions.None, limit), "\\s+", " ", RegexOptions.None, limit);
+
+            // The heading of a card is plain text.
+            return Regex.Replace(text, "(🌐 [0-9a-fA-F.:/]+) \\([^)]*\\)", "$1", RegexOptions.None, limit);
+        }
+    }
+
+    /// <summary>
+    /// The traffic matrix names its rows and captions, and a review note names the addresses that it is about.
+    /// </summary>
+    [Test]
+    public void Render_TrafficMatrixAndNote_ShowNames()
+    {
+        var folder = Path.Combine("TestData", "Html");
+        var plan = JsonNode.Parse(File.ReadAllText(Path.Combine(folder, "network-names-plan.json")))!.ToJsonString();
+        var html = Html(plan, "--network-mapping", Path.Combine(folder, "network-names-mapping.json"));
+        var matrix = html[html.IndexOf("Inbound traffic to ", StringComparison.Ordinal)..];
+
+        matrix.Should().StartWith("Inbound traffic to <code>10.20.1.0/24</code> (<span class=\"net-name\">snet-web</span>)");
+        matrix.Should().Contain("<code>10.10.5.20/32</code><small class=\"net-name\">vm-build-01</small>").And.Contain("<code>10.20.9.0/24</code><small class=\"net-name\">snet-batch, removed</small>");
+
+        var named = WithMapping("""{ "networks": [ { "range": "198.51.100.24", "name": "somebody" } ] }""", path => Html(plan, "--network-mapping", path));
+        named.Should().Contain("opens port 22 (SSH) to public addresses").And.MatchRegex("198\\.51\\.100\\.24/32</code>[^.]{0,40}\\(.{0,30}somebody");
+    }
+
+    /// <summary>
+    /// The name of the network around a subnet comes from the plan as well, and may not break a table.
+    /// </summary>
+    [Test]
+    public void Render_LineBreakInParentName_StaysOneLine()
+    {
+        string Subnet(string name, string parent) => Change("azurerm_subnet", name, "no-op", State(parent), State(parent));
+        string State(string parent) => $$"""{ "name": "default", "virtual_network_name": "{{parent}}", "address_prefixes": ["10.1.0.0/24"] }""";
+
+        var markdown = Markdown(Plan(Subnet("a", "vnet\\n| x |\\u202e a"), Subnet("b", "vnet-b"), Route("10.1.0.0/24")));
+
+        markdown.Should().Contain("vnet ¦ x ¦ a/default or vnet-b/default)`");
+    }
+
+    /// <summary>
     /// A sensitive address gets no name, and a sensitive name or address of a network is no source.
     /// </summary>
     [Test]
@@ -255,10 +322,12 @@ public class NetworkNameReportTests
 
     private static string Markdown(string plan, params string[] args) => AttributeCompletenessTestSupport.RenderWithCliPipeline(new TerraformPlanParser().Parse(plan), null, args).Markdown;
 
-    private static string Html(string plan, params string[] args)
+    private static string Html(string plan, params string[] args) => HtmlOf(new TerraformPlanParser().Parse(plan), args);
+
+    private static string HtmlOf(TerraformPlan plan, params string[] args)
     {
         var services = new CompositionRoot(CliParser.Parse([.. args, "--format", "html", "plan.json"])).ComposeServices();
-        return services.HtmlRenderer!.Render(services.ModelBuilder.Build(new TerraformPlanParser().Parse(plan)), services.DiagnosticContext?.CreateSnapshot());
+        return services.HtmlRenderer!.Render(services.ModelBuilder.Build(plan), services.DiagnosticContext?.CreateSnapshot());
     }
 
     private static string Debug(string plan, string mapping, bool html)

@@ -64,6 +64,8 @@ public class HtmlHoverPopoverTests
     [Arguments(ReportBrowser.NsgRules, 1280)]
     [Arguments(ReportBrowser.Insights, ReportBrowser.PreviewWidth)]
     [Arguments(ReportBrowser.ResourceViews, ReportBrowser.PreviewWidth)]
+    [Arguments(ReportBrowser.NetworkNames, ReportBrowser.PreviewWidth)]
+    [Arguments(ReportBrowser.NetworkNames, 1280)]
     public async Task Popovers_StayInsideTheWindow(string name, int width, CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(name, scripts: true, width: width, cancellationToken: cancellationToken);

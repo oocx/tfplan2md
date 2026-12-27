@@ -28,12 +28,13 @@ internal static class NetworkMerger
             }
         }
 
+        // An entry with the ID of a network comes first, so that no entry that only seems to mean this network takes it.
         // An entry without an ID can only mean the network of the plan if there is one of each.
         var withoutId = entries.Where(entry => entry.ResourceId is null).ToList();
         var others = new List<NamedNetwork>();
-        foreach (var entry in entries.OrderBy(entry => entry.ResourceId is null))
+        foreach (var entry in entries.OrderBy(entry => entry.ResourceId is null).ThenByDescending(entry => networks.Exists(network => HasIdOf(network, entry))).ToList())
         {
-            var index = withoutId.Contains(entry) ? OnlyNetwork(networks, withoutId.Count) : networks.FindIndex(network => IsMeantBy(network, entry));
+            var index = withoutId.Contains(entry) ? OnlyNetwork(networks, withoutId.Count) : FindMeant(networks, entry);
             if (index < 0)
             {
                 others.Add(new NamedNetwork(entry.Range, entry.Name)
@@ -82,22 +83,22 @@ internal static class NetworkMerger
             ? IsSameText(first.ResourceId, second.ResourceId)
             : IsSamePath(first.Resource!, second.Resource!) && first.Owner is not null && second.Owner is not null && first.IsGone == second.IsGone;
 
-    private static bool IsMeantBy(NamedNetwork network, NetworkMappingEntry entry)
+    private static int FindMeant(List<NamedNetwork> networks, NetworkMappingEntry entry)
     {
-        if (network.IsInFile)
-        {
-            return false;
-        }
-
-        if (IsSameText(network.ResourceId, entry.ResourceId) || network.Related.Any(id => IsSameText(id, entry.ResourceId)))
-        {
-            return true;
-        }
-
-        // Only one resource can have a public address, whatever the script and the plan call it.
-        return (network.ResourceId is null && entry.Resource is not null && IsSamePath(network.Resource!, entry.Resource))
-            || (entry.Range.IsSingle && !network.IsNetwork && PublicAddresses.Contain(entry.Range));
+        var index = networks.FindIndex(network => !network.IsInFile && HasIdOf(network, entry));
+        return index >= 0 ? index : networks.FindIndex(network => !network.IsInFile && SeemsMeantBy(network, entry));
     }
+
+    private static bool HasIdOf(NamedNetwork network, NetworkMappingEntry entry)
+        => IsSameText(network.ResourceId, entry.ResourceId) || network.Related.Any(id => IsSameText(id, entry.ResourceId));
+
+    /// <summary>
+    /// Checks a network whose ID is not the one of the entry. Only one resource can have a public address, whatever the script
+    /// and the plan call it.
+    /// </summary>
+    private static bool SeemsMeantBy(NamedNetwork network, NetworkMappingEntry entry)
+        => (network.ResourceId is null && entry.Resource is not null && IsSamePath(network.Resource!, entry.Resource))
+            || (entry.Range.IsSingle && !network.IsNetwork && PublicAddresses.Contain(entry.Range));
 
     /// <summary>
     /// Compares two resources, of which one may not know the network around it.

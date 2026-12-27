@@ -45,7 +45,7 @@ internal sealed class OwnedNetworks
         var known = Ranges(ranges);
         if (NameOf(name) is { } ownName)
         {
-            Items.Add(new OwnedNetwork(ownName, new NetworkResource(kind, [ownName]), id.Text, known, IsNetwork: false)
+            Items.Add(new OwnedNetwork(ownName, new NetworkResource(kind, [ownName]), NetworkText.OneLine(id.Text), known, IsNetwork: false)
             {
                 Related = (related ?? []).Select(node => node.Text).OfType<string>().ToList(),
             });
@@ -66,7 +66,7 @@ internal sealed class OwnedNetworks
         var known = Ranges([ranges]);
         if (NameOf(name) is { } ownName)
         {
-            Items.Add(new OwnedNetwork(ownName, new NetworkResource(kind, string.IsNullOrEmpty(parent) ? [ownName] : [parent, ownName]), id.Text, known, IsNetwork: true, isInline));
+            Items.Add(new OwnedNetwork(ownName, new NetworkResource(kind, NetworkText.OneLine(parent) is { } around ? [around, ownName] : [ownName]), NetworkText.OneLine(id.Text), known, IsNetwork: true, isInline));
         }
     }
 

@@ -51,7 +51,17 @@ internal static class ExplanationView
     /// <param name="explanation">The explanation.</param>
     internal static void WritePopover(HtmlWriter html, ValueExplanation explanation)
     {
-        html.Start("div", explanation.Sides.Any(side => side.Address is not null) ? "value-popover net-popover" : "value-popover").Attribute("popover", "hint").Attribute("id", explanation.Id).Attribute("role", "tooltip");
+        html.Start("div", explanation.Sides.Any(side => side.Address is not null) ? "value-popover net-popover" : "value-popover");
+        if (AddressPopoverView.GroupLabel(explanation) is { } label)
+        {
+            // A script adds a copy button to the ID. A tooltip cannot hold one, and a hint would close too early to use it.
+            html.Attribute("popover").Attribute("id", explanation.Id).Attribute("role", "group").Attribute("aria-label", label);
+        }
+        else
+        {
+            html.Attribute("popover", "hint").Attribute("id", explanation.Id).Attribute("role", "tooltip");
+        }
+
         if (explanation.Port is not null)
         {
             html.Attribute("aria-label", "Port " + explanation.Port);

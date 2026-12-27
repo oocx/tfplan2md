@@ -334,4 +334,16 @@ fix of the code.
 - Major, done: the demo reports are generated after the last change of the code.
 - Found while checking, fixed: the separate check of single packets was too strict for members of two application security groups.
 
-**Next review:** #21, Antigravity (`gemini-4-neon`), from the commit "fix(html): handle the findings of review #20".
+**Review #21** (2026-12-27, Antigravity `gemini-4-neon`, `97e4f0f8..be85f46e`, [report](reviews/21-gemini.md)): REWORK with 1 Blocker, 3 Major, 1 Minor
+and 1 Suggestion. All were right and are handled:
+
+- Blocker, done: commit `dacc9a52` changed four snapshots without `SNAPSHOT_UPDATE_OK`. The commit that handles this review explains them.
+- Major, fixed: the popover of an address was a tooltip although a script adds a copy button to its resource ID. Such a popover is now a named group,
+  like the ones for IDs. It also stays open until the reader closes it.
+- Major, fixed: the name of a virtual network from the plan could hold a line break, and break a markdown table if it stood before the name of a subnet.
+- Major, done: there are tests now for the search, the widths of the tables and the popovers in the browser, for names in the traffic matrix and in
+  review notes, and for the HTML of all example plans with and without names.
+- Minor, fixed: if a public address moves from one resource to another, a file entry with the ID of the old one could name the new one.
+- Suggestion, done: the script reads the skip token as text in every case.
+
+**Next review:** #22, Codex (`gpt-6.2-sol`), from the commit "fix: handle the findings of review #21".

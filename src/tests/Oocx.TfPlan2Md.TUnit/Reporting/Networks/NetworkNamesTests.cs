@@ -106,6 +106,23 @@ public class NetworkNamesTests
     }
 
     /// <summary>
+    /// An entry belongs to the resource with its ID, even if another one with the same public address comes first in the plan
+    /// or in the file.
+    /// </summary>
+    [Test]
+    public void Find_PublicAddressMovesToNewResource_EntryStaysWithItsResource()
+    {
+        const string Old = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.Network/publicIPAddresses/pip-old";
+        var added = new NamedNetwork(AddressRange.TryParseAny("8.8.4.4")!, "pip-new") { Resource = new NetworkResource("Public IP Address", ["pip-new"]), Owner = "azurerm_public_ip.new", OwnName = "pip-new", Change = NetworkChange.Added };
+        var removed = added with { Name = "pip-old", OwnName = "pip-old", Resource = new NetworkResource("Public IP Address", ["pip-old"]), Owner = "azurerm_public_ip.old", ResourceId = Old, Change = NetworkChange.Removed };
+        var entry = $$"""{ "range": "8.8.4.4", "name": "gateway", "resourceId": "{{Old}}" }""";
+
+        FromFile(entry, added, removed).Find("8.8.4.4")!.Text.Should().Be("pip-new, before: gateway");
+        FromFile("""{ "range": "8.8.4.4", "name": "other", "resourceId": "/x/providers/Microsoft.Compute/virtualMachines/vm" },""" + entry, removed)
+            .Find("8.8.4.4")!.Networks.Single(network => network.ResourceId == Old).Name.Should().Be("gateway");
+    }
+
+    /// <summary>
     /// The text says what the plan does with a network that has the range no longer.
     /// </summary>
     [Test]

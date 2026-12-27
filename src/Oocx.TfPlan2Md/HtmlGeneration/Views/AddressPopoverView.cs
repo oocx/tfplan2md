@@ -11,6 +11,16 @@ internal static class AddressPopoverView
     private const int Listed = 8;
 
     /// <summary>
+    /// Returns the name of a popover that has a resource ID to copy.
+    /// </summary>
+    /// <param name="explanation">The explanation in the popover.</param>
+    /// <returns>The name, or <c>null</c> if <see cref="Write"/> writes only text.</returns>
+    internal static string? GroupLabel(ValueExplanation explanation)
+        => explanation.Sides.Any(side => IdOf(side.Address?.Name) is not null)
+            ? "About " + string.Join(" and ", explanation.Sides.Select(side => side.Value).Distinct(StringComparer.Ordinal))
+            : null;
+
+    /// <summary>
     /// Writes the lines of the popover.
     /// </summary>
     /// <param name="html">The writer.</param>

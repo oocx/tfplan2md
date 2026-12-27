@@ -62,6 +62,12 @@ internal static class ReportBrowser
     /// <summary>The TestData plan with network security groups and role assignments.</summary>
     internal const string SecurityViews = "Html/insight-security-plan.json";
 
+    /// <summary>A plan with addresses, and a mapping file for them.</summary>
+    internal const string NetworkNames = "network-names";
+
+    /// <summary>The report of <see cref="NetworkNames"/> without names.</summary>
+    internal const string NetworkNamesOff = "network-names-off";
+
     /// <summary>The TestData plan with a traffic matrix of twelve columns, wider than its card.</summary>
     internal const string WideMatrix = "Html/insight-wide-matrix-plan.json";
 
@@ -177,6 +183,12 @@ internal static class ReportBrowser
                 else if (report == AzureAdViewsUnchanged)
                 {
                     (planPath, mapping, extraArgs) = (Path.Combine("TestData", "Html", "azuread-views-plan.json"), null, ["--show-unchanged-values"]);
+                }
+
+                else if (report is NetworkNames or NetworkNamesOff)
+                {
+                    string[] names = report == NetworkNames ? ["--network-mapping", Path.Combine("TestData", "Html", "network-names-mapping.json")] : ["--no-network-names"];
+                    (planPath, mapping, extraArgs) = (Path.Combine("TestData", "Html", "network-names-plan.json"), null, names);
                 }
 
                 else if (report == Insights)

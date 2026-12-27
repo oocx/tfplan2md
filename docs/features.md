@@ -879,7 +879,7 @@ jobs:
           terraform show -json plan.tfplan > plan.json
       - name: Create both reports
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" oocx/tfplan2md:2.0.0-beta.1 \
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" oocx/tfplan2md:2.0.0-beta.2 \
             /data/plan.json --render-target github --report-title "Terraform plan" \
             --template summary --output /data/summary.md --html-output /data/plan.html
       - name: Publish the HTML report and link it in the summary
@@ -944,7 +944,7 @@ jobs:
       - name: Create both reports
         working-directory: ${{ matrix.path }}
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" oocx/tfplan2md:2.0.0-beta.1 \
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" oocx/tfplan2md:2.0.0-beta.2 \
             /data/plan.json --render-target github --report-title "Terraform plan: ${{ matrix.name }}" \
             --template summary --output /data/summary.md --html-output /data/plan.html
       - name: Publish the HTML report and link it in the summary
@@ -1025,7 +1025,7 @@ steps:
   - script: |
       terraform show -json plan.tfplan > plan.json
       docker run --rm --user "$(id -u):$(id -g)" \
-        -v "$(System.DefaultWorkingDirectory):/data" oocx/tfplan2md:2.0.0-beta.1 \
+        -v "$(System.DefaultWorkingDirectory):/data" oocx/tfplan2md:2.0.0-beta.2 \
         /data/plan.json --output /data/plan.md --html-output /data/plan.html
     displayName: Create plan reports
   - publish: $(System.DefaultWorkingDirectory)/plan.html
@@ -2021,7 +2021,7 @@ The script needs Python 3 and a signed-in Azure CLI session (`az login`) with pe
 
 ## Names for Networks and IP Addresses
 
-**Status:** pre-release, after `2.0.0-beta.1`. 1.x versions do not have it.  
+**Status:** pre-release, from `2.0.0-beta.2`. 1.x versions do not have it.  
 **Related specification:** [docs/features/171-html-output/specification-network-names.md](features/171-html-output/specification-network-names.md)
 
 Wherever a report marks a network or an IP address with 🌐, it also shows the name, in markdown and HTML:

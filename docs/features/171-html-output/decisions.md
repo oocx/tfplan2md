@@ -1281,6 +1281,13 @@ was checked, what remains uncertain, and one suggested next step.
   - **Approved** by the Maintainer on 2026-12-27. Review #21 covered this, too; its findings are fixed, and 5,153
     tests passed after that. **Next:** `2.0.0-beta.2`, if the Maintainer wants it.
 
+- **2026-12-27** — Preparation of `2.0.0-beta.2`, as asked by the Maintainer. `main` is merged (three commits: readme and web page of the first beta).
+  - **Release notes:** new for this beta, with what changed since beta.1 first and then 2.0 as a whole.
+  - **Open, postponed by the Maintainer:** the run of `scripts/create-network-mapping.cs` against a real subscription. The release notes say so.
+  - **Website:** the beta page and `README-2.0-beta.md` are updated on the branch `website/176-2-0-beta-2`, by Gemini as the Maintainer decided. It links to
+    the release, so it is merged and deployed after publishing.
+  - **Next:** publish with `scripts/prerelease-2x.sh 2.0.0-beta.2 --push`, once the Maintainer says so.
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.

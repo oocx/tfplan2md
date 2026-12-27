@@ -244,7 +244,7 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summa
 ### HTML report (2.0 pre-release)
 
 > Available from `2.0.0-beta.1`. Pre-releases are not tagged `latest`, so name the version:
-> `oocx/tfplan2md:2.0.0-beta.1`. Everything else in this README also applies to 1.x.
+> `oocx/tfplan2md:2.0.0-beta.2`. Everything else in this README also applies to 1.x.
 
 ```bash
 # HTML only

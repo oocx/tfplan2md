@@ -2,7 +2,7 @@
   "type": "website",
   "slug": "176-2-0-beta-2",
   "stage": "release-manager",
-  "status": "running",
+  "status": "done",
   "gates": {
     "spec": "n/a",
     "arch": "n/a",

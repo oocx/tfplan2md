@@ -1278,7 +1278,7 @@ was checked, what remains uncertain, and one suggested next step.
   - **Not checked:** the script ran only against a stub of the Azure CLI. It needs one run against a real subscription.
   - **Reproduce the preview:** `tfplan2md plan.json --principal-mapping principals.json --network-mapping networks.json --report-title "Shop
     network" --output report.md --html-output report.html` in `preview-network-names/`.
-  - **Next:** the approval of the preview. Review #21 (Antigravity) covers this, too.
+  - **Approved** by the Maintainer on 2026-12-27. **Next:** review #21 (Antigravity) covers this, too.
 
 ## 4. Maintainer decisions
 
@@ -1333,6 +1333,7 @@ When a decision changes, add a dated entry that names the superseded one and why
 | 2026-12-27 | — | Delivery step 4 of the new views (access tree, traffic matrix, their review notes) is approved in the HTML preview, with the choices in the Handoff section. All ten new views are done and approved. |
 | 2026-12-27 | — | All file size and time limits rise by half, because work close to a limit often caused rework. Native ARM64 image 3,525,000 bytes (2,350,000 before), report with 1,000 resources 7,500,000 bytes (5,000,000), demo report 450,000 bytes (300,000), and the size guards of the single views. Time limits of tests, test scripts, reviews, UAT watchers and CI jobs too. So the image limit no longer finds a returned run-time regular expression, JsonSerializer or Brotli (ADR-015); compare the printed size with the last run. The limit of 1.x on `main` stays. |
 | 2026-12-27 | — | Names for networks and IP addresses are approved as specified in [specification-network-names.md](specification-network-names.md), with one change: the script that reads Azure is a C# file for .NET 11 (`scripts/create-network-mapping.cs`), not Python. Markdown shows names from the plan without a new option, which adds an entry to the breaking changes (§2.7). |
+| 2026-12-27 | — | The implementation of the names for networks and IP addresses is approved in the HTML preview, with the deviations in "Changes during the implementation" of the specification. The run of the script against a real subscription is still open. |
 
 ## PR Artifacts probe results (§3.7 step 0)
 

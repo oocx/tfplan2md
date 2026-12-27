@@ -1,6 +1,6 @@
 # Feature: Names for Networks and IP Addresses
 
-**Status:** approved by the Maintainer on 2026-12-27, with one change: the script is a C# file instead of Python. Part of work item 171, for the 2.0 betas. The general rules in
+**Status:** approved by the Maintainer on 2026-12-27, with one change: the script is a C# file instead of Python. Implemented and approved on the same day. Part of work item 171, for the 2.0 betas. The general rules in
 [specification.md](specification.md) apply, above all R4 (one file), R6 (no network), R7 (sensitive values), R8 (report
 size) and R10 (binary size).
 

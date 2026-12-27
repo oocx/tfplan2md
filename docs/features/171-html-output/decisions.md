@@ -1278,7 +1278,8 @@ was checked, what remains uncertain, and one suggested next step.
   - **Not checked:** the script ran only against a stub of the Azure CLI. It needs one run against a real subscription.
   - **Reproduce the preview:** `tfplan2md plan.json --principal-mapping principals.json --network-mapping networks.json --report-title "Shop
     network" --output report.md --html-output report.html` in `preview-network-names/`.
-  - **Approved** by the Maintainer on 2026-12-27. **Next:** review #21 (Antigravity) covers this, too.
+  - **Approved** by the Maintainer on 2026-12-27. Review #21 covered this, too; its findings are fixed, and 5,153
+    tests passed after that. **Next:** `2.0.0-beta.2`, if the Maintainer wants it.
 
 ## 4. Maintainer decisions
 

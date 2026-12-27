@@ -1271,6 +1271,10 @@ was checked, what remains uncertain, and one suggested next step.
     before for all 237 example plans. An independent Python calculation gives the same names for 1,429 addresses in random plans (IPv4, and
     single IPv6 addresses). 40 random plans with sensitive values show nothing hidden. 10,000 entries add 0.1 seconds.
   - **Size:** each different named address adds about 400 bytes to the HTML report, because it gets a popover; the name alone is about 60.
+  - **Image size:** 2,398,088 bytes for the native ARM64 image, 72,960 more than before (target: at most 80,000; limit 3,525,000).
+  - **CI:** run 52103083212 on `8638b5ec`, every job ran and passed. 5,121 tests and 20 Docker tests. Coverage of branches 90.73 %. No open
+    CodeQL alert for the pull request.
+  - **Preview:** [artifact 36](https://github.com/oocx/tfplan2md/pull/722/artifacts/36).
   - **Not checked:** the script ran only against a stub of the Azure CLI. It needs one run against a real subscription.
   - **Reproduce the preview:** `tfplan2md plan.json --principal-mapping principals.json --network-mapping networks.json --report-title "Shop
     network" --output report.md --html-output report.html` in `preview-network-names/`.

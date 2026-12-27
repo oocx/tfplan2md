@@ -1256,6 +1256,13 @@ was checked, what remains uncertain, and one suggested next step.
     result is certain.
   - **Next:** `2.0.0-beta.2`, if the Maintainer wants it. Review #21 (Antigravity) starts at the commit that handles review #20.
 
+- **2026-12-27** — Two requests of the Maintainer: all size and time limits rise by half (§4), and names for networks and IP addresses.
+  - **Limits:** 64 files. 5,065 tests passed locally with them. The image was not built again.
+  - **Names:** [specification-network-names.md](specification-network-names.md) is a draft, with an example of the HTML report, the markdown report and the
+    mapping file in `preview-network-names/`. The Maintainer decided before: a separate file; names in markdown and HTML; names from the plan in both; equal
+    ranges in separate networks must work; a script that reads Azure, where people can add descriptions; a description made from the resource if there is none.
+  - **Next:** the approval of the specification, then the implementation in one step.
+
 ## 4. Maintainer decisions
 
 When a decision changes, add a dated entry that names the superseded one and why it changed.

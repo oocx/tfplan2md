@@ -62,8 +62,9 @@ release candidate the Maintainer decides for each view whether it stays on, beco
    can depend on resources outside the plan says so in one line.
 4. **Sensitive values stay hidden, also indirectly (R7).** They are not drawn, compared, grouped or used in a
    calculation, because the result could reveal them.
-5. **Works for everyone.** Every view works without scripts, with a keyboard, on a phone, in light and dark mode and in
-   print. Colour is never the only sign. Each drawing has a table with the same data.
+5. **Works for everyone.** Every view works without scripts, with a keyboard, and in light and dark mode. The narrowest
+   window is GitHub's default view of a PR Artifact, 1052 pixels wide. Colour is never the only sign. Each drawing has a
+   table with the same data.
 6. **Shown only when useful.** Each view has a condition below. A plan that does not meet it shows nothing, not an empty
    section.
 7. **Markdown does not change.**
@@ -158,6 +159,11 @@ popovers.
   may not belong to `VirtualNetwork`. The popover names that rule.
 - **Review notes:** the plan opens port 22, 3389, 5985 or 5986 to the Internet; an added or changed rule never takes
   effect, because an earlier rule covers all its traffic.
+  - TCP and UDP are checked separately. A port that opens for TCP always gets the note, also if UDP was open before. A
+    port that opens only for UDP gets it unless TCP can use the port or could before: SSH and WinRM use only TCP, and RDP
+    begins with TCP.
+  - Like the matrix, the notes are about IPv4 unless a rule names an IPv6 address. If a rule certainly has no effect only
+    for IPv4, the note says so.
 - One line below the matrix says that routes, other security groups and rules outside this plan can change the result.
 - A group that needs more than 12 rows, 12 columns or 6 matrices per direction shows only its rule table and says so.
 - **Shown** when the plan changes at least one rule.
@@ -234,6 +240,7 @@ compares both sides.
 - **Permissions of a role** in a popover, and syntax highlighting of large values. Both stay on the list in
   [specification.md](specification.md) §2.6.
 - Costs and prices.
+- Phones and printing on paper, as for the whole report: [specification.md](specification.md) §2.8.
 
 ## User Experience
 
@@ -265,8 +272,12 @@ The Maintainer raised both limits on 2026-12-26, after step 1. Each delivery ste
 
 | Limit | Allowed | Last measured | Left |
 |---|---|---|---|
-| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,763,184 bytes (step 4, with 400 links between resources). Plans made to find the end: 4,999,794 bytes for 100 networks, 200 Conditional Access policies and 200 storage policies; **5,240,649 bytes for 300 changed security groups and 300 role assignments** | about 236,000 bytes; the last plan is over the limit |
+| Report with 1,000 resources (R8) | 5,000,000 bytes | 4,763,184 bytes (step 4, with 400 links between resources). Plans made to find the end: 4,999,794 bytes for 100 networks, 200 Conditional Access policies and 200 storage policies; **5,240,649 bytes for 300 changed security groups and 300 role assignments** | about 236,000 bytes; the last plan is over the limit, which is accepted |
 | Native ARM64 image (R10) | 2,350,000 bytes | 2,324,796 bytes (after step 4) | about 25,200 bytes |
+
+The limit for the report applies to the test plan of R8 with 1,000 resources. The Maintainer accepted on 2026-12-27 that a
+plan with very many changed security groups (more than about 280) makes a larger report. That report is still complete, and
+no view is left out. `--no-html-traffic-matrix` makes it smaller.
 
 If a step would exceed a limit, work stops there and the Maintainer decides. The report must never drop a view silently
 to save space. The change map and the resource previews add the most to the report, because they grow with the number of
@@ -300,7 +311,7 @@ One pre-release step each, with an HTML preview for the Maintainer's approval be
 - [x] The sentinel tests for sensitive values pass with all views on. They include plans in which only a comparison or a
       calculation could reveal a value.
 - [x] Each view has tests for values known only after apply, missing data and unexpected data.
-- [x] Each view works with scripts off, with the keyboard and at a width of 390 pixels, and has readable contrast in light
+- [x] Each view works with scripts off, with the keyboard and at a width of 1052 pixels, and has readable contrast in light
       and dark mode. Each drawing has its table.
 - [x] Each review note has a test in which it appears and one in which it must not.
 - [x] Both size limits are met with all views on. This is true for the test plan of R8. A plan with more than about 280 changed

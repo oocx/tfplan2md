@@ -60,7 +60,7 @@ self-contained file that works offline.
 | R8 | Output size: comprehensive demo ≤ 300 KB; a 1,000-resource plan ≤ 5,000,000 bytes (Maintainer decision of 2026-12-26; 4,194,304 before). The Maintainer confirmed on 2026-12-26 that a report of 5 MB displays completely as a PR Artifact. |
 | R9 | Breaking changes for markdown users are allowed in 2.0 (Q2), but only those listed in §2.7. Everything else in markdown output and CLI stays compatible; snapshot changes reference their §2.7 entry. |
 | R10 | Binary stays dependency-free (no new runtime NuGet packages). The native ARM64 image stays within 2,350,000 bytes (1.x: 1,760,000), enforced in CI. Decided 2026-12-26 for the ten new views (2,200,000 before); it replaces the target of +250 KB. |
-| R11 | Accessible: semantic headings/tables/`<details>`, keyboard operable, never colour alone (icons + text, as in markdown), light/dark via `color-scheme` and `light-dark()`, print stylesheet expands all. |
+| R11 | Accessible: semantic headings/tables/`<details>`, keyboard operable, never colour alone (icons + text, as in markdown), light/dark via `color-scheme` and `light-dark()`. |
 | R12 | **Browser target: the latest stable Chromium-based browsers** (Chrome, Edge, and the Chromium engine of the PR Artifacts preview). Use any feature shipped in current stable Chromium, with no fallbacks or polyfills. Other browsers only have to show the content readably. |
 
 ### 2.3 CLI
@@ -119,7 +119,7 @@ accessible name, and is built from shown values only, so it never holds a sensit
 | Large-value preview: hovering or focusing the "large value" link shows the first lines (or first changed lines) of the value, at most 6 lines of 100 characters; the full value stays in its section and dialog (R8) | ✔ (`interestfor` + `popover="hint"`) | — |
 | Port explanations: a port or port range in a port attribute's value explains its well-known ports (SSH 22, RDP 3389, SQL Server 1433, …) on hover, focus or click, from a built-in table (R6) | ✔ (`interestfor` + `popover="hint"`) | — |
 | Full view of a large value in a dialog | ✔ (`<dialog>` + `commandfor`) | — |
-| Theme toggle (light/dark/auto) and print | ✔ (radio + `:has()`, not persisted) | — |
+| Theme toggle (light/dark/auto) | ✔ (radio + `:has()`, not persisted) | — |
 | Find in page that opens collapsed sections | ✔ (Ctrl+F with `<details>` / `hidden="until-found"`) | — |
 | Search box with filtering over addresses and summaries | — | ✔ |
 | Copy resource ID | select all with one click (`user-select: all`) | clipboard button |
@@ -157,3 +157,12 @@ be confirmed one by one:
 |---|---|
 | Remove the deprecated `--large-value-format` option (today it only throws a deprecation error) | Use `--render-target` |
 | *(add further cleanups here as they are decided)* | |
+
+### 2.8 Non-goals
+
+The Maintainer decided on 2026-12-27 that the HTML report does not support these. Do not add requirements, rules or tests
+for them, and do not report them as findings in a review.
+
+- **Phones and other narrow windows.** The narrowest supported width is 1052 pixels, GitHub's default view of a PR
+  Artifact.
+- **Printing on paper.** There is no print stylesheet.

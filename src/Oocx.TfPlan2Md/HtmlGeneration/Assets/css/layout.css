@@ -12,8 +12,8 @@
     grid-area: header;
   }
 
-  /* The navigator shows only beside the report. In a narrow page, such as the default PR Artifacts preview (about
-     1,000px), stacking it above the report would push the report a long scroll down. The report itself still lists
+  /* The navigator shows only beside the report. In a narrow page, such as the default view of a PR Artifact
+     (1052px), stacking it above the report would push the report a long scroll down. The report itself still lists
      every resource under its module heading. */
   body > nav {
     display: none;

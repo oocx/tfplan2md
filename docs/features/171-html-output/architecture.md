@@ -142,11 +142,11 @@ The renderer writes state as real form controls and attributes (`data-action`,
 | Expand all / changed-only | A toggle plus `:has()`, which overrides `::details-content` visibility; `interpolate-size: allow-keywords` for animation. This override is the no-script fallback for Expand all / Collapse all: the script sets or clears `open` on every resource card instead (a click on the checked option applies it again, "As rendered" restores each card's written state) and marks the root `data-script`, which turns the override off, so each card's own toggle still works and its exposed state matches what is shown (§4, 2026-12-20) |
 | Exclusive sections, tabs | `<details name="…">`, or radio groups with `:has()` |
 | Identity and value popovers | `popover` on a button around the chip, positioned by the implicit invoker anchor and `position-area` with fallbacks. A shortened Azure resource ID gets a 🔗 button with the full ID. Every invoker (`ValuePopovers.Invoker`) has `interestfor` (opens on hover and keyboard focus) and `popovertarget` with `popovertargetaction="show"` (opens on click or tap; with the default toggle, a click after hovering closed the popover again). Invokers carry an `aria-label`; popovers carry `aria-label` and `role` `group` (identity, full ID: they hold a copyable value) or `tooltip` (text only) |
-| Findings on attributes | The row header's severity marker is an invoker; its `popover="hint"` sits in the same `<th>` and lists rule, severity, tool and message of each finding on the attribute, worst first. Hidden in print, where the findings table has the same facts |
+| Findings on attributes | The row header's severity marker is an invoker; its `popover="hint"` sits in the same `<th>` and lists rule, severity, tool and message of each finding on the attribute, worst first. |
 | Large-value preview | The "large value, shown below" link has `interestfor` (a click still follows the link). The preview is a `popover="hint"` written after the large-value section: the first lines, or for a change the first changed lines, at most 6 lines cut to 100 text elements. It is the only extra copy of a large value and is bounded whatever the value's size (R8, `HtmlHoverContentTests`) |
 | Port explanations | `WellKnownPorts`, a static table compiled into the binary (R6), explains about 60 common ports. A value of an attribute whose last path segment has the word `port` or `ports` (`from_port`, `destination_port_ranges`, `targetPort`) is an invoker when it is a port, a range or a list that holds a well-known port; a range lists the first five and counts the rest. One `popover="hint"` per distinct value, written once at the end of the document (`PortPopovers`). A masked value is never looked at (R7) |
 | Value explanations | `IValueExplainer`s describe one value; general ones (IPv4 range, ISO 8601 duration) are in `HtmlGeneration/Explanations`, provider ones come through `IHtmlInsightProvider`. `ExplanationPopovers` combines all explanations of a value, and those of a changed value's two sides, into one `popover="hint"` per distinct text for the whole report. A hidden side is neither explained nor compared (R7) |
-| Resource previews | `PlanResourceIndex` finds the plan resource behind an ID, a reference or a name; masked values are not in the index. `ResourcePreviews` collects one popover per target for the whole report, and takes over what the replaced popover contained (full reference, full ID, identity). Printed like those popovers (`data-print`). If a preview fits on neither side of its link, `@position-try` rules give it the free space of one side, and it scrolls |
+| Resource previews | `PlanResourceIndex` finds the plan resource behind an ID, a reference or a name; masked values are not in the index. `ResourcePreviews` collects one popover per target for the whole report, and takes over what the replaced popover contained (full reference, full ID, identity). If a preview fits on neither side of its link, `@position-try` rules give it the free space of one side, and it scrolls |
 | Change map | Links in nested groups that hold what their squares share (module, action, type), so a square costs about 70 bytes. Filters mark what they leave out with `--filtered: 1`, and container style queries dim the squares; the same rules hide cards. The highlight is a radio group |
 | Same changes | `Reporting/SameChanges` compares the rows of the report, and the raw states as a check: an attribute that changes without a row is a change too. A row with a hidden or unknown side has no key, so it equals nothing (R7). `PlanInsights` holds the groups with their ids, so cards and filters know them before the section is written. `data-same` marks the equal ones for the filter |
 | Replacement causes | `Parsing/ConfigurationModule` reads the references of the configuration, `Reporting/Causes/ReferenceTracer` follows them through module inputs, outputs and `each.value`, and `CauseFinder` accepts a source only when the plan names no other one. The drawing is a nested list; a container query decides between left-to-right and top-to-bottom. `CauseTable` writes the same data as a table |
@@ -187,16 +187,17 @@ aria-labelledby>`, each resource an `<article>`, and collapsible parts use
 uses `<dl>`. The report style guide's "Data is Code, Labels are Text" rule carries over:
 values in `<code>`, labels as plain text.
 
+**Non-goals.** Phones and printing on paper are not supported ([specification.md](specification.md) §2.8). The narrowest
+window is 1052 pixels wide, GitHub's default view of a PR Artifact.
+
 **Cascade layers.** The stylesheet starts with one fixed order:
 
 ```css
-@layer reset, tokens, base, layout, components, state, utilities, print;
+@layer reset, tokens, base, layout, components, state, utilities;
 ```
 
 - `state` sits above `components`, so filter rules
   (`body:has(#f-delete:not(:checked)) …`) win without `!important`.
-- `print` comes last. It opens every `<details>` (through `::details-content`) and hides the
-  toolbar and other controls.
 - No rule sits outside a layer, because unlayered CSS beats every layer. A test checks the
   combined stylesheet for this.
 
@@ -216,9 +217,9 @@ component sets a lower boundary, so its rules stop there:
 
 **Container queries.**
 
-- *Size:* `container-type: inline-size` on `<main>` and on each resource. In a narrow
-  column, the three-column diff table (attribute, before, after) becomes stacked rows. This
-  also covers the PR Artifacts iframe, whose width the report does not control.
+- *Size:* `container-type: inline-size` on `<main>` and on each resource. The
+  columns of a rule table move closer at the width of a PR Artifact, and the drawing of
+  replacement causes runs from left to right only where it has room.
 - *Style:* the diff-layout and theme toggles set one custom property each (for example
   `--diff: inline`), and components read it with `@container style(--diff: inline)`. This
   keeps `:has()` checks out of the component files.
@@ -247,7 +248,7 @@ copy the values.
 
 **Source and build.** Plain CSS under `HtmlGeneration/Assets/css/`: `reset.css`,
 `tokens.css`, `base.css`, `layout.css`, one file per component in `components/` (named after
-its root class), `state.css`, `utilities.css` and `print.css`. Native nesting means no
+its root class), `state.css` and `utilities.css`. Native nesting means no
 preprocessor. The build writes the `@layer` order statement first, appends the files in
 layer order, strips comments, whitespace and other characters without a meaning, embeds the result as one `<style>` element and
 puts its hash in the CSP (§3.4). There is no PostCSS or Lightning CSS (R10). Stylelint may

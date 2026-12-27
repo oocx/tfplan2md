@@ -18,8 +18,8 @@ This is a beta: it is not tagged `latest` on Docker Hub and not published to Hom
   type and findings with a live count, search, and keyboard navigation.
 - **Details on demand:** popovers for full resource IDs, findings, large values and well-known ports; an inline or
   side-by-side layout for the diffs of large values.
-- **Works without JavaScript:** scripts only add search, copy buttons and keyboard navigation. Light and dark theme, and
-  a print layout.
+- **Works without JavaScript:** scripts only add search, copy buttons and keyboard navigation. It has a
+  light and a dark theme.
 - **Sensitive values stay out:** they never appear anywhere in the HTML file. Each side of a change is hidden only when
   Terraform marks that side, so a public value next to a secret one stays visible, as in markdown since 1.54.3.
   `--show-sensitive` is rejected when it is combined with HTML output.
@@ -75,6 +75,9 @@ parts may not work.
 
 - `--large-value-format` is no longer supported. 1.x versions already stop with an error when it is used. Use `--render-target`
   (`github`, `azuredevops` or `bitbucket`) instead.
+
+- The print layout of the HTML report in 2.0.0-beta.1 is gone. The report is made for a screen that is at least 1052 pixels wide,
+  GitHub's default view of a PR Artifact.
 
 ## ▶️ Getting started
 

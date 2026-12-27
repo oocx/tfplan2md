@@ -51,7 +51,7 @@
       inline-size: 40%;
     }
 
-    /* At the width of the default preview (about 1,000px) the columns move closer before the table starts to scroll. */
+    /* At the width of the default preview (1052px) the columns move closer before the table starts to scroll. */
     @container (inline-size < 64rem) {
       th, td {
         padding-inline: 0.3rem;

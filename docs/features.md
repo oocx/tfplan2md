@@ -774,7 +774,7 @@ The default stays markdown. The file extension never changes the format: `--outp
 - **Value explanations** for IPv4 ranges, durations such as `P14D`, the schedules of Container Apps jobs, storage
   replication types and App Service plan sizes. If the value changes, the explanation compares both sides
 - **Search**, copy buttons and keyboard navigation (`/`, `j`, `k`, `e`)
-- **Light and dark theme** and a print layout that expands every section
+- **Light and dark theme**
 
 Everything except search, copying and keyboard navigation works without JavaScript, because some viewers block scripts.
 

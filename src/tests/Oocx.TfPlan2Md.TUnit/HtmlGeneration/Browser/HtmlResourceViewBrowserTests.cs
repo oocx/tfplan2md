@@ -6,7 +6,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
 /// <summary>
 /// Behaviour tests of the network map, the Conditional Access flow and the lifecycle timeline in Chromium: without
-/// scripts, by keyboard, on a phone in both colour modes, and in print.
+/// scripts, by keyboard, at the width of the PR Artifact in both colour modes, and in print.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 5, 8 and 9, All views).
 /// </summary>
 [Category("Browser")]
@@ -41,32 +41,29 @@ public class HtmlResourceViewBrowserTests
     [Test]
     [Arguments(ColorScheme.Light)]
     [Arguments(ColorScheme.Dark)]
-    public async Task Phone_FitsTheScreen_WithReadableContrast(ColorScheme colors, CancellationToken cancellationToken)
+    public async Task PreviewWidth_FitsTheWindow_WithReadableContrast(ColorScheme colors, CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.ResourceViews, scripts: false, width: 390, colors: colors, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.ResourceViews, scripts: false, width: ReportBrowser.PreviewWidth, colors: colors, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync(OpenAll);
 
-        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(390);
+        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(ReportBrowser.PreviewWidth);
         (await page.EvaluateAsync<string[]>(UnreadableTexts)).Should().BeEmpty();
         (await BrowserProbes.ContrastAsync(page, ".flow ins")).Should().BeGreaterThanOrEqualTo(4.5);
         (await BrowserProbes.ContrastAsync(page, ".flow del")).Should().BeGreaterThanOrEqualTo(4.5);
         (await BrowserProbes.ContrastAsync(page, ".flow p")).Should().BeGreaterThanOrEqualTo(4.5);
         (await BrowserProbes.ContrastAsync(page, ".remarks li")).Should().BeGreaterThanOrEqualTo(4.5);
 
-        // The steps are below each other, in the order of the text.
-        var steps = await page.EvaluateAsync<double[]>("() => [...document.querySelector('.flow').children].map(step => step.getBoundingClientRect().top)");
-        steps.Should().HaveCount(4).And.BeInAscendingOrder();
-        (await BrowserProbes.ComputedStyleAsync(page, ".stacked td del code", "display")).Should().Be("inline", because: "the line through a removed value must reach it");
-        (await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('.stacked[data-c2=Range] td'), '::before').content")).Should().Contain("Range", because: "each cell shows the name of its column");
+        // The steps are next to each other, in the order of the text.
+        var steps = await page.EvaluateAsync<double[]>("() => [...document.querySelector('.flow').children].map(step => step.getBoundingClientRect().left)");
+        steps.Should().HaveCount(4).And.BeInAscendingOrder().And.OnlyHaveUniqueItems();
     }
 
     /// <summary>
     /// The sign of a new or removed entry in the policy flow stands on the line on which its name starts.
     /// </summary>
     [Test]
-    [Arguments(390)]
-    [Arguments(1000)]
+    [Arguments(ReportBrowser.PreviewWidth)]
     [Arguments(1280)]
     public async Task Sign_StaysWithTheName(int width, CancellationToken cancellationToken)
     {
@@ -105,24 +102,6 @@ public class HtmlResourceViewBrowserTests
             """);
 
         gaps.Should().HaveCountGreaterThan(4).And.OnlyContain(gap => gap >= 24);
-    }
-
-    [Test]
-    public async Task Drawing_ScrollsByKeyboard_OnAPhone(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.ResourceViews, scripts: true, width: 390, cancellationToken: cancellationToken);
-        var page = report.Page;
-        await page.EvaluateAsync(OpenAll);
-        var drawing = page.Locator(".scale-drawing").First;
-
-        // The Tab key reaches the drawing, because Chromium stops at every box that scrolls and has no control inside.
-        await page.Locator("article summary").First.FocusAsync();
-        await page.Keyboard.PressAsync("Tab");
-        (await drawing.EvaluateAsync<bool>("drawing => drawing === document.activeElement")).Should().BeTrue();
-        await page.Keyboard.PressAsync("ArrowRight");
-
-        await page.WaitForFunctionAsync("() => document.querySelector('.scale-drawing').scrollLeft > 0", null, new PageWaitForFunctionOptions { Timeout = 5000 });
-        (await drawing.Locator("svg").GetAttributeAsync("aria-label")).Should().StartWith("Address map of");
     }
 
     [Test]

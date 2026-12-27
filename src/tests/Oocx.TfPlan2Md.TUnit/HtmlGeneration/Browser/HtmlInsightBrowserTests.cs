@@ -6,7 +6,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
 /// <summary>
 /// Behaviour tests of the change map, resource previews and value explanations in Chromium: without scripts, by
-/// keyboard, on a phone, in both colour modes, with filters and in print.
+/// keyboard, at the width of the PR Artifact, in both colour modes, with filters and in print.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 1, 4 and 10, All views).
 /// </summary>
 [Category("Browser")]
@@ -106,8 +106,8 @@ public class HtmlInsightBrowserTests
     [Test]
     [Arguments(1300, "r-module-network-azurerm_private_endpoint-jobs", "ins button[interestfor^=rp-]")]
     [Arguments(1300, "r-module-app-azurerm_service_plan-main", "ins button[interestfor^=ex-]")]
-    [Arguments(390, "r-module-network-azurerm_private_endpoint-jobs", "ins button[interestfor^=rp-]")]
-    [Arguments(390, "r-module-app-azurerm_service_plan-main", "ins button[interestfor^=ex-]")]
+    [Arguments(ReportBrowser.PreviewWidth, "r-module-network-azurerm_private_endpoint-jobs", "ins button[interestfor^=rp-]")]
+    [Arguments(ReportBrowser.PreviewWidth, "r-module-app-azurerm_service_plan-main", "ins button[interestfor^=ex-]")]
     public async Task Popover_AtTheRightEdge_StaysWideEnoughToRead(int width, string card, string invoker, CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Insights, scripts: false, width: width, fragment: card, cancellationToken: cancellationToken);
@@ -142,13 +142,13 @@ public class HtmlInsightBrowserTests
     [Test]
     [Arguments(ColorScheme.Light)]
     [Arguments(ColorScheme.Dark)]
-    public async Task Phone_FitsTheScreen_WithReadableContrast(ColorScheme colors, CancellationToken cancellationToken)
+    public async Task PreviewWidth_FitsTheWindow_WithReadableContrast(ColorScheme colors, CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Insights, scripts: false, width: 390, colors: colors, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Insights, scripts: false, width: ReportBrowser.PreviewWidth, colors: colors, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => document.querySelectorAll('article details').forEach(details => { details.open = true; })");
 
-        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(390);
+        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(ReportBrowser.PreviewWidth);
         foreach (var action in new[] { "delete", "replace", "update", "create" })
         {
             (await BrowserProbes.ContrastAsync(page, $".change-map [data-action={action}] a", "::before")).Should().BeGreaterThanOrEqualTo(4.5, because: action + " must be readable");

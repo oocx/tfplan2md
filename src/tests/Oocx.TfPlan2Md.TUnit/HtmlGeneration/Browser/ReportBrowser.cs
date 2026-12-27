@@ -30,6 +30,11 @@ internal static class ReportBrowser
     /// <summary>The report of the comprehensive demo, rendered like <c>artifacts/comprehensive-demo.html</c>.</summary>
     internal const string Demo = "demo";
 
+    /// <summary>
+    /// The width of GitHub's default view of a PR Artifact, the narrowest window that a report is made for.
+    /// </summary>
+    internal const int PreviewWidth = 1052;
+
     /// <summary>The comprehensive demo with <c>--show-unchanged-values</c>, which has unchanged rows.</summary>
     internal const string DemoWithUnchanged = "demo-unchanged";
 

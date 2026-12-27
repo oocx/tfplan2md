@@ -5,8 +5,8 @@ using TUnit.Core;
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
 /// <summary>
-/// Behaviour tests of the traffic matrix and the access tree in Chromium: without scripts, by keyboard, on a phone in both
-/// colour modes, and in print.
+/// Behaviour tests of the traffic matrix and the access tree in Chromium: without scripts, by keyboard, at the width of
+/// the PR Artifact in both colour modes, and in print.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 6 and 7, All views).
 /// </summary>
 [Category("Browser")]
@@ -39,14 +39,14 @@ public class HtmlSecurityViewBrowserTests
     [Test]
     [Arguments(ColorScheme.Light)]
     [Arguments(ColorScheme.Dark)]
-    public async Task Phone_FitsTheScreen_WithReadableContrast(ColorScheme colors, CancellationToken cancellationToken)
+    public async Task PreviewWidth_FitsTheWindow_WithReadableContrast(ColorScheme colors, CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.SecurityViews, scripts: false, width: 390, colors: colors, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.SecurityViews, scripts: false, width: ReportBrowser.PreviewWidth, colors: colors, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync(OpenAll);
         await page.Locator("#ax-2").CheckAsync();
 
-        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(390);
+        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(ReportBrowser.PreviewWidth);
         (await page.EvaluateAsync<string[]>(UnreadableTexts)).Should().BeEmpty();
         (await page.EvaluateAsync<int>("() => [...document.querySelectorAll('.traffic-matrix th')].filter(name => name.scrollWidth > name.clientWidth + 1).length")).Should().Be(0, because: "no name covers a result");
     }
@@ -77,7 +77,7 @@ public class HtmlSecurityViewBrowserTests
     [Test]
     public async Task Result_OpensItsRule_ByKeyboardAndClick(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.SecurityViews, scripts: false, width: 390, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.SecurityViews, scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync(OpenAll);
         var result = page.Locator(".traffic-matrix td button").Nth(2);

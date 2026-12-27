@@ -57,7 +57,7 @@
       margin: 0.7rem 0 0 1.4rem;
     }
 
-    /* From the eighth level on, the indentation stays the same, so a long chain still fits on a phone. */
+    /* From the eighth level on, the indentation stays the same, so a long chain still fits a narrow card. */
     ul ul ul ul ul ul ul ul {
       margin-inline-start: 0;
     }

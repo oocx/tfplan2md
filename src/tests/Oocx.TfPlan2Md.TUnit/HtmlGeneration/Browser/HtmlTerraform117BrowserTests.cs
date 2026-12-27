@@ -48,17 +48,6 @@ public class HtmlTerraform117BrowserTests
         (await BrowserProbes.ComputedStyleAsync(report.Page, Replace, "border-left-style")).Should().Be("solid");
     }
 
-    /// <summary>Verifies that the checks table stacks its cells on a phone and stays inside the page.</summary>
-    /// <param name="cancellationToken">The test's timeout token.</param>
-    [Test]
-    public async Task ChecksTable_FitsANarrowScreen(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync("tf117/failed-conditions-plan.json", scripts: false, width: 360, cancellationToken: cancellationToken);
-
-        (await BrowserProbes.ComputedStyleAsync(report.Page, ".checks tbody tr", "display")).Should().NotBe("table-row");
-        (await report.Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(360);
-    }
-
     /// <summary>Verifies that the link of a failed check leads to its resource, also when a filter or the search hides it.</summary>
     /// <param name="hiddenBy">What hides the resource.</param>
     /// <param name="cancellationToken">The test's timeout token.</param>

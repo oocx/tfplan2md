@@ -179,75 +179,18 @@ public class HtmlInteractivityTests
         (await BrowserProbes.VisibleCountAsync(page, ".rule-table tr:is([data-change=changed], [data-change=added], [data-change=removed])")).Should().Be(changedRules);
     }
 
-    /// <summary>
-    /// On a narrow screen a rule table becomes one card per rule: the region stays within the viewport and does not
-    /// scroll, each card names its columns, and a port still explains itself without the script.
-    /// </summary>
-    /// <param name="cancellationToken">The test's cancellation token.</param>
-    /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    public async Task RuleTable_BecomesCardsOnANarrowScreen_AndItsPortsExplainThemselves(CancellationToken cancellationToken)
+    public async Task RulePort_ExplainsItself_WithoutTheScript(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 480, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
         var page = report.Page;
-        await page.Locator("button[popovertarget=view]").ClickAsync();
-        await page.Locator("#xs-open").CheckAsync();
-        await page.Keyboard.PressAsync("Escape");
-        var region = page.Locator(".rule-table").First;
-        await region.ScrollIntoViewIfNeededAsync();
-
-        var overflow = await region.EvaluateAsync<bool>("e => e.scrollWidth > e.clientWidth");
-        var regionFits = await region.EvaluateAsync<bool>("e => e.getBoundingClientRect().right <= window.innerWidth");
-        var rowDisplay = await region.Locator("tbody tr").First.EvaluateAsync<string>("e => getComputedStyle(e).display");
-        var label = await region.Locator("td[data-label]").First.EvaluateAsync<string>("e => getComputedStyle(e, '::before').content");
-        overflow.Should().BeFalse(because: "a rule card fits the narrow region");
-        regionFits.Should().BeTrue(because: "the region itself stays within the viewport");
-        rowDisplay.Should().Be("grid", because: "each rule is a card");
-        label.Should().NotBe("none", because: "each line of a card names its column");
-        (await region.GetAttributeAsync("tabindex")).Should().Be("0", because: "keyboard users can scroll the region");
+        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+        (await page.Locator(".rule-table").First.GetAttributeAsync("tabindex")).Should().Be("0", because: "keyboard users can scroll the region");
 
         var port = page.Locator(".rule-table button[popovertarget^=pt-]").First;
         var target = await port.GetAttributeAsync("popovertarget");
         await port.ClickAsync();
         (await page.Locator("#" + target).IsVisibleAsync()).Should().BeTrue(because: "a port in a rule table opens its explanation without the script");
-    }
-
-    /// <summary>
-    /// In an NSG rule card the source and destination ports are lines of their own, and every label fits beside its
-    /// value.
-    /// </summary>
-    /// <param name="cancellationToken">The test's cancellation token.</param>
-    /// <returns>A task that completes when the test is done.</returns>
-    [Test]
-    public async Task NsgRuleCard_NamesItsPortLines_AndItsLabelsFit(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: 480, cancellationToken: cancellationToken);
-        var page = report.Page;
-        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
-        var region = page.Locator(".rule-table").First;
-
-        (await region.Locator("tbody tr").First.EvaluateAsync<string>("e => getComputedStyle(e).display")).Should().Be("grid", because: "each rule is a card");
-        foreach (var label in new[] { "Source ports", "Destination ports" })
-        {
-            var cell = region.Locator($"td[data-label='{label}']").First;
-            (await cell.EvaluateAsync<string>("e => getComputedStyle(e, '::before').content")).Should().Be($"\"{label}\"");
-        }
-
-        var overlaps = await region.EvaluateAsync<string[]>(
-            """
-            e => [...e.querySelectorAll('td[data-label]')].filter(td => {
-              const child = td.firstElementChild;
-              if (!child) return false;
-              const probe = document.createElement('span');
-              probe.textContent = td.dataset.label;
-              probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
-              td.appendChild(probe);
-              const width = probe.getBoundingClientRect().width;
-              probe.remove();
-              return child.getBoundingClientRect().left < td.getBoundingClientRect().left + width;
-            }).map(td => td.dataset.label)
-            """);
-        overlaps.Should().BeEmpty(because: "every card label fits beside its value");
     }
 
     /// <summary>
@@ -259,7 +202,7 @@ public class HtmlInteractivityTests
     [Test]
     public async Task KnownAfterApply_IsAChip_WhosePopoverHoldsTheReference(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.PolicyGroups, scripts: false, width: 1000, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.PolicyGroups, scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
         var chip = page.Locator(".rule-table button[popovertarget^=kaa-]").First;
@@ -274,7 +217,7 @@ public class HtmlInteractivityTests
     }
 
     /// <summary>
-    /// On a narrow screen no section widens the page, with everything expanded: outputs, findings, identifier legends, the
+    /// At the width of the PR Artifact no section widens the page, with everything expanded: outputs, findings, identifier legends, the
     /// summary's type table and the plan inputs wrap or stack their cells.
     /// </summary>
     /// <param name="name">The report.</param>
@@ -286,9 +229,10 @@ public class HtmlInteractivityTests
     [Arguments("outputs-mixed-plan.json")]
     [Arguments("outputs-with-azure-ids-plan.json")]
     [Arguments("TerraformShow/plan2.json")]
-    public async Task NarrowScreen_NothingWidensThePage(string name, CancellationToken cancellationToken)
+    [Arguments("tf117/failed-conditions-plan.json")]
+    public async Task PreviewWidth_NothingWidensThePage(string name, CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(name, scripts: false, width: 480, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(name, scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
         await report.Page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
 
         var overflow = await report.Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
@@ -304,12 +248,30 @@ public class HtmlInteractivityTests
     [Test]
     public async Task ApplicationRuleTable_FitsThePreviewWidth(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: 1000, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Demo, scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
         await report.Page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
 
         var fits = await report.Page.Locator(".rule-table[aria-label^='Application Rules']").First.EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth");
 
         fits.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// In a card below 1,024 px, as in the PR Artifact, the columns of a rule table are closer to each other.
+    /// </summary>
+    /// <param name="cancellationToken">The test's cancellation token.</param>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task RuleTable_HasLessSpaceBetweenItsColumns_AtThePreviewWidth(CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
+        await report.Page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
+        const string Space = "() => parseFloat(getComputedStyle(document.querySelector('.rule-table td')).paddingInlineEnd)";
+        var narrow = await report.Page.EvaluateAsync<double>(Space);
+
+        await report.Page.SetViewportSizeAsync(1920, 900);
+
+        (await report.Page.EvaluateAsync<double>(Space)).Should().BeGreaterThan(narrow);
     }
 
     /// <summary>
@@ -322,7 +284,7 @@ public class HtmlInteractivityTests
     [Test]
     public async Task NsgRuleTable_FitsThePreviewWidth_WithIconsAndAWideDescription(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: 1000, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.NsgRules, scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
         var region = page.Locator(".rule-table").First;
@@ -346,15 +308,14 @@ public class HtmlInteractivityTests
 
     /// <summary>
     /// No short value breaks inside itself: every code value without <c>data-wrap</c> (an IP address, CIDR, port,
-    /// enum value or name) is one line box, in rule tables and attribute tables, at a narrow and a wide width.
+    /// enum value or name) is one line box, in rule tables and attribute tables, without and with the navigator.
     /// </summary>
     /// <param name="width">The viewport width.</param>
     /// <param name="cancellationToken">The test's cancellation token.</param>
     /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    [Arguments(480)]
-    [Arguments(760)]
-    [Arguments(1000)]
+    [Arguments(ReportBrowser.PreviewWidth)]
+    [Arguments(1280)]
     public async Task ShortValues_NeverBreakInsideThemselves(int width, CancellationToken cancellationToken)
     {
         foreach (var plan in new[] { ReportBrowser.Demo, ReportBrowser.NsgRules, ReportBrowser.PolicyGroups, ReportBrowser.AzApiViews })
@@ -383,7 +344,7 @@ public class HtmlInteractivityTests
     [Test]
     public async Task FullView_WrapLines_FitsLongLinesIntoTheDialog(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync("azapi-update-large-values-plan.json", scripts: false, width: 1000, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync("azapi-update-large-values-plan.json", scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
         var section = page.Locator(".large-value").First;
@@ -410,7 +371,7 @@ public class HtmlInteractivityTests
     [Test]
     public async Task ResourceFacts_ValuesAlignWithTheirLabels(CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.AzApiViews, scripts: false, width: 1000, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.AzApiViews, scripts: false, width: ReportBrowser.PreviewWidth, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
 
@@ -430,14 +391,14 @@ public class HtmlInteractivityTests
 
     /// <summary>
     /// The member table, the Microsoft Graph payloads and the provider settings fit their cards at the preview width and
-    /// in a narrow window.
+    /// beside the navigator.
     /// </summary>
     /// <param name="width">The viewport width.</param>
     /// <param name="cancellationToken">The test's cancellation token.</param>
     /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    [Arguments(480)]
-    [Arguments(1000)]
+    [Arguments(ReportBrowser.PreviewWidth)]
+    [Arguments(1280)]
     public async Task EntraViews_NeedNoSidewaysScrolling(int width, CancellationToken cancellationToken)
     {
         foreach (var plan in new[] { "Html/azuread-views-plan.json", "Html/msgraph-views-plan.json" })
@@ -481,15 +442,15 @@ public class HtmlInteractivityTests
     }
 
     /// <summary>
-    /// The azapi views fit their cards at the preview width and in a narrow window: the page and the list tables need no
+    /// The azapi views fit their cards at the preview width and beside the navigator: the page and the list tables need no
     /// scrolling sideways, and no label runs into its value.
     /// </summary>
     /// <param name="width">The viewport width.</param>
     /// <param name="cancellationToken">The test's cancellation token.</param>
     /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    [Arguments(480)]
-    [Arguments(1000)]
+    [Arguments(ReportBrowser.PreviewWidth)]
+    [Arguments(1400)]
     public async Task AzApiViews_NeedNoSidewaysScrolling(int width, CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.AzApiViews, scripts: false, width: width, cancellationToken: cancellationToken);
@@ -664,25 +625,6 @@ public class HtmlInteractivityTests
         (await region.EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth + 1")).Should().BeTrue(because: "a printed rule table has no hidden columns");
         (await region.EvaluateAsync<string>("e => getComputedStyle(e).overflowX")).Should().Be("visible");
         (await region.EvaluateAsync<string>("e => getComputedStyle(e.querySelector('span[role=img]'), '::after').content")).Should().Contain("added", because: "paper shows the name of an icon");
-    }
-
-    /// <summary>
-    /// A table in a rule-table region whose cells do not name their columns (a role assignment's condition summary and
-    /// referenced IDs) stays a table with its headers on a narrow screen; only rule tables become cards.
-    /// </summary>
-    /// <param name="cancellationToken">The test's cancellation token.</param>
-    /// <returns>A task that completes when the test is done.</returns>
-    [Test]
-    public async Task ConditionTables_StayTablesOnANarrowScreen(CancellationToken cancellationToken)
-    {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.ConditionSummary, scripts: false, width: 480, cancellationToken: cancellationToken);
-        var page = report.Page;
-        await page.EvaluateAsync("() => document.querySelectorAll('details').forEach(d => d.open = true)");
-        var tables = page.Locator(".rule-table table");
-
-        (await tables.CountAsync()).Should().BeGreaterThan(0);
-        var displays = await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('.rule-table table')].map(t => getComputedStyle(t).display + '/' + getComputedStyle(t.querySelector('thead')).position)");
-        displays.Should().AllBe("table/static", because: "a table without column labels keeps its layout and headers");
     }
 
     [Test]

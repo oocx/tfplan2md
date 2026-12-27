@@ -19,6 +19,59 @@ public class HtmlHoverPopoverTests
     /// <summary>How long a test waits for a popover: the interest delay is half a second.</summary>
     private const float PopoverWait = 5000;
 
+    /// <summary>
+    /// Opens the popovers with the most text of each kind, with their buttons at the top, in the middle and at the end of the
+    /// window. Returns the ones that a reader cannot read. The page runs scripts, because the check waits for new frames.
+    /// </summary>
+    private const string UnreadablePopovers =
+        """
+        async () => {
+          const drawn = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          document.querySelectorAll('details').forEach(details => { details.open = true; });
+          const popoverOf = button => document.getElementById(button.getAttribute('interestfor') ?? button.getAttribute('popovertarget'));
+          const buttons = [...document.querySelectorAll('main :is([popovertarget], [interestfor])')].filter(button => button.checkVisibility() && popoverOf(button)?.matches('.value-popover'));
+          const errors = buttons.length === 0 ? ['no popover checked'] : [];
+          for (const [kind, alike] of Object.entries(Object.groupBy(buttons, button => popoverOf(button).id.split('-')[0]))) {
+            for (const button of alike.sort((a, b) => popoverOf(b).textContent.length - popoverOf(a).textContent.length).slice(0, 5)) {
+              const popover = popoverOf(button);
+              for (const block of ['start', 'center', 'end']) {
+                button.scrollIntoView({ block });
+                await drawn();
+                popover.showPopover({ source: button });
+                await drawn();
+                const box = popover.getBoundingClientRect();
+                const isInside = box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+                const isColumn = box.height > 2 * box.width;
+                if (!isInside || isColumn) errors.push(`${kind} ${block}: ${[box.left, box.right, box.top, box.bottom].map(Math.round)}`);
+                popover.hidePopover();
+              }
+            }
+          }
+          return errors;
+        }
+        """;
+
+    /// <summary>
+    /// A popover stays inside the window, also at its right and lower edge, and does not shrink to a narrow column there.
+    /// </summary>
+    /// <param name="name">The report.</param>
+    /// <param name="width">The width of the window.</param>
+    /// <param name="cancellationToken">The test's timeout token.</param>
+    [Test]
+    [Arguments(ReportBrowser.SecurityViews, ReportBrowser.PreviewWidth)]
+    [Arguments(ReportBrowser.SecurityViews, 1280)]
+    [Arguments(ReportBrowser.NsgRules, ReportBrowser.PreviewWidth)]
+    [Arguments(ReportBrowser.NsgRules, 1280)]
+    [Arguments(ReportBrowser.Insights, ReportBrowser.PreviewWidth)]
+    [Arguments(ReportBrowser.ResourceViews, ReportBrowser.PreviewWidth)]
+    public async Task Popovers_StayInsideTheWindow(string name, int width, CancellationToken cancellationToken)
+    {
+        await using var report = await ReportBrowser.OpenAsync(name, scripts: true, width: width, cancellationToken: cancellationToken);
+        await report.Page.SetViewportSizeAsync(width, 800);
+
+        (await report.Page.EvaluateAsync<string[]>(UnreadablePopovers)).Should().BeEmpty();
+    }
+
     [Test]
     public async Task IdentityChip_ShowsTheIdOnHover_AndAClickKeepsItOpen(CancellationToken cancellationToken)
     {

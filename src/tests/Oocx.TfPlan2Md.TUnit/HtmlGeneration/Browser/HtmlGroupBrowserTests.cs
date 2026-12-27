@@ -6,7 +6,7 @@ namespace Oocx.TfPlan2Md.Tests.HtmlGeneration.Browser;
 
 /// <summary>
 /// Behaviour tests of the groups of equal changes and the drawing of replacement causes in Chromium: the filter, links to
-/// filtered cards, both layouts of the drawing, a phone in both colour modes, and print.
+/// filtered cards, both layouts of the drawing, the width of the PR Artifact in both colour modes, and print.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (views 2 and 3, All views).
 /// </summary>
 [Category("Browser")]
@@ -64,10 +64,16 @@ public class HtmlGroupBrowserTests
         page.Url.Should().EndWith("#" + Card);
     }
 
+    /// <summary>
+    /// From 1,280 px on, the navigator takes a part of the window, so the drawing has less room than in the PR Artifact.
+    /// </summary>
+    /// <param name="width">The width of the window.</param>
+    /// <param name="isHorizontal">Whether the drawing runs from left to right.</param>
+    /// <param name="cancellationToken">The test's timeout token.</param>
     [Test]
     [Arguments(1700, true)]
-    [Arguments(860, false)]
-    [Arguments(390, false)]
+    [Arguments(ReportBrowser.PreviewWidth, true)]
+    [Arguments(1280, false)]
     public async Task Drawing_RunsFromLeftToRight_OnlyWithEnoughRoom(int width, bool isHorizontal, CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Groups, scripts: false, width: width, cancellationToken: cancellationToken);
@@ -85,13 +91,13 @@ public class HtmlGroupBrowserTests
     [Test]
     [Arguments(ColorScheme.Light)]
     [Arguments(ColorScheme.Dark)]
-    public async Task Phone_FitsTheScreen_WithReadableContrast(ColorScheme colors, CancellationToken cancellationToken)
+    public async Task PreviewWidth_FitsTheWindow_WithReadableContrast(ColorScheme colors, CancellationToken cancellationToken)
     {
-        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Groups, scripts: false, width: 390, colors: colors, cancellationToken: cancellationToken);
+        await using var report = await ReportBrowser.OpenAsync(ReportBrowser.Groups, scripts: false, width: ReportBrowser.PreviewWidth, colors: colors, cancellationToken: cancellationToken);
         var page = report.Page;
         await page.EvaluateAsync("() => document.querySelectorAll('main details').forEach(details => { details.open = true; })");
 
-        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(390);
+        (await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth")).Should().BeLessThanOrEqualTo(ReportBrowser.PreviewWidth);
         foreach (var selector in new[] { ".node small", ".node code", ".node p", ".same-changes summary > span", ".same-changes td code", ".same-changes li a" })
         {
             (await BrowserProbes.ContrastAsync(page, selector)).Should().BeGreaterThanOrEqualTo(4.5, because: selector + " must be readable");
@@ -118,9 +124,9 @@ public class HtmlGroupBrowserTests
     /// runs scripts, because the check waits for a new frame after each step.
     /// </summary>
     [Test]
-    [Arguments(ReportBrowser.Insights, 390)]
+    [Arguments(ReportBrowser.Insights, ReportBrowser.PreviewWidth)]
     [Arguments(ReportBrowser.Insights, 1300)]
-    [Arguments(ReportBrowser.Groups, 390)]
+    [Arguments(ReportBrowser.Groups, ReportBrowser.PreviewWidth)]
     public async Task Preview_StaysOnTheScreen(string name, int width, CancellationToken cancellationToken)
     {
         await using var report = await ReportBrowser.OpenAsync(name, scripts: true, width: width, cancellationToken: cancellationToken);

@@ -3,10 +3,14 @@
    attribute, a port explanation, or the first lines of a large value. */
 @layer components {
   @scope (.value-popover) {
+    /* The minimum width makes a popover with more than a few words move to the other side near the right edge, where it
+       would shrink to a narrow and high column otherwise. The last two places are in preview.css: there it scrolls. */
     :scope {
       position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-inline, flip-block;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --preview-short-below, --preview-short-above;
+      min-inline-size: calc-size(max-content, min(size, 20rem));
       max-inline-size: min(40rem, 94vw);
+      overflow: auto;
       margin: 0.25rem;
       padding: 0.5rem 0.75rem;
       border: 1px solid var(--border);

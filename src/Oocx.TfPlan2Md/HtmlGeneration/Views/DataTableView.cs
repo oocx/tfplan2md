@@ -4,7 +4,7 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// Writes the table with the same data as a drawing, closed until the reader opens it.
 /// </summary>
 /// <remarks>
-/// On a phone, each cell shows the name of its column. The table has these names once, as <c>data-c2</c> to <c>data-c4</c>
+/// In a narrow card, each cell shows the name of its column. The table has these names once, as <c>data-c2</c> to <c>data-c4</c>
 /// (Assets/css/components/stacked-table.css), because a report can have hundreds of these tables.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (rule 5).
 /// </remarks>

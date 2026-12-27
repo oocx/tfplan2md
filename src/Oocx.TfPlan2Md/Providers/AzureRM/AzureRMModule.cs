@@ -15,7 +15,7 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM;
 /// Related feature: docs/features/047-provider-code-separation/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider registration module naturally references all provider-specific types (mappers, factories, formatters, icon providers). Coupling is marginally over threshold (22 vs 21) after mapper registry refactoring.")]
-internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IParentChildRelationshipProvider, IHtmlResourceViewProvider, IHtmlInsightProvider
+internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IParentChildRelationshipProvider, IHtmlResourceViewProvider, IHtmlInsightProvider, INetworkOwnerProvider
 {
     /// <summary>The virtual networks of the plan that is being rendered.</summary>
     private readonly Networks.NetworkMaps _networkMaps = new();
@@ -311,4 +311,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             });
         }
     }
+
+    /// <inheritdoc/>
+    public Reporting.Networks.INetworkOwnerReader CreateNetworkOwnerReader() => new Networks.AzureRMNetworkOwnerReader();
 }

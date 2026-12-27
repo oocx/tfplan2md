@@ -1,4 +1,5 @@
 using Oocx.TfPlan2Md.HtmlGeneration.Explanations;
+using Oocx.TfPlan2Md.Reporting.Networks;
 
 namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 
@@ -15,7 +16,9 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// </remarks>
 /// <param name="ids">The element ids.</param>
 /// <param name="explainers">The kinds of values to explain besides ports; empty when the view is off.</param>
-internal sealed class ExplanationPopovers(ElementIds ids, IReadOnlyList<IValueExplainer> explainers)
+/// <param name="networkNames">The names of networks and addresses; <c>null</c> or empty when the view is off.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Collects every kind of explanation for the shared popovers (docs/features/171-html-output/).")]
+internal sealed class ExplanationPopovers(ElementIds ids, IReadOnlyList<IValueExplainer> explainers, NetworkNames? networkNames = null)
 {
     /// <summary>The explanations in the order of first use.</summary>
     private readonly List<ValueExplanation> _explanations = [];
@@ -49,6 +52,14 @@ internal sealed class ExplanationPopovers(ElementIds ids, IReadOnlyList<IValueEx
 
         return Register(side.Key, side.Ports is null ? "ex" : "pt", side.Ports is null ? null : side.Value, [side], []);
     }
+
+    /// <summary>
+    /// Finds the explanation of an address with a name, wherever it stands.
+    /// </summary>
+    /// <param name="address">The address.</param>
+    /// <returns>The explanation, or <c>null</c> when the view is off.</returns>
+    internal ValueExplanation? FindAddress(string address)
+        => networkNames?.IsEmpty != false ? null : Find(string.Empty, "address", address);
 
     /// <summary>
     /// Writes the popover of every explanation. Call it once, after the last resource.
@@ -86,7 +97,8 @@ internal sealed class ExplanationPopovers(ElementIds ids, IReadOnlyList<IValueEx
             }
         }
 
-        return ports is null && descriptions.Count == 0 ? null : new ExplainedValue(value, ports, descriptions);
+        var address = networkNames is null ? null : ExplainedAddress.Find(value, networkNames);
+        return ports is null && address is null && descriptions.Count == 0 ? null : new ExplainedValue(value, ports, descriptions) { Address = address };
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Oocx.TfPlan2Md.HtmlGeneration;
+using Oocx.TfPlan2Md.HtmlGeneration.Views;
 using Oocx.TfPlan2Md.Providers.AzureRM.Traffic;
 using Oocx.TfPlan2Md.Reporting.Collections;
 
@@ -20,9 +21,10 @@ internal static class TrafficHeaders
     /// Writes the names of addresses.
     /// </summary>
     /// <param name="html">The writer.</param>
+    /// <param name="names">The names of networks and addresses.</param>
     /// <param name="slices">The addresses.</param>
     /// <param name="isOwn">Whether they are behind the security group.</param>
-    internal static void WriteAddresses(HtmlWriter html, CompactList<Slice> slices, bool isOwn)
+    internal static void WriteAddresses(HtmlWriter html, AddressNames names, CompactList<Slice> slices, bool isOwn)
     {
         for (var index = 0; index < Math.Min(slices.Count, Named); index++)
         {
@@ -35,6 +37,16 @@ internal static class TrafficHeaders
             }
 
             _ = slice.Kind is SliceKind.Range or SliceKind.Group && slice.Peer != Peer.LoadBalancer ? html.Code(slice.Peer.Text) : html.Text(slice.Peer.Text);
+            var name = slice is { Kind: SliceKind.Range, IsHidden: false } ? names.Find(slice.Peer.Text, change: null) : null;
+            if (slices.Count == 1 && !isOwn)
+            {
+                AddressNameView.Write(html, name);
+            }
+            else
+            {
+                AddressNameView.WriteInline(html, name);
+            }
+
             var more = slice switch
             {
                 { IsRest: true } => "all other addresses",

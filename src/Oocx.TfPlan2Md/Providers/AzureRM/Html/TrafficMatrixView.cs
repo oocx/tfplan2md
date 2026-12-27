@@ -59,8 +59,8 @@ internal static class TrafficMatrixView
         }
 
         var popovers = new TrafficPopovers(context);
-        inbound.ForEach(matrix => WriteMatrix(context.Writer, popovers, group.Inbound, matrix));
-        outbound.ForEach(matrix => WriteMatrix(context.Writer, popovers, group.Outbound, matrix));
+        inbound.ForEach(matrix => WriteMatrix(context.Writer, context.Values.Addresses, popovers, group.Inbound, matrix));
+        outbound.ForEach(matrix => WriteMatrix(context.Writer, context.Values.Addresses, popovers, group.Outbound, matrix));
         remarks.Next().Text("Routes, other security groups and rules outside this plan can change the result.");
         if (LeavesOut(group.Inbound, inbound) || LeavesOut(group.Outbound, outbound))
         {
@@ -121,16 +121,17 @@ internal static class TrafficMatrixView
     /// Writes a matrix.
     /// </summary>
     /// <param name="html">The writer.</param>
+    /// <param name="names">The names of networks and addresses.</param>
     /// <param name="popovers">The popovers with the rules.</param>
     /// <param name="traffic">The direction.</param>
     /// <param name="matrix">The matrix.</param>
-    private static void WriteMatrix(HtmlWriter html, TrafficPopovers popovers, TrafficDirection traffic, TrafficMatrix matrix)
+    private static void WriteMatrix(HtmlWriter html, AddressNames names, TrafficPopovers popovers, TrafficDirection traffic, TrafficMatrix matrix)
     {
         html.Start("div", "traffic-matrix").Start("table").Start("caption").Text(traffic.IsInbound ? "Inbound traffic" : "Outbound traffic");
         if (matrix.Own.Count > 1 || matrix.Own[0] is not { Kind: SliceKind.VirtualNetwork, IsRest: false })
         {
             html.Text(traffic.IsInbound ? " to " : " from ");
-            TrafficHeaders.WriteAddresses(html, matrix.Own, isOwn: true);
+            TrafficHeaders.WriteAddresses(html, names, matrix.Own, isOwn: true);
         }
 
         html.Text(traffic.After is null ? ", before the security group is destroyed" : string.Empty).End();
@@ -146,7 +147,7 @@ internal static class TrafficMatrixView
         for (var row = 0; row < matrix.Rows.Count; row++)
         {
             html.Start("tr").Start("th").Attribute("scope", "row");
-            TrafficHeaders.WriteAddresses(html, matrix.Rows[row], isOwn: false);
+            TrafficHeaders.WriteAddresses(html, names, matrix.Rows[row], isOwn: false);
             html.End();
             var column = 0;
             while (column < matrix.Columns.Count)

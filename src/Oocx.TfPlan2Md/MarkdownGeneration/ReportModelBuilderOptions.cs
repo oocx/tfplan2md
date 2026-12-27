@@ -56,6 +56,7 @@ internal sealed record ReportModelBuilderOptions(
 /// <param name="SummaryEnrichmentStage">Optional override for the summary-enrichment stage.</param>
 /// <param name="DisplayFilteringStage">Optional override for the display-filtering stage.</param>
 /// <param name="ReportAssemblyStage">Optional override for the report-assembly stage.</param>
+/// <param name="NetworkNames">Creates the names of networks and addresses, or <c>null</c> for reports without them.</param>
 /// <remarks>
 /// Related feature: docs/features/061-extensible-provider-registry/specification.md.
 /// </remarks>
@@ -72,4 +73,5 @@ internal sealed record ReportModelBuilderServices(
     IAttributeFilteringStage? AttributeFilteringStage = null,
     ISummaryEnrichmentStage? SummaryEnrichmentStage = null,
     IDisplayFilteringStage? DisplayFilteringStage = null,
-    IReportAssemblyStage? ReportAssemblyStage = null);
+    IReportAssemblyStage? ReportAssemblyStage = null,
+    Reporting.Networks.NetworkNameSource? NetworkNames = null);

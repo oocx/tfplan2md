@@ -7,6 +7,7 @@ namespace Oocx.TfPlan2Md.Diagnostics;
 /// Formats diagnostic snapshots as markdown debug sections.
 /// Related feature: docs/features/110-refactoring-opportunities/tasks.md.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes every part of the debug information.")]
 internal static partial class DiagnosticMarkdownFormatter
 {
     private const string FoundPrefix = "- Found ";
@@ -15,8 +16,9 @@ internal static partial class DiagnosticMarkdownFormatter
     /// Formats a diagnostic snapshot as markdown.
     /// </summary>
     /// <param name="report">The snapshot to format.</param>
+    /// <param name="networkNames">The network names that the report uses, or <c>null</c>.</param>
     /// <returns>The markdown debug section.</returns>
-    public static string Format(DiagnosticReport report)
+    public static string Format(DiagnosticReport report, Reporting.Networks.NetworkNameUsage? networkNames = null)
     {
         var sb = new StringBuilder();
 
@@ -31,6 +33,13 @@ internal static partial class DiagnosticMarkdownFormatter
         {
             hasDiagnostics = true;
             AppendPrincipalMappingSection(sb, report);
+            sb.AppendLine();
+        }
+
+        if (networkNames is not null)
+        {
+            hasDiagnostics = true;
+            AppendNetworkNames(sb, networkNames);
             sb.AppendLine();
         }
 
@@ -49,6 +58,16 @@ internal static partial class DiagnosticMarkdownFormatter
 
         sb.AppendLine("</details>");
         return sb.ToString();
+    }
+
+    private static void AppendNetworkNames(StringBuilder sb, Reporting.Networks.NetworkNameUsage usage)
+    {
+        sb.AppendLine("### Network Names");
+        sb.AppendLine();
+        foreach (var (label, items) in usage.Facts())
+        {
+            sb.AppendLine($"- {label}{(items.Count == 0 ? string.Empty : ": ")}{string.Join(", ", items.Select(item => $"`{item.Replace('`', '\'')}`"))}");
+        }
     }
 
     private static void AppendPrincipalMappingSection(StringBuilder sb, DiagnosticReport report)

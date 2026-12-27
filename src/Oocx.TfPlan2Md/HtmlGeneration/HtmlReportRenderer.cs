@@ -62,7 +62,7 @@ internal sealed class HtmlReportRenderer
         WriteHead(html, title);
         html.Start("body");
 
-        ReportBody.Write(new HtmlReportContext(html, model, new HtmlValues(_valueFormatter), _views, _insights), title, diagnostics);
+        ReportBody.Write(new HtmlReportContext(html, model, new HtmlValues(_valueFormatter, model.NetworkNames), _views, _insights), title, diagnostics);
         ReportAssets.WriteScript(html);
 
         html.End();

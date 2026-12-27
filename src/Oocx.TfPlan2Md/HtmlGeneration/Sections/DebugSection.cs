@@ -30,7 +30,7 @@ internal static class DebugSection
         html.Start("section", "debug").Attribute("aria-labelledby", "debug-heading");
         html.Start("details");
         html.Start("summary").Start("h2").Attribute("id", "debug-heading").Text("🐛\u00A0Debug information").End().End();
-        if (!report.PrincipalMappingFileProvided && report.TemplateResolutions.Count == 0)
+        if (!report.PrincipalMappingFileProvided && report.TemplateResolutions.Count == 0 && context.Model.NetworkNames.Usage is null)
         {
             html.Element("p", "No diagnostics collected.");
         }
@@ -38,6 +38,11 @@ internal static class DebugSection
         if (report.PrincipalMappingFileProvided)
         {
             DebugPrincipalMappingView.Write(html, report);
+        }
+
+        if (context.Model.NetworkNames.Usage is { } usage)
+        {
+            WriteNetworkNames(html, usage);
         }
 
         if (report.TemplateResolutions.Count > 0)
@@ -56,4 +61,23 @@ internal static class DebugSection
         html.End();
     }
 
+    private static void WriteNetworkNames(HtmlWriter html, Reporting.Networks.NetworkNameUsage usage)
+    {
+        html.Element("h3", "Network names");
+        html.Start("ul");
+        foreach (var (label, items) in usage.Facts())
+        {
+            html.Start("li").Text(label + (items.Count == 0 ? string.Empty : " – "));
+            var separator = string.Empty;
+            foreach (var item in items)
+            {
+                html.Text(separator).Code(item);
+                separator = ", ";
+            }
+
+            html.End();
+        }
+
+        html.End();
+    }
 }

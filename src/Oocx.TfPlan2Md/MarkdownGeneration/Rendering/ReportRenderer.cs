@@ -57,7 +57,7 @@ internal sealed class ReportRenderer
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(context);
 
-        var writer = new MarkdownWriter();
+        var writer = new MarkdownWriter { NetworkNames = model.NetworkNames };
         var hasOutputs = model.GlobalOutputs.Count > 0 || model.ModuleChanges.Any(module => module.Outputs.Count > 0);
         var isOutputsFocusedReport = hasOutputs && model.ModuleChanges.Count <= 1 && model.ModuleChanges.All(module => module.Changes.Count <= 4);
         var effectiveContext = new ScenarioRenderContext(
@@ -222,7 +222,7 @@ internal sealed class ReportRenderer
             foreach (var change in module.Changes)
             {
                 var renderer = _resourceRendererRegistry.GetRenderer(change.Type) ?? _defaultResourceRenderer;
-                using var resourceScope = writer.BeginResource(change.ModuleRelativeHeadingScope);
+                using var resourceScope = writer.BeginResource(change.ModuleRelativeHeadingScope, Reporting.Networks.NetworkNames.OwnersIn(change));
                 using var identityScope = context.ValueFormatterRegistry?.Identity?.BeginResource(change.Type, change.Address);
                 renderer.Render(writer, change, context);
             }

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Oocx.TfPlan2Md.Providers.AzureRM.Networks;
+namespace Oocx.TfPlan2Md.Reporting.Networks;
 
 /// <summary>
 /// An address range in CIDR form, IPv4 or IPv6.
@@ -36,6 +36,47 @@ internal sealed class AddressRange(bool isIpv6, UInt128 first, int length, strin
 
     /// <summary>Gets a text that sorts ranges by family, first address and size.</summary>
     internal string SortKey => string.Create(CultureInfo.InvariantCulture, $"{(IsIpv6 ? 6 : 4)}{(ulong)(First >> 64):x16}{(ulong)First:x16}{Length:d3}");
+
+    /// <summary>Gets a value indicating whether the range is a single address.</summary>
+    internal bool IsSingle => HostBits == 0;
+
+    /// <summary>Gets the range without the bits after the prefix. A single address has no prefix.</summary>
+    internal string Shown
+    {
+        get
+        {
+            if (IsIpv6)
+            {
+                return IsSingle ? Text.Split('/')[0] : Text;
+            }
+
+            return Address(0) + (IsSingle ? string.Empty : "/" + Length.ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>
+    /// Reads a range or a single address.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The range, or <c>null</c> if the text is none.</returns>
+    internal static AddressRange? TryParseAny(string text)
+    {
+        if (text.Contains('/', StringComparison.Ordinal))
+        {
+            return TryParse(text);
+        }
+
+        var suffix = text.Contains(':', StringComparison.Ordinal) ? "/128" : "/32";
+        var address = TryParse(text + suffix);
+        return address is null ? null : new AddressRange(address.IsIpv6, address.First, address.Length, text);
+    }
+
+    /// <summary>
+    /// Returns the range with a shorter prefix that contains this one.
+    /// </summary>
+    /// <param name="length">The length of the prefix, at most the one of this range.</param>
+    /// <returns>The first address of that range.</returns>
+    internal UInt128 FirstWith(int length) => FirstOf(First, (IsIpv6 ? 128 : 32) - length);
 
     /// <summary>
     /// Reads a range.

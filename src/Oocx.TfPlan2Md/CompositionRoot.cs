@@ -249,6 +249,7 @@ internal sealed class CompositionRoot(CliOptions options)
     /// <param name="providerContributionSet">The centralized provider contribution set.</param>
     /// <param name="codeAnalysisInput">Optional code analysis results to include in the report.</param>
     /// <param name="iconProviderRegistry">The icon provider registry for resource icons.</param>
+    /// <param name="entityMapper">The names of the subscriptions, or <c>null</c>.</param>
     /// <returns>A configured report model builder instance.</returns>
     internal ReportModelBuilder CreateReportModelBuilder(
         ValueFormatterRegistry valueFormatterRegistry,
@@ -256,7 +257,8 @@ internal sealed class CompositionRoot(CliOptions options)
         ProviderRegistry providerRegistry,
         ProviderContributionSet providerContributionSet,
         CodeAnalysisInput? codeAnalysisInput,
-        IconProviderRegistry iconProviderRegistry)
+        IconProviderRegistry iconProviderRegistry,
+        AzureEntityMapper? entityMapper = null)
     {
         return new ReportModelBuilder(
             options: new ReportModelBuilderOptions(
@@ -278,8 +280,25 @@ internal sealed class CompositionRoot(CliOptions options)
                 ProviderContributions: providerContributionSet,
                 CodeAnalysisInput: codeAnalysisInput,
                 IconProviderRegistry: iconProviderRegistry,
-                AttributeChangeFilterRegistry: providerContributionSet.CreateAttributeChangeFilterRegistry()));
+                AttributeChangeFilterRegistry: providerContributionSet.CreateAttributeChangeFilterRegistry(),
+                NetworkNames: CreateNetworkNames(providerContributionSet, entityMapper)));
     }
+
+    /// <summary>
+    /// Creates the source of the names of networks and addresses, and reads the mapping file.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    /// <param name="providerContributionSet">The providers, which know the resources with addresses.</param>
+    /// <param name="entityMapper">The names of the subscriptions, or <c>null</c>.</param>
+    /// <returns>The source, or <c>null</c> when the names are off. The mapping file is not read then.</returns>
+    internal Reporting.Networks.NetworkNameSource? CreateNetworkNames(ProviderContributionSet providerContributionSet, AzureEntityMapper? entityMapper)
+        => options.NoNetworkNames
+            ? null
+            : new Reporting.Networks.NetworkNameSource(
+                NetworkMappingFile.Load(options.NetworkMappingFile, entityMapper, Console.Error),
+                Path.GetFileName(options.NetworkMappingFile),
+                providerContributionSet.Providers.OfType<INetworkOwnerProvider>().Select(provider => provider.CreateNetworkOwnerReader()).ToList(),
+                RecordsUsage: options.Debug);
 
     /// <summary>
     /// Builds the drift ignore rules in note order: command-line rules in the order given, then each file's rules in
@@ -446,7 +465,8 @@ internal sealed class CompositionRoot(CliOptions options)
             providerRegistry,
             providerContributionSet,
             codeAnalysisInput,
-            iconProviderRegistry);
+            iconProviderRegistry,
+            entityMapper);
 
         var renderer = CreateMarkdownRenderer(
             diagnosticContext,

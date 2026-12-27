@@ -51,7 +51,7 @@ internal static class ExplanationView
     /// <param name="explanation">The explanation.</param>
     internal static void WritePopover(HtmlWriter html, ValueExplanation explanation)
     {
-        html.Start("div", "value-popover").Attribute("popover", "hint").Attribute("id", explanation.Id).Attribute("role", "tooltip");
+        html.Start("div", explanation.Sides.Any(side => side.Address is not null) ? "value-popover net-popover" : "value-popover").Attribute("popover", "hint").Attribute("id", explanation.Id).Attribute("role", "tooltip");
         if (explanation.Port is not null)
         {
             html.Attribute("aria-label", "Port " + explanation.Port);
@@ -59,7 +59,7 @@ internal static class ExplanationView
 
         if (explanation.Sides is [var before, var after])
         {
-            WriteSide(html, before, "Before: ");
+            WriteSide(html, before, "Before: ", after.Address);
             WriteSide(html, after, "After: ");
         }
         else
@@ -81,19 +81,25 @@ internal static class ExplanationView
     /// <param name="html">The writer.</param>
     /// <param name="side">The explained value.</param>
     /// <param name="label">The label of the side, or an empty text.</param>
-    private static void WriteSide(HtmlWriter html, ExplainedValue side, string label)
+    /// <param name="next">The address after this one in the same popover, or <c>null</c>.</param>
+    private static void WriteSide(HtmlWriter html, ExplainedValue side, string label, ExplainedAddress? next = null)
     {
         foreach (var (ports, text) in side.Ports ?? [])
         {
             html.Start("p").Start("strong").Text(ports).End().Text(" " + text).End();
         }
 
-        if (side.Descriptions.Count == 0)
+        if (side.Descriptions.Count == 0 && side.Address is null)
         {
             return;
         }
 
-        html.Start("p").Text(label).Start("strong").Text(side.Value).End().Text(" " + side.Text).End();
+        html.Start("p").Text(label).Start("strong").Text(side.Value).End().Text(side.Text.Length == 0 ? string.Empty : " " + side.Text).End();
+        if (side.Address is { } address)
+        {
+            AddressPopoverView.Write(html, address, next);
+        }
+
         foreach (var (_, description) in side.Descriptions)
         {
             if (description.Week is { } week)

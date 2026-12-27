@@ -29,6 +29,15 @@ internal sealed record DisplayPart(DisplayPartKind Kind, string Text)
     internal static DisplayPart Separator { get; } = new(DisplayPartKind.Separator, SeparatorText);
 
     /// <summary>
+    /// Gets the address of a network or a resource in the part, or <c>null</c>.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    internal string? Address { get; init; }
+
+    /// <summary>Gets the name of the address, or <c>null</c>.</summary>
+    internal string? AddressName { get; init; }
+
+    /// <summary>
     /// Gets the identifiers the part stands for, or <c>null</c>.
     /// </summary>
     internal DisplayIdentityReference? Identity { get; init; }
@@ -63,6 +72,13 @@ internal sealed record DisplayPart(DisplayPartKind Kind, string Text)
     /// <param name="text">The text.</param>
     /// <returns>The part.</returns>
     internal static DisplayPart Code(string text) => new(DisplayPartKind.Code, text);
+
+    /// <summary>
+    /// Creates the part for the address of a network or a resource, which can have a name.
+    /// </summary>
+    /// <param name="address">The address.</param>
+    /// <returns>The part.</returns>
+    internal static DisplayPart ForAddress(string address) => new(DisplayPartKind.Code, address) { Address = address };
 
     /// <summary>
     /// Creates a plain text part.

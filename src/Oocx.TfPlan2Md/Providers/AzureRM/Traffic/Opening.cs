@@ -106,7 +106,7 @@ internal sealed class Opening(bool isSure, string? internet, List<string> source
         else
         {
             note.Text("public addresses: ");
-            sources.ForEach(source => note.Item().Code(source));
+            sources.ForEach(source => note.Item().Address(source));
             note.End(string.Empty);
         }
 

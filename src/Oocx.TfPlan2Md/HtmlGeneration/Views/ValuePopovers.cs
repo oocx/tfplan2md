@@ -21,9 +21,10 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// </remarks>
 /// <param name="ids">The element ids.</param>
 /// <param name="previews">The resource previews, which take the place of a popover for a value that belongs to another
+/// <param name="explanations">The popovers that describe an address, or <c>null</c>.</param>
 /// resource of the plan and hold what the popover would; <c>null</c> when that view is off.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Writes every popover kind of the report with the shared value views (docs/features/171-html-output/).")]
-internal sealed partial class ValuePopovers(ElementIds ids, ResourcePreviews? previews = null)
+internal sealed partial class ValuePopovers(ElementIds ids, ResourcePreviews? previews = null, ExplanationPopovers? explanations = null)
 {
     /// <summary>The popovers of each resource being written, innermost last; nested child resources have their own.</summary>
     private readonly Stack<Frame> _frames = new();
@@ -93,6 +94,12 @@ internal sealed partial class ValuePopovers(ElementIds ids, ResourcePreviews? pr
                 continue;
             }
 
+            if (part.AddressName is { } name)
+            {
+                WriteAddress(html, part, name);
+                continue;
+            }
+
             if (part.Identity is not { Name: not null, Rows: [var identity, ..] } || !_frames.TryPeek(out var frame))
             {
                 ScopeParts.WriteCode(html, part.Text, iconName);
@@ -101,6 +108,25 @@ internal sealed partial class ValuePopovers(ElementIds ids, ResourcePreviews? pr
 
             Invoker(html, IdentityPopover(frame, identity), ScopeParts.Label(part.Text, iconName) + ", show ID");
             ScopeParts.WriteCode(html, part.Text, iconName);
+            html.End();
+        }
+    }
+
+    /// <summary>
+    /// Writes an address with its name, and a popover with what is known about it.
+    /// </summary>
+    private void WriteAddress(HtmlWriter html, DisplayPart part, string name)
+    {
+        var explanation = explanations?.FindAddress(part.Address!);
+        if (explanation is not null)
+        {
+            Invoker(html, explanation.Id, label: null);
+        }
+
+        html.Code(part.Text);
+        AddressNameView.Write(html, name);
+        if (explanation is not null)
+        {
             html.End();
         }
     }

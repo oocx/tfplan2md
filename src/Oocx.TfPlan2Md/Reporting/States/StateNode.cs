@@ -153,6 +153,14 @@ internal sealed class StateNode
     }
 
     /// <summary>
+    /// Returns the state of a resource outside the resource changes, where every value is known.
+    /// </summary>
+    /// <param name="state">The state.</param>
+    /// <param name="sensitive">The marks of the sensitive values.</param>
+    /// <returns>The node.</returns>
+    internal static StateNode Of(JsonElement state, JsonElement? sensitive) => new(string.Empty, state, sensitive, null);
+
+    /// <summary>
     /// Reads a text that holds JSON, such as one made by <c>jsonencode</c>.
     /// </summary>
     /// <returns>The object inside the text, or this node if it holds none.</returns>

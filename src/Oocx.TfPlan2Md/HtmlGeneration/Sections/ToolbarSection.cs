@@ -39,7 +39,7 @@ internal static class ToolbarSection
         html.Start("button").Attribute("type", "button").Attribute("popovertarget", ToolbarIds.FiltersPanel).Text("⚙️\u00A0Filters").End();
         html.Start("button").Attribute("type", "button").Attribute("popovertarget", ToolbarIds.ViewPanel).Text("👁️\u00A0View").End();
         html.Start("label").Attribute("hidden").Text("🔎\u00A0Search ");
-        html.Void("input").Attribute("type", "search").Attribute("id", ToolbarIds.Search).Attribute("placeholder", "address or summary")
+        html.Void("input").Attribute("type", "search").Attribute("id", ToolbarIds.Search).Attribute("placeholder", context.Model.NetworkNames.IsEmpty ? "address or summary" : "address, summary or network")
             .Attribute("autocomplete", "off");
         html.End();
         FilterPanel.Write(context);

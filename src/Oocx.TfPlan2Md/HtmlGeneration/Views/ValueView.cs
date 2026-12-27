@@ -154,6 +154,7 @@ internal static class ValueView
             if (part.Kind == DisplayPartKind.Code)
             {
                 ScopeParts.WriteCode(html, part.Text, iconName);
+                AddressNameView.Write(html, part.AddressName);
             }
             else
             {

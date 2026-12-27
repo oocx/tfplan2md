@@ -1,5 +1,6 @@
 using Oocx.TfPlan2Md.Providers.AzureRM.Networks;
 using Oocx.TfPlan2Md.Reporting.Collections;
+using Oocx.TfPlan2Md.Reporting.Networks;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Traffic;
 

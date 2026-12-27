@@ -1,6 +1,7 @@
 using System.Net;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Providers.AzureRM.Networks;
+using Oocx.TfPlan2Md.Reporting.Networks;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.HtmlGeneration;

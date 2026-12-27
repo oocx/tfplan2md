@@ -46,6 +46,7 @@ internal static class InsightNotes
                 else
                 {
                     WriteParts(html, [part]);
+                    AddressNameView.WriteInline(html, context.Values.Addresses.AddTo(part, change).AddressName);
                 }
             }
 

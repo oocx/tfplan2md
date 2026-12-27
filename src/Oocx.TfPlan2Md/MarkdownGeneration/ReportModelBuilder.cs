@@ -77,6 +77,7 @@ internal partial class ReportModelBuilder
         _reportAssemblyStage = svcs.ReportAssemblyStage;
 
         // Computed fields derived from provider contributions
+        _networkNames = svcs.NetworkNames;
         _iconProviderRegistry = svcs.IconProviderRegistry ?? CreateIconProviderRegistry(resolvedContributions);
         _valueFormatterRegistry = CreateValueFormatterRegistry(resolvedContributions);
         _viewModelFactoryRegistry = CreateFactoryRegistry(resolvedContributions);
@@ -228,6 +229,12 @@ internal partial class ReportModelBuilder
     /// for lazy callback initialisation to avoid repeated derivation from the registry.
     /// </summary>
     private readonly Services.ProviderContributionSet? _resolvedProviderContributions;
+
+    /// <summary>
+    /// Creates the names of networks and addresses, or <c>null</c> for reports without them.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    private readonly Reporting.Networks.NetworkNameSource? _networkNames;
 
     /// <summary>
     /// Cached configuration reference index for fallback parent-child matching.

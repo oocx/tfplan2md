@@ -26,6 +26,8 @@ public static class HelpTextProvider
             ("-t, --template <name>", "Use a built-in template by name (default or summary)."),
             ("--report-title <title>", "Override the report title (level-1 heading) with a custom value."),
             ("-p, --principal-mapping <file>", "Map principal IDs to names using a JSON file."),
+            ("--network-mapping <file>", "Name networks and IP addresses with a JSON file, in addition to the names from the plan."),
+            ("--no-network-names", "Show networks and IP addresses without names."),
             ("--no-resolve-guids", "Turn off identity resolution for generic attributes, drift, summary identities and known-after-apply hints; existing attribute-specific resolutions show their IDs inline as before."),
             ("--unresolved-guids <file>", "Write the GUIDs that could not be named, with their locations, as JSON."),
             ("--render-target <github|azuredevops|bitbucket>", "Target platform for rendering (default: azuredevops). Use bitbucket for markdown-only output in Bitbucket comments. When azuredevops and --output is used, emits ##vso[task.setvariable variable=tfplan2md_haschanges]true/false."),

@@ -3,6 +3,7 @@ using Oocx.TfPlan2Md.HtmlGeneration.Explanations;
 using Oocx.TfPlan2Md.HtmlGeneration.Views;
 using Oocx.TfPlan2Md.Providers.AzureRM.Networks;
 using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Networks;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Html;
 

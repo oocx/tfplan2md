@@ -12,7 +12,7 @@ namespace Oocx.TfPlan2Md.Providers.AzApi;
 /// Related feature: docs/features/047-provider-code-separation/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider module implements multiple narrow capability interfaces (IProvider, IValueFormatterProvider, IIconRegistrationProvider) for contribution model. This design reduces overall coupling by removing need for a single monolithic interface.")]
-internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IHtmlResourceViewProvider
+internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IHtmlResourceViewProvider, INetworkOwnerProvider
 {
     /// <summary>
     /// Optional formatter for enriched Azure scope display.
@@ -131,4 +131,7 @@ internal sealed class AzApiModule : IProvider, IValueFormatterProvider, IIconReg
     {
         registry.Register(new AzApiResourceIdCaseChangeFilter());
     }
+
+    /// <inheritdoc/>
+    public Reporting.Networks.INetworkOwnerReader CreateNetworkOwnerReader() => new AzApiNetworkOwnerReader();
 }

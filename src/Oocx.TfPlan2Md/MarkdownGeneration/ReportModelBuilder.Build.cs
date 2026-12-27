@@ -112,7 +112,8 @@ internal partial class ReportModelBuilder
                 OtherActions = otherActions,
                 Checks = CheckReportBuilder.Build(plan.Checks),
                 HasActionableChanges = hasActionableChanges,
-                PlanResources = planResources
+                PlanResources = planResources,
+                NetworkNames = _networkNames?.Create(planResources, plan.PriorState) ?? Reporting.Networks.NetworkNames.None
             });
     }
 

@@ -28,6 +28,7 @@ internal interface IReportAssemblyStage
 /// <summary>
 /// Immutable inputs required to assemble the final report model.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Collects the results of all stages for the assembly.")]
 internal sealed record ReportAssemblyInput(
     TerraformPlan Plan,
     IReadOnlyList<ResourceChangeModel> AllChanges,
@@ -117,4 +118,10 @@ internal sealed record ReportAssemblyInput(
     /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 4).
     /// </summary>
     public IReadOnlyList<ResourceChangeModel> PlanResources { get; init; } = [];
+
+    /// <summary>
+    /// Gets the names of networks and addresses.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    public Reporting.Networks.NetworkNames NetworkNames { get; init; } = Reporting.Networks.NetworkNames.None;
 }

@@ -12,11 +12,15 @@ namespace Oocx.TfPlan2Md.HtmlGeneration;
 /// Related feature: docs/features/171-html-output/specification.md (§2.4) and architecture.md (§3.4, identities).
 /// </remarks>
 /// <param name="formatter">The value formatter, or <c>null</c> to show every value as it is.</param>
+/// <param name="networkNames">The names of networks and addresses, or <c>null</c>.</param>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "The one gate between the HTML views and the value formatter: resources, outputs and drift.")]
-internal sealed class HtmlValues(IValueDisplayFormatter? formatter)
+internal sealed class HtmlValues(IValueDisplayFormatter? formatter, Reporting.Networks.NetworkNames? networkNames = null)
 {
     /// <summary>The legends of the resources being written, innermost last.</summary>
     private readonly Stack<List<DisplayIdentity>> _legends = new();
+
+    /// <summary>Gets the names of networks and addresses.</summary>
+    internal AddressNames Addresses { get; } = new(networkNames ?? Reporting.Networks.NetworkNames.None);
 
     /// <summary>
     /// Starts the values of a resource: names resolve by the resource's rules and their identifiers go to its legend.
@@ -46,7 +50,7 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter)
 
         if (!IsPlaceholder(value))
         {
-            return Collect(formatter.Format(change, attributePath, value));
+            return Addresses.AddTo(Collect(formatter.Format(change, attributePath, value)), change);
         }
 
         // Of the placeholders, only a reference to a resource with a display name says more than its text.
@@ -61,7 +65,7 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter)
     /// <param name="change">The resource.</param>
     /// <returns>The details, or <c>null</c>.</returns>
     internal DisplayValue? SummaryDetails(ResourceChangeModel change)
-        => formatter is null ? null : Collect(formatter.SummaryDetails(change));
+        => formatter is null ? null : Addresses.AddTo(Collect(formatter.SummaryDetails(change)), change);
 
     /// <summary>
     /// Formats the value of an output that is not masked.
@@ -70,7 +74,7 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter)
     /// <param name="value">Its value as text.</param>
     /// <returns>The display value, or <c>null</c> when the value is shown as it is.</returns>
     internal DisplayValue? FormatOutput(OutputChangeModel output, string value)
-        => formatter is null || output.IsMasked || string.IsNullOrWhiteSpace(value) || IsPlaceholder(value) ? null : formatter.FormatOutput(output, value);
+        => formatter is null || output.IsMasked || string.IsNullOrWhiteSpace(value) || IsPlaceholder(value) ? null : Addresses.AddTo(formatter.FormatOutput(output, value), change: null);
 
     /// <summary>
     /// Resolves a drifted value to its name; a masked value never resolves.
@@ -82,7 +86,7 @@ internal sealed class HtmlValues(IValueDisplayFormatter? formatter)
     internal DisplayValue? FormatDrift(string resourceType, string attributePath, string? value)
         => formatter is null || string.IsNullOrWhiteSpace(value) || SensitiveValueTokens.IsToken(value) || IsPlaceholder(value)
             ? null
-            : formatter.FormatDrift(resourceType, attributePath, value);
+            : Addresses.AddTo(formatter.FormatDrift(resourceType, attributePath, value), change: null);
 
     /// <summary>
     /// Returns the display name of a drifted resource.

@@ -1,0 +1,42 @@
+/* The name of a network or an address: next to it, or on a line of its own where columns are narrow. */
+@layer components {
+  @scope (small.net-name) {
+    :scope {
+      display: inline-block;
+      margin-inline-start: 0.4rem;
+      color: var(--fg-muted);
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+      text-align: start;
+    }
+
+    :is(.rule-table, .collection, .traffic-matrix th) :scope {
+      inline-size: 100%;
+      margin-inline-start: 0;
+    }
+  }
+
+  button:has(.net-name) {
+    text-align: start;
+  }
+
+  @scope (.net-popover) {
+    :scope {
+      max-inline-size: min(34rem, 94vw);
+    }
+
+    p + p {
+      margin-block-start: 0.35rem;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    ul {
+      margin: 0;
+      padding-inline-start: 1.25rem;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Reporting.Collections;
+using Oocx.TfPlan2Md.Reporting.Networks;
 using Oocx.TfPlan2Md.Reporting.States;
 using Oocx.TfPlan2Md.Reporting.Values;
 

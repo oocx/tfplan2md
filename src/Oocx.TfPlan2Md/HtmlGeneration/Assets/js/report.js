@@ -73,11 +73,13 @@
     mirrors.push(articles.map(function (article) { return squares[article.id]; }));
   }
 
-  // Search over each card's address and summary line.
+  // Search over each card's address and summary line, and the names of the networks and addresses in the card.
   var search = document.getElementById("search");
   var haystacks = articles.map(function (article) {
     var summary = article.querySelector(":scope > details > summary");
-    return ((article.getAttribute("data-address") || "") + " " + (summary ? summary.textContent : "")).toLowerCase();
+    var names = Array.prototype.filter.call(article.querySelectorAll(".net-name"), function (name) { return name.closest(".resource") === article; })
+      .map(function (name) { return name.textContent; });
+    return ((article.getAttribute("data-address") || "") + " " + (summary ? summary.textContent : "") + " " + names.join(" ")).toLowerCase();
   });
 
   function applySearch() {

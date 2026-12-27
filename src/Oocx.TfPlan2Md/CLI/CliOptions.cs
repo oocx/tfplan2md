@@ -112,6 +112,18 @@ internal record CliOptions
     public string? UnresolvedGuidsFile { get; init; }
 
     /// <summary>
+    /// Gets the path of the JSON file with the names of networks and addresses, or <c>null</c>.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    public string? NetworkMappingFile { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether networks and addresses are shown without names, also without those from the plan.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    public bool NoNetworkNames { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether tfplan2md metadata should be hidden from the report header.
     /// Related feature: docs/features/029-report-presentation-enhancements/specification.md.
     /// </summary>

@@ -66,7 +66,7 @@ internal static class ResourceSummaryLine
         if (details is not null)
         {
             html.Start(element).Text(separator);
-            ValueView.WriteParts(html, details);
+            ValueView.WriteParts(html, AddressNameView.InLine(details));
             html.End();
         }
         else

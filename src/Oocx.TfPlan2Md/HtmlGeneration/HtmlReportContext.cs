@@ -114,10 +114,10 @@ internal sealed class HtmlReportContext
     internal IReadOnlyDictionary<string, Views.IHtmlResourceView> Views { get; }
 
     /// <summary>Gets the identity, full-ID and findings popovers of the resource being written.</summary>
-    internal Views.ValuePopovers Popovers => _popovers ??= new Views.ValuePopovers(Ids, Previews);
+    internal Views.ValuePopovers Popovers => _popovers ??= new Views.ValuePopovers(Ids, Previews, Explanations);
 
     /// <summary>Gets the value explanations, written once at the end of the report.</summary>
-    internal Views.ExplanationPopovers Explanations => _explanations ??= new Views.ExplanationPopovers(Ids, Insights.Explainers);
+    internal Views.ExplanationPopovers Explanations => _explanations ??= new Views.ExplanationPopovers(Ids, Insights.Explainers, Insights.Options.ValueExplanations ? Model.NetworkNames : Reporting.Networks.NetworkNames.None);
 
     /// <summary>
     /// Gets the popovers with lines of text, which all cards share.

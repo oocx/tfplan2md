@@ -78,6 +78,12 @@ internal class ReportModel
     internal IReadOnlyList<ResourceChangeModel> PlanResources { get; init; } = [];
 
     /// <summary>
+    /// Gets the names of networks and addresses.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    internal Networks.NetworkNames NetworkNames { get; init; } = Networks.NetworkNames.None;
+
+    /// <summary>
     /// Gets the configuration of the plan, or <c>null</c>. The HTML report follows its references from a replaced
     /// resource to the cause, and reads nothing else from it: a constant in it can be a secret without a mark.
     /// Related feature: docs/features/171-html-output/specification-html-insights.md (view 3).

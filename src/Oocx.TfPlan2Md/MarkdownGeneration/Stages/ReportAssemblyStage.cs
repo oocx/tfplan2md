@@ -88,6 +88,7 @@ internal sealed class ReportAssemblyStage : IReportAssemblyStage
             OtherActions = input.OtherActions,
             Checks = input.Checks,
             PlanResources = input.PlanResources,
+            NetworkNames = input.NetworkNames,
             Configuration = input.Plan.Configuration
         };
     }

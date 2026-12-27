@@ -26,6 +26,8 @@ internal static class CliParser
         var renderTargetGiven = false;
         string? templatePath = null;
         string? principalMappingFile = null;
+        string? networkMappingFile = null;
+        var noNetworkNames = false;
         string? reportTitle = null;
         var showSensitive = false;
         var showHelp = false;
@@ -162,6 +164,19 @@ internal static class CliParser
                     {
                         throw new CliParseException("--principal-mapping requires a file path argument.");
                     }
+                    break;
+                case "--network-mapping":
+                    if (i + 1 < args.Length)
+                    {
+                        networkMappingFile = args[++i];
+                    }
+                    else
+                    {
+                        throw new CliParseException("--network-mapping requires a file path argument.");
+                    }
+                    break;
+                case "--no-network-names":
+                    noNetworkNames = true;
                     break;
                 case "--show-unchanged-values":
                     showUnchangedValues = true;
@@ -302,6 +317,8 @@ internal static class CliParser
             ShowHelp = showHelp,
             ShowVersion = showVersion,
             PrincipalMappingFile = principalMappingFile,
+            NetworkMappingFile = networkMappingFile,
+            NoNetworkNames = noNetworkNames,
             ShowUnchangedValues = showUnchangedValues,
             SummaryNameAttributes = summaryNameAttributes,
             HideUnchangedOutputs = hideUnchangedOutputs,

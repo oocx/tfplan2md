@@ -41,6 +41,13 @@ internal sealed class NoteText
         => Add(DisplayPart.Code(text) with { ValueOf = path });
 
     /// <summary>
+    /// Adds the address of a network or a resource, which can have a name.
+    /// </summary>
+    /// <param name="address">The address.</param>
+    /// <returns>This note.</returns>
+    internal NoteText Address(string address) => Add(DisplayPart.ForAddress(address));
+
+    /// <summary>
     /// Starts the next item of a list. After the last item that the note names, it ignores what is added.
     /// </summary>
     /// <returns>This note.</returns>

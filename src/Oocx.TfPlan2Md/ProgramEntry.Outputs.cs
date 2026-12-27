@@ -68,7 +68,7 @@ internal static partial class ProgramEntry
         {
             // Failed resolutions can name a masked principal or role ID; it shows as "(sensitive)"
             // (docs/issues/167-rendering-fixes/analysis.md, scope D).
-            markdown += "\n\n" + SensitiveValueTokens.Resolve(DiagnosticMarkdownFormatter.Format(services.DiagnosticContext.CreateSnapshot()));
+            markdown += "\n\n" + SensitiveValueTokens.Resolve(DiagnosticMarkdownFormatter.Format(services.DiagnosticContext.CreateSnapshot(), model.NetworkNames.Usage));
         }
 
         return options.RenderTarget == RenderTarget.Bitbucket

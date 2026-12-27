@@ -45,7 +45,7 @@
 <div>
 <p><a href="#summary-heading">Summary</a> <span data-action="delete" title="Destroy">❌ 1</span> <span data-action="replace" title="Replace">♻️ 1</span> <span data-action="update" title="Change">🔄 4</span> <span data-action="create" title="Add">➕ 2</span></p>
 <p><strong data-slot="shown"></strong> of 8 resources shown</p><button type="button" popovertarget="filters">⚙️ Filters</button><button type="button" popovertarget="view">👁️ View</button>
-<label hidden>🔎 Search <input type="search" id="search" placeholder="address or summary" autocomplete="off"></label>
+<label hidden>🔎 Search <input type="search" id="search" placeholder="address, summary or network" autocomplete="off"></label>
 <div popover id="filters">
 <form>
 <h2>Filters</h2>
@@ -388,10 +388,22 @@
 <p><strong>443</strong> HTTPS: web traffic over TLS</p></div>
 <div class="value-popover" popover="hint" id="pt-8080" role="tooltip" aria-label="Port 8080">
 <p><strong>8080</strong> HTTP, common alternative port</p></div>
-<div class="value-popover" popover="hint" id="ex-0" role="tooltip">
-<p><strong>10.20.0.0/16</strong> 10.20.0.0 – 10.20.255.255, 65,536 addresses</p></div>
-<div class="value-popover" popover="hint" id="ex-1" role="tooltip">
-<p><strong>10.20.1.0/24</strong> 10.20.1.0 – 10.20.1.255, 256 addresses</p></div>
-<div class="value-popover" popover="hint" id="ex-2" role="tooltip">
-<p><strong>10.20.2.0/24</strong> 10.20.2.0 – 10.20.2.255, 256 addresses</p></div>
+<div class="value-popover net-popover" popover="hint" id="ex-0" role="tooltip">
+<p><strong>10.20.0.0/16</strong> 10.20.0.0 – 10.20.255.255, 65,536 addresses</p>
+<p><strong>vnet-shop-prod</strong><br>Virtual Network vnet-shop-prod<br>➕ Added by this plan</p>
+<p>Contains these named networks and addresses:</p>
+<ul>
+<li>snet-app (10.20.1.0/24)</li>
+<li>snet-data (10.20.2.0/24)</li></ul>
+<p><small>Source: this plan</small></p></div>
+<div class="value-popover net-popover" popover="hint" id="ex-1" role="tooltip">
+<p><strong>10.20.1.0/24</strong> 10.20.1.0 – 10.20.1.255, 256 addresses</p>
+<p><strong>snet-app</strong><br>Subnet vnet-shop-prod/snet-app<br>➕ Added by this plan</p>
+<p><small>In</small> vnet-shop-prod (10.20.0.0/16)</p>
+<p><small>Source: this plan</small></p></div>
+<div class="value-popover net-popover" popover="hint" id="ex-2" role="tooltip">
+<p><strong>10.20.2.0/24</strong> 10.20.2.0 – 10.20.2.255, 256 addresses</p>
+<p><strong>snet-data</strong><br>Subnet vnet-shop-prod/snet-data<br>➕ Added by this plan</p>
+<p><small>In</small> vnet-shop-prod (10.20.0.0/16)</p>
+<p><small>Source: this plan</small></p></div>
 <script>/* script */</script></body></html>

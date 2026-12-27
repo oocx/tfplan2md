@@ -19,7 +19,7 @@ internal static class AzureDevOpsVariablePairs
     internal static (IReadOnlyList<VariableValues> Before, IReadOnlyList<VariableValues> After) VariableGroup(Change change, bool showSensitive)
     {
         var before = VariableGroupExtractors.ExtractVariables(change.Before, showSensitive ? null : change.BeforeSensitive);
-        var after = VariableGroupExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive);
+        var after = VariableGroupExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive, change.AfterUnknown);
         return showSensitive
             ? (before, after)
             : (SecretVariableValues.HideIn(
@@ -40,7 +40,7 @@ internal static class AzureDevOpsVariablePairs
     internal static (IReadOnlyList<BuildDefinitionVariableValues> Before, IReadOnlyList<BuildDefinitionVariableValues> After) BuildDefinition(Change change, bool showSensitive)
     {
         var before = BuildDefinitionExtractors.ExtractVariables(change.Before, showSensitive ? null : change.BeforeSensitive);
-        var after = BuildDefinitionExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive);
+        var after = BuildDefinitionExtractors.ExtractVariables(change.After, showSensitive ? null : change.AfterSensitive, change.AfterUnknown);
         return showSensitive
             ? (before, after)
             : (SecretVariableValues.HideIn(

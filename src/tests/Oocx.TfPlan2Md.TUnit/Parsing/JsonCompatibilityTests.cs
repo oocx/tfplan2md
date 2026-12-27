@@ -40,28 +40,18 @@ public class JsonCompatibilityTests
 
     /// <summary>The command prints the recorded message, or the report of the equivalent input.</summary>
     [Test]
-    [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.Plans))]
+    [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.PlansWithOwnText))]
+    [NotInParallel("CLI")]
+    public Task Run_CompatibilityCase_WritesRecordedResult(JsonCompatibilityCase testCase)
+        => AssertPlanResultAsync(testCase, RunInTestProcessAsync);
+
+    /// <summary>The published command prints the recorded resource key of the framework.</summary>
+    [Test]
+    [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.PlansWithFrameworkText))]
     [ParallelLimiter<CliProcessLimit>]
     [Timeout(CliProcessLimit.TestTimeout)]
-    public async Task Run_CompatibilityCase_WritesRecordedResult(JsonCompatibilityCase testCase, CancellationToken cancellationToken)
-    {
-        using var directory = new TemporaryDirectory();
-
-        var result = await CliProcess.RunAsync([.. InProcessCli.ReportOptions, directory.Write("plan.json", testCase.Input)], null, cancellationToken);
-
-        result.StandardError.TrimEnd().Should().Be(testCase.StandardError.TrimEnd());
-        result.ExitCode.Should().Be(testCase.ExitCode);
-        if (testCase.ExitCode != 0)
-        {
-            result.StandardOutput.Should().BeEmpty();
-        }
-
-        if (testCase.EquivalentTo is not null)
-        {
-            var expected = InProcessCli.CreateReport(directory, directory.Write("equivalent.json", testCase.EquivalentTo));
-            result.StandardOutput.Should().Be(expected + Environment.NewLine);
-        }
-    }
+    public Task Run_CompatibilityCaseWithFrameworkText_WritesRecordedResult(JsonCompatibilityCase testCase, CancellationToken cancellationToken)
+        => AssertPlanResultAsync(testCase, arguments => CliProcess.RunAsync(arguments, null, cancellationToken));
 
     /// <summary>Path, line and byte position of a mapping file exception equal the recorded ones.</summary>
     [Test]
@@ -91,16 +81,55 @@ public class JsonCompatibilityTests
 
     /// <summary>The command prints the recorded warning and debug details for a mapping file.</summary>
     [Test]
-    [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.Mappings))]
+    [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.MappingsWithOwnText))]
+    [NotInParallel("CLI")]
+    public Task Run_MappingCompatibilityCase_WritesRecordedWarningAndDebugDetails(JsonCompatibilityCase testCase)
+        => AssertMappingResultAsync(testCase, RunInTestProcessAsync);
+
+    /// <summary>The published command prints the recorded resource key of the framework for a mapping file.</summary>
+    [Test]
+    [MethodDataSource(typeof(JsonCompatibilityCase), nameof(JsonCompatibilityCase.MappingsWithFrameworkText))]
     [ParallelLimiter<CliProcessLimit>]
     [Timeout(CliProcessLimit.TestTimeout)]
-    public async Task Run_MappingCompatibilityCase_WritesRecordedWarningAndDebugDetails(JsonCompatibilityCase testCase, CancellationToken cancellationToken)
+    public Task Run_MappingCompatibilityCaseWithFrameworkText_WritesRecordedWarningAndDebugDetails(JsonCompatibilityCase testCase, CancellationToken cancellationToken)
+        => AssertMappingResultAsync(testCase, arguments => CliProcess.RunAsync(arguments, null, cancellationToken));
+
+    /// <summary>Runs the command in the test process and captures its streams.</summary>
+    private static async Task<CliResult> RunInTestProcessAsync(string[] arguments)
+    {
+        var (exitCode, output, error) = await ProgramMainTests.RunMainAsync(arguments);
+        return new CliResult(exitCode, output, error);
+    }
+
+    /// <summary>Compares a run for a plan with the recorded one.</summary>
+    private static async Task AssertPlanResultAsync(JsonCompatibilityCase testCase, Func<string[], Task<CliResult>> runAsync)
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = await runAsync([.. InProcessCli.ReportOptions, directory.Write("plan.json", testCase.Input)]);
+
+        result.StandardError.TrimEnd().Should().Be(testCase.StandardError.TrimEnd());
+        result.ExitCode.Should().Be(testCase.ExitCode);
+        if (testCase.ExitCode != 0)
+        {
+            result.StandardOutput.Should().BeEmpty();
+        }
+
+        if (testCase.EquivalentTo is not null)
+        {
+            var expected = InProcessCli.CreateReport(directory, directory.Write("equivalent.json", testCase.EquivalentTo));
+            result.StandardOutput.Should().Be(expected + Environment.NewLine);
+        }
+    }
+
+    /// <summary>Compares a run for a mapping file with the recorded one.</summary>
+    private static async Task AssertMappingResultAsync(JsonCompatibilityCase testCase, Func<string[], Task<CliResult>> runAsync)
     {
         using var directory = new TemporaryDirectory();
         var plan = directory.Write("plan.json", MappingPlan);
         var mapping = directory.Write("mapping.json", testCase.Input);
 
-        var result = await CliProcess.RunAsync([.. InProcessCli.ReportOptions, "--debug", "-p", mapping, plan], null, cancellationToken);
+        var result = await runAsync([.. InProcessCli.ReportOptions, "--debug", "-p", mapping, plan]);
 
         result.ExitCode.Should().Be(0);
         result.StandardError.TrimEnd().Replace(mapping, "mapping.json", StringComparison.Ordinal).Should().Be(testCase.StandardError.TrimEnd());

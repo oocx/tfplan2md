@@ -16,6 +16,7 @@ internal static class TerraformPlanActionReader
         ["action_trigger_event"] = static (ref reader, trigger) => trigger with { ActionTriggerEvent = reader.ReadString()! },
         ["action_trigger_block_index"] = static (ref reader, trigger) => trigger with { ActionTriggerBlockIndex = reader.ReadInt32() },
         ["actions_list_index"] = static (ref reader, trigger) => trigger with { ActionsListIndex = reader.ReadInt32() },
+        ["on_failure"] = static (ref reader, trigger) => trigger with { OnFailure = reader.ReadString() },
     };
 
     /// <summary>Reads the trigger of an action that the command line starts.</summary>
@@ -23,6 +24,7 @@ internal static class TerraformPlanActionReader
         Namespace + "InvokeActionTrigger", new InvokeActionTrigger(), StringComparer.OrdinalIgnoreCase)
     {
         ["reason"] = static (ref reader, trigger) => trigger with { Reason = reader.ReadString() },
+        ["calling_resource_address"] = static (ref reader, trigger) => trigger with { CallingResourceAddress = reader.ReadString() },
     };
 
     /// <summary>Reads an action invocation.</summary>

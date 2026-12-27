@@ -85,7 +85,7 @@ The debug information section (enabled with `--debug` flag) is displayed in a co
 
 ### Concise Summary Table
 
-The Summary table only includes rows for actions and refactoring operations whose count is greater than zero, and adds dedicated rows for `⏏️ Forget` (resources removed from Terraform state via `removed` blocks with `destroy = false`, separate from `❌ Destroy`), `📥 Import`, and `🔀 Move` operations when present. When no row would have any content, the table is replaced by a simple "No changes" message instead of being shown empty.
+The Summary table only includes rows for actions and refactoring operations whose count is greater than zero, and adds dedicated rows for `⏏️ Replace, keep old` (replacements that leave the old object in place, separate from `♻️ Replace`), `⏏️ Forget` (resources removed from Terraform state via `removed` blocks with `destroy = false`, separate from `❌ Destroy`), `📥 Import`, and `🔀 Move` operations when present. When no row would have any content, the table is replaced by a simple "No changes" message instead of being shown empty.
 
 **Refactoring & Deposed Instance Handling:**
 
@@ -706,6 +706,356 @@ tfplan2md plan.json --report-title "Drift Detection Results"
   tfplan2md plan.json --output plan.md
   ```
 
+- **HTML** (2.0 pre-release): Write a self-contained HTML report instead of, or in addition to, markdown; see
+  [HTML Report](#html-report-20-pre-release)
+
+## HTML Report (2.0 pre-release)
+
+**Status:** pre-release, from `2.0.0-beta.1`. 1.x versions do not have it.
+
+The HTML report shows the same facts as the markdown report, in one file that is easier to work with when a plan is
+large. It has no external references and makes no network requests, so it can be opened from disk, attached to a pull
+request or stored as a pipeline artifact.
+
+### Creating it
+
+| Command | Result |
+|---------|--------|
+| `tfplan2md plan.json --format html --output plan.html` | Only the HTML report |
+| `tfplan2md plan.json --format html > plan.html` | The same, through stdout |
+| `tfplan2md plan.json --output plan.md --html-output plan.html` | Both reports from one run |
+
+The default stays markdown. The file extension never changes the format: `--output plan.html` alone writes markdown.
+
+### What it offers
+
+- **Verdict** at the top: destroyed and replaced resources, replaced objects that stay in place without Terraform,
+  failed checks, critical and high findings, and plan errors
+- **Navigator** beside the report on wide pages: each module with its change counts and a bar of their mix, each
+  resource with a link of its own that also opens its section, and a mark with the number and highest severity of its
+  findings
+- **Filters** by action, module, provider, type and "has findings", with a live count of what is shown
+- **Expand all / Collapse all**, "Changed attributes only" (with `--show-unchanged-values`), and an inline or
+  side-by-side layout for the diffs of large values, with the changed words highlighted
+- **Popovers** on hover, focus or click: the full ID behind a name, the findings of an attribute, a preview of a large
+  value, and what a well-known port is used for
+- **Change map** at the end of the summary, from 50 resources: one square per resource, grouped by module and sorted by
+  risk, with a mark for findings. A square opens the resource's card. Resources hidden by a filter are dimmed
+- **Replacement causes:** if one replacement leads to other replacements or changes, a drawing connects them and starts
+  with the edit that comes first, with its old and new value. A table below it has the same data. References through module inputs and outputs are followed
+- **Same change, many resources:** five or more resources of one type that change in the same way form a group. It shows
+  the change once and lists the resources that also change something else. Each resource keeps its own card, and a
+  filter can hide the equal ones
+- **Resource previews:** a name or ID that belongs to another resource of the plan opens a small card with that
+  resource's change, its findings and a link. For an identity or group it also lists its role assignments and members in
+  this plan
+- **Network map:** the card of a virtual network shows its address space and subnets to scale, before and after the change,
+  from inline and separate `azurerm_subnet` resources. It warns about subnets that overlap or are outside the address
+  space, and about a peered network with the same addresses
+- **Traffic matrix:** the card of a network security group shows which source reaches which port, before and after the
+  change, for both directions. It counts Azure's default rules and separate `azurerm_network_security_rule` resources.
+  Each result names the rule that decides it, and opens the rule on hover, focus or click. If the plan does not show
+  whether a rule applies, the result is "Not certain". It warns if the plan opens port 22, 3389, 5985 or 5986 to the
+  Internet, and if a changed rule never takes effect because earlier rules cover all of its traffic. The results and
+  warnings are about IPv4 unless a rule names an IPv6 address
+- **Access tree:** if a plan changes at least one of two or more Azure role assignments, a section before the resource
+  changes shows management groups, subscriptions, resource groups and resources with their role assignments, also
+  eligible ones. Select an identity to see each scope it reaches, and which access is inherited from where. It warns if
+  an identity gets a role at a wider scope than before, or a role that can give access to others: Owner, User Access
+  Administrator or Role Based Access Control Administrator
+- **Conditional Access flow:** the card of a policy (`azuread_conditional_access_policy`, or the same policy as
+  `msgraph_resource`) shows who, to what, when and then, with what is excluded. It warns if a user, group or role is newly
+  excluded, a grant control is removed, or a policy no longer works because it is off or report-only
+- **Lifecycle timeline:** the card of an `azurerm_storage_management_policy` shows how long each rule keeps data in each
+  tier and when it deletes it, before and after. It warns if data is deleted earlier, if a rule that deletes data applies
+  to more data, for example because a prefix is removed, or if data leaves a tier before its minimum time, which costs a
+  fee. A new limit that counts from another event, such as creation instead of the last change, is noted with both limits
+- **Review notes:** the warnings of these five views stand in the card, and "Review before applying" links to them
+- **Value explanations** for IPv4 ranges, durations such as `P14D`, the schedules of Container Apps jobs, storage
+  replication types and App Service plan sizes. If the value changes, the explanation compares both sides
+- **Search**, copy buttons and keyboard navigation (`/`, `j`, `k`, `e`)
+- **Light and dark theme**
+
+Everything except search, copying and keyboard navigation works without JavaScript, because some viewers block scripts.
+
+### Switching views on and off
+
+During the beta, all of these views are on. Each has two options:
+
+| View | On | Off |
+|------|----|-----|
+| Change map | `--html-change-map` | `--no-html-change-map` |
+| Same change, many resources | `--html-same-changes` | `--no-html-same-changes` |
+| Replacement causes | `--html-replacement-causes` | `--no-html-replacement-causes` |
+| Resource previews | `--html-resource-previews` | `--no-html-resource-previews` |
+| Network map | `--html-network-map` | `--no-html-network-map` |
+| Traffic matrix | `--html-traffic-matrix` | `--no-html-traffic-matrix` |
+| Access tree | `--html-access-tree` | `--no-html-access-tree` |
+| Conditional Access flow | `--html-conditional-access-flow` | `--no-html-conditional-access-flow` |
+| Lifecycle timeline | `--html-lifecycle-timeline` | `--no-html-lifecycle-timeline` |
+| Value explanations | `--html-value-explanations` | `--no-html-value-explanations` |
+
+- If both forms are given, the last one wins. The defaults can change before the 2.0 release, so a pipeline that depends
+  on a view should name its choice.
+- The options need HTML output (`--format html` or `--html-output`). Without it, tfplan2md stops with an error before it
+  reads the plan.
+- Well-known ports, full IDs and resolved names keep their popovers when these views are off.
+- The views use only this plan. A preview's list of role assignments does not include those made elsewhere, and it says so
+  when an assignment in the plan cannot be matched. Sensitive values are neither explained nor compared.
+- A resource counts as equal only if all its changes are the same. A change with a sensitive value, or with one that is
+  known only after apply, never counts as equal. Azure IDs that differ only in upper and lower case are ignored if
+  `--ignore-azure-id-case-changes` is on, as in the rest of the report.
+- The plan file does not contain everything about causes: not what a local value refers to, not the resource behind
+  `replace_triggered_by`, and nothing about `dynamic` blocks. The drawing names a cause only if the plan proves it, and
+  says so otherwise.
+- A map shows only subnets in this plan: others can use space that looks empty. A range that is sensitive or known only
+  after apply is named, but neither drawn nor compared. IPv6 ranges are compared, but shown only in the table.
+- A traffic matrix shows what the rules of one group do. Routes, other groups and rules outside the plan can change the
+  result. Membership in a service tag or an application security group is not in a plan, and a private range may or may
+  not be part of the virtual network, so results that depend on it are "Not certain". A group that needs more than 12
+  rows, 12 columns or 6 tables per direction shows only its rules. If a group has hundreds of rules for the same port,
+  some checks for warnings are left out, and the card says so.
+- An access tree shows only role assignments in this plan. Access that was granted elsewhere is missing, and members of
+  a group are not listed one by one. A subscription stands inside a management group only if the plan says so. If a scope
+  is known only after apply, the tree says what it refers to, and what it *may* inherit. The list has at most 12
+  identities, those with changes first; the table has all.
+- A flow shows what happens under this policy; other policies can apply too. A policy that is only partly in the plan
+  (`msgraph_update_resource`) has no flow. Settings that the flow does not know are named and stay in the attribute table.
+- A timeline never compares days that count from different events (creation, last change, last access). Other rules can
+  also move or delete the data.
+- Explanations come from tables inside tfplan2md, with no network request. A value that is not in them gets none.
+
+**Browsers:** the report targets the latest stable Chromium-based browsers (Chrome, Edge, and the preview of GitHub PR
+Artifacts). Other browsers show the content, but some interactive parts may not work.
+
+### Attaching it to a GitHub pull request
+
+The recommended setup is a short summary as a pull request comment, with a link to the full HTML report. One run
+creates both files, because `--template` only affects the markdown:
+
+```bash
+tfplan2md plan.json --render-target github --template summary --output summary.md --html-output plan.html
+```
+
+The HTML report is published with [PR Artifacts](https://github.com/github/gh-pr-artifact), a public preview that each
+account enables for itself. GitHub shows it in the *Artifacts* tab of the pull request. To try it by hand:
+
+```bash
+gh extension install github/gh-pr-artifact
+gh pr-artifact publish 123 plan.html
+```
+
+Publishing a file with the same name again adds a new version. Each version belongs to the head commit of the pull
+request, and GitHub marks it as outdated after a new push. PR Artifacts displays reports of 5 MB: the report of a
+plan with 1,000 changed resources stays below that, but a plan with many very large values can exceed it.
+
+#### One plan
+
+Add the credentials and variables that your providers need. Later runs update the same artifact and the same comment.
+
+```yaml
+name: Terraform plan
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+concurrency: terraform-plan-${{ github.event.pull_request.number }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - name: Create the plan
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -out=plan.tfplan
+          terraform show -json plan.tfplan > plan.json
+      - name: Create both reports
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" oocx/tfplan2md:2.0.0-beta.2 \
+            /data/plan.json --render-target github --report-title "Terraform plan" \
+            --template summary --output /data/summary.md --html-output /data/plan.html
+      - name: Publish the HTML report and link it in the summary
+        run: |
+          gh extension install github/gh-pr-artifact
+          gh pr-artifact publish "$PR" "plan.html#plan.html"
+          url=$(gh pr-artifact list "$PR" --json name,url,creator --jq \
+            '.[] | select(.name == "plan.html" and .creator.login == "github-actions[bot]") | .url')
+          test -n "$url"
+          printf '\n**[Open the full report](%s)**\n' "$url" >> summary.md
+      - name: Create or update the comment
+        env:
+          MARKER: "<!-- tfplan2md -->"
+        run: |
+          { echo "$MARKER"; cat summary.md; } > comment.md
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@comment.md --silent
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -F body=@comment.md --silent
+          fi
+```
+
+- The hidden marker in the first line of the comment identifies it. `gh pr comment --edit-last` is shorter, but it can
+  overwrite the comment of another workflow, because all workflows post as `github-actions[bot]`.
+- `--user` lets the container write into the checkout, which belongs to the user of the runner.
+- `terraform_wrapper: false` keeps the output of the wrapper script out of `plan.json`.
+- Do not upload `plan.json` or `plan.tfplan` as an artifact: unlike the reports, they contain sensitive values.
+- For a pull request from a fork, `GITHUB_TOKEN` is read-only by default, so the workflow cannot publish or comment.
+
+#### Several Terraform roots, one comment for each
+
+Every plan needs its own artifact name and its own marker; otherwise the plans overwrite each other. A matrix sets both
+from the name of the root. Keep everything above `jobs:` from the first example:
+
+```yaml
+jobs:
+  plan:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: network, path: infra/network }
+          - { name: app, path: infra/app }
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - name: Create the plan
+        working-directory: ${{ matrix.path }}
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -out=plan.tfplan
+          terraform show -json plan.tfplan > plan.json
+      - name: Create both reports
+        working-directory: ${{ matrix.path }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" oocx/tfplan2md:2.0.0-beta.2 \
+            /data/plan.json --render-target github --report-title "Terraform plan: ${{ matrix.name }}" \
+            --template summary --output /data/summary.md --html-output /data/plan.html
+      - name: Publish the HTML report and link it in the summary
+        working-directory: ${{ matrix.path }}
+        run: |
+          gh extension install github/gh-pr-artifact
+          gh pr-artifact publish "$PR" "plan.html#plan-${{ matrix.name }}.html"
+          url=$(gh pr-artifact list "$PR" --json name,url,creator --jq \
+            '.[] | select(.name == "plan-${{ matrix.name }}.html" and .creator.login == "github-actions[bot]") | .url')
+          test -n "$url"
+          printf '\n**[Open the full report](%s)**\n' "$url" >> summary.md
+      - name: Create or update the comment
+        working-directory: ${{ matrix.path }}
+        env:
+          MARKER: "<!-- tfplan2md:${{ matrix.name }} -->"
+        run: |
+          { echo "$MARKER"; cat summary.md; } > comment.md
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@comment.md --silent
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -F body=@comment.md --silent
+          fi
+```
+
+This suits a few roots with different reviewers. To plan the same root for several environments, add an entry for each
+environment with its own `name`, and pass its variables to `terraform plan`.
+
+#### Several Terraform roots, one comment for all
+
+With many roots, a single comment keeps the pull request readable. In the example above, replace the step *Create or
+update the comment* with an upload of the summary:
+
+```yaml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tfplan2md-summary-${{ matrix.name }}
+          path: ${{ matrix.path }}/summary.md
+```
+
+Then add a second job, which joins the summaries in the order of their names:
+
+```yaml
+  comment:
+    needs: plan
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tfplan2md-summary-*
+          path: summaries
+      - name: Create or update the comment
+        env:
+          MARKER: "<!-- tfplan2md -->"
+        run: |
+          { echo "$MARKER"; cat summaries/*/summary.md; } > comment.md
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@comment.md --silent
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -F body=@comment.md --silent
+          fi
+```
+
+The comment is updated only when all plans succeed. GitHub limits a comment to 65,536 characters, which is enough for
+the summaries of many roots, but not for full markdown reports.
+
+### Attaching it to an Azure DevOps pipeline run
+
+```yaml
+steps:
+  - script: |
+      terraform show -json plan.tfplan > plan.json
+      docker run --rm --user "$(id -u):$(id -g)" \
+        -v "$(System.DefaultWorkingDirectory):/data" oocx/tfplan2md:2.0.0-beta.2 \
+        /data/plan.json --output /data/plan.md --html-output /data/plan.html
+    displayName: Create plan reports
+  - publish: $(System.DefaultWorkingDirectory)/plan.html
+    artifact: terraform-plan
+    displayName: Publish HTML report
+```
+
+Post `plan.md` as the pull request comment as before, and download the HTML report from the run's artifacts.
+
+### Options
+
+The options for content apply to both formats: `--show-unchanged-values`, `--hide-unchanged-outputs`,
+`--report-title`, `--hide-metadata`, `--principal-mapping`, `--network-mapping`, `--no-network-names`,
+`--no-resolve-guids`, `--code-analysis-*`, `--drift*`,
+`--ignore-azure-id-case-changes`, `--summary-name-attributes`, `--unresolved-guids` and `--debug`. In addition:
+
+- `--details` sets which resource cards are open when the report is opened.
+- `--render-target` and `--template` are for markdown only. `--format html` rejects them; with `--html-output` they
+  change only the markdown report.
+- `--show-sensitive` is rejected together with `--format html` or `--html-output`. A sensitive value never appears
+  anywhere in the HTML file, also not in hidden parts. Use a separate markdown run when you need the values.
+
+### Breaking changes in 2.0
+
+| Change | Migration |
+|--------|-----------|
+| `--large-value-format` is no longer supported. 1.x versions already stop with an error when it is used. | Use `--render-target` (`github`, `azuredevops` or `bitbucket`) |
+| Markdown shows a name after a network or IP address when the plan or the mapping file has one. | If a tool reads the addresses from the markdown, pass `--no-network-names` |
+| Markdown shows the additions for Terraform 1.16 and 1.17 when the plan contains them, for example failed checks. | None |
+
 ## Report Content
 
 The default report includes:
@@ -722,7 +1072,7 @@ The summary table includes a "Resource Types" column that shows which resource t
 - Resource types are sorted alphabetically within each action
 - Each resource type appears on its own line using HTML `<br/>` tags
 - Empty when an action has 0 resources
-- The Total row shows only the sum of displayed actions (Add + Change + Replace + Destroy + Forget), excluding no-op resources
+- The Total row shows only the sum of displayed actions (Add + Change + Replace + Replace, keep old + Destroy + Forget), excluding no-op resources
 
     - **`bitbucket`**: Markdown-only output that removes HTML-only constructs and rewrites them into plain markdown for Bitbucket comments.
 **Example:**
@@ -754,6 +1104,7 @@ Resources are displayed with emoji symbols indicating the action. These symbols 
 - `🔄` - update (modify existing resource)
 - `❌` - delete (remove resource)
 - `♻️` - replace (delete and recreate resource)
+- `♻️` with *Old object is kept* - replace without destroying the old object (`destroy = false`, Terraform 1.16+; shown in its own `⏏️ Replace, keep old` summary row, not counted in Replace or Destroy)
 - `⏏️` - forget (remove resource from Terraform state without destroying infrastructure, Terraform 1.7+; shown in its own Forget summary row, not counted in Destroy)
 - `⚠️` - unknown (unrecognized action combination; reported as a warning in debug output)
 
@@ -827,6 +1178,7 @@ All summary values are automatically escaped to ensure valid markdown output.
 - Sensitive values are **masked by default** for security
 - Each side of a change follows its own mark: a value that is only sensitive before the change is hidden there, and the new value is visible, and the other way round
 - When a plan makes a value sensitive without changing it, the old value is hidden too, because it is the sensitive value now
+- The same applies inside JSON text (`jsonencode`), in every attribute: when a plan makes the text sensitive, the values in it that stay the same are replaced by `(sensitive)` in the old text, and the rest of the old text stays visible. Other formats, such as YAML or connection strings, are compared as one value
 - Use `--show-sensitive` flag to reveal sensitive values in the output
 
 Masking is applied comprehensively across all rendering paths:
@@ -1073,6 +1425,8 @@ Simple single-command interface with flags:
 | Flag | Description |
 |------|-------------|
 | `--output <file>` | Write output to a file instead of stdout |
+| `--format <markdown\|html>` | Output format (2.0 pre-release, default: `markdown`); see [HTML Report](#html-report-20-pre-release) |
+| `--html-output <file>` | Also write the HTML report to this file (2.0 pre-release) |
 | `--template <name>` | Use a built-in template by name (`default`, `summary`) |
 | `--report-title <text>` | Override the report's level-1 heading |
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only output for Bitbucket comments) |
@@ -1083,7 +1437,7 @@ Simple single-command interface with flags:
 | `--drift-ignore <rule>` | Ignore drift matching `<resource type>.<attribute path>`, for example `azuredevops_git_repository.size`; `*` matches every type and `[*]` any index or key (repeatable) |
 | `--drift-ignore-file <file>` | Read drift ignore rules from a JSON rules file (repeatable) |
 | `--show-unchanged-values` | Include unchanged attribute values, named elements and table items (hidden by default) |
-| `--show-sensitive` | Show sensitive values unmasked |
+| `--show-sensitive` | Show sensitive values unmasked (markdown only; rejected with HTML output) |
 | `--hide-metadata` | Suppress tfplan2md version and generation timestamp from report header |
 | `--debug` | Append diagnostic information to the report for troubleshooting |
 | `--help` | Display help information |
@@ -1666,6 +2020,116 @@ scripts/lookup-unresolved-guids.py unresolved.json principals.json
 
 The script needs Python 3 and a signed-in Azure CLI session (`az login`) with permission to read directory objects. It adds users, groups, service principals and applications, never overwrites an existing entry, creates the mapping file when it does not exist, and prints the IDs it could not find. It refuses a mapping file in the legacy flat format, because tfplan2md ignores flat entries once a file has sections. Custom directory roles and named locations are not directory objects; use the [export commands](#azure-cli-export-commands) for them. The script is not part of the Docker image.
 
+## Names for Networks and IP Addresses
+
+**Status:** pre-release, from `2.0.0-beta.2`. 1.x versions do not have it.  
+**Related specification:** [docs/features/171-html-output/specification-network-names.md](features/171-html-output/specification-network-names.md)
+
+Wherever a report marks a network or an IP address with 🌐, it also shows the name, in markdown and HTML:
+
+| Shown | Meaning |
+|-------|---------|
+| `🌐 10.20.4.0/24 (snet-app)` | The network with exactly this range |
+| `🌐 10.10.5.31 (in snet-build)` | The smallest named network around the address |
+| `🌐 10.0.1.0/24 (snet-a or snet-b)` | Several networks have this range. The plan does not show which one is meant. |
+| `🌐 10.20.9.0/24 (snet-batch, removed)` | This plan removes the network |
+| `🌐 10.20.1.0/24 (snet-new, before: snet-old)` | This plan replaces one network by another with the same range |
+| `🌐 10.20.1.0/24 (snet-app, before)` | The network stays, but gives up this range |
+| `🌐 198.51.100.24` | Nobody named this address |
+
+The address itself always stays visible. `0.0.0.0/0`, `::/0`, `*` and service tags never get a name. If networks or subnets share a
+name, the name of the virtual network is put before it: `vnet-hub/default`. The card of a network does not repeat its own name.
+
+### Options for names
+
+| Option | Description |
+|--------|-------------|
+| `--network-mapping <file>` | Name networks and IP addresses with a JSON file, in addition to the names from the plan |
+| `--no-network-names` | Show networks and IP addresses without names; the mapping file is not read |
+
+### Names from the plan
+
+They need no option. Virtual networks, subnets, network interfaces, private endpoints, public IP addresses and prefixes, load balancers,
+firewalls and local network gateways of `azurerm` give names, and virtual networks and subnets of `azapi`. Data sources and resources
+without changes count, too.
+
+### Network mapping file
+
+```json
+{
+  "networks": [
+    {
+      "range": "10.20.1.0/24",
+      "name": "snet-web",
+      "description": "Web servers behind the application gateway",
+      "resourceId": "/subscriptions/.../virtualNetworks/vnet-shop-prod/subnets/snet-web"
+    },
+    { "range": "203.0.113.7", "name": "office-berlin", "description": "VPN exit of the Berlin office" }
+  ]
+}
+```
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| `range` | yes | A network or a single address, IPv4 or IPv6 |
+| `name` | yes, unless `resourceId` is there | Short name. Without it, the name of the resource is used. |
+| `description` | no | Your own text. Only the HTML report shows it. |
+| `resourceId` | no | Azure ID of the network, or of the resource that has the address |
+
+- The same `range` may occur more than once, because separate networks often use the same addresses. All names are then shown. To
+  avoid that, use one file per environment.
+- If the plan has the same network, the name and description of the file count.
+- Without a `description`, the HTML report makes one from the resource ID: "Virtual Machine vm-build-01 in subscription Shared
+  Services". The name of the subscription comes from the [principal mapping](#extended-mapping-file-format).
+- Unknown fields are ignored. An entry with a mistake gives a warning, and all others count. A file that cannot be read gives a
+  warning, and the report is written without its names.
+- `--debug` lists how many entries were read, which names were used and which addresses have none.
+
+### Creating the file from Azure
+
+[`scripts/create-network-mapping.cs`](https://github.com/oocx/tfplan2md/blob/main/scripts/create-network-mapping.cs) reads virtual
+networks, subnets, network interfaces, public IP addresses and prefixes, load balancers, application gateways, firewalls and API
+Management services with Azure Resource Graph. It is a C# file that needs no project, but the .NET 11 SDK and a signed-in Azure CLI
+(`az login`). It is not part of the Docker image, and tfplan2md itself never uses the network.
+
+```bash
+dotnet run scripts/create-network-mapping.cs -- networks.json --subscription "Shared Services" --subscription "Shop Production"
+```
+
+| Option | Effect |
+|--------|--------|
+| *(none)* | Reads the active subscription |
+| `--subscription <name or ID>` | Reads this subscription. Can be repeated. |
+| `--management-group <ID>` | Reads all subscriptions below it |
+| `--networks-only` | Only virtual networks and subnets, no single addresses |
+| `--prune` | Removes entries that Azure no longer has |
+
+Run it again at any time. It adds what is new and never changes a `name` or a `description`, so you can edit both. Entries without a
+`resourceId` are yours, and the script does not touch them. Entries that Azure no longer returns are listed, but stay in the file: a
+missing resource can also mean that the account may not read it. `--prune` removes them, except entries with a description, and entries
+of a subscription for which Azure returned nothing at all.
+
+### In the HTML report
+
+- The popover of an address shows the description, the resource ID, the networks around it, what this plan does with the network, and
+  where the name comes from. For a wide range such as `10.0.0.0/8` it lists the named networks inside.
+- The traffic matrix and the review notes about security rules show the names, too.
+- The search finds all resources that show a name.
+
+### What becomes public
+
+Names, descriptions and resource IDs become part of the report. If you publish reports of a private network, for example in a public pull
+request, readers see more than before. The report contains only entries for addresses that it shows, the networks around them and the
+networks in a wide range. `--no-network-names` leaves out all of them.
+
+A sensitive address is hidden, gets no name and is not used as a name for others.
+
+### Known limits
+
+- Ranges of IPv6 addresses (`fd00:20::/48`) in ordinary attribute tables have never been marked as networks, so they get no name there.
+  Single IPv6 addresses do, and so do IPv6 ranges in the traffic matrix.
+- Names do not appear in large values, scripts, JSON code and free text.
+
 ## Enhanced Azure Role Assignment Display
 
 The `azurerm_role_assignment` resource uses a table-based format with human-readable summaries, semantic icons, and clean resource naming instead of cryptic GUIDs and technical paths.
@@ -2192,6 +2656,8 @@ tfplan2md detects these configured parent-child relationships and renders the ch
 - `azurerm_private_dns_zone` → separate private DNS records (same types as public, prefixed with `azurerm_private_dns_*`)
 - `azurerm_route_table` → inline `route` / separate `azurerm_route`
 - `azurerm_network_security_group` → inline `security_rule` / separate `azurerm_network_security_rule`
+
+A name in Azure is unique only within its resource group. So a separate child resource is grouped only under a parent of the same resource group, and never under one whose resource ID does not fit. If several parents still fit, for example because the plan does not say the resource group yet, the resource ID, the reference in the configuration and the module decide. If they don't either, the child keeps a section of its own, so it is never shown under the wrong parent.
 
 ### Table behavior
 
@@ -3524,7 +3990,7 @@ Provider-shipped Actions (e.g., `aws_lambda_invoke`, `aws_cloudfront_create_inva
 #### Features
 
 - **Inline rendering** — lifecycle-triggered actions are rendered as a `🎬 Actions` H4 block inside the `<details>` section of the resource that triggers them, using the same parent-child registry pattern as existing inline children (NSG rules, Azure AD group members, etc.).
-- **`🎬 Other Actions` section** — invoke-mode actions and orphan lifecycle actions (whose triggering resource has no section in the plan) are collected in a dedicated H2 section placed between Resource Changes and the plan-context cluster. Sub-groups separate _Invoke actions_ from _Other lifecycle actions_.
+- **`🎬 Other Actions` section** — invoke-mode actions and orphan lifecycle actions (whose triggering resource has no section in the plan) are collected in a dedicated H2 section placed between Resource Changes and the plan-context cluster. Sub-groups separate *Invoke actions* from *Other lifecycle actions*.
 - **Deferred actions** — entries from `deferred_action_invocations[]` render in the same inline location under their triggering resource, with a `⏳` prefix and a deferred callout block.
 - **Generic renderer** — a single `ActionInvocationSectionRenderer` handles every action type from any provider; no provider-specific renderer is required.
 - **Sensitivity masking** — `config_values` are masked via the existing `SensitivityHelper` using `config_sensitive` / `config_unknown` metadata.
@@ -3716,7 +4182,7 @@ Variables and outputs marked `deprecated` in `configuration.root_module` now pro
 #### Features
 
 - **Only referenced deprecations** — a warning is emitted only if the deprecated variable or output is actually referenced by the plan. Unreferenced declarations do not produce noise.
-- **Warning format** — each entry shows the subject kind (_variable_ or _output_), its name, and the deprecation message from Terraform.
+- **Warning format** — each entry shows the subject kind (*variable* or *output*), its name, and the deprecation message from Terraform.
 - **Unified warnings section** — the H3 heading is renamed from "Code Analysis Warnings" to "Warnings" to accommodate entries from multiple sources (SARIF findings and plan deprecations) in one place.
 
 #### Example
@@ -3733,6 +4199,65 @@ Variables and outputs marked `deprecated` in `configuration.root_module` now pro
 Plans from Terraform 1.13 and all earlier supported versions that lack any of the new fields render identically to previous versions of tfplan2md. All new fields are optional in the parsed model; missing fields are treated as absent and produce no output.
 
 See [docs/features/130-terraform-1-15-support/](features/130-terraform-1-15-support/) for the full specification, ADRs, and implementation details.
+
+## Terraform 1.16 / 1.17 Plan-JSON Support (2.0 pre-release)
+
+**Status:** ✅ Implemented for 2.0
+
+Both formats show the following whenever the plan contains it. There is no option for it.
+
+### Replacement that keeps the old object
+
+With `destroy = false` (Terraform 1.16), Terraform creates a replacement but leaves the old object in place, unmanaged. The
+report shows this as its own kind of change, not as an ordinary replacement:
+
+- The summary has the row `⏏️ Replace, keep old`. It counts once in the total, and not as replaced or destroyed.
+- The resource line says *Old object is kept*, and a note in the details explains it.
+- HTML also counts it in "Review before applying" and has a filter for it.
+
+### Checks
+
+When at least one check failed or could not be evaluated, a `🧪 Checks` section follows the summary, in the `summary` template
+too. It covers `check` blocks, preconditions, postconditions, and conditions of variables and outputs, in all modules:
+
+```markdown
+## 🧪 Checks
+
+❌ 2 failed · ⚠️ 1 not evaluated · ⏳ 1 known after apply · ✅ 12 passed
+
+| Check | Result | Message |
+| ----- | ------ | ------- |
+| `check.certificate` | ❌ Failed | The certificate expires in 5 days. |
+| `module.web.azurerm_linux_web_app.app["blue"]` | ❌ Failed | The app must use at least TLS 1.2. |
+| `check.health` | ⚠️ Not evaluated | No message. The pipeline log may explain it. |
+```
+
+- Checks that passed or are only known after apply are counted, not listed. If nothing failed, there is no section.
+- Terraform leaves the message out when it refers to a sensitive or ephemeral value. It never writes why a condition could
+  not be evaluated. In both cases the report points to the pipeline log.
+- In HTML, "Review before applying" links to the section, and addresses link to resources that the report contains.
+
+### Reasons for replacements and deletions
+
+The details of a replaced or destroyed resource say why Terraform changes it, for example:
+
+- `♻️ Replacement forced by` with all attributes from `replace_paths`
+- `♻️ Replaced because the resource is tainted`, on request (`-replace`), or because of `replace_triggered_by`
+- `❌ Destroyed because` the resource or its module is no longer in the configuration, its index or key is gone, the resource
+  now uses, or no longer uses, `count` or `for_each`, or it was moved to an address that is not in the configuration
+- `❌ Destroyed because it is left over from a replacement that failed partway` for a deposed object
+
+An object with `destroy = false` that leaves the configuration has the same reasons, but starts with "No longer managed
+because". Reasons that tfplan2md does not know are left out. Child resources that markdown shows as rows of their parent's
+table have no details, so their reasons are only in the HTML report.
+
+### Action details
+
+- **If it fails:** shown when an action does not stop the run: "Stop and mark the resource as tainted" (`taint`) or "Show a
+  warning and continue" (`continue`). The default (`halt`) is not shown.
+- **Called for:** the resource that an action started with `-invoke` was called for, if the plan names it.
+
+See the [specification](features/171-html-output/specification-terraform-1-17.md) for the full rules.
 
 ## Generic Resource Review Clarity (Feature 146)
 

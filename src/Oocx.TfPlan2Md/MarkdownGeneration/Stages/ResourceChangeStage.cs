@@ -2,12 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Helpers;
+using Oocx.TfPlan2Md.Reporting.Masking;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -268,9 +274,10 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             SummaryDisplayIdentity = summaryDisplayIdentity?.Value,
             UsesGenericDisplayIdentityPolicy = !ResourceSummaryMappings.IsExplicitlyMapped(resourceChange.Type),
             ResourceChange = resourceChange,
-            NamedElements = namedElements,
-            ValueFormatterRegistry = _valueFormatterRegistry
+            NamedElements = namedElements
         };
+
+        ResourceValueFormatters.Bind(model, _valueFormatterRegistry);
 
         if (nestedReferencesByAddress.TryGetValue(normalizedAddress, out var nestedReferences))
         {
@@ -304,7 +311,7 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
 
         if (string.IsNullOrWhiteSpace(model.SummaryHtml))
         {
-            model.SummaryHtml = ResourceSummaryHtmlBuilder.BuildSummaryHtml(model);
+            ResourceSummaryHtmlBuilder.ApplyDefault(model);
         }
 
         return model;
@@ -449,7 +456,8 @@ internal sealed partial class ResourceChangeStage : IResourceChangeStage
             IsLarge = largeness.IsLarge,
             HasCompactDisplay = largeness.HasCompactDisplay,
             IsUnchanged = valuesEqual,
-            IsNullToValue = isNullToValue
+            IsNullToValue = isNullToValue,
+            Kinds = (hasBefore ? beforeEntry.Kind : JsonValueKind.Undefined, hasAfter ? afterEntry.Kind : JsonValueKind.Undefined)
         }, key, sourcePathDisplay);
     }
 

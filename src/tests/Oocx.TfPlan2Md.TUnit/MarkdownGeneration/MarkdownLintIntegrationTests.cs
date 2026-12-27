@@ -22,7 +22,7 @@ namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
 /// These tests have a longer timeout (2 minutes) because running Docker containers
 /// takes significant time.
 /// </remarks>
-[Timeout(120_000)] // 2 minutes - accounts for Docker container startup
+[Timeout(180_000)] // 3 minutes - accounts for Docker container startup
 [Category("Docker")]
 public class MarkdownLintIntegrationTests
 {

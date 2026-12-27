@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections;
 

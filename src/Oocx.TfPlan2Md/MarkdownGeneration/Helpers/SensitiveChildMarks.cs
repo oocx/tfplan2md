@@ -71,7 +71,7 @@ internal static class SensitiveChildMarks
         var childrenByParent = children
             .SelectMany(child => child.Texts(relationship.ChildReferenceAttribute!).Select(text => (text, child)))
             .ToLookup(entry => entry.text, entry => entry.child, StringComparer.OrdinalIgnoreCase);
-        var scope = relationship.DriftMatching?.SharedScopeAttribute;
+        var scope = relationship.SharedScopeAttribute;
         foreach (var parent in parents)
         {
             var own = parent.Texts(relationship.ParentIdAttribute).SelectMany(text => childrenByParent[text]).Distinct();

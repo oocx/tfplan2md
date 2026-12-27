@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
 namespace Oocx.TfPlan2Md.RenderTargets.Bitbucket;
 
@@ -73,7 +74,7 @@ internal static partial class BitbucketMarkdownPostProcessor
         normalized = DetailsBlockRegex().Replace(normalized, match => $"\n\n{match.Groups["summary"].Value}\n\n");
         normalized = ClosingDetailsRegex().Replace(normalized, static _ => "\n");
         normalized = PreCodeRegex().Replace(normalized, match => RenderFencedCode(NormalizeBlockCode(match.Groups["content"].Value)));
-        normalized = CodeRegex().Replace(normalized, match => RenderInlineCode(NormalizeInlineCode(match.Groups["content"].Value)));
+        normalized = CodeRegex().Replace(normalized, match => RenderInlineCode(EscapeTableCell(normalized, match.Index, NormalizeInlineCode(match.Groups["content"].Value))));
         normalized = BoldRegex().Replace(normalized, match => $"**{match.Groups["content"].Value}**");
         normalized = BreakRegex().Replace(normalized, static _ => " / ");
         normalized = ResidualTagRegex().Replace(normalized, static _ => string.Empty);
@@ -94,6 +95,19 @@ internal static partial class BitbucketMarkdownPostProcessor
             .Trim();
 
         return normalized;
+    }
+
+    /// <summary>
+    /// Escapes the pipes of a code span in a table row. A pipe separates cells even inside a code span.
+    /// </summary>
+    /// <param name="markdown">The document that contains the span.</param>
+    /// <param name="index">The position of the span.</param>
+    /// <param name="content">The plain text of the span.</param>
+    /// <returns>The text to put into the span.</returns>
+    private static string EscapeTableCell(string markdown, int index, string content)
+    {
+        var lineStart = markdown.AsSpan(0, index).LastIndexOf('\n') + 1;
+        return markdown[lineStart] == '|' ? MarkdownNormalizer.EscapeTableCell(content) : content;
     }
 
     /// <summary>

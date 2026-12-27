@@ -1,0 +1,99 @@
+/* The sticky toolbar: change counts, the live count, the filter and view panels, and the search field (shown by the
+   script). The panels are popovers placed below their buttons with anchor positioning. */
+@layer components {
+  @scope (.toolbar) {
+    :scope {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      container-type: scroll-state;
+      margin-block-end: var(--gap);
+    }
+
+    :scope > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 1rem;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    @container scroll-state(stuck: top) {
+      :scope > div {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+        box-shadow: 0 0.25rem 0.75rem oklch(0 0 0 / 0.15);
+      }
+    }
+
+    p {
+      margin: 0;
+    }
+
+    p span + span {
+      margin-inline-start: 0.4rem;
+    }
+
+    [data-slot="shown"]::before {
+      content: counter(shown);
+      font-variant-numeric: tabular-nums;
+    }
+
+    label:has(> input[type="search"]) {
+      margin-inline-start: auto;
+    }
+
+    input[type="search"] {
+      inline-size: 16rem;
+      max-inline-size: 60vw;
+    }
+
+    [popover] {
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-inline, flip-block;
+      max-block-size: min(32rem, 80dvh);
+      max-inline-size: min(36rem, 94vw);
+      overflow: auto;
+      margin: 0.25rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: 0 0.5rem 1.5rem oklch(0 0 0 / 0.2);
+    }
+
+    [popover] h2 {
+      margin-block: 0 0.5rem;
+      font-size: 1rem;
+      border: none;
+    }
+
+    fieldset {
+      margin: 0 0 0.6rem;
+      padding: 0.3rem 0.6rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    legend {
+      font-weight: 600;
+      padding-inline: 0.25rem;
+    }
+
+    fieldset label {
+      display: block;
+      padding-block: 0.1rem;
+      overflow-wrap: anywhere;
+    }
+
+    [popover] p {
+      margin-block: 0.4rem 0;
+      color: var(--fg-muted);
+      font-size: 0.875rem;
+    }
+  }
+}

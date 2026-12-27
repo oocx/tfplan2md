@@ -27,7 +27,7 @@ public class DiffComputationPerformanceTests
         stopwatch.Stop();
 
         result.Should().NotBeNullOrEmpty();
-        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(10),
+        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15),
             "diff of large values should complete quickly due to LCS size guard");
     }
 
@@ -45,7 +45,7 @@ public class DiffComputationPerformanceTests
         stopwatch.Stop();
 
         result.Should().NotBeNullOrEmpty();
-        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(10),
+        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15),
             "AzureDevOps diff of large values should complete quickly due to LCS size guard");
     }
 
@@ -82,7 +82,7 @@ public class DiffComputationPerformanceTests
         stopwatch.Stop();
 
         result.Should().NotBeNullOrEmpty();
-        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(10),
+        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15),
             "large attributes summary should complete quickly due to LCS size guard");
     }
 

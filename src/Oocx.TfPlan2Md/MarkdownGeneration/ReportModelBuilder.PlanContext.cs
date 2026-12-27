@@ -5,6 +5,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -90,7 +92,7 @@ internal partial class ReportModelBuilder
 
         // Build replaced/destroyed address set for IsChangingInThisPlan detection
         var replacedOrDestroyed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var rc in allChanges.Where(rc => rc.Action is TerraformActions.Replace or TerraformActions.Delete))
+        foreach (var rc in allChanges.Where(rc => rc.Action is TerraformActions.Replace or TerraformActions.ReplaceKeep or TerraformActions.Delete))
         {
             replacedOrDestroyed.Add(rc.Address);
         }
@@ -100,7 +102,7 @@ internal partial class ReportModelBuilder
 
         foreach (var rc in allChanges)
         {
-            if (rc.Action is not (TerraformActions.Replace or TerraformActions.Delete))
+            if (rc.Action is not (TerraformActions.Replace or TerraformActions.ReplaceKeep or TerraformActions.Delete))
             {
                 // Only replaced/destroyed resources receive inline annotations (spec SC-5, SC-6)
                 continue;
@@ -187,14 +189,14 @@ internal partial class ReportModelBuilder
     /// A tuple of the forced annotation list and the set of <see cref="RelevantAttributeModel"/>
     /// instances that were consumed as forced entries (for deduplication).
     /// </returns>
-    private static (List<Models.ForcedReplacementAnnotation> Annotations, HashSet<RelevantAttributeModel> ForcedSet)
+    private static (List<Reporting.Models.ForcedReplacementAnnotation> Annotations, HashSet<RelevantAttributeModel> ForcedSet)
         BuildForcedAnnotations(
             ResourceChangeModel rc,
             HashSet<RelevantAttributeModel> correlated,
             Dictionary<string, List<RelevantAttributeModel>> byUpstream,
             HashSet<string> replacedOrDestroyed)
     {
-        var forcedAnnotations = new List<Models.ForcedReplacementAnnotation>();
+        var forcedAnnotations = new List<Reporting.Models.ForcedReplacementAnnotation>();
         var forcedRaSet = new HashSet<RelevantAttributeModel>(ReferenceEqualityComparer.Instance);
 
         foreach (var replacePath in rc.ReplacePaths ?? [])
@@ -219,7 +221,7 @@ internal partial class ReportModelBuilder
                     continue;
                 }
 
-                forcedAnnotations.Add(new Models.ForcedReplacementAnnotation
+                forcedAnnotations.Add(new Reporting.Models.ForcedReplacementAnnotation
                 {
                     LocalAttribute = topAttr,
                     UpstreamResource = ra.Resource,
@@ -240,7 +242,7 @@ internal partial class ReportModelBuilder
     /// <param name="forcedRaSet">Attributes already consumed as forced entries.</param>
     /// <param name="replacedOrDestroyed">Set of addresses being replaced/destroyed in this plan.</param>
     /// <returns>A list of depends-on annotations for the remaining correlated attributes.</returns>
-    private static List<Models.DependsOnAnnotation> BuildDependsOnAnnotationList(
+    private static List<Reporting.Models.DependsOnAnnotation> BuildDependsOnAnnotationList(
         HashSet<RelevantAttributeModel> correlated,
         HashSet<RelevantAttributeModel> forcedRaSet,
         HashSet<string> replacedOrDestroyed)
@@ -249,7 +251,7 @@ internal partial class ReportModelBuilder
             .Where(ra => !forcedRaSet.Contains(ra))
             .OrderBy(ra => ra.Resource, StringComparer.OrdinalIgnoreCase)
             .ThenBy(ra => ra.AttributePath, StringComparer.OrdinalIgnoreCase)
-            .Select(ra => new Models.DependsOnAnnotation
+            .Select(ra => new Reporting.Models.DependsOnAnnotation
             {
                 UpstreamResource = ra.Resource,
                 UpstreamAttributePath = ra.AttributePath,

@@ -142,7 +142,7 @@ public class MarkdownHelpersSemanticFormattingTests
     [Test]
     public void FormatAttributeValuePlain_ResourceGroupName_UsesFolderIcon()
     {
-        var result = FormatAttributeValuePlain("resource_group_name", "rg-app", null);
+        var result = FormatAttributeValuePlain("resource_group_name", "rg-app");
 
         result.Should().Be("📁\u00A0rg-app");
     }
@@ -246,7 +246,7 @@ public class MarkdownHelpersSemanticFormattingTests
     [Test]
     public void FormatAttributeValuePlain_SubscriptionId_UsesKeyEmoji()
     {
-        var result = FormatAttributeValuePlain("subscription_id", "00000000-0000-0000-0000-000000000000", null);
+        var result = FormatAttributeValuePlain("subscription_id", "00000000-0000-0000-0000-000000000000");
 
         result.Should().Be("🔑\u00A000000000-0000-0000-0000-000000000000");
     }
@@ -270,7 +270,7 @@ public class MarkdownHelpersSemanticFormattingTests
     [Test]
     public void FormatAttributeValuePlain_SubscriptionName_UsesKeyEmoji()
     {
-        var result = FormatAttributeValuePlain("subscription", "Production", null);
+        var result = FormatAttributeValuePlain("subscription", "Production");
 
         result.Should().Be("🔑\u00A0Production");
     }
@@ -278,7 +278,7 @@ public class MarkdownHelpersSemanticFormattingTests
     [Test]
     public void FormatAttributeValuePlain_IpValue_UsesNonBreakingSpace()
     {
-        var result = FormatAttributeValuePlain("source_address_prefix", "10.0.0.0/16", null);
+        var result = FormatAttributeValuePlain("source_address_prefix", "10.0.0.0/16");
 
         result.Should().Be("🌐\u00A010.0.0.0/16");
     }
@@ -419,7 +419,7 @@ public class MarkdownHelpersSemanticFormattingTests
     [Test]
     public void FormatAttributeValuePlain_RepositoryId_UsesRepositoryEmoji()
     {
-        var result = FormatAttributeValuePlain("repository_id", "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d", null);
+        var result = FormatAttributeValuePlain("repository_id", "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d");
 
         result.Should().Be("🗃️\u00A0a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d");
     }
@@ -431,7 +431,7 @@ public class MarkdownHelpersSemanticFormattingTests
     [Test]
     public void FormatAttributeValuePlain_BranchName_UsesBranchEmoji()
     {
-        var result = FormatAttributeValuePlain("branch_name", "refs/heads/main", null);
+        var result = FormatAttributeValuePlain("branch_name", "refs/heads/main");
 
         result.Should().Be("⎇\u00A0refs/heads/main");
     }

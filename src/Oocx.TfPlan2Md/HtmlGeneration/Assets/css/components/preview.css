@@ -1,0 +1,54 @@
+/* The preview of another resource: its changed attributes in a small table, its assignments in a list. */
+@layer components {
+  /* When a popover fits on neither side of its button, it fills the free space of one side and scrolls inside.
+     The minimum height rules out a side that is too small. Chromium ignores a maximum height here. */
+  @position-try --preview-short-below {
+    position-area: block-end span-all;
+    justify-self: center;
+    min-block-size: 35dvh;
+    block-size: stretch;
+  }
+
+  @position-try --preview-short-above {
+    position-area: block-start span-all;
+    justify-self: center;
+    min-block-size: 35dvh;
+    block-size: stretch;
+  }
+
+  @scope (.value-popover.preview) {
+    /* The link in the preview leaves the button it belongs to: hide the preview with it. The class in the
+       selector makes these rules win over the ones of every value popover, which come later. */
+    :scope.preview {
+      min-inline-size: min(20rem, 90vw);
+      position-visibility: anchors-visible;
+      overflow-wrap: anywhere;
+    }
+
+    table {
+      margin-block: 0.35rem;
+    }
+
+    th, td {
+      padding: 0.15rem 0.5rem 0.15rem 0;
+      font-size: 0.8125rem;
+    }
+
+    /* The minimum width keeps short attribute names in one line: a long value in the next column would take the space. */
+    th {
+      min-inline-size: 6rem;
+      font-weight: 500;
+      color: var(--fg-muted);
+    }
+
+    ul {
+      margin: 0.15rem 0;
+      padding-inline-start: 1.25rem;
+    }
+
+    code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}

@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 using static Oocx.TfPlan2Md.Providers.AzureDevOps.Models.AzureDevOpsFormatterHelpers;
 
@@ -204,7 +205,7 @@ internal static class BuildDefinitionFormatters
 
         if (valueFormatterRegistry is not null)
         {
-            var resolved = valueFormatterRegistry.TryFormat(
+            var resolved = valueFormatterRegistry.TryFormatTable(
                 new ServiceResolutionContext(providerName, "azuredevops_build_definition", "value", variable.Value));
             if (!string.IsNullOrWhiteSpace(resolved))
             {
@@ -238,7 +239,7 @@ internal static class BuildDefinitionFormatters
             && !string.IsNullOrEmpty(after.Value)
             && valueFormatterRegistry is not null)
         {
-            var resolved = valueFormatterRegistry.TryFormat(
+            var resolved = valueFormatterRegistry.TryFormatTable(
                 new ServiceResolutionContext(providerName, "azuredevops_build_definition", "value", after.Value));
             if (!string.IsNullOrWhiteSpace(resolved))
             {
@@ -438,7 +439,7 @@ internal static class BuildDefinitionFormatters
             && AzdoFormatterHelper.TryFormat(repository.RepoId, repositoryMapper.GetName, "🗃️", identity, "azdoRepositories") is { } resolved
             && identity?.IsActive == true)
         {
-            formattedRepoId = resolved;
+            formattedRepoId = MarkdownGeneration.Helpers.DisplayValueMarkdown.TableCell(resolved, identity.Markers);
         }
         else if (repositoryMapper != null)
         {

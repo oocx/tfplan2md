@@ -9,7 +9,7 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 /// <c> (id)</c> suffix of a same-name collision, and the anchor with the legend.
 /// </summary>
 /// <remarks>
-/// Markers use Unicode private use characters like <see cref="Helpers.SensitiveValueTokens"/>: markdown helpers keep
+/// Markers use Unicode private use characters like <see cref="Reporting.Masking.SensitiveValueTokens"/>: markdown helpers keep
 /// them, HTML encoders that escape non-ASCII characters write them as numeric references, and compact JSON writers as
 /// <c></c>; every form is matched.
 /// Related decision: docs/adr-014-identity-resolution-and-legend-markers.md.

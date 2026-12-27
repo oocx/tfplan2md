@@ -5,8 +5,8 @@
 using Oocx.TfPlan2Md.CLI;
 using Oocx.TfPlan2Md.CodeAnalysis;
 using Oocx.TfPlan2Md.Diagnostics;
+using Oocx.TfPlan2Md.HtmlGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration;
-using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
@@ -19,6 +19,7 @@ using Oocx.TfPlan2Md.Providers.AzureAD;
 using Oocx.TfPlan2Md.Providers.AzureDevOps;
 using Oocx.TfPlan2Md.Providers.AzureRM;
 using Oocx.TfPlan2Md.Providers.MsGraph;
+using Oocx.TfPlan2Md.Reporting.Drift;
 
 namespace Oocx.TfPlan2Md;
 
@@ -248,6 +249,7 @@ internal sealed class CompositionRoot(CliOptions options)
     /// <param name="providerContributionSet">The centralized provider contribution set.</param>
     /// <param name="codeAnalysisInput">Optional code analysis results to include in the report.</param>
     /// <param name="iconProviderRegistry">The icon provider registry for resource icons.</param>
+    /// <param name="entityMapper">The names of the subscriptions, or <c>null</c>.</param>
     /// <returns>A configured report model builder instance.</returns>
     internal ReportModelBuilder CreateReportModelBuilder(
         ValueFormatterRegistry valueFormatterRegistry,
@@ -255,7 +257,8 @@ internal sealed class CompositionRoot(CliOptions options)
         ProviderRegistry providerRegistry,
         ProviderContributionSet providerContributionSet,
         CodeAnalysisInput? codeAnalysisInput,
-        IconProviderRegistry iconProviderRegistry)
+        IconProviderRegistry iconProviderRegistry,
+        AzureEntityMapper? entityMapper = null)
     {
         return new ReportModelBuilder(
             options: new ReportModelBuilderOptions(
@@ -277,8 +280,25 @@ internal sealed class CompositionRoot(CliOptions options)
                 ProviderContributions: providerContributionSet,
                 CodeAnalysisInput: codeAnalysisInput,
                 IconProviderRegistry: iconProviderRegistry,
-                AttributeChangeFilterRegistry: providerContributionSet.CreateAttributeChangeFilterRegistry()));
+                AttributeChangeFilterRegistry: providerContributionSet.CreateAttributeChangeFilterRegistry(),
+                NetworkNames: CreateNetworkNames(providerContributionSet, entityMapper)));
     }
+
+    /// <summary>
+    /// Creates the source of the names of networks and addresses, and reads the mapping file.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    /// <param name="providerContributionSet">The providers, which know the resources with addresses.</param>
+    /// <param name="entityMapper">The names of the subscriptions, or <c>null</c>.</param>
+    /// <returns>The source, or <c>null</c> when the names are off. The mapping file is not read then.</returns>
+    internal Reporting.Networks.NetworkNameSource? CreateNetworkNames(ProviderContributionSet providerContributionSet, AzureEntityMapper? entityMapper)
+        => options.NoNetworkNames
+            ? null
+            : new Reporting.Networks.NetworkNameSource(
+                NetworkMappingFile.Load(options.NetworkMappingFile, entityMapper, Console.Error),
+                Path.GetFileName(options.NetworkMappingFile),
+                providerContributionSet.Providers.OfType<INetworkOwnerProvider>().Select(provider => provider.CreateNetworkOwnerReader()).ToList(),
+                RecordsUsage: options.Debug);
 
     /// <summary>
     /// Builds the drift ignore rules in note order: command-line rules in the order given, then each file's rules in
@@ -323,6 +343,42 @@ internal sealed class CompositionRoot(CliOptions options)
             providerContributions: providerContributionSet,
             valueFormatterRegistry,
             iconProviderRegistry);
+    }
+
+    /// <summary>
+    /// Creates the HTML report renderer, only when an HTML output is requested, so markdown-only runs compose nothing
+    /// of the HTML side.
+    /// Related feature: docs/features/171-html-output/architecture.md (§3.4, Composition).
+    /// </summary>
+    /// <param name="providerContributionSet">The provider contributions: the HTML views, and the renderers that format summary lines.</param>
+    /// <param name="valueFormatterRegistry">The value formatters, which the HTML report shares with the markdown report.</param>
+    /// <param name="iconProviderRegistry">The icon providers.</param>
+    /// <returns>The HTML renderer, or <c>null</c> when no output is HTML.</returns>
+    internal HtmlReportRenderer? CreateHtmlReportRenderer(
+        ProviderContributionSet providerContributionSet,
+        ValueFormatterRegistry valueFormatterRegistry,
+        IconProviderRegistry iconProviderRegistry)
+    {
+        if (!options.OutputJobs.Any(job => job.Format == OutputFormat.Html))
+        {
+            return null;
+        }
+
+        var renderers = providerContributionSet.CreateResourceRendererRegistry();
+        var views = providerContributionSet.Providers
+            .OfType<IHtmlResourceViewProvider>()
+            .SelectMany(provider => provider.CreateHtmlResourceViews())
+            .ToList();
+        var insightProviders = providerContributionSet.Providers.OfType<IHtmlInsightProvider>().ToList();
+        return new HtmlReportRenderer(
+            new ValueDisplayFormatter(valueFormatterRegistry, iconProviderRegistry, renderers),
+            views,
+            HtmlInsights.Create(
+                options.HtmlViews,
+                insightProviders.SelectMany(provider => provider.CreateValueExplainers()),
+                insightProviders.SelectMany(provider => provider.CreatePreviewRelations()),
+                insightProviders.SelectMany(provider => provider.CreateReviewNoteSources()),
+                insightProviders.SelectMany(provider => provider.CreateSections())));
     }
 
     /// <summary>
@@ -409,7 +465,8 @@ internal sealed class CompositionRoot(CliOptions options)
             providerRegistry,
             providerContributionSet,
             codeAnalysisInput,
-            iconProviderRegistry);
+            iconProviderRegistry,
+            entityMapper);
 
         var renderer = CreateMarkdownRenderer(
             diagnosticContext,
@@ -424,7 +481,8 @@ internal sealed class CompositionRoot(CliOptions options)
             Renderer: renderer,
             DiagnosticContext: diagnosticContext,
             CodeAnalysisInput: codeAnalysisInput,
-            Identity: providerRegistry.Identity);
+            Identity: providerRegistry.Identity,
+            HtmlRenderer: CreateHtmlReportRenderer(providerContributionSet, valueFormatterRegistry, iconProviderRegistry));
     }
 }
 
@@ -438,6 +496,7 @@ internal sealed record ApplicationServices(
     MarkdownRenderer Renderer,
     DiagnosticContext? DiagnosticContext,
     CodeAnalysisInput? CodeAnalysisInput,
-    MarkdownGeneration.Identity.IdentityServices? Identity = null);
+    MarkdownGeneration.Identity.IdentityServices? Identity = null,
+    HtmlReportRenderer? HtmlRenderer = null);
 
 #pragma warning restore CA1506

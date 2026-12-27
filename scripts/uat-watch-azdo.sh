@@ -16,7 +16,7 @@ Exit codes:
 
 Defaults:
   --interval-seconds 60
-  --timeout-seconds  3600
+  --timeout-seconds  5400
 
 Notes:
   - Requires: az authenticated + azure-devops extension
@@ -34,7 +34,7 @@ main() {
   shift
 
   local interval_seconds=60
-  local timeout_seconds=3600
+  local timeout_seconds=5400
 
   while [[ $# -gt 0 ]]; do
     case "$1" in

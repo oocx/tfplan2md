@@ -5,6 +5,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
@@ -31,7 +32,7 @@ internal sealed class AzureRMApimNamedValueFactory : IResourceViewModelFactory
         ArgumentNullException.ThrowIfNull(context);
 
         var state = ResourceChangeHelpers.ResolveVisibleState(context.Model, context.Action);
-        context.Model.SummaryHtml = AzureRMApimSummaryBuilder.BuildSubresourceSummaryHtml(context.Model, state);
+        AzureRMApimSummaryBuilder.ApplySubresourceSummary(context.Model, state);
 
         OverrideSensitiveValueWhenNotSecret(context.ResourceChange, context.AttributeChanges, context.ValueFormatterRegistry);
     }

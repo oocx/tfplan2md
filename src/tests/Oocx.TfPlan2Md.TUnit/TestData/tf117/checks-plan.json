@@ -1,0 +1,492 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "variables": {
+    "days": {
+      "value": 5
+    },
+    "password": {
+      "value": "SENTINEL-password"
+    }
+  },
+  "planned_values": {
+    "outputs": {
+      "days": {
+        "sensitive": false,
+        "type": "number",
+        "value": 5
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "terraform_data.changed",
+          "mode": "managed",
+          "type": "terraform_data",
+          "name": "changed",
+          "provider_name": "terraform.io/builtin/terraform",
+          "schema_version": 0,
+          "values": {
+            "input": "v2",
+            "store": null,
+            "triggers_replace": null
+          },
+          "sensitive_values": {}
+        }
+      ],
+      "child_modules": [
+        {
+          "resources": [
+            {
+              "address": "module.web.terraform_data.app[\"green\"]",
+              "mode": "managed",
+              "type": "terraform_data",
+              "name": "app",
+              "index": "green",
+              "provider_name": "terraform.io/builtin/terraform",
+              "schema_version": 0,
+              "values": {
+                "input": "green",
+                "store": null,
+                "triggers_replace": null
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.web.terraform_data.app[\"yellow\"]",
+              "mode": "managed",
+              "type": "terraform_data",
+              "name": "app",
+              "index": "yellow",
+              "provider_name": "terraform.io/builtin/terraform",
+              "schema_version": 0,
+              "values": {
+                "input": "yellow",
+                "store": null,
+                "triggers_replace": null
+              },
+              "sensitive_values": {}
+            }
+          ],
+          "address": "module.web"
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "terraform_data.changed",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "changed",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "input": "v2",
+          "store": null,
+          "triggers_replace": null
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.web.terraform_data.app[\"green\"]",
+      "module_address": "module.web",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "app",
+      "index": "green",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "input": "green",
+          "store": null,
+          "triggers_replace": null
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.web.terraform_data.app[\"yellow\"]",
+      "module_address": "module.web",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "app",
+      "index": "yellow",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "input": "yellow",
+          "store": null,
+          "triggers_replace": null
+        },
+        "after_unknown": {
+          "id": true,
+          "output": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "output_changes": {
+    "days": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": 5,
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    }
+  },
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.17.3",
+    "values": {
+      "outputs": {
+        "days": {
+          "sensitive": false,
+          "value": 5,
+          "type": "number"
+        }
+      },
+      "root_module": {}
+    }
+  },
+  "configuration": {
+    "provider_config": {
+      "terraform": {
+        "name": "terraform",
+        "full_name": "terraform.io/builtin/terraform"
+      }
+    },
+    "root_module": {
+      "outputs": {
+        "days": {
+          "expression": {
+            "references": [
+              "var.days"
+            ]
+          }
+        }
+      },
+      "resources": [
+        {
+          "address": "terraform_data.changed",
+          "mode": "managed",
+          "type": "terraform_data",
+          "name": "changed",
+          "provider_config_key": "terraform",
+          "expressions": {
+            "input": {
+              "constant_value": "v2"
+            }
+          },
+          "schema_version": 0
+        }
+      ],
+      "module_calls": {
+        "web": {
+          "source": "./web",
+          "expressions": {
+            "apps": {
+              "constant_value": [
+                "green",
+                "yellow"
+              ]
+            },
+            "tls": {
+              "constant_value": "1.2"
+            }
+          },
+          "module": {
+            "outputs": {
+              "tls": {
+                "expression": {
+                  "references": [
+                    "var.tls"
+                  ]
+                }
+              }
+            },
+            "resources": [
+              {
+                "address": "terraform_data.app",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "app",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "references": [
+                      "each.key"
+                    ]
+                  }
+                },
+                "schema_version": 0,
+                "for_each_expression": {
+                  "references": [
+                    "var.apps"
+                  ]
+                }
+              }
+            ],
+            "variables": {
+              "apps": {},
+              "tls": {}
+            }
+          }
+        }
+      },
+      "variables": {
+        "days": {
+          "default": 5
+        },
+        "password": {
+          "default": "SENTINEL-password",
+          "sensitive": true
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "address": {
+        "kind": "check",
+        "name": "after_apply",
+        "to_display": "check.after_apply"
+      },
+      "status": "unknown",
+      "instances": [
+        {
+          "address": {
+            "to_display": "check.after_apply"
+          },
+          "status": "unknown"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "check",
+        "name": "certificate",
+        "to_display": "check.certificate"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "to_display": "check.certificate"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "Renew it this week."
+            },
+            {
+              "message": "The certificate of shop.example.com expires in 5 days."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "check",
+        "name": "not_evaluated",
+        "to_display": "check.not_evaluated"
+      },
+      "status": "error",
+      "instances": [
+        {
+          "address": {
+            "to_display": "check.not_evaluated"
+          },
+          "status": "error"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "check",
+        "name": "secret",
+        "to_display": "check.secret"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "to_display": "check.secret"
+          },
+          "status": "fail"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "check",
+        "module": "module.web",
+        "name": "health",
+        "to_display": "module.web.check.health"
+      },
+      "status": "fail",
+      "instances": [
+        {
+          "address": {
+            "module": "module.web",
+            "to_display": "module.web.check.health"
+          },
+          "status": "fail",
+          "problems": [
+            {
+              "message": "The module **should** use <b>TLS 1.3</b> | not `1.2`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "output_value",
+        "module": "module.web",
+        "name": "tls",
+        "to_display": "module.web.output.tls"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "module": "module.web",
+            "to_display": "module.web.output.tls"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "module": "module.web",
+        "name": "app",
+        "to_display": "module.web.terraform_data.app",
+        "type": "terraform_data"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "instance_key": "green",
+            "module": "module.web",
+            "to_display": "module.web.terraform_data.app[\"green\"]"
+          },
+          "status": "pass"
+        },
+        {
+          "address": {
+            "instance_key": "yellow",
+            "module": "module.web",
+            "to_display": "module.web.terraform_data.app[\"yellow\"]"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "var",
+        "module": "module.web",
+        "name": "tls",
+        "to_display": "module.web.var.tls"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "module": "module.web",
+            "to_display": "module.web.var.tls"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "output_value",
+        "name": "days",
+        "to_display": "output.days"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "to_display": "output.days"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "name": "changed",
+        "to_display": "terraform_data.changed",
+        "type": "terraform_data"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "to_display": "terraform_data.changed"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "var",
+        "name": "days",
+        "to_display": "var.days"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "to_display": "var.days"
+          },
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "timestamp": "2026-12-25T19:46:38Z",
+  "applyable": false,
+  "complete": false,
+  "errored": true
+}

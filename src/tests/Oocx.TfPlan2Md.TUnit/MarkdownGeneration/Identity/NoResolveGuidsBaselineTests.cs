@@ -55,6 +55,7 @@ public class NoResolveGuidsBaselineTests
     /// <param name="mappingPath">Mapping file path, if any.</param>
     /// <param name="extraArgs">Extra command-line arguments.</param>
     [Test]
+    [NotInParallel("CLI")]
     [MethodDataSource(nameof(Cases))]
     public void Render_ChangedSnapshotCases_MatchFrozenMainBaselines(string name, string planPath, string? mappingPath, string[] extraArgs)
     {
@@ -62,7 +63,7 @@ public class NoResolveGuidsBaselineTests
         var (_, markdown, _) = AttributeCompletenessTestSupport.RenderWithCliPipeline(
             plan,
             mappingPath,
-            [.. extraArgs, "--hide-metadata", "--no-resolve-guids"]);
+            [.. extraArgs, "--hide-metadata", "--no-resolve-guids", "--no-network-names"]);
 
         var baselinePath = Path.GetFullPath(Path.Combine(BaselineDirectory, name + ".md"));
         if (!File.Exists(baselinePath))

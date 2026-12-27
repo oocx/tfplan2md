@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -332,7 +334,7 @@ internal sealed partial class DefaultResourceRenderer
         writer.BlankLine();
     }
 
-    private static string BuildDependsOnEntries(IReadOnlyList<Models.DependsOnAnnotation> dependsOn)
+    private static string BuildDependsOnEntries(IReadOnlyList<Reporting.Models.DependsOnAnnotation> dependsOn)
     {
         var sb = new System.Text.StringBuilder();
         for (var i = 0; i < dependsOn.Count; i++)

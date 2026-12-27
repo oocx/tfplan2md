@@ -33,6 +33,6 @@ internal sealed class AzureRMApimApiOperationFactory : IResourceViewModelFactory
         }
 
         var state = ResourceChangeHelpers.ResolveVisibleState(context.Model, context.Action);
-        context.Model.SummaryHtml = AzureRMApimSummaryBuilder.BuildApiOperationSummaryHtml(context.Model, state);
+        AzureRMApimSummaryBuilder.ApplyApiOperationSummary(context.Model, state);
     }
 }

@@ -86,19 +86,34 @@ internal sealed class MatchPattern
     public int DimensionPriority { get; }
 
     /// <summary>
-    /// Determines whether the pattern matches the provided resolution context.
+    /// Determines whether the pattern of the provider matches.
+    /// </summary>
+    /// <param name="providerName">The name of the provider.</param>
+    /// <returns>True when the pattern matches; otherwise, false.</returns>
+    internal bool IsProviderMatch(string? providerName) => Matches(ProviderPattern, providerName);
+
+    /// <summary>
+    /// Determines whether the patterns of the resource type and the attribute name match.
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
-    /// <returns>True when all non-null patterns match; otherwise, false.</returns>
-    public bool IsMatch(ServiceResolutionContext context)
-    {
-        ArgumentNullException.ThrowIfNull(context);
+    /// <returns>True when both patterns match; otherwise, false.</returns>
+    internal bool IsNameMatch(ServiceResolutionContext context)
+        => Matches(AttributeNamePattern, context.AttributeName) && Matches(ResourceTypePattern, context.ResourceType);
 
-        return Matches(ProviderPattern, context.ProviderName)
-            && Matches(ResourceTypePattern, context.ResourceType)
-            && Matches(AttributeNamePattern, context.AttributeName)
-            && Matches(ValuePattern, context.Value);
-    }
+    /// <summary>
+    /// Determines whether the pattern of the value matches.
+    /// </summary>
+    /// <param name="context">The resolution context to evaluate.</param>
+    /// <returns>True when the pattern matches; otherwise, false.</returns>
+    internal bool IsValueMatch(ServiceResolutionContext context) => Matches(ValuePattern, context.Value);
+
+    /// <summary>
+    /// Compares how specific two patterns are: the number of patterns decides, then their weights.
+    /// </summary>
+    /// <param name="other">The pattern to compare with.</param>
+    /// <returns>A positive number when this pattern is more specific, zero when both are equal.</returns>
+    internal int CompareTo(MatchPattern other)
+        => (Specificity, DimensionPriority).CompareTo((other.Specificity, other.DimensionPriority));
 
     /// <summary>
     /// Compiles a regex pattern, throwing a registration exception when invalid.

@@ -618,6 +618,14 @@ Property-based completeness tests that render all valid `TestData/*.json` fixtur
 
 `MarkdownInvariantTests` also maps every random GUID of every plan to a name with `|`, a backtick, `<`, `>` and `&`.
 
+### Network Name Tests (Feature 171)
+
+| Test class | Description |
+|-----------|-------------|
+| `NetworkNamesTests` (`Reporting/Networks/`) | Verifies which name an address gets, compares the search with a plain calculation on random networks, and covers damaged mapping files |
+| `NetworkNameReportTests` (`Reporting/Networks/`) | Verifies the names in both reports: each kind of resource, special characters, random plans with sensitive values, and that names can be taken out of the markdown of all example plans without a trace |
+| `CreateNetworkMappingScriptTests` (`Workflows/`) | Runs `scripts/create-network-mapping.cs` with `dotnet run` against a stub `az` |
+
 ### Complete Command and Reference Tests (Feature 170)
 
 The application has its own JSON binding and pattern matcher ([ADR-015](adr-015-size-sensitive-framework-features.md)). These tests compare them with the framework code they replace:
@@ -633,10 +641,13 @@ The application has its own JSON binding and pattern matcher ([ADR-015](adr-015-
 
 Use `CliProcess` (`CLI/CliProcess.cs`) when a test needs the exact texts of the published command: it starts `tfplan2md.dll` in its own process with its `runtimeconfig.json`. Tests that call the code directly see other framework messages.
 
+`JsonCompatibilityTests` runs the recorded cases in the test process. Only a case whose recorded text contains a resource key of the framework, such as `ZeroDepthAtEnd`, starts a process.
+
 Every started process costs time on a build server with few cores, so:
 
 - Start one process per test, and only when the test needs the exact error texts or standard input. Use `InProcessCli` (`CLI/InProcessCli.cs`) when it needs only the report, for example to compare two inputs.
 - All tests in the test process share the console, the current directory and environment variables. `InProcessCli` therefore renders for GitHub (the default target Azure DevOps writes a pipeline variable to the console) and must only get absolute paths and input without warnings or errors. Pass `InProcessCli.ReportOptions` to `CliProcess` when a test compares both. A test that checks console output of an in-process run captures the console and needs `[NotInParallel("CLI")]`.
+- A test that replaces the console (`Console.SetOut`, `Console.SetError`, or `ProgramMainTests.RunMainAsync`), or that makes the product or a tool write to it, for example a warning or an error, needs `[NotInParallel("CLI")]`, even when it does not check the text. Otherwise its text ends up in the capture of another test, or its own capture takes the text of another test away, and tests fail at random. `[NotInParallel]` without a key is also safe.
 - Add `[ParallelLimiter<CliProcessLimit>]` and `[Timeout(CliProcessLimit.TestTimeout)]` to every test that uses `CliProcess`. The limiter runs one such test per core. The longer timeout is necessary because long synchronous tests can occupy the thread pool for more than the 10 seconds that other tests have.
 
 ### Markdown Snapshot Tests (`MarkdownGeneration/MarkdownSnapshotTests.cs`)

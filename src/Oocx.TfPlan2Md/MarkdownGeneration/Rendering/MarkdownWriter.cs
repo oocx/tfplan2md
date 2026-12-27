@@ -1,5 +1,6 @@
 using System.Text;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -24,10 +25,12 @@ internal sealed partial class MarkdownWriter
     /// Scopes <see cref="ResourceHeading"/> to one resource until the returned scope is disposed.
     /// </summary>
     /// <param name="moduleRelativeAddress">The resource address without its module prefix, unique within its module.</param>
+    /// <param name="card">The resources whose names the card shows anyway, or <c>null</c>.</param>
     /// <returns>A scope that restores the previous resource on dispose.</returns>
-    public IDisposable BeginResource(string moduleRelativeAddress)
+    public IDisposable BeginResource(string moduleRelativeAddress, IReadOnlySet<string>? card = null)
     {
-        var scope = new ResourceScope(this, _resourceAddress, _builder.Length);
+        InsertNetworkNames(null);
+        var scope = new ResourceScope(this, _resourceAddress, _builder.Length, card);
         _resourceAddress = moduleRelativeAddress;
         return scope;
     }
@@ -242,6 +245,7 @@ internal sealed partial class MarkdownWriter
     /// <returns>The normalized markdown.</returns>
     public string Build()
     {
+        InsertNetworkNames(null);
         var markdown = MarkdownNormalizer.Normalize(_builder.ToString());
 
         // Identity markers outside a finalized scope are removed as a safety net (feature 147, ADR-014).
@@ -258,13 +262,15 @@ internal sealed partial class MarkdownWriter
     /// <param name="writer">The writer whose scope ends.</param>
     /// <param name="previousAddress">The address to restore.</param>
     /// <param name="start">The position where the resource's output starts.</param>
-    private sealed class ResourceScope(MarkdownWriter writer, string? previousAddress, int start) : IDisposable
+    /// <param name="card">The resources whose names the card shows anyway, or <c>null</c>.</param>
+    private sealed class ResourceScope(MarkdownWriter writer, string? previousAddress, int start, IReadOnlySet<string>? card) : IDisposable
     {
         /// <inheritdoc/>
         public void Dispose()
         {
             writer._resourceAddress = previousAddress;
             writer.FinalizeIdentityScope(start);
+            writer.InsertNetworkNames(card);
         }
     }
 }

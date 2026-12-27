@@ -76,12 +76,16 @@ public class AttributePathReaderTests
     }
 
     /// <summary>
-    /// Verifies that segments of other kinds keep their JSON text.
+    /// Verifies that an object or a list, which is no name and can hold values, does not become a text.
     /// </summary>
     [Test]
-    public void ReadPath_ObjectAndArraySegments_KeepTheirText()
+    public void ReadPath_ObjectAndArraySegments_StayJson()
     {
-        ReadPath("[{\"a\": 1}, [ 2 ], 2.5, 1e400]").Should().Equal("{\"a\": 1}", "[ 2 ]", 2.5d, double.PositiveInfinity);
+        var segments = ReadPath("[{\"a\": 1}, [ 2 ], 2.5, 1e400]")!;
+
+        segments[0].Should().BeOfType<JsonElement>().Which.ValueKind.Should().Be(JsonValueKind.Object);
+        segments[1].Should().BeOfType<JsonElement>().Which.ValueKind.Should().Be(JsonValueKind.Array);
+        segments.Skip(2).Should().Equal(2.5d, double.PositiveInfinity);
     }
 
     /// <summary>Reads a <c>replace_paths</c> value.</summary>

@@ -13,7 +13,7 @@ internal static class GitHubHtmlPostProcessor
     /// </summary>
     // MA0023: Uses numbered groups $1 and $2 in replacement - ExplicitCapture would break this
 #pragma warning disable MA0023
-    private static readonly Regex StyleRegex = new("(\\s)style\\s*=\\s*\"[^\"]*\"|(\\s)style\\s*=\\s*'[^']*'", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    private static readonly Regex StyleRegex = new("(\\s)style\\s*=\\s*\"[^\"]*\"|(\\s)style\\s*=\\s*'[^']*'", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
 #pragma warning restore MA0023
 
     /// <summary>
@@ -44,14 +44,14 @@ internal static class GitHubHtmlPostProcessor
         {
             var tagName = match.Groups[1].Value;
             var attributes = match.Groups[2].Value;
-            if (Regex.IsMatch(attributes, "\\sdir=", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)))
+            if (Regex.IsMatch(attributes, "\\sdir=", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1.5)))
             {
                 return match.Value;
             }
 
             return $"<{tagName} dir=\"auto\"{attributes}>";
         },
-        RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(2));
+        RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(3));
     }
 #pragma warning restore MA0023
 
@@ -70,19 +70,19 @@ internal static class GitHubHtmlPostProcessor
             }
 
             var attributes = match.Groups["attrs"].Value;
-            if (!Regex.IsMatch(attributes, "\\srole=", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)))
+            if (!Regex.IsMatch(attributes, "\\srole=", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1.5)))
             {
                 attributes = $"{attributes} role=\"table\"";
             }
 
-            if (!Regex.IsMatch(attributes, "\\stabindex=", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)))
+            if (!Regex.IsMatch(attributes, "\\stabindex=", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1.5)))
             {
                 attributes = $"{attributes} tabindex=\"0\"";
             }
 
             return $"<markdown-accessiblity-table data-catalyst=\"\"><table{attributes}>{match.Groups["body"].Value}</table></markdown-accessiblity-table>";
         },
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(2));
+        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(3));
     }
 
     /// <summary>
@@ -95,14 +95,14 @@ internal static class GitHubHtmlPostProcessor
         return Regex.Replace(html, "<code(?<attrs>[^>]*)>", match =>
         {
             var attributes = match.Groups["attrs"].Value;
-            if (Regex.IsMatch(attributes, "notranslate", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)))
+            if (Regex.IsMatch(attributes, "notranslate", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1.5)))
             {
                 return match.Value;
             }
 
             // MA0023: Nested pattern uses numbered groups $1 and $2 - ExplicitCapture would break this
 #pragma warning disable MA0023
-            var classMatch = Regex.Match(attributes, "\\bclass\\s*=\\s*([\"'])(.*?)\\1", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+            var classMatch = Regex.Match(attributes, "\\bclass\\s*=\\s*([\"'])(.*?)\\1", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
 #pragma warning restore MA0023
             if (classMatch.Success)
             {
@@ -115,7 +115,7 @@ internal static class GitHubHtmlPostProcessor
 
             return $"<code class=\"notranslate\"{attributes}>";
         },
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(2));
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(3));
     }
 
     /// <summary>
@@ -127,7 +127,7 @@ internal static class GitHubHtmlPostProcessor
 #pragma warning disable MA0023
     private static string RemoveHeadingIds(string html)
     {
-        return Regex.Replace(html, "<(h[1-6])(.*?)\\sid=\".*?\"(.*?)>", "<$1$2$3>", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+        return Regex.Replace(html, "<(h[1-6])(.*?)\\sid=\".*?\"(.*?)>", "<$1$2$3>", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
     }
 #pragma warning restore MA0023
 
@@ -150,7 +150,7 @@ internal static class GitHubHtmlPostProcessor
 #pragma warning disable MA0023
     private static string CollapseDanglingTagWhitespace(string html)
     {
-        return Regex.Replace(html, "<(\\w+)\\s+>", "<$1>", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+        return Regex.Replace(html, "<(\\w+)\\s+>", "<$1>", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
     }
 #pragma warning restore MA0023
 }

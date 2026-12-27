@@ -1,0 +1,8 @@
+/* An outputs table. */
+@layer components {
+  @scope (.outputs) {
+    tbody th {
+      font-weight: 400;
+    }
+  }
+}

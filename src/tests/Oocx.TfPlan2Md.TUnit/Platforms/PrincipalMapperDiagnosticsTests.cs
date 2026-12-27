@@ -45,6 +45,7 @@ public class PrincipalMapperDiagnosticsTests
     /// TC-06: Failed principal mapping file load records diagnostics.
     /// </summary>
     [Test]
+    [NotInParallel("CLI")]
     public void PrincipalMapper_WithMissingFile_RecordsFailedLoad()
     {
         // Arrange
@@ -251,6 +252,7 @@ public class PrincipalMapperDiagnosticsTests
     /// Related to issue 042: Enhanced principal loading debug context.
     /// </summary>
     [Test]
+    [NotInParallel("CLI")]
     public void PrincipalMapper_FileNotFound_RecordsEnhancedDiagnostics()
     {
         // Arrange
@@ -275,6 +277,7 @@ public class PrincipalMapperDiagnosticsTests
     /// Related to issue 042: Enhanced principal loading debug context.
     /// </summary>
     [Test]
+    [NotInParallel("CLI")]
     public void PrincipalMapper_DirectoryNotFound_RecordsEnhancedDiagnostics()
     {
         // Arrange
@@ -299,6 +302,7 @@ public class PrincipalMapperDiagnosticsTests
     /// Related to issue 042: Enhanced principal loading debug context.
     /// </summary>
     [Test]
+    [NotInParallel("CLI")]
     public void PrincipalMapper_JsonParseError_RecordsEnhancedDiagnosticsWithLineInfo()
     {
         // Arrange

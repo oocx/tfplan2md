@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 
 /// <summary>
-/// An editable copy of one <c>before_sensitive</c> or <c>after_sensitive</c> structure. Marks can be added to it, never
-/// removed, so sharing marks between two states can only hide more.
+/// An editable copy of one <c>before_sensitive</c> or <c>after_sensitive</c> structure. Marks can be added to it, but
+/// not removed while the value is there, so sharing marks between two states can only hide more.
 /// Related issue: docs/issues/173-markdown-sensitive-leaks/analysis.md.
 /// </summary>
 internal sealed class SensitiveMarkNode
@@ -42,9 +43,32 @@ internal sealed class SensitiveMarkNode
     internal bool HasMarks => IsMarked || _items.Exists(item => item.HasMarks) || _properties.Values.Any(property => property.HasMarks);
 
     /// <summary>
+    /// Returns whether a JSON text has a mark inside it, see <see cref="SensitiveSameValue"/>.
+    /// </summary>
+    /// <param name="value">The value that has these marks.</param>
+    /// <returns><see langword="true"/> when the value is or contains such a text.</returns>
+    internal bool HasMarksInText(JsonElement value)
+        => !IsMarked && HasMarks && value.ValueKind switch
+        {
+            JsonValueKind.Object => value.EnumerateObject().Any(property => Property(property.Name).HasMarksInText(property.Value)),
+            JsonValueKind.Array => value.EnumerateArray().Where((item, index) => Item(index).HasMarksInText(item)).Any(),
+            JsonValueKind.String => SensitiveJsonText.TryParse(value.GetString()) is not null,
+            _ => false
+        };
+
+    /// <summary>
     /// Marks the whole value sensitive.
     /// </summary>
     internal void Mark() => IsMarked = true;
+
+    /// <summary>
+    /// Removes the marks below this value, for a text that no longer holds the marked values.
+    /// </summary>
+    internal void ClearInner()
+    {
+        _properties.Clear();
+        _items.Clear();
+    }
 
     /// <summary>
     /// Returns the marks of a property, adding an unmarked entry when Terraform lists none.

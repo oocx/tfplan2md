@@ -1,0 +1,1699 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.14.9",
+ "resource_changes": [
+  {
+   "address": "azurerm_virtual_network.shop",
+   "mode": "managed",
+   "type": "azurerm_virtual_network",
+   "name": "shop",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "name": "vnet-shop",
+     "resource_group_name": "rg-network",
+     "location": "westeurope",
+     "address_space": [
+      "10.20.0.0/23",
+      "fd00:20::/48"
+     ],
+     "subnet": [],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop"
+    },
+    "after": {
+     "name": "vnet-shop",
+     "resource_group_name": "rg-network",
+     "location": "westeurope",
+     "address_space": [
+      "10.20.0.0/22",
+      "10.40.0.0/24",
+      "fd00:20::/48"
+     ],
+     "subnet": [],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.web",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "web",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "web",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.0.0/26"
+     ],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/subnets/web"
+    },
+    "after": {
+     "name": "web",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.0.0/26"
+     ],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/subnets/web"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.data",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "data",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "data",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.0.64/26"
+     ],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/subnets/data"
+    },
+    "after": {
+     "name": "data",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.0.64/26"
+     ],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/subnets/data"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.app",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "app",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "name": "app",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.0.128/26"
+     ],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/subnets/app"
+    },
+    "after": {
+     "name": "app",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.0.128/25"
+     ],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/subnets/app"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.legacy",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "legacy",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "name": "legacy",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.1.0/25"
+     ],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/subnets/legacy"
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.aks",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "aks",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "aks",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.2.0/24",
+      "fd00:20:0:1::/64"
+     ]
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.jobs",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "jobs",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "jobs",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.20.2.192/26"
+     ]
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.gateway",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "gateway",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "GatewaySubnet",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "address_prefixes": [
+      "10.40.0.0/27"
+     ]
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_virtual_network.reporting",
+   "mode": "managed",
+   "type": "azurerm_virtual_network",
+   "name": "reporting",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "vnet-reporting",
+     "resource_group_name": "rg-network",
+     "location": "westeurope",
+     "address_space": [
+      "10.20.3.0/24"
+     ],
+     "subnet": [],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-reporting"
+    },
+    "after": {
+     "name": "vnet-reporting",
+     "resource_group_name": "rg-network",
+     "location": "westeurope",
+     "address_space": [
+      "10.20.3.0/24"
+     ],
+     "subnet": [],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-reporting"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_virtual_network_peering.reporting",
+   "mode": "managed",
+   "type": "azurerm_virtual_network_peering",
+   "name": "reporting",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "to-reporting",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "remote_virtual_network_id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-reporting",
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/virtualNetworkPeerings/to-reporting"
+    },
+    "after": {
+     "name": "to-reporting",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "remote_virtual_network_id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-reporting",
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-shop/virtualNetworkPeerings/to-reporting"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_virtual_network_peering.hub",
+   "mode": "managed",
+   "type": "azurerm_virtual_network_peering",
+   "name": "hub",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "to-hub",
+     "resource_group_name": "rg-network",
+     "virtual_network_name": "vnet-shop",
+     "remote_virtual_network_id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-hub/providers/Microsoft.Network/virtualNetworks/vnet-hub"
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_virtual_network.lab",
+   "mode": "managed",
+   "type": "azurerm_virtual_network",
+   "name": "lab",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "vnet-lab",
+     "resource_group_name": "rg-lab",
+     "location": "westeurope",
+     "address_space": [
+      "10.50.0.0/24"
+     ],
+     "subnet": [
+      {
+       "name": "machines",
+       "address_prefixes": [
+        "10.50.0.0/26"
+       ]
+      },
+      {
+       "name": "bastion",
+       "address_prefixes": [
+        "10.50.1.0/26"
+       ]
+      }
+     ]
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_virtual_network.old",
+   "mode": "managed",
+   "type": "azurerm_virtual_network",
+   "name": "old",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "name": "vnet-old",
+     "resource_group_name": "rg-old",
+     "location": "westeurope",
+     "address_space": [
+      "192.168.0.0/24"
+     ],
+     "subnet": [
+      {
+       "name": "default",
+       "address_prefixes": [
+        "192.168.0.0/25"
+       ]
+      }
+     ],
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-old/providers/Microsoft.Network/virtualNetworks/vnet-old"
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azuread_group.emergency",
+   "mode": "managed",
+   "type": "azuread_group",
+   "name": "emergency",
+   "provider_name": "registry.terraform.io/hashicorp/azuread",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "object_id": "00000000-0000-0000-0000-000000000001",
+     "display_name": "Emergency Access",
+     "id": "/groups/00000000-0000-0000-0000-000000000001"
+    },
+    "after": {
+     "object_id": "00000000-0000-0000-0000-000000000001",
+     "display_name": "Emergency Access",
+     "id": "/groups/00000000-0000-0000-0000-000000000001"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azuread_group.contractors",
+   "mode": "managed",
+   "type": "azuread_group",
+   "name": "contractors",
+   "provider_name": "registry.terraform.io/hashicorp/azuread",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "object_id": "00000000-0000-0000-0000-000000000002",
+     "display_name": "External Contractors",
+     "id": "/groups/00000000-0000-0000-0000-000000000002"
+    },
+    "after": {
+     "object_id": "00000000-0000-0000-0000-000000000002",
+     "display_name": "External Contractors",
+     "id": "/groups/00000000-0000-0000-0000-000000000002"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azuread_group.finance",
+   "mode": "managed",
+   "type": "azuread_group",
+   "name": "finance",
+   "provider_name": "registry.terraform.io/hashicorp/azuread",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "object_id": "00000000-0000-0000-0000-000000000003",
+     "display_name": "Finance",
+     "id": "/groups/00000000-0000-0000-0000-000000000003"
+    },
+    "after": {
+     "object_id": "00000000-0000-0000-0000-000000000003",
+     "display_name": "Finance",
+     "id": "/groups/00000000-0000-0000-0000-000000000003"
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azuread_group.pilot",
+   "mode": "managed",
+   "type": "azuread_group",
+   "name": "pilot",
+   "provider_name": "registry.terraform.io/hashicorp/azuread",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "display_name": "Pilot Users"
+    },
+    "after_unknown": {
+     "object_id": true,
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azuread_conditional_access_policy.admins",
+   "mode": "managed",
+   "type": "azuread_conditional_access_policy",
+   "name": "admins",
+   "provider_name": "registry.terraform.io/hashicorp/azuread",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/identity/conditionalAccess/policies/00000000-0000-0000-0000-000000000009",
+     "display_name": "Admins need phishing-resistant sign-in",
+     "state": "enabled",
+     "conditions": [
+      {
+       "client_app_types": [
+        "all"
+       ],
+       "users": [
+        {
+         "included_users": [],
+         "excluded_users": [],
+         "included_groups": [],
+         "excluded_groups": [
+          "00000000-0000-0000-0000-000000000001"
+         ],
+         "included_roles": [
+          "62e90394-69f5-4237-9190-012177145e10",
+          "e8611ab8-c189-46e8-94e1-60213ab1f814"
+         ],
+         "excluded_roles": []
+        }
+       ],
+       "applications": [
+        {
+         "included_applications": [
+          "All"
+         ]
+        }
+       ],
+       "locations": [
+        {
+         "included_locations": [
+          "All"
+         ],
+         "excluded_locations": [
+          "AllTrusted"
+         ]
+        }
+       ]
+      }
+     ],
+     "grant_controls": [
+      {
+       "operator": "OR",
+       "built_in_controls": [
+        "mfa"
+       ]
+      }
+     ],
+     "session_controls": []
+    },
+    "after": {
+     "id": "/identity/conditionalAccess/policies/00000000-0000-0000-0000-000000000009",
+     "display_name": "Admins need phishing-resistant sign-in",
+     "state": "enabled",
+     "conditions": [
+      {
+       "client_app_types": [
+        "all"
+       ],
+       "users": [
+        {
+         "included_users": [],
+         "excluded_users": [],
+         "included_groups": [],
+         "excluded_groups": [
+          "00000000-0000-0000-0000-000000000001",
+          "00000000-0000-0000-0000-000000000002"
+         ],
+         "included_roles": [
+          "62e90394-69f5-4237-9190-012177145e10",
+          "e8611ab8-c189-46e8-94e1-60213ab1f814"
+         ],
+         "excluded_roles": []
+        }
+       ],
+       "applications": [
+        {
+         "included_applications": [
+          "All"
+         ]
+        }
+       ],
+       "locations": [
+        {
+         "included_locations": [
+          "All"
+         ],
+         "excluded_locations": [
+          "AllTrusted"
+         ]
+        }
+       ],
+       "platforms": [
+        {
+         "included_platforms": [
+          "all"
+         ],
+         "excluded_platforms": [
+          "iOS"
+         ]
+        }
+       ]
+      }
+     ],
+     "grant_controls": [
+      {
+       "operator": "AND",
+       "built_in_controls": [
+        "compliantDevice"
+       ],
+       "authentication_strength_policy_id": "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-000000000004"
+      }
+     ],
+     "session_controls": [
+      {
+       "application_enforced_restrictions_enabled": false,
+       "cloud_app_security_policy": null,
+       "disable_resilience_defaults": false,
+       "persistent_browser_mode": "never",
+       "sign_in_frequency": 4,
+       "sign_in_frequency_period": "hours",
+       "sign_in_frequency_interval": "timeBased",
+       "sign_in_frequency_authentication_type": "primaryAndSecondaryAuthentication"
+      }
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azuread_conditional_access_policy.finance",
+   "mode": "managed",
+   "type": "azuread_conditional_access_policy",
+   "name": "finance",
+   "provider_name": "registry.terraform.io/hashicorp/azuread",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/identity/conditionalAccess/policies/00000000-0000-0000-0000-000000000009",
+     "display_name": "Finance needs a managed device",
+     "state": "enabled",
+     "conditions": [
+      {
+       "client_app_types": [
+        "all"
+       ],
+       "users": [
+        {
+         "included_users": [],
+         "excluded_users": [],
+         "included_groups": [
+          "00000000-0000-0000-0000-000000000003"
+         ],
+         "excluded_groups": [
+          "00000000-0000-0000-0000-000000000001"
+         ],
+         "included_roles": [],
+         "excluded_roles": []
+        }
+       ],
+       "applications": [
+        {
+         "included_applications": [
+          "All"
+         ]
+        }
+       ]
+      }
+     ],
+     "grant_controls": [
+      {
+       "operator": "AND",
+       "built_in_controls": [
+        "mfa",
+        "compliantDevice"
+       ]
+      }
+     ],
+     "session_controls": []
+    },
+    "after": {
+     "id": "/identity/conditionalAccess/policies/00000000-0000-0000-0000-000000000009",
+     "display_name": "Finance needs a managed device",
+     "state": "enabledForReportingButNotEnforced",
+     "conditions": [
+      {
+       "client_app_types": [
+        "all"
+       ],
+       "users": [
+        {
+         "included_users": [],
+         "excluded_users": [],
+         "included_groups": [
+          "00000000-0000-0000-0000-000000000003"
+         ],
+         "excluded_groups": [
+          "00000000-0000-0000-0000-000000000001"
+         ],
+         "included_roles": [],
+         "excluded_roles": []
+        }
+       ],
+       "applications": [
+        {
+         "included_applications": [
+          "All"
+         ]
+        }
+       ]
+      }
+     ],
+     "grant_controls": [
+      {
+       "operator": "OR",
+       "built_in_controls": [
+        "mfa"
+       ]
+      }
+     ],
+     "session_controls": []
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azuread_conditional_access_policy.legacy",
+   "mode": "managed",
+   "type": "azuread_conditional_access_policy",
+   "name": "legacy",
+   "provider_name": "registry.terraform.io/hashicorp/azuread",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "display_name": "Block legacy sign-in",
+     "state": "enabled",
+     "conditions": [
+      {
+       "client_app_types": [
+        "exchangeActiveSync",
+        "other"
+       ],
+       "applications": [
+        {
+         "included_applications": [
+          "All"
+         ]
+        }
+       ],
+       "users": [
+        {
+         "included_users": [
+          "All"
+         ],
+         "excluded_users": [],
+         "included_groups": [],
+         "excluded_groups": [
+          "00000000-0000-0000-0000-000000000001",
+          null
+         ],
+         "included_roles": [],
+         "excluded_roles": []
+        }
+       ]
+      }
+     ],
+     "grant_controls": [
+      {
+       "operator": "OR",
+       "built_in_controls": [
+        "block"
+       ]
+      }
+     ],
+     "session_controls": []
+    },
+    "after_unknown": {
+     "id": true,
+     "conditions": [
+      {
+       "users": [
+        {
+         "excluded_groups": [
+          false,
+          true
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "msgraph_resource.guests",
+   "mode": "managed",
+   "type": "msgraph_resource",
+   "name": "guests",
+   "provider_name": "registry.terraform.io/microsoft/msgraph",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "url": "identity/conditionalAccess/policies",
+     "api_version": "v1.0",
+     "body": {
+      "displayName": "Guests accept the terms of use",
+      "state": "enabledForReportingButNotEnforced",
+      "conditions": {
+       "clientAppTypes": [
+        "all"
+       ],
+       "applications": {
+        "includeApplications": [
+         "All"
+        ],
+        "excludeApplications": [
+         "Office365"
+        ]
+       },
+       "users": {
+        "includeGuestsOrExternalUsers": {
+         "guestOrExternalUserTypes": "b2bCollaborationGuest,otherExternalUser",
+         "externalTenants": {
+          "@odata.type": "#microsoft.graph.conditionalAccessAllExternalTenants",
+          "membershipKind": "all"
+         }
+        },
+        "excludeGroups": [
+         "00000000-0000-0000-0000-000000000001"
+        ]
+       }
+      },
+      "grantControls": {
+       "operator": "AND",
+       "builtInControls": [
+        "mfa"
+       ],
+       "termsOfUse": [
+        "00000000-0000-0000-0000-000000000031"
+       ]
+      },
+      "sessionControls": {
+       "continuousAccessEvaluation": {
+        "mode": "strictLocation"
+       }
+      }
+     }
+    },
+    "after": {
+     "url": "identity/conditionalAccess/policies",
+     "api_version": "v1.0",
+     "body": {
+      "displayName": "Guests accept the terms of use",
+      "state": "enabled",
+      "conditions": {
+       "clientAppTypes": [
+        "all"
+       ],
+       "applications": {
+        "includeApplications": [
+         "All"
+        ],
+        "excludeApplications": [
+         "Office365"
+        ]
+       },
+       "users": {
+        "includeGuestsOrExternalUsers": {
+         "guestOrExternalUserTypes": "b2bCollaborationGuest,otherExternalUser",
+         "externalTenants": {
+          "@odata.type": "#microsoft.graph.conditionalAccessAllExternalTenants",
+          "membershipKind": "all"
+         }
+        },
+        "excludeGroups": [
+         "00000000-0000-0000-0000-000000000001",
+         "00000000-0000-0000-0000-000000000002"
+        ]
+       }
+      },
+      "grantControls": {
+       "operator": "AND",
+       "builtInControls": [
+        "mfa"
+       ],
+       "termsOfUse": [
+        "00000000-0000-0000-0000-000000000031"
+       ]
+      },
+      "sessionControls": {
+       "continuousAccessEvaluation": {
+        "mode": "strictLocation"
+       }
+      }
+     }
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_storage_management_policy.logs",
+   "mode": "managed",
+   "type": "azurerm_storage_management_policy",
+   "name": "logs",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "x",
+     "storage_account_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/stlogs",
+     "rule": [
+      {
+       "name": "access-logs",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "logs/web/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": 30,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": 90,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": 365,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      },
+      {
+       "name": "exports",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "exports/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": -1,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": 30,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      },
+      {
+       "name": "reports",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "reports/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": 30,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": 100,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      },
+      {
+       "name": "thumbnails",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "thumbs/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": 14,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": -1,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      },
+      {
+       "name": "imports",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "imports/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": -1,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": 14,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "id": "x",
+     "storage_account_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/stlogs",
+     "rule": [
+      {
+       "name": "access-logs",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "logs/web/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": 30,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": 90,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": 180,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [
+          {
+           "change_tier_to_archive_after_days_since_creation": -1,
+           "change_tier_to_cool_after_days_since_creation": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": 30
+          }
+         ],
+         "version": []
+        }
+       ]
+      },
+      {
+       "name": "daily-exports",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "exports/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": -1,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": 30,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      },
+      {
+       "name": "reports",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "reports/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": -1,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": 30,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": -1,
+           "delete_after_days_since_last_access_time_greater_than": 90,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": true
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      },
+      {
+       "name": "thumbnails",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "thumbs/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": 14,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": -1,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      },
+      {
+       "name": "invoices",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "invoices/"
+         ],
+         "match_blob_index_tag": [
+          {
+           "name": "class",
+           "operation": "==",
+           "value": "finance"
+          }
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": -1,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": 30,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": 120,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": 300,
+           "delete_after_days_since_modification_greater_than": -1,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": 3650,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": [
+          {
+           "change_tier_to_archive_after_days_since_creation": 7,
+           "change_tier_to_cool_after_days_since_creation": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "delete_after_days_since_creation": 365
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_storage_management_policy.media",
+   "mode": "managed",
+   "type": "azurerm_storage_management_policy",
+   "name": "media",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "x",
+     "storage_account_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/stlogs",
+     "rule": [
+      {
+       "name": "originals",
+       "enabled": true,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "originals/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": 60,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": 730,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "id": "x",
+     "storage_account_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/stlogs",
+     "rule": [
+      {
+       "name": "originals",
+       "enabled": false,
+       "filters": [
+        {
+         "blob_types": [
+          "blockBlob"
+         ],
+         "prefix_match": [
+          "originals/"
+         ],
+         "match_blob_index_tag": []
+        }
+       ],
+       "actions": [
+        {
+         "base_blob": [
+          {
+           "tier_to_cool_after_days_since_modification_greater_than": 60,
+           "tier_to_cool_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cool_after_days_since_creation_greater_than": -1,
+           "tier_to_cold_after_days_since_modification_greater_than": -1,
+           "tier_to_cold_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_cold_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_modification_greater_than": -1,
+           "tier_to_archive_after_days_since_last_access_time_greater_than": -1,
+           "tier_to_archive_after_days_since_creation_greater_than": -1,
+           "delete_after_days_since_modification_greater_than": 730,
+           "delete_after_days_since_last_access_time_greater_than": -1,
+           "delete_after_days_since_creation_greater_than": -1,
+           "tier_to_archive_after_days_since_last_tier_change_greater_than": -1,
+           "auto_tier_to_hot_from_cool_enabled": false
+          }
+         ],
+         "snapshot": [],
+         "version": []
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  }
+ ],
+ "configuration": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_virtual_network_peering.hub",
+     "mode": "managed",
+     "type": "azurerm_virtual_network_peering",
+     "name": "hub",
+     "expressions": {
+      "virtual_network_name": {
+       "references": [
+        "azurerm_virtual_network.shop.name"
+       ]
+      }
+     }
+    },
+    {
+     "address": "azuread_conditional_access_policy.legacy",
+     "mode": "managed",
+     "type": "azuread_conditional_access_policy",
+     "name": "legacy",
+     "expressions": {
+      "display_name": {
+       "constant_value": "Block legacy sign-in"
+      },
+      "state": {
+       "constant_value": "enabled"
+      },
+      "grant_controls": [
+       {
+        "operator": {
+         "constant_value": "OR"
+        },
+        "built_in_controls": {
+         "constant_value": [
+          "block"
+         ]
+        }
+       }
+      ],
+      "conditions": [
+       {
+        "client_app_types": {
+         "constant_value": [
+          "exchangeActiveSync",
+          "other"
+         ]
+        },
+        "applications": [
+         {
+          "included_applications": {
+           "constant_value": [
+            "All"
+           ]
+          }
+         }
+        ],
+        "users": [
+         {
+          "excluded_groups": {
+           "references": [
+            "azuread_group.emergency.object_id",
+            "azuread_group.emergency",
+            "azuread_group.pilot.object_id",
+            "azuread_group.pilot"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "azurerm_virtual_network.shop",
+     "mode": "managed",
+     "type": "azurerm_virtual_network",
+     "name": "shop",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_subnet.web",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "web",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_subnet.data",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "data",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_subnet.app",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "app",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_subnet.legacy",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "legacy",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_subnet.aks",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "aks",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_subnet.jobs",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "jobs",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_subnet.gateway",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "gateway",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_virtual_network.reporting",
+     "mode": "managed",
+     "type": "azurerm_virtual_network",
+     "name": "reporting",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_virtual_network_peering.reporting",
+     "mode": "managed",
+     "type": "azurerm_virtual_network_peering",
+     "name": "reporting",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_virtual_network.lab",
+     "mode": "managed",
+     "type": "azurerm_virtual_network",
+     "name": "lab",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_virtual_network.old",
+     "mode": "managed",
+     "type": "azurerm_virtual_network",
+     "name": "old",
+     "expressions": {}
+    },
+    {
+     "address": "azuread_group.emergency",
+     "mode": "managed",
+     "type": "azuread_group",
+     "name": "emergency",
+     "expressions": {}
+    },
+    {
+     "address": "azuread_group.contractors",
+     "mode": "managed",
+     "type": "azuread_group",
+     "name": "contractors",
+     "expressions": {}
+    },
+    {
+     "address": "azuread_group.finance",
+     "mode": "managed",
+     "type": "azuread_group",
+     "name": "finance",
+     "expressions": {}
+    },
+    {
+     "address": "azuread_group.pilot",
+     "mode": "managed",
+     "type": "azuread_group",
+     "name": "pilot",
+     "expressions": {}
+    },
+    {
+     "address": "azuread_conditional_access_policy.admins",
+     "mode": "managed",
+     "type": "azuread_conditional_access_policy",
+     "name": "admins",
+     "expressions": {}
+    },
+    {
+     "address": "azuread_conditional_access_policy.finance",
+     "mode": "managed",
+     "type": "azuread_conditional_access_policy",
+     "name": "finance",
+     "expressions": {}
+    },
+    {
+     "address": "msgraph_resource.guests",
+     "mode": "managed",
+     "type": "msgraph_resource",
+     "name": "guests",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_storage_management_policy.logs",
+     "mode": "managed",
+     "type": "azurerm_storage_management_policy",
+     "name": "logs",
+     "expressions": {}
+    },
+    {
+     "address": "azurerm_storage_management_policy.media",
+     "mode": "managed",
+     "type": "azurerm_storage_management_policy",
+     "name": "media",
+     "expressions": {}
+    }
+   ]
+  }
+ }
+}

@@ -21,9 +21,13 @@ public static class HelpTextProvider
         var options = new (string Option, string Description)[]
         {
             ("-o, --output <file>", "Write output to a file instead of stdout."),
+            ("--format <markdown|html>", "Output format (default: markdown). html writes a self-contained HTML report."),
+            ("--html-output <file>", "Also write the HTML report to this file, next to the markdown output."),
             ("-t, --template <name>", "Use a built-in template by name (default or summary)."),
             ("--report-title <title>", "Override the report title (level-1 heading) with a custom value."),
             ("-p, --principal-mapping <file>", "Map principal IDs to names using a JSON file."),
+            ("--network-mapping <file>", "Name networks and IP addresses with a JSON file, in addition to the names from the plan."),
+            ("--no-network-names", "Show networks and IP addresses without names."),
             ("--no-resolve-guids", "Turn off identity resolution for generic attributes, drift, summary identities and known-after-apply hints; existing attribute-specific resolutions show their IDs inline as before."),
             ("--unresolved-guids <file>", "Write the GUIDs that could not be named, with their locations, as JSON."),
             ("--render-target <github|azuredevops|bitbucket>", "Target platform for rendering (default: azuredevops). Use bitbucket for markdown-only output in Bitbucket comments. When azuredevops and --output is used, emits ##vso[task.setvariable variable=tfplan2md_haschanges]true/false."),
@@ -39,10 +43,24 @@ public static class HelpTextProvider
             ("--hide-unchanged-outputs", "Opt in to hide outputs whose Terraform action is no-op."),
             ("--ignore-azure-id-case-changes", "Suppress attribute changes where before/after values differ only in casing (default: on). Use --no-ignore-azure-id-case-changes to disable."),
             ("--hide-metadata", "Hide tfplan2md version/commit/timestamp metadata in the header."),
-            ("--show-sensitive", "Show sensitive values unmasked."),
+            ("--show-sensitive", "Show sensitive values unmasked (markdown only; rejected with HTML output)."),
             ("--debug", "Append diagnostic information to the report."),
             ("-h, --help", "Display this help message."),
             ("-v, --version", "Display version information."),
+        };
+
+        var htmlViews = new (string Option, string Description)[]
+        {
+            ("--html-change-map", "Map of all resources at the end of the summary, from 50 resources."),
+            ("--html-same-changes", "Groups of 5 or more resources with the same change, and the ones that differ."),
+            ("--html-replacement-causes", "The edit that starts a chain of replacements, and what it replaces or changes."),
+            ("--html-network-map", "Address space and subnets of a virtual network, drawn to scale."),
+            ("--html-traffic-matrix", "What a network security group allows and blocks, before and after the change."),
+            ("--html-access-tree", "Who gets access to what through Azure role assignments, including inherited access."),
+            ("--html-conditional-access-flow", "Conditional Access policy in four steps: who, to what, when, then."),
+            ("--html-lifecycle-timeline", "Days that blobs stay in each storage tier until they are deleted."),
+            ("--html-resource-previews", "Preview of the resource behind a name or ID."),
+            ("--html-value-explanations", "Explanation of address ranges, durations, schedules, storage replication and App Service plan sizes."),
         };
 
         var examples = new[]
@@ -71,6 +89,12 @@ public static class HelpTextProvider
             "# Bitbucket-friendly rendering",
             "tfplan2md plan.json --render-target bitbucket",
             string.Empty,
+            "# Markdown comment plus HTML report",
+            "tfplan2md plan.json --output plan.md --html-output plan.html",
+            string.Empty,
+            "# HTML report without the change map",
+            "tfplan2md plan.json --format html --output plan.html --no-html-change-map",
+            string.Empty,
             "# With output file and built-in summary template",
             "tfplan2md plan.json --output plan.md --template summary"
         };
@@ -87,12 +111,11 @@ public static class HelpTextProvider
         sb.AppendLine("                       If omitted, reads from stdin.");
         sb.AppendLine();
         sb.AppendLine("Options:");
-        foreach (var (option, description) in options)
-        {
-            sb.Append("  ");
-            sb.Append(option.PadRight(OptionPadding));
-            sb.AppendLine(description);
-        }
+        AppendOptions(sb, options);
+
+        sb.AppendLine();
+        sb.AppendLine("Views of the HTML report (all on by default; --no-html-<name> switches one off):");
+        AppendOptions(sb, htmlViews);
 
         sb.AppendLine();
         sb.AppendLine("Built-in templates:");
@@ -106,5 +129,20 @@ public static class HelpTextProvider
         }
 
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// Appends one line per option, with the descriptions aligned.
+    /// </summary>
+    /// <param name="text">The help text.</param>
+    /// <param name="options">The options.</param>
+    private static void AppendOptions(StringBuilder text, (string Option, string Description)[] options)
+    {
+        foreach (var (option, description) in options)
+        {
+            text.Append("  ");
+            text.Append(option.PadRight(OptionPadding));
+            text.AppendLine(description);
+        }
     }
 }

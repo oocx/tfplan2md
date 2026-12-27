@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Oocx.TfPlan2Md.Providers.AzApi.Helpers.Models;
+using Oocx.TfPlan2Md.Reporting.Payloads;
 
 namespace Oocx.TfPlan2Md.Providers.AzApi.Helpers;
 
@@ -19,9 +20,9 @@ internal static class AzApiBodyFlattener
     /// <param name="value">Body object, JSON element, or JSON string.</param>
     /// <param name="prefix">Path prefix used during recursion.</param>
     /// <returns>Flattened properties preserving discovery order.</returns>
-    internal static IReadOnlyList<AzApiBodyProperty> Flatten(object? value, string prefix = "")
+    internal static IReadOnlyList<PathProperty> Flatten(object? value, string prefix = "")
     {
-        List<AzApiBodyProperty> result = [];
+        List<PathProperty> result = [];
         FlattenCore(value, prefix, result);
         return result;
     }
@@ -128,11 +129,11 @@ internal static class AzApiBodyFlattener
         return map;
     }
 
-    private static void FlattenCore(object? value, string prefix, List<AzApiBodyProperty> result)
+    private static void FlattenCore(object? value, string prefix, List<PathProperty> result)
     {
         if (value is null)
         {
-            result.Add(new AzApiBodyProperty(prefix, null, IsLargeValue(null)));
+            result.Add(new PathProperty(prefix, null, IsLargeValue(null)));
             return;
         }
 
@@ -144,7 +145,7 @@ internal static class AzApiBodyFlattener
                 return;
             }
 
-            result.Add(new AzApiBodyProperty(prefix, text, IsLargeValue(text)));
+            result.Add(new PathProperty(prefix, text, IsLargeValue(text)));
             return;
         }
 
@@ -153,7 +154,7 @@ internal static class AzApiBodyFlattener
             // ConvertJsonValue returns C# bool for JSON true/false. Store as lowercase string
             // so Value?.ToString() does not produce Pascal-case "True"/"False".
             var boolText = boolean ? "true" : "false";
-            result.Add(new AzApiBodyProperty(prefix, boolText, false));
+            result.Add(new PathProperty(prefix, boolText, false));
             return;
         }
 
@@ -190,7 +191,7 @@ internal static class AzApiBodyFlattener
             return;
         }
 
-        result.Add(new AzApiBodyProperty(prefix, value, IsLargeValue(value)));
+        result.Add(new PathProperty(prefix, value, IsLargeValue(value)));
     }
 
     [SuppressMessage("Maintainability", "CA1502:Avoid excessive complexity", Justification = "Empty-container traversal must support all supported Terraform carrier shapes (json string, JsonElement, dictionaries, lists).")]
@@ -307,7 +308,7 @@ internal static class AzApiBodyFlattener
         }
     }
 
-    private static void FlattenJsonElement(JsonElement element, string prefix, List<AzApiBodyProperty> result)
+    private static void FlattenJsonElement(JsonElement element, string prefix, List<PathProperty> result)
     {
         switch (element.ValueKind)
         {
@@ -342,12 +343,12 @@ internal static class AzApiBodyFlattener
                 // Value?.ToString() and reaches TryFormatBoolean correctly. ConvertJsonValue returns
                 // a boxed C# bool whose .ToString() produces "True"/"False" (Pascal case).
                 var boolText = element.GetRawText();
-                result.Add(new AzApiBodyProperty(prefix, boolText, false));
+                result.Add(new PathProperty(prefix, boolText, false));
                 break;
 
             default:
                 var converted = ConvertJsonValue(element);
-                result.Add(new AzApiBodyProperty(prefix, converted, IsLargeValue(converted)));
+                result.Add(new PathProperty(prefix, converted, IsLargeValue(converted)));
                 break;
         }
     }

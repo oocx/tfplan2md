@@ -1,0 +1,13 @@
+/* The --debug section. */
+@layer components {
+  @scope (.debug) {
+    :scope {
+      margin-block-start: 2rem;
+      color: var(--fg-muted);
+    }
+
+    summary > h2 {
+      display: inline;
+    }
+  }
+}

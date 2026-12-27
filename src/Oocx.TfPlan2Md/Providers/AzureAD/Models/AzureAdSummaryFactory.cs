@@ -6,7 +6,7 @@ using Oocx.TfPlan2Md.Platforms.Azure;
 namespace Oocx.TfPlan2Md.Providers.AzureAD.Models;
 
 /// <summary>
-/// Applies Azure AD summary overrides for templates that rely on <see cref="ResourceChangeModel.SummaryHtml" />.
+/// Applies Azure AD summary overrides for templates that rely on <see cref="Reporting.ResourceChangeModel.SummaryHtml" />.
 /// Related feature: docs/features/053-azuread-resources-enhancements/specification.md.
 /// </summary>
 internal sealed class AzureAdSummaryFactory : IResourceViewModelFactory
@@ -31,7 +31,7 @@ internal sealed class AzureAdSummaryFactory : IResourceViewModelFactory
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        context.Model.SummaryHtml = AzureAdSummaryBuilder.BuildSummaryHtml(
+        AzureAdSummaryBuilder.ApplySummary(
             context.Model,
             context.Action,
             context.PrincipalMapper,

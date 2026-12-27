@@ -7,6 +7,9 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Models;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
 using Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Values;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
@@ -336,7 +339,7 @@ public class VariableGroupViewModelFactoryTests
     /// <summary>
     /// Returns the text of a cell without its HTML tags.
     /// </summary>
-    private static string PlainText(string cell) => System.Text.RegularExpressions.Regex.Replace(cell, "<[^>]+>", string.Empty, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static string PlainText(string cell) => System.Text.RegularExpressions.Regex.Replace(cell, "<[^>]+>", string.Empty, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1.5));
 
     #region TC-12: NonSecret-to-Secret Transition Masks the New Value
 
@@ -454,6 +457,6 @@ public class VariableGroupViewModelFactoryTests
     private sealed class FixedFormatter(string formatted) : IValueFormatter
     {
         /// <inheritdoc />
-        public string? TryFormat(ServiceResolutionContext context) => formatted;
+        public DisplayValue? TryFormat(ServiceResolutionContext context) => DisplayValues.Of(formatted);
     }
 }

@@ -4,6 +4,8 @@ using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Models;
 
@@ -118,7 +120,7 @@ internal static class FirewallPolicyRuleCollectionGroupViewModelFactory
         }
 
         headers.Add("Rule");
-        headers.AddRange(FirewallPolicyRuleCells.Columns(type).Select(column => column.Header));
+        headers.AddRange(FirewallPolicyRuleColumns.Columns(type).Select(column => column.Header));
 
         var rows = rules
             .ConvertAll(rule => rowBuilder.BuildRow(

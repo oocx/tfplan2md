@@ -48,6 +48,16 @@ public class HelpTextProviderTests
     }
 
     [Test]
+    public void GetHelpText_ListsHtmlOutputOptions()
+    {
+        var help = HelpTextProvider.GetHelpText();
+
+        help.Should().Contain("--format <markdown|html>")
+            .And.Contain("--html-output <file>")
+            .And.Contain("tfplan2md plan.json --output plan.md --html-output plan.html");
+    }
+
+    [Test]
     public void GetHelpText_AlignsOptionDescriptions()
     {
         var help = HelpTextProvider.GetHelpText();

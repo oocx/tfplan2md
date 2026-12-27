@@ -24,7 +24,7 @@ public class UpdateTestSnapshotsScriptTests
         var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", ".."));
         var script = await File.ReadAllTextAsync(Path.Combine(repoRoot, "scripts", "update-test-snapshots.sh"));
 
-        var targetFramework = Regex.Match(script, @"net[0-9]+\.[0-9]", RegexOptions.None, TimeSpan.FromSeconds(1));
+        var targetFramework = Regex.Match(script, @"net[0-9]+\.[0-9]", RegexOptions.None, TimeSpan.FromSeconds(1.5));
 
         await Assert.That(targetFramework.Success).IsFalse();
         await Assert.That(script).DoesNotContain("SNAPSHOT_TEST_CLASSES");

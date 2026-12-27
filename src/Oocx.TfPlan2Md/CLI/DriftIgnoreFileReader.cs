@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
+using Oocx.TfPlan2Md.Reporting.Drift;
 
 namespace Oocx.TfPlan2Md.CLI;
 

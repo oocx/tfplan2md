@@ -45,6 +45,7 @@ internal static class ResourceChangeReader
         ["change"] = static (ref reader, resource) => resource with { Change = reader.ReadRecord(ChangeBinding)! },
         ["action_reason"] = static (ref reader, resource) => resource with { ActionReason = reader.ReadString() },
         ["previous_address"] = static (ref reader, resource) => resource with { PreviousAddress = reader.ReadString() },
+        ["index"] = static (ref reader, resource) => resource with { Index = reader.ReadOptionalElement() },
         ["deposed"] = static (ref reader, resource) => resource with { Deposed = reader.ReadString() },
     };
 

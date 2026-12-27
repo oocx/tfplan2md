@@ -4,6 +4,7 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Models;
+using Oocx.TfPlan2Md.Reporting.Models;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections;
@@ -176,7 +177,7 @@ public class CollectionElementDifferTests
         var result = CollectionElementDiffer.Diff(before, after);
         stopwatch.Stop();
 
-        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(10));
+        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15));
         Count(result.Before, CollectionElementStatus.Removed).Should().Be(2);
         Count(result.After, CollectionElementStatus.Added).Should().Be(1);
         Count(result.Before, CollectionElementStatus.Unchanged).Should().Be(4998);

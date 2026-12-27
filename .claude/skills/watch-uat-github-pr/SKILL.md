@@ -54,7 +54,7 @@ scripts/uat-watch-github.sh <pr-number>
 ### 2. Optional: Tune polling interval / timeout
 
 ```bash
-scripts/uat-watch-github.sh <pr-number> --interval-seconds 60 --timeout-seconds 3600
+scripts/uat-watch-github.sh <pr-number> --interval-seconds 60 --timeout-seconds 5400
 ```
 
 ## Output

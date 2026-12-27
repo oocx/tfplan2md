@@ -22,7 +22,7 @@ public class ConditionWarningsTests
 
         warnings.Should().ContainSingle();
         warnings[0].Severity.Should().Be(ConditionWarningSeverity.High);
-        warnings[0].Text.Should().Be("`Assign roles` is not restricted by this condition. Any role may be assigned to any principal.");
+        ConditionCellFormatter.Markdown(warnings[0].Text).Should().Be("`Assign roles` is not restricted by this condition. Any role may be assigned to any principal.");
     }
 
     /// <summary>
@@ -35,7 +35,7 @@ public class ConditionWarningsTests
 
         warnings.Should().ContainSingle();
         warnings[0].Severity.Should().Be(ConditionWarningSeverity.Medium);
-        warnings[0].Text.Should().Be("`Remove roles` is not restricted by this condition. Any role assignment at this scope may be removed.");
+        ConditionCellFormatter.Markdown(warnings[0].Text).Should().Be("`Remove roles` is not restricted by this condition. Any role assignment at this scope may be removed.");
     }
 
     /// <summary>
@@ -48,7 +48,7 @@ public class ConditionWarningsTests
 
         warnings.Should().ContainSingle();
         warnings[0].Severity.Should().Be(ConditionWarningSeverity.Low);
-        warnings[0].Text.Should().Be("`Assign roles` and `Remove roles` allow different roles: `Assign roles` allows 🛡️ Backup Reader, 🛡️ Backup Contributor; `Remove roles` allows 🛡️ Backup Reader.");
+        ConditionCellFormatter.Markdown(warnings[0].Text).Should().Be("`Assign roles` and `Remove roles` allow different roles: `Assign roles` allows 🛡️ Backup Reader, 🛡️ Backup Contributor; `Remove roles` allows 🛡️ Backup Reader.");
     }
 
     /// <summary>
@@ -63,8 +63,8 @@ public class ConditionWarningsTests
         var warnings = Warn($"{write} AND {delete}");
 
         warnings.Should().HaveCount(2);
-        warnings[0].Text.Should().Contain("allow different roles");
-        warnings[1].Text.Should().Be("`Assign roles` and `Remove roles` allow different principal types: `Assign roles` allows 👤 User; `Remove roles` allows 👥 Group.");
+        ConditionCellFormatter.Markdown(warnings[0].Text).Should().Contain("allow different roles");
+        ConditionCellFormatter.Markdown(warnings[1].Text).Should().Be("`Assign roles` and `Remove roles` allow different principal types: `Assign roles` allows 👤 User; `Remove roles` allows 👥 Group.");
     }
 
     /// <summary>
@@ -75,11 +75,11 @@ public class ConditionWarningsTests
     {
         var warnings = Warn(WriteClause(Roles("Request", UserAccessAdministrator, BackupReader, Owner)));
 
-        var privileged = warnings.Where(warning => warning.Text.Contains("privileged", StringComparison.Ordinal)).ToList();
+        var privileged = warnings.Where(warning => ConditionCellFormatter.Markdown(warning.Text).Contains("privileged", StringComparison.Ordinal)).ToList();
         privileged.Should().HaveCount(2);
         privileged.Should().OnlyContain(warning => warning.Severity == ConditionWarningSeverity.High);
-        privileged[0].Text.Should().Be("`Assign roles` allows the privileged role 🛡️ User Access Administrator. The delegate can grant this role and escalate privileges.");
-        privileged[1].Text.Should().Contain("🛡️ Owner.");
+        ConditionCellFormatter.Markdown(privileged[0].Text).Should().Be("`Assign roles` allows the privileged role 🛡️ User Access Administrator. The delegate can grant this role and escalate privileges.");
+        ConditionCellFormatter.Markdown(privileged[1].Text).Should().Contain("🛡️ Owner.");
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ public class ConditionWarningsTests
     {
         var warnings = Warn($"{WriteClause(RolesExcept("Request", Owner))} AND {DeleteClause(RolesExcept("Resource", Owner))}");
 
-        warnings.Select(warning => warning.Text).Should().Equal(
+        warnings.Select(warning => ConditionCellFormatter.Markdown(warning.Text)).Should().Equal(
             "`Assign roles` allows the privileged role 🛡️ User Access Administrator. The delegate can grant this role and escalate privileges.",
             "`Assign roles` allows the privileged role 🛡️ Role Based Access Control Administrator. The delegate can grant this role and escalate privileges.");
     }
@@ -115,7 +115,7 @@ public class ConditionWarningsTests
         var warnings = Warn(text);
 
         warnings.Should().HaveCount(3);
-        warnings.Should().OnlyContain(warning => warning.Text.Contains("privileged role", StringComparison.Ordinal));
+        warnings.Should().OnlyContain(warning => ConditionCellFormatter.Markdown(warning.Text).Contains("privileged role", StringComparison.Ordinal));
     }
 
     /// <summary>

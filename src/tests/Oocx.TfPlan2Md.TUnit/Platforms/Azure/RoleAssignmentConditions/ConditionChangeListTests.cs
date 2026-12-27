@@ -128,13 +128,13 @@ public class ConditionChangeListTests
     /// </summary>
     /// <param name="before">Before text.</param>
     /// <param name="after">After text.</param>
-    /// <returns>The change items.</returns>
-    private static IReadOnlyList<string> Changes(string before, string after)
+    /// <returns>The change items as markdown.</returns>
+    private static List<string> Changes(string before, string after)
     {
         var references = ConditionReferenceResolver.Resolve(before, after, AzureRoleDefinitionResolver.CreateBuiltIn(), new NullPrincipalMapper(), "test");
         return ConditionChangeList.Build(
             DelegationConditionRecognizer.Recognize(ConditionParser.Parse(before))!,
             DelegationConditionRecognizer.Recognize(ConditionParser.Parse(after))!,
-            references);
+            references).Select(ConditionCellFormatter.Markdown).ToList();
     }
 }

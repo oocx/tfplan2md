@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.Providers.AzureRM.Models;
 using Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM;
 
@@ -14,8 +15,17 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM;
 /// Related feature: docs/features/047-provider-code-separation/specification.md.
 /// </summary>
 [SuppressMessage("Design", "CA1506:Avoid excessive class coupling", Justification = "Provider registration module naturally references all provider-specific types (mappers, factories, formatters, icon providers). Coupling is marginally over threshold (22 vs 21) after mapper registry refactoring.")]
-internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IParentChildRelationshipProvider
+internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconRegistrationProvider, IResourceRendererProvider, IAttributeChangeFilterProvider, IParentChildRelationshipProvider, IHtmlResourceViewProvider, IHtmlInsightProvider, INetworkOwnerProvider
 {
+    /// <summary>The virtual networks of the plan that is being rendered.</summary>
+    private readonly Networks.NetworkMaps _networkMaps = new();
+
+    /// <summary>The network security groups of the plan that is being rendered.</summary>
+    private readonly Traffic.TrafficPlans _trafficPlans = new();
+
+    /// <summary>The role assignments of the plan that is being rendered.</summary>
+    private readonly Access.AccessPlans _accessPlans;
+
     private readonly LargeValueFormat _largeValueFormat;
     private readonly IPrincipalMapper _principalMapper;
     private readonly EnrichedAzureScopeFormatter? _scopeFormatter;
@@ -46,6 +56,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
         _scopeFormatter = scopeFormatter;
         _entityMapper = entityMapper;
         _roleDefinitionResolver = roleDefinitionResolver ?? AzureRoleDefinitionResolver.CreateBuiltIn();
+        _accessPlans = new Access.AccessPlans(_roleDefinitionResolver);
     }
 
     /// <summary>
@@ -84,6 +95,40 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
     {
         AzureRmIconProviderRegistration.Register(registry);
     }
+
+    /// <summary>
+    /// Creates the AzureRM HTML views (docs/features/171-html-output/architecture.md §3.7 step 4).
+    /// </summary>
+    /// <returns>The views.</returns>
+    public IEnumerable<HtmlGeneration.Views.IHtmlResourceView> CreateHtmlResourceViews()
+        => [Html.FirewallRuleCollectionHtmlView.Network, Html.FirewallRuleCollectionHtmlView.Application, new Html.NetworkSecurityGroupHtmlView(_trafficPlans), new Html.SecurityRuleHtmlView(_trafficPlans), Html.FirewallPolicyRuleCollectionGroupHtmlView.Instance, new Html.RoleAssignmentHtmlView(_roleDefinitionResolver, _principalMapper, _scopeFormatter), new Html.NetworkMapHtmlView("azurerm_virtual_network", _networkMaps), new Html.NetworkMapHtmlView("azurerm_subnet", _networkMaps), new Html.LifecycleTimelineHtmlView()];
+
+    /// <summary>
+    /// Creates the explainers of AzureRM values (docs/features/171-html-output/specification-html-insights.md, view 10).
+    /// </summary>
+    /// <returns>The explainers.</returns>
+    public IEnumerable<HtmlGeneration.Explanations.IValueExplainer> CreateValueExplainers()
+        => [new Html.Explanations.SubnetExplainer(), new Html.Explanations.ContainerAppJobScheduleExplainer(), Html.Explanations.KnownValueExplainer.StorageReplication, Html.Explanations.KnownValueExplainer.AppServicePlanSize];
+
+    /// <inheritdoc/>
+    public IEnumerable<HtmlGeneration.ReviewNoteSource> CreateReviewNoteSources()
+        => [new(options => options.NetworkMap, _networkMaps.Notes), new(options => options.TrafficMatrix, _trafficPlans.Notes), new(options => options.AccessTree, _accessPlans.Notes), new(options => options.LifecycleTimeline, Lifecycle.LifecycleNotes.Find)];
+
+    /// <inheritdoc/>
+    public IEnumerable<Action<HtmlGeneration.HtmlReportContext>> CreateSections()
+        => [context => Html.AccessTreeSection.Write(context, _accessPlans)];
+
+    /// <summary>
+    /// Creates the role assignments that previews of identities and groups list
+    /// (docs/features/171-html-output/specification-html-insights.md, view 4).
+    /// </summary>
+    /// <returns>The relations.</returns>
+    public IEnumerable<HtmlGeneration.Previews.PreviewRelation> CreatePreviewRelations()
+        =>
+        [
+            new("Role assignments", "azurerm_role_assignment", "principal_id", "role_definition_name", "role_definition_id") { ScopeAttribute = "scope" },
+            new("Eligible role assignments", "azurerm_pim_eligible_role_assignment", "principal_id", "role_definition_id") { ScopeAttribute = "scope" },
+        ];
 
     /// <summary>
     /// Registers AzureRM-specific C# resource renderers.
@@ -127,6 +172,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             InlineAttributeName = "subnet",
             ChildReferenceAttribute = "virtual_network_name",
             ParentIdAttribute = "name",
+            SharedScopeAttribute = "resource_group_name",
             ChildGroupLabel = "Subnets",
             SingularItemLabel = "subnet",
             PluralItemLabel = "subnets",
@@ -139,7 +185,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Other", "other") { HideWhenEmpty = true }
             ],
             RowExtractor = new AzureRmSubnetRowExtractor(),
-            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects)
         });
 
         // Route Table → Routes
@@ -150,6 +196,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             InlineAttributeName = "route",
             ChildReferenceAttribute = "route_table_name",
             ParentIdAttribute = "name",
+            SharedScopeAttribute = "resource_group_name",
             ChildGroupLabel = "Routes",
             SingularItemLabel = "route",
             PluralItemLabel = "routes",
@@ -161,7 +208,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Next Hop Address", "next_hop_in_ip_address")
             ],
             RowExtractor = new AzureRmRouteRowExtractor(),
-            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects)
         });
 
         // Network Security Group → Security Rules
@@ -172,6 +219,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             InlineAttributeName = "security_rule",
             ChildReferenceAttribute = "network_security_group_name",
             ParentIdAttribute = "name",
+            SharedScopeAttribute = "resource_group_name",
             ChildGroupLabel = "Security Rules",
             SingularItemLabel = "security rule",
             PluralItemLabel = "security rules",
@@ -189,7 +237,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 new ChildTableColumn("Description", "description")
             ],
             RowExtractor = new AzureRmNetworkSecurityRuleRowExtractor(),
-            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects, SharedScopeAttribute: "resource_group_name")
+            DriftMatching = new DriftCollectionMatching(DriftCollectionKind.Objects)
         });
 
         // DNS Zone → DNS Records (public zone types)
@@ -224,6 +272,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 InlineAttributeName = null, // DNS records are always separate resources
                 ChildReferenceAttribute = "zone_name",
                 ParentIdAttribute = "name",
+                SharedScopeAttribute = "resource_group_name",
                 ChildGroupLabel = "DNS Records",
                 SingularItemLabel = "DNS record",
                 PluralItemLabel = "DNS records",
@@ -253,6 +302,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
                 InlineAttributeName = null, // DNS records are always separate resources
                 ChildReferenceAttribute = "zone_name",
                 ParentIdAttribute = "name",
+                SharedScopeAttribute = "resource_group_name",
                 ChildGroupLabel = "DNS Records",
                 SingularItemLabel = "DNS record",
                 PluralItemLabel = "DNS records",
@@ -261,4 +311,7 @@ internal sealed class AzureRMModule : IProvider, IValueFormatterProvider, IIconR
             });
         }
     }
+
+    /// <inheritdoc/>
+    public Reporting.Networks.INetworkOwnerReader CreateNetworkOwnerReader() => new Networks.AzureRMNetworkOwnerReader();
 }

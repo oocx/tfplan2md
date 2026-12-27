@@ -1,0 +1,58 @@
+/* The members of an azuread group: a change icon, the member by name and what manages it. Only the last
+   column wraps (171 architecture §3.3). */
+@layer components {
+  @scope (.member-table) {
+    :scope {
+      margin-block: 0.5rem 1rem;
+      display: flow-root;
+    }
+
+    table {
+      inline-size: 100%;
+      table-layout: auto;
+    }
+
+    caption {
+      text-align: start;
+      font-weight: 600;
+    }
+
+    th, td {
+      vertical-align: top;
+      padding-inline: 0.45rem;
+    }
+
+    td:first-child {
+      inline-size: 2rem;
+    }
+
+    span[role="img"] {
+      cursor: default;
+    }
+
+    th > span[data-hidden] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody th {
+      font-weight: 400;
+    }
+
+    td:last-child {
+      overflow-wrap: anywhere;
+    }
+
+    tr[data-change="unchanged"] :is(th, td) {
+      color: var(--fg-muted);
+    }
+
+    p {
+      margin-block: 0.25rem;
+      color: var(--fg-muted);
+    }
+  }
+}

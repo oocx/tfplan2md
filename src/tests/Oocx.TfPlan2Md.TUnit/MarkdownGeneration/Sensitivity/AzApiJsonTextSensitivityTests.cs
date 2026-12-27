@@ -1,5 +1,7 @@
 using System.Text.Json;
 using AwesomeAssertions;
+using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Tests.HtmlGeneration;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Sensitivity.SensitiveRenderTestSupport;
 
@@ -134,10 +136,13 @@ public class AzApiJsonTextSensitivityTests
         var drift = Resource(State(OldBody, isText: true), State(NewBody, isText: true), driftMarks);
         var change = Resource(State(NewBody, isText: true), State(NewBody.Replace("LEAK_NEW", "LEAK_NEXT", StringComparison.Ordinal), isText: true), BodyMark);
 
-        var markdown = Render($$"""{"format_version": "1.2", "terraform_version": "1.14.0", "resource_drift": [{{drift}}], "resource_changes": [{{change}}]}""");
+        var plan = $$"""{"format_version": "1.2", "terraform_version": "1.14.0", "resource_drift": [{{drift}}], "resource_changes": [{{change}}]}""";
 
-        markdown.Should().NotContain("LEAK_SAME").And.NotContain("LEAK_ITEM");
-        markdown.Should().Contain("Drift").And.Contain("(sensitive)");
+        foreach (var report in new[] { Render(plan), HtmlTestSupport.Render(new TerraformPlanParser().Parse(plan), mappingPath: null).Html })
+        {
+            report.Should().NotContain("LEAK_SAME").And.NotContain("LEAK_ITEM");
+            report.Should().Contain("Drift").And.Contain("(sensitive)");
+        }
     }
 
     /// <summary>

@@ -9,6 +9,7 @@ namespace Oocx.TfPlan2Md.Parsing;
 /// Names are compared without case, and the last value wins when a name is repeated.
 /// Related feature: docs/features/170-reduce-binary-size/design.md (JSON binding).
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Names every section of a plan with its reader (docs/features/171-html-output/).")]
 internal static class TerraformPlanReader
 {
     /// <summary>Reads an output change.</summary>
@@ -24,6 +25,7 @@ internal static class TerraformPlanReader
     };
 
     /// <summary>Reads the plan itself.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "Names every section of a plan with its reader.")]
     private static readonly JsonRecordBinding<TerraformPlan> PlanBinding = new(
         Namespace + "TerraformPlan", new TerraformPlan(null!, null!, null!), StringComparer.OrdinalIgnoreCase)
     {
@@ -45,6 +47,7 @@ internal static class TerraformPlanReader
         {
             Variables = reader.ReadMap(Map + "[" + StringType + "," + ElementType + "]", static (ref element) => element.ReadElement()),
         },
+        ["checks"] = static (ref reader, plan) => plan with { Checks = CheckResultReader.ReadChecks(ref reader) },
         ["prior_state"] = static (ref reader, plan) => plan with { PriorState = reader.ReadOptionalElement() },
     };
 

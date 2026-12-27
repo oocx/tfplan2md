@@ -1,12 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using Oocx.TfPlan2Md.CLI;
 using Oocx.TfPlan2Md.CodeAnalysis;
-using Oocx.TfPlan2Md.Diagnostics;
 using Oocx.TfPlan2Md.MarkdownGeneration;
-using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.Parsing;
-using Oocx.TfPlan2Md.RenderTargets;
-using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
 
 
 namespace Oocx.TfPlan2Md;
@@ -177,47 +173,8 @@ internal static partial class ProgramEntry
             return 1;
         }
 
-        // Render to Markdown
-        string markdown;
-        if (options.TemplatePath is not null)
-        {
-            markdown = services.Renderer.Render(model, options.TemplatePath);
-        }
-        else
-        {
-            markdown = services.Renderer.Render(model);
-        }
-
-        // Append debug section if diagnostic context exists
-        if (services.DiagnosticContext is not null)
-        {
-            // Failed resolutions can name a masked principal or role ID; it shows as "(sensitive)"
-            // (docs/issues/167-rendering-fixes/analysis.md, scope D).
-            markdown += "\n\n" + SensitiveValueTokens.Resolve(DiagnosticMarkdownFormatter.Format(services.DiagnosticContext.CreateSnapshot()));
-        }
-
-        if (options.RenderTarget == RenderTarget.Bitbucket)
-        {
-            markdown = BitbucketMarkdownPostProcessor.Process(markdown);
-        }
-
-        // Write output
-        if (options.OutputFile is not null)
-        {
-            File.WriteAllText(options.OutputFile, markdown);
-        }
-        else
-        {
-            Console.WriteLine(markdown);
-        }
-
-        // Emit Azure DevOps pipeline variable for downstream steps (only when writing to file).
-        // Related feature: docs/features/109-azdo-has-changes-variable/analysis.md.
-        if (options.OutputFile is not null && options.RenderTarget == RenderTarget.AzureDevOps)
-        {
-            var hasChangesValue = model.HasActionableChanges ? "true" : "false";
-            Console.WriteLine($"##vso[task.setvariable variable=tfplan2md_haschanges]{hasChangesValue}");
-        }
+        // Render every requested output from the one model and write it before the exit code is decided.
+        WriteOutputs(options, services, model);
 
         // Handle code analysis failure threshold
         if (services.CodeAnalysisInput?.FailOnLevel is not null

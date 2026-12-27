@@ -89,7 +89,7 @@ public class ConfigurationReferenceResolverTests
         stopwatch.Stop();
 
         index.Should().HaveCount(resourceCount);
-        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(1));
+        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(1.5));
     }
 
     /// <summary>

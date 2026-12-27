@@ -20,6 +20,6 @@ internal static class AzureDevOpsIconProviderRegistration
         ArgumentNullException.ThrowIfNull(registry);
 
         var resourceName = "Oocx.TfPlan2Md.Providers.AzureDevOps.Icons.azuredevops-icons.json";
-        registry.Register(new MatchPattern("(^azuredevops$|.*/azuredevops$)", null, null, null), new FileBasedIconProvider(resourceName));
+        registry.Register(new MatchPattern("(^azuredevops$|.*/azuredevops$)", null, null, null), FileBasedIconProvider.ForResource(resourceName));
     }
 }

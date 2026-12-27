@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 
@@ -84,6 +85,15 @@ internal static class VariableSensitivity
         => marks is null
             ? NoMaskedFields
             : fields.Where(field => IsMarked(marks, field)).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Returns every field that the marks of an element name, also one that the element itself lacks.
+    /// </summary>
+    /// <param name="marks">The element's marks, or <c>null</c>.</param>
+    /// <param name="fields">The fields that a mark on the whole element covers.</param>
+    /// <returns>The marked fields.</returns>
+    internal static IReadOnlySet<string> MarkedFields(JsonElement? marks, IEnumerable<string> fields)
+        => MaskedFields(marks, marks is { ValueKind: JsonValueKind.Object } element ? element.EnumerateObject().Select(field => field.Name) : fields);
 
     /// <summary>
     /// Returns the masked placeholder cell when the field is masked, otherwise the formatted cell.

@@ -1,0 +1,24 @@
+/* The week drawing of a schedule explanation (Explanations/WeekView.cs): one row per day, a bar per run. */
+@layer components {
+  @scope (.week) {
+    :scope {
+      display: block;
+      inline-size: 17.5rem;
+      max-inline-size: 100%;
+      margin-block-start: 0.35rem;
+    }
+
+    text {
+      fill: var(--fg-muted);
+      font-size: 10px;
+    }
+
+    .track {
+      fill: var(--bg-inset);
+    }
+
+    .run {
+      fill: var(--accent);
+    }
+  }
+}

@@ -1,0 +1,638 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-LmgYGVUsCkLtyE9kPoeC92uRDAudK/e5DAAfoFe6c6U='; base-uri 'none'; form-action 'none'"><title>tfplan2md 2.0: 10 ideas for the HTML report</title><style>@layer reset,tokens,base,layout,components,state,utilities;/* Reset: box sizing, margins, and table and media defaults (171 architecture §3.5.2). */
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body, h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, pre {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding-inline-start: 1.25rem;
+  }
+
+  table {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  img, svg {
+    display: block;
+    max-inline-size: 100%;
+  }
+}
+/* Design tokens: oklch() colours with light-dark(), system fonts only (171 architecture §3.5.2). The action colours
+   mean the same as the markdown emoji and always come with an icon or a word, never alone (R11). */
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    --fg: light-dark(oklch(0.25 0.01 260), oklch(0.93 0.006 260));
+    --fg-muted: light-dark(oklch(0.46 0.015 260), oklch(0.74 0.012 260));
+    --bg: light-dark(oklch(1 0 0), oklch(0.18 0.01 260));
+    --bg-subtle: light-dark(oklch(0.975 0.003 260), oklch(0.21 0.01 260));
+    --bg-inset: light-dark(oklch(0.955 0.004 260), oklch(0.25 0.012 260));
+    --border: light-dark(oklch(0.88 0.006 260), oklch(0.36 0.012 260));
+    --accent: light-dark(oklch(0.5 0.17 255), oklch(0.74 0.12 250));
+    --create: light-dark(oklch(0.5 0.13 150), oklch(0.76 0.15 150));
+    --update: light-dark(oklch(0.56 0.13 70), oklch(0.82 0.13 80));
+    --replace: light-dark(oklch(0.5 0.15 300), oklch(0.76 0.12 300));
+    --delete: light-dark(oklch(0.52 0.19 25), oklch(0.74 0.15 25));
+    --read: light-dark(oklch(0.5 0.12 230), oklch(0.76 0.1 230));
+    --ins-bg: light-dark(oklch(0.5 0.13 150 / 0.13), oklch(0.76 0.15 150 / 0.2));
+    --del-bg: light-dark(oklch(0.52 0.19 25 / 0.11), oklch(0.74 0.15 25 / 0.2));
+    --note-bg: light-dark(oklch(0.5 0.17 255 / 0.07), oklch(0.74 0.12 250 / 0.12));
+    --warn-bg: light-dark(oklch(0.56 0.13 70 / 0.12), oklch(0.82 0.13 80 / 0.14));
+    --radius: 0.375rem;
+    --gap: 1rem;
+    --font-text: system-ui, sans-serif;
+    --font-code: ui-monospace, monospace;
+  }
+}
+/* Base: semantic elements without classes (171 architecture §3.5.2). Values are code, labels are text. */
+@layer base {
+  body {
+    font-family: var(--font-text);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    line-height: 1.3;
+    margin-block: 1.75rem 0.75rem;
+    padding-block-end: 0.3rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    margin-block: 1.25rem 0.5rem;
+  }
+
+  h4, h5, h6 {
+    font-size: 1rem;
+    margin-block: 1rem 0.5rem;
+  }
+
+  p, ul, ol, dl, table, pre {
+    margin-block-end: 0.75rem;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 0.15em;
+  }
+
+  code, pre {
+    font-family: var(--font-code);
+    font-size: 0.875em;
+  }
+
+  code {
+    padding: 0.05em 0.3em;
+    border-radius: 0.25rem;
+    background: var(--bg-inset);
+    white-space: nowrap;
+
+    /* A short token never breaks inside itself; data-wrap marks the values that may wrap (CodeWrap). */
+    &[data-wrap] {
+      white-space: normal;
+    }
+
+    &[data-wrap="long"] {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  pre {
+    padding: 0.75rem;
+    border-radius: var(--radius);
+    background: var(--bg-inset);
+    overflow: auto;
+
+    & code {
+      padding: 0;
+      background: none;
+      white-space: inherit;
+      overflow-wrap: normal;
+    }
+  }
+
+  ins {
+    text-decoration: none;
+    background: var(--ins-bg);
+  }
+
+  del {
+    background: var(--del-bg);
+    text-decoration-color: var(--delete);
+  }
+
+  /* A chip inside a button (identity, compact resource ID, port) is an atomic inline, which the line-through of its
+     <del> does not reach, so the chip carries the mark itself. */
+  del button code {
+    text-decoration: line-through var(--delete);
+  }
+
+  :is(del, ins) button code {
+    background: none;
+  }
+
+  th, td {
+    padding: 0.35rem 0.6rem;
+    border-block-end: 1px solid var(--border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-weight: 600;
+    background: var(--bg-subtle);
+  }
+
+  caption {
+    caption-side: top;
+    text-align: start;
+    font-weight: 600;
+    padding-block-end: 0.35rem;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-subtle);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--bg-inset);
+    }
+  }
+
+  /* A value or marker that opens a popover (identity chip, full ID, port, findings): looks like the value, with a
+     dotted underline. */
+  :is(td, th, dd, .drift li) button {
+    padding: 0;
+    border: none;
+    background: none;
+    text-decoration: underline dotted var(--fg-muted);
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  code[data-copy] {
+    user-select: all;
+  }
+
+  mark {
+    color: inherit;
+    background: none;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  kbd {
+    font-family: var(--font-code);
+    font-size: 0.8125em;
+    padding: 0 0.3em;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+  }
+
+  time, td, th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root {
+      interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+      transition: block-size 0.15s ease, content-visibility 0.15s allow-discrete;
+    }
+
+    details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    [popover], dialog {
+      transition: opacity 0.15s ease, overlay 0.15s allow-discrete, display 0.15s allow-discrete;
+      opacity: 0;
+
+      &:is(:popover-open, [open]) {
+        opacity: 1;
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+    }
+  }
+}
+/* A resource: a collapsible card whose left edge carries the action colour next to the action icon and word. Its
+   rules stop at nested child resources. */
+@layer components {
+  @scope (.resource) to (.resource) {
+    :scope {
+      --action: var(--border);
+      container-type: inline-size;
+      margin-block: 0 0.6rem;
+      border: 1px solid var(--border);
+      border-inline-start: 0.3rem solid var(--action);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    :scope[data-action="create"] { --action: var(--create); }
+    :scope[data-action="update"] { --action: var(--update); }
+    :scope[data-action="replace"] { --action: var(--replace); }
+    :scope[data-action="replace-keep"] { --action: var(--replace); border-inline-start-style: dashed; }
+    :scope[data-action="delete"] { --action: var(--delete); }
+    :scope[data-action="read"] { --action: var(--read); }
+
+    :scope:target {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    :scope > details > summary {
+      padding: 0.5rem 0.75rem;
+      line-height: 1.7;
+    }
+
+    :scope > details[open] > summary {
+      border-block-end: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    summary > :is(h4, h5, h6) {
+      display: inline;
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 400;
+    }
+
+    summary strong {
+      font-weight: 600;
+    }
+
+    summary > span {
+      color: var(--fg-muted);
+    }
+
+    summary small {
+      display: inline-block;
+      margin-inline-start: 0.25rem;
+      padding: 0 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    :scope > details > div {
+      padding: 0.75rem;
+    }
+  }
+}
+/* The attribute table: one row per attribute, removed and added values marked with <del> and <ins>. In a narrow
+   column the table becomes stacked rows (171 architecture §3.5.2). */
+@layer components {
+  @scope (.attr-table) {
+    :scope {
+      inline-size: 100%;
+      table-layout: auto;
+    }
+
+    tbody th {
+      font-weight: 400;
+      overflow-wrap: anywhere;
+      inline-size: 30%;
+    }
+
+    th small {
+      margin-inline-start: 0.35rem;
+      font-size: 0.8125rem;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    /* The path before a property name (azapi bodies). */
+    th > span {
+      font-weight: 400;
+      color: var(--fg-muted);
+    }
+
+    tr[data-change="unchanged"] :is(th, td) {
+      color: var(--fg-muted);
+    }
+
+    tr[data-element] th {
+      padding-block-start: 0.6rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+    }
+
+    tr[data-depth="1"] > th { padding-inline-start: 1.6rem; }
+    tr[data-depth="2"] > th { padding-inline-start: 2.6rem; }
+    tr[data-depth="3"] > th { padding-inline-start: 3.6rem; }
+    tr[data-depth="4"] > th { padding-inline-start: 4.6rem; }
+
+    code[data-kind="sensitive"], code[data-kind="unknown"] {
+      font-style: italic;
+      color: var(--fg-muted);
+    }
+
+    @container (width < 36rem) {
+      thead {
+        display: none;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        border-block-end: 1px solid var(--border);
+      }
+
+      th, td {
+        border: none;
+        inline-size: auto;
+        padding-block: 0.15rem;
+      }
+
+      tbody th {
+        inline-size: auto;
+        font-weight: 600;
+      }
+
+      tr[data-depth] > th {
+        padding-inline-start: 0.6rem;
+      }
+
+      :scope[data-sides="2"] td:nth-of-type(1)::before {
+        content: "Before: ";
+        color: var(--fg-muted);
+      }
+
+      :scope[data-sides="2"] td:nth-of-type(2)::before {
+        content: "After: ";
+        color: var(--fg-muted);
+      }
+    }
+  }
+}
+/* A value popover, next to the button or link that opens it on hover, focus or click: the ID and source of a resolved
+   name, the full form of an Azure resource ID (selected with one click, user-select: all), the findings on an
+   attribute, a port explanation, or the first lines of a large value. */
+@layer components {
+  @scope (.value-popover) {
+    :scope {
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-inline, flip-block;
+      max-inline-size: min(40rem, 94vw);
+      margin: 0.25rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: 0 0.5rem 1.5rem oklch(0 0 0 / 0.2);
+      font-size: 0.875rem;
+    }
+
+    p {
+      margin: 0.15rem 0;
+    }
+
+    pre {
+      margin: 0.25rem 0;
+      padding: 0.35rem 0.5rem;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--bg-inset);
+      font-size: 0.8rem;
+    }
+
+    pre :is(del, ins, span) {
+      display: block;
+      text-decoration: none;
+      white-space: pre;
+    }
+  }
+}
+/* A note about a resource or the report: an icon, text, and a tinted edge. */
+@layer components {
+  @scope (.note) {
+    :scope {
+      padding: 0.4rem 0.75rem;
+      border-inline-start: 0.25rem solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: var(--note-bg);
+    }
+
+    :scope[data-tone="warning"], :scope[data-tone="notice"] {
+      border-inline-start-color: var(--update);
+      background: var(--warn-bg);
+    }
+  }
+}
+/* The verdict banner: what to look at before applying. Never filterable (171 architecture §3.5.1). */
+@layer components {
+  @scope (.verdict) {
+    :scope {
+      --tone: var(--create);
+      padding: 0.6rem 0.9rem;
+      border: 1px solid var(--border);
+      border-inline-start: 0.3rem solid var(--tone);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    :scope[data-verdict="attention"] {
+      --tone: var(--delete);
+    }
+
+    p {
+      margin: 0;
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 0.25rem 0 0;
+    }
+  }
+}
+@layer components{
+.page{max-inline-size:72rem;margin-inline:auto;padding:1.25rem var(--gap) 4rem}
+.page>header{margin-block-end:1.5rem}
+.page>header p{max-inline-size:48rem;margin-block-start:.5rem}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));gap:.1rem 1.5rem;padding:0;list-style:none}
+.toc a{display:flex;gap:.6rem;padding:.35rem 0;text-decoration:none}
+.toc a:hover span{text-decoration:underline}
+.toc b{min-inline-size:1.4rem;text-align:end;color:var(--fg-muted);font-weight:600}
+.idea{margin-block-start:3.25rem;scroll-margin-block-start:1rem}
+.idea>h2{margin-block:0 .5rem}
+.idea>h2 span{color:var(--fg-muted);font-weight:400;margin-inline-end:.5rem}
+.idea>p{max-inline-size:48rem}
+.demo{container-type:inline-size;margin-block:1rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg)}
+.demo>:last-child{margin-block-end:0}
+.demo h3{margin-block:0 .5rem}
+.facts{display:grid;grid-template-columns:max-content minmax(0,48rem);gap:.25rem 1rem;margin:0}
+.facts dt{color:var(--fg-muted)}
+.scroll{overflow-x:auto}
+.key{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;padding:0;list-style:none;font-size:.875rem;color:var(--fg-muted)}
+.key i{display:inline-grid;place-items:center;inline-size:1.1rem;block-size:1.1rem;margin-inline-end:.35rem;border-radius:.2rem;font:700 .75rem/1 var(--font-code);vertical-align:-.2rem}
+.pick{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .9rem;padding:0;border:0}
+.pick legend{float:inline-start;padding:.2rem .4rem .2rem 0;color:var(--fg-muted)}
+.pick label{padding:.2rem .7rem;border:1px solid var(--border);border-radius:1rem;cursor:pointer}
+.pick label:has(:checked){border-color:var(--accent);background:var(--note-bg);font-weight:600}
+.pick label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.pick input{position:absolute;opacity:0;inline-size:1px}
+div.value-popover td code{white-space:normal;overflow-wrap:anywhere}
+div.value-popover{position-try-fallbacks:flip-inline,flip-block,block-end span-all,block-start span-all}
+.value-popover table{margin-block:.35rem;font-size:inherit}
+.value-popover :is(td,th){padding:.15rem .5rem .15rem 0;border:0;font-weight:400}
+.value-popover th{color:var(--fg-muted)}
+.value-popover svg{margin-block:.4rem}
+svg text{fill:var(--fg);font:400 13px var(--font-text)}
+svg .m{fill:var(--fg-muted);font-size:12px}
+svg .b{font-weight:600}
+svg .rule{stroke:var(--border);stroke-width:1}
+
+/* action tones, shared */
+[data-action=create]{--t:var(--create)}[data-action=update]{--t:var(--update)}[data-action=replace]{--t:var(--replace)}[data-action=delete]{--t:var(--delete)}[data-action=none]{--t:var(--fg-muted)}
+
+/* 1 change map */
+.map{display:flex;flex-wrap:wrap;gap:1.1rem 1.75rem;margin-block-end:1rem}
+.map section{max-inline-size:21rem}
+.map h4{margin:0 0 .35rem;font-size:.875rem;font-weight:600}
+.map h4 small{color:var(--fg-muted);font-weight:400}
+.map div{display:flex;flex-wrap:wrap;gap:3px}
+.sq,.key i{color:var(--t);background:color-mix(in oklab,var(--t) 16%,var(--bg))}
+.sq{position:relative;display:grid;place-items:center;inline-size:1.45rem;block-size:1.45rem;border-radius:.2rem;font:700 .8rem/1 var(--font-code);text-decoration:none}
+:is(.sq,.key i):is([data-action=delete],[data-action=replace]){color:var(--bg);background:var(--t)}
+.sq[data-f]::before{content:"";position:absolute;inset:-3px -3px auto auto;inline-size:.4rem;block-size:.4rem;border-radius:50%;background:var(--fg);border:1.5px solid var(--bg);box-sizing:content-box}
+.sq:is(:hover,:focus-visible){anchor-name:--sq;outline:2px solid var(--accent);outline-offset:1px;z-index:1}
+.sq:is(:hover,:focus-visible)::after{content:attr(aria-label);position:fixed;position-anchor:--sq;position-area:block-start span-inline-end;position-try-fallbacks:flip-inline,flip-block;margin:.35rem;padding:.35rem .6rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--fg);box-shadow:0 .5rem 1.5rem oklch(0 0 0/.2);font:400 .8125rem/1.4 var(--font-text);inline-size:max-content;max-inline-size:min(26rem,90vw);overflow-wrap:anywhere;z-index:9}
+.demo:has(#m-risk:checked) .sq:not([data-action=delete],[data-action=replace]),.demo:has(#m-find:checked) .sq:not([data-f]){opacity:.18}
+.demo .map .sq:is(:hover,:focus-visible){opacity:1!important}
+
+/* 2 same change */
+.strip{display:flex;flex-wrap:wrap;gap:2px;margin-block:.25rem .5rem}
+.strip i{inline-size:.9rem;block-size:.9rem;border-radius:.2rem;background:color-mix(in oklab,var(--update) 35%,var(--bg))}
+.strip i[data-odd]{background:var(--delete)}
+.names{columns:14rem;font-size:.875rem;padding:0;list-style:none}
+.names li{break-inside:avoid;padding-block:.1rem}
+
+/* 3 chain */
+.chain,.chain ul{list-style:none;margin:0;padding:0}
+.chain li{display:flex;align-items:center}
+.chain ul{display:grid;gap:.7rem;margin-inline-start:2.4rem;position:relative}
+.chain ul::before{content:"";position:absolute;inset-inline-start:-2.4rem;inset-block-start:50%;inline-size:1.2rem;border-block-start:2px solid var(--fg-muted)}
+.chain ul>li{position:relative}
+.chain ul>li::before{content:"";position:absolute;inset-inline-start:-1.2rem;inset-block:-.35rem;border-inline-start:2px solid var(--fg-muted)}
+.chain ul>li:first-child::before{inset-block-start:50%}.chain ul>li:last-child::before{inset-block-end:50%}.chain ul>li:only-child::before{display:none}
+.chain ul>li::after{content:"";position:absolute;inset-inline-start:-1.2rem;inset-block-start:50%;inline-size:1.2rem;border-block-start:2px solid var(--fg-muted)}
+.node{flex:none;inline-size:15.75rem;padding:.5rem .7rem;border:1px solid var(--border);border-inline-start:.3rem solid var(--t);border-radius:var(--radius);background:var(--bg);font-size:.875rem;line-height:1.45}
+.node strong,.node small{display:block}.node small{color:var(--fg-muted);font-size:.8125rem}
+.node[data-root]{background:var(--bg-subtle);border-color:var(--t);border-width:2px;border-inline-start-width:.3rem}
+@container (width<54rem){.chain li{display:block}.chain ul{margin:.7rem 0 0 1.4rem}.chain ul::before{display:none}.chain ul>li::before{inset-block:-.7rem 0!important;inset-inline-start:-.9rem;display:block!important}.chain ul>li:last-child::before{inset-block-end:auto!important;block-size:2.2rem}.chain ul>li::after{inset-inline-start:-.9rem;inset-block-start:1.5rem;inline-size:.9rem}.node{inline-size:auto;max-inline-size:22rem}}
+
+/* 5 address map, 9 timeline */
+.wide{min-inline-size:44rem;inline-size:100%;max-inline-size:none}
+.wide text{pointer-events:none}
+.bk{fill:color-mix(in oklab,var(--t) 20%,var(--bg));stroke:none}
+.bk[data-action=delete]{fill:var(--del-bg)}
+.edge{fill:var(--t)}
+.space{fill:var(--bg-inset)}
+.clash{fill:url(#hatch)}
+#hatch rect{fill:var(--del-bg)}#hatch path{stroke:var(--delete);stroke-width:2}
+.t1{fill:#84b9f3}.t2{fill:#338ced}.t3{fill:#1757ac}
+svg .on1{fill:#10233a}svg .on2{fill:#0b1a2c}svg .on3{fill:#fff}
+.limit{stroke:var(--fg-muted);stroke-width:1.5;stroke-dasharray:6 4}
+
+/* 6 matrix */
+.matrix{table-layout:fixed;border-collapse:separate;border-spacing:3px;inline-size:100%;min-inline-size:40rem}
+.matrix :is(th,td){border:0}
+.matrix thead th{background:none;color:var(--fg)}
+.matrix th small{display:block;font-weight:400;color:var(--fg-muted)}
+.matrix td{padding:0;border-radius:var(--radius);background:var(--bg-subtle)}
+.matrix td button{display:block;inline-size:100%;min-block-size:3rem;padding:.45rem .6rem;text-align:start;text-decoration:none;border-radius:var(--radius)}
+.matrix td button small{display:block;color:var(--fg-muted)}
+.matrix td[data-c=open]{background:var(--del-bg);outline:2px solid var(--delete);outline-offset:-2px}
+.matrix td[data-c=close]{background:var(--ins-bg);outline:2px solid var(--create);outline-offset:-2px}
+
+/* 7 access tree */
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-inline-start:.8rem;padding-inline-start:1.2rem;border-inline-start:2px solid var(--border)}
+.tree li{padding-block-start:.5rem}
+.scope{padding:.5rem .75rem;border:1px solid var(--border);border-radius:var(--radius)}
+.scope p{margin:0}
+.scope p+p{margin-block-start:.25rem}
+.scope .inh{display:none;color:var(--fg-muted)}
+.scope p[data-g]{padding-inline-start:.6rem;border-inline-start:3px solid var(--t)}
+.demo:has(#a-dep:checked) .scope[data-r~=dep],.demo:has(#a-api:checked) .scope[data-r~=api],.demo:has(#a-plat:checked) .scope[data-r~=plat]{border-color:var(--accent);background:var(--note-bg)}
+.demo:has(#a-dep:checked) .scope:not([data-r~=dep]),.demo:has(#a-api:checked) .scope:not([data-r~=api]),.demo:has(#a-plat:checked) .scope:not([data-r~=plat]){opacity:.45}
+.demo:has(#a-dep:checked) .inh[data-w=dep],.demo:has(#a-plat:checked) .inh[data-w=plat]{display:block}
+
+/* 8 conditional access */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.75rem;padding:0;margin-block:0 1rem;list-style:none}
+.flow>li{position:relative;padding:.7rem .8rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-subtle)}
+.flow>li+li::before{content:"→"/"";position:absolute;inset-inline-start:-1.45rem;inset-block-start:.6rem;color:var(--fg-muted);font-size:1.1rem}
+.flow h4{margin:0 0 .4rem}
+.flow p{margin:.5rem 0 .1rem;color:var(--fg-muted);font-size:.8125rem}
+.flow ul{padding:0;list-style:none;margin:0}
+.flow ul li{padding-block:.1rem}
+.flow>li:last-child{border-color:var(--create);background:var(--ins-bg)}
+@container (width<48rem){.flow{grid-template-columns:1fr}.flow>li+li::before{content:"↓"/"";inset:-1.65rem auto auto .8rem}}
+.week{fill:var(--bg-inset)}.run{fill:var(--accent)}
+.copy{fill:var(--accent)}.copynew{fill:var(--create)}
+@container (width<36rem){.facts{grid-template-columns:1fr}}
+@media(width<36rem){.facts{grid-template-columns:1fr}.facts dd{margin-block-end:.35rem}}
+}
+</style></head><body><main class="page"><header><h1>10 ideas for the HTML report</h1><p>Each example works and uses the report’s own styles, without any script. All resources are invented. The rules are in specification-html-insights.md. The effort is a rough estimate for one feature with tests and documentation.</p></header><nav aria-label="Ideas"><ol class="toc"><li><a href="#map"><b>1</b><span>Change map</span></a></li><li><a href="#same"><b>2</b><span>Same change, many resources</span></a></li><li><a href="#chain"><b>3</b><span>Why is this replaced?</span></a></li><li><a href="#peek"><b>4</b><span>Look at a linked resource without leaving</span></a></li><li><a href="#addresses"><b>5</b><span>Address map of a virtual network</span></a></li><li><a href="#traffic"><b>6</b><span>Who can reach what?</span></a></li><li><a href="#access"><b>7</b><span>Access by scope</span></a></li><li><a href="#policy"><b>8</b><span>Conditional Access as a flow</span></a></li><li><a href="#lifecycle"><b>9</b><span>Data lifecycle as a timeline</span></a></li><li><a href="#explain"><b>10</b><span>Values that explain themselves</span></a></li></ol></nav><section class="idea" id="map"><h2><span>1</span>Change map</h2><p>Shows every resource of a large plan as one square, grouped by module. You see where the risky changes are before you scroll. Point at a square to see its address. In the report, a click would jump to its card.</p><div class="demo"><fieldset class="pick"><legend>Highlight</legend><label><input type="radio" name="m" id="m-all" checked>All 179</label><label><input type="radio" name="m" id="m-risk">Replaced or destroyed (8)</label><label><input type="radio" name="m" id="m-find">With findings (24)</label></fieldset>
+<div class="map"><section><h4>module.network <small>35</small></h4><div><a class="sq" href="#map" data-action="delete" aria-label="❌ Destroy: module.network.azurerm_private_dns_a_record.private_01">−</a><a class="sq" href="#map" data-action="replace" data-f aria-label="♻️ Replace: module.network.azurerm_private_endpoint.private_02 · ⚠️ 1 finding">±</a><a class="sq" href="#map" data-action="replace" aria-label="♻️ Replace: module.network.azurerm_private_dns_a_record.private_03">±</a><a class="sq" href="#map" data-action="replace" aria-label="♻️ Replace: module.network.azurerm_private_endpoint.private_04">±</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_network_security_rule.network_05">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_route.route_06">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_network_security_rule.network_07">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_network_security_rule.network_08">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_private_dns_a_record.private_09">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_private_dns_a_record.private_10">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_subnet.subnet_11">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_private_dns_a_record.private_12">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.network.azurerm_route.route_13">~</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_route.route_14">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_subnet.subnet_15">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_endpoint.private_16">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_network_security_rule.network_17">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_18">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_19 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.network.azurerm_network_security_rule.network_20 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_route.route_21">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_route.route_22">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_23">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_network_security_rule.network_24">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_25">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_26">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_27">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_28">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_network_security_rule.network_29">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_30">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_private_endpoint.private_31">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_route.route_32">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_network_security_rule.network_33">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.network.azurerm_private_dns_a_record.private_34 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.network.azurerm_subnet.subnet_35">+</a></div></section><section><h4>module.data <small>25</small></h4><div><a class="sq" href="#map" data-action="delete" aria-label="❌ Destroy: module.data.azurerm_key_vault_secret.key_01">−</a><a class="sq" href="#map" data-action="delete" aria-label="❌ Destroy: module.data.azurerm_storage_account.storage_02">−</a><a class="sq" href="#map" data-action="replace" data-f aria-label="♻️ Replace: module.data.azurerm_key_vault_secret.key_03 · ⚠️ 1 finding">±</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_key_vault_secret.key_04">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_key_vault_secret.key_05">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_mssql_database.mssql_06">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_storage_account.storage_07">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_storage_account.storage_08">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_key_vault_secret.key_09">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_mssql_database.mssql_10">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_mssql_database.mssql_11">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_storage_account.storage_12">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_storage_account.storage_13">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_key_vault_secret.key_14">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_storage_account.storage_15">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_mssql_database.mssql_16">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.data.azurerm_storage_account.storage_17">~</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.data.azurerm_storage_account.storage_18">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.data.azurerm_key_vault_secret.key_19">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.data.azurerm_mssql_database.mssql_20 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.data.azurerm_key_vault_secret.key_21">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.data.azurerm_key_vault_secret.key_22 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.data.azurerm_key_vault_secret.key_23">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.data.azurerm_storage_account.storage_24">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.data.azurerm_storage_account.storage_25">+</a></div></section><section><h4>module.apps[&quot;shop&quot;] <small>32</small></h4><div><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_01">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_02">~</a><a class="sq" href="#map" data-action="update" data-f aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_03 · ⚠️ 1 finding">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_04">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_monitor_metric_alert.monitor_05">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_06">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_monitor_metric_alert.monitor_07">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_08">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_09">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_monitor_metric_alert.monitor_10">~</a><a class="sq" href="#map" data-action="update" data-f aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_11 · ⚠️ 1 finding">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_monitor_metric_alert.monitor_12">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_13">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_14">~</a><a class="sq" href="#map" data-action="update" data-f aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_15 · ⚠️ 1 finding">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_16">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_monitor_metric_alert.monitor_17">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_18">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_19">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_20">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_21">~</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_22">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_23">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_24 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_25">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_26 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_27 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_28 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_monitor_metric_alert.monitor_29">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_30">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_linux_web_app.linux_31">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;shop&quot;].azurerm_app_service_certificate.app_32">+</a></div></section><section><h4>module.apps[&quot;billing&quot;] <small>23</small></h4><div><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_app_service_certificate.app_01">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_linux_web_app.linux_02">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_linux_web_app.linux_03">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_monitor_metric_alert.monitor_04">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_app_service_certificate.app_05">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_app_service_certificate.app_06">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_monitor_metric_alert.monitor_07">~</a><a class="sq" href="#map" data-action="update" data-f aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_app_service_certificate.app_08 · ⚠️ 1 finding">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_linux_web_app.linux_09">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_app_service_certificate.app_10">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_app_service_certificate.app_11">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_monitor_metric_alert.monitor_12">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_linux_web_app.linux_13">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_monitor_metric_alert.monitor_14">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_linux_web_app.linux_15">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_app_service_certificate.app_16">~</a><a class="sq" href="#map" data-action="update" data-f aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_app_service_certificate.app_17 · ⚠️ 1 finding">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_monitor_metric_alert.monitor_18">~</a><a class="sq" href="#map" data-action="update" data-f aria-label="🔄 Change: module.apps[&quot;billing&quot;].azurerm_linux_web_app.linux_19 · ⚠️ 1 finding">~</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.apps[&quot;billing&quot;].azurerm_monitor_metric_alert.monitor_20 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;billing&quot;].azurerm_linux_web_app.linux_21">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;billing&quot;].azurerm_monitor_metric_alert.monitor_22">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.apps[&quot;billing&quot;].azurerm_monitor_metric_alert.monitor_23">+</a></div></section><section><h4>module.identity <small>20</small></h4><div><a class="sq" href="#map" data-action="delete" data-f aria-label="❌ Destroy: module.identity.azurerm_user_assigned_identity.user_01 · ⚠️ 1 finding">−</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.identity.azurerm_user_assigned_identity.user_02">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.identity.azurerm_user_assigned_identity.user_03">~</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_role_assignment.role_04">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_05">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_06 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_role_assignment.role_07">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_08 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_09">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_10">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_11">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_role_assignment.role_12">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_role_assignment.role_13">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_role_assignment.role_14">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_15">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_role_assignment.role_16">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_role_assignment.role_17">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_role_assignment.role_18">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_19">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.identity.azurerm_user_assigned_identity.user_20">+</a></div></section><section><h4>module.monitoring <small>44</small></h4><div><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_01">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.monitoring.azurerm_monitor_metric_alert.monitor_02">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_03">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_04">~</a><a class="sq" href="#map" data-action="update" aria-label="🔄 Change: module.monitoring.azurerm_monitor_metric_alert.monitor_05">~</a><a class="sq" href="#map" data-action="update" data-f aria-label="🔄 Change: module.monitoring.azurerm_monitor_metric_alert.monitor_06 · ⚠️ 1 finding">~</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_07">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_08">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_09">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_10">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_11">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_12">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_13">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_14">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_15">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_16">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_17">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_18">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_19">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_20">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_21">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_22">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_23">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_24">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_25">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_26">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_27">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_28">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_29">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_30">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_31">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_32">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_33 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_34">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_35">+</a><a class="sq" href="#map" data-action="create" data-f aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_36 · ⚠️ 1 finding">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_37">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_38">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_39">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_40">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_diagnostic_setting.monitor_41">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_42">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_43">+</a><a class="sq" href="#map" data-action="create" aria-label="➕ Add: module.monitoring.azurerm_monitor_metric_alert.monitor_44">+</a></div></section></div><ul class="key"><li data-action="delete"><i data-action="delete">−</i>Destroy 4</li><li data-action="replace"><i data-action="replace">±</i>Replace 4</li><li data-action="update"><i data-action="update">~</i>Change 71</li><li data-action="create"><i data-action="create">+</i>Add 100</li><li>● has a finding</li></ul></div><dl class="facts"><dt>Needs</dt><dd>Nothing new. The report already has all of this data.</dd><dt>Effort</dt><dd>Small</dd><dt>Limit</dt><dd>It pays off from about 50 resources. Below that, the summary and the navigator are enough, so the report should leave it out.</dd></dl></section><section class="idea" id="same"><h2><span>2</span>Same change, many resources</h2><p>Groups resources that all change in the same way into one card, and lists the ones that differ. Reviewers skim 41 equal cards, and that is where a dangerous one hides.</p><div class="demo"><article class="resource" data-action="update"><details open><summary><h4><strong>🔄 Change</strong> <span>azurerm_storage_account</span> <code>41 resources</code></h4><span> — in 4 modules</span> <small>3 differ</small></summary><div><div class="strip" role="img" aria-label="38 resources change in the same way, 3 differ"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-odd></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-odd></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-odd></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<h5>38 change in exactly this way</h5><table class="attr-table" data-sides="2" aria-label="Attributes"><thead><tr><th scope=col>Attribute</th><th scope=col>Before</th><th scope=col>After</th></tr></thead><tbody><tr><th scope=row>min_tls_version</th><td><del><code>TLS1_0</code></del></td><td><ins><code>TLS1_2</code></ins></td></tr><tr><th scope=row>tags.cost_center</th><td>-</td><td><ins><code>4711</code></ins></td></tr></tbody></table>
+<details><summary>Show the 38 resources</summary><ul class="names"><li><code>stshopweu01</code></li><li><code>stshopweu02</code></li><li><code>stshopweu03</code></li><li><code>stshopweu04</code></li><li><code>stshopweu05</code></li><li><code>stshopweu06</code></li><li><code>stshopweu07</code></li><li><code>stshopweu09</code></li><li><code>stshopweu10</code></li><li><code>stshopweu11</code></li><li><code>stshopneu01</code></li><li><code>stshopneu02</code></li><li><code>stshopneu03</code></li><li><code>stshopneu04</code></li><li><code>stshopneu05</code></li><li><code>stshopneu06</code></li><li><code>stshopneu07</code></li><li><code>stshopneu08</code></li><li><code>stshopneu09</code></li><li><code>stshopneu11</code></li><li><code>stbillweu01</code></li><li><code>stbillweu02</code></li><li><code>stbillweu03</code></li><li><code>stbillweu05</code></li><li><code>stbillweu06</code></li><li><code>stbillweu07</code></li><li><code>stbillweu08</code></li><li><code>stbillweu09</code></li><li><code>stbillweu10</code></li><li><code>stbillweu11</code></li><li><code>stbillneu01</code></li><li><code>stbillneu02</code></li><li><code>stbillneu03</code></li><li><code>stbillneu04</code></li><li><code>stbillneu05</code></li><li><code>stbillneu06</code></li><li><code>stbillneu07</code></li><li><code>stbillneu08</code></li></ul></details>
+<h5>⚠️ 3 also change something else</h5>
+<table class="attr-table" data-sides="2" aria-label="Resources that differ"><thead><tr><th scope=col>Resource and attribute</th><th scope=col>Before</th><th scope=col>After</th></tr></thead><tbody>
+<tr><th scope=row><code>stshopweu08</code> public_network_access_enabled</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr>
+<tr><th scope=row><code>stshopneu10</code> account_replication_type</th><td><del><code>GRS</code></del></td><td><ins><code>LRS</code></ins></td></tr>
+<tr><th scope=row><code>stbillweu04</code> shared_access_key_enabled</th><td><del><code>❌ false</code></del></td><td><ins><code>✅ true</code></ins></td></tr></tbody></table></div></details></article></div><dl class="facts"><dt>Needs</dt><dd>Nothing new. Resources are compared by type, action and changed values.</dd><dt>Effort</dt><dd>Medium</dd><dt>Limit</dt><dd>Sensitive and unknown values can't be compared. A resource with one goes to the group that differs. Each resource keeps its own card in its module, so links and search still work.</dd></dl></section><section class="idea" id="chain"><h2><span>3</span>Why is this replaced?</h2><p>Draws the path from the one edit that starts a replacement to everything it pulls along. Today each card explains only its own replacement.</p><div class="demo"><h3>1 edit replaces 4 resources and changes 2 more</h3><ul class="chain"><li><div class="node" data-action="replace" data-root><strong>♻️ Replace</strong>subnet <code>app</code><small><b>Start:</b> name <del>snet-app</del> <ins>snet-apps</ins></small></div><ul>
+<li><div class="node" data-action="replace"><strong>♻️ Replace</strong>private_endpoint <code>sql</code><small>gets a new subnet_id</small></div><ul><li><div class="node" data-action="update"><strong>🔄 Change</strong>private_dns_a_record <code>sql</code><small>gets a new IP address</small></div></li></ul></li>
+<li><div class="node" data-action="replace"><strong>♻️ Replace</strong>subnet_nsg_association <code>app</code><small>gets a new subnet_id</small></div></li>
+<li><div class="node" data-action="replace"><strong>♻️ Replace</strong>bastion_host <code>ops</code><small>gets a new subnet_id</small></div></li>
+<li><div class="node" data-action="update"><strong>🔄 Change</strong>network_interface <code>worker</code><small>gets a new subnet_id, stays in place</small></div></li></ul></li></ul></div><dl class="facts"><dt>Needs</dt><dd>The plan's replacement paths, its values known after apply, and the references in the configuration. Following module inputs and outputs is new.</dd><dt>Effort</dt><dd>Medium</dd><dt>Limit</dt><dd>The plan doesn’t say what a local value refers to, or which resource <code>replace_triggered_by</code> names. The chain ends there and says so instead of guessing.</dd></dl></section><section class="idea" id="peek"><h2><span>4</span>Look at a linked resource without leaving</h2><p>Shows a short card when you point at a name that belongs to another resource of the plan. Point at, focus or tap one of the three underlined names.</p><div class="demo"><article class="resource" data-action="create"><details open><summary><h4><strong>➕ Add</strong> <span>azurerm_linux_web_app</span> <code>shop_api</code></h4><span> — <code>🆔 app-shop-api</code> in <code>📁 rg-shop</code></span></summary><div><table class="attr-table" data-sides="1" aria-label="Attributes"><thead><tr><th scope=col>Attribute</th><th scope=col>Value</th></tr></thead><tbody><tr><th scope=row>name</th><td><code>🆔 app-shop-api</code></td></tr><tr><th scope=row>virtual_network_subnet_id</th><td><button type="button" interestfor="pk1" popovertarget="pk1" popovertargetaction="show"><code>⏳ app</code></button></td></tr><tr><th scope=row>service_plan_id</th><td><button type="button" interestfor="pk2" popovertarget="pk2" popovertargetaction="show"><code>🆔 asp-shop</code></button></td></tr><tr><th scope=row>identity.identity_ids[0]</th><td><button type="button" interestfor="pk3" popovertarget="pk3" popovertargetaction="show"><code>⏳ shop_api</code></button></td></tr><tr><th scope=row>https_only</th><td><code>✅ true</code></td></tr></tbody></table></div></details></article></div><dl class="facts"><dt>Needs</dt><dd>Nothing new. Popovers and the links between resources exist.</dd><dt>Effort</dt><dd>Small to medium</dd><dt>Limit</dt><dd>Popovers add to the file size. One per target resource, used by all its links, keeps the 1,000-resource report below its limit.</dd></dl></section><section class="idea" id="addresses"><h2><span>5</span>Address map of a virtual network</h2><p>Draws the subnets of a network to scale, before and after. Free space, moved ranges and overlaps are hard to see in a list of prefixes.</p><div class="demo"><article class="resource" data-action="update"><details open><summary><h4><strong>🔄 Change</strong> <span>azurerm_virtual_network</span> <code>shop</code></h4><span> — <code>🆔 vnet-shop</code> <code>🌐 10.20.0.0/22</code></span></summary><div><p class="note" data-tone="warning" role="note">⚠️ The larger address space overlaps <code>vnet-data</code> at <code>10.20.3.0/24</code>. Azure does not allow a peering between networks that overlap.</p><div class="scroll" tabindex="0" role="region" aria-label="Address map"><svg class="wide" viewBox="0 0 960 236" role="img" aria-label="Address map of vnet-shop before and after the change. The new address range overlaps the peered network vnet-data at 10.20.3.0/24."><defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8"/><path d="M0 0V8"/></pattern></defs><path class="rule" d="M150.0 24V222"/><text class="m" x="154.0" y="16">10.20.0.0</text><path class="rule" d="M350.0 24V222"/><text class="m" x="354.0" y="16">10.20.1.0</text><path class="rule" d="M550.0 24V222"/><text class="m" x="554.0" y="16">10.20.2.0</text><path class="rule" d="M750.0 24V222"/><text class="m" x="754.0" y="16">10.20.3.0</text><path class="rule" d="M950.0 24V222"/><text class="b" x="0" y="54">Before</text><text class="m" x="0" y="71">10.20.0.0/23</text><rect class="space" x="150.0" y="34" width="400.0" height="44" rx="4"/><g data-action="none"><title>web 10.20.0.0/26, 64 addresses</title><rect class="bk" data-action="none" x="151.0" y="42" width="48.0" height="28" rx="4"/><rect class="edge" x="151.0" y="67" width="48.0" height="3"/><text x="158.0" y="60">web</text></g><g data-action="none"><title>app 10.20.0.128/25, 128 addresses</title><rect class="bk" data-action="none" x="251.0" y="42" width="98.0" height="28" rx="4"/><rect class="edge" x="251.0" y="67" width="98.0" height="3"/><text x="258.0" y="60">app</text></g><g data-action="delete"><title>legacy 10.20.1.0/25, 128 addresses</title><rect class="bk" data-action="delete" x="351.0" y="42" width="98.0" height="28" rx="4"/><rect class="edge" x="351.0" y="67" width="98.0" height="3"/><text x="358.0" y="60">− legacy</text></g><text class="b" x="0" y="118">After</text><text class="m" x="0" y="135">10.20.0.0/22</text><rect class="space" x="150.0" y="98" width="800" height="44" rx="4"/><rect class="clash" x="750.0" y="98" width="200.0" height="44" rx="4"/><g data-action="none"><title>web 10.20.0.0/26, 64 addresses</title><rect class="bk" data-action="none" x="151.0" y="106" width="48.0" height="28" rx="4"/><rect class="edge" x="151.0" y="131" width="48.0" height="3"/><text x="158.0" y="124">web</text></g><g data-action="none"><title>app 10.20.0.128/25, 128 addresses</title><rect class="bk" data-action="none" x="251.0" y="106" width="98.0" height="28" rx="4"/><rect class="edge" x="251.0" y="131" width="98.0" height="3"/><text x="258.0" y="124">app</text></g><g data-action="create"><title>aks 10.20.2.0/24, 256 addresses</title><rect class="bk" data-action="create" x="551.0" y="106" width="198.0" height="28" rx="4"/><rect class="edge" x="551.0" y="131" width="198.0" height="3"/><text x="558.0" y="124">+ aks</text></g><text class="b" x="0" y="182">vnet-data</text><text class="m" x="0" y="199">peered, 10.20.3.0/24</text><rect class="clash" x="750.0" y="162" width="200.0" height="44" rx="4"/></svg></div><details><summary>Show as table</summary><table><thead><tr><th scope=col>Subnet</th><th scope=col>Range</th><th scope=col>Usable addresses</th><th scope=col>Change</th></tr></thead><tbody><tr><th scope=row>web</th><td><code>🌐 10.20.0.0/26</code></td><td>59</td><td>No change</td></tr><tr><th scope=row>app</th><td><code>🌐 10.20.0.128/25</code></td><td>123</td><td>No change</td></tr><tr><th scope=row>aks</th><td><code>🌐 10.20.2.0/24</code></td><td>251</td><td>➕ Add</td></tr><tr><th scope=row>legacy</th><td><code>🌐 10.20.1.0/25</code></td><td>123</td><td>❌ Destroy</td></tr></tbody></table></details></div></details></article></div><dl class="facts"><dt>Needs</dt><dd>Nothing new. Networks, subnets and peerings are in the plan.</dd><dt>Effort</dt><dd>Medium</dd><dt>Limit</dt><dd>It knows only the networks in this plan. A peering to a network managed elsewhere shows no range, so the report must not claim that there is no overlap.</dd></dl></section><section class="idea" id="traffic"><h2><span>6</span>Who can reach what?</h2><p>Works out the result of all rules of a network security group, instead of listing the rules. The matrix shows what each source can reach, and marks what this plan opens or closes. Point at a cell to see the rule that decides.</p><div class="demo"><article class="resource" data-action="update"><details open><summary><h4><strong>🔄 Change</strong> <span>azurerm_network_security_group</span> <code>app</code></h4><span> — <code>🆔 nsg-app</code> inbound</span></summary><div><p class="note" data-tone="warning" role="note">⚠️ This plan opens SSH to the Internet. Rule 110 <code>allow-ssh</code> now accepts any source, and it runs before rule 200 <code>deny-mgmt</code>.</p><div class="scroll" tabindex="0" role="region" aria-label="Traffic matrix"><table class="matrix"><thead><tr><th scope=col>From</th><th scope=col>22<small>SSH</small></th><th scope=col>443<small>HTTPS</small></th><th scope=col>1433<small>SQL Server</small></th><th scope=col>3389<small>Remote Desktop</small></th></tr></thead><tbody><tr><th scope=row>Internet<small>all other addresses</small></th><td data-c=open><button type="button" interestfor="mx1" popovertarget="mx1" popovertargetaction="show"><strong>🚫 Blocked → ✅ Allowed</strong><small>now rule 110</small></button></td><td><button type="button" interestfor="mx2" popovertarget="mx2" popovertargetaction="show">✅ Allowed<small>rule 100</small></button></td><td><button type="button" interestfor="mx3" popovertarget="mx3" popovertargetaction="show">🚫 Blocked<small>rule 65500</small></button></td><td><button type="button" interestfor="mx4" popovertarget="mx4" popovertargetaction="show">🚫 Blocked<small>rule 200</small></button></td></tr><tr><th scope=row>Office<small>203.0.113.0/24</small></th><td><button type="button" interestfor="mx5" popovertarget="mx5" popovertargetaction="show">✅ Allowed<small>rule 110</small></button></td><td><button type="button" interestfor="mx6" popovertarget="mx6" popovertargetaction="show">✅ Allowed<small>rule 100</small></button></td><td><button type="button" interestfor="mx7" popovertarget="mx7" popovertargetaction="show">🚫 Blocked<small>rule 65500</small></button></td><td><button type="button" interestfor="mx8" popovertarget="mx8" popovertargetaction="show">🚫 Blocked<small>rule 200</small></button></td></tr><tr><th scope=row>snet-web<small>10.20.0.0/26</small></th><td><button type="button" interestfor="mx9" popovertarget="mx9" popovertargetaction="show">✅ Allowed<small>rule 110</small></button></td><td><button type="button" interestfor="mx10" popovertarget="mx10" popovertargetaction="show">✅ Allowed<small>rule 65000</small></button></td><td data-c=close><button type="button" interestfor="mx11" popovertarget="mx11" popovertargetaction="show"><strong>✅ Allowed → 🚫 Blocked</strong><small>now rule 300</small></button></td><td><button type="button" interestfor="mx12" popovertarget="mx12" popovertargetaction="show">✅ Allowed<small>rule 65000</small></button></td></tr></tbody></table></div><p>The rule table of today follows here.</p></div></details></article></div><dl class="facts"><dt>Needs</dt><dd>Nothing new for security groups. A firewall has more kinds of rules and would need its own study.</dd><dt>Effort</dt><dd>Large. The rule logic needs careful tests, because a wrong “Blocked” is worse than no matrix.</dd><dt>Limit</dt><dd>It covers one security group. Routes, a second group on the network interface and rules outside this plan can change the real result.</dd></dl></section><section class="idea" id="access"><h2><span>7</span>Access by scope</h2><p>Places role assignments on the tree of subscriptions, resource groups and resources. Select an identity to see everything it can reach, including what it inherits.</p><div class="demo"><fieldset class="pick"><legend>Show access of</legend><label><input type="radio" name="a" id="a-all">Everyone</label><label><input type="radio" name="a" id="a-dep" checked>💻 shop-deploy</label><label><input type="radio" name="a" id="a-api">💻 shop-api</label><label><input type="radio" name="a" id="a-plat">👥 Platform Team</label></fieldset>
+<p class="note" data-tone="warning" role="note">⚠️ <code>shop-deploy</code> was Contributor on one resource group. It becomes Contributor on the whole subscription, including <code>rg-billing</code>.</p>
+<ul class="tree"><li><div class="scope" data-r="dep plat"><p>🔑 Subscription <strong>Production</strong></p><p data-g data-action="none"> 👥 Platform Team <strong>Reader</strong></p><p data-g data-action="create">➕ 💻 shop-deploy <strong>Contributor</strong></p></div><ul><li><div class="scope" data-r="dep plat"><p>📁 <strong>rg-shop</strong></p><p data-g data-action="delete">❌ 💻 shop-deploy <del><strong>Contributor</strong></del></p><p class="inh" data-w="dep">💻 shop-deploy: Contributor, inherited from the subscription</p><p class="inh" data-w="plat">👥 Platform Team: Reader, inherited from the subscription</p></div><ul><li><div class="scope" data-r="dep api plat"><p>🔐 <strong>kv-shop</strong></p><p data-g data-action="create">➕ 💻 shop-api <strong>Key Vault Secrets User</strong></p><p class="inh" data-w="dep">💻 shop-deploy: Contributor, inherited from the subscription</p><p class="inh" data-w="plat">👥 Platform Team: Reader, inherited from the subscription</p></div></li><li><div class="scope" data-r="dep plat"><p>💾 <strong>stshopweu01</strong></p><p class="inh" data-w="dep">💻 shop-deploy: Contributor, inherited from the subscription</p><p class="inh" data-w="plat">👥 Platform Team: Reader, inherited from the subscription</p></div></li></ul></li><li><div class="scope" data-r="dep plat"><p>📁 <strong>rg-billing</strong></p><p class="inh" data-w="dep">💻 shop-deploy: Contributor, inherited from the subscription</p><p class="inh" data-w="plat">👥 Platform Team: Reader, inherited from the subscription</p></div><ul><li><div class="scope" data-r="dep plat"><p>🗄️ <strong>sql-billing</strong></p><p class="inh" data-w="dep">💻 shop-deploy: Contributor, inherited from the subscription</p><p class="inh" data-w="plat">👥 Platform Team: Reader, inherited from the subscription</p></div></li></ul></li></ul></li></ul></div><dl class="facts"><dt>Needs</dt><dd>Nothing new. The report already resolves scopes, roles and names.</dd><dt>Effort</dt><dd>Medium</dd><dt>Limit</dt><dd>It shows only assignments and scopes in this plan. Access granted elsewhere is missing, and the view has to say so.</dd></dl></section><section class="idea" id="policy"><h2><span>8</span>Conditional Access as a flow</h2><p>Reads a Conditional Access policy step by step: who signs in, to what, under which conditions, and what happens. The attributes of this resource are deeply nested, so a new exclusion is easy to miss.</p><div class="demo"><article class="resource" data-action="update"><details open><summary><h4><strong>🔄 Change</strong> <span>azuread_conditional_access_policy</span> <code>admin_mfa</code></h4><span> — <code>🆔 Require MFA for admins</code></span></summary><div><ol class="flow"><li><h4>👤 Who</h4><ul><li>🛡️ Global Administrator</li><li>🛡️ Privileged Role Administrator</li></ul><p>Except</p><ul><li>👥 Break Glass</li><li><ins>➕ 👥 Contractors</ins></li></ul></li>
+<li><h4>🖥️ To what</h4><ul><li>All apps</li></ul></li><li><h4>🌍 When</h4><ul><li>Any device platform</li><li>Any location</li></ul><p>Except</p><ul><li><del>❌ 📍 Branch offices</del></li><li>📍 Headquarters</li></ul></li>
+<li><h4>🔒 Then</h4><ul><li>Require multifactor authentication</li></ul><p>State</p><ul><li><del>Report only</del> → <ins>On</ins></li></ul></li></ol>
+<p class="note" data-tone="warning" role="note">⚠️ Members of <code>👥 Contractors</code> don’t need MFA under this policy, even when they are administrators.</p></div></details></article></div><dl class="facts"><dt>Needs</dt><dd>Nothing new. It works for the azuread and msgraph resources.</dd><dt>Effort</dt><dd>Medium</dd><dt>Limit</dt><dd>It explains one policy. Other policies can still require MFA, so the text says “under this policy”.</dd></dl></section><section class="idea" id="lifecycle"><h2><span>9</span>Data lifecycle as a timeline</h2><p>Shows how long data stays in each storage tier and when it is deleted. The attribute names are long and the numbers alone don’t show that data disappears half a year earlier.</p><div class="demo"><article class="resource" data-action="update"><details open><summary><h4><strong>🔄 Change</strong> <span>azurerm_storage_management_policy</span> <code>logs</code></h4><span> — rule <code>🆔 archive-logs</code> for <code>stshoplogs</code></span></summary><div><p class="note" data-tone="warning" role="note">⚠️ Data between 180 and 365 days old will be deleted. The archive tier also charges a fee for data that leaves it before 180 days, and here it stays only 120 days.</p><div class="scroll" tabindex="0" role="region" aria-label="Lifecycle timeline"><svg class="wide" viewBox="0 0 960 190" role="img" aria-label="Before: cool after 30 days, archive after 90, deleted after 365. After: cool after 30, archive after 60, deleted after 180."><path class="rule" d="M150.0 24V168"/><text class="m" x="150.0" y="16" text-anchor="middle">Day 0</text><path class="rule" d="M214.1 24V168"/><text class="m" x="214.1" y="16" text-anchor="middle">30</text><path class="rule" d="M278.2 24V168"/><text class="m" x="278.2" y="16" text-anchor="middle">60</text><path class="rule" d="M342.3 24V168"/><text class="m" x="342.3" y="16" text-anchor="middle">90</text><path class="rule" d="M534.7 24V168"/><text class="m" x="534.7" y="16" text-anchor="middle">180</text><path class="rule" d="M727.0 24V168"/><text class="m" x="727.0" y="16" text-anchor="middle">270</text><path class="rule" d="M930.0 24V168"/><text class="m" x="930.0" y="16" text-anchor="middle">365</text><text class="b" x="0" y="58">Before</text><g><title>Start: day 0 to 30</title><rect class="t1" x="151.0" y="40" width="62.1" height="28" rx="4"/><text class="on1" x="159.0" y="58">Start</text></g><g><title>Cool: day 30 to 90</title><rect class="t2" x="215.1" y="40" width="126.2" height="28" rx="4"/><text class="on2" x="223.1" y="58">Cool</text></g><g><title>Archive: day 90 to 365</title><rect class="t3" x="343.3" y="40" width="585.7" height="28" rx="4"/><text class="on3" x="351.3" y="58">Archive</text></g><path d="M931.0 35V73" stroke="var(--delete)" stroke-width="2"/><text x="926.0" y="88" text-anchor="end">❌ Deleted after 365 days</text><text class="b" x="0" y="138">After</text><g><title>Start: day 0 to 30</title><rect class="t1" x="151.0" y="120" width="62.1" height="28" rx="4"/><text class="on1" x="159.0" y="138">Start</text></g><g><title>Cool: day 30 to 60</title><rect class="t2" x="215.1" y="120" width="62.1" height="28" rx="4"/><text class="on2" x="223.1" y="138">Cool</text></g><g><title>Archive: day 60 to 180</title><rect class="t3" x="279.2" y="120" width="254.4" height="28" rx="4"/><text class="on3" x="287.2" y="138">Archive</text></g><path d="M535.7 115V153" stroke="var(--delete)" stroke-width="2"/><text x="544.7" y="138">❌ Deleted after 180 days</text></svg></div>
+<details><summary>Show as table</summary><table class="attr-table" data-sides="2" aria-label="Attributes"><thead><tr><th scope=col>Attribute</th><th scope=col>Before</th><th scope=col>After</th></tr></thead><tbody><tr><th scope=row>tier_to_cool_after_days…</th><td><code>30</code></td><td><code>30</code></td></tr><tr><th scope=row>tier_to_archive_after_days…</th><td><del><code>90</code></del></td><td><ins><code>60</code></ins></td></tr><tr><th scope=row>delete_after_days…</th><td><del><code>365</code></del></td><td><ins><code>180</code></ins></td></tr></tbody></table></details></div></details></article></div><dl class="facts"><dt>Needs</dt><dd>Nothing new. The same drawing could later show other retention settings.</dd><dt>Effort</dt><dd>Small for this resource type</dd><dt>Limit</dt><dd>Rules like the 180-day fee are Azure facts that can change, so the binary should hold only a few of them.</dd></dl></section><section class="idea" id="explain"><h2><span>10</span>Values that explain themselves</h2><p>Extends the port popovers to other values that people look up while reviewing. Point at, focus or tap the underlined values.</p><div class="demo"><table class="attr-table" data-sides="2" aria-label="Attributes"><thead><tr><th scope=col>Attribute</th><th scope=col>Before</th><th scope=col>After</th></tr></thead><tbody><tr><th scope=row>address_prefixes[0]</th><td>-</td><td><button type="button" interestfor="ex1" popovertarget="ex1" popovertargetaction="show"><ins><code>🌐 10.20.2.0/24</code></ins></button></td></tr><tr><th scope=row>account_replication_type</th><td><del><code>LRS</code></del></td><td><button type="button" interestfor="ex2" popovertarget="ex2" popovertargetaction="show"><ins><code>GRS</code></ins></button></td></tr><tr><th scope=row>cron_expression</th><td><del><code>0 2 * * *</code></del></td><td><button type="button" interestfor="ex3" popovertarget="ex3" popovertargetaction="show"><ins><code>0 2 * * 1-5</code></ins></button></td></tr><tr><th scope=row>sku_name</th><td><del><code>S1</code></del></td><td><button type="button" interestfor="ex4" popovertarget="ex4" popovertargetaction="show"><ins><code>P1v3</code></ins></button></td></tr><tr><th scope=row>retention_duration</th><td><del><code>P90D</code></del></td><td><button type="button" interestfor="ex5" popovertarget="ex5" popovertargetaction="show"><ins><code>P14D</code></ins></button></td></tr></tbody></table></div><dl class="facts"><dt>Needs</dt><dd>Address ranges, schedules and durations are calculated. Replication types and sizes need small built-in tables.</dd><dt>Effort</dt><dd>Small for each kind of value</dd><dt>Limit</dt><dd>A size table goes out of date when Azure adds sizes. An unknown size simply gets no popover.</dd></dl></section></main><div class="value-popover" popover id="pk1" role="group" aria-label="Preview of the subnet app"><p><strong>♻️ Replace</strong> azurerm_subnet <code>app</code></p><table><tr><th scope=row>name</th><td><del><code>snet-app</code></del> <ins><code>snet-apps</code></ins></td></tr><tr><th scope=row>address_prefixes</th><td><code>🌐 10.20.1.0/24</code></td></tr><tr><th scope=row>delegation</th><td><code>Microsoft.Web/serverFarms</code></td></tr></table><p>⚠️ 1 medium finding · <a href="#peek">Open resource</a></p></div><div class="value-popover" popover id="pk2" role="group" aria-label="Preview of the service plan shop"><p><strong>🔄 Change</strong> azurerm_service_plan <code>shop</code></p><table><tr><th scope=row>sku_name</th><td><del><code>S1</code></del> <ins><code>P1v3</code></ins></td></tr><tr><th scope=row>location</th><td><code>🌍 westeurope</code></td></tr></table><p>Used by 3 other web apps · <a href="#peek">Open resource</a></p></div><div class="value-popover" popover id="pk3" role="group" aria-label="Preview of the identity shop_api"><p><strong>➕ Add</strong> azurerm_user_assigned_identity <code>shop_api</code></p><table><tr><th scope=row>Roles in this plan</th><td>Key Vault Secrets User on <code>🔐 kv-shop</code></td></tr><tr><th scope=row></th><td>Storage Blob Data Reader on <code>💾 stshopweu01</code></td></tr></table><p><a href="#peek">Open resource</a></p></div><div class="value-popover" popover id="mx1" role="group" aria-label="Internet to port 22"><p><strong>Internet → port 22 (SSH)</strong></p><p>Before: 🚫 Blocked by rule 200, deny-mgmt: Internet → 22 and 3389, deny</p><p>After: ✅ Allowed by rule 110, allow-ssh: any source → 22, allow</p></div><div class="value-popover" popover id="mx2" role="group" aria-label="Internet to port 443"><p><strong>Internet → port 443 (HTTPS)</strong></p><p>✅ Allowed by rule 100, allow-https: Internet → 443, allow</p><p>No change.</p></div><div class="value-popover" popover id="mx3" role="group" aria-label="Internet to port 1433"><p><strong>Internet → port 1433 (SQL Server)</strong></p><p>🚫 Blocked by rule 65500, DenyAllInBound, Azure default</p><p>No change.</p></div><div class="value-popover" popover id="mx4" role="group" aria-label="Internet to port 3389"><p><strong>Internet → port 3389 (Remote Desktop)</strong></p><p>🚫 Blocked by rule 200, deny-mgmt: Internet → 22 and 3389, deny</p><p>No change.</p></div><div class="value-popover" popover id="mx5" role="group" aria-label="Office to port 22"><p><strong>Office → port 22 (SSH)</strong></p><p>✅ Allowed by rule 110, allow-ssh: port 22, allow</p><p>No change.</p></div><div class="value-popover" popover id="mx6" role="group" aria-label="Office to port 443"><p><strong>Office → port 443 (HTTPS)</strong></p><p>✅ Allowed by rule 100, allow-https: Internet → 443, allow</p><p>No change.</p></div><div class="value-popover" popover id="mx7" role="group" aria-label="Office to port 1433"><p><strong>Office → port 1433 (SQL Server)</strong></p><p>🚫 Blocked by rule 65500, DenyAllInBound, Azure default</p><p>No change.</p></div><div class="value-popover" popover id="mx8" role="group" aria-label="Office to port 3389"><p><strong>Office → port 3389 (Remote Desktop)</strong></p><p>🚫 Blocked by rule 200, deny-mgmt: Internet → 22 and 3389, deny</p><p>No change.</p></div><div class="value-popover" popover id="mx9" role="group" aria-label="snet-web to port 22"><p><strong>snet-web → port 22 (SSH)</strong></p><p>Before: ✅ Allowed by rule 65000, AllowVnetInBound, Azure default</p><p>After: ✅ Allowed by rule 110, allow-ssh: any source → 22, allow</p></div><div class="value-popover" popover id="mx10" role="group" aria-label="snet-web to port 443"><p><strong>snet-web → port 443 (HTTPS)</strong></p><p>✅ Allowed by rule 65000, AllowVnetInBound, Azure default</p><p>No change.</p></div><div class="value-popover" popover id="mx11" role="group" aria-label="snet-web to port 1433"><p><strong>snet-web → port 1433 (SQL Server)</strong></p><p>Before: ✅ Allowed by rule 65000, AllowVnetInBound, Azure default</p><p>After: 🚫 Blocked by rule 300, deny-sql: VirtualNetwork → 1433, deny</p></div><div class="value-popover" popover id="mx12" role="group" aria-label="snet-web to port 3389"><p><strong>snet-web → port 3389 (Remote Desktop)</strong></p><p>✅ Allowed by rule 65000, AllowVnetInBound, Azure default</p><p>No change.</p></div><div class="value-popover" popover id="ex1" role="group" aria-label="Explain 10.20.2.0/24"><p><strong>10.20.2.0/24</strong></p><table><tr><th scope=row>Range</th><td>10.20.2.0 – 10.20.2.255</td></tr><tr><th scope=row>Usable in Azure</th><td>251 of 256 addresses</td></tr><tr><th scope=row>Inside</th><td><code>vnet-shop</code> 10.20.0.0/22</td></tr></table><svg width="260" height="26" viewBox="0 0 260 26" role="img" aria-label="Third quarter of the network"><rect class="week" width="260" height="10" rx="3"/><rect class="run" x="130" width="65" height="10" rx="3"/><text class="m" x="0" y="24">.0.0</text><text class="m" x="260" y="24" text-anchor="end">.3.255</text></svg></div><div class="value-popover" popover id="ex2" role="group" aria-label="Explain LRS to GRS"><p><strong>LRS → GRS</strong>: also survives the loss of a region</p><svg width="300" height="62" viewBox="0 0 300 62" role="img" aria-label="Copies in the primary region, new copies in a second region"><text class="m" x="0" y="14">Primary region</text><rect class="week" y="22" width="130" height="36" rx="6"/><circle class="copy" cx="45" cy="40" r="6"/><circle class="copy" cx="65" cy="40" r="6"/><circle class="copy" cx="85" cy="40" r="6"/><path d="M134 40H164" stroke="var(--create)" stroke-width="2"/><text class="m" x="168" y="14">Second region, new</text><rect class="week" x="168" y="22" width="130" height="36" rx="6"/><circle class="copynew" cx="213" cy="40" r="6"/><circle class="copynew" cx="233" cy="40" r="6"/><circle class="copynew" cx="253" cy="40" r="6"/></svg><p>The copy to the second region is asynchronous.</p></div><div class="value-popover" popover id="ex3" role="group" aria-label="Explain the schedule"><p><strong>02:00 UTC, Monday to Friday</strong></p><svg width="280" height="122" viewBox="0 0 280 122" role="img" aria-label="Runs at 2:00 on Monday to Friday"><text class="m" x="34" y="14">0:00</text><text class="m" x="154" y="14" text-anchor="middle">12:00</text><text class="m" x="274" y="14" text-anchor="end">24:00</text><text class="m" x="0" y="31">Mon</text><rect class="week" x="34" y="22" width="240" height="10" rx="2"/><rect class="run" x="54" y="22" width="10" height="10" rx="2"/><text class="m" x="0" y="45">Tue</text><rect class="week" x="34" y="36" width="240" height="10" rx="2"/><rect class="run" x="54" y="36" width="10" height="10" rx="2"/><text class="m" x="0" y="59">Wed</text><rect class="week" x="34" y="50" width="240" height="10" rx="2"/><rect class="run" x="54" y="50" width="10" height="10" rx="2"/><text class="m" x="0" y="73">Thu</text><rect class="week" x="34" y="64" width="240" height="10" rx="2"/><rect class="run" x="54" y="64" width="10" height="10" rx="2"/><text class="m" x="0" y="87">Fri</text><rect class="week" x="34" y="78" width="240" height="10" rx="2"/><rect class="run" x="54" y="78" width="10" height="10" rx="2"/><text class="m" x="0" y="101">Sat</text><rect class="week" x="34" y="92" width="240" height="10" rx="2"/><text class="m" x="0" y="115">Sun</text><rect class="week" x="34" y="106" width="240" height="10" rx="2"/></svg><p>Before: 02:00 UTC, every day</p></div><div class="value-popover" popover id="ex4" role="group" aria-label="Explain S1 to P1v3"><p><strong>S1 → P1v3</strong></p><table><tr><th scope=row></th><td>S1</td><td>P1v3</td></tr><tr><th scope=row>CPU cores</th><td>1</td><td>2</td></tr><tr><th scope=row>Memory</th><td>1.75 GB</td><td>8 GB</td></tr></table></div><div class="value-popover" popover id="ex5" role="group" aria-label="Explain P14D"><p><strong>14 days</strong></p><p>Before: 90 days. Deleted items can be restored for 76 days less.</p></div></body></html>

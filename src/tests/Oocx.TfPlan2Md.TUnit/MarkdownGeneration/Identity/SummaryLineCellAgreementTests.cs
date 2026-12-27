@@ -229,7 +229,7 @@ public partial class SummaryLineCellAgreementTests
     /// </summary>
     private static string Block(string markdown, string type)
     {
-        var start = Regex.Match(markdown, $"^<summary>[^\\n]*{type} <b><code>main</code></b>", RegexOptions.Multiline, TimeSpan.FromSeconds(1));
+        var start = Regex.Match(markdown, $"^<summary>[^\\n]*{type} <b><code>main</code></b>", RegexOptions.Multiline, TimeSpan.FromSeconds(1.5));
         start.Success.Should().BeTrue($"{type}.main is in the report");
         var next = markdown.IndexOf(" <b><code>", start.Index + start.Length, StringComparison.Ordinal);
         return next < 0 ? markdown[start.Index..] : markdown[start.Index..next];

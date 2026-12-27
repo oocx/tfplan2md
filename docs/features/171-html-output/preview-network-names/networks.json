@@ -1,0 +1,16 @@
+{
+  "networks": [
+    { "range": "10.20.0.0/20", "name": "vnet-shop-prod", "description": "Shop, production", "resourceId": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod" },
+    { "range": "10.20.1.0/24", "name": "snet-web", "description": "Web servers behind the application gateway", "resourceId": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod/subnets/snet-web" },
+    { "range": "10.20.2.5", "name": "sql-shop-prod", "resourceId": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-data/providers/Microsoft.Sql/servers/sql-shop-prod" },
+    { "range": "10.10.0.0/16", "name": "vnet-hub", "description": "Shared services", "resourceId": "/subscriptions/99999999-8888-7777-6666-555555555555/resourceGroups/rg-hub/providers/Microsoft.Network/virtualNetworks/vnet-hub" },
+    { "range": "10.10.0.4", "name": "afw-hub", "resourceId": "/subscriptions/99999999-8888-7777-6666-555555555555/resourceGroups/rg-hub/providers/Microsoft.Network/azureFirewalls/afw-hub" },
+    { "range": "10.10.5.0/24", "name": "snet-build", "description": "Build agents", "resourceId": "/subscriptions/99999999-8888-7777-6666-555555555555/resourceGroups/rg-hub/providers/Microsoft.Network/virtualNetworks/vnet-hub/subnets/snet-build" },
+    { "range": "10.10.5.20", "name": "vm-build-01", "resourceId": "/subscriptions/99999999-8888-7777-6666-555555555555/resourceGroups/rg-build/providers/Microsoft.Compute/virtualMachines/vm-build-01" },
+    { "range": "10.30.8.0/24", "name": "snet-orders", "resourceId": "/subscriptions/99999999-8888-7777-6666-555555555555/resourceGroups/rg-erp-prod/providers/Microsoft.Network/virtualNetworks/vnet-erp-prod/subnets/snet-orders" },
+    { "range": "10.30.8.0/24", "name": "snet-orders", "resourceId": "/subscriptions/99999999-8888-7777-6666-555555555555/resourceGroups/rg-erp-test/providers/Microsoft.Network/virtualNetworks/vnet-erp-test/subnets/snet-orders" },
+    { "range": "172.16.0.0/12", "name": "datacenter-frankfurt", "description": "Reached through ExpressRoute" },
+    { "range": "192.0.2.40", "name": "payment-partner", "description": "Payment gateway of the partner, contract 4711" },
+    { "range": "203.0.113.7", "name": "office-berlin", "description": "VPN exit of the Berlin office" }
+  ]
+}

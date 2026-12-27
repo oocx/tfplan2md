@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Oocx.TfPlan2Md.Reporting.Models;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Models;
 
@@ -39,6 +40,12 @@ internal sealed record ParentChildRelationship
     /// </summary>
     /// <value>The parent ID attribute name, defaulting to <c>id</c>.</value>
     public string ParentIdAttribute { get; init; } = "id";
+
+    /// <summary>
+    /// Gets an attribute that parent and child must share, because <see cref="ParentIdAttribute"/> is unique only within it.
+    /// </summary>
+    /// <value>The attribute name, for example <c>resource_group_name</c>, or <c>null</c> when the ID is unique by itself.</value>
+    public string? SharedScopeAttribute { get; init; }
 
     /// <summary>
     /// Gets the display label for this child group.

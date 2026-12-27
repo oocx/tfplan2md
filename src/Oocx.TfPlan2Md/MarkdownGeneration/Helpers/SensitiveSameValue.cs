@@ -24,13 +24,11 @@ internal static class SensitiveSameValue
     /// <param name="newerMarks">The marks of the newer state.</param>
     /// <param name="older">The older state.</param>
     /// <param name="olderMarks">The marks of the older state, to which marks are added.</param>
-    /// <param name="jsonTexts">The attributes whose JSON text is compared value by value, see <see cref="SensitiveJsonText"/>.</param>
     internal static void Hide(
         JsonElement newer,
         SensitiveMarkNode newerMarks,
         JsonElement older,
-        SensitiveMarkNode olderMarks,
-        IReadOnlyList<string>? jsonTexts = null)
+        SensitiveMarkNode olderMarks)
     {
         if (!newerMarks.HasMarks)
         {
@@ -39,8 +37,8 @@ internal static class SensitiveSameValue
 
         var secrets = new HashSet<string>(StringComparer.Ordinal);
         var visible = new HashSet<string>(StringComparer.Ordinal);
-        VisitState(newer, newerMarks, jsonTexts ?? [], (key, _, isMarked) => (isMarked ? secrets : visible).Add(key));
-        VisitState(older, olderMarks, jsonTexts ?? [], (key, marks, isMarked) =>
+        Visit(newer, newerMarks, string.Empty, isMarked: false, (key, _, isMarked) => (isMarked ? secrets : visible).Add(key));
+        Visit(older, olderMarks, string.Empty, isMarked: false, (key, marks, isMarked) =>
         {
             if (!isMarked && secrets.Contains(key) && !visible.Contains(key))
             {
@@ -50,33 +48,9 @@ internal static class SensitiveSameValue
     }
 
     /// <summary>
-    /// Calls an action for every single value of a state. A JSON text counts as one value and also as the values in it, so
-    /// that it can be compared with the same data in another form.
-    /// </summary>
-    private static void VisitState(
-        JsonElement state,
-        SensitiveMarkNode marks,
-        IReadOnlyList<string> jsonTexts,
-        Action<string, SensitiveMarkNode, bool> action)
-    {
-        Visit(state, marks, string.Empty, isMarked: false, action);
-        if (state.ValueKind != JsonValueKind.Object)
-        {
-            return;
-        }
-
-        foreach (var name in jsonTexts)
-        {
-            if (state.TryGetProperty(name, out var text) && SensitiveJsonText.TryParse(text) is { } parsed)
-            {
-                Visit(parsed, marks.Property(name), PropertyPath(string.Empty, name), marks.IsMarked, action);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Calls an action for every single value. The path has the length of each name, so that a name with a dot is not mistaken
-    /// for a nested attribute.
+    /// Calls an action for every single value. A JSON text counts as one value and also as the values in it, so that it can
+    /// be compared with the same data in another form. The path has the length of each name, so that a name with a dot is not
+    /// mistaken for a nested attribute.
     /// </summary>
     private static void Visit(
         JsonElement value,
@@ -105,6 +79,11 @@ internal static class SensitiveSameValue
                 break;
             case JsonValueKind.Number or JsonValueKind.String or JsonValueKind.True or JsonValueKind.False:
                 action($"{path}\n{Comparable(value)}", marks, isMarked);
+                if (value.ValueKind == JsonValueKind.String && SensitiveJsonText.TryParse(value.GetString()) is { } parsed)
+                {
+                    Visit(parsed, marks, path, isMarked, action);
+                }
+
                 break;
         }
     }

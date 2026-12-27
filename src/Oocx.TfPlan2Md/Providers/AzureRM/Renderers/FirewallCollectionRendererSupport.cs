@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 
@@ -12,11 +13,6 @@ namespace Oocx.TfPlan2Md.Providers.AzureRM.Renderers;
 /// </summary>
 internal static class FirewallCollectionRendererSupport
 {
-    /// <summary>
-    /// Header attribute names rendered in the summary bar when unchanged or single-sided.
-    /// </summary>
-    private static readonly HashSet<string> HeaderAttributeNames = new(StringComparer.Ordinal) { "name", "priority", "action" };
-
     /// <summary>
     /// Resolves the preferred diff format for a render context.
     /// </summary>
@@ -33,16 +29,7 @@ internal static class FirewallCollectionRendererSupport
     /// <param name="changedHeaders">Set of changed header scalar names.</param>
     /// <returns><c>true</c> if the path should be excluded from the standard attribute table; otherwise <c>false</c>.</returns>
     internal static bool ShouldExcludePath(string path, HashSet<string> changedHeaders)
-    {
-        if (string.Equals(path, "rule", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("rule[", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("rule.", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        return HeaderAttributeNames.Contains(path) && !changedHeaders.Contains(path);
-    }
+        => Models.FirewallCollectionStructure.IsCollectionPath(path, changedHeaders);
 
     /// <summary>
     /// Identifies top-level collection header attributes whose before/after values differ on two-sided changes. A changed
@@ -52,24 +39,7 @@ internal static class FirewallCollectionRendererSupport
     /// <param name="change">The resource change model.</param>
     /// <returns>Set of changed header attribute names that belong in the Before/After attribute table.</returns>
     internal static HashSet<string> GetChangedHeaderAttributes(ResourceChangeModel change)
-    {
-        var changed = new HashSet<string>(StringComparer.Ordinal);
-        if (change.Action is TerraformActions.Create or TerraformActions.Delete or TerraformActions.Forget)
-        {
-            return changed;
-        }
-
-        foreach (var attribute in change.AttributeChanges)
-        {
-            if (HeaderAttributeNames.Contains(attribute.Name)
-                && AttributeChangeDetection.IsChanged(change, attribute))
-            {
-                changed.Add(attribute.Name);
-            }
-        }
-
-        return changed;
-    }
+        => Models.FirewallCollectionStructure.ChangedHeaders(change);
 
     /// <summary>
     /// Writes a collection header bar showing unchanged collection name, priority, and action fields.
@@ -118,32 +88,7 @@ internal static class FirewallCollectionRendererSupport
     /// <param name="useBefore">True to read before-state rows; false for after-state rows.</param>
     /// <returns><c>true</c> for single-sided actions; <c>false</c> for two-sided diff actions.</returns>
     internal static bool TryResolveSingleSideHeading(string action, string createHeading, out string heading, out bool useBefore)
-    {
-        if (string.Equals(action, TerraformActions.Create, StringComparison.OrdinalIgnoreCase))
-        {
-            heading = createHeading;
-            useBefore = false;
-            return true;
-        }
-
-        if (string.Equals(action, TerraformActions.Delete, StringComparison.OrdinalIgnoreCase))
-        {
-            heading = "Rules (being deleted)";
-            useBefore = true;
-            return true;
-        }
-
-        if (string.Equals(action, TerraformActions.Forget, StringComparison.OrdinalIgnoreCase))
-        {
-            heading = "Rules (removed from state)";
-            useBefore = true;
-            return true;
-        }
-
-        heading = string.Empty;
-        useBefore = false;
-        return false;
-    }
+        => Models.FirewallCollectionStructure.TryResolveSingleSideHeading(action, createHeading, out heading, out useBefore);
 
     /// <summary>
     /// Returns the change rows visible for the active action and <see cref="IRenderContext.ShowUnchangedValues"/> setting.
@@ -160,7 +105,7 @@ internal static class FirewallCollectionRendererSupport
         IRenderContext context,
         Func<T, string?> icon)
     {
-        if (context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace))
+        if (context.ShowUnchangedValues || change.Action is not (TerraformActions.Update or TerraformActions.Replace or TerraformActions.ReplaceKeep))
         {
             return rows is List<T> list ? list : [.. rows];
         }

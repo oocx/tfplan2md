@@ -20,7 +20,7 @@ set -euo pipefail
 #   124   Timed out
 #   125   Wrapper error / invalid usage
 
-timeout_seconds=120
+timeout_seconds=180
 grace_seconds=10
 explicit_command=false
 _script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -4,6 +4,7 @@ using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps.Models;
 
@@ -120,6 +121,12 @@ internal record VariableValues(
     /// (docs/issues/167-rendering-fixes/analysis.md, D2/D3).
     /// </summary>
     public IReadOnlySet<string> MaskedFields { get; init; } = new HashSet<string>();
+
+    /// <summary>
+    /// Gets the fields of this instance that are known only after apply. The HTML report shows them when a name occurs more
+    /// than once.
+    /// </summary>
+    public IReadOnlySet<string> UnknownFields { get; init; } = new HashSet<string>();
 
     /// <summary>
     /// Gets a value indicating whether a per-element sensitivity mark covers the name.

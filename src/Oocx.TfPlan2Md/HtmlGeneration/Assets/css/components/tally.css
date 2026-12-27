@@ -1,0 +1,22 @@
+/* The tally: one entry per resource, filtered like the cards, and counted by the toolbar's live count. It is laid out
+   but invisible, because an element without a box does not count (171 architecture §3.5.1). */
+@layer components {
+  @scope (.tally) {
+    /* The counter starts here, not on <main>: a size container's style containment keeps its own counter-reset
+       outside, so its descendants would not see it. The toolbar follows the tally and reads the count. */
+    :scope {
+      counter-reset: shown;
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      margin: 0;
+      padding: 0;
+    }
+
+    li[data-action] {
+      counter-increment: shown;
+    }
+  }
+}

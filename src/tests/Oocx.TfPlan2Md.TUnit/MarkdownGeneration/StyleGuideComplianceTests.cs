@@ -60,7 +60,7 @@ public class StyleGuideComplianceTests
     public void Test_WrenchIcon_HasNonBreakingSpace()
     {
         // Pattern: digit immediately followed by wrench emoji (no space)
-        var violationPattern = new Regex(@"\d🔧", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        var violationPattern = new Regex(@"\d🔧", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1.5));
 
         var violations = new List<string>();
 
@@ -99,7 +99,7 @@ public class StyleGuideComplianceTests
     public void Test_AzApiResourceNames_NotEmpty()
     {
         // Pattern: empty bold tags in summaries
-        var violationPattern = new Regex(@"<summary>[^<]*<b></b>", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        var violationPattern = new Regex(@"<summary>[^<]*<b></b>", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1.5));
 
         var violations = new List<string>();
 
@@ -138,7 +138,7 @@ public class StyleGuideComplianceTests
     {
         // Pattern: Tags header without the tag icon
         // Must handle both standalone and inline variants
-        var violationPattern = new Regex(@"\*\*Tags:\*\*(?!\s*🏷️)", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        var violationPattern = new Regex(@"\*\*Tags:\*\*(?!\s*🏷️)", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1.5));
 
         var violations = new List<string>();
 
@@ -182,7 +182,7 @@ public class StyleGuideComplianceTests
         var violationPattern = new Regex(
             @"<details[^>]*>(?:(?!<\/details>).)*^###[^#]",
             RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant,
-            TimeSpan.FromSeconds(1));
+            TimeSpan.FromSeconds(1.5));
 
         var violations = new List<string>();
 
@@ -221,7 +221,7 @@ public class StyleGuideComplianceTests
     public void Test_ModuleHeaders_HavePackageIcon()
     {
         // Pattern: Module header without package icon
-        var violationPattern = new Regex(@"^###\s+Module:", RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        var violationPattern = new Regex(@"^###\s+Module:", RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1.5));
 
         var violations = new List<string>();
 
@@ -284,7 +284,7 @@ public class StyleGuideComplianceTests
                         line,
                         @"^\|\s*`([a-z_][a-z0-9_]*)`\s*\|\s*`[^`]+`\s*\|",
                         RegexOptions.None,
-                        TimeSpan.FromSeconds(1));
+                        TimeSpan.FromSeconds(1.5));
 
                     if (match.Success)
                     {

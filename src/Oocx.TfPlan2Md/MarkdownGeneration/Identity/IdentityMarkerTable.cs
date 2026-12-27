@@ -1,38 +1,7 @@
 using System.Collections.Generic;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Identity;
-
-/// <summary>
-/// What a marker stands for.
-/// </summary>
-/// <param name="Rows">The legend rows the occurrence contributes (one, or every candidate of an ambiguous value).</param>
-/// <param name="SuffixId">The identifier appended as <c> (id)</c> on a same-name collision, or <c>null</c> when the
-/// occurrence never gets a suffix (ambiguous values).</param>
-/// <param name="CollisionName">The name compared for same-name collisions, or <c>null</c> for ambiguous values.</param>
-internal sealed record IdentityMarkerEntry(IReadOnlyList<IdentityLegendRow> Rows, string? SuffixId, string? CollisionName)
-{
-    /// <summary>
-    /// Builds an interning key that is equal for equal entries.
-    /// </summary>
-    /// <returns>The key.</returns>
-    internal string Key()
-    {
-        var parts = new List<string> { SuffixId ?? "\u0000", CollisionName ?? "\u0000" };
-        parts.AddRange(Flatten());
-        return string.Join('\u001F', parts);
-    }
-
-    /// <summary>Flattens the rows for the key.</summary>
-    private IEnumerable<string> Flatten()
-    {
-        foreach (var row in Rows)
-        {
-            yield return row.Name;
-            yield return row.Id;
-            yield return row.Source;
-        }
-    }
-}
 
 /// <summary>
 /// The run-scoped table of identity markers. Entries are interned, so the same identity in the same presentation
@@ -44,7 +13,7 @@ internal sealed record IdentityMarkerEntry(IReadOnlyList<IdentityLegendRow> Rows
 internal sealed class IdentityMarkerTable
 {
     /// <summary>The entries by index.</summary>
-    private readonly List<IdentityMarkerEntry> _entries = [];
+    private readonly List<DisplayIdentityReference> _entries = [];
 
     /// <summary>Entry indexes by key.</summary>
     private readonly Dictionary<string, int> _indexes = new(System.StringComparer.Ordinal);
@@ -57,9 +26,9 @@ internal sealed class IdentityMarkerTable
     /// </summary>
     /// <param name="entry">The entry.</param>
     /// <returns>The marker.</returns>
-    internal string Intern(IdentityMarkerEntry entry)
+    internal string Intern(DisplayIdentityReference entry)
     {
-        var key = entry.Key();
+        var key = Key(entry);
         lock (_lock)
         {
             if (!_indexes.TryGetValue(key, out var index))
@@ -79,7 +48,7 @@ internal sealed class IdentityMarkerTable
     /// <param name="index">The index from a marker.</param>
     /// <param name="entry">The entry.</param>
     /// <returns><c>true</c> when the index belongs to this table.</returns>
-    internal bool TryGet(int index, out IdentityMarkerEntry entry)
+    internal bool TryGet(int index, out DisplayIdentityReference entry)
     {
         lock (_lock)
         {
@@ -93,4 +62,14 @@ internal sealed class IdentityMarkerTable
         entry = null!;
         return false;
     }
+
+    /// <summary>
+    /// Builds an interning key that is equal for equal entries.
+    /// </summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The key.</returns>
+    private static string Key(DisplayIdentityReference entry)
+        => string.Join(
+            '\u001F',
+            new[] { entry.SuffixId ?? "\u0000", entry.Name ?? "\u0000" }.Concat(entry.Rows.SelectMany(static row => new[] { row.Name, row.Id, row.Source })));
 }

@@ -1,0 +1,552 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.0",
+ "planned_values": {
+  "root_module": {}
+ },
+ "resource_changes": [
+  {
+   "address": "azurerm_virtual_network.shop",
+   "mode": "managed",
+   "type": "azurerm_virtual_network",
+   "name": "shop",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod",
+     "name": "vnet-shop-prod",
+     "resource_group_name": "rg-shop-network",
+     "location": "westeurope",
+     "address_space": [
+      "10.20.0.0/20"
+     ],
+     "dns_servers": []
+    },
+    "after": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod",
+     "name": "vnet-shop-prod",
+     "resource_group_name": "rg-shop-network",
+     "location": "westeurope",
+     "address_space": [
+      "10.20.0.0/20"
+     ],
+     "dns_servers": [
+      "10.10.0.4"
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.web",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "web",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod/subnets/snet-web",
+     "name": "snet-web",
+     "resource_group_name": "rg-shop-network",
+     "virtual_network_name": "vnet-shop-prod",
+     "address_prefixes": [
+      "10.20.1.0/24"
+     ]
+    },
+    "after": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod/subnets/snet-web",
+     "name": "snet-web",
+     "resource_group_name": "rg-shop-network",
+     "virtual_network_name": "vnet-shop-prod",
+     "address_prefixes": [
+      "10.20.1.0/24"
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.data",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "data",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod/subnets/snet-data",
+     "name": "snet-data",
+     "resource_group_name": "rg-shop-network",
+     "virtual_network_name": "vnet-shop-prod",
+     "address_prefixes": [
+      "10.20.2.0/24"
+     ]
+    },
+    "after": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod/subnets/snet-data",
+     "name": "snet-data",
+     "resource_group_name": "rg-shop-network",
+     "virtual_network_name": "vnet-shop-prod",
+     "address_prefixes": [
+      "10.20.2.0/24"
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.app",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "app",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "snet-app",
+     "resource_group_name": "rg-shop-network",
+     "virtual_network_name": "vnet-shop-prod",
+     "address_prefixes": [
+      "10.20.4.0/24"
+     ]
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.batch",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "batch",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/virtualNetworks/vnet-shop-prod/subnets/snet-batch",
+     "name": "snet-batch",
+     "resource_group_name": "rg-shop-network",
+     "virtual_network_name": "vnet-shop-prod",
+     "address_prefixes": [
+      "10.20.9.0/24"
+     ]
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_network_security_group.web",
+   "mode": "managed",
+   "type": "azurerm_network_security_group",
+   "name": "web",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/networkSecurityGroups/nsg-web",
+     "name": "nsg-web",
+     "resource_group_name": "rg-shop-network",
+     "location": "westeurope",
+     "security_rule": [
+      {
+       "name": "allow-https",
+       "priority": 100,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "443",
+       "destination_port_ranges": [],
+       "source_address_prefix": "*",
+       "source_address_prefixes": [],
+       "destination_address_prefix": "10.20.1.0/24",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      },
+      {
+       "name": "allow-legacy-batch",
+       "priority": 130,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "8080",
+       "destination_port_ranges": [],
+       "source_address_prefix": "10.20.9.0/24",
+       "source_address_prefixes": [],
+       "destination_address_prefix": "10.20.1.0/24",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      },
+      {
+       "name": "allow-ssh",
+       "priority": 140,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "22",
+       "destination_port_ranges": [],
+       "source_address_prefix": "203.0.113.7/32",
+       "source_address_prefixes": [],
+       "destination_address_prefix": "10.20.1.0/24",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      },
+      {
+       "name": "deny-all",
+       "priority": 4000,
+       "direction": "Inbound",
+       "access": "Deny",
+       "protocol": "*",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "*",
+       "destination_port_ranges": [],
+       "source_address_prefix": "*",
+       "source_address_prefixes": [],
+       "destination_address_prefix": "*",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      }
+     ]
+    },
+    "after": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/providers/Microsoft.Network/networkSecurityGroups/nsg-web",
+     "name": "nsg-web",
+     "resource_group_name": "rg-shop-network",
+     "location": "westeurope",
+     "security_rule": [
+      {
+       "name": "allow-https",
+       "priority": 100,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "443",
+       "destination_port_ranges": [],
+       "source_address_prefix": "*",
+       "source_address_prefixes": [],
+       "destination_address_prefix": "10.20.1.0/24",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      },
+      {
+       "name": "allow-app",
+       "priority": 120,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "8080",
+       "destination_port_ranges": [],
+       "source_address_prefix": "10.20.4.0/24",
+       "source_address_prefixes": [],
+       "destination_address_prefix": "10.20.1.0/24",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      },
+      {
+       "name": "allow-legacy-batch",
+       "priority": 150,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "8080",
+       "destination_port_ranges": [],
+       "source_address_prefix": "10.20.9.0/24",
+       "source_address_prefixes": [],
+       "destination_address_prefix": "10.20.1.0/24",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      },
+      {
+       "name": "allow-ssh",
+       "priority": 140,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "22",
+       "destination_port_ranges": [],
+       "source_address_prefix": null,
+       "source_address_prefixes": [
+        "203.0.113.7/32",
+        "10.10.5.20/32",
+        "198.51.100.24/32"
+       ],
+       "destination_address_prefix": "10.20.1.0/24",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      },
+      {
+       "name": "deny-all",
+       "priority": 4000,
+       "direction": "Inbound",
+       "access": "Deny",
+       "protocol": "*",
+       "source_port_range": "*",
+       "source_port_ranges": [],
+       "destination_port_range": "*",
+       "destination_port_ranges": [],
+       "source_address_prefix": "*",
+       "source_address_prefixes": [],
+       "destination_address_prefix": "*",
+       "destination_address_prefixes": [],
+       "source_application_security_group_ids": [],
+       "destination_application_security_group_ids": [],
+       "description": ""
+      }
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_firewall_network_rule_collection.shop",
+   "mode": "managed",
+   "type": "azurerm_firewall_network_rule_collection",
+   "name": "shop",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/fw",
+     "name": "shop-to-shared",
+     "azure_firewall_name": "afw-hub",
+     "resource_group_name": "rg-hub",
+     "priority": 200,
+     "action": "Allow",
+     "rule": [
+      {
+       "name": "build-agents",
+       "description": "Deployments",
+       "source_addresses": [
+        "10.10.5.20",
+        "10.10.5.31"
+       ],
+       "source_ip_groups": [],
+       "destination_addresses": [
+        "10.20.1.0/24"
+       ],
+       "destination_fqdns": [],
+       "destination_ip_groups": [],
+       "destination_ports": [
+        "22"
+       ],
+       "protocols": [
+        "TCP"
+       ]
+      }
+     ]
+    },
+    "after": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/fw",
+     "name": "shop-to-shared",
+     "azure_firewall_name": "afw-hub",
+     "resource_group_name": "rg-hub",
+     "priority": 200,
+     "action": "Allow",
+     "rule": [
+      {
+       "name": "build-agents",
+       "description": "Deployments",
+       "source_addresses": [
+        "10.10.5.20",
+        "10.10.5.31"
+       ],
+       "source_ip_groups": [],
+       "destination_addresses": [
+        "10.20.1.0/24",
+        "10.20.4.0/24"
+       ],
+       "destination_fqdns": [],
+       "destination_ip_groups": [],
+       "destination_ports": [
+        "22"
+       ],
+       "protocols": [
+        "TCP"
+       ]
+      },
+      {
+       "name": "orders-database",
+       "description": "Orders database",
+       "source_addresses": [
+        "10.20.4.0/24"
+       ],
+       "source_ip_groups": [],
+       "destination_addresses": [
+        "10.20.2.5",
+        "10.30.8.0/24"
+       ],
+       "destination_fqdns": [],
+       "destination_ip_groups": [],
+       "destination_ports": [
+        "1433"
+       ],
+       "protocols": [
+        "TCP"
+       ]
+      },
+      {
+       "name": "partners",
+       "description": "Partner API",
+       "source_addresses": [
+        "10.0.0.0/8"
+       ],
+       "source_ip_groups": [],
+       "destination_addresses": [
+        "192.0.2.40"
+       ],
+       "destination_fqdns": [],
+       "destination_ip_groups": [],
+       "destination_ports": [
+        "443"
+       ],
+       "protocols": [
+        "TCP"
+       ]
+      }
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_route_table.shop",
+   "mode": "managed",
+   "type": "azurerm_route_table",
+   "name": "shop",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/rt",
+     "name": "rt-shop-prod",
+     "resource_group_name": "rg-shop-network",
+     "location": "westeurope",
+     "route": [
+      {
+       "name": "default",
+       "address_prefix": "0.0.0.0/0",
+       "next_hop_type": "VirtualAppliance",
+       "next_hop_in_ip_address": "10.10.0.4"
+      }
+     ]
+    },
+    "after": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-shop-network/rt",
+     "name": "rt-shop-prod",
+     "resource_group_name": "rg-shop-network",
+     "location": "westeurope",
+     "route": [
+      {
+       "name": "default",
+       "address_prefix": "0.0.0.0/0",
+       "next_hop_type": "VirtualAppliance",
+       "next_hop_in_ip_address": "10.10.0.4"
+      },
+      {
+       "name": "datacenter",
+       "address_prefix": "172.16.0.0/12",
+       "next_hop_type": "VirtualAppliance",
+       "next_hop_in_ip_address": "10.10.0.4"
+      }
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_private_dns_a_record.sql",
+   "mode": "managed",
+   "type": "azurerm_private_dns_a_record",
+   "name": "sql",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "sql-shop-prod",
+     "zone_name": "privatelink.database.windows.net",
+     "resource_group_name": "rg-hub",
+     "ttl": 300,
+     "records": [
+      "10.20.2.5"
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": {}
+   }
+  }
+ ],
+ "configuration": {
+  "root_module": {}
+ }
+}

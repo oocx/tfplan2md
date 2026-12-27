@@ -32,18 +32,20 @@ dotnet test --project src/tests/Oocx.TfPlan2Md.TUnit/ --treenode-filter /*/*/Arc
 
 ## Layer Definitions
 
-The tfplan2md codebase is organized into 8 architectural layers, each with specific responsibilities and allowed dependencies:
+The tfplan2md codebase is organized into 10 architectural layers, each with specific responsibilities and allowed dependencies:
 
 | Layer | Namespace | Purpose | Can Depend On | Cannot Depend On |
 |-------|-----------|---------|---------------|------------------|
 | **CLI** | `Oocx.TfPlan2Md.CLI` | Command-line interface, argument parsing, orchestration | All layers (orchestration) | - |
 | **Parsing** | `Oocx.TfPlan2Md.Parsing` | Terraform JSON parsing, domain model creation | None (core domain) | CLI, MarkdownGeneration, Providers, Platforms |
-| **MarkdownGeneration** | `Oocx.TfPlan2Md.MarkdownGeneration` | Template rendering, report building, markdown generation | Parsing, Platforms | Providers* |
+| **MarkdownGeneration** | `Oocx.TfPlan2Md.MarkdownGeneration` | Template rendering, report building, markdown generation | Parsing, Platforms, Reporting | Providers*, HtmlGeneration |
 | **Providers** | `Oocx.TfPlan2Md.Providers.*` | Provider-specific rendering (AzureRM, AzApi, AzureDevOps, AzureAD) | Parsing, MarkdownGeneration, Platforms | - |
 | **Platforms** | `Oocx.TfPlan2Md.Platforms.*` | Platform-specific rendering and metadata (Azure roles, principals, scopes, formatters) | Parsing, MarkdownGeneration | - |
 | **CodeAnalysis** | `Oocx.TfPlan2Md.CodeAnalysis` | SARIF parsing, security findings integration | Parsing | MarkdownGeneration |
 | **Diagnostics** | `Oocx.TfPlan2Md.Diagnostics` | Error reporting, diagnostic context | None | All domain layers |
 | **RenderTargets** | `Oocx.TfPlan2Md.RenderTargets` | Output target configuration (GitHub, Azure DevOps) | None | All domain layers |
+| **Reporting** | `Oocx.TfPlan2Md.Reporting.*` | Format-neutral review model shared by both renderers: the report, resource, attribute, drift and findings models, drift ignore rules, sensitive-value masking. The builder stages still live in `MarkdownGeneration` and move later (feature 171) | Parsing, CodeAnalysis, Platforms (neutral parts) | MarkdownGeneration, HtmlGeneration, Providers |
+| **HtmlGeneration** | `Oocx.TfPlan2Md.HtmlGeneration.*` | Self-contained HTML report: `HtmlWriter`, embedded assets, CSP | Reporting | MarkdownGeneration, Parsing, Providers, Platforms |
 
 *Known exemptions exist - see [Known Exemptions](#known-exemptions) section.
 
@@ -171,6 +173,36 @@ public class TerraformPlanParser
 **Rule:** The Diagnostics layer must not depend on any domain layer (CLI, Parsing, MarkdownGeneration, Providers, Platforms, CodeAnalysis).
 
 **Rationale:** Cross-cutting concerns like diagnostics should not depend on domain layers, ensuring they can be used anywhere without circular dependencies.
+
+### 2.0 report split (feature 171)
+
+Release 2.0 grows a format-neutral `Reporting` namespace out of `MarkdownGeneration`, so the markdown and HTML
+renderers read one model ([architecture §3.3](features/171-html-output/architecture.md#33-building-blocks)). The tests
+are in `ReportingBoundaryTests`; each also fails when its source namespace has no types.
+
+#### 16. Reporting → MarkdownGeneration, HtmlGeneration, Providers ❌
+
+**Rule:** The Reporting layer must not depend on either renderer or on the Providers layer.
+
+**Rationale:** Both renderers read the model; a dependency on one of them, or on provider views, would tie the model to one output. Move code into `Reporting` only together with what it needs.
+
+#### 17. HtmlGeneration → MarkdownGeneration, Parsing, Providers, Platforms ❌
+
+**Rule:** The HtmlGeneration layer must not depend on MarkdownGeneration, Parsing, Providers or Platforms.
+
+**Rationale:** The HTML renderer is independent of the markdown one and renders the masked model, never the raw plan, so sensitive values cannot reach the HTML file.
+
+#### 18. MarkdownGeneration → HtmlGeneration ❌
+
+**Rule:** The MarkdownGeneration layer must not depend on HtmlGeneration.
+
+**Rationale:** The renderers are independent; shared logic belongs in `Reporting`.
+
+#### 19. HtmlWriter.TrustedRaw only from HtmlGeneration.Assets ❌
+
+**Rule:** Only types in `Oocx.TfPlan2Md.HtmlGeneration.Assets` may call `HtmlWriter.TrustedRaw`, which writes markup unencoded.
+
+**Rationale:** Plan data must go through `Text()` and the attribute setters, which always encode. Only assets fixed at build time (the stylesheet, later scripts and SVG) may bypass encoding. NetArchTest sees type dependencies only, so this test reads the IL with Mono.Cecil (a NetArchTest dependency).
 
 ### Allowed Dependencies (Documentation)
 

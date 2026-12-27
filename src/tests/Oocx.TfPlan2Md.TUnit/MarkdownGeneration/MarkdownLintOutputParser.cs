@@ -16,7 +16,7 @@ internal static class MarkdownLintOutputParser
     private static readonly Regex ViolationPattern = new(
         @"^(?<file>[^\s:]+):(?<line>\d+)(?::\d+)?\s+(?:(?:error|warning)\s+)?(?<rule>MD\d+)/(?<names>\S+)\s+(?<message>.+)$",
         RegexOptions.CultureInvariant,
-        TimeSpan.FromSeconds(1));
+        TimeSpan.FromSeconds(1.5));
 
     /// <summary>
     /// Matches the <c>Linting: N file(s)</c> summary line.
@@ -24,7 +24,7 @@ internal static class MarkdownLintOutputParser
     private static readonly Regex LintedFileCountPattern = new(
         @"^Linting:\s+(?<count>\d+)\s+file\(s\)",
         RegexOptions.CultureInvariant | RegexOptions.Multiline,
-        TimeSpan.FromSeconds(1));
+        TimeSpan.FromSeconds(1.5));
 
     /// <summary>
     /// Matches the <c>Summary: N error(s)</c> summary line.
@@ -32,7 +32,7 @@ internal static class MarkdownLintOutputParser
     private static readonly Regex ErrorCountPattern = new(
         @"^Summary:\s+(?<count>\d+)\s+error\(s\)",
         RegexOptions.CultureInvariant | RegexOptions.Multiline,
-        TimeSpan.FromSeconds(1));
+        TimeSpan.FromSeconds(1.5));
 
     /// <summary>
     /// Ensures a batch file name can be linted and its violations attributed back to it.

@@ -1,0 +1,1201 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_changes": [
+    {
+      "address": "azurerm_resource_group.shop",
+      "mode": "managed",
+      "type": "azurerm_resource_group",
+      "name": "shop",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod",
+          "name": "rg-shop-prod",
+          "location": "westeurope"
+        },
+        "after": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod",
+          "name": "rg-shop-prod",
+          "location": "westeurope"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_resource_group.network",
+      "mode": "managed",
+      "type": "azurerm_resource_group",
+      "name": "network",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network",
+          "name": "rg-shop-prod-network",
+          "location": "westeurope"
+        },
+        "after": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network",
+          "name": "rg-shop-prod-network",
+          "location": "westeurope"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_management_group.platform",
+      "mode": "managed",
+      "type": "azurerm_management_group",
+      "name": "platform",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "/providers/Microsoft.Management/managementGroups/mg-platform",
+          "name": "mg-platform",
+          "display_name": "Platform",
+          "subscription_ids": [
+            "11111111-aaaa-4bbb-8ccc-000000000001"
+          ],
+          "parent_management_group_id": "/providers/Microsoft.Management/managementGroups/mg-example"
+        },
+        "after": {
+          "id": "/providers/Microsoft.Management/managementGroups/mg-platform",
+          "name": "mg-platform",
+          "display_name": "Platform",
+          "subscription_ids": [
+            "11111111-aaaa-4bbb-8ccc-000000000001"
+          ],
+          "parent_management_group_id": "/providers/Microsoft.Management/managementGroups/mg-example"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_key_vault.shop",
+      "mode": "managed",
+      "type": "azurerm_key_vault",
+      "name": "shop",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.KeyVault/vaults/kv-shop-prod",
+          "name": "kv-shop-prod",
+          "resource_group_name": "rg-shop-prod",
+          "location": "westeurope"
+        },
+        "after": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.KeyVault/vaults/kv-shop-prod",
+          "name": "kv-shop-prod",
+          "resource_group_name": "rg-shop-prod",
+          "location": "westeurope"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_account.shop",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "shop",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.Storage/storageAccounts/stshopprod",
+          "name": "stshopprod",
+          "resource_group_name": "rg-shop-prod",
+          "location": "westeurope"
+        },
+        "after": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.Storage/storageAccounts/stshopprod",
+          "name": "stshopprod",
+          "resource_group_name": "rg-shop-prod",
+          "location": "westeurope"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_mssql_server.shop",
+      "mode": "managed",
+      "type": "azurerm_mssql_server",
+      "name": "shop",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.Sql/servers/sql-shop-prod",
+          "name": "sql-shop-prod",
+          "resource_group_name": "rg-shop-prod",
+          "location": "westeurope"
+        },
+        "after": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.Sql/servers/sql-shop-prod",
+          "name": "sql-shop-prod",
+          "resource_group_name": "rg-shop-prod",
+          "location": "westeurope"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.audit",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "audit",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "scope": "/providers/Microsoft.Management/managementGroups/mg-example",
+          "principal_id": "a1000000-0000-4000-8000-000000000003",
+          "role_definition_name": "Reader"
+        },
+        "after": {
+          "scope": "/providers/Microsoft.Management/managementGroups/mg-example",
+          "principal_id": "a1000000-0000-4000-8000-000000000003",
+          "role_definition_name": "Reader"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.security",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "security",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/providers/Microsoft.Management/managementGroups/mg-partner",
+          "principal_id": "a1000000-0000-4000-8000-000000000007",
+          "role_definition_name": "Security Reader"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.team",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "team",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod",
+          "principal_id": "a1000000-0000-4000-8000-000000000002",
+          "role_definition_name": "Contributor"
+        },
+        "after": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001",
+          "principal_id": "a1000000-0000-4000-8000-000000000002",
+          "role_definition_name": "Contributor"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.deploy",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "deploy",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001",
+          "principal_id": "a1000000-0000-4000-8000-000000000001",
+          "role_definition_name": "Role Based Access Control Administrator",
+          "condition": "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {4633458b-17de-408a-b874-0445c86b69e6}))",
+          "condition_version": "2.0"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_pim_eligible_role_assignment.oncall",
+      "mode": "managed",
+      "type": "azurerm_pim_eligible_role_assignment",
+      "name": "oncall",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod",
+          "principal_id": "a1000000-0000-4000-8000-000000000004",
+          "role_definition_name": "Owner"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.anna",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "anna",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.Sql/servers/sql-shop-prod",
+          "principal_id": "a1000000-0000-4000-8000-000000000005",
+          "role_definition_name": "Contributor"
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.backup",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "backup",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.Storage/storageAccounts/stshopprod",
+          "principal_id": "a1000000-0000-4000-8000-000000000006",
+          "role_definition_name": "Storage Account Backup Contributor"
+        },
+        "after": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.Storage/storageAccounts/stshopprod",
+          "principal_id": "a1000000-0000-4000-8000-000000000006",
+          "role_definition_name": "Storage Account Backup Contributor"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.backup_kv",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "backup_kv",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.KeyVault/vaults/kv-shop-prod",
+          "principal_id": "a1000000-0000-4000-8000-000000000006",
+          "role_definition_name": "Key Vault Reader"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.test",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "test",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "scope": "/subscriptions/22222222-aaaa-4bbb-8ccc-000000000002",
+          "principal_id": "a1000000-0000-4000-8000-000000000002",
+          "role_definition_name": "Owner"
+        },
+        "after": {
+          "scope": "/subscriptions/22222222-aaaa-4bbb-8ccc-000000000002",
+          "principal_id": "a1000000-0000-4000-8000-000000000002",
+          "role_definition_name": "Owner"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_user_assigned_identity.orders",
+      "mode": "managed",
+      "type": "azurerm_user_assigned_identity",
+      "name": "orders",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "id-orders",
+          "resource_group_name": "rg-shop-orders",
+          "location": "westeurope"
+        },
+        "after_unknown": {
+          "id": true,
+          "principal_id": true,
+          "client_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_resource_group.orders",
+      "mode": "managed",
+      "type": "azurerm_resource_group",
+      "name": "orders",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "rg-shop-orders",
+          "location": "westeurope"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_account.orders",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "orders",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "stshoporders",
+          "resource_group_name": "rg-shop-orders",
+          "location": "westeurope",
+          "account_tier": "Standard",
+          "account_replication_type": "ZRS"
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.orders_rg",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "orders_rg",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": null,
+          "principal_id": null,
+          "role_definition_name": "Reader"
+        },
+        "after_unknown": {
+          "scope": true,
+          "principal_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.orders_blob",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "orders_blob",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": null,
+          "principal_id": null,
+          "role_definition_name": "Storage Blob Data Contributor"
+        },
+        "after_unknown": {
+          "scope": true,
+          "principal_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.orders_kv",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "orders_kv",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod/providers/Microsoft.KeyVault/vaults/kv-shop-prod",
+          "principal_id": null,
+          "role_definition_name": "Key Vault Secrets User"
+        },
+        "after_unknown": {
+          "principal_id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.vendor",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "vendor",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "scope": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod",
+          "principal_id": "a1000000-0000-4000-8000-000000000005",
+          "role_definition_name": "Reader"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "principal_id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.web",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "web",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network/providers/Microsoft.Network/networkSecurityGroups/nsg-web",
+          "name": "nsg-web",
+          "resource_group_name": "rg-shop-prod-network",
+          "location": "westeurope",
+          "security_rule": [
+            {
+              "name": "allow-https",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "443",
+              "destination_port_ranges": [],
+              "source_address_prefix": "Internet",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.1.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "allow-ssh-office",
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "22",
+              "destination_port_ranges": [],
+              "source_address_prefix": "203.0.113.0/24",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.1.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "deny-partner",
+              "priority": 200,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "*",
+              "destination_port_ranges": [],
+              "source_address_prefix": "198.51.100.0/24",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "*",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            }
+          ]
+        },
+        "after": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network/providers/Microsoft.Network/networkSecurityGroups/nsg-web",
+          "name": "nsg-web",
+          "resource_group_name": "rg-shop-prod-network",
+          "location": "westeurope",
+          "security_rule": [
+            {
+              "name": "allow-https",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "443",
+              "destination_port_ranges": [],
+              "source_address_prefix": "Internet",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.1.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "allow-management",
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "",
+              "destination_port_ranges": [
+                "22",
+                "3389"
+              ],
+              "source_address_prefix": "*",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.1.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "deny-partner",
+              "priority": 200,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "*",
+              "destination_port_ranges": [],
+              "source_address_prefix": "198.51.100.0/24",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "*",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "allow-partner-api",
+              "priority": 300,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "8443",
+              "destination_port_ranges": [],
+              "source_address_prefix": "198.51.100.0/24",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.1.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "allow-metrics",
+              "priority": 310,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "9000-9100",
+              "destination_port_ranges": [],
+              "source_address_prefix": "AzureMonitor",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.2.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.app",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "app",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network/providers/Microsoft.Network/networkSecurityGroups/nsg-app",
+          "name": "nsg-app",
+          "resource_group_name": "rg-shop-prod-network",
+          "location": "westeurope",
+          "security_rule": [
+            {
+              "name": "allow-web",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "",
+              "destination_port_ranges": [
+                "8080",
+                "8443"
+              ],
+              "source_address_prefix": "10.20.1.0/24",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.2.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "deny-out",
+              "priority": 4000,
+              "direction": "Outbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "*",
+              "destination_port_ranges": [],
+              "source_address_prefix": "*",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "Internet",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            }
+          ]
+        },
+        "after": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network/providers/Microsoft.Network/networkSecurityGroups/nsg-app",
+          "name": "nsg-app",
+          "resource_group_name": "rg-shop-prod-network",
+          "location": "westeurope",
+          "security_rule": [
+            {
+              "name": "allow-web",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "",
+              "destination_port_ranges": [
+                "8080",
+                "8443"
+              ],
+              "source_address_prefix": "10.20.1.0/24",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.2.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "allow-asg",
+              "priority": 150,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "5432",
+              "destination_port_ranges": [],
+              "source_address_prefix": "",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "10.20.3.0/24",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [
+                "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network/providers/Microsoft.Network/applicationSecurityGroups/asg-workers"
+              ],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "allow-packages",
+              "priority": 3000,
+              "direction": "Outbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "443",
+              "destination_port_ranges": [],
+              "source_address_prefix": "10.20.2.0/24",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "Storage.WestEurope",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "deny-out",
+              "priority": 4000,
+              "direction": "Outbound",
+              "access": "Deny",
+              "protocol": "*",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "*",
+              "destination_port_ranges": [],
+              "source_address_prefix": "*",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "Internet",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.jobs",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "jobs",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network/providers/Microsoft.Network/networkSecurityGroups/nsg-jobs",
+          "name": "nsg-jobs",
+          "resource_group_name": "rg-shop-prod-network",
+          "location": "westeurope",
+          "security_rule": [
+            {
+              "name": "allow-ping",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Icmp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "*",
+              "destination_port_ranges": [],
+              "source_address_prefix": "10.0.0.0/8",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "*",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            },
+            {
+              "name": "allow-v6",
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "443",
+              "destination_port_ranges": [],
+              "source_address_prefix": "2001:db8::/32",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "*",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            }
+          ]
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.legacy",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "legacy",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "id": "/subscriptions/11111111-aaaa-4bbb-8ccc-000000000001/resourceGroups/rg-shop-prod-network/providers/Microsoft.Network/networkSecurityGroups/nsg-legacy",
+          "name": "nsg-legacy",
+          "resource_group_name": "rg-shop-prod-network",
+          "location": "westeurope",
+          "security_rule": [
+            {
+              "name": "allow-rdp",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_port_range": "*",
+              "source_port_ranges": [],
+              "destination_port_range": "3389",
+              "destination_port_ranges": [],
+              "source_address_prefix": "*",
+              "source_address_prefixes": [],
+              "destination_address_prefix": "*",
+              "destination_address_prefixes": [],
+              "source_application_security_group_ids": [],
+              "destination_application_security_group_ids": [],
+              "description": ""
+            }
+          ]
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_resource_group.shop",
+          "mode": "managed",
+          "type": "azurerm_resource_group",
+          "name": "shop",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_resource_group.network",
+          "mode": "managed",
+          "type": "azurerm_resource_group",
+          "name": "network",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_management_group.platform",
+          "mode": "managed",
+          "type": "azurerm_management_group",
+          "name": "platform",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_key_vault.shop",
+          "mode": "managed",
+          "type": "azurerm_key_vault",
+          "name": "shop",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_storage_account.shop",
+          "mode": "managed",
+          "type": "azurerm_storage_account",
+          "name": "shop",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_mssql_server.shop",
+          "mode": "managed",
+          "type": "azurerm_mssql_server",
+          "name": "shop",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_role_assignment.audit",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "audit",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_role_assignment.security",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "security",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_role_assignment.team",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "team",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_role_assignment.deploy",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "deploy",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_pim_eligible_role_assignment.oncall",
+          "mode": "managed",
+          "type": "azurerm_pim_eligible_role_assignment",
+          "name": "oncall",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_role_assignment.anna",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "anna",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_role_assignment.backup",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "backup",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_role_assignment.backup_kv",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "backup_kv",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_role_assignment.test",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "test",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_user_assigned_identity.orders",
+          "mode": "managed",
+          "type": "azurerm_user_assigned_identity",
+          "name": "orders",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_resource_group.orders",
+          "mode": "managed",
+          "type": "azurerm_resource_group",
+          "name": "orders",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_storage_account.orders",
+          "mode": "managed",
+          "type": "azurerm_storage_account",
+          "name": "orders",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.orders.name",
+                "azurerm_resource_group.orders"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_role_assignment.orders_rg",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "orders_rg",
+          "expressions": {
+            "scope": {
+              "references": [
+                "azurerm_resource_group.orders.id",
+                "azurerm_resource_group.orders"
+              ]
+            },
+            "principal_id": {
+              "references": [
+                "azurerm_user_assigned_identity.orders.principal_id",
+                "azurerm_user_assigned_identity.orders"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_role_assignment.orders_blob",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "orders_blob",
+          "expressions": {
+            "scope": {
+              "references": [
+                "azurerm_storage_account.orders.id",
+                "azurerm_storage_account.orders"
+              ]
+            },
+            "principal_id": {
+              "references": [
+                "azurerm_user_assigned_identity.orders.principal_id",
+                "azurerm_user_assigned_identity.orders"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_role_assignment.orders_kv",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "orders_kv",
+          "expressions": {
+            "principal_id": {
+              "references": [
+                "azurerm_user_assigned_identity.orders.principal_id",
+                "azurerm_user_assigned_identity.orders"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_role_assignment.vendor",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "vendor",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_network_security_group.web",
+          "mode": "managed",
+          "type": "azurerm_network_security_group",
+          "name": "web",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_network_security_group.app",
+          "mode": "managed",
+          "type": "azurerm_network_security_group",
+          "name": "app",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_network_security_group.jobs",
+          "mode": "managed",
+          "type": "azurerm_network_security_group",
+          "name": "jobs",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_network_security_group.legacy",
+          "mode": "managed",
+          "type": "azurerm_network_security_group",
+          "name": "legacy",
+          "expressions": {}
+        }
+      ]
+    }
+  }
+}

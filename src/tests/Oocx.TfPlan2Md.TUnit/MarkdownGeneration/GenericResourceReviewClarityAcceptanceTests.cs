@@ -11,6 +11,7 @@ using Oocx.TfPlan2Md.Providers.AzureDevOps;
 using Oocx.TfPlan2Md.Providers.AzureRM;
 using Oocx.TfPlan2Md.Providers.MsGraph;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
 using Oocx.TfPlan2Md.Tests.TestData;
 using TUnit.Core;
 

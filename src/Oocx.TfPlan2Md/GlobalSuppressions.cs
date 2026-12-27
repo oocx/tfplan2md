@@ -125,7 +125,7 @@ using System.Diagnostics.CodeAnalysis;
     Justification = "Baseline for docs/features/046-code-quality-metrics-enforcement/.",
     Scope = "member",
     Target = "~M:Oocx.TfPlan2Md.MarkdownGeneration.Summaries.ResourceSummaryBuilder.BuildCreateSummary(" +
-             "Oocx.TfPlan2Md.MarkdownGeneration.ResourceChangeModel)")]
+             "Oocx.TfPlan2Md.Reporting.ResourceChangeModel)")]
 
 [assembly: SuppressMessage(
     "Maintainability",

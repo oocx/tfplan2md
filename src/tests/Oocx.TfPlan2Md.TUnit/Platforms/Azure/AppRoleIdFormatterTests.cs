@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Platforms.Azure;
@@ -22,7 +23,7 @@ public class AppRoleIdFormatterTests
             "azuread", "azuread_app_role_assignment", "app_role_id",
             "df021288-bdef-4463-88db-98f22de89214");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().Be("`🛡️\u00a0User.Read.All (df021288-bdef-4463-88db-98f22de89214)`");
     }
@@ -38,7 +39,7 @@ public class AppRoleIdFormatterTests
             "azuread", "azuread_app_role_assignment", "app_role_id",
             "99999999-9999-9999-9999-999999999999");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().BeNull();
     }
@@ -56,7 +57,7 @@ public class AppRoleIdFormatterTests
         var context = new ServiceResolutionContext(
             "azuread", "azuread_app_role_assignment", "app_role_id", value);
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().BeNull();
     }
@@ -72,7 +73,7 @@ public class AppRoleIdFormatterTests
             "azuread", "azuread_app_role_assignment", "app_role_id",
             "7ab1d382-f21e-4acd-a863-ba3e13f7da61");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().Contain("Directory.Read.All");
         result.Should().Contain("🛡️");
@@ -92,7 +93,7 @@ public class AppRoleIdFormatterTests
             "azuread", "azuread_app_role_assignment", "app_role_id",
             "fb221be6-99f2-473f-bd32-01c6a0e9ca3b");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().Be("`🛡️\u00a0Policy.ReadWrite.Authorization (fb221be6-99f2-473f-bd32-01c6a0e9ca3b)`");
     }

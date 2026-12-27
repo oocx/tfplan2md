@@ -2,6 +2,7 @@ using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Providers.AzureRM;
 
@@ -32,7 +33,7 @@ internal sealed class RoleDefinitionFormatter : IValueFormatter
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
     /// <returns>A formatted role string when handled; otherwise null.</returns>
-    public string? TryFormat(ServiceResolutionContext context)
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -49,12 +50,12 @@ internal sealed class RoleDefinitionFormatter : IValueFormatter
 
         // Name only with a legend row when identity resolution is on (feature 147, decision R3).
         if (roleInfo.Source is not null
-            && context.Identity?.FormatTable(MarkdownGeneration.Identity.IdentityIcons.Role, roleInfo.Name, roleInfo.Id, roleInfo.Source) is { } resolved)
+            && context.Identity?.NameDisplay(MarkdownGeneration.Identity.IdentityIcons.Role, roleInfo.Name, roleInfo.Id, roleInfo.Source) is { } resolved)
         {
             return resolved;
         }
 
         var roleText = $"🛡️{MarkdownHelpers.NonBreakingSpace}{roleInfo.FullName}";
-        return MarkdownHelpers.FormatCodeTable(roleText);
+        return DisplayValue.Code(roleText);
     }
 }

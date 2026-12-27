@@ -1,6 +1,6 @@
 {
   "format_version": "1.2",
-  "terraform_version": "1.14.0",
+  "terraform_version": "1.17.3",
   "timestamp": "2025-12-20T14:30:00Z",
   "resource_changes": [
     {
@@ -667,7 +667,8 @@
         "before_sensitive": {},
         "after_sensitive": {},
         "replace_paths": [["address_prefixes", 0]]
-      }
+      },
+      "action_reason": "replace_because_cannot_update"
     },
     {
       "address": "module.network.azurerm_network_security_group.app",
@@ -742,9 +743,42 @@
         "before_sensitive": {},
         "after_sensitive": {},
         "replace_paths": [["security_rule"]]
-      }
+      },
+      "action_reason": "replace_because_cannot_update"
     },
 
+    {
+      "address": "azurerm_storage_account.archive",
+      "module_address": null,
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "archive",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["create", "forget"],
+        "before": {
+          "name": "sttfplan2mdarchive",
+          "resource_group_name": "rg-tfplan2md-demo",
+          "location": "eastus",
+          "account_tier": "Standard",
+          "account_replication_type": "LRS",
+          "tags": { "environment": "demo" }
+        },
+        "after": {
+          "name": "sttfplan2mdarchiveweu",
+          "resource_group_name": "rg-tfplan2md-demo",
+          "location": "westeurope",
+          "account_tier": "Standard",
+          "account_replication_type": "LRS",
+          "tags": { "environment": "demo" }
+        },
+        "after_unknown": { "id": true },
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": [["location"], ["name"]]
+      },
+      "action_reason": "replace_because_cannot_update"
+    },
     {
       "address": "azurerm_storage_account.legacy",
       "module_address": null,
@@ -766,7 +800,8 @@
         "after_unknown": {},
         "before_sensitive": {},
         "after_sensitive": {}
-      }
+      },
+      "action_reason": "delete_because_no_resource_config"
     },
     {
       "address": "module.security.azurerm_role_assignment.obsolete",
@@ -788,7 +823,8 @@
         "after_unknown": {},
         "before_sensitive": {},
         "after_sensitive": {}
-      }
+      },
+      "action_reason": "delete_because_no_resource_config"
     },
     {
       "address": "module.network.azurerm_virtual_network.decom",
@@ -809,7 +845,8 @@
         "after_unknown": {},
         "before_sensitive": {},
         "after_sensitive": {}
-      }
+      },
+      "action_reason": "delete_because_no_resource_config"
     },
 
     {
@@ -1741,6 +1778,56 @@
         "before_sensitive": false,
         "after_sensitive": false
       }
+    }
+  ],
+  "action_invocations": [
+    {
+      "address": "action.azapi_resource_action.rotate_key",
+      "type": "azapi_resource_action",
+      "name": "rotate_key",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "lifecycle_action_trigger": {
+        "triggering_resource_address": "azurerm_storage_account.data",
+        "action_trigger_event": "after_update",
+        "action_trigger_block_index": 0,
+        "actions_list_index": 0,
+        "on_failure": "ActionOnFailureContinue"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "address": { "kind": "check", "name": "app_certificate", "to_display": "check.app_certificate" },
+      "status": "fail",
+      "instances": [
+        {
+          "address": { "to_display": "check.app_certificate" },
+          "status": "fail",
+          "problems": [
+            { "message": "The certificate of app.example.com expires in 5 days." }
+          ]
+        }
+      ]
+    },
+    {
+      "address": { "kind": "check", "module": "module.network", "name": "dns_record", "to_display": "module.network.check.dns_record" },
+      "status": "unknown",
+      "instances": [
+        {
+          "address": { "module": "module.network", "to_display": "module.network.check.dns_record" },
+          "status": "unknown"
+        }
+      ]
+    },
+    {
+      "address": { "kind": "var", "name": "environment", "to_display": "var.environment" },
+      "status": "pass",
+      "instances": [
+        {
+          "address": { "to_display": "var.environment" },
+          "status": "pass"
+        }
+      ]
     }
   ],
   "configuration": {

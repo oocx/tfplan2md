@@ -1,0 +1,8 @@
+/* A table of text and values (outputs, findings, plan inputs, the same data as a drawing) that takes the whole width. */
+@layer components {
+  @scope (.stacked) {
+    :scope {
+      inline-size: 100%;
+    }
+  }
+}

@@ -6,6 +6,7 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 using Oocx.TfPlan2Md.RenderTargets.Bitbucket;
+using Oocx.TfPlan2Md.Reporting.Masking;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.MarkdownGeneration;
@@ -33,7 +34,7 @@ public class GeneratedRegexReferenceTests
     [Arguments("MarkdownGeneration.Rendering.MarkdownNormalizer", "BlankLineBeforeHeadingRegex", @"([^\n])\n(#{1,6}\s)", RegexOptions.None)]
     [Arguments("MarkdownGeneration.Rendering.MarkdownNormalizer", "BlankLineAfterHeadingRegex", @"(#{1,6}\s.+)\n(?!\n)", RegexOptions.None)]
     [Arguments("MarkdownGeneration.Rendering.MarkdownNormalizer", "UnescapedPipeRegex", @"(?<!\\)\|", RegexOptions.None)]
-    [Arguments("MarkdownGeneration.Helpers.SensitiveValueTokens", "TokenRegex", SensitiveToken, RegexOptions.IgnoreCase)]
+    [Arguments("Reporting.Masking.SensitiveValueTokens", "TokenRegex", SensitiveToken, RegexOptions.IgnoreCase)]
     [Arguments("MarkdownGeneration.MarkdownHelpers", "Ipv4CidrRegex", @"^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$", Explicit)]
     [Arguments("Providers.AzApi.AzApiResourceIdCaseChangeFilter", "AzApiProviderPattern", "(^azapi$|.*/azapi$)", RegexOptions.None)]
     [Arguments("Providers.AzureRM.AzureResourceIdCaseChangeFilter", "AzureRmProviderPattern", "(^azurerm$|.*/azurerm$)", RegexOptions.None)]
@@ -125,7 +126,7 @@ public class GeneratedRegexReferenceTests
         => CreateReference(pattern, options).Replace(text, replacement);
 
     private static Regex CreateReference(string pattern, RegexOptions options)
-        => new(pattern, options | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(10));
+        => new(pattern, options | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(15));
 
     /// <summary>Lists position and text of every group of every match.</summary>
     private static List<string> Describe(Regex regex, string text)

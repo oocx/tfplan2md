@@ -1,0 +1,87 @@
+/* Which traffic a security group allows (Providers/AzureRM/Html/TrafficMatrixView.cs). A narrow card scrolls the
+   table; its caption and the names of the rows stay in view. */
+@layer components {
+  @scope (.traffic-matrix) {
+    :scope {
+      overflow-x: auto;
+      scroll-padding-inline-start: 13rem;
+      margin-block: 0.75rem;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 3px;
+    }
+
+    /* As wide as the card at most: without the padding beside the matrix. */
+    caption {
+      position: sticky;
+      inset-inline-start: 0;
+      inline-size: fit-content;
+      max-inline-size: calc(100cqi - 1.5rem);
+      font-weight: 600;
+      text-align: start;
+    }
+
+    th, td {
+      border: 0;
+      background: none;
+    }
+
+    /* On top of the results, also of one that stays in view itself (below). */
+    tr > :first-child {
+      position: sticky;
+      z-index: 1;
+      inset-inline-start: 0;
+      min-inline-size: 12rem;
+      max-inline-size: 16rem;
+      background: var(--bg);
+      overflow-wrap: anywhere;
+    }
+
+    td {
+      min-inline-size: 7.5rem;
+      padding: 0;
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+    }
+
+    small {
+      display: block;
+      color: var(--fg-muted);
+      font-weight: 400;
+    }
+
+    button {
+      display: block;
+      inline-size: 100%;
+      min-block-size: 3rem;
+      padding: 0.4rem 0.6rem;
+      text-align: start;
+      text-decoration: none;
+    }
+
+    /* One result for several columns stays in view when the table scrolls. */
+    [colspan] button {
+      position: sticky;
+      inset-inline-start: 12rem;
+      inline-size: fit-content;
+    }
+
+    [data-c] {
+      outline: 2px solid var(--fg-muted);
+      outline-offset: -2px;
+    }
+
+    [data-c="open"] {
+      background: var(--del-bg);
+      outline-color: var(--delete);
+    }
+
+    [data-c="close"] {
+      background: var(--ins-bg);
+      outline-color: var(--create);
+    }
+  }
+}

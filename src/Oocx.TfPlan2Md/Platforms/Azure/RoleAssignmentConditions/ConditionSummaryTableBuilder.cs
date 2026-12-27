@@ -22,9 +22,9 @@ internal static class ConditionSummaryTableBuilder
     internal static ConditionSummaryTable Build(DelegationCondition condition, string? label, ConditionReferences references) => new(
         label,
         [
-            Row("Assign roles (`roleAssignments/write`)", condition.Write, references),
-            Row("Remove roles (`roleAssignments/delete`)", condition.Delete, references),
-            new ConditionSummaryRow("Any other action", NotRestricted, string.Empty, string.Empty),
+            Row("Assign roles (" + ConditionText.Code("roleAssignments/write") + ")", condition.Write, references),
+            Row("Remove roles (" + ConditionText.Code("roleAssignments/delete") + ")", condition.Delete, references),
+            new ConditionSummaryRow(ConditionText.Literal("Any other action"), ConditionText.Literal(NotRestricted), ConditionText.Empty, ConditionText.Empty),
         ]);
 
     /// <summary>
@@ -36,7 +36,7 @@ internal static class ConditionSummaryTableBuilder
         => references.All
             .Select(reference => new ConditionReferenceRow(
                 reference.Id,
-                reference.DisplayName is null ? NotResolved : ConditionCellFormatter.EscapeText(reference.DisplayName)))
+                reference.DisplayName is null ? ConditionText.Literal(NotResolved) : ConditionText.Text(reference.DisplayName)))
             .ToList();
 
     /// <summary>
@@ -46,9 +46,9 @@ internal static class ConditionSummaryTableBuilder
     /// <param name="clause">The clause, or <c>null</c> when the action is not restricted.</param>
     /// <param name="references">The resolved references.</param>
     /// <returns>The row.</returns>
-    private static ConditionSummaryRow Row(string action, DelegationClause? clause, ConditionReferences references)
+    private static ConditionSummaryRow Row(ConditionText action, DelegationClause? clause, ConditionReferences references)
         => clause is null
-            ? new ConditionSummaryRow(action, NotRestricted, string.Empty, string.Empty)
+            ? new ConditionSummaryRow(action, ConditionText.Literal(NotRestricted), ConditionText.Empty, ConditionText.Empty)
             : new ConditionSummaryRow(
                 action,
                 ConditionCellFormatter.FormatCell(clause.Roles, ConstraintDimension.Roles, references),

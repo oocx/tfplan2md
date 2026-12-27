@@ -211,6 +211,15 @@ module.exports = [
         compact: true
       },
       {
+        slug: "html-report",
+        title: "HTML Report (2.0 pre-release)",
+        icon: "assets/icons/plan-summary.svg",
+        href: "html-report.html",
+        linkLabel: "Learn more",
+        description: "One self-contained, interactive file with filters, search, and a navigator, to attach to pull requests and pipeline runs.",
+        compact: true
+      },
+      {
         slug: "container-support",
         title: "Container Support",
         icon: "assets/icons/container-support.svg",

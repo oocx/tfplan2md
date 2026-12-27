@@ -8,23 +8,27 @@
 # Usage:
 #   scripts/review-report.sh --result <review.json> --report <code-review.md> \
 #       --reviewer "<label shown in the report>" --base <ref> --via "<summary text>" \
-#       [--raw <reviewer CLI output>]
+#       [--raw <reviewer CLI output>] [--title <work item name>] [--report-only]
 #
 # --raw is the reviewer CLI's own JSON envelope; its token and duration figures
 # are printed and recorded as the review's cost.
+# --title names the work item in the report heading (default: the report's folder).
 #
-# Reads and advances the work item that WORK_ITEM_OVERRIDE (or the branch) names.
+# Reads and advances the work item that WORK_ITEM_OVERRIDE (or the branch) names,
+# unless --report-only: then state.json and work-protocol.md are never read or
+# changed, and a REWORK is reported but not routed.
 #
 # Exit codes:
 #   0  APPROVED
 #   1  REWORK (an APPROVED verdict with a Blocker finding counts as REWORK)
+#   4  invalid arguments, or the report could not be written
 set -euo pipefail
 # shellcheck source=scripts/workflow-lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/workflow-lib.sh"
 
 require_jq
 
-RESULT="" REPORT="" REVIEWER="" BASE="" VIA="" RAW=""
+RESULT="" REPORT="" REVIEWER="" BASE="" VIA="" RAW="" TITLE="" REPORT_ONLY=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --result)   RESULT="$2"; shift 2 ;;
@@ -33,12 +37,14 @@ while [ $# -gt 0 ]; do
         --base)     BASE="$2"; shift 2 ;;
         --via)      VIA="$2"; shift 2 ;;
         --raw)      RAW="$2"; shift 2 ;;
+        --title)    TITLE="$2"; shift 2 ;;
+        --report-only) REPORT_ONLY=1; shift ;;
         -h|--help)  sed -n '2,20p' "$0"; exit 0 ;;
-        *) die "unknown argument: $1" ;;
+        *) usage_die "unknown argument: $1" ;;
     esac
 done
 [ -f "$RESULT" ] && [ -n "$REPORT" ] && [ -n "$REVIEWER" ] && [ -n "$BASE" ] \
-    || die "--result, --report, --reviewer and --base are required"
+    || usage_die "--result, --report, --reviewer and --base are required"
 
 VERDICT="$(jq -r '.verdict' "$RESULT")"
 BLOCKERS="$(jq '[(.findings // [])[] | select(.severity == "Blocker")] | length' "$RESULT")"
@@ -126,7 +132,7 @@ md_normalize() {
 indent() { sed -e 's/^\(.\)/  \1/'; }
 
 render() {
-    echo "# Code Review: $(basename "$(dirname "$REPORT")")"
+    echo "# Code Review: ${TITLE:-$(basename "$(dirname "$REPORT")")}"
     echo
     echo "**Reviewer:** $REVIEWER · **Base:** \`$BASE\` · **Date:** $(date +%Y-%m-%d)"
     echo
@@ -177,7 +183,10 @@ render() {
 
 # A blank line inside a list item (from a multi-paragraph detail) followed by
 # the next item is still a valid list; collapse any run the pieces produced.
-render | cat -s > "$REPORT"
+# A write failure must not exit 1, which callers read as REWORK.
+if ! { mkdir -p "$(dirname "$REPORT")" && render | cat -s > "$REPORT"; }; then
+    usage_die "could not write the report to $REPORT"
+fi
 
 echo "Wrote ${REPORT#"$REPO_ROOT"/}"
 SEVERITIES="$(jq -r '"Findings: " + ([(.findings // [])[] | .severity] | group_by(.) | map("\(length) \(.[0])") | join(", ") // "none")' "$RESULT")"
@@ -204,6 +213,12 @@ fi
 # Every entry needs a Cost line (workflow-gate.sh work-protocol), so say when
 # the reviewer CLI reported none rather than leaving it out.
 [ ${#COST_ARGS[@]} -gt 0 ] || COST_ARGS=(--cost-unavailable "reviewer CLI reported no usage")
+
+if [ "$REPORT_ONLY" -eq 1 ]; then
+    [ "$VERDICT" = "APPROVED" ] || echo "note: --report-only — REWORK not routed; fix the findings as ordinary commits." >&2
+    [ "$VERDICT" = "APPROVED" ]
+    exit
+fi
 
 # The reviewer is a subprocess and cannot append its own work-protocol entry,
 # but completion still has exactly one owner, so this does it on the role's

@@ -72,7 +72,7 @@ internal static partial class MarkdownHelpers
         }
 
         var context = new ServiceResolutionContext(providerName, resourceType, attributeName, input);
-        return string.IsNullOrWhiteSpace(valueFormatterRegistry.TryFormat(context));
+        return valueFormatterRegistry.TryFormat(context) is not { IsBlank: false };
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ internal static partial class MarkdownHelpers
         if (valueFormatterRegistry is not null)
         {
             var context = new ServiceResolutionContext(providerName, null, null, value);
-            var formatted = valueFormatterRegistry.TryFormat(context);
+            var formatted = valueFormatterRegistry.TryFormatTable(context);
             if (!string.IsNullOrEmpty(formatted))
             {
                 return formatted;

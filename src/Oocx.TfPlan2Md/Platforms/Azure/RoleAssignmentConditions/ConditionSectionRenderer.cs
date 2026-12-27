@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
@@ -26,7 +27,7 @@ internal static class ConditionSectionRenderer
         {
             foreach (var warning in model.Warnings)
             {
-                writer.Raw($"- {SeverityIcon(warning.Severity)}{MarkdownHelpers.NonBreakingSpace}**{warning.Severity}:** {warning.Text}\n");
+                writer.Raw($"- {SeverityIcon(warning.Severity)}{MarkdownHelpers.NonBreakingSpace}**{warning.Severity}:** {ConditionCellFormatter.Markdown(warning.Text)}\n");
             }
 
             writer.BlankLine();
@@ -37,7 +38,7 @@ internal static class ConditionSectionRenderer
             writer.Raw("Changes:\n\n");
             foreach (var change in model.Changes)
             {
-                writer.Raw($"- {change}\n");
+                writer.Raw($"- {ConditionCellFormatter.Markdown(change)}\n");
             }
 
             writer.BlankLine();
@@ -70,7 +71,7 @@ internal static class ConditionSectionRenderer
         writer.Raw("| ------ | ------------- | ----------------------- | ------------------ |\n");
         foreach (var row in table.Rows)
         {
-            writer.Raw(Row(row.Action, row.Roles, row.PrincipalTypes, row.Principals));
+            writer.Raw(Row(ConditionCellFormatter.Markdown(row.Action), ConditionCellFormatter.Markdown(row.Roles), ConditionCellFormatter.Markdown(row.PrincipalTypes), ConditionCellFormatter.Markdown(row.Principals)));
         }
 
         writer.BlankLine();
@@ -99,7 +100,7 @@ internal static class ConditionSectionRenderer
             writer.Raw("| ------------- | ----------- |\n");
             foreach (var reference in rawView.ReferencedIds)
             {
-                writer.Raw(Row(MarkdownHelpers.FormatCodeTable(reference.Id), reference.ResolvedAs));
+                writer.Raw(Row(MarkdownHelpers.FormatCodeTable(reference.Id), ConditionCellFormatter.Markdown(reference.ResolvedAs)));
             }
 
             writer.BlankLine();

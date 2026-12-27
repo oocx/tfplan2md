@@ -1,7 +1,7 @@
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
-using Oocx.TfPlan2Md.MarkdownGeneration.Drift;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting.Drift;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Collections.CollectionPlanTestSupport;
 
@@ -98,8 +98,9 @@ public class DriftIgnoreFilterTests
         var planned = Res(["update"], "{\"size\":10}", "{\"size\":30}", "azuredevops_git_repository.api", "azuredevops_git_repository");
         var plan = PlanJson([planned], [RepoApi]);
 
-        var without = Render(plan);
-        var with = Render(plan, WithRules("azuredevops_git_repository.size"));
+        // The metadata line contains the time, which can change between the two renderings.
+        var without = Render(plan, new ReportModelBuilderOptions(HideMetadata: true));
+        var with = Render(plan, WithRules("azuredevops_git_repository.size") with { HideMetadata = true });
 
         var plannedSection = (string markdown) => markdown[..markdown.IndexOf("## 🌀", StringComparison.Ordinal)];
         plannedSection(with).Should().Be(plannedSection(without));

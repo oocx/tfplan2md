@@ -10,17 +10,16 @@ internal static partial class MarkdownHelpers
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
     /// </summary>
     /// <param name="value">The raw value to evaluate.</param>
-    /// <param name="context">The rendering context (table or summary).</param>
     /// <param name="formatted">Formatted result when the value is boolean.</param>
     /// <returns>True when the value was formatted as a boolean; otherwise false.</returns>
-    private static bool TryFormatBoolean(string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatBoolean(string value, out string formatted)
     {
         if (bool.TryParse(value, out var boolValue))
         {
             var icon = boolValue ? "✅" : "❌";
             var text = boolValue ? "true" : "false";
             var iconText = $"{icon}{NonBreakingSpace}{text}";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(iconText) : iconText;
+            formatted = iconText;
             return true;
         }
 
@@ -34,10 +33,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name driving semantic application.</param>
     /// <param name="value">The access value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted output when matched.</param>
     /// <returns>True when formatted; otherwise false.</returns>
-    private static bool TryFormatAccess(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatAccess(string attributeName, string value, out string formatted)
     {
         if (!attributeName.Equals("access", StringComparison.OrdinalIgnoreCase)
             && !attributeName.Equals("action", StringComparison.OrdinalIgnoreCase))
@@ -49,14 +47,14 @@ internal static partial class MarkdownHelpers
         if (value.Equals("allow", StringComparison.OrdinalIgnoreCase))
         {
             const string allowText = "✅" + NonBreakingSpace + "Allow";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(allowText) : allowText;
+            formatted = allowText;
             return true;
         }
 
         if (value.Equals("deny", StringComparison.OrdinalIgnoreCase))
         {
             const string denyText = "⛔" + NonBreakingSpace + "Deny";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(denyText) : denyText;
+            formatted = denyText;
             return true;
         }
 
@@ -70,10 +68,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name driving semantic application.</param>
     /// <param name="value">The direction value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted output when matched.</param>
     /// <returns>True when formatted; otherwise false.</returns>
-    private static bool TryFormatDirection(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatDirection(string attributeName, string value, out string formatted)
     {
         if (!attributeName.Equals("direction", StringComparison.OrdinalIgnoreCase))
         {
@@ -84,14 +81,14 @@ internal static partial class MarkdownHelpers
         if (value.Equals("inbound", StringComparison.OrdinalIgnoreCase))
         {
             const string inboundText = "⬇️" + NonBreakingSpace + "Inbound";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(inboundText) : inboundText;
+            formatted = inboundText;
             return true;
         }
 
         if (value.Equals("outbound", StringComparison.OrdinalIgnoreCase))
         {
             const string outboundText = "⬆️" + NonBreakingSpace + "Outbound";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(outboundText) : outboundText;
+            formatted = outboundText;
             return true;
         }
 
@@ -105,10 +102,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name driving semantic application.</param>
     /// <param name="value">The protocol value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted output when matched.</param>
     /// <returns>True when formatted; otherwise false.</returns>
-    private static bool TryFormatProtocol(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatProtocol(string attributeName, string value, out string formatted)
     {
         if (!attributeName.Equals("protocol", StringComparison.OrdinalIgnoreCase))
         {
@@ -119,27 +115,27 @@ internal static partial class MarkdownHelpers
         if (value.Equals("tcp", StringComparison.OrdinalIgnoreCase))
         {
             const string tcpText = "🔗" + NonBreakingSpace + "TCP";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(tcpText) : tcpText;
+            formatted = tcpText;
             return true;
         }
 
         if (value.Equals("udp", StringComparison.OrdinalIgnoreCase))
         {
             const string udpText = "📨" + NonBreakingSpace + "UDP";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(udpText) : udpText;
+            formatted = udpText;
             return true;
         }
 
         if (value.Equals("icmp", StringComparison.OrdinalIgnoreCase))
         {
             const string icmpText = "📡" + NonBreakingSpace + "ICMP";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(icmpText) : icmpText;
+            formatted = icmpText;
             return true;
         }
 
         if (value.Equals("*", StringComparison.OrdinalIgnoreCase))
         {
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable("✳️") : "✳️";
+            formatted = "✳️";
             return true;
         }
 
@@ -153,10 +149,9 @@ internal static partial class MarkdownHelpers
     /// </summary>
     /// <param name="attributeName">The attribute name to evaluate.</param>
     /// <param name="value">The raw attribute value.</param>
-    /// <param name="context">The rendering context.</param>
     /// <param name="formatted">Formatted result when the attribute is a port.</param>
     /// <returns>True when the attribute was formatted as a port; otherwise false.</returns>
-    private static bool TryFormatPort(string attributeName, string value, ValueFormatContext context, out string formatted)
+    private static bool TryFormatPort(string attributeName, string value, out string formatted)
     {
         var isPortAttribute = attributeName.Contains("port", StringComparison.OrdinalIgnoreCase)
                               || attributeName.Contains("destination_port", StringComparison.OrdinalIgnoreCase)
@@ -177,7 +172,7 @@ internal static partial class MarkdownHelpers
         if (int.TryParse(value, out _) || value.Contains('-', StringComparison.Ordinal))
         {
             var portText = $"🔌{NonBreakingSpace}{value}";
-            formatted = context == ValueFormatContext.Table ? FormatCodeTable(portText) : portText;
+            formatted = portText;
             return true;
         }
 

@@ -1,6 +1,8 @@
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting.Values;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.Tests.MarkdownGeneration.Identity.IdentityTestSupport;
 
@@ -39,7 +41,7 @@ public class GenericIdentityValueFormatterTests
         var services = Services(true);
         var formatter = new GenericIdentityValueFormatter();
 
-        var result = formatter.TryFormat(new ServiceResolutionContext("msgraph", null, "body.owner", JaneId) { Identity = services });
+        var result = formatter.TryFormat(new ServiceResolutionContext("msgraph", null, "body.owner", JaneId) { Identity = services }).ToCell(services);
 
         IdentityMarkers.Strip(result).Should().Be("`👤\u00A0Jane Doe`");
         IdentityMarkers.ContainsAny(result).Should().BeTrue();
@@ -72,12 +74,12 @@ public class GenericIdentityValueFormatterTests
         registry.Register(new MatchPattern("msgraph", null, "body.owner", null), new FixedFormatter());
         registry.Register(new MatchPattern(null, null, null, null), new GenericIdentityValueFormatter());
 
-        registry.TryFormat(new ServiceResolutionContext("msgraph", null, "body.owner", JaneId)).Should().Be("fixed");
-        IdentityMarkers.Strip(registry.TryFormat(new ServiceResolutionContext("msgraph", null, "body.other", JaneId))).Should().Be("`👤\u00A0Jane Doe`");
+        registry.TryFormatTable(new ServiceResolutionContext("msgraph", null, "body.owner", JaneId)).Should().Be("fixed");
+        IdentityMarkers.Strip(registry.TryFormatTable(new ServiceResolutionContext("msgraph", null, "body.other", JaneId))).Should().Be("`👤\u00A0Jane Doe`");
     }
 
     private sealed class FixedFormatter : IValueFormatter
     {
-        public string? TryFormat(ServiceResolutionContext context) => "fixed";
+        public DisplayValue? TryFormat(ServiceResolutionContext context) => DisplayValues.Of("fixed");
     }
 }

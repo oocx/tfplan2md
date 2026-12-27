@@ -43,11 +43,11 @@ internal static class AzureDevOpsHtmlPostProcessor
                 style = style.TrimEnd(';');
                 return $"style=\"{style}\"";
             },
-            RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
+            RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1.5));
 
             return $"<details{(normalized.StartsWith(' ') ? string.Empty : " ")}{normalized}>";
         },
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(2));
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(3));
     }
 
     /// <summary>
@@ -66,14 +66,14 @@ internal static class AzureDevOpsHtmlPostProcessor
             style = EnsureStyleDirective(style, "margin:0");
             return $"<code style=\"{style}\"{match.Groups["rest"].Value}>";
         },
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(2));
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(3));
 
         var withSpanStyles = Regex.Replace(withCodeStyles, "<span\\s+style=\\\"(?<style>[^\\\"]*)\\\"(?<rest>[^>]*)>", match =>
         {
             var style = match.Groups["style"].Value;
             if (style.Contains("border-left", StringComparison.OrdinalIgnoreCase) || style.Contains("background-color", StringComparison.OrdinalIgnoreCase))
             {
-                var hasDisplay = Regex.IsMatch(style, "(^|;\\s*)display\\s*:", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
+                var hasDisplay = Regex.IsMatch(style, "(^|;\\s*)display\\s*:", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1.5));
                 if (!hasDisplay)
                 {
                     style = EnsureStyleDirective(style, "display:inline-block");
@@ -82,7 +82,7 @@ internal static class AzureDevOpsHtmlPostProcessor
 
             return $"<span style=\"{style}\"{match.Groups["rest"].Value}>";
         },
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(2));
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(3));
 
         return withSpanStyles;
     }
@@ -100,7 +100,7 @@ internal static class AzureDevOpsHtmlPostProcessor
             style = style.TrimEnd(';');
             return $"style=\"{style}\"";
         },
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1.5));
     }
 
     /// <summary>
@@ -148,7 +148,7 @@ internal static class AzureDevOpsHtmlPostProcessor
         }
 
         var pattern = $"(^|;\\s*){Regex.Escape(property)}\\s*:\\s*{Regex.Escape(value)}(\\s*(;|$))";
-        return Regex.IsMatch(style, pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+        return Regex.IsMatch(style, pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
     }
 
     /// <summary>
@@ -172,10 +172,10 @@ internal static class AzureDevOpsHtmlPostProcessor
                 return match.Value;
             }
 
-            var withoutExistingId = Regex.Replace(attributes, "\\sid=\".*?\"", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+            var withoutExistingId = Regex.Replace(attributes, "\\sid=\".*?\"", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
             return $"<{tag}{withoutExistingId} id=\"{prefix}{slug}\">{content}</{tag}>";
         },
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled, TimeSpan.FromSeconds(2));
+        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled, TimeSpan.FromSeconds(3));
     }
 #pragma warning restore MA0023
 
@@ -193,8 +193,8 @@ internal static class AzureDevOpsHtmlPostProcessor
             return string.Empty;
         }
 
-        var withBackticks = Regex.Replace(headingContent, "<code>(.*?)</code>", match => $"`{match.Groups[1].Value}`", RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
-        var withoutTags = Regex.Replace(withBackticks, "<.*?>", string.Empty, RegexOptions.Singleline | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+        var withBackticks = Regex.Replace(headingContent, "<code>(.*?)</code>", match => $"`{match.Groups[1].Value}`", RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
+        var withoutTags = Regex.Replace(withBackticks, "<.*?>", string.Empty, RegexOptions.Singleline | RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
         var decoded = WebUtility.HtmlDecode(withoutTags);
         var trimmed = decoded.Trim();
 
@@ -204,7 +204,7 @@ internal static class AzureDevOpsHtmlPostProcessor
         }
 
         var lowered = trimmed.ToLowerInvariant();
-        var hyphenated = Regex.Replace(lowered, "\\s+", "-", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+        var hyphenated = Regex.Replace(lowered, "\\s+", "-", RegexOptions.Compiled, TimeSpan.FromSeconds(1.5));
         return Uri.EscapeDataString(hyphenated);
     }
 #pragma warning restore MA0023

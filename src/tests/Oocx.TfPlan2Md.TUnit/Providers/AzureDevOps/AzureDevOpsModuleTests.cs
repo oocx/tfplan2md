@@ -42,11 +42,11 @@ public class AzureDevOpsModuleTests
 
         foreach (var attr in new[] { "group", "descriptor", "member", "members", "members[0]", "administrator", "administrators", "administrators[1]" })
         {
-            var resolvedGroup = registry.TryFormat(new ServiceResolutionContext("azuredevops", null, attr, longGroupDescriptor));
+            var resolvedGroup = registry.TryFormatTable(new ServiceResolutionContext("azuredevops", null, attr, longGroupDescriptor));
             resolvedGroup.Should().Be($"`👥\u00A0Platform Admins ({longGroupDescriptor})`", $"attribute '{attr}' should resolve vssgp.* group descriptor");
         }
 
-        var resolvedUser = registry.TryFormat(new ServiceResolutionContext("azuredevops", null, "members[0]", longUserDescriptor));
+        var resolvedUser = registry.TryFormatTable(new ServiceResolutionContext("azuredevops", null, "members[0]", longUserDescriptor));
         resolvedUser.Should().Be($"`👤\u00A0Alice User ({longUserDescriptor})`");
         diagnostics.FailedResolutions.Should().BeEmpty();
     }

@@ -93,8 +93,9 @@ Its exit code decides what happens next, and it advances the stage itself:
 | 1 | REWORK | Continue the loop — it has already routed back to the Developer |
 | 2 | reviewer CLI unavailable, or failed or returned no verdict twice (an empty answer is never REWORK) | Spawn an isolated `Code Reviewer` subagent instead (which reads `.agents/roles/code-reviewer.md` and writes `code-review.md`), pass `--problems "reviewer: same-family-fallback"` on its work-protocol entry, **and** record why with `wp-append.sh --question "Code review ran same-family: <reason>" --assumed "..."`. `workflow-gate.sh work-protocol` fails a fallback without that question |
 | 3 | reviewer CLI rejected the script's arguments | Do **not** fall back. The script is broken, not the CLI: stop and report blocked with the printed error, so the Maintainer can start a Workflow Engineer fix |
+| 4 | the script itself was called wrongly (unknown flag, missing value, `--base` not an ancestor of HEAD, unwritable report path); no review ran | Fix the call and run it again |
 
-Exit 2 and 3 are **not** rework signals. Treating either as one sends the Developer back
+Exit 2, 3 and 4 are **not** rework signals. Treating either as one sends the Developer back
 for a review that never happened.
 
 ## Starting a new work item

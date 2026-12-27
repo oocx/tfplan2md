@@ -1,5 +1,6 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Providers.AzureDevOps;
 
@@ -31,7 +32,7 @@ internal sealed class AzdoGroupDescriptorFormatter : IDisplayValueFormatter
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
     /// <returns>Formatted group name when resolved; otherwise null.</returns>
-    public string? TryFormat(ServiceResolutionContext context)
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         return AzdoFormatterHelper.TryFormat(context.Value, _groupMapper.GetName, "👥", context.Identity, "azdoGroups");

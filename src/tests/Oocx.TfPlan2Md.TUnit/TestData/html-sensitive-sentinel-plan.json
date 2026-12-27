@@ -1,0 +1,246 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "resource_drift": [
+    {
+      "address": "azurerm_key_vault_secret.drifted",
+      "mode": "managed",
+      "type": "azurerm_key_vault_secret",
+      "name": "drifted",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "drifted",
+          "value": "SENTINEL-171-SECRET-drift-before"
+        },
+        "after": {
+          "name": "drifted",
+          "value": "SENTINEL-171-SECRET-drift-after"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "value": true
+        },
+        "after_sensitive": {
+          "value": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_storage_account.drifted_list",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "drifted_list",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "stdrifted",
+          "ip_rules": [
+            "SENTINEL-171-SECRET-ip-a"
+          ]
+        },
+        "after": {
+          "name": "stdrifted",
+          "ip_rules": [
+            "SENTINEL-171-SECRET-ip-b",
+            "SENTINEL-171-SECRET-ip-c"
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "ip_rules": true
+        },
+        "after_sensitive": {
+          "ip_rules": true
+        }
+      }
+    }
+  ],
+  "resource_changes": [
+    {
+      "address": "azurerm_key_vault_secret.created",
+      "mode": "managed",
+      "type": "azurerm_key_vault_secret",
+      "name": "created",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "created",
+          "value": "SENTINEL-171-SECRET-scalar",
+          "tags": {
+            "owner": "team",
+            "token": "SENTINEL-171-SECRET-tag"
+          },
+          "allowed": [
+            "visible-one",
+            "SENTINEL-171-SECRET-element"
+          ],
+          "settings": [
+            {
+              "kind": "visible-kind",
+              "password": "SENTINEL-171-SECRET-nested"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "value": true,
+          "tags": {
+            "token": true
+          },
+          "allowed": [
+            false,
+            true
+          ],
+          "settings": [
+            {
+              "password": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_key_vault_secret.updated",
+      "mode": "managed",
+      "type": "azurerm_key_vault_secret",
+      "name": "updated",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "updated",
+          "value": "SENTINEL-171-SECRET-update-before",
+          "content_type": "text/plain"
+        },
+        "after": {
+          "name": "updated",
+          "value": "SENTINEL-171-SECRET-update-after",
+          "content_type": "application/json"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "value": true
+        },
+        "after_sensitive": {
+          "value": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.app",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "app",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "app",
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "body": {
+            "properties": {
+              "configuration": {
+                "secrets": [
+                  {
+                    "name": "registry",
+                    "value": "SENTINEL-171-SECRET-body-before"
+                  }
+                ],
+                "ingress": {
+                  "external": false
+                }
+              }
+            }
+          }
+        },
+        "after": {
+          "name": "app",
+          "type": "Microsoft.App/containerApps@2024-03-01",
+          "body": {
+            "properties": {
+              "configuration": {
+                "secrets": [
+                  {
+                    "name": "registry",
+                    "value": "SENTINEL-171-SECRET-body-after"
+                  }
+                ],
+                "ingress": {
+                  "external": true
+                }
+              }
+            }
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "body": {
+            "properties": {
+              "configuration": {
+                "secrets": [
+                  {
+                    "value": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "after_sensitive": {
+          "body": {
+            "properties": {
+              "configuration": {
+                "secrets": [
+                  {
+                    "value": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "output_changes": {
+    "connection_string": {
+      "actions": [
+        "update"
+      ],
+      "before": "SENTINEL-171-SECRET-output-before",
+      "after": "SENTINEL-171-SECRET-output-after",
+      "after_unknown": false,
+      "before_sensitive": true,
+      "after_sensitive": true
+    },
+    "credentials": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": {
+        "user": "SENTINEL-171-SECRET-output-user",
+        "password": "SENTINEL-171-SECRET-output-password"
+      },
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": true
+    }
+  }
+}

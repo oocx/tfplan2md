@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Identity;
+using Oocx.TfPlan2Md.Reporting;
 using TUnit.Core;
 using static Oocx.TfPlan2Md.MarkdownGeneration.MarkdownHelpers;
 

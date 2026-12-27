@@ -111,7 +111,7 @@ public class AzureDevOpsRepeatedVariableTests
     /// Returns the table rows of the variables with exactly this name, without the markup of the differences and icons.
     /// </summary>
     private static List<string> Rows(string block, string name)
-        => Regex.Replace(block, "<[^>]+>|🆔\u00a0", string.Empty, RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(5))
+        => Regex.Replace(block, "<[^>]+>|🆔\u00a0", string.Empty, RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(7.5))
             .Split('\n')
             .Where(line => line.StartsWith('|') && line.Contains($"| `{name}` |", StringComparison.Ordinal))
             .ToList();

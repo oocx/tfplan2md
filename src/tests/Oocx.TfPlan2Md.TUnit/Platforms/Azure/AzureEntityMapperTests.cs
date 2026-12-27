@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.Platforms.Azure;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Azure;
@@ -80,7 +81,7 @@ public class AzureEntityMapperTests
         var formatter = new EnrichedAzureScopeFormatter(mapper);
         const string scope = "/subscriptions/sub-1/resourceGroups/rg1/providers/Microsoft.KeyVault/vaults/kv1";
 
-        var result = formatter.FormatScope(scope);
+        var result = formatter.FormatScope(scope).ToCell();
 
         result.Should().Be("Key Vault `🆔 kv1` in resource group `📁 rg1` of subscription `🔑 Prod (sub-1)`");
     }
@@ -95,7 +96,7 @@ public class AzureEntityMapperTests
         var formatter = new EnrichedAzureScopeFormatter(mapper);
         const string scope = "/providers/Microsoft.Management/managementGroups/tenant-1";
 
-        var result = formatter.FormatScope(scope);
+        var result = formatter.FormatScope(scope).ToCell();
 
         result.Should().Be("`🗂️\u00A0Tenant Contoso (tenant-1) root`");
     }
@@ -110,7 +111,7 @@ public class AzureEntityMapperTests
         var formatter = new EnrichedAzureScopeFormatter(mapper);
         const string scope = "/providers/Microsoft.Management/managementGroups/mg-1";
 
-        var result = formatter.FormatScope(scope);
+        var result = formatter.FormatScope(scope).ToCell();
 
         result.Should().Be("`🗂️\u00A0Core`");
     }

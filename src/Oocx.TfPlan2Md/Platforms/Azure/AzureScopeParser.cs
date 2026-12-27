@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -189,21 +191,55 @@ public static class AzureScopeParser
     /// </summary>
     /// <param name="scope">The Azure resource identifier string to format.</param>
     /// <returns>A markdown-formatted string describing the scope in human-readable terms.</returns>
-    public static string ParseScope(string? scope)
+    public static string ParseScope(string? scope) => DisplayValueMarkdown.TableCell(ParseScopeDisplay(scope), null);
+
+    /// <summary>
+    /// Returns a human-readable scope description as display parts.
+    /// </summary>
+    /// <param name="scope">The Azure resource identifier string to format.</param>
+    /// <returns>The description; the identifier itself when it is not an Azure scope.</returns>
+    internal static DisplayValue ParseScopeDisplay(string? scope)
     {
         var parsed = Parse(scope);
+        return parsed.Level == ScopeLevel.ManagementGroup
+            ? new([VerbatimCode(parsed.Name), VerbatimText(" (Management Group)")])
+            : Describe(parsed, VerbatimCode(FormatSubscriptionId(parsed.SubscriptionId ?? string.Empty)));
+    }
 
-        return parsed.Level switch
+    /// <summary>
+    /// Describes a scope in a subscription, such as <c>Key Vault 🆔 kv in resource group 📁 rg of subscription 🔑 id</c>.
+    /// </summary>
+    /// <param name="scope">The scope.</param>
+    /// <param name="subscription">The part that shows the subscription.</param>
+    /// <returns>The description.</returns>
+    internal static DisplayValue Describe(ScopeInfo scope, DisplayPart subscription)
+    {
+        var name = VerbatimCode(FormatResourceNameLabel(scope.Name));
+        var resourceGroup = VerbatimCode(FormatResourceGroupLabel(scope.ResourceGroup));
+        return scope.Level switch
         {
-            ScopeLevel.ManagementGroup => $"`{parsed.Name}` (Management Group)",
-            ScopeLevel.Subscription => $"subscription `{FormatSubscriptionId(parsed.SubscriptionId ?? string.Empty)}`",
-            ScopeLevel.Resource when !string.IsNullOrWhiteSpace(parsed.ResourceGroup) =>
-                $"{parsed.Type} `{FormatResourceNameLabel(parsed.Name)}` in resource group `{FormatResourceGroupLabel(parsed.ResourceGroup)}` of subscription `{FormatSubscriptionId(parsed.SubscriptionId ?? string.Empty)}`",
-            ScopeLevel.Resource => $"{parsed.Type} `{FormatResourceNameLabel(parsed.Name)}` in subscription `{FormatSubscriptionId(parsed.SubscriptionId ?? string.Empty)}`",
-            ScopeLevel.ResourceGroup => $"`{FormatResourceGroupLabel(parsed.ResourceGroup)}` in subscription `{FormatSubscriptionId(parsed.SubscriptionId ?? string.Empty)}`",
-            _ => parsed.Details
+            ScopeLevel.Subscription => new([VerbatimText("subscription "), subscription]),
+            ScopeLevel.ResourceGroup => new([resourceGroup, VerbatimText(" in subscription "), subscription]),
+            ScopeLevel.Resource when !string.IsNullOrWhiteSpace(scope.ResourceGroup) =>
+                new([VerbatimText($"{scope.Type} "), name, VerbatimText(" in resource group "), resourceGroup, VerbatimText(" of subscription "), subscription]),
+            ScopeLevel.Resource => new([VerbatimText($"{scope.Type} "), name, VerbatimText(" in subscription "), subscription]),
+            _ => new([VerbatimText(scope.Details)]),
         };
     }
+
+    /// <summary>
+    /// Creates a text that markdown writes without escaping.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The part.</returns>
+    private static DisplayPart VerbatimText(string text) => DisplayPart.Plain(text) with { IsVerbatimInMarkdown = true };
+
+    /// <summary>
+    /// Creates a code part that markdown writes without escaping.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The part.</returns>
+    private static DisplayPart VerbatimCode(string text) => DisplayPart.Code(text) with { IsVerbatimInMarkdown = true };
 
     private static bool IsManagementGroupScope(string[] parts)
     {

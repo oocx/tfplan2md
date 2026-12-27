@@ -42,6 +42,7 @@ Terraform plans are notoriously difficult to review in pull requests:
 
 ## Features
 
+- 🌐 **HTML report** (2.0 pre-release) - One self-contained, interactive file with filters, search and a module navigator, to attach to pull requests and pipeline runs; see [HTML report](#html-report-20-pre-release)
 - 📄 **Convert Terraform plans to Markdown** - Generate clean, readable reports from `terraform show -json` output
 - 🔍 **Static analysis integration** - Display security and quality findings from Checkov, Trivy, TFLint, and Semgrep (SARIF 2.1.0 format) directly in reports
 - ✅ **Validated markdown output** - Comprehensive testing ensures GitHub/Azure DevOps compatibility
@@ -59,6 +60,7 @@ Terraform plans are notoriously difficult to review in pull requests:
 - 📚 **Azure API documentation links** - Reliable links to Microsoft Learn REST API documentation for 92 Azure resource types (AzAPI provider)
 - 🔇 **Case-insensitive Azure ID filter** - Azure resource ID attribute changes that differ only in casing (ARM API quirk) are suppressed by default (`--ignore-azure-id-case-changes`), reducing noise in reports
 - 🎬 **Terraform 1.14/1.15 plan-JSON support** - Action invocations (`action_invocations[]`, `deferred_action_invocations[]`) rendered inline under their triggering resource; plan-context sections for drift detection (`🌀 Drift Detected`, with grouped and configurable drift entries; parent-collection drift checked against managed child resources, likely provider read-back grouped, and accepted drift removed with ignore rules), relevant attributes, and plan-status banners (errored / incomplete / not applyable when actionable); deprecation warnings for variables and outputs flagged `deprecated` in Terraform 1.15 plans
+- ♻️ **Terraform 1.16/1.17 plan-JSON support** (2.0 pre-release) - Replacements that keep the old object (`destroy = false`), failed checks with their messages, the reasons for replacements and deletions, and what happens when an action fails; see [Terraform 1.16 / 1.17](docs/features.md#terraform-116--117-plan-json-support-20-pre-release)
 
 ## Installation
 
@@ -239,11 +241,50 @@ terraform show -json plan.tfplan | docker run -i -v $(pwd):/data oocx/tfplan2md 
 terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summary
 ```
 
+### HTML report (2.0 pre-release)
+
+> Available from `2.0.0-beta.1`. Pre-releases are not tagged `latest`, so name the version:
+> `oocx/tfplan2md:2.0.0-beta.2`. Everything else in this README also applies to 1.x.
+
+```bash
+# HTML only
+tfplan2md plan.json --format html --output plan.html
+
+# Markdown for the comment and HTML for the details, from one run
+tfplan2md plan.json --output plan.md --html-output plan.html
+```
+
+The report is one file without external references, so it works offline and needs no web server. It is built for
+current Chromium-based browsers (Chrome, Edge). It is complete without JavaScript; scripts only add search, copy
+buttons, keyboard navigation and per-card Expand all.
+
+For a GitHub pull request, post a short summary as a comment and link it to the full HTML report, published with
+[PR Artifacts](https://github.com/github/gh-pr-artifact) (public preview, enabled per account). One run creates both:
+
+```bash
+tfplan2md plan.json --render-target github --template summary --output summary.md --html-output plan.html
+```
+
+[Complete workflows](docs/features.md#attaching-it-to-a-github-pull-request) for one plan and for several Terraform
+roots are in the documentation.
+
+In Azure DevOps, publish the report with the pipeline run:
+
+```yaml
+- publish: $(System.DefaultWorkingDirectory)/plan.html
+  artifact: terraform-plan
+```
+
+HTML output never contains sensitive values: `--show-sensitive` is rejected when it is combined with it. See
+[HTML Report](docs/features.md#html-report-20-pre-release) for what the report offers and how the options behave.
+
 ### CLI Options
 
 | Option | Description |
 |--------|-------------|
 | `--output`, `-o <file>` | Write output to a file instead of stdout |
+| `--format <markdown\|html>` | Output format of the report (2.0 pre-release, default: `markdown`) |
+| `--html-output <file>` | Also write the [HTML report](#html-report-20-pre-release) to this file (2.0 pre-release) |
 | `--template`, `-t <name>` | Use a built-in template by name (`default`, `summary`) |
 | `--report-title <text>` | Override the level-1 heading in the generated report |
 | `--render-target <github\|azuredevops\|bitbucket>` | Target platform for rendering: `github` (simple diff), `azuredevops` (inline diff, default), or `bitbucket` (markdown-only simple diff for Bitbucket PR comments) |
@@ -252,6 +293,8 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summa
 | `--drift-ignore <rule>` | Ignore accepted drift matching `<resource type>.<attribute path>`, for example `azuredevops_git_repository.size`; `*` matches every type and `[*]` any index or key (can be specified multiple times) |
 | `--drift-ignore-file <file>` | Read drift ignore rules from a JSON file, `{ "rules": [ { "rule": "...", "reason": "..." } ] }` (can be specified multiple times) |
 | `--principal-mapping`, `--principals`, `-p <file>` | Map Azure principal IDs to names using a JSON file |
+| `--network-mapping <file>` | Name networks and IP addresses with a JSON file, in addition to the names from the plan. See [Names for networks and IP addresses](#names-for-networks-and-ip-addresses) (2.0 pre-release) |
+| `--no-network-names` | Show networks and IP addresses without names (2.0 pre-release) |
 | `--no-resolve-guids` | Turn off [identity resolution](#identity-resolution) and its legends; attributes resolved by name, such as `tenant_id`, show name and ID inline |
 | `--unresolved-guids <file>` | Write the GUIDs that could not be named, with their locations, as JSON |
 | `--code-analysis-results <pattern>` | SARIF file pattern for static analysis findings (can be specified multiple times) |
@@ -261,7 +304,7 @@ terraform show -json plan.tfplan | docker run -i oocx/tfplan2md --template summa
 | `--summary-name-attributes <path1,path2,...>` | Replace the generic resource summary identity candidates, in the supplied order; paths may be nested (for example, `body.displayName`) |
 | `--hide-unchanged-outputs` | Omit outputs whose Terraform action is no-op from root and module output sections |
 | `--ignore-azure-id-case-changes` | Suppress attribute change rows where before/after values are Azure resource IDs that differ only in casing (see [below](#case-insensitive-azure-resource-id-filter)) |
-| `--show-sensitive` | Show sensitive values unmasked |
+| `--show-sensitive` | Show sensitive values unmasked (markdown only; rejected with HTML output) |
 | `--hide-metadata` | Suppress tfplan2md version and generation timestamp from report header |
 | `--debug` | Append diagnostic information to the report for troubleshooting |
 | `--help`, `-h` | Display help information |
@@ -512,6 +555,41 @@ scripts/lookup-unresolved-guids.py unresolved.json principals.json
 
 tfplan2md itself never calls a network service. The script asks Microsoft Graph through your signed-in Azure CLI session and needs Python 3. It never overwrites existing entries. See [Identity Resolution](docs/features.md#identity-resolution) for all rules.
 
+#### Names for Networks and IP Addresses
+
+*2.0 pre-release.* Next to a network or an IP address, tfplan2md shows its name:
+
+```text
+🌐 10.20.4.0/24 (snet-app)      🌐 10.10.5.31 (in snet-build)      🌐 203.0.113.7 (office-berlin)
+```
+
+Virtual networks, subnets and other Azure resources of the plan give names without any setup. For everything outside the plan, use a
+mapping file:
+
+```json
+{
+  "networks": [
+    { "range": "10.10.5.0/24", "name": "snet-build", "description": "Build agents" },
+    { "range": "203.0.113.7", "name": "office-berlin", "description": "VPN exit of the Berlin office" }
+  ]
+}
+```
+
+```bash
+tfplan2md plan.json --network-mapping networks.json --output report.md --html-output report.html
+```
+
+`scripts/create-network-mapping.cs` creates this file from your Azure subscriptions. It needs the .NET 11 SDK and a signed-in Azure
+CLI. Names and descriptions that you add stay when it runs again:
+
+```bash
+dotnet run scripts/create-network-mapping.cs -- networks.json --subscription "Shop Production"
+```
+
+**Before you publish a report,** note that names, descriptions and Azure resource IDs from the file become part of it, for example in a
+public pull request. `--no-network-names` leaves them all out. See
+[Names for networks and IP addresses](docs/features.md#names-for-networks-and-ip-addresses) for all rules.
+
 #### Principal Mapping with Docker
 
 When using Docker, you need to mount the `principals.json` file into the container:
@@ -731,7 +809,7 @@ dotnet run --project src/Oocx.TfPlan2Md/Oocx.TfPlan2Md.csproj -- \
 
 The demo includes:
 - Module grouping (root, module.network, module.security, nested modules)
-- All action types (create, update, replace, delete, no-op, forget)
+- All action types (create, update, replace, replace and keep the old object, delete, no-op, forget)
 - Firewall rule semantic diffing
 - Network security group rule semantic diffing
 - Role assignments with principal mapping

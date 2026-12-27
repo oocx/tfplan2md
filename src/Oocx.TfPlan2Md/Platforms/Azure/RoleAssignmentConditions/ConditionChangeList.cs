@@ -17,9 +17,9 @@ internal static class ConditionChangeList
     /// <param name="after">The recognised condition after the change.</param>
     /// <param name="references">The resolved references for value display.</param>
     /// <returns>One escaped markdown item per changed action and dimension, write before delete.</returns>
-    internal static IReadOnlyList<string> Build(DelegationCondition before, DelegationCondition after, ConditionReferences references)
+    internal static IReadOnlyList<ConditionText> Build(DelegationCondition before, DelegationCondition after, ConditionReferences references)
     {
-        List<string> items = [];
+        List<ConditionText> items = [];
         AddAction(items, "Assign roles", before.Write, after.Write, references);
         AddAction(items, "Remove roles", before.Delete, after.Delete, references);
         return items;
@@ -33,17 +33,17 @@ internal static class ConditionChangeList
     /// <param name="before">The clause before, or <c>null</c>.</param>
     /// <param name="after">The clause after, or <c>null</c>.</param>
     /// <param name="references">The resolved references.</param>
-    private static void AddAction(List<string> items, string action, DelegationClause? before, DelegationClause? after, ConditionReferences references)
+    private static void AddAction(List<ConditionText> items, string action, DelegationClause? before, DelegationClause? after, ConditionReferences references)
     {
         switch (before, after)
         {
             case (null, null):
                 return;
             case (null, _):
-                items.Add($"{action}: now restricted");
+                items.Add(ConditionText.Literal($"{action}: now restricted"));
                 return;
             case (_, null):
-                items.Add($"{action}: no longer restricted");
+                items.Add(ConditionText.Literal($"{action}: no longer restricted"));
                 return;
         }
 
@@ -68,19 +68,19 @@ internal static class ConditionChangeList
     /// <param name="newSet">The set after.</param>
     /// <param name="references">The resolved references.</param>
     /// <returns>The change item.</returns>
-    private static string DescribeDimension(string action, ConstraintDimension dimension, ConstraintSet? oldSet, ConstraintSet? newSet, ConditionReferences references)
+    private static ConditionText DescribeDimension(string action, ConstraintDimension dimension, ConstraintSet? oldSet, ConstraintSet? newSet, ConditionReferences references)
     {
         var label = ConditionCellFormatter.Label(dimension);
         if (oldSet is null || newSet is null || oldSet.IsExclusion != newSet.IsExclusion)
         {
             var oldCell = ConditionCellFormatter.FormatCell(oldSet, dimension, references);
             var newCell = ConditionCellFormatter.FormatCell(newSet, dimension, references);
-            return $"{action} — allowed {label}: {oldCell} → {newCell}";
+            return $"{action} — allowed {label}: " + oldCell + " → " + newCell;
         }
 
         var added = newSet.Values.Where(value => !oldSet.Values.Contains(value, StringComparer.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var removed = oldSet.Values.Where(value => !newSet.Values.Contains(value, StringComparer.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        List<string> halves = [];
+        List<ConditionText> halves = [];
         if (added.Count > 0)
         {
             halves.Add("added " + ConditionCellFormatter.FormatValues(added, dimension, references));
@@ -92,6 +92,6 @@ internal static class ConditionChangeList
         }
 
         var mode = newSet.IsExclusion ? "excluded" : "allowed";
-        return $"{action} — {mode} {label}: {string.Join("; ", halves)}";
+        return $"{action} — {mode} {label}: " + ConditionText.Join("; ", halves);
     }
 }

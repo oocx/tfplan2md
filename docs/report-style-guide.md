@@ -304,6 +304,7 @@ Use the following standard set of icons to indicate resource change actions:
 | Update | 🔄 | Resource is being modified in-place | Appears before resource address in summaries |
 | Delete | ❌ | Resource is being destroyed | Appears before resource address in summaries |
 | Replace| ♻️ | Resource is being destroyed and recreated | Appears before resource address in summaries |
+| Replace, keep old | ♻️ in the resource line, ⏏️ in the summary row | Resource is replaced, but the old object is not destroyed (`destroy = false`) | `*Old object is kept*` after `—` in the resource line; `⏏️ Replace, keep old` summary row; `♻️⏏️` in rows of merged child resources |
 | Forget | ⏏️ | Resource is being removed from Terraform state without destroying it | Appears before resource address in summaries and in the `⏏️ Forget` summary row |
 | No-Op  | ⏺️ | Resource is unchanged | Used in resource-specific rule change tables |
 

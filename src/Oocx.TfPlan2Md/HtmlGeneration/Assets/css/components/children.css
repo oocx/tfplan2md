@@ -1,0 +1,10 @@
+/* The child resources merged into a parent resource, each a nested resource card. */
+@layer components {
+  @scope (.children) {
+    :scope {
+      margin-block-start: 0.75rem;
+      padding-inline-start: 0.75rem;
+      border-inline-start: 2px dashed var(--border);
+    }
+  }
+}

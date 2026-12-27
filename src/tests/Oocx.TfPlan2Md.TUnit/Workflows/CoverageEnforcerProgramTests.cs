@@ -9,7 +9,9 @@ namespace Oocx.TfPlan2Md.Tests.Workflows;
 
 /// <summary>
 /// End-to-end tests for the coverage enforcer entry point.
+/// The tool writes to the console, which other tests capture, so these tests use the key of those tests.
 /// </summary>
+[NotInParallel("CLI")]
 public class CoverageEnforcerProgramTests
 {
     /// <summary>

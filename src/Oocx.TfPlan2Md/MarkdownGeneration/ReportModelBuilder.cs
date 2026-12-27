@@ -7,6 +7,8 @@ using Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 using Oocx.TfPlan2Md.MarkdownGeneration.Summaries;
 using Oocx.TfPlan2Md.Platforms.Azure;
 using Oocx.TfPlan2Md.RenderTargets;
+using Oocx.TfPlan2Md.Reporting;
+using Oocx.TfPlan2Md.Reporting.Drift;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -58,7 +60,7 @@ internal partial class ReportModelBuilder
         _hideMetadata = opts.HideMetadata;
         _detailsDisplayMode = opts.DetailsDisplayMode;
         _driftDisplayMode = opts.DriftDisplayMode;
-        _driftIgnoreRules = opts.DriftIgnoreRules ?? Drift.DriftIgnoreRuleSet.Empty;
+        _driftIgnoreRules = opts.DriftIgnoreRules ?? DriftIgnoreRuleSet.Empty;
         _renderTarget = opts.RenderTarget;
         _largeValueFormat = ConvertRenderTargetToLargeValueFormat(opts.RenderTarget);
 
@@ -75,6 +77,7 @@ internal partial class ReportModelBuilder
         _reportAssemblyStage = svcs.ReportAssemblyStage;
 
         // Computed fields derived from provider contributions
+        _networkNames = svcs.NetworkNames;
         _iconProviderRegistry = svcs.IconProviderRegistry ?? CreateIconProviderRegistry(resolvedContributions);
         _valueFormatterRegistry = CreateValueFormatterRegistry(resolvedContributions);
         _viewModelFactoryRegistry = CreateFactoryRegistry(resolvedContributions);
@@ -121,7 +124,7 @@ internal partial class ReportModelBuilder
     /// User-defined drift ignore rules; they apply only to drift, never to planned changes.
     /// Related feature: docs/features/166-drift-noise-reduction/design.md (section 4).
     /// </summary>
-    private readonly Drift.DriftIgnoreRuleSet _driftIgnoreRules;
+    private readonly DriftIgnoreRuleSet _driftIgnoreRules;
 
     /// <summary>
     /// Registry of attribute change filters consulted when <see cref="_ignoreAzureIdCaseChanges"/> is active.
@@ -226,6 +229,12 @@ internal partial class ReportModelBuilder
     /// for lazy callback initialisation to avoid repeated derivation from the registry.
     /// </summary>
     private readonly Services.ProviderContributionSet? _resolvedProviderContributions;
+
+    /// <summary>
+    /// Creates the names of networks and addresses, or <c>null</c> for reports without them.
+    /// Related feature: docs/features/171-html-output/specification-network-names.md.
+    /// </summary>
+    private readonly Reporting.Networks.NetworkNameSource? _networkNames;
 
     /// <summary>
     /// Cached configuration reference index for fallback parent-child matching.

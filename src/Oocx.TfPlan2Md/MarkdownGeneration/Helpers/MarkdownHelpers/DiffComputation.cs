@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Oocx.TfPlan2Md.Reporting.Diff;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration;
 
@@ -14,7 +15,7 @@ internal static partial class MarkdownHelpers
     /// A 10 million cell limit allows ~3,162×3,162 line or character comparisons while keeping
     /// computation under ~40 MB memory and completing in well under a second.
     /// </summary>
-    internal const long MaxLcsMatrixCells = 10_000_000;
+    internal const long MaxLcsMatrixCells = LineDiff.MaxMatrixCells;
 
     /// <summary>
     /// Thread-local cache for <see cref="BuildLineDiff"/> results.
@@ -94,63 +95,12 @@ internal static partial class MarkdownHelpers
     }
 
     /// <summary>
-    /// Computes longest common subsequence pairs for two line arrays.
-    /// Falls back to an empty result when the input exceeds <see cref="MaxLcsMatrixCells"/>
-    /// to prevent excessive memory allocation and computation time.
+    /// Computes the longest common subsequence of two line sequences (moved to <see cref="LineDiff"/>).
     /// </summary>
-    /// <param name="before">Original lines.</param>
-    /// <param name="after">Updated lines.</param>
-    /// <returns>List of matching index pairs.</returns>
-    internal static List<LcsPair> ComputeLcsPairs(string[] before, string[] after)
-    {
-        var m = before.Length;
-        var n = after.Length;
-
-        if ((long)m * n > MaxLcsMatrixCells)
-        {
-            return [];
-        }
-
-        var lengths = new int[m + 1, n + 1];
-
-        for (var i = m - 1; i >= 0; i--)
-        {
-            for (var j = n - 1; j >= 0; j--)
-            {
-                if (string.Equals(before[i], after[j], StringComparison.Ordinal))
-                {
-                    lengths[i, j] = lengths[i + 1, j + 1] + 1;
-                }
-                else
-                {
-                    lengths[i, j] = Math.Max(lengths[i + 1, j], lengths[i, j + 1]);
-                }
-            }
-        }
-
-        var pairs = new List<LcsPair>();
-        var x = 0;
-        var y = 0;
-        while (x < m && y < n)
-        {
-            if (string.Equals(before[x], after[y], StringComparison.Ordinal))
-            {
-                pairs.Add(new LcsPair(x, y));
-                x++;
-                y++;
-            }
-            else if (lengths[x + 1, y] >= lengths[x, y + 1])
-            {
-                x++;
-            }
-            else
-            {
-                y++;
-            }
-        }
-
-        return pairs;
-    }
+    /// <param name="before">The original sequence.</param>
+    /// <param name="after">The updated sequence.</param>
+    /// <returns>The matching index pairs in order.</returns>
+    internal static List<LcsPair> ComputeLcsPairs(string[] before, string[] after) => LineDiff.ComputeLcsPairs(before, after);
 
     /// <summary>
     /// Computes longest common subsequence pairs for two single-line strings.
@@ -273,11 +223,4 @@ internal static partial class MarkdownHelpers
         /// </summary>
         Added
     }
-
-    /// <summary>
-    /// Represents matching index pairs within two sequences as part of LCS calculation.
-    /// </summary>
-    /// <param name="BeforeIndex">Index in the original sequence.</param>
-    /// <param name="AfterIndex">Index in the updated sequence.</param>
-    internal readonly record struct LcsPair(int BeforeIndex, int AfterIndex);
 }

@@ -1,0 +1,92 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Checkov",
+          "version": "3.2.0",
+          "rules": []
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CKV_AZURE_35",
+          "level": "error",
+          "message": {
+            "text": "Default network access rule for Storage Accounts is set to allow"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "module.data.azurerm_storage_account.media"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "7.5"
+          }
+        },
+        {
+          "ruleId": "CKV_AZURE_33",
+          "level": "warning",
+          "message": {
+            "text": "Storage logging is not enabled for the Queue service"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "module.data.azurerm_storage_account.media"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "4.5"
+          }
+        },
+        {
+          "ruleId": "CKV_AZURE_110",
+          "level": "warning",
+          "message": {
+            "text": "Key vault does not enable purge protection"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "module.data.azurerm_key_vault.main"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "4.5"
+          }
+        },
+        {
+          "ruleId": "CKV_AZURE_212",
+          "level": "warning",
+          "message": {
+            "text": "App Service has no minimum number of instances for failover"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "module.app.azurerm_service_plan.main"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "4.5"
+          }
+        }
+      ]
+    }
+  ]
+}

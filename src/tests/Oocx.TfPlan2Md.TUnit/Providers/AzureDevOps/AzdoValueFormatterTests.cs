@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using AwesomeAssertions;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
 using Oocx.TfPlan2Md.Providers.AzureDevOps;
+using Oocx.TfPlan2Md.Tests.TestSupport;
 using TUnit.Core;
 
 namespace Oocx.TfPlan2Md.Tests.Providers.AzureDevOps;
@@ -26,7 +27,7 @@ public class AzdoValueFormatterTests
         var formatter = new AzdoUserIdFormatter(mapper);
         var context = new ServiceResolutionContext("azuredevops", null, "member", "4a2c5e2b-3b4f-4e6f-8a9b-1c2d3e4f5a6b");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().Be("`👤\u00A0Alice User (4a2c5e2b-3b4f-4e6f-8a9b-1c2d3e4f5a6b)`");
     }
@@ -41,7 +42,7 @@ public class AzdoValueFormatterTests
         var formatter = new AzdoUserIdFormatter(mapper);
         var context = new ServiceResolutionContext("azuredevops", null, "member", "unknown-user-id");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().BeNull();
     }
@@ -56,7 +57,7 @@ public class AzdoValueFormatterTests
         var formatter = new AzdoUserIdFormatter(mapper);
         var context = new ServiceResolutionContext("azuredevops", null, "member", null);
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().BeNull();
     }
@@ -79,7 +80,7 @@ public class AzdoValueFormatterTests
             "group",
             "aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().Be("`👥\u00A0Platform Team (aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM4Mzg1ODYwMTUtMzIyMTk1OTc5OC0xMjM0NTY3ODkw)`");
     }
@@ -94,7 +95,7 @@ public class AzdoValueFormatterTests
         var formatter = new AzdoGroupDescriptorFormatter(mapper);
         var context = new ServiceResolutionContext("azuredevops", null, "group", "unknown-descriptor");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().BeNull();
     }
@@ -109,7 +110,7 @@ public class AzdoValueFormatterTests
         var formatter = new AzdoGroupDescriptorFormatter(mapper);
         var context = new ServiceResolutionContext("azuredevops", null, "group", null);
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().BeNull();
     }
@@ -128,7 +129,7 @@ public class AzdoValueFormatterTests
         var formatter = new AzdoProjectIdFormatter(mapper);
         var context = new ServiceResolutionContext("azuredevops", null, "project_id", "8b3e9c1d-4f5a-6b7c-8d9e-0f1a2b3c4d5e");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().Be("`📋\u00A0Contoso Project (8b3e9c1d-4f5a-6b7c-8d9e-0f1a2b3c4d5e)`");
     }
@@ -143,7 +144,7 @@ public class AzdoValueFormatterTests
         var formatter = new AzdoProjectIdFormatter(mapper);
         var context = new ServiceResolutionContext("azuredevops", null, "project_id", "unknown-project-id");
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().BeNull();
     }
@@ -158,7 +159,7 @@ public class AzdoValueFormatterTests
         var formatter = new AzdoProjectIdFormatter(mapper);
         var context = new ServiceResolutionContext("azuredevops", null, "project_id", null);
 
-        var result = formatter.TryFormat(context);
+        var result = formatter.TryFormat(context).ToCell();
 
         result.Should().BeNull();
     }

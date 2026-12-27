@@ -5,6 +5,12 @@ namespace Oocx.TfPlan2Md.MarkdownGeneration;
 /// </summary>
 internal static partial class MarkdownHelpers
 {
+    /// <summary>The characters that a markdown code span cannot show in every place.</summary>
+    private static readonly System.Buffers.SearchValues<char> CodeLiteralSpecials = System.Buffers.SearchValues.Create("`&|\\<>\r\n");
+
+    /// <summary>The characters that are encoded in an HTML code element inside markdown.</summary>
+    private const string CodeLiteralEncoded = "`&|\\<>\r\n*_[]~\"";
+
     /// <summary>
     /// Formats text as HTML code for usage inside summary tags where markdown backticks are unreliable.
     /// Related feature: docs/features/024-visual-report-enhancements/specification.md.
@@ -59,6 +65,30 @@ internal static partial class MarkdownHelpers
         foreach (var character in @"`\*_[]~")
         {
             encoded.Replace(character.ToString(), $"&#{(int)character};");
+        }
+
+        return $"<code>{encoded}</code>";
+    }
+
+    /// <summary>
+    /// Formats a plan value as code that reads the same in a quote, in a paragraph and in a table cell, whatever
+    /// characters it has. A markdown code span shows its escapes literally outside a table and cannot hold a backtick, so
+    /// a value with a special character is written as an HTML code element with every such character encoded.
+    /// Related feature: docs/features/171-html-output/specification-terraform-1-17.md.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The code-formatted value.</returns>
+    internal static string FormatCodeLiteral(string value)
+    {
+        if (!value.AsSpan().ContainsAny(CodeLiteralSpecials))
+        {
+            return $"`{value}`";
+        }
+
+        var encoded = new System.Text.StringBuilder();
+        foreach (var character in value)
+        {
+            encoded.Append(CodeLiteralEncoded.Contains(character, StringComparison.Ordinal) ? $"&#{(int)character};" : character.ToString());
         }
 
         return $"<code>{encoded}</code>";

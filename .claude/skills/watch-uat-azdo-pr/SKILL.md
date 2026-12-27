@@ -40,7 +40,7 @@ scripts/uat-watch-azdo.sh <pr-id>
 ### 2. Optional: Tune polling interval / timeout
 
 ```bash
-scripts/uat-watch-azdo.sh <pr-id> --interval-seconds 60 --timeout-seconds 3600
+scripts/uat-watch-azdo.sh <pr-id> --interval-seconds 60 --timeout-seconds 5400
 ```
 
 ## Output

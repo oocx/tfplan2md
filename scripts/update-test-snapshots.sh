@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Update Test Snapshots Script
 #
-# Purpose: Regenerate all test snapshot files when intentional markdown changes are made.
+# Purpose: Regenerate all test snapshot files (markdown, and HTML in html/) after intentional output changes.
 # The script finds the snapshot test classes in the test code (every class declared in a
 # file that calls SnapshotTestAssertions.AssertMatchesSnapshot), deletes the existing
 # snapshots, runs those classes to write new ones, and copies them back to the source
@@ -45,6 +45,9 @@ restore_tracked_snapshots() {
   fi
 }
 
+# However the script ends, no tracked snapshot stays deleted.
+trap restore_tracked_snapshots EXIT
+
 # run_snapshot_tests <class>: run one test class without building; returns the test exit code.
 run_snapshot_tests() {
   dotnet test --project "$TEST_PROJECT" --no-build \
@@ -78,9 +81,9 @@ BIN_SNAPSHOTS="${TARGET_DIR%/}/TestData/Snapshots"
 
 # 3. Delete the snapshots in the source tree and in the build output, so no stale copy survives.
 log_info "Deleting existing snapshot files..."
-rm -f "$SNAPSHOTS_DIR"/*.md
+rm -f "$SNAPSHOTS_DIR"/*.md "$SNAPSHOTS_DIR"/html/*.html
 if [[ -d "$BIN_SNAPSHOTS" ]]; then
-  rm -f "$BIN_SNAPSHOTS"/*.md
+  rm -f "$BIN_SNAPSHOTS"/*.md "$BIN_SNAPSHOTS"/html/*.html
 fi
 
 # 4. Build once. A build failure stops the script with its own error.
@@ -89,53 +92,57 @@ build_status=0
 dotnet build "$TEST_PROJECT" || build_status=$?
 if [[ $build_status -ne 0 ]]; then
   log_error "Test project build failed (exit code $build_status); restoring snapshots from git"
-  restore_tracked_snapshots
   exit "$build_status"
 fi
 
-# 5. Run each class. Tests fail on this run because their snapshots are missing; they write new ones.
+# 5. Run each class until it passes. A test fails while its snapshot is missing and writes it; a test
+#    with several snapshots writes one per run. A failing run that writes nothing is a real failure.
+#    Exit code 8 means the filter matched no test (a non-test class declared in a discovered file).
+count_snapshots() {
+  find "$BIN_SNAPSHOTS" -type f \( -name '*.md' -o -path '*/html/*.html' \) 2>/dev/null | wc -l
+}
+
 log_info "Running snapshot tests to regenerate files..."
-log_info "(Tests will fail on first run, but will create new snapshots)"
+log_info "(Tests fail until all their snapshots are written)"
+failed_classes=()
 for test_class in "${SNAPSHOT_CLASSES[@]}"; do
-  run_snapshot_tests "$test_class" || true
+  while true; do
+    before=$(count_snapshots)
+    status=0
+    run_snapshot_tests "$test_class" || status=$?
+    if [[ $status -eq 0 ]]; then
+      break
+    elif [[ $status -eq 8 ]]; then
+      log_warn "$test_class ran no tests (not a test class)"
+      break
+    elif [[ $(count_snapshots) -eq $before ]]; then
+      failed_classes+=("$test_class")
+      break
+    fi
+  done
 done
 
 # 6. Copy the regenerated snapshots to the source tree.
-regenerated=0
-if [[ -d "$BIN_SNAPSHOTS" ]]; then
-  regenerated=$(find "$BIN_SNAPSHOTS" -maxdepth 1 -type f -name '*.md' | wc -l)
-fi
+regenerated=$(count_snapshots)
 if [[ $regenerated -eq 0 ]]; then
   log_error "No snapshots were regenerated - check the test build output path ($BIN_SNAPSHOTS)"
-  restore_tracked_snapshots
   exit 1
 fi
-cp -f "$BIN_SNAPSHOTS"/*.md "$SNAPSHOTS_DIR/"
+(cd "$BIN_SNAPSHOTS" && find . -type f \( -name '*.md' -o -path '*/html/*.html' \) -exec cp -f --parents -t "$SNAPSHOTS_DIR" {} +)
 log_info "Regenerated $regenerated snapshot files"
 
-# 7. Restore tracked snapshots that no test wrote (feature 159 lost the relevant-attrs-*.md
+# 7. Name tracked snapshots that no test wrote; the exit trap restores them (feature 159 lost the relevant-attrs-*.md
 #    snapshots this way and they had to be restored by hand).
 mapfile -t not_regenerated < <(git -C "$REPO_ROOT" ls-files --deleted -- "$SNAPSHOTS_DIR")
 if [[ ${#not_regenerated[@]} -gt 0 ]]; then
   log_warn "No test writes these tracked snapshots:"
   printf '         %s\n' "${not_regenerated[@]}"
-  restore_tracked_snapshots
 fi
 
-# 8. Verify. Exit code 8 means the filter matched no test (a non-test class declared in a
-#    discovered file); that is a warning. Any other failure stops the script.
-log_info "Running snapshot tests again to verify..."
-for test_class in "${SNAPSHOT_CLASSES[@]}"; do
-  status=0
-  run_snapshot_tests "$test_class" || status=$?
-  if [[ $status -eq 8 ]]; then
-    log_warn "$test_class ran no tests (not a test class)"
-  elif [[ $status -ne 0 ]]; then
-    log_error "Snapshot tests still failing after regeneration ($test_class)."
-    log_error "This may indicate a non-deterministic issue in the code."
-    exit 1
-  fi
-done
+if [[ ${#failed_classes[@]} -gt 0 ]]; then
+  log_error "These classes fail for another reason than a missing snapshot: ${failed_classes[*]}"
+  exit 1
+fi
 
 log_info "✅ All snapshot tests pass!"
 log_info ""

@@ -54,6 +54,7 @@ public class PrincipalMapperTests
     }
 
     [Test]
+    [NotInParallel("CLI")]
     public void GetPrincipalName_WithMalformedJson_LogsWarningAndReturnsOriginal()
     {
         // Arrange

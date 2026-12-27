@@ -1,6 +1,7 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -41,7 +42,7 @@ internal sealed class TenantIdFormatter : IValueFormatter
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
     /// <returns>Formatted tenant label when resolved; otherwise null.</returns>
-    public string? TryFormat(ServiceResolutionContext context)
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -57,7 +58,7 @@ internal sealed class TenantIdFormatter : IValueFormatter
 
         if (context.Identity is { IsActive: true } identity && _entityMapper.TryGetTenantName(context.Value.Trim(), out var name))
         {
-            return identity.FormatTable(AzureLabelFormatter.TenantIcon, name, context.Value.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("tenants"));
+            return identity.NameDisplay(AzureLabelFormatter.TenantIcon, name, context.Value.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("tenants"));
         }
 
         var displayName = _entityMapper.GetTenantDisplayName(context.Value);
@@ -68,6 +69,6 @@ internal sealed class TenantIdFormatter : IValueFormatter
         }
 
         var label = AzureLabelFormatter.FormatTenantLabel(displayName);
-        return MarkdownHelpers.FormatCodeTable(label);
+        return DisplayValue.Code(label);
     }
 }

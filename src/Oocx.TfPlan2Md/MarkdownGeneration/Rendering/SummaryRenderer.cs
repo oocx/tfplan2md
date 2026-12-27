@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Oocx.TfPlan2Md.MarkdownGeneration;
+using Oocx.TfPlan2Md.Reporting;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Rendering;
 
@@ -29,6 +30,7 @@ internal static class SummaryRenderer
             ("➕\u00A0Add", summary.ToAdd),
             ("🔄\u00A0Change", summary.ToChange),
             ("♻️\u00A0Replace", summary.ToReplace),
+            ($"{ActionIcons.Forget}\u00A0Replace, keep old", summary.ToReplaceKeep),
             ("❌\u00A0Destroy", summary.ToDestroy),
             ($"{ActionIcons.Forget}\u00A0Forget", summary.ToForget),
             ("📥\u00A0Import", summary.Imports),

@@ -1,6 +1,7 @@
 using System;
 using Oocx.TfPlan2Md.MarkdownGeneration;
 using Oocx.TfPlan2Md.MarkdownGeneration.Services;
+using Oocx.TfPlan2Md.Reporting.Values;
 
 namespace Oocx.TfPlan2Md.Platforms.Azure;
 
@@ -33,7 +34,7 @@ internal sealed class ManagementGroupIdFormatter : IValueFormatter
     /// </summary>
     /// <param name="context">The resolution context to evaluate.</param>
     /// <returns>Formatted management group label when handled; otherwise null.</returns>
-    public string? TryFormat(ServiceResolutionContext context)
+    public DisplayValue? TryFormat(ServiceResolutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -52,7 +53,7 @@ internal sealed class ManagementGroupIdFormatter : IValueFormatter
         // The text stays as today; a resolved name adds its legend row (feature 147).
         var resolved = string.Equals(label, context.Value, StringComparison.OrdinalIgnoreCase)
             ? null
-            : context.Identity?.FormatTable(AzureLabelFormatter.ManagementGroupIcon, label, context.Value.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("managementGroups"));
-        return resolved ?? MarkdownHelpers.FormatCodeTable(AzureLabelFormatter.FormatManagementGroupLabel(label));
+            : context.Identity?.NameDisplay(AzureLabelFormatter.ManagementGroupIcon, label, context.Value.Trim(), MarkdownGeneration.Identity.IdentitySourceLabels.Mapping("managementGroups"));
+        return resolved ?? DisplayValue.Code(AzureLabelFormatter.FormatManagementGroupLabel(label));
     }
 }

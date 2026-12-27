@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Oocx.TfPlan2Md.MarkdownGeneration.Helpers;
 using Oocx.TfPlan2Md.Parsing;
+using Oocx.TfPlan2Md.Reporting.Masking;
 
 namespace Oocx.TfPlan2Md.MarkdownGeneration.Stages;
 
@@ -30,7 +31,7 @@ internal sealed partial class ResourceChangeStage
     /// <param name="beforeSensitive">Flattened structured sensitivity dictionary for before state.</param>
     /// <param name="afterSensitive">Flattened structured sensitivity dictionary for after state.</param>
     /// <param name="showSensitive">Whether sensitive values may be rendered unmasked.</param>
-    /// <returns>The normalized import metadata tuple for <see cref="ResourceChangeModel"/>.</returns>
+    /// <returns>The normalized import metadata tuple for <see cref="Reporting.ResourceChangeModel"/>.</returns>
     private static (bool IsImported, string? ImportId, string? ImportIdentityDetails, bool IsImportUnknown) ResolveImportMetadata(
         Importing? importing,
         IReadOnlyDictionary<AttributePath, string?> beforeSensitive,

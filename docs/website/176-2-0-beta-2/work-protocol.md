@@ -23,3 +23,11 @@
 - **Artifacts Produced:** website/src/assets/screenshots/2-0/, website/src/pages/2-0.njk, website/src/site-assets/js/modules/lightbox.js, website/src/styles/, screenshots.cjs, access-tree-principals.json
 - **Problems Encountered:** The screenshots showed a layout bug in the resource previews of the report. It is fixed on the 2.0 branch, and the example reports contain the fix.
 - **Cost:** 223k tokens, 9 min
+
+### Release Manager
+
+- **Date:** 2026-12-27
+- **Summary:** Published 2.0.0-beta.2 first and checked that the links to it work, then merged pull request 728 for the beta readme and the website page. The Maintainer approved the merge and the deployment. The driving session did this stage itself.
+- **Artifacts Produced:** release-notes.md, pull request 728
+- **Problems Encountered:** None
+- **Cost:** unavailable (done in the driving session)

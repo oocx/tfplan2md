@@ -1,10 +1,10 @@
-/* The members of an azuread group: a change icon, the member by name and what manages it. The three columns fit a
-   narrow column, because only the last one wraps (171 architecture §3.3). */
+/* The members of an azuread group: a change icon, the member by name and what manages it. Only the last
+   column wraps (171 architecture §3.3). */
 @layer components {
   @scope (.member-table) {
     :scope {
       margin-block: 0.5rem 1rem;
-      container-type: inline-size;
+      display: flow-root;
     }
 
     table {
@@ -53,28 +53,6 @@
     p {
       margin-block: 0.25rem;
       color: var(--fg-muted);
-    }
-
-    /* In a narrow card what manages a member sits below it, so an unresolved ID has the whole width. */
-    @container (width < 34rem) {
-      thead {
-        display: none;
-      }
-
-      tr {
-        display: grid;
-        grid-template-columns: max-content minmax(0, 1fr);
-        border-block-end: 1px solid var(--border);
-      }
-
-      th, td {
-        border: none;
-        padding-block: 0.15rem;
-      }
-
-      td:last-child {
-        grid-column: 2;
-      }
     }
   }
 }

@@ -1,5 +1,4 @@
-/* The attribute table: one row per attribute, removed and added values marked with <del> and <ins>. In a narrow
-   column the table becomes stacked rows (171 architecture §3.5.2). */
+/* The attribute table: one row per attribute, removed and added values marked with <del> and <ins>. */
 @layer components {
   @scope (.attr-table) {
     :scope {
@@ -44,43 +43,6 @@
     code[data-kind="sensitive"], code[data-kind="unknown"] {
       font-style: italic;
       color: var(--fg-muted);
-    }
-
-    @container (width < 36rem) {
-      thead {
-        display: none;
-      }
-
-      tr {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        border-block-end: 1px solid var(--border);
-      }
-
-      th, td {
-        border: none;
-        inline-size: auto;
-        padding-block: 0.15rem;
-      }
-
-      tbody th {
-        inline-size: auto;
-        font-weight: 600;
-      }
-
-      tr[data-depth] > th {
-        padding-inline-start: 0.6rem;
-      }
-
-      :scope[data-sides="2"] td:nth-of-type(1)::before {
-        content: "Before: ";
-        color: var(--fg-muted);
-      }
-
-      :scope[data-sides="2"] td:nth-of-type(2)::before {
-        content: "After: ";
-        color: var(--fg-muted);
-      }
     }
   }
 }

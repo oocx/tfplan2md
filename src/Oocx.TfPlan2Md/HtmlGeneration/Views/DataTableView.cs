@@ -4,8 +4,6 @@ namespace Oocx.TfPlan2Md.HtmlGeneration.Views;
 /// Writes the table with the same data as a drawing, closed until the reader opens it.
 /// </summary>
 /// <remarks>
-/// In a narrow card, each cell shows the name of its column. The table has these names once, as <c>data-c2</c> to <c>data-c4</c>
-/// (Assets/css/components/stacked-table.css), because a report can have hundreds of these tables.
 /// Related feature: docs/features/171-html-output/specification-html-insights.md (rule 5).
 /// </remarks>
 internal sealed class DataTableView
@@ -22,7 +20,7 @@ internal sealed class DataTableView
     /// <param name="html">The writer.</param>
     /// <param name="name">The name for screen readers.</param>
     /// <param name="open">Whether the table is open, because there is no drawing.</param>
-    /// <param name="headers">The names of the four columns.</param>
+    /// <param name="headers">The names of the columns.</param>
     internal DataTableView(HtmlWriter html, string name, bool open, params string[] headers)
     {
         _html = html;
@@ -32,8 +30,7 @@ internal sealed class DataTableView
             html.Attribute("open");
         }
 
-        html.Element("summary", "Show as table").Start("table", "stacked").Attribute("aria-label", name)
-            .Attribute("data-c2", headers[1]).Attribute("data-c3", headers[2]).Attribute("data-c4", headers[3]).Start("thead").Start("tr");
+        html.Element("summary", "Show as table").Start("table", "stacked").Attribute("aria-label", name).Start("thead").Start("tr");
         foreach (var header in headers)
         {
             html.Start("th").Attribute("scope", "col").Text(header).End();

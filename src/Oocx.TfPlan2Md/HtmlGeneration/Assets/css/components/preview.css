@@ -25,15 +25,6 @@
       overflow-wrap: anywhere;
     }
 
-    /* In a narrow window neither side has room: use the whole width, below or above the button. */
-    @media (width < 40rem) {
-      :scope.preview {
-        position-area: block-end span-all;
-        position-try-fallbacks: flip-block, --preview-short-below, --preview-short-above;
-        justify-self: center;
-      }
-    }
-
     table {
       margin-block: 0.35rem;
     }

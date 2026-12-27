@@ -25,17 +25,6 @@
       font-weight: 400;
     }
 
-    @container (width < 36rem) {
-      tbody th {
-        font-weight: 600;
-      }
-
-      td:nth-of-type(1)::before {
-        content: "Because of: ";
-        color: var(--fg-muted);
-      }
-    }
-
     li > code, li > a > code {
       white-space: normal;
       overflow-wrap: anywhere;

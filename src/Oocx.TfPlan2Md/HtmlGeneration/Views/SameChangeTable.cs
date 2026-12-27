@@ -87,7 +87,7 @@ internal static class SameChangeTable
     /// <param name="label">The accessible name.</param>
     private static void Start(HtmlWriter html, string first, string label)
     {
-        html.Start("table", "attr-table").Attribute("data-sides", "2").Attribute("aria-label", label).Start("thead").Start("tr");
+        html.Start("table", "attr-table").Attribute("aria-label", label).Start("thead").Start("tr");
         foreach (var header in new[] { first, "Before", "After" })
         {
             html.Start("th").Attribute("scope", "col").Text(header).End();

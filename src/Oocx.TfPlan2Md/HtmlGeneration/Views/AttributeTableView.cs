@@ -113,7 +113,7 @@ internal static class AttributeTableView
     /// <param name="caption">The caption, or <c>null</c> for the main table, whose place in the card says what it is.</param>
     private static void StartTable(HtmlWriter html, AttributeTableContext table, string? caption)
     {
-        html.Start("table", "attr-table").Attribute("data-sides", table.TwoSided ? "2" : "1");
+        html.Start("table", "attr-table");
         if (caption is null)
         {
             html.Attribute("aria-label", "Attributes");

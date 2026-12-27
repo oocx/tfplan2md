@@ -99,7 +99,7 @@ internal static class JsonPayloadView
     /// <param name="heading">The payload's heading, which names the table.</param>
     private static void WriteGroups(HtmlWriter html, AttributeTableContext table, IReadOnlyList<JsonPayloadGroup> groups, string heading)
     {
-        html.Start("table", "attr-table").Attribute("data-sides", table.TwoSided ? "2" : "1").Attribute("aria-label", heading);
+        html.Start("table", "attr-table").Attribute("aria-label", heading);
         html.Start("thead").Start("tr");
         foreach (var header in table.TwoSided ? new[] { "Property", "Before", "After" } : ["Property", "Value"])
         {
